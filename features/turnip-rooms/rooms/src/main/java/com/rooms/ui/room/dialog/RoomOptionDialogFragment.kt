@@ -21,6 +21,8 @@ class RoomOptionDialogFragment(
         fun editRoom()
         fun showRoomMembersList()
         fun audioLobbySettingsClicked()
+        fun reportRoom()
+        fun chatSettingsClicked()
     }
 
     override fun onCreateView(
@@ -68,21 +70,40 @@ class RoomOptionDialogFragment(
             listener.audioLobbySettingsClicked()
             dismiss()
         }
+        report_room.setOnClickListener {
+            listener.reportRoom()
+        }
+        chat_settings.setOnClickListener {
+            listener.chatSettingsClicked()
+            dismiss()
+        }
     }
 
     private fun setupView() {
         if (RoomCommonUtils.hasDeleteRoomPermission(permissionList.toList())) {
             delete_room.visibility = View.VISIBLE
+        } else {
+            delete_room.visibility = View.GONE
+            delete_icon.visibility = View.GONE
+
         }
         if (RoomCommonUtils.hasFetchMemberPermission(permissionList.toList())) {
             room_members.visibility = View.VISIBLE
+        } else {
+            room_members.visibility = View.GONE
+            members_icon.visibility = View.GONE
         }
 
         if (RoomCommonUtils.hasEditRoomPermissions(permissionList).not()) {
             audio_lobby_settings.visibility = View.GONE
             audio_lobby_settings_icon.visibility = View.GONE
+            edit_room.visibility = View.GONE
+            edit_icon.visibility = View.GONE
+            chat_settings.visibility = View.GONE
+            chat_settings_icon.visibility = View.GONE
         }
-        if(roomType == RoomType.CHAT){
+
+        if (roomType == RoomType.CHAT) {
             audio_lobby_settings.visibility = View.GONE
             audio_lobby_settings_icon.visibility = View.GONE
         }

@@ -7,7 +7,6 @@
     android:background="@color/turnipGreyDarkest"
     tools:context="com.rooms.ui.room.chat.RoomChatFragment">
 
-
     <include
         android:id="@+id/pin_chat"
         layout="@layout/room_chat_pinned"
@@ -45,8 +44,9 @@
         android:paddingStart="@dimen/sixteen_dp"
         android:paddingBottom="@dimen/sixteen_dp"
         app:layout_constraintBottom_toBottomOf="parent">
+
         <LinearLayout
-            android:id="@+id/char_max_limit_notification_container"
+            android:id="@+id/chat_Input_error_container"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:visibility="gone"
@@ -56,12 +56,14 @@
             app:layout_constraintStart_toStartOf="parent">
 
             <ImageView
+                android:id="@+id/ic_chat_error"
                 android:layout_width="@dimen/sixteen_dp"
                 android:layout_height="@dimen/sixteen_dp"
                 android:padding="@dimen/two_dp"
                 app:srcCompat="@drawable/ic_chat_limit_notification" />
 
             <TextView
+                android:id="@+id/tv_chat_error"
                 style="@style/Rubik12spGreyMediumNormal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -81,6 +83,27 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="@id/reply_in_chat"
             />
+        <LinearLayout
+            android:id="@+id/slow_mode_alert"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/turnipGreyDarkest"
+            android:visibility="gone"
+            android:layout_marginBottom="@dimen/four_dp"
+            app:layout_constraintBottom_toTopOf="@id/chat_text_container"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <TextView
+                android:id="@+id/slow_mode_text"
+                style="@style/Rubik12spGreyMediumNormal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom"
+                android:layout_marginStart="@dimen/four_dp"
+                android:text="@string/slow_more_alert_text" />
+
+        </LinearLayout>
+
 
 
         <ImageView
@@ -127,6 +150,19 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginRight="@dimen/eight_dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+            <TextView
+                android:id="@+id/timer_count"
+                style="@style/SpaceRegular12spGreyMedium"
+                android:layout_width="wrap_content"
+                android:visibility="gone"
+                tools:visibility="visible"
+                android:layout_height="wrap_content"
+                android:drawableLeft="@drawable/ic_stop_timer"
+                android:layout_marginRight="@dimen/eight_dp"
+                android:drawablePadding="2dp"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />

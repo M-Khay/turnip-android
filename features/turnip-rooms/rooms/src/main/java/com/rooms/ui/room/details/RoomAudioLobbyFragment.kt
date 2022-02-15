@@ -31,6 +31,7 @@ import com.rooms.service.event.*
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.AudioLobbyMemberOptionDialogFragment
 import com.rooms.ui.bottomSheetDialog.AudioSource
+import com.rooms.ui.bottomSheetDialog.BlockUserBottomSheet
 import com.rooms.ui.bottomSheetDialog.ChangeAudioSourceDialogFragment
 import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
@@ -265,7 +266,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun populateMembers() {
-
         var muteState: Map<Int, Boolean>? = null
         var volumeState: Map<Int, Int>? = null
         var usersAudioOutputVolumeState: Map<Int, Int>? = null
@@ -413,9 +413,9 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         viewModel.roomStatusEvent.observe(viewLifecycleOwner, {
             updateView(it)
         })
-//        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, {
-//            onPusherRoomEvent(it.getContentIfNotHandled())
-//        })
+        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, {
+            onPusherRoomEvent(it.getContentIfNotHandled())
+        })
         roomContainerViewModel.audioLobbySetting.observe(viewLifecycleOwner, { state ->
             when (state) {
                 is Success<RoomDetailsResponse> -> {
@@ -508,10 +508,15 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                             updateControlView()
                         }
                     }
-                    EventType.ROOM_TOGGLE_AUDIENCE.eventName -> {
+//                    EventType.ROOM_TOGGLE_AUDIENCE.eventName -> {
+//                        info.updateAudienceSection(it.payload)
+//                        info.updatePublisher(it.payload)
+//                        updateView()
+//
+//                    }
+
+                    EventType.ROOM_TOGGLE_AUDIENCE_V2.eventName -> {
                         info.updateAudienceSection(it.payload)
-                        info.updatePublisher(it.payload)
-                        updateView()
                     }
                 }
             }
@@ -826,6 +831,16 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             )
         }
 
+    }
+
+    fun blockUser(userName: String?) {
+        BlockUserBottomSheet.newInstance(userName?:"user", object : BlockUserBottomSheet.BlockUSerBottomSheetListener{
+            override fun showBlockUserNotification(userName: String?) {
+                (parentFragment as RoomDetailsContainerFragment).showInternalNotificationView("$userName is blocked and won’t be able to see your profile or send you a direct message.",R.color.turnipLightYellow )
+
+            }
+
+        }).show(childFragmentManager,tag)
     }
 
     fun changeOtherMemberAudioVolume(uid: String, agorId: Int, volume: Int) {

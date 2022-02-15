@@ -289,7 +289,7 @@ object Constants {
     }
 
     object Links {
-        const val DISCORD = "https://discord.gg/YpJQ37E"
+        const val DISCORD = "https://discord.gg/N4s8uNPEPN"
     }
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->

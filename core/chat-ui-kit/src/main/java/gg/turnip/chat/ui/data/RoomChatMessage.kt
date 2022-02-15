@@ -12,7 +12,7 @@ data class RoomChatMessage(
     val serverTimestamp: Long = 0,
     val clientTimestamp: Long = 0,
     val profilePic: String = "",
-    var pushKey: String? = "",
+    var pushKey: String = "",
     val deleted: Boolean = false,
     val senderId: String = "",
     val type: String? = null,

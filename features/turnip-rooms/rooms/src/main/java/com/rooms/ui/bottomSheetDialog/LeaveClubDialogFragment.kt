@@ -30,7 +30,7 @@ class LeaveClubDialogFragment : BottomSheetDialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        view.findViewById<View>(R.id.delete_confirm).setOnClickListener {
+        view.findViewById<View>(R.id.block_confirm).setOnClickListener {
             (parentFragment as? ClubDetailsFragment)?.onConfirmedLeaveClub()
             dismiss()
         }

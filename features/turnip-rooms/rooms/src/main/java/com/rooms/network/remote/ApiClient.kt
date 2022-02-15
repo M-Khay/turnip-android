@@ -9,6 +9,7 @@ import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.donation.SendDonationRequest
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.editroom.EditRoomInfoRequest
+import com.rooms.network.data.editroom.ToggleSlowModelRequest
 import com.rooms.network.data.editroom.UpdateHostNote
 import com.rooms.network.data.registration.CreateRoomRegistrationRequest
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
@@ -74,6 +75,10 @@ class ApiClient(context: Context) {
                             .addHeader(
                                 "Build-Number",
                                 Config.getVersionAndBuildNumber(context).second
+                            )
+                            .addHeader(
+                                "Unique-Device-Id",
+                                Config.getUniqueDeviceId(context)
                             )
                             .addHeader("Accept-Language",Config.getDeviceLocale())
 
@@ -220,6 +225,7 @@ class ApiClient(context: Context) {
         url.contains(".turnip.gg/")  -> true
         else -> false
     }
+    suspend fun toggleSlowModeForChats(roomId: String, toggleSlowModelRequest: ToggleSlowModelRequest) = apiService.toggleSlowModeForChats(roomId,toggleSlowModelRequest)
 }
 
 

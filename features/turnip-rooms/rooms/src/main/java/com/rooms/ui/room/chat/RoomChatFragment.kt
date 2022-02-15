@@ -8,6 +8,7 @@ import android.graphics.Rect
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.CountDownTimer
 import android.text.InputFilter
 import android.text.Spannable
 import android.text.Spanned
@@ -18,6 +19,8 @@ import android.view.*
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.Toast
+import androidx.annotation.Keep
+import androidx.core.view.isVisible
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -35,6 +38,7 @@ import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomType
+import com.rooms.ui.bottomSheetDialog.BlockUserBottomSheet
 import com.rooms.ui.bottomSheetDialog.ChatItemLongClickBottomSheet
 import com.rooms.ui.bottomSheetDialog.ChatRoomMemberOptionsDialogFragment
 import com.rooms.ui.main.RoomSharedViewModel
@@ -62,14 +66,43 @@ import kotlinx.android.synthetic.main.fragment_room_chat.*
 import kotlinx.android.synthetic.main.fragment_room_chat.locked_state_view
 import kotlinx.android.synthetic.main.room_chat_pinned.*
 import androidx.documentfile.provider.DocumentFile
-
-
-
+import gg.turnip.realtime.firebaseDatabase.data.MessageStatus
 
 
 class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottomSheetListener {
 
-    private var keyboardVisible: Boolean = false
+    companion object {
+        const val TAG = "RoomChatFragment"
+
+        @JvmStatic
+        fun newInstance(roomDetailsArgs: RoomDetailsArgs?) =
+            RoomChatFragment().apply {
+                arguments = Bundle().apply {
+                    putParcelable(ROOM_DETAILS_ARGS, roomDetailsArgs)
+                }
+            }
+    }
+
+    enum class ChatInputState {
+        INITIALIZED,
+        KEYBOARD_OPEN,
+        KEYBOARD_CLOSED,
+        TYPING_INITIALIZED,
+        TYPING_IN_PROGRESS,
+        ERROR_CHAR_LIMIT,
+        ERROR_MSG_TIMEOUT,
+        MESSAGE_SENT,
+        WAITING_SLOW_MODE,
+        WAITING_SLOW_MODE_END
+    }
+
+    @Keep
+    data class InputStateMetaData(
+        val textLength: Int?,
+        val message: String?,
+        val errorMessage: String?
+    )
+
     private var shouldUpdateBadgeCount: Boolean = false
     private var chatsListAdapter: ChatsListAdapter? = null
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
@@ -82,7 +115,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     private var imagePickerLauncher: ImagePickerLauncher? = null
 
-    private var CHAT_TEXT_MAX_COUNT: Int = 0
     var path = ArrayList<Uri>()
     private var shouldSmoothScroll: Boolean = true
 
@@ -112,6 +144,10 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
 
+    private var CHAT_TEXT_MAX_COUNT: Int = 0
+    var sameChatTimeOut: Int = 0
+    private var countDownTimer: CountDownTimer? = null
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -131,7 +167,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             ChatItemLongClickBottomSheet.newInstance(this, data?.pushKey, data, showDelete)
                 .show(childFragmentManager, tag)
         }
-
         chatsListAdapter?.setOnItemClickListener { view, position, data ->
             getUrl(
                 (view as MaterialTextView)?.text,
@@ -177,10 +212,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
     private fun isSelf(data: RoomChatMessage): Boolean {
-        return data.senderId == Prefs.getString(Constants.USER_ID)
-
+        return data.senderId == userId
     }
-
 
     fun getUrl(text: CharSequence, widget: View?): Boolean {
         if (text is Spanned) {
@@ -242,6 +275,12 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 pin_chat.visibility = View.GONE
                 pin_place.isActivated = false
             }
+
+            if (it.slowModeChatInterval > 0) {
+                slow_mode_alert.visibility = View.VISIBLE
+            } else {
+                slow_mode_alert.visibility = View.GONE
+            }
         }
 
         when (roomInfo?.roomType) {
@@ -262,14 +301,17 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             }
         }
 
-        /// only set max character limit for non admins/owners.
-        if (RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "").not())
+        // only set max character limit for non admins/owners.
+        if (RoomCommonUtils.hasBypassMaxCharPermission(roomInfo?.permissions).not())
             payments_text.maxLength(CHAT_TEXT_MAX_COUNT)
-
-        initializeChatReplyView()
+        // initialize ChatInput View.
+        setChatInputViewState(ChatInputState.INITIALIZED, null)
+        sameChatTimeOut = RoomRemoteConfigHelper.getDouble(KEY_SAME_CHAT_TIMEOUT)?.toInt()
+            ?: 30
+        roomChatVieModel.setSameChatTimeOut(sameChatTimeOut)
     }
 
-    fun EditText.maxLength(max: Int) {
+    private fun EditText.maxLength(max: Int) {
         this.filters = arrayOf<InputFilter>(InputFilter.LengthFilter(max))
     }
 
@@ -329,49 +371,83 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     it.window.decorView.getWindowVisibleDisplayFrame(r)
                     val height = it.window.decorView.height
                     if (height - r.bottom > height * 0.1399) {
-                        adjustChatReplyView(true)
+                        setChatInputViewState(ChatInputState.KEYBOARD_OPEN, null)
                     } else {
-                        adjustChatReplyView(false)
+                        setChatInputViewState(ChatInputState.KEYBOARD_CLOSED, null)
                     }
                 }
             }
         }
 
         submit_btn.setOnClickListener {
+
             if (!TextUtils.isEmpty(payments_text.text)) {
+                val roomChatMessage = RoomChatMessage(
+                    payments_text.text.toString(),
+                    userName,
+                    System.currentTimeMillis(),
+                    System.currentTimeMillis(),
+                    profilePic,
+                    deleted = false,
+                    senderId = userId,
+                    status = MessageStatus.SUCCESS.value
+                )
+
+                if ((RoomCommonUtils.hasBypassSameChatTimeoutPermission(roomInfo?.permissions)).not()) {
+                    if (roomChatVieModel.isSameAsLastMessage(roomChatMessage)) {
+                        setChatInputViewState(
+                            ChatInputState.ERROR_MSG_TIMEOUT,
+                            InputStateMetaData(
+                                null,
+                                null,
+                                resources.getString(
+                                    R.string.chat_max_time_limit,
+                                    sameChatTimeOut
+                                )
+                            )
+                        )
+                        return@setOnClickListener
+                    }
+                }
+
+                // otherwise send message.
                 roomChatVieModel.sendMessage(
                     args!!.roomID, roomInfo?.club?._id ?: "",
-                    RoomChatMessage(
-                        payments_text.text.toString(),
-                        userName,
-                        System.currentTimeMillis(),
-                        System.currentTimeMillis(),
-                        profilePic,
-                        deleted = false,
-                        senderId = Prefs.getString(Constants.USER_ID),
-                        status = "sent"
-                    )
+                    roomChatMessage
                 )
-                resetSendChatView()
+                setChatInputViewState(ChatInputState.MESSAGE_SENT, null)
             }
         }
         payments_text.addTextChangedListener {
             when (it?.length) {
                 0, null -> {
                     character_count.text = "0/$CHAT_TEXT_MAX_COUNT"
-                    showEnterChatView()
-                    showMaxCharacterLimitReached(false)
+                    setChatInputViewState(ChatInputState.TYPING_INITIALIZED, null)
+                }
+                CHAT_TEXT_MAX_COUNT -> { // ERROR_CHAR_LIMIT
+                    character_count.text =
+                        "${it?.length}/${CHAT_TEXT_MAX_COUNT}"
+                    setChatInputViewState(
+                        ChatInputState.ERROR_CHAR_LIMIT,
+                        InputStateMetaData(
+                            it.length,
+                            null,
+                            resources.getString(R.string.chat_max_limit_text)
+                        )
+                    )
 
                 }
-                CHAT_TEXT_MAX_COUNT -> {
-                    character_count.text = "${it.length}/$CHAT_TEXT_MAX_COUNT"
-                    showSendChatView()
-                    showMaxCharacterLimitReached(true)
-                }
-                else -> {
-                    character_count.text = "${it?.length}/${CHAT_TEXT_MAX_COUNT}"
-                    showSendChatView()
-                    showMaxCharacterLimitReached(false)
+                else -> { // TYPING_IN_PROGRESS
+                    character_count.text =
+                        "${it?.length}/${CHAT_TEXT_MAX_COUNT}"
+                    setChatInputViewState(
+                        ChatInputState.TYPING_IN_PROGRESS,
+                        InputStateMetaData(
+                            it.length,
+                            null,
+                            resources.getString(R.string.chat_max_time_limit)
+                        )
+                    )
                 }
             }
         }
@@ -420,51 +496,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         }
     }
 
-    private fun resetSendChatView() {
-        char_max_limit_notification_container.visibility = View.GONE
-        character_count.text = "0/$CHAT_TEXT_MAX_COUNT"
-        payments_text.text.clear()
-        showEnterChatView()
-    }
-
-    private fun showMaxCharacterLimitReached(show: Boolean) {
-        if (RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "").not())
-            if (show) {
-                char_max_limit_notification_container.visibility = View.VISIBLE
-                chat_text_container.background =
-                    resources.getDrawable(R.drawable.send_message_background_rounded_border_yellow)
-            } else {
-                char_max_limit_notification_container.visibility = View.GONE
-                chat_text_container.background =
-                    resources.getDrawable(R.drawable.send_message_background_rounded_border_grey_black)
-            }
-    }
-
-    private fun adjustChatReplyView(showItems: Boolean) {
-        if (RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "")) {
-            character_count.visibility = View.GONE
-        } else {
-            character_count.visibility = if (showItems) View.VISIBLE else View.GONE
-        }
-        // only hide submit button if no text is present on screen
-        if (payments_text.text.isEmpty())
-            submit_btn.visibility = if (showItems) View.VISIBLE else View.GONE
-        else if (showItems) {
-            submit_btn.visibility = View.VISIBLE
-        }
-    }
-
-    private fun initializeChatReplyView() {
-        if (RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: ""))
-            character_count.visibility = View.GONE
-        else
-            character_count.visibility = View.GONE
-        if (character_count.text.isEmpty())
-            character_count.text = "0/$CHAT_TEXT_MAX_COUNT"
-
-        if (payments_text.text.isEmpty())
-            submit_btn.visibility = View.GONE
-    }
 
     private fun collapsePinnedNote() {
         expand_note.rotation = 0f
@@ -476,18 +507,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     private fun onRemovePinnedNoteClicked() {
         RemoveHostNoteBottomSheet.newInstance()
             .show(childFragmentManager, "remove_host_note_bottomSheet")
-    }
-
-    private fun showSendChatView() {
-        submit_btn?.setImageResource(R.drawable.ic_send_chat_enable)
-        if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: emptyList()))
-            pin_place.visibility = View.GONE
-    }
-
-    private fun showEnterChatView() {
-        submit_btn?.setImageResource(R.drawable.ic_send_chat_disable)
-        if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: emptyList()))
-            pin_place.visibility = View.VISIBLE
     }
 
 
@@ -573,10 +592,26 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             }
         })
 
+        roomChatVieModel.chatSlowModeValue.observe(viewLifecycleOwner, Observer {
+            when (it) {
+                true -> {
+                    slow_mode_alert.visibility = View.VISIBLE
+                    roomChatVieModel.setSlowModeValue(10000)
+                }
+                else -> {
+                    slow_mode_alert.visibility = View.GONE
+                    roomChatVieModel.setSlowModeValue(0)
+                }
+            }
+        })
+
 
     }
 
+
+
     private fun subscribeToPusher() {
+
         // only subscribe to pusher events for rooms that are of type chat.
         // For rooms types, these events are handled by the RoomService.
         if (roomInfo?.roomType == RoomType.CHAT.value)
@@ -595,23 +630,11 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         hideKeyboard()
                         requireActivity().onBackPressed()
                     }
+
                 }
             }
         }
 
-    }
-
-    private fun setReadOffset(pushKey: String, size: Int) {
-        Log.d(TAG, "setReadOffset: size")
-        if (size > chatOffset) {
-            chatOffset = size - 1
-            roomChatVieModel.setRoomOffset(
-                Prefs.getString(Constants.USER_ID),
-                args!!.roomID,
-                roomInfo!!.club!!._id,
-                ReadOffsetChat(pushKey, size - 1)
-            )
-        }
     }
 
     private fun subscribeToFirebaseForChat() {
@@ -622,17 +645,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         roomChatVieModel.unSubscribeToFirebaseDB(args!!.roomID, roomInfo?.club?._id)
     }
 
-    companion object {
-        const val TAG = "RoomChatFragment"
-
-        @JvmStatic
-        fun newInstance(roomDetailsArgs: RoomDetailsArgs?) =
-            RoomChatFragment().apply {
-                arguments = Bundle().apply {
-                    putParcelable(ROOM_DETAILS_ARGS, roomDetailsArgs)
-                }
-            }
-    }
 
     fun addTextNoteFromHost(text: String) {
         roomInfo?._id?.let {
@@ -640,8 +652,15 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         }
     }
 
+
+    override fun onStop() {
+        super.onStop()
+        countDownTimer?.cancel()
+    }
+
     override fun onDestroy() {
         super.onDestroy()
+
         unSubscribeToFirebaseForChat()
     }
 
@@ -657,7 +676,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         val pos =
                             (chatsRV.layoutManager as? LinearLayoutManager)?.findLastVisibleItemPosition()
                         pos?.let {
-                            setReadOffset(roomChatVieModel.getPushKeyForItem(pos) ?: "", it)
+                            //setReadOffset(roomChatVieModel.getPushKeyForItem(pos))
                         }
                     }
 
@@ -674,6 +693,15 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             )
         }
 
+    }
+
+    val userId = Prefs.getString(Constants.USER_ID)
+
+    override fun onPause() {
+        super.onPause()
+        roomInfo?.let {
+            roomChatVieModel.setRoomOffset(userId, it._id, it.club?._id)
+        }
     }
 
     override fun onCopyClicked(message: String?) {
@@ -706,5 +734,233 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 InputMethodManager
         imm.hideSoftInputFromWindow(view?.windowToken, 0)
     }
+
+
+    private fun initializeChatInputView() {
+        if (RoomCommonUtils.hasBypassMaxCharPermission(roomInfo?.permissions))
+            character_count.visibility = View.GONE
+        else
+            character_count.visibility = View.VISIBLE
+
+        if (character_count.text.isEmpty())
+            character_count.text = "0/$CHAT_TEXT_MAX_COUNT"
+
+        if (payments_text.text.isEmpty()) {
+            submit_btn.visibility = View.GONE
+            showEnterChatView()
+        } else {
+            submit_btn.visibility = View.VISIBLE
+            showSendChatView()
+        }
+        showChatInputError(false, null)
+        timer_count.visibility = View.GONE
+
+        //enable submit_btn to handle edge case.
+        submit_btn.isEnabled = true
+        submit_btn.isClickable = true
+        roomChatVieModel.setIsSlowModeTimeOver(true)
+
+    }
+
+    private fun showChatInputError(show: Boolean, errorMessage: String?) {
+//        if (RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "").not())
+        if (show) {
+            tv_chat_error.text = errorMessage
+            chat_Input_error_container.visibility = View.VISIBLE
+            chat_text_container.background =
+                resources.getDrawable(R.drawable.send_message_background_rounded_border_yellow)
+        } else {
+            chat_Input_error_container.visibility = View.GONE
+            chat_text_container.background =
+                resources.getDrawable(R.drawable.send_message_background_rounded_border_grey_black)
+        }
+    }
+
+
+    private fun resetSendChatView() {
+        chat_Input_error_container.visibility = View.GONE
+        character_count.text = "0/$CHAT_TEXT_MAX_COUNT"
+        payments_text.text.clear()
+        showEnterChatView()
+    }
+
+    private fun showSendChatView() {
+        submit_btn?.setImageResource(R.drawable.ic_send_chat_enable)
+        if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: emptyList()))
+            pin_place.visibility = View.GONE
+    }
+
+    private fun showEnterChatView() {
+        submit_btn?.setImageResource(R.drawable.ic_send_chat_disable)
+        if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: emptyList()))
+            pin_place.visibility = View.VISIBLE
+    }
+
+
+    private fun setChatInputViewState(
+        chatInputViewState: ChatInputState,
+        inputStateMetaData: InputStateMetaData?
+    ) {
+        val currentChatInputState = roomChatVieModel.getChatInputViewState()
+        if (currentChatInputState != chatInputViewState) {
+            roomChatVieModel.setChatInputViewState(chatInputViewState)
+            when (chatInputViewState) {
+                ChatInputState.INITIALIZED -> {
+                    initializeChatInputView()
+                }
+                ChatInputState.KEYBOARD_OPEN -> {
+                    if (RoomCommonUtils.hasBypassMaxCharPermission(roomInfo?.permissions)) {
+                        character_count.visibility = View.GONE
+                    } else {
+                        if (timer_count.isVisible.not())
+                            character_count.visibility = View.VISIBLE
+                    }
+
+                    submit_btn.visibility = View.VISIBLE
+
+                }
+
+                ChatInputState.KEYBOARD_CLOSED -> {
+                    if (RoomCommonUtils.hasBypassMaxCharPermission(roomInfo?.permissions)) {
+                        character_count.visibility = View.GONE
+                    } else {
+                        if (payments_text.text.isNullOrEmpty() || (timer_count.isVisible)) {
+                            character_count.visibility = View.GONE
+                        } else {
+                            character_count.visibility = View.VISIBLE
+                        }
+                    }
+                    // only hide submit button if no text is present on screen
+                    if (payments_text.text.isEmpty())
+                        submit_btn.visibility = View.GONE
+                }
+
+                ChatInputState.TYPING_INITIALIZED -> {
+                    if (roomChatVieModel.isSlowModeTimeOver()) {
+//                        character_count.text = "0/$CHAT_TEXT_MAX_COUNT"
+                        character_count.visibility = View.VISIBLE
+                        timer_count.visibility = View.GONE
+                        showEnterChatView()
+                        showChatInputError(false, null)
+                    }
+                }
+
+                ChatInputState.TYPING_IN_PROGRESS -> {
+                    if (roomChatVieModel.isSlowModeTimeOver()) {
+//                        character_count.text =
+//                            "${inputStateMetaData?.textLength}/${CHAT_TEXT_MAX_COUNT}"
+                        character_count.visibility = View.VISIBLE
+                        timer_count.visibility = View.GONE
+
+                        showSendChatView()  // TYPING_IN_PROGRESS
+                        showChatInputError(false, null)
+                    }
+                }
+                ChatInputState.ERROR_CHAR_LIMIT -> {
+                    if (roomChatVieModel.isSlowModeTimeOver() && RoomCommonUtils.hasBypassMaxCharPermission(
+                            roomInfo?.permissions
+                        ).not()
+                    ) {
+//                        character_count.text =
+//                            "${inputStateMetaData?.textLength}/$CHAT_TEXT_MAX_COUNT"
+                        showSendChatView()
+                        showChatInputError(true, inputStateMetaData?.errorMessage ?: "")
+                    }
+                }
+
+                ChatInputState.ERROR_MSG_TIMEOUT -> {
+                    if (RoomCommonUtils.hasBypassSameChatTimeoutPermission(roomInfo?.permissions)
+                            .not()
+                    ) {
+                        showEnterChatView()
+                        showChatInputError(true, inputStateMetaData?.errorMessage ?: "")
+                        character_count.visibility = View.GONE
+                        timer_count.visibility = View.VISIBLE
+                        countDownTimer?.cancel()
+                        countDownTimer = object :
+                            CountDownTimer(roomChatVieModel.timeLeftForSameLastMessage(), 1000) {
+                            override fun onTick(duration: Long) {
+                                val Mmin = duration / 1000 / 60
+                                val Ssec = duration / 1000 % 60
+                                if (Ssec < 10) {
+                                    timer_count.text = "$Mmin:0$Ssec"
+                                } else timer_count.text = ("$Mmin:$Ssec")
+                            }
+
+                            override fun onFinish() {
+                                timer_count.visibility = View.GONE
+                                character_count.visibility = View.VISIBLE
+                                showChatInputError(false, null)
+                                showSendChatView()
+                            }
+                        }.start()
+                    }
+                }
+
+                ChatInputState.MESSAGE_SENT -> {
+                    resetSendChatView()
+                    if (roomChatVieModel.chatSlowModeValue.value == true && RoomCommonUtils.hasBypassSlowModePermission(
+                            roomInfo?.permissions
+                        ).not()
+                    ) {
+                        setChatInputViewState(ChatInputState.WAITING_SLOW_MODE, null)
+                    }
+                }
+                ChatInputState.WAITING_SLOW_MODE -> {
+                    showEnterChatView()
+                    submit_btn.isEnabled = false
+                    submit_btn.isClickable = false
+                    character_count.visibility = View.INVISIBLE
+                    timer_count.visibility = View.VISIBLE
+                    countDownTimer?.cancel()
+                    roomChatVieModel.setIsSlowModeTimeOver(false)
+                    countDownTimer = object :
+                        CountDownTimer(roomChatVieModel.timeLeftForSlowMode(), 1000) {
+                        override fun onTick(duration: Long) {
+                            val Mmin = duration / 1000 / 60
+                            val Ssec = duration / 1000 % 60
+                            if (Ssec < 10) {
+                                timer_count.text = "$Mmin:0$Ssec"
+                            } else timer_count.text = ("$Mmin:$Ssec")
+                        }
+
+                        override fun onFinish() {
+                            setChatInputViewState(ChatInputState.WAITING_SLOW_MODE_END, null)
+                        }
+                    }.start()
+                }
+
+                ChatInputState.WAITING_SLOW_MODE_END -> {
+                    submit_btn.isEnabled = true
+                    submit_btn.isClickable = true
+                    roomChatVieModel.setIsSlowModeTimeOver(true)
+                    timer_count.visibility = View.GONE
+                    character_count.visibility = View.VISIBLE
+                    if (payments_text.text.isEmpty()) {
+                        showEnterChatView()
+                    } else {
+                        showSendChatView()
+                    }
+                }
+            }
+        }
+    }
+
+
+    fun blockUser(userName: String?) {
+        BlockUserBottomSheet.newInstance(
+            userName ?: "user",
+            object : BlockUserBottomSheet.BlockUSerBottomSheetListener {
+                override fun showBlockUserNotification(userName: String?) {
+                    (parentFragment as RoomDetailsContainerFragment).showInternalNotificationView(
+                        "$userName is blocked and won’t be able to see your profile or send you a direct message.",
+                        R.color.turnipLightYellow
+                    )
+
+                }
+            }).show(childFragmentManager, tag)
+    }
+
+
 
 }

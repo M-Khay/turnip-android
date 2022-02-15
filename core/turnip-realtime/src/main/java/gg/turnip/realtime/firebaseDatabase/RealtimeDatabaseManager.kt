@@ -1,6 +1,7 @@
 package gg.turnip.realtime.firebaseDatabase
 
 import android.util.Log
+import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.*
 import gg.turnip.realtime.firebaseDatabase.data.ChatMessage
@@ -62,11 +63,33 @@ class RealtimeDatabaseManager {
         }
     }
 
-    fun unsubscribeToRoomChat(
-        channelKey: String?,
-        clubKey: String?,
-        childEventListener: ChildEventListener
-    ) {
+//<<<<<<< HEAD
+//    fun unsubscribeToRoomChat(
+//        channelKey: String?,
+//        clubKey: String?,
+//        childEventListener: ChildEventListener
+//    ) {
+//=======
+
+
+    fun subscribeToChatSlowMode(channelKey: String?,clubKey : String?, valueEventListener: ValueEventListener ) {
+        if (channelKey != null && clubKey != null) {
+            Log.d(TAG, "subscribeToRoomSlowMode: $channelKey $clubKey")
+            getChatSlowModeObserver(clubKey,channelKey).addValueEventListener(valueEventListener)
+        }
+    }
+
+    fun unsubscribeToChatSlowMode(channelKey: String?,clubKey : String?, valueEventListener: ValueEventListener ) {
+        if (channelKey != null && clubKey != null) {
+            Log.d(TAG, "subscribeToRoomSlowMode: $channelKey $clubKey")
+            getChatSlowModeObserver(channelKey,clubKey).removeEventListener(valueEventListener)
+        }
+    }
+
+
+
+    fun unsubscribeToRoomChat(channelKey: String?,clubKey : String?, childEventListener : ChildEventListener) {
+//>>>>>>> origin/release/4.1.1
         if (channelKey != null && clubKey != null) {
             Log.d(TAG, "unSubscribeToRoomChat: $channelKey $clubKey")
             getRoomChatToObserve(channelKey, clubKey).ref.child("message")
@@ -89,7 +112,16 @@ class RealtimeDatabaseManager {
             .child("watchParty")
     }
 
-    fun authenticate(token: String) {
+//<<<<<<< HEAD
+//    fun authenticate(token: String) {
+//=======
+
+    private fun getChatSlowModeObserver(clubId: String, roomID: String) : Query {
+        return FirebaseDatabase.getInstance().reference.child("room-chat-meta").child(clubId).child(roomID).child("slowModeChatInterval")
+    }
+
+    fun authenticate(token : String) {
+//>>>>>>> origin/release/4.1.1
         FirebaseAuth.getInstance().signInWithCustomToken(token).addOnCompleteListener {
             if (it.isSuccessful) {
                 // Sign in success, update UI with the signed-in user's information
@@ -180,7 +212,6 @@ class RealtimeDatabaseManager {
 
     }
 
-
     fun updateImageMessageData(
         roomID: String?,
         clubId: String?,
@@ -232,22 +263,23 @@ class RealtimeDatabaseManager {
     }
 
 
-    fun setReadOffsetForRoom(
-        userId: String,
-        roomID: String,
-        clubId: String?,
-        readOffsetChat: ReadOffsetChat
-    ) {
-        Log.d(TAG, "setReadOffsetForRoom: $userId $roomID")
+
+    fun setReadOffsetForRoom(userId: String,roomID: String, clubId: String? , readOffsetChat: ReadOffsetChat) {
+        Log.d(TAG, "setReadOffsetForRoom: $userId $roomID $clubId : $readOffsetChat")
         if (clubId != null) {
-            FirebaseDatabase.getInstance().reference.child("room-offset").child(userId)
-                .child(clubId).child(roomID)
-                .setValue(readOffsetChat) { error, reference ->
-                    Log.d(TAG, " setReadOffsetForRoom: $reference $error ")
+            FirebaseDatabase.getInstance().reference.child("room-offset").child(userId).child(clubId).child(roomID)
+                .setValue(readOffsetChat){
+                        error, reference ->
                 }
         }
     }
 
+    fun getCurrentChatCount(channelKey: String?, clubId: String?, onCompleteListener: OnCompleteListener<DataSnapshot?>){
+        if (channelKey != null && clubId != null) {
+            FirebaseDatabase.getInstance().reference.child("room-chat-meta").child(clubId).child(channelKey)
+                .child("counter").get().addOnCompleteListener(onCompleteListener)
+        }
+    }
 
     companion object {
         const val TAG = "RealtimeDatabaseManager"

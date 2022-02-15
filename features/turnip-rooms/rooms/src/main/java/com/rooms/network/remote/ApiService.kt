@@ -9,6 +9,7 @@ import com.rooms.network.data.donation.GetDonationResponse
 import com.rooms.network.data.donation.SendDonationRequest
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.editroom.EditRoomInfoRequest
+import com.rooms.network.data.editroom.ToggleSlowModelRequest
 import com.rooms.network.data.editroom.UpdateHostNote
 import com.rooms.network.data.registration.*
 import com.rooms.network.data.roomChat.ChatImageUploadUrlResponse
@@ -134,6 +135,10 @@ interface ApiService {
 
     @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
     suspend fun editAudioLobbySettings(@Path("roomId") roomId : String, @Body editRoomRequest: EditAudioLobbySettingsRequest): Response<RoomDetailsResponse>
+
+
+    @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
+    suspend fun toggleSlowModeForChats( @Path("roomId") roomId : String, @Body slowModelRequest: ToggleSlowModelRequest) : Response<RoomDetailsResponse>
 
     @PATCH(ApiConstant.UPDATE_CLUB_DETAILS)
     suspend fun updateClubDetails( @Path("clubId") roomId : String, @Body updateRoomInfoRequest: UpdateRoomInfoRequest): Response<Any>

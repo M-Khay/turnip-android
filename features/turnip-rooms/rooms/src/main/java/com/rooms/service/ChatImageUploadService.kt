@@ -343,7 +343,7 @@ class ChatImageUploadService : LifecycleService() {
     ) {
         val requestObject = requestMap[requestId]
         roomChatMessage.objectKey = requestObject?.objectKey
-        roomChatMessage.pushKey = requestObject?.pushKey
+        roomChatMessage.pushKey = requestObject?.pushKey?:""
         val resolution = ImageUtil.getImageResolution(requestObject?.selectedImage, baseContext)
         roomChatMessage.objectProperties =
             ObjectProperties(
@@ -382,7 +382,7 @@ class ChatImageUploadService : LifecycleService() {
     ) {
         val requestObject = requestMap[requestId]
         roomChatMessage.objectKey = requestObject?.objectKey
-        roomChatMessage.pushKey = requestObject?.pushKey
+        roomChatMessage.pushKey = requestObject?.pushKey?:""
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.updateImageMessageStatus(
                 roomID, clubId,
@@ -415,7 +415,7 @@ class ChatImageUploadService : LifecycleService() {
 
         val requestObject = requestMap[requestId]
         roomChatMessage.objectKey = requestObject?.objectKey
-        roomChatMessage.pushKey = requestObject?.pushKey
+        roomChatMessage.pushKey = requestObject?.pushKey?:""
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.updateImageMessageStatus(
                 roomID, clubId,

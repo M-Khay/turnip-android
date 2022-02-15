@@ -59,6 +59,7 @@ class ApiClient(context: Context) {
                             .addHeader("App-Version", Config.getVersionAndBuildNumber(context).first)
                             .addHeader("Build-Number", Config.getVersionAndBuildNumber(context).second)
                             .addHeader("Accept-Language",Config.getDeviceLocale())
+                            .addHeader("Unique-Device-Id", Config.getUniqueDeviceId(context))
                         if (AuthUtils.isUserTokenPresent() && isAuthenticatedRequest(original.url().toString())) {
                             requestBuilder.addHeader(
                                 "Authorization", "Bearer ${AuthUtils.getAccessToken()}"

@@ -47,6 +47,7 @@ object ApiConstant {
     const val RAISE_HAND = "/api/v1/rooms/{roomId}/raise_hand"
     const val UPDATE_ROOM_REACTION = "/api/v1/rooms/{roomId}/interaction"
     const val CREATE_WATCH_PARTY = "/api/v1/rooms/{roomId}/watchParty"
+    const val GET_UPLOAD_URL = "/api/v1/uploadUrl"
 
     private const val AUDIT_LOG_LIMIT = 20
     const val GET_AUDIT_LOGS_ROOM = "/api/v1/rooms/{roomId}/activityLog?page={number}&limit=$AUDIT_LOG_LIMIT"

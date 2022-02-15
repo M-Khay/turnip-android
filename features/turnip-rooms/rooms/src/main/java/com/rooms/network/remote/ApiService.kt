@@ -12,6 +12,7 @@ import com.rooms.network.data.editroom.EditRoomInfoRequest
 import com.rooms.network.data.editroom.ToggleSlowModelRequest
 import com.rooms.network.data.editroom.UpdateHostNote
 import com.rooms.network.data.registration.*
+import com.rooms.network.data.roomChat.ChatImageUploadUrlResponse
 import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
@@ -24,6 +25,8 @@ import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.remote.data.*
 import com.rooms.network.reportUser.ReportUserRequest
+import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
+import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.*
@@ -227,6 +230,20 @@ interface ApiService {
         @Path("roomId") roomId: String,
     ): Response<Any>
 
+    @GET(ApiConstant.GET_UPLOAD_URL)
+    suspend fun getUploadUrl(
+        @Query("mimeType") mimeType : String,
+        @Query("size") size : Long,
+        @Query("reason") reason : String,
+        @Query("roomId") roomId : String,
+        @Query("clubId") clubId : String)
+    : Response<ChatImageUploadUrlResponse>
+
+    @PUT
+    suspend fun uploadImageChat(
+        @Url uploadUrl: String,
+        @Body image: RequestBody
+    ): Response<ResponseBody>
     @GET(ApiConstant.GET_AUDIT_LOGS_ROOM)
     suspend fun fetchAuditLogsRoom(
         @Path("roomId") roomId: String,

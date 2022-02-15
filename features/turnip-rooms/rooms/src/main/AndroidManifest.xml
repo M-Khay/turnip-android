@@ -3,5 +3,6 @@
 
     <application>
         <service android:name="com.rooms.service.RoomService" android:exported="false" />
+        <service android:name="com.rooms.service.ChatImageUploadService" android:exported="false" />
     </application>
 </manifest>

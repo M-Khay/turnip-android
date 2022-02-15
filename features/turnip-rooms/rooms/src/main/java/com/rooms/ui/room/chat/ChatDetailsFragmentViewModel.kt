@@ -1,26 +1,32 @@
 package com.rooms.ui.room.chat
 
 import android.app.Application
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import com.google.firebase.database.ChildEventListener
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
+import com.rooms.service.ChatImageUploadService
+import com.rooms.util.ImageUtil
 import com.google.firebase.database.ValueEventListener
 import com.rooms.network.remote.ApiClient
+import com.rooms.ui.room.chat.RoomChatFragment.Companion.TAG
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
-import gg.turnip.realtime.firebaseDatabase.data.ChatMessage
-import gg.turnip.realtime.firebaseDatabase.data.ReadOffsetChat
+import gg.turnip.realtime.firebaseDatabase.data.*
+import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
+import gg.turnip.streamer.utils.Prefs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlin.coroutines.CoroutineContext
 
 class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(context) {
-
 
     private val repository = ApiClient(context)
     private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
@@ -29,7 +35,6 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     val roomChatFirebaseData: MutableLiveData<MutableList<RoomChatMessage>> = MutableLiveData()
     val chatSlowModeValue: MutableLiveData<Boolean> = MutableLiveData()
 
-    private val messages: MutableList<RoomChatMessage> = mutableListOf()
 
     private var lastSentMessage: RoomChatMessage? = null
 
@@ -37,6 +42,11 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     private var slowModeTimeOut: Int = 0
 
     private var isSlowModeTimeOver = true
+
+    private val messages: MutableList<RoomChatMessage> = mutableListOf()
+
+    private var roomId: String? = null
+    private var clubId: String? = null
 
     private var chatInputViewState: RoomChatFragment.ChatInputState =
         RoomChatFragment.ChatInputState.INITIALIZED
@@ -53,21 +63,39 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         }
 
     }
+
     private val roomChatChildListener: ChildEventListener = object : ChildEventListener {
 
         override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
             val data = snapshot.getValue(RoomChatMessage::class.java)
             if (data != null && messages.find { it.pushKey == data.pushKey } == null)
-                messages.add(data)
-            roomChatFirebaseData.postValue(messages)
-            Log.d(TAG, "onChildAdded:  $data")
+                if (data.status == "success" || data.status.isNullOrEmpty() || data.senderId == Prefs.getString(
+                        Constants.USER_ID
+                    )
+                ) {
+                    data.roomId = roomId
+                    data.clubId = clubId
+                    messages.add(data)
+                    roomChatFirebaseData.postValue(messages)
+                    Log.d(TAG, "onChildAdded:  $data")
+                }
         }
 
         override fun onChildChanged(snapshot: DataSnapshot, previousChildName: String?) {
             val data = snapshot.getValue(RoomChatMessage::class.java)
             data?.let { message ->
-                val index = messages.indexOfFirst { it.pushKey == message.pushKey }
-                messages[index] = message
+                if (data.status == "success" || data.status.isNullOrEmpty() || data.senderId == Prefs.getString(
+                        Constants.USER_ID
+                    )
+                ) {
+
+                    val index = messages.indexOfFirst { it.pushKey == message.pushKey }
+                    if (index == -1) {
+                        messages.add(data)
+                    } else {
+                        messages[index] = message
+                    }
+                }
             }
             roomChatFirebaseData.postValue(messages)
         }
@@ -75,7 +103,8 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         override fun onChildRemoved(snapshot: DataSnapshot) {
             val data = snapshot.getValue(RoomChatMessage::class.java)
             Log.d(TAG, "onChildRemoved:  $data")
-            messages.remove(data)
+            val deletedMessage = messages.find { it.pushKey == data?.pushKey }
+            messages.remove(deletedMessage)
             roomChatFirebaseData.postValue(messages)
         }
 
@@ -92,11 +121,15 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     fun subscribeToFirebaseDB(channelKey: String?, clubId: String?) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.subscribeToRoomChat(channelKey, clubId, roomChatChildListener)
-
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.subscribeToChatSlowMode(channelKey, clubId, slowModeValueListener)
 
+        this.roomId = channelKey
+        this.clubId = clubId
     }
+
+
+
 
     fun unSubscribeToFirebaseDB(channelKey: String?, clubId: String?) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
@@ -159,6 +192,102 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         return chatInputViewState
     }
 
+    fun sendImageMessage(
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: RoomChatMessage,
+        imageChatMessageData: ImageChatMessageData,
+        selectedImage: Uri?
+    ) {
+        selectedImage?.let {
+            roomChatMessage.roomId = roomID
+            roomChatMessage.clubId = clubId
+            val resolution = ImageUtil.getImageResolution(selectedImage, context)
+            roomChatMessage.objectProperties =
+                ObjectProperties(resolution.first, resolution.second, selectedImage.toString())
+
+            var imageMessageKeys: Pair<String?, String?>? = null
+
+            imageMessageKeys =
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+                    ?.sendImageMessage(
+                        roomID, clubId,
+                        ChatMessage(
+                            "",
+                            roomChatMessage.message,
+                            roomChatMessage.sender,
+                            roomChatMessage.serverTimestamp,
+                            roomChatMessage.clientTimestamp,
+                            roomChatMessage.profilePic,
+                            false,
+                            roomChatMessage.senderId,
+                            type = ChatMessageType.IMAGE.value,
+                            status = MessageStatus.SENDING.value,
+                            objectProperties = roomChatMessage.objectProperties
+                        ),
+                        imageChatMessageData
+                    )
+            startImageUploadService(
+                roomID,
+                clubId,
+                selectedImage,
+                roomChatMessage,
+                imageMessageKeys?.first!!,
+                imageMessageKeys.second!!,
+                ChatImageUploadService.Action.UPLOAD_SINGLE_IMAGE
+            )
+        }
+    }
+
+    fun retrySendingImageMessage(
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: RoomChatMessage,
+        imageChatMessageData: ImageChatMessageData,
+        selectedImage: Uri?
+    ) {
+        selectedImage?.let {
+
+            roomChatMessage.roomId = roomID
+            roomChatMessage.clubId = clubId
+            val resolution = ImageUtil.getImageResolution(selectedImage, context)
+            roomChatMessage.objectProperties =
+                ObjectProperties(resolution.first, resolution.second, selectedImage.toString())
+            startImageUploadService(
+                roomID,
+                clubId,
+                selectedImage,
+                roomChatMessage,
+                roomChatMessage.pushKey!!,
+                roomChatMessage.objectKey!!,
+                ChatImageUploadService.Action.RETRY_UPLOAD_SINGLE_IMAGE
+            )
+        }
+
+    }
+
+    private fun startImageUploadService(
+        roomId: String?,
+        clubId: String?,
+        selectedImage: Uri,
+        roomChatMessage: RoomChatMessage,
+        pushKey: String,
+        objectKey: String,
+        action: ChatImageUploadService.Action
+    ) {
+        val uploadImageData = Bundle()
+        uploadImageData.putString(ChatImageUploadService.PUSH_KEY, pushKey)
+        uploadImageData.putString(ChatImageUploadService.OBJECT_KEY, objectKey)
+        uploadImageData.putParcelable(ChatImageUploadService.SELECTED_IMAGE_URI, selectedImage)
+        uploadImageData.putString(ChatImageUploadService.CLUB_ID, clubId ?: "")
+        uploadImageData.putString(ChatImageUploadService.ROOM_ID, roomId ?: "")
+        uploadImageData.putSerializable(ChatImageUploadService.ROOM_CHAT_MESSAGE, roomChatMessage)
+
+        context.startService(Intent(context, ChatImageUploadService::class.java).apply {
+            this.action = action.name
+        }.putExtras(uploadImageData))
+    }
+
     fun setSameChatTimeOut(value: Int) {
         sameChatTimeOut = value * 1000 // time in milliseconds.
     }
@@ -194,7 +323,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
             ?.deleteChatMessageNode(roomID, clubId, pushKey)
     }
 
-    fun getPushKeyForItem(pos: Int): String {
+    fun getPushKeyForItem(pos: Int): String? {
         if (messages.size > pos && pos >= 0) {
             return messages[pos].pushKey
         }

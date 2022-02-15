@@ -124,6 +124,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         val params = youtube_player_view_container.layoutParams
         if (isLandscapeMode(this)) {
             info_container.visibility = View.GONE
+            viewPager.visibility = View.GONE
             val height = getScreenHeight()
             val width = getScreenWidth()
             Log.d(TAG, "updateOnOrientation: height $height width : $width")
@@ -131,6 +132,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         } else {
             params.height = FrameLayout.LayoutParams.WRAP_CONTENT
             info_container.visibility = View.VISIBLE
+            viewPager.visibility = View.VISIBLE
         }
         customPlayerUiController?.toggleFullScreen()
         youtube_player_view_container.layoutParams = params

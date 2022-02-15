@@ -10,7 +10,7 @@
         android:id="@+id/back_icon"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:srcCompat="@drawable/ic_back_arrow"
+        app:srcCompat="@drawable/back_grey"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"/>
 
@@ -19,11 +19,14 @@
         android:layout_height="wrap_content"
         app:layout_constraintTop_toTopOf="@id/back_icon"
         app:layout_constraintStart_toEndOf="@id/back_icon"
+        app:layout_constraintBottom_toBottomOf="@id/back_icon"
         android:text="@string/audit_log"
-        style="@style/SpaceSemiBold16spWhiteNormal"
+        style="@style/Space16spWhiteBold"
         android:layout_marginStart="@dimen/sixteen_dp"/>
 
+
     <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/audit_logs_view"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         app:layout_constraintTop_toBottomOf="@id/back_icon"

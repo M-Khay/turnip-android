@@ -106,6 +106,8 @@ class RoomOptionDialogFragment(
             edit_icon.visibility = View.GONE
             chat_settings.visibility = View.GONE
             chat_settings_icon.visibility = View.GONE
+            room_audit.visibility = View.GONE
+            room_audit.visibility = View.GONE
         }
 
         if (roomType == RoomType.CHAT) {

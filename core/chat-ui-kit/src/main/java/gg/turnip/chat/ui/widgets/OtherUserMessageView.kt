@@ -1,16 +1,17 @@
 package gg.turnip.chat.ui.widgets
 
 import android.content.Context
-import gg.turnip.chat.ui.R
 import android.util.AttributeSet
-import androidx.databinding.DataBindingUtil
 import android.view.LayoutInflater
 import android.view.View
-import gg.turnip.chat.ui.data.RoomChatMessage
+import androidx.databinding.DataBindingUtil
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
+import gg.turnip.chat.ui.R
+import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.ui.databinding.SbViewOtherUserMessageComponentBinding
+import gg.turnip.chat.util.DateTimeUtil.getChatMessageTimeStamp
 
 class OtherUserMessageView @JvmOverloads constructor(
     context: Context,
@@ -110,6 +111,8 @@ class OtherUserMessageView @JvmOverloads constructor(
                     .transform(CenterCrop(), RoundedCorners(40))
             )
             .into(binding!!.userImage)
+        binding!!.timeStamp.text = getChatMessageTimeStamp(message.clientTimestamp)
+
     }
 
     init {

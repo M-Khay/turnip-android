@@ -63,14 +63,12 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private var cameraManager: TurnipCameraManager? = null
     private var rootView: View? = null
-    private var firstLoad: Boolean = true
     var additionalPermissionView : AdditionalPermissionOverlay? = null
 
 
     @SuppressLint("SourceLockedOrientationActivity")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        firstLoad = savedInstanceState == null
         if (!BalloonUtils.isLandscapeMode(activity)) {
             requireActivity().requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         }
@@ -83,9 +81,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
         val decorView = requireActivity().window.decorView
         val uiOptions = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
         decorView.systemUiVisibility = uiOptions
-        if (!firstLoad) {
-            requireActivity().requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-        }
+        requireActivity().requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         viewModel.overlayUpdated = false
 
     }
@@ -133,16 +129,15 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
         } catch (ome: OutOfMemoryError) {
             // do nothing.
         }
-        if (BalloonUtils.isLandscapeMode(activity)) {
-            if (sharedViewModel.infobarModel.overlayDownloadState.value == InfoBarModel.Companion.DownloadState.DOWNLOADING) loading_view.visibility =
+
+        if (sharedViewModel.infobarModel.overlayDownloadState.value == InfoBarModel.Companion.DownloadState.DOWNLOADING) loading_view.visibility =
                 View.VISIBLE
-            wireListener()
-            wireObserver()
+        wireListener()
+        wireObserver()
             // setting up previously selected options for streaming like infoBar,micEnabled,cam
             setUpPreviousSelections()
 
-            showAnimatedOverlayOnboarding()
-        }
+        showAnimatedOverlayOnboarding()
 
         viewModel.getOverlayInfo()
 
@@ -190,18 +185,14 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
     override fun onResume() {
         super.onResume()
         App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
-        if (!firstLoad) {
-            cameraManager?.startCamera()
-        }
+        cameraManager?.startCamera()
     }
 
     override fun onStop() {
         super.onStop()
         viewModel.shouldCreateStream(false)
         enableStartStreamingButton(true)
-        if (!firstLoad) {
-            cameraManager?.stopCamera()
-        }
+        cameraManager?.stopCamera()
     }
 
     private fun setupOrientationListener() {

@@ -358,6 +358,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         imageTitle = "Tap to select" // image selection title
                         doneButtonText = "DONE"
                         isShowCamera = false
+                        isIncludeAnimation = true
                         // done button text
                     }
                 )

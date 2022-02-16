@@ -33,6 +33,17 @@
             tools:text="This is My Name" />
 
         <TextView
+            android:id="@+id/timeStamp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="11:54 a.m"
+            android:layout_marginStart="@dimen/eight_dp"
+            style="@style/SpaceMedium10spGreyMediumNormal"
+            app:layout_constraintBottom_toBottomOf="@id/userName"
+            app:layout_constraintTop_toTopOf="@id/userName"
+            app:layout_constraintStart_toEndOf="@id/userName"
+            />
+        <TextView
             android:id="@+id/message"
             style="@style/SpaceMedium16spWhiteNormal"
             android:layout_width="wrap_content"

@@ -69,7 +69,7 @@ class AuditLogsViewModel(val context: Application) : AndroidViewModel(context) {
 
     companion object {
         const val TAG = "AuditLogsViewModel"
-        const val PAGE_ITEM_LIMIT = 5
+        const val PAGE_ITEM_LIMIT = 20
     }
 
 }

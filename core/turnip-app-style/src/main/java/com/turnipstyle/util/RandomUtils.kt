@@ -7,6 +7,8 @@ import android.content.Intent
 import android.net.Uri
 import kotlin.math.roundToInt
 import android.R.attr.path
+import android.content.res.Configuration
+import androidx.fragment.app.Fragment
 import java.util.regex.Matcher
 import java.util.regex.Pattern
 
@@ -58,4 +60,10 @@ object RandomUtils {
         }
         return ""
     }
+
+    fun isLandscapeMode(fragment : Fragment): Boolean {
+        val currentOrientation = fragment.resources.configuration.orientation
+        return currentOrientation == Configuration.ORIENTATION_LANDSCAPE
+    }
+
 }

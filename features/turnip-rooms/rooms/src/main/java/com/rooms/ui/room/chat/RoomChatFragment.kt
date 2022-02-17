@@ -135,7 +135,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     profilePic,
                     deleted = false,
                     senderId = Prefs.getString(Constants.USER_ID),
-                    status = "sending"
+                    status = MessageStatus.SENDING.value
                 ),
                 ImageChatMessageData("", "", ""),
                 selectedImage?.uri
@@ -358,6 +358,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         imageTitle = "Tap to select" // image selection title
                         doneButtonText = "DONE"
                         isShowCamera = false
+                        isIncludeAnimation = true
                         // done button text
                     }
                 )

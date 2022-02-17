@@ -207,8 +207,8 @@ class ChatImageUploadService : LifecycleService() {
                 requestObject?.roomChatMessage!!,
                 ImageChatMessageData(
                     "",
-                    requestObject?.chatImageUploadUrlResponse?.data?.uploadUrl ?: "",
-                    requestObject?.chatImageUploadUrlResponse?.data?.uploadUrlThumbnail ?: ""
+                    requestObject?.chatImageUploadUrlResponse?.data?.uploadUrl?.split("?")?.get(0)?: "",
+                    requestObject?.chatImageUploadUrlResponse?.data?.uploadUrlThumbnail?.split("?")?.get(0) ?: ""
                 )
             )
 

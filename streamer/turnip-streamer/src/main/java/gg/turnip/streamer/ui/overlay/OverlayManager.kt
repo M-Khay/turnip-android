@@ -1069,9 +1069,9 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
             height = 48F
             width = 48F
         }
-        camera_view_container.apply {
+        camera_view_container?.apply {
             val params: ViewGroup.LayoutParams =
-                this!!.layoutParams as ViewGroup.LayoutParams
+                this.layoutParams as ViewGroup.LayoutParams
             params.height = Config.changeDPtoPixels(
                 height,
                 context = this.context

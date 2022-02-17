@@ -20,6 +20,7 @@ class RecorderExpandedOverlay(
     listener: OverlayManager.RecordingListener?
 ) : View.OnClickListener {
     private var overlayVisible = false
+    private var overlayWrapperVisible = false
         private set
 
     private var overlayView: View? = null
@@ -76,6 +77,7 @@ class RecorderExpandedOverlay(
             Gravity.TOP or Gravity.LEFT
         params.x = 0
         params.y = 0
+        overlayWrapperVisible = true
         windowManager.addView(overlayUIViewWrapper, params)
     }
     fun toggleOverlayView(initialState: InitialState) {
@@ -184,8 +186,11 @@ class RecorderExpandedOverlay(
     }
 
     fun removeOverlayWrapper() {
-        overlayUIViewWrapper?.run {
-            windowManager.removeView(this)
+        if (overlayWrapperVisible) {
+            overlayWrapperVisible = false
+            overlayUIViewWrapper?.run {
+                windowManager.removeView(this)
+            }
         }
     }
 

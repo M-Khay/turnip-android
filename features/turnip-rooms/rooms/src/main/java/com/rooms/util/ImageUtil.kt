@@ -69,7 +69,6 @@ object ImageUtil {
         return Pair(0, 0)
     }
 
-
     fun scaleBitmap(imageUri: Uri, maxBytes: Long, context: Context): File? {
         val input = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             imageUri?.let {
@@ -83,6 +82,7 @@ object ImageUtil {
         } else {
             MediaStore.Images.Media.getBitmap(context.contentResolver, imageUri)
         }
+
         val currentWidth = input.width
         val currentHeight = input.height
         val currentPixels = currentWidth * currentHeight
@@ -93,23 +93,13 @@ object ImageUtil {
             // Already correct size:
             return bitmapToFile(input, "thumbnail.jpeg", context)
         }
+
         // Scaling factor when maintaining aspect ratio is the square root since x and y have a relation:
         val scaleFactor = Math.sqrt(maxPixels / currentPixels.toDouble())
         val newWidthPx = Math.floor(currentWidth * scaleFactor).toInt()
         val newHeightPx = Math.floor(currentHeight * scaleFactor).toInt()
-//        Log.d(
-//            "Scaled bitmap sizes are %1\$s x %2\$s when original sizes are %3\$s x %4\$s and currentPixels %5\$s and maxPixels %6\$s and scaled total pixels are: %7\$s",
-//            newWidthPx,
-//            newHeightPx,
-//            currentWidth,
-//            currentHeight,
-//            currentPixels,
-//            maxPixels,
-//            newWidthPx * newHeightPx
-//        )
 
         val resultingBitmap = Bitmap.createScaledBitmap(input, newWidthPx, newHeightPx, true)
-        resultingBitmap.byteCount
 
         return bitmapToFile(resultingBitmap, "thumbnail.jpeg", context)
     }

@@ -173,21 +173,29 @@ class ChatImageUploadService : LifecycleService() {
     }
 
     private fun wireObserver() {
-        getUploadUrlResponse.observe(this, {
+        getUploadUrlResponse.observe(this) {
             Log.d("ImageUpload", it.data.toString())
             val request = requestMap[it.data?.requestId]
             request?.chatImageUploadUrlResponse = it
             val bitmap = requestMap[it.data?.requestId]?.roomChatMessage?.objectProperties?.localUri
 
-            val thumbnailBitmapFile =
-                ImageUtil.scaleBitmap(Uri.parse(bitmap!!), 1024 * 8, baseContext)
+            try {
+                val thumbnailBitmapFile =
+                    ImageUtil.scaleBitmap(Uri.parse(bitmap!!), 1024 * 8, baseContext)
 
-            thumbnailBitmapFile?.let { it1 ->
-                uploadThumbnailImage(
-                    1, it.data?.uploadUrlThumbnail ?: "",
-                    it1,
-                    baseContext
-                )
+                thumbnailBitmapFile?.let { it1 ->
+                    uploadThumbnailImage(
+                        1, it.data?.uploadUrlThumbnail ?: "",
+                        it1,
+                        baseContext
+                    )
+                }
+            }catch (oome: OutOfMemoryError ){
+                Log.d("ChatImageUploadService","Out of memory exception")
+
+            }
+            catch (e :Exception){
+                Log.d("ChatImageUploadService",e.localizedMessage)
             }
             uploadImage(
                 it.data?.requestId!!,
@@ -195,7 +203,7 @@ class ChatImageUploadService : LifecycleService() {
                 File(ImageUtil.getFilePath(Uri.parse(bitmap!!), baseContext)),
                 baseContext
             )
-        })
+        }
 
         uploadImageResponse.observe(this, {
             Log.d("ImageUpload", "$it")

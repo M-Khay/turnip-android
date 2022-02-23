@@ -22,13 +22,13 @@ data class ChatMessage(
 )
 
 @Keep
-data class ImageChatMessageData(val caption : String? = ""
-                                , val imageUrl:String? = "", val thumbnailUrl:String?="")
+data class ImageChatMessageData(val caption : String? = "", val imageUrl:String? = "", val thumbnailUrl:String?="")
 
 @Keep
 enum class ChatMessageType(val value: String){
     CHAT("chat"),
-    IMAGE("image")
+    IMAGE("image"),
+    FILE("file")
 }
 
 @Keep

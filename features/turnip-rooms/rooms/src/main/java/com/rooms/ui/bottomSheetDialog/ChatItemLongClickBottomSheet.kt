@@ -19,6 +19,7 @@ class ChatItemLongClickBottomSheet : BottomSheetDialogFragment(), View.OnClickLi
     interface ChatItemBottomSheetListener {
         fun onDeleteClicked(pushKey: String?,message: RoomChatMessage?)
         fun onCopyClicked(message: String?)
+        fun onDownloadClicked(message: RoomChatMessage?)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,7 +50,16 @@ class ChatItemLongClickBottomSheet : BottomSheetDialogFragment(), View.OnClickLi
             dismiss()
         }
         tv_delete.setOnClickListener {
-            listener?.onDeleteClicked(pushKey,message)
+            listener?.onDeleteClicked(pushKey, message)
+            dismiss()
+        }
+
+        ic_download.setOnClickListener {
+            listener?.onDownloadClicked( message)
+            dismiss()
+        }
+        tv_download.setOnClickListener {
+            listener?.onDownloadClicked( message)
             dismiss()
         }
 
@@ -59,6 +69,9 @@ class ChatItemLongClickBottomSheet : BottomSheetDialogFragment(), View.OnClickLi
         if(message?.type == "image"){
             ic_copy.visibility = View.GONE
             tv_chat.visibility = View.GONE
+        }else{
+            ic_download.visibility = View.GONE
+            tv_download.visibility = View.GONE
         }
         if(showDelete == true){
             ic_delete.visibility = View.VISIBLE
@@ -88,6 +101,10 @@ class ChatItemLongClickBottomSheet : BottomSheetDialogFragment(), View.OnClickLi
             }
             R.id.ic_delete, R.id.tv_delete -> {
                 listener?.onDeleteClicked(pushKey, message)
+            }
+            R.id.ic_download, R.id.tv_download ->{
+                listener?.onDeleteClicked(pushKey, message)
+
             }
         }
     }

@@ -270,6 +270,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     }
 
     override fun onNewIntent(intent: Intent?) {
+        Log.d(TAG, "onNewIntent:${intent?.extras}")
         super.onNewIntent(intent)
         intent?.let {
             when {

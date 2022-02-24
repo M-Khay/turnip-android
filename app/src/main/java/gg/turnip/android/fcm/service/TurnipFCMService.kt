@@ -1,5 +1,7 @@
 package gg.turnip.android.fcm.service
 
+import android.app.PendingIntent
+import android.content.Intent
 import android.provider.Settings
 import android.util.Log
 import com.google.firebase.messaging.FirebaseMessagingService
@@ -7,12 +9,25 @@ import com.google.firebase.messaging.RemoteMessage
 import com.rooms.network.remote.ApiConstant
 import gg.turnip.android.network.ApiClient
 import gg.turnip.android.network.data.SyncFCMTokenRequest
+import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.util.Constants
 import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.coroutines.*
 import kotlin.coroutines.CoroutineContext
+import android.app.NotificationManager
+
+import android.content.Context
+
+import android.media.RingtoneManager
+import android.net.Uri
+import androidx.core.app.NotificationCompat
+import com.example.rooms_ui.R
+import java.lang.Exception
+import android.app.NotificationChannel
+
+import android.os.Build
 
 class TurnipFCMService : FirebaseMessagingService() {
 
@@ -46,13 +61,70 @@ class TurnipFCMService : FirebaseMessagingService() {
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
-        super.onMessageReceived(message)
         Log.d(TAG, "onMessageReceived: ${message.data}")
+        sendNotification(message)
+        //super.onMessageReceived(message)
+    }
+
+    private fun sendNotification(message: RemoteMessage) {
+        try {
+            val title = message.data.get("title")
+            val body = message.data.get("description")
+            val action = message.data.get("action")
+            val deeplink = message.data.get("deepLink")
+
+        val intent =  PendingIntent.getActivity(applicationContext, 0,
+            getIntentForAction(deeplink, action), PendingIntent.FLAG_UPDATE_CURRENT)
+
+        val defaultSoundUri: Uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+        val notificationBuilder: NotificationCompat.Builder = NotificationCompat.Builder(this,CHANNEL_ID_WATCH_PARTY )
+            .setSmallIcon(R.drawable.ic_turnip_small)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setSound(defaultSoundUri)
+            .setContentIntent(intent)
+
+        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val channelId = CHANNEL_ID
+                val channel = NotificationChannel(
+                    channelId,
+                    "Watch Party Notification",
+                    NotificationManager.IMPORTANCE_DEFAULT
+                )
+                notificationManager.createNotificationChannel(channel)
+                notificationBuilder.setChannelId(channelId)
+            }
+
+            notificationManager.notify(1 /* ID of notification */, notificationBuilder.build())
+
+        } catch (e: Exception) {
+            Log.e(TAG, "sendNotification: ${e.localizedMessage}", e)
+        }
+
+
+    }
+
+    private fun getIntentForAction(deeplink: String?, action: String?) : Intent {
+        val intent = Intent(applicationContext, HomeActivity::class.java)
+        if (action == "openRoom") {
+            intent.apply {
+                data = Uri.parse(deeplink)
+                setAction(Intent.ACTION_MAIN)
+                addCategory(Intent.CATEGORY_LAUNCHER)
+            }
+        }
+        return intent
     }
 
 
     companion object {
         const val TAG = "TurnipFCMService"
+        const val CHANNEL_ID_WATCH_PARTY = "12233"
+        const val CHANNEL_ID = "WATCH_PARTY_NOTIFY"
     }
 
 }

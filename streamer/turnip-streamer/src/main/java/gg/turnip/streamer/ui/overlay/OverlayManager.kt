@@ -43,6 +43,7 @@ import com.squareup.moshi.Moshi
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
+import gg.turnip.android.recorder_api.Status
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.*
 import gg.turnip.streamer.R
@@ -50,9 +51,11 @@ import gg.turnip.streamer.camera.TurnipCameraManager
 import gg.turnip.streamer.donation.DonationEffect
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.network.remote.ApiClient
+import gg.turnip.streamer.service.StreamService
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedOverlay
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedOverlayViewModel
 import gg.turnip.streamer.ui.overlay.expanded.ExpandedPortraitOverlay
+import gg.turnip.streamer.ui.overlay.expanded.RecorderExpandedOverlay
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatOverlayViewModel
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatReplyOverlayModel
@@ -131,7 +134,7 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
             }
     }
 
-    interface OverlayListener {
+    interface OverlayListener : RecordingListener {
         fun startStream()
         fun stopStreamAndService()
         fun stopInactiveStreamAndService()
@@ -151,13 +154,21 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
         fun sendChatReply(chatReplyOverlayModel: ChatReplyOverlayModel)
         fun getFrameDropData(): LiveData<Long>
         fun showStopStreamDialog()
-        fun showStopRecordingDialog()
         fun forceReconnect()
         fun embedDonationEffect(donationEffect: DonationEffect)
+    }
+
+    interface RecordingListener {
         fun startRecording()
         fun stopRecording()
         fun isRecording(): Boolean
         fun isRecordingStopped(): Boolean
+        fun showStopRecordingDialog()
+        fun muteRecorder()
+        fun unMuteRecorder()
+        fun pauseRecorder()
+        fun resumeRecorder()
+        fun recordingState() : Status
     }
 
     private val viewModel = OverlaySharedViewModel()
@@ -189,6 +200,7 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
 
     private var expandedOverlay: ExpandedOverlay? = null
     private var expandedPortraitOverlay: ExpandedPortraitOverlay? = null
+    private var recorderExpandedOverlay: RecorderExpandedOverlay? = null
     private var dndEnabledByApp: Boolean = false
     private fun bubbleViewInitialParams(flag: Int) = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
@@ -407,8 +419,12 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
         shouldUpdateUI = true
         if (orientation == Configuration.ORIENTATION_PORTRAIT) {
             expandedOverlay?.removeView()
+            recorderExpandedOverlay?.removeOverlay()
+            recorderExpandedOverlay?.removeOverlayWrapper()
         } else if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
             expandedPortraitOverlay?.removeView()
+            recorderExpandedOverlay?.removeOverlay()
+            recorderExpandedOverlay?.removeOverlayWrapper()
         }
     }
 
@@ -472,6 +488,21 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
                 OverlayFooterPanelViewModel.Controller.FORCE_RECONNECT -> {
                     listener?.forceReconnect()
                 }
+                OverlayFooterPanelViewModel.Controller.RECORDER_STOP -> {
+                    listener?.showStopRecordingDialog()
+                }
+                OverlayFooterPanelViewModel.Controller.RECORDER_MUTE_MIC -> {
+                    listener?.muteRecorder()
+                }
+                OverlayFooterPanelViewModel.Controller.RECORDER_UNMUTE_MIC -> {
+                    listener?.unMuteRecorder()
+                }
+                OverlayFooterPanelViewModel.Controller.RECORDER_PAUSE -> {
+                    listener?.pauseRecorder()
+                }
+                OverlayFooterPanelViewModel.Controller.RECORDER_RESUME -> {
+                    listener?.resumeRecorder()
+                }
             }
         })
         viewModel.getInternalAudioObservable().observe(lifecycleOwner, Observer {
@@ -506,50 +537,57 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
         this.expandedPortraitOverlay?.updateBitrateFactor(this.selectedBitrateFactor)
     }
 
-    fun setupOverlayExpandedView() {
+    fun setupOverlayExpandedView(screenCaptureType: StreamService.ScreenCaptureType) {
+        when(screenCaptureType) {
+            StreamService.ScreenCaptureType.STREAMING -> {
+                expandedOverlay = ExpandedOverlay(
+                    context,
+                    lifecycleOwner,
+                    this,
+                    viewModel,
+                    chatViewModel,
+                    donationViewModel,
+                    subscriberViewModel,
+                    roomViewModel,
+                    expandedOverlayViewModel,
+                    micOn,
+                    cameraOn,
+                    screenShareOn,
+                    internalAudioPercentage,
+                    selectedBitrateFactor,
+                    listener?.getSelectedResolution(),
+                    repository
 
-            expandedOverlay = ExpandedOverlay(
-                context,
-                lifecycleOwner,
-                this,
-                viewModel,
-                chatViewModel,
-                donationViewModel,
-                subscriberViewModel,
-                roomViewModel,
-                expandedOverlayViewModel,
-                micOn,
-                cameraOn,
-                screenShareOn,
-                internalAudioPercentage,
-                selectedBitrateFactor,
-                listener?.getSelectedResolution(),
-                repository
+                ) {
+                    listener?.isStreaming() ?: false
+                }
+                expandedPortraitOverlay = ExpandedPortraitOverlay(
+                    context,
+                    lifecycleOwner,
+                    this,
+                    viewModel,
+                    chatViewModel,
+                    donationViewModel,
+                    subscriberViewModel,
+                    roomViewModel,
+                    expandedOverlayViewModel,
+                    micOn,
+                    cameraOn,
+                    screenShareOn,
+                    internalAudioPercentage,
+                    selectedBitrateFactor,
+                    listener?.getSelectedResolution(),
+                    repository
+                ) {
+                    listener?.isStreaming() ?: false
+                }
 
-            ) {
-                listener?.isStreaming() ?: false
             }
-            expandedPortraitOverlay = ExpandedPortraitOverlay(
-                context,
-                lifecycleOwner,
-                this,
-                viewModel,
-                chatViewModel,
-                donationViewModel,
-                subscriberViewModel,
-                roomViewModel,
-                expandedOverlayViewModel,
-                micOn,
-                cameraOn,
-                screenShareOn,
-                internalAudioPercentage,
-                selectedBitrateFactor,
-                listener?.getSelectedResolution(),
-                repository
-            ) {
-                listener?.isStreaming() ?: false
-            }
 
+            StreamService.ScreenCaptureType.RECORDING -> {
+                recorderExpandedOverlay = RecorderExpandedOverlay(context, lifecycleOwner,viewModel, listener)
+            }
+        }
     }
 
     fun setUpBubbleViewLiveStreaming(layoutId: Int) {
@@ -733,6 +771,12 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
         floatingView = LayoutInflater.from(context).inflate(layoutId, null)
         live = floatingView?.findViewById(R.id.live)
         play = floatingView?.findViewById(R.id.play_button_icon)
+        live?.startAnimation(
+            AnimationUtils.loadAnimation(
+                context,
+                R.anim.overlay_live_background_anim
+            )
+        )
 //        recordingProgressBar = floatingView?.findViewById(R.id.progress_bar)
 
         streamControl = floatingView?.findViewById<View>(R.id.stream_control)
@@ -787,10 +831,46 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
                             //The check for Xdiff <10 && YDiff< 10 because sometime elements moves a little while clicking.
                             //So that is click event.
                             if (Xdiff < 10 && Ydiff < 10) {
-                                listener?.run {
-                                  toggleRecordingPlay()
+                                // TODO: if recording in progress then show control block at specific positions
+                                    it.height
+
+
+
+                                if (listener?.isRecordingStopped() == false) {
+                                    /*streamControl?.background = if (listener?.isRecording()) {
+                                        context.getDrawable(R.drawable.start_stream)
+                                    } else {
+                                        live?.visibility = View.VISIBLE
+                                        play?.setBackgroundResource(R.drawable.stop_stream)
+                                        context.getDrawable(R.drawable.stop_stream)
+                                    }*/
+
+                                    if (listener?.isRecording()) {
+                                        Log.d("REcorder", "Current recorder state ${listener?.recordingState().name}")
+                                        recorderExpandedOverlay?.toggleOverlayView(
+                                            RecorderExpandedOverlay.InitialState(
+                                                mic = false,
+                                                recordingState = if (listener?.recordingState() == Status.PAUSED)
+                                                    RecorderExpandedOverlay.RecordingState.PAUSE
+                                                else RecorderExpandedOverlay.RecordingState.RECORDING,
+                                                0,
+                                                Pair(
+                                                    initialX + (event.rawX - initialTouchX),
+                                                    initialY + (event.rawY - initialTouchY)
+                                                ),
+                                                Pair(it.measuredWidth, it.measuredHeight)
+                                            ))
+
+//                                        listener.showStopRecordingDialog()
+                                    } else {
+                                        listener?.startRecording()
+                                        live?.visibility = View.VISIBLE
+                                        play?.visibility = View.GONE
+                                    }
                                 }
 
+
+//                                  toggleRecordingPlay()
                             } else {
                                     //stop everything
 
@@ -812,6 +892,7 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
                             params.x = initialX + (event.rawX - initialTouchX).toInt()
                             params.y = initialY + (event.rawY - initialTouchY).toInt()
                             //Update the layout with new X & Y coordinate
+                            Log.d("Bubble Position", "x: ${params.x} y: ${params.y}")
 
                             if (!listener!!.isRecording()) dismissBubbleView?.visibility =
                                 View.VISIBLE
@@ -828,6 +909,10 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
                             } else vibrateOn = false
 
                             windowManager.updateViewLayout(it, params)
+                            /*recorderExpandedOverlay?.updateOverlayPosition(
+                                Pair(params.x, params.y),
+                                Pair(it.measuredWidth, it.measuredHeight)
+                            )*/
                             return true
                         }
 
@@ -836,8 +921,7 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
                 }
             })
         }
-
-
+        wireObserver()
     }
 
     private fun listenForExternalSpeakerDetail() {
@@ -985,9 +1069,9 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
             height = 48F
             width = 48F
         }
-        camera_view_container.apply {
+        camera_view_container?.apply {
             val params: ViewGroup.LayoutParams =
-                this!!.layoutParams as ViewGroup.LayoutParams
+                this.layoutParams as ViewGroup.LayoutParams
             params.height = Config.changeDPtoPixels(
                 height,
                 context = this.context
@@ -1101,31 +1185,19 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
     }*/
 
     fun toggleRecordingPlay() {
-        if(listener?.isRecordingStopped()== false) {
-//            if (listener?.isRecording() == true)
-//                recordingProgressBar?.visibility = View.VISIBLE
-
-            streamControl?.background = if (listener?.isRecording() == true) {
+        if (listener?.isRecordingStopped() == false) {
+            streamControl?.background = if (listener?.isRecording()) {
                 context.getDrawable(R.drawable.start_stream)
             } else {
-//                recordingProgressBar?.visibility = View.INVISIBLE
-                AnalyticsApiImpl.track(
-                    context,
-                    Constants.TRACK_START_STREAM,
-                    Property(Constants.initiatedFrom, Constants.bubble)
-                )
-//            connectingStream()
                 live?.visibility = View.VISIBLE
                 play?.setBackgroundResource(R.drawable.stop_stream)
                 context.getDrawable(R.drawable.stop_stream)
             }
 
-            if(listener?.isRecording()){
+            if (listener?.isRecording()) {
                 listener.showStopRecordingDialog()
-            }else{
-
+            } else {
                 listener?.startRecording()
-
             }
         }
     }

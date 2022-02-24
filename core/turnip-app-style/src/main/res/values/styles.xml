@@ -94,6 +94,17 @@
         <item name="android:layout_width">208dp</item>
     </style>
 
+    <style name="EditTextBGGrayBlack12Space14spW208" parent="SpaceBold14spTurnipGrayMedium">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/fourteen_sp</item>
+        <item name="android:background">@drawable/button_grey_bg_rounded_16</item>
+        <item name="android:paddingTop">@dimen/eight_dp</item>
+        <item name="android:paddingBottom">@dimen/eight_dp</item>
+        <item name="android:paddingRight">@dimen/forty_dp</item>
+        <item name="android:paddingLeft">@dimen/forty_dp</item>
+
+    </style>
+
     <style name="AppTextViewTitleStyle" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/colorTextTitle</item>
         <item name="android:layout_height">wrap_content</item>
@@ -911,6 +922,15 @@
     <style name="ButtonStateWhiteGreyTextWhiteAccentBGBG16" parent="ButtonWithStateWhiteTextGreyBG16">
         <item name="android:background">@drawable/selector_button_bg_white_accent</item>
         <item name="android:textColor">@drawable/selector_text_color_turnip_grey_med_and_white</item>
+    </style>
+
+    <style name="ImageSelectorTheme" parent="Theme.AppCompat.DayNight.DarkActionBar">
+        <item name="colorPrimary">@color/colorPrimaryDark</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+        <item name="colorAccent">@color/colorAccent</item>
+        <item name="windowActionModeOverlay">true</item>
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
     </style>
 
 </resources>

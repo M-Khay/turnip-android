@@ -616,5 +616,11 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         fab_overlay.visibility = View.VISIBLE
     }
 
+    fun showAuditLogs() {
+        clubDetails?._id?.let {
+            findNavController().navigate(ClubDetailsFragmentDirections.actionClubDetailsFragmentToAuditLogFragment(it,true))
+        }
+    }
+
 
 }

@@ -48,8 +48,12 @@
         <action
             android:id="@+id/action_clubDetailsFragment_to_clubMembersFragment"
             app:destination="@id/clubMembersFragment" />
+        <action
+            android:id="@+id/action_clubDetailsFragment_to_auditLogFragment"
+            app:destination="@id/auditLogFragment" />
 
     </fragment>
+
     <fragment
         android:id="@+id/personalRoomListFragment"
         android:name="com.rooms.ui.personal.PersonalRoomListFragment"
@@ -183,6 +187,9 @@
         <action
             android:id="@+id/action_roomDetailsContainerFragment_to_roomMembersFragment"
             app:destination="@id/roomMembersFragment" />
+        <action
+            android:id="@+id/action_roomDetailsContainerFragment_to_auditLogFragment"
+            app:destination="@id/auditLogFragment" />
 
 
     </fragment>
@@ -247,6 +254,17 @@
         android:id="@+id/editProfileFragment"
         android:name="gg.turnip.streamer.ui.user.EditProfileFragment"
         android:label="EditProfileFragment" />
+
+    <fragment
+        android:id="@+id/auditLogFragment"
+        android:name="com.rooms.ui.auditLogs.AuditLogFragment"
+        android:label="AuditLogFragment"
+        tools:layout="@layout/fragment_audit_logs">
+
+        <argument app:argType="string" android:name="id" app:nullable="false"/>
+        <argument app:argType="boolean" android:name="isClub" app:nullable="false"/>
+
+    </fragment>
 
 
 </navigation>

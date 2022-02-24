@@ -6,17 +6,18 @@ import android.view.View
 import android.view.ViewGroup
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import gg.turnip.chat.ui.data.RoomChatMessage
 import kotlinx.android.synthetic.main.bottomsheet_chat_item_long_click.*
 
 class ChatItemLongClickBottomSheet : BottomSheetDialogFragment(), View.OnClickListener {
 
     private var listener: ChatItemBottomSheetListener? = null
     private var pushKey: String? = null
-    private var message: String? = null
+    private var message: RoomChatMessage? = null
     private var showDelete: Boolean? = null
 
     interface ChatItemBottomSheetListener {
-        fun onDeleteClicked(pushKey: String?)
+        fun onDeleteClicked(pushKey: String?,message: RoomChatMessage?)
         fun onCopyClicked(message: String?)
     }
 
@@ -34,35 +35,42 @@ class ChatItemLongClickBottomSheet : BottomSheetDialogFragment(), View.OnClickLi
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        setupView()
+        ic_copy.setOnClickListener {
+            listener?.onCopyClicked(message?.message)
+            dismiss()
+        }
+        tv_chat.setOnClickListener {
+            listener?.onCopyClicked(message?.message)
+            dismiss()
+        }
+        ic_delete.setOnClickListener {
+            listener?.onDeleteClicked(pushKey, message)
+            dismiss()
+        }
+        tv_delete.setOnClickListener {
+            listener?.onDeleteClicked(pushKey,message)
+            dismiss()
+        }
 
+    }
+
+    private fun setupView() {
+        if(message?.type == "image"){
+            ic_copy.visibility = View.GONE
+            tv_chat.visibility = View.GONE
+        }
         if(showDelete == true){
             ic_delete.visibility = View.VISIBLE
             tv_delete.visibility = View.VISIBLE
         }
-        ic_copy.setOnClickListener {
-            listener?.onCopyClicked(message)
-            dismiss()
-        }
-        tv_chat.setOnClickListener {
-            listener?.onCopyClicked(message)
-            dismiss()
-        }
-        ic_delete.setOnClickListener {
-            listener?.onDeleteClicked(pushKey)
-            dismiss()
-        }
-        tv_delete.setOnClickListener {
-            listener?.onDeleteClicked(pushKey)
-            dismiss()
-        }
-
     }
 
     companion object {
         fun newInstance(
             chatItemBottomSheetListener: ChatItemBottomSheetListener,
             pushKey: String?,
-            message: String,
+            message: RoomChatMessage,
             showDelete: Boolean
         ) =
             ChatItemLongClickBottomSheet().apply {
@@ -76,10 +84,10 @@ class ChatItemLongClickBottomSheet : BottomSheetDialogFragment(), View.OnClickLi
     override fun onClick(v: View?) {
         when (v?.id) {
             R.id.ic_copy, R.id.tv_chat -> {
-                listener?.onCopyClicked(message)
+                listener?.onCopyClicked(message?.message)
             }
             R.id.ic_delete, R.id.tv_delete -> {
-                listener?.onDeleteClicked(pushKey)
+                listener?.onDeleteClicked(pushKey, message)
             }
         }
     }

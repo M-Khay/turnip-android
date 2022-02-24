@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="@color/turnip_grey_darkest"
+    android:paddingTop="@dimen/eight_dp"
+    android:paddingBottom="@dimen/eight_dp">
+
+    <ImageView
+        android:id="@+id/profile_icon"
+        android:layout_width="@dimen/thirty_two_dp"
+        android:layout_height="@dimen/thirty_two_dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+
+    <TextView
+        android:id="@+id/detail_text"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintStart_toEndOf="@id/profile_icon"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/profile_icon"
+        style="@style/Space14spWhiteBold"
+        android:layout_marginStart="@dimen/sixteen_dp"/>
+
+    <TextView
+        android:id="@+id/timestamp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintStart_toStartOf="@id/detail_text"
+        app:layout_constraintTop_toBottomOf="@id/detail_text"
+        style="@style/SpaceMedium12spGreyMediumNormal"/>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

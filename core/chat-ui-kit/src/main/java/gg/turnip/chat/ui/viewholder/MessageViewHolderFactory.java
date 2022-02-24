@@ -6,7 +6,6 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.databinding.DataBindingUtil;
 
-
 import gg.turnip.chat.ui.R;
 import gg.turnip.chat.ui.data.RoomChatMessage;
 
@@ -66,12 +65,12 @@ public class MessageViewHolderFactory {
 //            case VIEW_TYPE_FILE_MESSAGE_OTHER:
 //                holder = new OtherFileMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_other_file_message, parent, false), useMessageGroupUI);
 //                break;
-//            case VIEW_TYPE_FILE_MESSAGE_IMAGE_ME:
-//                holder = new MyImageFileMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_my_file_image_message, parent, false), useMessageGroupUI);
-//                break;
-//            case VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER:
-//                holder = new OtherImageFileMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_other_file_image_message, parent, false), useMessageGroupUI);
-//                break;
+            case VIEW_TYPE_FILE_MESSAGE_IMAGE_ME:
+                holder = new MyImageFileMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_my_file_image_message, parent, false));
+                break;
+            case VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER:
+                holder = new OtherImageFileMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_other_file_image_message, parent, false));
+                break;
 //            case VIEW_TYPE_FILE_MESSAGE_VIDEO_ME:
 //                holder = new MyVideoFileMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_my_file_video_message, parent, false), useMessageGroupUI);
 //                break;
@@ -86,11 +85,7 @@ public class MessageViewHolderFactory {
 //                break;
             default:
                 // unknown message type
-                if (viewType == MessageType.VIEW_TYPE_UNKNOWN_MESSAGE_ME) {
-                    holder = new MyUserMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_other_user_message, parent, false));
-                } else {
-                    holder = new OtherUserMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_other_user_message, parent, false));
-                }
+                    holder = new UnknownMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_unknown_message_type, parent, false));
         }
         return holder;
     }
@@ -102,7 +97,7 @@ public class MessageViewHolderFactory {
      * @return Type of message as an integer.
      */
     public static int getViewType(@NonNull RoomChatMessage message) {
-        return getMessageType(message).getValue();
+        return getMessageType(message).value;
     }
 
     /**
@@ -112,13 +107,43 @@ public class MessageViewHolderFactory {
      * @return Type of message as {@link MessageType}.
      */
     public static MessageType getMessageType(@NonNull RoomChatMessage message) {
-        MessageType type;
+        MessageType type = MessageType.VIEW_TYPE_USER_MESSAGE_OTHER;
+
+
+        switch (MessageType.from(message.getType())) {
+            case VIEW_TYPE_USER_MESSAGE_ME:
+            case VIEW_TYPE_USER_MESSAGE_OTHER:
+                type = MessageType.VIEW_TYPE_USER_MESSAGE_OTHER;
+                break;
+
+            case VIEW_TYPE_FILE_MESSAGE_ME:
+                break;
+            case VIEW_TYPE_FILE_MESSAGE_OTHER:
+                break;
+            case VIEW_TYPE_FILE_MESSAGE_IMAGE_ME:
+            case VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER:
+                type = MessageType.VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER;
+                break;
+            case VIEW_TYPE_FILE_MESSAGE_VIDEO_ME:
+                break;
+            case VIEW_TYPE_FILE_MESSAGE_VIDEO_OTHER:
+                break;
+            case VIEW_TYPE_ADMIN_MESSAGE:
+                break;
+            case VIEW_TYPE_TIME_LINE:
+                break;
+            case VIEW_TYPE_UNKNOWN_MESSAGE_ME:
+                break;
+            case VIEW_TYPE_UNKNOWN_MESSAGE_OTHER:
+                break;
+            default:
+                throw new IllegalStateException("Unexpected value: " + message.getType());
+        }
 
 //        if (message instanceof UserChatMessage) {
 //            if (MessageUtils.isMine(message)) {
 //                type = MessageType.VIEW_TYPE_USER_MESSAGE_ME;
 //            } else {
-                type = MessageType.VIEW_TYPE_USER_MESSAGE_OTHER;
 //            }
 //        } else if (message instanceof FileMessage) {
 //            FileMessage fileMessage = (FileMessage) message;

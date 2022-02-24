@@ -123,6 +123,20 @@ object UiUtil {
         return dateToFormat
     }
 
+    fun changeUTCDateFormat(dateToFormat : String, currentFormat : String, newFormat : String) : String {
+        try {
+            val originalFormat: DateFormat = SimpleDateFormat(currentFormat, Locale.ENGLISH)
+            originalFormat.timeZone = TimeZone.getTimeZone("UTC")
+            val targetFormat: DateFormat = SimpleDateFormat(newFormat, Locale.ENGLISH)
+            targetFormat.timeZone = TimeZone.getTimeZone("Asia/Kolkata")
+            val date = originalFormat.parse(dateToFormat)
+            return targetFormat.format(date!!)
+        } catch (e :Exception) {
+            Log.e(TAG, "changeDateFormat: ", e)
+        }
+        return dateToFormat
+    }
+
     fun editTextPanCardValidation(et : EditText, showError: Boolean, context: Context) : Boolean {
         val text = et.text
         if (text.length != 10) {

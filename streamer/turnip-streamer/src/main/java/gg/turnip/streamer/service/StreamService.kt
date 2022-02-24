@@ -59,9 +59,11 @@ import gg.turnip.streamer.ui.restart.StreamerRestartActivity
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.Config
+import gg.turnip.streamer.utils.Constants.Analytics.END_SCREEN_RECORDER
 import gg.turnip.streamer.utils.Constants.Analytics.END_STREAM_DIALOG
 import gg.turnip.streamer.utils.Constants.Analytics.Property.REASON
 import gg.turnip.streamer.utils.Constants.Analytics.Property.STREAM_RUNNING
+import gg.turnip.streamer.utils.Constants.Analytics.START_SCREEN_RECORDER
 import gg.turnip.streamer.utils.Constants.Analytics.STREAM_NOTIFICATION_CHANGE_CANCELING
 import gg.turnip.streamer.utils.Constants.Analytics.STREAM_NOTIFICATION_CHANGE_ENDING
 import gg.turnip.streamer.utils.Constants.Analytics.STREAM_NOTIFICATION_CHANGE_LIVE
@@ -169,6 +171,9 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
 
     private fun setupOverlayManager(screenCaptureType: ScreenCaptureType) {
+        if (overlayManager != null)
+            return
+        
         overlayManager = OverlayManager(
             this,
             this,
@@ -282,6 +287,24 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 override fun isRecordingStopped(): Boolean {
                     return streamManager.isRecordingStopped()
                 }
+
+                override fun muteRecorder() {
+                    muteScreenRecorder()
+                }
+
+                override fun unMuteRecorder() {
+                    unMuteScreenRecorder()
+                }
+
+                override fun pauseRecorder() {
+                    pauseScreenRecorder()
+                }
+
+                override fun resumeRecorder() {
+                    resumeScreenRecoder()
+                }
+
+                override fun recordingState() = streamManager.recordingState()
             },
             internalAudioPercentage = DEFAULT_INTERNAL_AUDIO_PERCENTAGE,
             selectedBitrateFactor = DEFAULT_SELECTED_BITRATE_FACTOR,
@@ -327,7 +350,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                     it.getSerializableExtra(SCREEN_CAPTURE_TYPE) as ScreenCaptureType
                 }
                 setupOverlayManager(screenCaptureType ?: ScreenCaptureType.STREAMING)
-                overlayManager?.setupOverlayExpandedView()
+                overlayManager?.setupOverlayExpandedView(screenCaptureType ?: ScreenCaptureType.STREAMING)
                 captureIntentData?.getStringExtra(CHANNEL_ID)
                     ?.let { overlayManager?.subscribeEvents(it) }
                 if (screenCaptureType == ScreenCaptureType.STREAMING) {
@@ -581,6 +604,16 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         }
     }
 
+    private fun pauseScreenRecorder() {
+        streamManager.pauseRecording()
+    }
+
+    private fun resumeScreenRecoder() {
+        streamManager.resumeRecording()
+    }
+
+    private fun muteScreenRecorder() = streamManager.muteRecorder()
+    private fun unMuteScreenRecorder() = streamManager.unMuteRecorder()
 
     private fun startScreenRecorder(intent: Intent?) {
         intent?.let {
@@ -595,6 +628,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 it.getFloatExtra(RECORD_BITRATE, 5f).toInt(),
                 it.getIntExtra(RECORD_FRAME_RATE, 30) ?: 30
             )
+            TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(this, START_SCREEN_RECORDER)
             updateServerRecordingStarted(
                 getProjectionDimensionsForRecording(), it.getFloatExtra(RECORD_BITRATE, 5f).toInt(),
                 it.getIntExtra(RECORD_FRAME_RATE, 30)
@@ -1019,6 +1053,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         }
         val recordPath = streamManager.stopRecording()
         overlayManager?.removeView()
+        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(this, END_SCREEN_RECORDER)
         updateServerRecordingStopped()
         stopServiceNotification(true)
     }

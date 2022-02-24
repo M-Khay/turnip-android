@@ -61,6 +61,11 @@ class ClubOptionsDialog(private val permissions: List<String>, private val membe
             dismiss()
         }
 
+        audit_club.setOnClickListener {
+            (parentFragment as? ClubDetailsFragment)?.showAuditLogs()
+            dismiss()
+        }
+
         report_club.setOnClickListener {
             (parentFragment as? ClubDetailsFragment)?.reportClub()
             dismiss()
@@ -69,6 +74,8 @@ class ClubOptionsDialog(private val permissions: List<String>, private val membe
         if (!RoomCommonUtils.showClubMemberList(permissions)) {
             members_icon.visibility = View.GONE
             club_members.visibility = View.GONE
+            audit_club.visibility = View.GONE
+            audit_icon.visibility = View.GONE
         }
 
         if (!RoomCommonUtils.hasEditClubPermissions(permissions)) {

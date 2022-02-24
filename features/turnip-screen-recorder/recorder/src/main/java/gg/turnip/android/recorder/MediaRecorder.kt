@@ -84,7 +84,7 @@ class MediaRecorder() {
     }
 
     fun pauseRecord() {
-        if (status == Status.RECORDING) {
+        if (true || status == Status.RECORDING) {
             pauseMoment = System.nanoTime() / 1000
             status = Status.PAUSED
             listener?.onStatusChange(status)
@@ -92,7 +92,7 @@ class MediaRecorder() {
     }
 
     fun resumeRecord() {
-        if (status == Status.PAUSED) {
+        if (true || status == Status.PAUSED) {
             pauseTime += System.nanoTime() / 1000 - pauseMoment
             status = Status.RESUMED
             listener?.onStatusChange(status)
@@ -123,6 +123,7 @@ class MediaRecorder() {
         mediaMuxer?.apply {
             if (!isOnlyVideo) audioTrack = audioFormat?.let { addTrack(it) } ?: -1
             mediaMuxer?.start()
+            Log.d("REcorder","Muxer started and state Change to ${Status.RECORDING.name}")
             status = Status.RECORDING
             listener?.onStatusChange(status)
         }

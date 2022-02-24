@@ -26,7 +26,7 @@ abstract class BaseViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView
 
 open class PublisherViewHolder(
     val view: View,
-    val roomMembersViewAdapter: RoomMembersViewAdapter,
+    private val roomMembersViewAdapter: RoomMembersViewAdapter,
     val context: Context,
     val onItemClick: (
         user: RoomMemberInfo,

@@ -1,50 +1,40 @@
-package gg.turnip.chat.ui.widgets;
+package gg.turnip.chat.ui.widgets
 
-import android.content.Context;
-import android.content.res.TypedArray;
-import android.util.AttributeSet;
-import android.view.LayoutInflater;
-import android.view.View;
+import android.content.Context
+import android.util.AttributeSet
+import android.view.LayoutInflater
+import android.view.View
+import androidx.databinding.DataBindingUtil
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
+import gg.turnip.chat.ui.R
+import gg.turnip.chat.ui.data.RoomChatMessage
+import gg.turnip.chat.ui.databinding.SbViewOtherUserMessageComponentBinding
+import gg.turnip.chat.util.DateTimeUtil.getChatMessageTimeStamp
 
-import androidx.databinding.DataBindingUtil;
-
-import com.bumptech.glide.Glide;
-import com.bumptech.glide.load.resource.bitmap.CenterCrop;
-import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
-
-import gg.turnip.chat.ui.R;
-import gg.turnip.chat.ui.data.RoomChatMessage;
-import gg.turnip.chat.ui.databinding.SbViewOtherUserMessageComponentBinding;
-import gg.turnip.chat.util.DateTimeUtil;
-
-
-public class OtherUserMessageView extends GroupChannelMessageView {
-    private SbViewOtherUserMessageComponentBinding binding;
-    private int editedAppearance;
-
-    @Override
-    public SbViewOtherUserMessageComponentBinding getBinding() {
-        return binding;
+class OtherUserMessageView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+    defStyle: Int = R.attr.sb_message_user_style
+) : GroupChannelMessageView(context, attrs, defStyle) {
+    private var binding: SbViewOtherUserMessageComponentBinding? = null
+    private val editedAppearance = 0
+    override fun getBinding(): SbViewOtherUserMessageComponentBinding {
+        return binding!!
     }
 
-    public OtherUserMessageView(Context context) {
-        this(context, null);
-    }
-
-    public OtherUserMessageView(Context context, AttributeSet attrs) {
-        this(context, attrs, R.attr.sb_message_user_style);
-    }
-
-    public OtherUserMessageView(Context context, AttributeSet attrs, int defStyle) {
-        super(context, attrs, defStyle);
-        init(context, attrs, defStyle);
-    }
-
-    private void init(Context context, AttributeSet attrs, int defStyle) {
-        TypedArray a = context.getTheme().obtainStyledAttributes(attrs, R.styleable.MessageView_User, defStyle, 0);
-//        try {
-        this.binding = DataBindingUtil.inflate(LayoutInflater.from(getContext()), R.layout.sb_view_other_user_message_component, this, true);
-//            int timeAppearance = a.getResourceId(R.styleable.MessageView_User_sb_message_time_text_appearance, R.style.SendbirdCaption4OnLight03);
+    private fun init(context: Context, attrs: AttributeSet?, defStyle: Int) {
+        val a =
+            context.theme.obtainStyledAttributes(attrs, R.styleable.MessageView_User, defStyle, 0)
+        //        try {
+        binding = DataBindingUtil.inflate(
+            LayoutInflater.from(getContext()),
+            R.layout.sb_view_other_user_message_component,
+            this,
+            true
+        )
+        //            int timeAppearance = a.getResourceId(R.styleable.MessageView_User_sb_message_time_text_appearance, R.style.SendbirdCaption4OnLight03);
 //            int nicknameAppearance = a.getResourceId(R.styleable.MessageView_User_sb_message_sender_name_text_appearance, R.style.SendbirdCaption1OnLight02);
 //            int messageAppearance = a.getResourceId(R.styleable.MessageView_User_sb_message_other_text_appearance, R.style.SendbirdBody3OnLight01);
 //            int messageBackground = a.getResourceId(R.styleable.MessageView_User_sb_message_other_background, R.drawable.sb_shape_chat_bubble);
@@ -77,13 +67,11 @@ public class OtherUserMessageView extends GroupChannelMessageView {
 //        }
     }
 
-    @Override
-    public View getLayout() {
-        return binding.getRoot();
+    override fun getLayout(): View {
+        return binding!!.root
     }
 
-    @Override
-    public void drawMessage(RoomChatMessage message) {
+    override fun drawMessage(message: RoomChatMessage) {
 //        boolean sendingState = message.getSendingStatus() == BaseMessage.SendingStatus.SUCCEEDED;
 //        boolean hasOgTag = message.getOgMetaData() != null;
 //        boolean hasReaction = message.getReactions() != null && message.getReactions().size() > 0;
@@ -110,23 +98,24 @@ public class OtherUserMessageView extends GroupChannelMessageView {
 //        binding.root.setPadding(binding.root.getPaddingLeft(), paddingTop, binding.root.getPaddingRight(), paddingBottom);
 //
 //        ViewUtils.drawQuotedMessage(binding.quoteReplyPanel, message);
-
-        if (message.getDeleted() == true) {
-
-            binding.message.setText(binding.message.getContext().getString(R.string.message_deleted));
+        if (message.deleted == true) {
+            binding!!.message.text = binding!!.message.context.getString(R.string.message_deleted)
         } else {
-            binding.message.setText(message.getMessage());
-
+            binding!!.message.text = message.message
         }
+        binding!!.userName.text = message.sender
+        Glide.with(binding!!.userImage.context).load(message.profilePic)
+            .transform(CenterCrop(), RoundedCorners(40))
+            .error(
+                Glide.with(binding!!.userImage.context).load(R.drawable.ic_placeholder_room_club)
+                    .transform(CenterCrop(), RoundedCorners(40))
+            )
+            .into(binding!!.userImage)
+        binding!!.timeStamp.text = getChatMessageTimeStamp(message.clientTimestamp)
 
-        binding.userName.setText(message.getSender());
-        Glide.with(binding.userImage.getContext()).load(message.getProfilePic())
-                .transform(new CenterCrop(), new RoundedCorners(40))
-                .error(Glide.with(binding.userImage.getContext()).load(R.drawable.ic_placeholder_room_club)
-                        .transform(new CenterCrop(), new RoundedCorners(40))
-                )
-                .into(binding.userImage);
+    }
 
-        binding.timeStamp.setText( DateTimeUtil.INSTANCE.getChatMessageTimeStamp(message.getClientTimestamp()));
+    init {
+        init(context, attrs, defStyle)
     }
 }

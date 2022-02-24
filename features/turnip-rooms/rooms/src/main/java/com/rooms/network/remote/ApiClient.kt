@@ -230,6 +230,8 @@ class ApiClient(context: Context) {
 
     suspend fun fetchAuditLogsClub(roomId: String, index : Int,limit: Int)  = apiService.fetchAuditLogsClub(roomId,index,limit)
 
+    suspend fun downloadFile(fileUrl: String) = apiService.downloadFile(fileUrl)
+
 }
 
 

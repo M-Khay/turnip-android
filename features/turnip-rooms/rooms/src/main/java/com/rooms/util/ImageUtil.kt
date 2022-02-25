@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.provider.OpenableColumns
+import com.anggrayudi.storage.file.mimeType
 import com.rooms.network.data.roomChat.ChatImageUploadRequest
 import gg.turnip.streamer.utils.Log
 import java.io.ByteArrayOutputStream
@@ -35,6 +36,24 @@ object ImageUtil {
                     cursor.getLong(sizeIndex)
                 }
             return ChatImageUploadRequest(mimeType ?: "", size ?: 1000, reason, roomId, clubId)
+        } catch (e: Exception) {
+            Log.e("ImageUtil", "getRequestBodyForUpload: ${e.localizedMessage}", e)
+        }
+        return null
+    }
+
+    fun getRequestBodyForChatFileUpload(
+        context: Context,
+        filePath: String,
+        reason: String,
+        roomId: String,
+        clubId: String
+    ): ChatImageUploadRequest? {
+        try {
+            val file = File(filePath)
+            val mimeType = file.mimeType
+            val size = file.length()
+            return ChatImageUploadRequest(mimeType ?: "", size, reason, roomId, clubId)
         } catch (e: Exception) {
             Log.e("ImageUtil", "getRequestBodyForUpload: ${e.localizedMessage}", e)
         }

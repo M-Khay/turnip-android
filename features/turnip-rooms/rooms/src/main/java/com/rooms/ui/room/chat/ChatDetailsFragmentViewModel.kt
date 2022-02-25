@@ -9,11 +9,10 @@ import androidx.lifecycle.MutableLiveData
 import com.google.firebase.database.ChildEventListener
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
-import com.rooms.service.ChatImageUploadService
-import com.rooms.util.ImageUtil
 import com.google.firebase.database.ValueEventListener
 import com.rooms.network.remote.ApiClient
-import com.rooms.ui.room.chat.RoomChatFragment.Companion.TAG
+import com.rooms.service.ChatImageUploadService
+import com.rooms.util.ImageUtil
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
@@ -129,8 +128,6 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     }
 
 
-
-
     fun unSubscribeToFirebaseDB(channelKey: String?, clubId: String?) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.unsubscribeToRoomChat(channelKey, clubId, roomChatChildListener)
@@ -234,10 +231,62 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 roomChatMessage,
                 imageMessageKeys?.first!!,
                 imageMessageKeys.second!!,
+                null,
                 ChatImageUploadService.Action.UPLOAD_SINGLE_IMAGE
             )
         }
     }
+
+
+    fun sendFileMessage(
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: RoomChatMessage,
+        imageChatMessageData: ImageChatMessageData,
+        selectedImage: Uri?,
+        filePath: String?
+    ) {
+        selectedImage?.let {
+            roomChatMessage.roomId = roomID
+            roomChatMessage.clubId = clubId
+//            val resolution = ImageUtil.getImageResolution(selectedImage, context)
+            roomChatMessage.objectProperties =
+                ObjectProperties(200, 100, selectedImage.toString())
+
+            var imageMessageKeys: Pair<String?, String?>? = null
+
+            imageMessageKeys =
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+                    ?.sendImageMessage(
+                        roomID, clubId,
+                        ChatMessage(
+                            "",
+                            roomChatMessage.message,
+                            roomChatMessage.sender,
+                            roomChatMessage.serverTimestamp,
+                            roomChatMessage.clientTimestamp,
+                            roomChatMessage.profilePic,
+                            false,
+                            roomChatMessage.senderId,
+                            type = ChatMessageType.IMAGE.value,
+                            status = MessageStatus.SENDING.value,
+                            objectProperties = roomChatMessage.objectProperties
+                        ),
+                        imageChatMessageData
+                    )
+            startImageUploadService(
+                roomID,
+                clubId,
+                selectedImage,
+                roomChatMessage,
+                imageMessageKeys?.first!!,
+                imageMessageKeys.second!!,
+                filePath,
+                ChatImageUploadService.Action.UPLOAD_FILE
+            )
+        }
+    }
+
 
     fun retrySendingImageMessage(
         roomID: String?,
@@ -260,6 +309,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 roomChatMessage,
                 roomChatMessage.pushKey!!,
                 roomChatMessage.objectKey!!,
+                null,
                 ChatImageUploadService.Action.RETRY_UPLOAD_SINGLE_IMAGE
             )
         }
@@ -273,12 +323,14 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         roomChatMessage: RoomChatMessage,
         pushKey: String,
         objectKey: String,
+        filePath: String?,
         action: ChatImageUploadService.Action
     ) {
         val uploadImageData = Bundle()
         uploadImageData.putString(ChatImageUploadService.PUSH_KEY, pushKey)
         uploadImageData.putString(ChatImageUploadService.OBJECT_KEY, objectKey)
         uploadImageData.putParcelable(ChatImageUploadService.SELECTED_IMAGE_URI, selectedImage)
+        uploadImageData.putString(ChatImageUploadService.SELECTED_FILE_PATH, filePath?:"")
         uploadImageData.putString(ChatImageUploadService.CLUB_ID, clubId ?: "")
         uploadImageData.putString(ChatImageUploadService.ROOM_ID, roomId ?: "")
         uploadImageData.putSerializable(ChatImageUploadService.ROOM_CHAT_MESSAGE, roomChatMessage)

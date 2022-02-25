@@ -1,39 +1,56 @@
 package com.rooms.ui.room.chat
 
-import android.Manifest
+import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.graphics.Rect
+import android.media.MediaScannerConnection
+import android.media.MediaScannerConnection.OnScanCompletedListener
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.CountDownTimer
-import android.os.Handler
+import android.os.Environment
+import android.provider.MediaStore
 import android.text.InputFilter
 import android.text.Spannable
 import android.text.Spanned
 import android.text.TextUtils
 import android.text.style.ClickableSpan
 import android.util.Log
-import android.view.*
+import android.view.LayoutInflater
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.Toast
+import androidx.activity.result.ActivityResult
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.annotation.Keep
+import androidx.core.net.toUri
 import androidx.core.view.isVisible
 import androidx.core.widget.addTextChangedListener
+import androidx.documentfile.provider.DocumentFile
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.SCROLL_STATE_IDLE
-import com.esafirm.imagepicker.features.*
+import com.anggrayudi.storage.SimpleStorageHelper
+import com.anggrayudi.storage.file.getAbsolutePath
+import com.esafirm.imagepicker.features.ImagePickerLauncher
+import com.esafirm.imagepicker.features.registerImagePicker
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
 import com.google.android.material.textview.MaterialTextView
-import com.rooms.database.ChatMessages
+import com.hbisoft.pickit.PickiT
+import com.hbisoft.pickit.PickiTCallbacks
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
@@ -55,22 +72,17 @@ import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.ui.viewholder.MessageType
 import gg.turnip.realtime.EventType
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
-import gg.turnip.realtime.firebaseDatabase.data.ReadOffsetChat
-import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.PermissionHelper
-import gg.turnip.streamer.utils.Prefs
-import kotlinx.android.synthetic.main.fragment_chat_details_list_item_view.view.*
-import kotlinx.android.synthetic.main.fragment_room_audio_lobby.*
-import kotlinx.android.synthetic.main.fragment_room_chat.*
-import kotlinx.android.synthetic.main.fragment_room_chat.locked_state_view
-import kotlinx.android.synthetic.main.room_chat_pinned.*
-import androidx.documentfile.provider.DocumentFile
 import gg.turnip.realtime.firebaseDatabase.data.MessageStatus
+import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
+import kotlinx.android.synthetic.main.fragment_room_chat.*
+import kotlinx.android.synthetic.main.room_chat_pinned.*
+import java.io.File
+import java.util.*
 
 
-class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottomSheetListener {
+class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottomSheetListener{
 
     companion object {
         const val TAG = "RoomChatFragment"
@@ -111,17 +123,66 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     private val roomChatVieModel: ChatDetailsFragmentViewModel by viewModels(ownerProducer = { requireParentFragment() })
     private var roomInfo: RoomInfo? = null
     private var args: RoomDetailsArgs? = null
+//    private lateinit var storageHelper: SimpleStorageHelper
 
     private var chatOffset = 0
 
     private var imagePickerLauncher: ImagePickerLauncher? = null
-
+    var activityResultLauncher: ActivityResultLauncher<Intent>? = null
     var path = ArrayList<Uri>()
-    private var shouldSmoothScroll: Boolean = true
 
     private var selectedImage: Image? = null
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        activityResultLauncher = registerForActivityResult(
+            StartActivityForResult()
+        ) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                val data = result.data
+                Log.d("ASDFF", "File Picked")
+                val file = ScopeStoreUtils.copyFileIntoFilesDir(requireContext(), data?.data!!)
+                Log.d("ASDFF", "File Ready for Upload")
+                roomChatVieModel.sendFileMessage(
+                    args!!.roomID, roomInfo?.club?._id ?: "",
+                    RoomChatMessage(
+                        message = "",
+                        sender = userName,
+                        System.currentTimeMillis(),
+                        System.currentTimeMillis(),
+                        profilePic,
+                        deleted = false,
+                        senderId = Prefs.getString(Constants.USER_ID),
+                        status = MessageStatus.SENDING.value
+                    ),
+                    ImageChatMessageData("", "", ""),
+                    file?.toUri(),
+                    file?.path
+                )
+
+            }
+        }
+
+//        startForResult =
+//            registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result: ActivityResult ->
+//                // Handle the returned Uri
+//
+//                roomChatVieModel.sendImageMessage(
+//                    args!!.roomID, roomInfo?.club?._id ?: "",
+//                    RoomChatMessage(
+//                        message = "",
+//                        sender = userName,
+//                        System.currentTimeMillis(),
+//                        System.currentTimeMillis(),
+//                        profilePic,
+//                        deleted = false,
+//                        senderId = Prefs.getString(Constants.USER_ID),
+//                        status = MessageStatus.SENDING.value
+//                    ),
+//                    ImageChatMessageData("", "", ""),
+//                    result.data?.data
+//                )
+//
+//            }
         imagePickerLauncher = registerImagePicker {
             val firstImage = it.firstOrNull() ?: return@registerImagePicker
             selectedImage = firstImage
@@ -206,9 +267,45 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         setupListenerPostListScroll()
         wireObserver()
         wireListener()
+
+//        storageHelper = SimpleStorageHelper(this, savedInstanceState)
+//        storageHelper.onFileSelected = { requestCode, files ->
+//
+//            MediaScannerConnection.scanFile(requireContext(),
+//                arrayOf(files.getAbsolutePath(requireContext())),
+//                null,
+//                OnScanCompletedListener { path: String?, uri: Uri ->
+//                    Log.i(
+//                        TAG,
+//                        uri.toString()
+//                    )
+//                    roomChatVieModel.sendImageMessage(
+//                        args!!.roomID, roomInfo?.club?._id ?: "",
+//                        RoomChatMessage(
+//                            message = "",
+//                            sender = userName,
+//                            System.currentTimeMillis(),
+//                            System.currentTimeMillis(),
+//                            profilePic,
+//                            deleted = false,
+//                            senderId = Prefs.getString(Constants.USER_ID),
+//                            status = MessageStatus.SENDING.value
+//                        ),
+//                        ImageChatMessageData("", "", ""),
+//                        uri
+//                    )
+//
+//                })
+//
+//            Toast.makeText(
+//                requireContext(),
+//                "File selected: ${files.getAbsolutePath(requireContext())}",
+//                Toast.LENGTH_SHORT
+//            ).show()
+//        }
     }
 
-    private fun isMyMessage(message : RoomChatMessage?): Boolean {
+    private fun isMyMessage(message: RoomChatMessage?): Boolean {
         return message?.senderId == Prefs.getString(Constants.USER_ID)
     }
 
@@ -323,45 +420,88 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     private fun wireListener() {
 
         upload_image.setOnClickListener {
-            if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
-                    requireContext(),
-                    listOf(
-                        Manifest.permission.READ_EXTERNAL_STORAGE,
-                        Manifest.permission.WRITE_EXTERNAL_STORAGE
-                    )
-                )
-            ) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    PermissionHelper.requestPermissions(
-                        requireParentFragment().requireParentFragment(),
-                        listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
-                        PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
-                    ) {
-                        PermissionConfirmationDialog.getInstance(
-                            "Require Read External Storage permission to let you select thumbnail image from your phone",
-                            it
-                        ).show(
-                            requireParentFragment().requireParentFragment().childFragmentManager,
-                            "Permission Dialog"
-                        )
-                    }
-                }
+
+            // >>>>>>
+            // this is actual code for this block until you find  <<
+//            if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
+//                    requireContext(),
+//                    listOf(
+//                        Manifest.permission.READ_EXTERNAL_STORAGE,
+//                        Manifest.permission.WRITE_EXTERNAL_STORAGE
+//                    )
+//                )
+//            ) {
+//                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+//                    PermissionHelper.requestPermissions(
+//                        requireParentFragment().requireParentFragment(),
+//                        listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
+//                        PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
+//                    ) {
+//                        PermissionConfirmationDialog.getInstance(
+//                            "Require Read External Storage permission to let you select thumbnail image from your phone",
+//                            it
+//                        ).show(
+//                            requireParentFragment().requireParentFragment().childFragmentManager,
+//                            "Permission Dialog"
+//                        )
+//                    }
+//                }
+//            } else {
+//                imagePickerLauncher?.launch(
+//                    ImagePickerConfig {
+//                        theme = R.style.ImageSelectorTheme
+//                        mode = ImagePickerMode.SINGLE
+//                        returnMode =
+//                            ReturnMode.NONE // set whether pick action or camera action should return immediate result or not. Only works in single mode for image picker
+//                        isFolderMode = true // set folder mode (false by default)
+//                        folderTitle = "Folder" // folder selection title
+//                        imageTitle = "Tap to select" // image selection title
+//                        doneButtonText = "DONE"
+//                        isShowCamera = false
+//                        // done button text
+//                    }
+//                )
+//            }
+
+            // <<<<<<<<<<
+            // remove this code from below
+//            val allSupportedDocumentsTypesToExtensions = mapOf(
+//                "application/msword" to ".doc",
+//                "application/vnd.openxmlformats-officedocument.wordprocessingml.document" to ".docx",
+//                "application/pdf" to ".pdf",
+//                "text/rtf" to ".rtf",
+//                "application/rtf" to ".rtf",
+//                "application/x-rtf" to ".rtf",
+//                "text/richtext" to ".rtf",
+//                "text/plain" to ".txt"
+//            )
+//            val supportedMimeTypes = allSupportedDocumentsTypesToExtensions.keys.toTypedArray()
+//            val openDocumentIntent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+//                addCategory(Intent.CATEGORY_OPENABLE)
+//                type = "*/*"
+////                putExtra(Intent.EXTRA_MIME_TYPES, supportedMimeTypes)
+//            }
+
+//            storageHelper.openFilePicker(MainActivity.REQUEST_CODE_PICK_FILE)
+//            storageHelper.openFilePicker(3,  "application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/msword","application/vnd.ms-powerpoint","application/vnd.openxmlformats-officedocument.presentationml.presentation",
+//                "application/msword" ,"application/pdf", "text/rtf","application/rtf" , "application/x-rtf" , "text/richtext", "text/plain","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","application/vnd.ms-excel")
+//             storageHelper.openFilePicker(3)
+
+            val intent: Intent
+            intent = if (Environment.getExternalStorageState() == Environment.MEDIA_MOUNTED) {
+                Intent(Intent.ACTION_PICK, MediaStore.Video.Media.EXTERNAL_CONTENT_URI)
             } else {
-                imagePickerLauncher?.launch(
-                    ImagePickerConfig {
-                        theme = R.style.ImageSelectorTheme
-                        mode = ImagePickerMode.SINGLE
-                        returnMode =
-                            ReturnMode.NONE // set whether pick action or camera action should return immediate result or not. Only works in single mode for image picker
-                        isFolderMode = true // set folder mode (false by default)
-                        folderTitle = "Folder" // folder selection title
-                        imageTitle = "Tap to select" // image selection title
-                        doneButtonText = "DONE"
-                        isShowCamera = false
-                        // done button text
-                    }
-                )
+                Intent(Intent.ACTION_PICK, MediaStore.Video.Media.INTERNAL_CONTENT_URI)
             }
+            intent.type = "application/pdf"
+            intent.action = Intent.ACTION_OPEN_DOCUMENT
+            intent.putExtra(Intent.EXTRA_LOCAL_ONLY, true)
+            intent.putExtra("return-data", true)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
+                intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+            }
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            activityResultLauncher?.launch(intent)
 
         }
         activity?.window?.decorView?.viewTreeObserver?.addOnGlobalLayoutListener {

@@ -66,23 +66,21 @@ object ImageUtil {
             val options = BitmapFactory.Options().apply {
                 inJustDecodeBounds = true
             }
-
             val filePathColumn = arrayOf(MediaStore.Images.Media.DATA)
-            imageUri?.let {
-                val cursor: Cursor? = context.contentResolver.query(
-                    imageUri, filePathColumn, null, null, null
-                )
-                cursor?.moveToFirst()
-                val columnIndex = cursor?.getColumnIndex(filePathColumn[0])
-                val filePath = cursor?.getString(columnIndex ?: 0)
-                cursor?.close()
-                val bitmap = BitmapFactory.decodeFile(filePath, options)
-                val imageHeight: Int = options.outHeight
-                val imageWidth: Int = options.outWidth
-                return Pair(imageWidth, imageHeight)
-            }
+            val cursor: Cursor? = context.contentResolver.query(
+                imageUri!!, filePathColumn, null, null, null
+            )
+            cursor?.moveToFirst()
+
+            val columnIndex = cursor?.getColumnIndex(filePathColumn.get(0))
+            val filePath = cursor?.getString(columnIndex!!)
+            cursor?.close()
+            val bitmap = BitmapFactory.decodeFile(filePath, options)
+            val imageHeight: Int = options.outHeight
+            val imageWidth: Int = options.outWidth
+            return Pair(imageWidth?: 0, imageHeight?: 0)
+
         } catch (e: Exception) {
-            Log.d("Error", "Error while getting image resolution ${e.localizedMessage}")
 
         }
         return Pair(0, 0)

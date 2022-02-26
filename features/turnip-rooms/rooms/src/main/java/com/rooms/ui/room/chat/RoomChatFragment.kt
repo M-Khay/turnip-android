@@ -1,13 +1,12 @@
 package com.rooms.ui.room.chat
 
+import android.Manifest
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Rect
-import android.media.MediaScannerConnection
-import android.media.MediaScannerConnection.OnScanCompletedListener
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -27,9 +26,7 @@ import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.Toast
-import androidx.activity.result.ActivityResult
 import androidx.activity.result.ActivityResultLauncher
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.annotation.Keep
 import androidx.core.net.toUri
@@ -42,15 +39,15 @@ import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.SCROLL_STATE_IDLE
-import com.anggrayudi.storage.SimpleStorageHelper
-import com.anggrayudi.storage.file.getAbsolutePath
+import androidx.work.Data
+import androidx.work.OneTimeWorkRequest
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import com.esafirm.imagepicker.features.ImagePickerLauncher
 import com.esafirm.imagepicker.features.registerImagePicker
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
 import com.google.android.material.textview.MaterialTextView
-import com.hbisoft.pickit.PickiT
-import com.hbisoft.pickit.PickiTCallbacks
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
@@ -68,19 +65,20 @@ import com.rooms.ui.room.hostnote.RemoveHostNoteBottomSheet
 import com.rooms.ui.room.hostnote.RoomHostNoteBottomSheet
 import com.rooms.ui.room.report.ReportUserDialogFragment
 import com.rooms.util.*
+import com.rooms.worker.FileDownloadWorker
+import com.rooms.worker.FileDownloadWorker.Companion.ARG_PROGRESS
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.ui.viewholder.MessageType
 import gg.turnip.realtime.EventType
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
 import gg.turnip.realtime.firebaseDatabase.data.MessageStatus
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_room_chat.*
 import kotlinx.android.synthetic.main.room_chat_pinned.*
-import java.io.File
-import java.util.*
-
 
 class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottomSheetListener{
 
@@ -225,7 +223,10 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         chatsRV.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         chatsListAdapter?.setOnItemLongClickListener { view, position, data ->
-            val showDelete = RoomCommonUtils.hasDeleteRoomChatPermission(roomInfo?.permissions) || isMyMessage(data)
+            val showDelete =
+                RoomCommonUtils.hasDeleteRoomChatPermission(roomInfo?.permissions) || isMyMessage(
+                    data
+                )
             ChatItemLongClickBottomSheet.newInstance(this, data?.pushKey, data, showDelete)
                 .show(childFragmentManager, tag)
         }
@@ -245,12 +246,17 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     tag
                 )
             }
+
+
         }
         chatsListAdapter?.setOnRetryClickListener { view, position, data ->
 
-            val sourceFile = DocumentFile.fromSingleUri(requireContext(),  Uri.parse(data.objectProperties?.localUri))
+            val sourceFile = DocumentFile.fromSingleUri(
+                requireContext(),
+                Uri.parse(data.objectProperties?.localUri)
+            )
             val fileExists = sourceFile!!.exists()
-            if(fileExists) {
+            if (fileExists) {
                 roomChatVieModel.retrySendingImageMessage(
                     args!!.roomID, roomInfo?.club?._id ?: "",
                     data,
@@ -637,6 +643,24 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         }
     }
 
+    private fun requestFileReadWritePermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            PermissionHelper.requestPermissions(
+                requireParentFragment().requireParentFragment(),
+                listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
+                PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
+            ) {
+                PermissionConfirmationDialog.getInstance(
+                    "Require Read External Storage permission to let you select thumbnail image from your phone",
+                    it
+                ).show(
+                    requireParentFragment().requireParentFragment().childFragmentManager,
+                    "Permission Dialog"
+                )
+            }
+        }
+    }
+
 
     private fun collapsePinnedNote() {
         expand_note.rotation = 0f
@@ -652,15 +676,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
 
     private fun updateChatList(list: List<RoomChatMessage>) {
-//        val count = chatList.size
         empty_chat_state.visibility = View.GONE
         chatsRV.visibility = View.VISIBLE
-//        chatList.clear()
-//        chatList.addAll(getChatMessagesForPresentation(list!!))
-//        list?.forEach {
-//            it.roomId = roomInfo?._id
-//            it.clubId = roomInfo?.club?._id
-//        }
         chatsListAdapter?.setItems(list)
         val rvLayoutManager = chatsRV.layoutManager as LinearLayoutManager
         if (rvLayoutManager.findLastVisibleItemPosition() == -1 || rvLayoutManager.findLastVisibleItemPosition() >= list.size - 3) {
@@ -668,59 +685,38 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         }
     }
 
-//    private fun getChatMessagesForPresentation(list: List<RoomChatMessage>): Collection<ChatMessages> {
-//        val chats: MutableList<ChatMessages> = mutableListOf()
-//        var counter = 0
-//        list.forEach {
-//            chats.add(
-//                ChatMessages(
-//                    counter++,
-//                    args!!.roomID,
-//                    it.message,
-//                    it.clientTimestamp,
-//                    it.profilePic,
-//                    it.sender,
-//                    it.pushKey,
-//                    it.deleted
-//                )
-//            )
-//        }
-//        return chats
-//    }
-
     private fun wireObserver() {
         args = arguments?.getParcelable(ROOM_DETAILS_ARGS)
         TurnipRoomDatabaseClient.instance.chatMessageDao().getAllMessages(args?.roomID ?: "")
             .observe(viewLifecycleOwner, {})
-        roomChatVieModel.roomChatFirebaseData.observe(viewLifecycleOwner,
-            { list ->
-                if (list.isNullOrEmpty().not()) {
-//                    if (isVisible) {
-                    updateChatList(list)
-                    if (isVisible.not() && shouldUpdateBadgeCount) {
-                        (parentFragment as RoomDetailsContainerFragment).showChatBadge()
-                    }
-                } else {
-                    empty_chat_state.visibility = View.VISIBLE
-                    chatsRV.visibility = View.GONE
+        roomChatVieModel.roomChatFirebaseData.observe(viewLifecycleOwner
+        ) { list ->
+            if (list.isNullOrEmpty().not()) {
+                updateChatList(list)
+                if (isVisible.not() && shouldUpdateBadgeCount) {
+                    (parentFragment as RoomDetailsContainerFragment).showChatBadge()
                 }
-                shouldUpdateBadgeCount = true
-            })
+            } else {
+                empty_chat_state.visibility = View.VISIBLE
+                chatsRV.visibility = View.GONE
+            }
+            shouldUpdateBadgeCount = true
+        }
 
 
 
         roomContainerViewModel.roomDetails.observe(
-            viewLifecycleOwner,
-            { state ->
-                when (state) {
-                    is Success<RoomDetailsResponse> -> {
-                        roomInfo = state.data.data
-                        subscribeToFirebaseForChat()
-                        setupView()
-                        subscribeToPusher()
-                    }
+            viewLifecycleOwner
+        ) { state ->
+            when (state) {
+                is Success<RoomDetailsResponse> -> {
+                    roomInfo = state.data.data
+                    subscribeToFirebaseForChat()
+                    setupView()
+                    subscribeToPusher()
                 }
-            })
+            }
+        }
 
         roomContainerViewModel.hostNote.observe(viewLifecycleOwner, Observer {
             when (it) {
@@ -756,9 +752,9 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         // only subscribe to pusher events for rooms that are of type chat.
         // For rooms types, these events are handled by the RoomService.
         if (roomInfo?.roomType == RoomType.CHAT.value)
-            sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, {
+            sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner) {
                 onPusherRoomEvent(it.getContentIfNotHandled())
-            })
+            }
     }
 
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {
@@ -851,6 +847,39 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         clipBoard.setPrimaryClip(clipData)
         Toast.makeText(context, "Message Copied to Clipboard", Toast.LENGTH_SHORT).show()
 
+    }
+
+    override fun onDownloadClicked(data: RoomChatMessage?) {
+        if (checkFileReadWritePermission()) {
+            requestFileReadWritePermission()
+        }else {
+            val workManager = WorkManager.getInstance(requireContext())
+            val workManagerData: Data.Builder = Data.Builder()
+            workManagerData.putString("room_id", data?.roomId)
+            workManagerData.putString("club_id", data?.clubId)
+            workManagerData.putString("object_key", data?.objectKey)
+            workManagerData.putString("chat_message_type", data?.type)
+            val workRequest = OneTimeWorkRequest.Builder(FileDownloadWorker::class.java)
+                .setInputData(workManagerData.build())
+                .build()
+            workManager.getWorkInfoByIdLiveData(workRequest.id)
+                .observe(this) { workInfo: WorkInfo? ->
+                    if (workInfo != null) {
+                        val progress = workInfo.progress
+
+                        Log.d("WorkerProgress", " Received ${progress.getInt(ARG_PROGRESS,0)}")
+                        if (workInfo.state == WorkInfo.State.SUCCEEDED) {
+                            Toast.makeText(
+                                requireContext(),
+                                "Image saved to gallery",
+                                Toast.LENGTH_SHORT
+                            ).show()
+
+                        }
+                    }
+                }
+            workManager.enqueue(workRequest)
+        }
     }
 
 
@@ -1103,5 +1132,14 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
 
+    fun checkFileReadWritePermission(): Boolean{
+        return (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
+            requireContext(),
+            listOf(
+                Manifest.permission.READ_EXTERNAL_STORAGE,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            )
+        ))
+    }
 
 }

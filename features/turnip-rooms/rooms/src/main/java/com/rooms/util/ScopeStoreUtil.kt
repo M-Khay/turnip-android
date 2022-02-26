@@ -11,7 +11,6 @@ import java.io.*
 object ScopeStoreUtils {
 
     fun copyFileIntoFilesDir(context: Context, fileUri: Uri) : File?{
-        if (Build.VERSION.SDK_INT >= 29) {
             // r for read
             try {
                 val parcelFileDescriptor =
@@ -27,7 +26,6 @@ object ScopeStoreUtils {
             } catch (e: Exception) {
                 Log.e("ScopeStoreUtils", "copyFileIntoFilesDir: Exception: $e")
             }
-        }
         return null
     }
 

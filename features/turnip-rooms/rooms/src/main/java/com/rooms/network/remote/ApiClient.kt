@@ -49,10 +49,13 @@ class ApiClient(context: Context) {
     }
 
     private fun initRetrofit(context: Context): Retrofit {
-        val interceptor = HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BODY
 
-        }
+        var interceptor  = HttpLoggingInterceptor().apply {
+
+            // todo changes based on url, only keep it Leve.None for S3 url upload request Otherwise keep it to Level.Body
+                level = HttpLoggingInterceptor.Level.NONE
+
+            }
         val client = OkHttpClient.Builder()
             .connectTimeout(10000, TimeUnit.SECONDS) //10 sec - test
             .readTimeout(10000, TimeUnit.SECONDS)

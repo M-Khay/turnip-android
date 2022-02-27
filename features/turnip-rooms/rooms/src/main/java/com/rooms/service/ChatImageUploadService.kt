@@ -9,6 +9,7 @@ import android.util.Log
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.anggrayudi.storage.file.mimeType
 import com.rooms.network.data.roomChat.ChatImageUploadRequest
 import com.rooms.network.data.roomChat.ChatImageUploadUrlResponse
 import com.rooms.network.remote.ApiClient
@@ -36,7 +37,7 @@ class ChatImageUploadService : LifecycleService() {
         val clubId: String?,
         val roomID: String?,
         val selectedImage: Uri?,
-        val filePath: String?=null,
+        val filePath: String? = null,
         val roomChatMessage: RoomChatMessage?,
         var chatImageUploadUrlResponse: ChatImageUploadUrlResponse?
     )
@@ -52,7 +53,7 @@ class ChatImageUploadService : LifecycleService() {
     private val _getUploadUrlResponse =
         MutableLiveData<ChatImageUploadUrlResponse>()
 
-    val getUploadFileUrlResponse: LiveData<ChatImageUploadUrlResponse>
+    private val getUploadFileUrlResponse: LiveData<ChatImageUploadUrlResponse>
         get() = _getUploadFileUrlResponse
     private val _getUploadFileUrlResponse =
         MutableLiveData<ChatImageUploadUrlResponse>()
@@ -60,6 +61,11 @@ class ChatImageUploadService : LifecycleService() {
     val uploadImageResponse: LiveData<Int>
         get() = _uploadImageResponse
     private val _uploadImageResponse = MutableLiveData<Int>()
+
+
+    val uploadFileResponse: LiveData<Int>
+        get() = _uploadFileResponse
+    private val _uploadFileResponse = MutableLiveData<Int>()
 
 
     companion object {
@@ -185,7 +191,7 @@ class ChatImageUploadService : LifecycleService() {
                 var roomId: String? = null
                 var selectedImage: Uri? = null
                 var roomChatMessage: RoomChatMessage? = null
-                var filePath:String? = null
+                var filePath: String? = null
                 var thumbnailBitmap: Bitmap? = null
 
                 objectKey = intent.getStringExtra(OBJECT_KEY)
@@ -211,7 +217,7 @@ class ChatImageUploadService : LifecycleService() {
                     startId,
                     ImageUtil.getRequestBodyForChatFileUpload(
                         baseContext,
-                      filePath!!,
+                        filePath!!,
                         "chatUpload",
                         roomId ?: "",
                         clubId ?: ""
@@ -242,12 +248,11 @@ class ChatImageUploadService : LifecycleService() {
                         baseContext
                     )
                 }
-            }catch (oome: OutOfMemoryError ){
-                Log.d("ChatImageUploadService","Out of memory exception")
+            } catch (oome: OutOfMemoryError) {
+                Log.d("ChatImageUploadService", "Out of memory exception")
 
-            }
-            catch (e :Exception){
-                Log.d("ChatImageUploadService",e.localizedMessage)
+            } catch (e: Exception) {
+                Log.d("ChatImageUploadService", e.localizedMessage)
             }
             uploadImage(
                 it.data?.requestId!!,
@@ -260,26 +265,7 @@ class ChatImageUploadService : LifecycleService() {
             Log.d("ImageUpload", it.data.toString())
             val request = requestMap[it.data?.requestId]
             request?.chatImageUploadUrlResponse = it
-//            val bitmap = requestMap[it.data?.requestId]?.roomChatMessage?.objectProperties?.localUri
-//
-//            try {
-//                val thumbnailBitmapFile =
-//                    ImageUtil.scaleBitmap(Uri.parse(bitmap!!), 1024 * 8, baseContext)
-//
-//                thumbnailBitmapFile?.let { it1 ->
-//                    uploadThumbnailImage(
-//                        1, it.data?.uploadUrlThumbnail ?: "",
-//                        it1,
-//                        baseContext
-//                    )
-//                }
-//            } catch (oome: OutOfMemoryError) {
-//                Log.d("ChatImageUploadService", "Out of memory exception")
-//
-//            } catch (e: Exception) {
-//                Log.d("ChatImageUploadService", e.localizedMessage)
-//            }
-            uploadImage(
+            uploadFile(
                 it.data?.requestId!!,
                 it.data?.uploadUrl ?: "",
                 File(request?.filePath),
@@ -301,6 +287,31 @@ class ChatImageUploadService : LifecycleService() {
                         ?: "",
                     requestObject?.chatImageUploadUrlResponse?.data?.uploadUrlThumbnail?.split("?")
                         ?.get(0) ?: ""
+                )
+            )
+
+            RoomRxBus.publish(
+                ChatImageUploadEvent(requestObject?.roomChatMessage!!, true)
+            )
+        }
+        uploadFileResponse.observe(this) {
+            Log.d("ImageUpload", "$it")
+            val requestObject = requestMap[it]
+            val uploadedFile = File(requestObject?.filePath)
+
+            updateFileMessageData(
+                it,
+                requestObject?.roomID, requestObject?.clubId ?: "",
+                requestObject?.roomChatMessage!!,
+                FileChatMessageData(
+                    uploadedFile.name,
+                    uploadedFile.length().toString(),
+                    uploadedFile.mimeType?:"",
+                    requestObject?.chatImageUploadUrlResponse?.data?.uploadUrl?.split("?")?.get(0)
+                        ?: "",
+                    requestObject?.chatImageUploadUrlResponse?.data?.uploadUrlThumbnail?.split("?")
+                        ?.get(0) ?: ""
+
                 )
             )
 
@@ -376,10 +387,10 @@ class ChatImageUploadService : LifecycleService() {
                     } else {
                         val requestObject = requestMap[reqeustId]
 
-                        updateFailedImageMessageData(
+                        updateFailedFileMessageData(
                             reqeustId, requestObject?.roomID, requestObject?.clubId,
                             requestObject?.roomChatMessage!!,
-                            ImageChatMessageData(
+                            FileChatMessageData(
                                 "",
                                 "",
                                 ""
@@ -390,10 +401,10 @@ class ChatImageUploadService : LifecycleService() {
                 } catch (e: Exception) {
                     val requestObject = requestMap[reqeustId]
 
-                    updateFailedImageMessageData(
+                    updateFailedFileMessageData(
                         reqeustId, requestObject?.roomID, requestObject?.clubId,
                         requestObject?.roomChatMessage!!,
-                        ImageChatMessageData(
+                        FileChatMessageData(
                             "",
                             "",
                             ""
@@ -443,6 +454,53 @@ class ChatImageUploadService : LifecycleService() {
                     requestId, requestObject?.roomID, requestObject?.clubId,
                     requestObject?.roomChatMessage!!,
                     ImageChatMessageData(
+                        "",
+                        "",
+                        ""
+                    )
+                )
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+            }
+
+        }
+    }
+
+    fun uploadFile(requestId: Int, uploadUrl: String, imageFile: File, context: Context) {
+
+        scope.launch(ApiConstant.context) {
+            try {
+                val data = ResponseHandler(
+                    repository.uploadImageChat(
+                        uploadUrl,
+                        imageFile
+                    )
+                ).handleResponse(context)
+                Log.d("requestID", "$requestId")
+                if (data != null) {
+                    _uploadFileResponse.postValue(requestId)
+                } else {
+                    val requestObject = requestMap[requestId]
+
+                    updateFailedFileMessageData(
+                        requestId, requestObject?.roomID, requestObject?.clubId,
+                        requestObject?.roomChatMessage!!,
+                        FileChatMessageData(
+                            "",
+                            "",
+                            "",
+
+                            )
+                    )
+
+                }
+
+            } catch (e: java.lang.Exception) {
+                val requestObject = requestMap[requestId]
+
+                updateFailedFileMessageData(
+                    requestId, requestObject?.roomID, requestObject?.clubId,
+                    requestObject?.roomChatMessage!!,
+                    FileChatMessageData(
                         "",
                         "",
                         ""
@@ -514,6 +572,46 @@ class ChatImageUploadService : LifecycleService() {
         stopSelf(requestId)
     }
 
+    fun updateFileMessageData(
+        requestId: Int,
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: RoomChatMessage,
+        fileChatMessageData: FileChatMessageData
+    ) {
+        val requestObject = requestMap[requestId]
+        roomChatMessage.objectKey = requestObject?.objectKey
+        roomChatMessage.pushKey = requestObject?.pushKey ?: ""
+        val resolution = ImageUtil.getImageResolution(requestObject?.selectedImage, baseContext)
+        roomChatMessage.objectProperties =
+            ObjectProperties(
+                resolution.first,
+                resolution.second,
+                requestObject?.selectedImage.toString()
+            )
+
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.updateFileMessageData(
+                roomID, clubId,
+                ChatMessage(
+                    requestObject?.pushKey,
+                    roomChatMessage.message,
+                    roomChatMessage.sender,
+                    roomChatMessage.serverTimestamp,
+                    roomChatMessage.clientTimestamp,
+                    roomChatMessage.profilePic,
+                    false,
+                    roomChatMessage.senderId,
+                    type = ChatMessageType.FILE.value,
+                    requestObject?.objectKey,
+                    status = "success",
+                    objectProperties = roomChatMessage.objectProperties
+                ),
+                fileChatMessageData
+            )
+        stopSelf(requestId)
+    }
+
     fun updateFailedImageMessageData(
         requestId: Int,
         roomID: String?,
@@ -542,6 +640,38 @@ class ChatImageUploadService : LifecycleService() {
                     objectProperties = roomChatMessage.objectProperties
                 ),
                 imageChatMessageData
+            )
+        stopSelf(requestId)
+    }
+
+    fun updateFailedFileMessageData(
+        requestId: Int,
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: RoomChatMessage,
+        fileChatMessageData: FileChatMessageData
+    ) {
+        val requestObject = requestMap[requestId]
+        roomChatMessage.objectKey = requestObject?.objectKey
+        roomChatMessage.pushKey = requestObject?.pushKey ?: ""
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.updateFileMessageStatus(
+                roomID, clubId,
+                ChatMessage(
+                    requestObject?.pushKey,
+                    roomChatMessage.message,
+                    roomChatMessage.sender,
+                    roomChatMessage.serverTimestamp,
+                    roomChatMessage.clientTimestamp,
+                    roomChatMessage.profilePic,
+                    false,
+                    roomChatMessage.senderId,
+                    type = ChatMessageType.FILE.value,
+                    requestObject?.objectKey,
+                    status = MessageStatus.FAILED.value,
+                    objectProperties = roomChatMessage.objectProperties
+                ),
+                fileChatMessageData
             )
         stopSelf(requestId)
     }

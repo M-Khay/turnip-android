@@ -1,0 +1,135 @@
+package gg.turnip.chat.ui.widgets
+
+import android.content.Context
+import android.util.AttributeSet
+import androidx.databinding.DataBindingUtil
+import android.view.LayoutInflater
+import android.view.View
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.ValueEventListener
+import gg.turnip.chat.ui.R
+import gg.turnip.chat.ui.data.RoomChatMessage
+import gg.turnip.chat.ui.databinding.SbViewOtherFileMessageComponentBinding
+import gg.turnip.chat.util.DateTimeUtil
+import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.realtime.TurnipRealTimeApi
+import gg.turnip.realtime.firebaseDatabase.data.FileChatMessageData
+
+class OtherFileMessageView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+    defStyle: Int = R.attr.sb_message_file_style
+) : GroupChannelMessageView(context, attrs, defStyle) {
+    private var binding: SbViewOtherFileMessageComponentBinding? = null
+    override fun getBinding(): SbViewOtherFileMessageComponentBinding {
+        return binding!!
+    }
+
+    override fun getLayout(): View {
+        return binding!!.getRoot()
+    }
+
+    private fun init(context: Context, attrs: AttributeSet?, defStyle: Int) {
+        val a =
+            context.theme.obtainStyledAttributes(attrs, R.styleable.MessageView_File, defStyle, 0)
+        try {
+            binding = DataBindingUtil.inflate(
+                LayoutInflater.from(getContext()),
+                R.layout.sb_view_other_file_message_component,
+                this,
+                true
+            )
+//            val timeAppearance = a.getResourceId(
+//                R.styleable.MessageView_File_sb_message_time_text_appearance,
+//                R.style.SendbirdCaption4OnLight03
+//            )
+//            val nicknameAppearance = a.getResourceId(
+//                R.styleable.MessageView_File_sb_message_sender_name_text_appearance,
+//                R.style.SendbirdCaption1OnLight02
+//            )
+//            val messageAppearance = a.getResourceId(
+//                R.styleable.MessageView_File_sb_message_other_text_appearance,
+//                R.style.SendbirdBody3OnLight01
+//            )
+//            val messageBackground = a.getResourceId(
+//                R.styleable.MessageView_File_sb_message_other_background,
+//                R.drawable.sb_shape_chat_bubble
+//            )
+//            val messageBackgroundTint = a.getResourceId(
+//                R.styleable.MessageView_File_sb_message_other_background_tint,
+//                R.color.sb_message_other_tint_light
+//            )
+//            val emojiReactionListBackground = a.getResourceId(
+//                R.styleable.MessageView_File_sb_message_emoji_reaction_list_background,
+//                R.drawable.sb_shape_chat_bubble_reactions_light
+//            )
+//            this.highlightBackgroundColor = a.getResourceId(
+//                R.styleable.MessageView_User_sb_message_highlight_background_color,
+//                R.color.highlight
+//            )
+//            this.highlightForegroundColor = a.getResourceId(
+//                R.styleable.MessageView_User_sb_message_highlight_foreground_color,
+//                R.color.background_600
+//            )
+//            binding.tvFileName.setTextAppearance(context, messageAppearance)
+//            binding.tvFileName.paintFlags =
+//                binding.tvFileName.paintFlags or Paint.UNDERLINE_TEXT_FLAG
+//            binding.contentPanelWithReactions.background =
+//                DrawableUtils.setTintList(getContext(), messageBackground, messageBackgroundTint)
+//            binding.emojiReactionListBackground.setBackgroundResource(emojiReactionListBackground)
+//            binding.tvSentAt.setTextAppearance(context, timeAppearance)
+//            binding.tvNickname.setTextAppearance(context, nicknameAppearance)
+        } finally {
+            a.recycle()
+        }
+    }
+
+    override fun drawMessage(message: RoomChatMessage) {
+        Glide.with(binding!!.userImage.context).load(message.profilePic)
+            .transform(CenterCrop(), RoundedCorners(40))
+            .error(
+                Glide.with(binding!!.userImage.context).load(R.drawable.ic_placeholder_room_club)
+                    .transform(CenterCrop(), RoundedCorners(40))
+            )
+            .into(binding!!.userImage)
+
+        binding?.userName?.text = message.sender
+        binding?.timeStamp?.text = DateTimeUtil.getChatMessageTimeStamp(message.clientTimestamp)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.getFileMessageData(
+                message.roomId,
+                message.clubId,
+                message.objectKey,
+                fileDataValueEventListener
+            )
+
+
+
+    }
+    private val fileDataValueEventListener: ValueEventListener = object : ValueEventListener {
+        override fun onDataChange(snapshot: DataSnapshot) {
+            try {
+                val data: FileChatMessageData? =
+                    snapshot.getValue(FileChatMessageData::class.java)
+                binding?.fileMimeType?.text = data?.mimeType
+                binding?.fileSize?.text = data?.fileSize
+                binding?.tvFile?.text = data?.fileName
+
+            } catch (e: Exception) {
+
+            }
+        }
+
+        override fun onCancelled(error: DatabaseError) {
+        }
+    }
+
+
+    init {
+        init(context, attrs, defStyle)
+    }
+}

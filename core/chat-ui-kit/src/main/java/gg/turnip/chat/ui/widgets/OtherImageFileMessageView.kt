@@ -139,8 +139,6 @@ class OtherImageFileMessageView @JvmOverloads constructor(
         } else {
             binding!!.message.visibility = View.GONE
             binding!!.ivSentImage.visibility = View.INVISIBLE
-
-
         }
         binding!!.timeStamp.text = DateTimeUtil.getChatMessageTimeStamp(message.clientTimestamp)
 

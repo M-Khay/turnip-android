@@ -4,10 +4,7 @@ import android.util.Log
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.*
-import gg.turnip.realtime.firebaseDatabase.data.ChatMessage
-import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
-import gg.turnip.realtime.firebaseDatabase.data.ReadOffsetChat
-import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
+import gg.turnip.realtime.firebaseDatabase.data.*
 
 class RealtimeDatabaseManager {
 
@@ -187,8 +184,39 @@ class RealtimeDatabaseManager {
         }
         return null
     }
+  fun sendFileMessage(
+        roomID: String?,
+        clubId: String?,
+        message: ChatMessage,
+        fileChatMessageData: FileChatMessageData
+    ): Pair<String?, String?>? {
+        if (roomID != null && clubId != null) {
+            val messageDataRef = getRoomImageChatDataToObserve(roomID, clubId).ref
+            val ref = messageDataRef.push()
+            message.objectKey = ref.key
+            Log.d(TAG, "sendMessage: $roomID $clubId $message")
+            ref.setValue(fileChatMessageData) { error, reference ->
+                Log.d(TAG, "chat onComplete: $reference $error ")
+            }
+            return sendMessage(roomID, clubId, message)
+        }
+        return null
+    }
 
     fun getImageMessageData(
+        roomID: String?,
+        clubId: String?,
+        objectKey: String?,
+        valueEventListener: ValueEventListener
+    ) {
+        if (roomID != null && clubId != null && objectKey != null) {
+            val snapshot =
+                FirebaseDatabase.getInstance().reference.child("room-chat-data").child("images")
+                    .child(clubId).child(roomID).child(objectKey)
+                    .addValueEventListener(valueEventListener)
+        }
+    }
+    fun getFileMessageData(
         roomID: String?,
         clubId: String?,
         objectKey: String?,
@@ -227,6 +255,21 @@ class RealtimeDatabaseManager {
 
     }
 
+    fun updateFileMessageData(
+        roomID: String?,
+        clubId: String?,
+        pushKey: String,
+        objectKey: String,
+        roomChatMesage: ChatMessage,
+        fileChatMessageData: FileChatMessageData
+    ) {
+        if (roomID != null && clubId != null) {
+            getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).removeValue()
+            sendFileMessage(roomID, clubId, roomChatMesage, fileChatMessageData)
+        }
+
+    }
+
     fun updateImageMessageStatus(
         roomID: String?,
         clubId: String?,
@@ -234,6 +277,20 @@ class RealtimeDatabaseManager {
         objectKey: String,
         chatMessage: ChatMessage,
         roomImageChatMessageData: ImageChatMessageData
+    ) {
+        if (roomID != null && clubId != null) {
+            getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).child("status")
+                .setValue(chatMessage.status)
+        }
+
+    }
+    fun updateFileMessageStatus(
+        roomID: String?,
+        clubId: String?,
+        pushKey: String,
+        objectKey: String,
+        chatMessage: ChatMessage,
+        fileChatMessageData: FileChatMessageData
     ) {
         if (roomID != null && clubId != null) {
             getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).child("status")

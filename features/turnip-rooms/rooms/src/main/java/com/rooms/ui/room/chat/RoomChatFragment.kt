@@ -43,6 +43,7 @@ import androidx.work.Data
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import com.anggrayudi.storage.file.mimeType
 import com.esafirm.imagepicker.features.ImagePickerLauncher
 import com.esafirm.imagepicker.features.registerImagePicker
 import com.esafirm.imagepicker.model.Image
@@ -70,6 +71,7 @@ import com.rooms.worker.FileDownloadWorker.Companion.ARG_PROGRESS
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.ui.viewholder.MessageType
 import gg.turnip.realtime.EventType
+import gg.turnip.realtime.firebaseDatabase.data.FileChatMessageData
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
 import gg.turnip.realtime.firebaseDatabase.data.MessageStatus
 import gg.turnip.streamer.network.remote.Success
@@ -137,9 +139,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         ) { result ->
             if (result.resultCode == Activity.RESULT_OK) {
                 val data = result.data
-                Log.d("ASDFF", "File Picked")
                 val file = ScopeStoreUtils.copyFileIntoFilesDir(requireContext(), data?.data!!)
-                Log.d("ASDFF", "File Ready for Upload")
                 roomChatVieModel.sendFileMessage(
                     args!!.roomID, roomInfo?.club?._id ?: "",
                     RoomChatMessage(
@@ -152,7 +152,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         senderId = Prefs.getString(Constants.USER_ID),
                         status = MessageStatus.SENDING.value
                     ),
-                    ImageChatMessageData("", "", ""),
+                    FileChatMessageData(file?.name, file?.length().toString(), file?.mimeType?:"unknown","","" ),
                     file?.toUri(),
                     file?.path
                 )

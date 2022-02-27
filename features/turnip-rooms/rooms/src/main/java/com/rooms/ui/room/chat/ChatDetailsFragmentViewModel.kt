@@ -242,7 +242,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         roomID: String?,
         clubId: String?,
         roomChatMessage: RoomChatMessage,
-        imageChatMessageData: ImageChatMessageData,
+        fileChatMessageData: FileChatMessageData,
         selectedImage: Uri?,
         filePath: String?
     ) {
@@ -257,7 +257,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
 
             imageMessageKeys =
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-                    ?.sendImageMessage(
+                    ?.sendFileMessage(
                         roomID, clubId,
                         ChatMessage(
                             "",
@@ -268,11 +268,11 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                             roomChatMessage.profilePic,
                             false,
                             roomChatMessage.senderId,
-                            type = ChatMessageType.IMAGE.value,
+                            type = ChatMessageType.FILE.value,
                             status = MessageStatus.SENDING.value,
                             objectProperties = roomChatMessage.objectProperties
                         ),
-                        imageChatMessageData
+                        fileChatMessageData
                     )
             startImageUploadService(
                 roomID,

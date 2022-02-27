@@ -25,6 +25,9 @@ data class ChatMessage(
 data class ImageChatMessageData(val caption : String? = "", val imageUrl:String? = "", val thumbnailUrl:String?="")
 
 @Keep
+data class FileChatMessageData(val fileName : String? = "", val fileSize: String="", val mimeType: String="", val fileUrl:String? = "", val thumbnailUrl:String?="")
+
+@Keep
 enum class ChatMessageType(val value: String){
     CHAT("chat"),
     IMAGE("image"),

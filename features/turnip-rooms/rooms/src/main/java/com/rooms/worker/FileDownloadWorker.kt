@@ -9,6 +9,7 @@ import android.os.Environment
 import android.util.Log
 import android.webkit.MimeTypeMap
 import androidx.core.app.NotificationCompat
+import androidx.core.net.toUri
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
@@ -17,10 +18,14 @@ import com.example.rooms_ui.R
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.ValueEventListener
+import com.rooms.database.ChatFilesSaved
+import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.remote.ApiClient
+import gg.turnip.chat.ui.data.DownloadState
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.ChatMessageType
+import gg.turnip.realtime.firebaseDatabase.data.FileChatMessageData
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
 import gg.turnip.streamer.network.remote.ResponseHandler
 import kotlinx.coroutines.*
@@ -37,8 +42,16 @@ class FileDownloadWorker(
     private val scope = CoroutineScope(coroutineContext)
     var result : Deferred<Unit?> ? = null
 
+    var roomId : String? = null
+    var clubId : String? = null
+    var objectKey : String? = null
+    var pushKey : String? = null
+    var type : String? = null
     val overlayFile =
         Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + "Turnip Images")
+            .toString()
+    val savedFiles =
+        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS )
             .toString()
 
     private val notificationBuilder = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
@@ -54,10 +67,12 @@ class FileDownloadWorker(
         val notification = notificationBuilder.build()
         val foregroundInfo = ForegroundInfo(NOTIFICATION_ID, notification)
         setForeground(foregroundInfo)
-        val roomId = inputData.getString("room_id")
-        val clubId = inputData.getString("club_id")
-        val objectKey = inputData.getString("object_key")
-        val type = inputData.getString("chat_message_type")
+
+        roomId = inputData.getString("room_id")
+         clubId = inputData.getString("club_id")
+         objectKey = inputData.getString("object_key")
+         pushKey = inputData.getString("push_key")
+         type = inputData.getString("chat_message_type")
         when (type) {
             ChatMessageType.IMAGE.value -> {
                 result = scope.async {
@@ -71,7 +86,18 @@ class FileDownloadWorker(
                 }
             }
             ChatMessageType.FILE.value -> {
+                val chatFilesSaved = ChatFilesSaved(pushKey?:"",roomId,DownloadState.DOWNLOADING.value,"")
+                TurnipRoomDatabaseClient.instance.chatFilesSavedDao().insertNewMessage(chatFilesSaved)
 
+                result = scope.async {
+                    TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+                        ?.getFileMessageData(
+                            roomId,
+                            clubId,
+                            objectKey,
+                            fileDataValueEventListener
+                        )
+                }
             }
             else -> {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
@@ -97,7 +123,31 @@ class FileDownloadWorker(
                     snapshot.getValue(ImageChatMessageData::class.java)
                 Log.d(TAG, "${data.toString()}")
                 result = scope.async {
-                    downloadFile(data?.imageUrl ?: "")
+                    downloadAndSaveImage(data?.imageUrl ?: "")
+                }
+            } catch (e: Exception) {
+
+            }
+        }
+
+        override fun onCancelled(error: DatabaseError) {
+        }
+    }
+
+    private val fileDataValueEventListener: ValueEventListener = object : ValueEventListener {
+        override fun onDataChange(snapshot: DataSnapshot) {
+            try {
+                val data: FileChatMessageData? =
+                    snapshot.getValue(FileChatMessageData::class.java)
+                Log.d(TAG, "${data.toString()}")
+                result = scope.async {
+                    val fileName = if(data?.fileName.isNullOrEmpty()){
+                        "Turnip-File-" +
+                                java.lang.Long.toHexString(System.currentTimeMillis())
+                    }else{
+                        data?.fileName?:""
+                    }
+                    downloadAndSaveFile(data?.fileUrl ?: "",fileName)
                 }
             } catch (e: Exception) {
 
@@ -138,7 +188,7 @@ class FileDownloadWorker(
         private const val DELAY_DURATION = 100L // ms
     }
 
-    suspend fun downloadFile(fileUrl: String) {
+    suspend fun downloadAndSaveImage(fileUrl: String) {
         fileUrl.let {
             try {
                 Log.d(TAG, "download overlay")
@@ -151,7 +201,7 @@ class FileDownloadWorker(
                 ResponseHandler(apiClient.downloadFile(it.split("?")?.get(0))).handleResponse(
                     appContext
                 )?.let {
-                    saveFileToDevice(it, extension)
+                    saveImageToDevice(it, extension)
                     setProgress(workDataOf(ARG_PROGRESS to 100))
                     Log.d("WorkerProgress", "Sent 100x")
 
@@ -162,7 +212,29 @@ class FileDownloadWorker(
         }
     }
 
-    private fun saveFileToDevice(body: ResponseBody, extension: String) {
+    suspend fun downloadAndSaveFile(fileUrl: String, fileName: String) {
+        fileUrl.let {
+            try {
+                Log.d(TAG, "download overlay")
+                val extension = MimeTypeMap.getFileExtensionFromUrl(it)
+                val lastUpdate = workDataOf(ARG_PROGRESS to 100)
+                setProgress(workDataOf(ARG_PROGRESS to 50))
+                Log.d("WorkerProgress", "Sent 50")
+                ResponseHandler(apiClient.downloadFile(it.split("?")?.get(0))).handleResponse(
+                    appContext
+                )?.let {
+                    saveFileToDevice(it, extension, fileName)
+                    setProgress(workDataOf(ARG_PROGRESS to fileUrl))
+                    Log.d("WorkerProgress", "Sent 100x")
+
+                }
+            } catch (e: java.lang.Exception) {
+                Log.d("Exception ", "${e.printStackTrace()}")
+            }
+        }
+    }
+
+    private fun saveImageToDevice(body: ResponseBody, extension: String) {
         val outputFile = File(
             overlayFile, "Turnip-Image-" +
                     java.lang.Long.toHexString(System.currentTimeMillis()) + ".${extension}"
@@ -185,6 +257,35 @@ class FileDownloadWorker(
         }
 
 
+        MediaScannerConnection.scanFile(
+            appContext, arrayOf(outputFile.canonicalPath.toString()),
+            Array<String>(1) { "image/*" }, null
+        )
+    }
+  private fun saveFileToDevice(body: ResponseBody, extension: String,fileName: String) {
+
+        val outputFile = File(
+            savedFiles, "$fileName.${extension}"
+        )
+        if (outputFile.parentFile.exists().not()) {
+            outputFile.parentFile.mkdirs()
+        }
+        Log.d(TAG, "${outputFile.absoluteFile}")
+
+        val inputStream = body.byteStream()
+        val fileOut = FileOutputStream(outputFile)
+        fileOut.use { output ->
+            val buffer = ByteArray(4 * 1024)
+            var read: Int
+            while (inputStream.read(buffer).also { read = it } != -1) {
+                output.write(buffer, 0, read)
+            }
+            output.flush()
+        }
+
+      val chatFilesSaved = ChatFilesSaved(pushKey?:"",roomId,DownloadState.DOWNLOADED.value,outputFile.toUri().toString())
+
+      TurnipRoomDatabaseClient.instance.chatFilesSavedDao().insertNewMessage(chatFilesSaved)
         MediaScannerConnection.scanFile(
             appContext, arrayOf(outputFile.canonicalPath.toString()),
             Array<String>(1) { "image/*" }, null

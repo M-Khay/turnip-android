@@ -36,6 +36,7 @@ import androidx.documentfile.provider.DocumentFile
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.SCROLL_STATE_IDLE
@@ -44,8 +45,7 @@ import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.anggrayudi.storage.file.mimeType
-import com.esafirm.imagepicker.features.ImagePickerLauncher
-import com.esafirm.imagepicker.features.registerImagePicker
+import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
 import com.google.android.material.textview.MaterialTextView
@@ -68,9 +68,11 @@ import com.rooms.ui.room.report.ReportUserDialogFragment
 import com.rooms.util.*
 import com.rooms.worker.FileDownloadWorker
 import com.rooms.worker.FileDownloadWorker.Companion.ARG_PROGRESS
+import gg.turnip.chat.ui.data.Download
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.ui.viewholder.MessageType
 import gg.turnip.realtime.EventType
+import gg.turnip.realtime.firebaseDatabase.data.ChatMessageType
 import gg.turnip.realtime.firebaseDatabase.data.FileChatMessageData
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
 import gg.turnip.realtime.firebaseDatabase.data.MessageStatus
@@ -81,8 +83,9 @@ import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_room_chat.*
 import kotlinx.android.synthetic.main.room_chat_pinned.*
+import kotlinx.coroutines.async
 
-class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottomSheetListener{
+class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottomSheetListener {
 
     companion object {
         const val TAG = "RoomChatFragment"
@@ -127,6 +130,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     private var chatOffset = 0
 
+    private var chatsList: MutableList<RoomChatMessage> =
+        emptyList<RoomChatMessage>().toMutableList()
     private var imagePickerLauncher: ImagePickerLauncher? = null
     var activityResultLauncher: ActivityResultLauncher<Intent>? = null
     var path = ArrayList<Uri>()
@@ -152,7 +157,13 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         senderId = Prefs.getString(Constants.USER_ID),
                         status = MessageStatus.SENDING.value
                     ),
-                    FileChatMessageData(file?.name, file?.length().toString(), file?.mimeType?:"unknown","","" ),
+                    FileChatMessageData(
+                        file?.name,
+                        file?.length().toString(),
+                        file?.mimeType ?: "unknown",
+                        "",
+                        ""
+                    ),
                     file?.toUri(),
                     file?.path
                 )
@@ -231,10 +242,30 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 .show(childFragmentManager, tag)
         }
         chatsListAdapter?.setOnItemClickListener { view, position, data ->
-            getUrl(
-                (view as MaterialTextView)?.text,
-                view
-            )
+            when (data.type) {
+                ChatMessageType.CHAT.value -> {
+                    getUrl(
+                        (view as MaterialTextView)?.text,
+                        view
+                    )
+                }
+                ChatMessageType.FILE.value -> {
+                    if(data.senderId == Prefs.getString(Constants.USER_ID)){
+//                        val i = Intent(Intent.ACTION_VIEW)
+//                        i.data = Uri.parse(data.objectProperties?.localUri)
+//                        startActivity(i)
+                    }else {
+                        if (data.download != null) {
+//                        val i = Intent(Intent.ACTION_VIEW)
+//                        i.data = Uri.parse(data.download?.fileSavedUri)
+//                        startActivity(i)
+                        } else
+                            onDownloadClicked(data)
+                    }
+
+                }
+            }
+
         }
         chatsListAdapter?.setOnProfileClickListener { view, position, data ->
             if (isSelf(data).not()) {
@@ -249,6 +280,10 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
 
         }
+        chatsListAdapter?.setOnDownloadClickListener { view, position, data ->
+            onDownloadClicked(data)
+        }
+
         chatsListAdapter?.setOnRetryClickListener { view, position, data ->
 
             val sourceFile = DocumentFile.fromSingleUri(
@@ -273,6 +308,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         setupListenerPostListScroll()
         wireObserver()
         wireListener()
+//        val result = TurnipRoomDatabaseClient.instance.chatFilesSavedDao().getAllFile(args?.roomID ?: "")
+
 
 //        storageHelper = SimpleStorageHelper(this, savedInstanceState)
 //        storageHelper.onFileSelected = { requestCode, files ->
@@ -395,12 +432,14 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             }
             RoomType.AUDIO.value -> {
                 CHAT_TEXT_MAX_COUNT =
-                    RoomRemoteConfigHelper.getDouble(KEY_AUDIO_ROOM_CHAT_TEXT_MAX_COUNT)?.toInt()
+                    RoomRemoteConfigHelper.getDouble(KEY_AUDIO_ROOM_CHAT_TEXT_MAX_COUNT)
+                        ?.toInt()
                         ?: 500
             }
             else -> {
                 CHAT_TEXT_MAX_COUNT =
-                    RoomRemoteConfigHelper.getDouble(KEY_AUDIO_ROOM_CHAT_TEXT_MAX_COUNT)?.toInt()
+                    RoomRemoteConfigHelper.getDouble(KEY_AUDIO_ROOM_CHAT_TEXT_MAX_COUNT)
+                        ?.toInt()
                         ?: 500
             }
         }
@@ -419,7 +458,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         this.filters = arrayOf<InputFilter>(InputFilter.LengthFilter(max))
     }
 
-    private val userName = "${RoomPrefsUtil.getUserFirstName()} ${RoomPrefsUtil.getUserLastName()}"
+    private val userName =
+        "${RoomPrefsUtil.getUserFirstName()} ${RoomPrefsUtil.getUserLastName()}"
 
     private val profilePic: String = RoomPrefsUtil.getProfileUrl()
 
@@ -427,81 +467,73 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
         upload_image.setOnClickListener {
 
-            // >>>>>>
-            // this is actual code for this block until you find  <<
-//            if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
-//                    requireContext(),
-//                    listOf(
-//                        Manifest.permission.READ_EXTERNAL_STORAGE,
-//                        Manifest.permission.WRITE_EXTERNAL_STORAGE
-//                    )
-//                )
-//            ) {
-//                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-//                    PermissionHelper.requestPermissions(
-//                        requireParentFragment().requireParentFragment(),
-//                        listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
-//                        PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
-//                    ) {
-//                        PermissionConfirmationDialog.getInstance(
-//                            "Require Read External Storage permission to let you select thumbnail image from your phone",
-//                            it
-//                        ).show(
-//                            requireParentFragment().requireParentFragment().childFragmentManager,
-//                            "Permission Dialog"
-//                        )
-//                    }
-//                }
-//            } else {
-//                imagePickerLauncher?.launch(
-//                    ImagePickerConfig {
-//                        theme = R.style.ImageSelectorTheme
-//                        mode = ImagePickerMode.SINGLE
-//                        returnMode =
-//                            ReturnMode.NONE // set whether pick action or camera action should return immediate result or not. Only works in single mode for image picker
-//                        isFolderMode = true // set folder mode (false by default)
-//                        folderTitle = "Folder" // folder selection title
-//                        imageTitle = "Tap to select" // image selection title
-//                        doneButtonText = "DONE"
-//                        isShowCamera = false
-//                        // done button text
-//                    }
-//                )
-//            }
-
-            // <<<<<<<<<<
-            // remove this code from below
-//            val allSupportedDocumentsTypesToExtensions = mapOf(
-//                "application/msword" to ".doc",
-//                "application/vnd.openxmlformats-officedocument.wordprocessingml.document" to ".docx",
-//                "application/pdf" to ".pdf",
-//                "text/rtf" to ".rtf",
-//                "application/rtf" to ".rtf",
-//                "application/x-rtf" to ".rtf",
-//                "text/richtext" to ".rtf",
-//                "text/plain" to ".txt"
-//            )
-//            val supportedMimeTypes = allSupportedDocumentsTypesToExtensions.keys.toTypedArray()
-//            val openDocumentIntent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-//                addCategory(Intent.CATEGORY_OPENABLE)
-//                type = "*/*"
-////                putExtra(Intent.EXTRA_MIME_TYPES, supportedMimeTypes)
-//            }
-
-//            storageHelper.openFilePicker(MainActivity.REQUEST_CODE_PICK_FILE)
-//            storageHelper.openFilePicker(3,  "application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/msword","application/vnd.ms-powerpoint","application/vnd.openxmlformats-officedocument.presentationml.presentation",
-//                "application/msword" ,"application/pdf", "text/rtf","application/rtf" , "application/x-rtf" , "text/richtext", "text/plain","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","application/vnd.ms-excel")
-//             storageHelper.openFilePicker(3)
-
-            val intent: Intent
-            intent = if (Environment.getExternalStorageState() == Environment.MEDIA_MOUNTED) {
-                Intent(Intent.ACTION_PICK, MediaStore.Video.Media.EXTERNAL_CONTENT_URI)
+            if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
+                    requireContext(),
+                    listOf(
+                        Manifest.permission.READ_EXTERNAL_STORAGE,
+                        Manifest.permission.WRITE_EXTERNAL_STORAGE
+                    )
+                )
+            ) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    PermissionHelper.requestPermissions(
+                        requireParentFragment().requireParentFragment(),
+                        listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
+                        PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
+                    ) {
+                        PermissionConfirmationDialog.getInstance(
+                            "Require Read External Storage permission to let you select thumbnail image from your phone",
+                            it
+                        ).show(
+                            requireParentFragment().requireParentFragment().childFragmentManager,
+                            "Permission Dialog"
+                        )
+                    }
+                }
             } else {
-                Intent(Intent.ACTION_PICK, MediaStore.Video.Media.INTERNAL_CONTENT_URI)
+                imagePickerLauncher?.launch(
+                    ImagePickerConfig {
+                        theme = R.style.ImageSelectorTheme
+                        mode = ImagePickerMode.SINGLE
+                        returnMode =
+                            ReturnMode.NONE // set whether pick action or camera action should return immediate result or not. Only works in single mode for image picker
+                        isFolderMode = true // set folder mode (false by default)
+                        folderTitle = "Folder" // folder selection title
+                        imageTitle = "Tap to select" // image selection title
+                        doneButtonText = "DONE"
+                        isShowCamera = false
+                        // done button text
+                    }
+                )
             }
-            intent.type = "application/pdf"
+
+        }
+        upload_file.setOnClickListener {
+            val intent: Intent =
+                if (Environment.getExternalStorageState() == Environment.MEDIA_MOUNTED) {
+                    Intent(Intent.ACTION_PICK, MediaStore.Video.Media.EXTERNAL_CONTENT_URI)
+                } else {
+                    Intent(Intent.ACTION_PICK, MediaStore.Video.Media.INTERNAL_CONTENT_URI)
+                }
+            val supportedMimeTypes = mapOf(
+                "application/msword" to ".doc",
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document" to ".docx",
+                "application/pdf" to ".pdf",
+                "text/rtf" to ".rtf",
+                "application/rtf" to ".rtf",
+                "application/x-rtf" to ".rtf",
+                "text/richtext" to ".rtf",
+                "text/plain" to ".txt",
+                "application/vnd.ms-powerpoint" to "ppt",
+                "application/vnd.openxmlformats-officedocument.presentationml.presentation" to "pptx",
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" to "xlsx",
+                "application/vnd.ms-excel" to "xls"
+            )
+
             intent.action = Intent.ACTION_OPEN_DOCUMENT
             intent.putExtra(Intent.EXTRA_LOCAL_ONLY, true)
+            intent.type = "application/*|text/*"
+            intent.putExtra(Intent.EXTRA_MIME_TYPES, supportedMimeTypes.keys.toTypedArray())
             intent.putExtra("return-data", true)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
                 intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
@@ -687,18 +719,57 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     private fun wireObserver() {
         args = arguments?.getParcelable(ROOM_DETAILS_ARGS)
-        TurnipRoomDatabaseClient.instance.chatMessageDao().getAllMessages(args?.roomID ?: "")
-            .observe(viewLifecycleOwner, {})
-        roomChatVieModel.roomChatFirebaseData.observe(viewLifecycleOwner
-        ) { list ->
-            if (list.isNullOrEmpty().not()) {
-                updateChatList(list)
-                if (isVisible.not() && shouldUpdateBadgeCount) {
-                    (parentFragment as RoomDetailsContainerFragment).showChatBadge()
+        TurnipRoomDatabaseClient.instance.chatFilesSavedDao()
+            .getAllFilesObserver(args?.roomID ?: "")
+            .observe(viewLifecycleOwner) {
+                it.forEach { chatFileSaved ->
+                    synchronized(chatsList) {
+                        val item = chatsList.find { chatFileSaved.pushKey == it.pushKey }
+                        item?.download =
+                            Download(chatFileSaved.downloadState, chatFileSaved.localUri)
+                        updateChatList(chatsList)
+
+                    }
+
                 }
-            } else {
-                empty_chat_state.visibility = View.VISIBLE
-                chatsRV.visibility = View.GONE
+            }
+
+
+        roomChatVieModel.roomChatFirebaseData.observe(
+            viewLifecycleOwner
+        ) { list ->
+            synchronized(chatsList) {
+                if (list.isNullOrEmpty().not()) {
+                    if (chatsList.size == 0) {
+                        val result = viewLifecycleOwner.lifecycleScope.async {
+                            val result = TurnipRoomDatabaseClient.instance.chatFilesSavedDao()
+                                .getAllFile(args?.roomID ?: "")
+                            result.forEach { chatFileSaved ->
+                                val item = list.find { chatFileSaved.pushKey == it.pushKey }
+                                item?.download =
+                                    Download(chatFileSaved.downloadState, chatFileSaved.localUri)
+                            }
+
+                            requireActivity().runOnUiThread {
+                                chatsList.addAll(list)
+                                updateChatList(chatsList)
+                            }
+
+                        }
+
+
+                    } else {
+                        chatsList.clear()
+                        chatsList.addAll(list)
+                        updateChatList(chatsList)
+                        if (isVisible.not() && shouldUpdateBadgeCount) {
+                            (parentFragment as RoomDetailsContainerFragment).showChatBadge()
+                        }
+                    }
+                } else {
+                    empty_chat_state.visibility = View.VISIBLE
+                    chatsRV.visibility = View.GONE
+                }
             }
             shouldUpdateBadgeCount = true
         }
@@ -744,7 +815,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
 
     }
-
 
 
     private fun subscribeToPusher() {
@@ -822,7 +892,10 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
     override fun onDeleteClicked(pushKey: String?, message: RoomChatMessage?) {
-        if (RoomCommonUtils.hasDeleteRoomChatPermission(roomInfo?.permissions) || isMyMessage(message)) {
+        if (RoomCommonUtils.hasDeleteRoomChatPermission(roomInfo?.permissions) || isMyMessage(
+                message
+            )
+        ) {
             roomChatVieModel.deleteMessage(
                 args?.roomID,
                 roomInfo?.club?._id,
@@ -852,22 +925,23 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     override fun onDownloadClicked(data: RoomChatMessage?) {
         if (checkFileReadWritePermission()) {
             requestFileReadWritePermission()
-        }else {
+        } else {
             val workManager = WorkManager.getInstance(requireContext())
             val workManagerData: Data.Builder = Data.Builder()
             workManagerData.putString("room_id", data?.roomId)
             workManagerData.putString("club_id", data?.clubId)
             workManagerData.putString("object_key", data?.objectKey)
+            workManagerData.putString("push_key", data?.pushKey)
             workManagerData.putString("chat_message_type", data?.type)
             val workRequest = OneTimeWorkRequest.Builder(FileDownloadWorker::class.java)
                 .setInputData(workManagerData.build())
                 .build()
             workManager.getWorkInfoByIdLiveData(workRequest.id)
-                .observe(this) { workInfo: WorkInfo? ->
+                .observe(this.viewLifecycleOwner) { workInfo: WorkInfo? ->
                     if (workInfo != null) {
                         val progress = workInfo.progress
 
-                        Log.d("WorkerProgress", " Received ${progress.getInt(ARG_PROGRESS,0)}")
+                        Log.d("WorkerProgress", " Received ${progress.getInt(ARG_PROGRESS, 0)}")
                         if (workInfo.state == WorkInfo.State.SUCCEEDED) {
                             Toast.makeText(
                                 requireContext(),
@@ -1048,7 +1122,10 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         timer_count.visibility = View.VISIBLE
                         countDownTimer?.cancel()
                         countDownTimer = object :
-                            CountDownTimer(roomChatVieModel.timeLeftForSameLastMessage(), 1000) {
+                            CountDownTimer(
+                                roomChatVieModel.timeLeftForSameLastMessage(),
+                                1000
+                            ) {
                             override fun onTick(duration: Long) {
                                 val Mmin = duration / 1000 / 60
                                 val Ssec = duration / 1000 % 60
@@ -1132,7 +1209,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
 
-    fun checkFileReadWritePermission(): Boolean{
+    fun checkFileReadWritePermission(): Boolean {
         return (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
             requireContext(),
             listOf(

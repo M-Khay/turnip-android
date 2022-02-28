@@ -2,9 +2,9 @@ package gg.turnip.chat.ui.widgets
 
 import android.content.Context
 import android.util.AttributeSet
-import androidx.databinding.DataBindingUtil
 import android.view.LayoutInflater
 import android.view.View
+import androidx.databinding.DataBindingUtil
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
@@ -12,12 +12,17 @@ import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.ValueEventListener
 import gg.turnip.chat.ui.R
+import gg.turnip.chat.ui.data.DownloadState
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.ui.databinding.SbViewOtherFileMessageComponentBinding
+import gg.turnip.chat.ui.util.FileUtil
 import gg.turnip.chat.util.DateTimeUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.FileChatMessageData
+import gg.turnip.realtime.firebaseDatabase.data.MessageStatus
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
 
 class OtherFileMessageView @JvmOverloads constructor(
     context: Context,
@@ -107,16 +112,47 @@ class OtherFileMessageView @JvmOverloads constructor(
                 fileDataValueEventListener
             )
 
+        // don't show download sign for my own message.
+        if (message.senderId == Prefs.getString(Constants.USER_ID))
+            binding?.icDownloadFile?.visibility = View.GONE
+        else
+            binding?.icDownloadFile?.visibility = View.VISIBLE
+
+        when(message.status){
+            MessageStatus.SENDING.value->{
+                binding?.pbFileLoading?.visibility = View.VISIBLE
+            }
+            MessageStatus.SUCCESS.value->{
+                binding?.pbFileLoading?.visibility = View.GONE
+            }
+        }
+
+        if (message.senderId != Prefs.getString(Constants.USER_ID)){
+            when(message.download?.downloadState){
+                DownloadState.DOWNLOADING.value->{
+                    binding?.pbFileLoading?.visibility = View.VISIBLE
+                    binding?.icDownloadFile?.visibility = View.GONE
+                }
+                DownloadState.DOWNLOADED.value->{
+                    binding?.pbFileLoading?.visibility = View.GONE
+                    binding?.icDownloadFile?.visibility = View.GONE
+                }
+                else->{
+                    binding?.pbFileLoading?.visibility = View.GONE
+                }
+            }
+        }
 
 
     }
+
     private val fileDataValueEventListener: ValueEventListener = object : ValueEventListener {
         override fun onDataChange(snapshot: DataSnapshot) {
             try {
                 val data: FileChatMessageData? =
                     snapshot.getValue(FileChatMessageData::class.java)
-                binding?.fileMimeType?.text = data?.mimeType
-                binding?.fileSize?.text = data?.fileSize
+                binding?.fileMimeType?.text = FileUtil.humanReadableMimeType(data?.mimeType?:"")
+                binding?.fileSize?.text = FileUtil.humanReadableByteCountBin(data?.fileSize?.toLong()?:0L)
                 binding?.tvFile?.text = data?.fileName
 
             } catch (e: Exception) {

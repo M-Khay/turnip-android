@@ -1,0 +1,66 @@
+package gg.turnip.chat.ui.util
+
+import android.webkit.MimeTypeMap
+import gg.turnip.chat.ui.R
+import java.text.CharacterIterator
+import java.text.StringCharacterIterator
+
+object FileUtil {
+
+    fun humanReadableByteCountBin(bytes: Long): String? {
+        val absB = if (bytes == Long.MIN_VALUE) Long.MAX_VALUE else Math.abs(bytes)
+        if (absB < 1024) {
+            return "$bytes B"
+        }
+        var value = absB
+        val ci: CharacterIterator = StringCharacterIterator("KMGTPE")
+        var i = 40
+        while (i >= 0 && absB > 0xfffccccccccccccL shr i) {
+            value = value shr 10
+            ci.next()
+            i -= 10
+        }
+        value *= java.lang.Long.signum(bytes).toLong()
+        return java.lang.String.format("%.1f %cB", value / 1024.0, ci.current())
+    }
+
+    fun humanReadableMimeType(mimeTypeMap: String):String{
+        val supportedMimeTypes = mapOf(
+            "application/msword" to "doc",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document" to "docx",
+            "application/pdf" to "pdf",
+            "text/rtf" to "rtf",
+            "application/rtf" to "rtf",
+            "application/x-rtf" to "rtf",
+            "text/richtext" to "rtf",
+            "text/plain" to "txt",
+            "application/vnd.ms-powerpoint" to "ppt",
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation" to "pptx",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" to "xlsx",
+            "application/vnd.ms-excel" to "xls"
+        )
+
+        return supportedMimeTypes.get(mimeTypeMap)?:""
+
+    }
+//    fun fileIcon(mimeTypeMap: String):Int{
+//        val supportedMimeTypes = mapOf(
+//            "application/msword" to R.drawable.ic_download_file_icon,
+//            "application/vnd.openxmlformats-officedocument.wordprocessingml.document" to "docx",
+//            "application/pdf" to "pdf",
+//            "text/rtf" to "rtf",
+//            "application/rtf" to "rtf",
+//            "application/x-rtf" to "rtf",
+//            "text/richtext" to "rtf",
+//            "text/plain" to "txt",
+//            "application/vnd.ms-powerpoint" to "ppt",
+//            "application/vnd.openxmlformats-officedocument.presentationml.presentation" to "pptx",
+//            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" to "xlsx",
+//            "application/vnd.ms-excel" to "xls"
+//        )
+//
+//        return supportedMimeTypes.get(mimeTypeMap)?:0
+//
+//    }
+
+}

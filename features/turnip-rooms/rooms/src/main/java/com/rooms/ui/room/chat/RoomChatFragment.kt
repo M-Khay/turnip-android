@@ -29,6 +29,7 @@ import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.annotation.Keep
+import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
 import androidx.core.widget.addTextChangedListener
@@ -84,6 +85,7 @@ import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_room_chat.*
 import kotlinx.android.synthetic.main.room_chat_pinned.*
 import kotlinx.coroutines.async
+import java.io.File
 
 class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottomSheetListener {
 
@@ -143,8 +145,19 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             StartActivityForResult()
         ) { result ->
             if (result.resultCode == Activity.RESULT_OK) {
+
                 val data = result.data
                 val file = ScopeStoreUtils.copyFileIntoFilesDir(requireContext(), data?.data!!)
+                val i = Intent(Intent.ACTION_VIEW)
+
+                val uri = FileProvider.getUriForFile(
+                    requireContext(),
+                    "gg.turnip.android.fileprovider",
+                    file!!
+                )
+                i.setDataAndType( uri,"application/pdf")
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                startActivity(i)
                 roomChatVieModel.sendFileMessage(
                     args!!.roomID, roomInfo?.club?._id ?: "",
                     RoomChatMessage(
@@ -250,15 +263,29 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     )
                 }
                 ChatMessageType.FILE.value -> {
-                    if(data.senderId == Prefs.getString(Constants.USER_ID)){
-//                        val i = Intent(Intent.ACTION_VIEW)
-//                        i.data = Uri.parse(data.objectProperties?.localUri)
-//                        startActivity(i)
-                    }else {
+                    if (data.senderId == Prefs.getString(Constants.USER_ID)) {
+                        val i = Intent(Intent.ACTION_VIEW)
+                        val file = File(data.objectProperties?.localUri)
+                        val uri = FileProvider.getUriForFile(
+                            requireContext(),
+                            "gg.turnip.android.fileprovider",
+                            file
+                        )
+                        i.setDataAndType( uri,file.mimeType)
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        startActivity(i)
+                    } else {
                         if (data.download != null) {
-//                        val i = Intent(Intent.ACTION_VIEW)
-//                        i.data = Uri.parse(data.download?.fileSavedUri)
-//                        startActivity(i)
+                            val i = Intent(Intent.ACTION_VIEW)
+                            val file = File(data.download?.fileSavedUri)
+                            val uri = FileProvider.getUriForFile(
+                                requireContext(),
+                                "gg.turnip.android.fileprovider",
+                                file
+                            )
+                            i.setDataAndType( uri,file.mimeType)
+                            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            startActivity(i)
                         } else
                             onDownloadClicked(data)
                     }

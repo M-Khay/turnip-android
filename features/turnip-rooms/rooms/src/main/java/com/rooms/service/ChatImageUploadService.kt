@@ -587,7 +587,7 @@ class ChatImageUploadService : LifecycleService() {
             ObjectProperties(
                 resolution.first,
                 resolution.second,
-                requestObject?.selectedImage.toString()
+                requestObject?.filePath.toString()
             )
 
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)

@@ -251,7 +251,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
             roomChatMessage.clubId = clubId
 //            val resolution = ImageUtil.getImageResolution(selectedImage, context)
             roomChatMessage.objectProperties =
-                ObjectProperties(200, 100, selectedImage.toString())
+                ObjectProperties(200, 100,filePath)
 
             var imageMessageKeys: Pair<String?, String?>? = null
 

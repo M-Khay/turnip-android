@@ -283,7 +283,7 @@ class FileDownloadWorker(
             output.flush()
         }
 
-      val chatFilesSaved = ChatFilesSaved(pushKey?:"",roomId,DownloadState.DOWNLOADED.value,outputFile.toUri().toString())
+      val chatFilesSaved = ChatFilesSaved(pushKey?:"",roomId,DownloadState.DOWNLOADED.value,outputFile.path.toString())
 
       TurnipRoomDatabaseClient.instance.chatFilesSavedDao().insertNewMessage(chatFilesSaved)
         MediaScannerConnection.scanFile(

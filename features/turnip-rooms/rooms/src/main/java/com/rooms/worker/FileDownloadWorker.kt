@@ -185,6 +185,7 @@ class FileDownloadWorker(
         const val NOTIFICATION_ID = 42
         const val CHANNEL_ID = "Job progress"
         const val ARG_PROGRESS = "Progress"
+        const val ARG_WORK_TYPE = "work_type"
         private const val DELAY_DURATION = 100L // ms
     }
 
@@ -193,17 +194,12 @@ class FileDownloadWorker(
             try {
                 Log.d(TAG, "download overlay")
                 val extension = MimeTypeMap.getFileExtensionFromUrl(it)
-                val lastUpdate = workDataOf(ARG_PROGRESS to 100)
-
-                setProgress(workDataOf(ARG_PROGRESS to 50))
                 Log.d("WorkerProgress", "Sent 50")
 
                 ResponseHandler(apiClient.downloadFile(it.split("?")?.get(0))).handleResponse(
                     appContext
                 )?.let {
                     saveImageToDevice(it, extension)
-                    setProgress(workDataOf(ARG_PROGRESS to 100))
-                    Log.d("WorkerProgress", "Sent 100x")
 
                 }
             } catch (e: java.lang.Exception) {
@@ -217,15 +213,10 @@ class FileDownloadWorker(
             try {
                 Log.d(TAG, "download overlay")
                 val extension = MimeTypeMap.getFileExtensionFromUrl(it)
-                val lastUpdate = workDataOf(ARG_PROGRESS to 100)
-                setProgress(workDataOf(ARG_PROGRESS to 50))
-                Log.d("WorkerProgress", "Sent 50")
                 ResponseHandler(apiClient.downloadFile(it.split("?")?.get(0))).handleResponse(
                     appContext
                 )?.let {
                     saveFileToDevice(it, extension, fileName)
-                    setProgress(workDataOf(ARG_PROGRESS to fileUrl))
-                    Log.d("WorkerProgress", "Sent 100x")
 
                 }
             } catch (e: java.lang.Exception) {
@@ -234,7 +225,7 @@ class FileDownloadWorker(
         }
     }
 
-    private fun saveImageToDevice(body: ResponseBody, extension: String) {
+    suspend fun saveImageToDevice(body: ResponseBody, extension: String) {
         val outputFile = File(
             overlayFile, "Turnip-Image-" +
                     java.lang.Long.toHexString(System.currentTimeMillis()) + ".${extension}"
@@ -256,13 +247,15 @@ class FileDownloadWorker(
             output.flush()
         }
 
+        setProgress(workDataOf(ARG_WORK_TYPE to "image",ARG_PROGRESS to 100))
+
 
         MediaScannerConnection.scanFile(
             appContext, arrayOf(outputFile.canonicalPath.toString()),
             Array<String>(1) { "image/*" }, null
         )
     }
-  private fun saveFileToDevice(body: ResponseBody, extension: String,fileName: String) {
+  suspend fun saveFileToDevice(body: ResponseBody, extension: String,fileName: String) {
 
         val outputFile = File(
             savedFiles, "$fileName.${extension}"
@@ -284,6 +277,8 @@ class FileDownloadWorker(
         }
 
       val chatFilesSaved = ChatFilesSaved(pushKey?:"",roomId,DownloadState.DOWNLOADED.value,outputFile.path.toString())
+
+      setProgress(workDataOf(ARG_WORK_TYPE to "file",ARG_PROGRESS to 100))
 
       TurnipRoomDatabaseClient.instance.chatFilesSavedDao().insertNewMessage(chatFilesSaved)
         MediaScannerConnection.scanFile(

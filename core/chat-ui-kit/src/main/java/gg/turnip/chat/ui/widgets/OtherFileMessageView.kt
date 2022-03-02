@@ -114,7 +114,7 @@ class OtherFileMessageView @JvmOverloads constructor(
 
         // don't show download sign for my own message.
         if (message.senderId == Prefs.getString(Constants.USER_ID))
-            binding?.icDownloadFile?.visibility = View.GONE
+            binding?.icDownloadFile?.visibility = View.INVISIBLE
         else
             binding?.icDownloadFile?.visibility = View.VISIBLE
 
@@ -131,7 +131,7 @@ class OtherFileMessageView @JvmOverloads constructor(
             when(message.download?.downloadState){
                 DownloadState.DOWNLOADING.value->{
                     binding?.pbFileLoading?.visibility = View.VISIBLE
-                    binding?.icDownloadFile?.visibility = View.GONE
+                    binding?.icDownloadFile?.visibility = View.INVISIBLE
                 }
                 DownloadState.DOWNLOADED.value->{
                     binding?.pbFileLoading?.visibility = View.GONE
@@ -154,7 +154,7 @@ class OtherFileMessageView @JvmOverloads constructor(
                 binding?.fileMimeType?.text = FileUtil.humanReadableMimeType(data?.mimeType?:"")
                 binding?.fileSize?.text = FileUtil.humanReadableByteCountBin(data?.fileSize?.toLong()?:0L)
                 binding?.tvFile?.text = data?.fileName
-
+                binding?.icFile?.setImageDrawable(FileUtil.getfileThumbnail(data?.mimeType?:"",context))
             } catch (e: Exception) {
 
             }

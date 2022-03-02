@@ -1,5 +1,7 @@
 package gg.turnip.chat.ui.util
 
+import android.content.Context
+import android.graphics.drawable.Drawable
 import android.webkit.MimeTypeMap
 import gg.turnip.chat.ui.R
 import java.text.CharacterIterator
@@ -43,6 +45,28 @@ object FileUtil {
         return supportedMimeTypes.get(mimeTypeMap)?:""
 
     }
+
+    fun getfileThumbnail(mimeTypeMap: String,context: Context): Drawable?{
+        val supportedMimeTypes = mapOf(
+            "application/msword" to R.drawable.ic_doc_icon,
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document" to R.drawable.ic_doc_icon,
+            "application/pdf" to R.drawable.ic_pdf_icon,
+            "text/rtf" to  R.drawable.ic_doc_icon,
+            "application/rtf"  to R.drawable.ic_doc_icon,
+            "application/x-rtf" to  R.drawable.ic_doc_icon,
+            "text/richtext" to  R.drawable.ic_doc_icon,
+            "text/plain" to  R.drawable.ic_doc_icon,
+            "application/vnd.ms-powerpoint" to  R.drawable.ic_ppt_icon,
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation"  to R.drawable.ic_ppt_icon,
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" to R.drawable.ic_xls_icon,
+            "application/vnd.ms-excel" to  R.drawable.ic_xls_icon
+        )
+
+      return   supportedMimeTypes[mimeTypeMap]?.let { context.resources.getDrawable(it) }
+
+
+    }
+
 //    fun fileIcon(mimeTypeMap: String):Int{
 //        val supportedMimeTypes = mapOf(
 //            "application/msword" to R.drawable.ic_download_file_icon,

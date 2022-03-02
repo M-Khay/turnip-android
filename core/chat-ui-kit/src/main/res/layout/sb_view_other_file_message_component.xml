@@ -95,16 +95,10 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent">
 
-                <ProgressBar
-                    android:id="@+id/pbFileLoading"
-                    android:layout_width="match_parent"
-                    android:visibility="gone"
-                    android:layout_height="match_parent"/>
 
                 <ImageView
                     android:id="@+id/ic_file"
                     android:layout_width="@dimen/twenty_four_dp"
-                    android:src="@drawable/ic_pdf_icon"
                     android:layout_height="@dimen/twenty_four_dp"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
@@ -126,6 +120,17 @@
                     app:layout_constraintTop_toTopOf="parent"
                     tools:text="Hello Wo 12 2 3 24 34 5  55 dsa asdfasdfa as 121212  12 asdrld" />
 
+                <ProgressBar
+                    android:id="@+id/pbFileLoading"
+                    android:layout_width="@dimen/twenty_four_dp"
+                    android:layout_height="@dimen/twenty_four_dp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    android:indeterminateTint="@color/turnipWhite"
+                    android:progressTint="@color/turnipWhite"
+                    android:progressBackgroundTint="@color/turnipWhite"
+                    android:layout_marginEnd="16dp"/>
 
                 <ImageView
                     android:id="@+id/icDownloadFile"

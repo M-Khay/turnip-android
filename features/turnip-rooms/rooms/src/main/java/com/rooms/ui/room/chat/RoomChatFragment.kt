@@ -69,6 +69,7 @@ import com.rooms.ui.room.report.ReportUserDialogFragment
 import com.rooms.util.*
 import com.rooms.worker.FileDownloadWorker
 import com.rooms.worker.FileDownloadWorker.Companion.ARG_PROGRESS
+import com.rooms.worker.FileDownloadWorker.Companion.ARG_WORK_TYPE
 import gg.turnip.chat.ui.data.Download
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.ui.viewholder.MessageType
@@ -148,16 +149,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
                 val data = result.data
                 val file = ScopeStoreUtils.copyFileIntoFilesDir(requireContext(), data?.data!!)
-                val i = Intent(Intent.ACTION_VIEW)
-
-                val uri = FileProvider.getUriForFile(
-                    requireContext(),
-                    "gg.turnip.android.fileprovider",
-                    file!!
-                )
-                i.setDataAndType( uri,"application/pdf")
-                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                startActivity(i)
                 roomChatVieModel.sendFileMessage(
                     args!!.roomID, roomInfo?.club?._id ?: "",
                     RoomChatMessage(
@@ -271,7 +262,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                             "gg.turnip.android.fileprovider",
                             file
                         )
-                        i.setDataAndType( uri,file.mimeType)
+                        i.setDataAndType(uri, file.mimeType)
                         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         startActivity(i)
                     } else {
@@ -283,7 +274,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                                 "gg.turnip.android.fileprovider",
                                 file
                             )
-                            i.setDataAndType( uri,file.mimeType)
+                            i.setDataAndType(uri, file.mimeType)
                             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                             startActivity(i)
                         } else
@@ -967,15 +958,26 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 .observe(this.viewLifecycleOwner) { workInfo: WorkInfo? ->
                     if (workInfo != null) {
                         val progress = workInfo.progress
-
-                        Log.d("WorkerProgress", " Received ${progress.getInt(ARG_PROGRESS, 0)}")
-                        if (workInfo.state == WorkInfo.State.SUCCEEDED) {
-                            Toast.makeText(
-                                requireContext(),
-                                "Image saved to gallery",
-                                Toast.LENGTH_SHORT
-                            ).show()
-
+                        val type = progress.getString(ARG_WORK_TYPE)
+                        val value = progress.getInt(ARG_PROGRESS, 0)
+                        Log.d("WorkerProgress", " Type $type and progress $value ")
+                        when (type) {
+                            "file" -> {
+                                if (value == 100)
+                                    Toast.makeText(
+                                        requireContext(),
+                                        "File saved in Download's folder.",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                            }
+                            "image" -> {
+                                if (value == 100)
+                                    Toast.makeText(
+                                        requireContext(),
+                                        "Image saved to gallery",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                            }
                         }
                     }
                 }

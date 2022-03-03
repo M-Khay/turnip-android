@@ -26,6 +26,7 @@ object FileUtil {
         return java.lang.String.format("%.1f %cB", value / 1024.0, ci.current())
     }
 
+
     fun humanReadableMimeType(mimeTypeMap: String):String{
         val supportedMimeTypes = mapOf(
             "application/msword" to "doc",
@@ -39,9 +40,18 @@ object FileUtil {
             "application/vnd.ms-powerpoint" to "ppt",
             "application/vnd.openxmlformats-officedocument.presentationml.presentation" to "pptx",
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" to "xlsx",
-            "application/vnd.ms-excel" to "xls"
+            "application/vnd.ms-excel" to "xls",
+            "video/mp4" to "mp4",
+            "video/quicktime" to "mov",
+            "video/x-msvideo" to "avi",
+            "video/x-ms-wmv" to "wmv",
+            "audio/m4a" to "MPEG-4",
+            "audio/mpeg" to "mp3",
+            "audio/x-wav" to "wav",
+            "audio/mp4" to "m4a",
+            "audio/aac" to "aac",
+            "audio/mp3" to "mp3",
         )
-
         return supportedMimeTypes.get(mimeTypeMap)?:""
 
     }
@@ -59,7 +69,18 @@ object FileUtil {
             "application/vnd.ms-powerpoint" to  R.drawable.ic_ppt_icon,
             "application/vnd.openxmlformats-officedocument.presentationml.presentation"  to R.drawable.ic_ppt_icon,
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" to R.drawable.ic_xls_icon,
-            "application/vnd.ms-excel" to  R.drawable.ic_xls_icon
+            "application/vnd.ms-excel" to  R.drawable.ic_xls_icon,
+            "video/mp4" to R.drawable.ic_mp4_icon,
+            "video/quicktime" to R.drawable.ic_mp4_icon,
+            "video/x-msvideo" to R.drawable.ic_mp4_icon,
+            "video/x-ms-wmv" to R.drawable.ic_mp4_icon,
+            "audio/m4a" to R.drawable.ic_mp3_icon,
+            "audio/mpeg" to R.drawable.ic_mp3_icon,
+            "audio/x-wav" to R.drawable.ic_mp3_icon,
+            "audio/mp4" to R.drawable.ic_mp3_icon,
+            "audio/aac" to R.drawable.ic_mp3_icon,
+            "audio/mp3" to R.drawable.ic_mp3_icon,
+
         )
 
       return   supportedMimeTypes[mimeTypeMap]?.let { context.resources.getDrawable(it) }

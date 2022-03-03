@@ -15,30 +15,48 @@ data class ChatMessage(
     val profilePic: String,
     val deleted: Boolean = false,
     val senderId: String = "",
-    val type:String = ChatMessageType.CHAT.value,
-    var objectKey:String? = null,
-    var status:String? = null,
+    val type: String = ChatMessageType.CHAT.value,
+    var objectKey: String? = null,
+    var status: String? = null,
     var objectProperties: ObjectProperties? = null
 )
 
 @Keep
-data class ImageChatMessageData(val caption : String? = "", val imageUrl:String? = "", val thumbnailUrl:String?="")
+data class ImageChatMessageData(
+    val caption: String? = "", val imageUrl: String? = "", val thumbnailUrl: String? = "",
+    val deleted: Boolean = false,
+    val profilePic: String="",
+    val sender: String = "",
+    val senderId: String = "",
+    val serverTimestamp: Long = 0,
+)
+@Keep
+data class FileChatMessageData(
+    val fileName: String? = "",
+    val fileSize: String = "",
+    val mimeType: String = "",
+    val fileUrl: String? = "",
+    val thumbnailUrl: String? = "",
+    val deleted: Boolean = false,
+    val profilePic: String="",
+    val sender: String = "",
+    val senderId: String = "",
+    val serverTimestamp: Long = 0,
+)
 
 @Keep
-data class FileChatMessageData(val fileName : String? = "", val fileSize: String="", val mimeType: String="", val fileUrl:String? = "", val thumbnailUrl:String?="")
-
-@Keep
-enum class ChatMessageType(val value: String){
+enum class ChatMessageType(val value: String) {
     CHAT("chat"),
     IMAGE("image"),
     FILE("file")
 }
 
 @Keep
-data class ObjectProperties(val width: Int =0, val height:Int=0, val localUri: String?= ""): Serializable
+data class ObjectProperties(val width: Int = 0, val height: Int = 0, val localUri: String? = "") :
+    Serializable
 
 @Keep
-enum class MessageStatus(val value :String){
+enum class MessageStatus(val value: String) {
     SENDING("sending"),
     FAILED("failed"),
     SUCCESS("success")

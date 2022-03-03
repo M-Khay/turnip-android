@@ -128,11 +128,7 @@ class ChatFileUploadService : LifecycleService() {
                 updateImageMessageStatus(
                     startId, requestObject?.roomID, requestObject?.clubId,
                     requestObject?.roomChatMessage!!,
-                    ImageChatMessageData(
-                        "",
-                        "",
-                        ""
-                    ),
+                    ImageChatMessageData(),
                     MessageStatus.SENDING.value
                 )
                 getUploadUrl(
@@ -338,7 +334,12 @@ class ChatFileUploadService : LifecycleService() {
                     requestObject?.chatImageUploadUrlResponse?.data?.uploadUrl?.split("?")?.get(0)
                         ?: "",
                     requestObject?.chatImageUploadUrlResponse?.data?.uploadUrlThumbnail?.split("?")
-                        ?.get(0) ?: ""
+                        ?.get(0) ?: "",
+                    requestObject.roomChatMessage.deleted,
+                    requestObject.roomChatMessage.profilePic,
+                    requestObject.roomChatMessage.sender,
+                    requestObject.roomChatMessage.senderId,
+                    requestObject.roomChatMessage.serverTimestamp
                 )
             )
 
@@ -362,7 +363,13 @@ class ChatFileUploadService : LifecycleService() {
                     requestObject?.chatImageUploadUrlResponse?.data?.uploadUrl?.split("?")?.get(0)
                         ?: "",
                     requestObject?.chatImageUploadUrlResponse?.data?.uploadUrlThumbnail?.split("?")
-                        ?.get(0) ?: ""
+                        ?.get(0) ?: "",
+                    requestObject.roomChatMessage.deleted,
+                    requestObject.roomChatMessage.profilePic,
+                    requestObject.roomChatMessage.sender,
+                    requestObject.roomChatMessage.senderId,
+                    requestObject.roomChatMessage.serverTimestamp
+
 
                 )
             )

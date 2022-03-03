@@ -634,11 +634,11 @@ class ChatFileUploadService : LifecycleService() {
         val requestObject = requestMap[requestId]
         roomChatMessage.objectKey = requestObject?.objectKey
         roomChatMessage.pushKey = requestObject?.pushKey ?: ""
-        val resolution = ImageUtil.getImageResolution(requestObject?.selectedImage, baseContext)
+//        val resolution = ImageUtil.getImageResolution(requestObject?.selectedImage, baseContext)
         roomChatMessage.objectProperties =
             ObjectProperties(
-                resolution.first,
-                resolution.second,
+               0,
+                0,
                 requestObject?.filePath.toString()
             )
 

@@ -145,6 +145,10 @@ class RealtimeDatabaseManager {
         return FirebaseDatabase.getInstance().reference.child("room-chat-data").child("images")
             .child(clubKey).child(roomID)
     }
+    private fun getRoomFileChatDataToObserve(roomID: String, clubKey: String): Query {
+        return FirebaseDatabase.getInstance().reference.child("room-chat-data").child("files")
+            .child(clubKey).child(roomID)
+    }
 
     fun sendMessage(
         roomID: String?,
@@ -178,6 +182,7 @@ class RealtimeDatabaseManager {
             message.objectKey = ref.key
             Log.d(TAG, "sendMessage: $roomID $clubId $message")
             ref.setValue(imageChatMessageData) { error, reference ->
+
                 Log.d(TAG, "chat onComplete: $reference $error ")
             }
             return sendMessage(roomID, clubId, message)
@@ -191,7 +196,7 @@ class RealtimeDatabaseManager {
         fileChatMessageData: FileChatMessageData
     ): Pair<String?, String?>? {
         if (roomID != null && clubId != null) {
-            val messageDataRef = getRoomImageChatDataToObserve(roomID, clubId).ref
+            val messageDataRef = getRoomFileChatDataToObserve(roomID, clubId).ref
             val ref = messageDataRef.push()
             message.objectKey = ref.key
             Log.d(TAG, "sendMessage: $roomID $clubId $message")
@@ -224,7 +229,7 @@ class RealtimeDatabaseManager {
     ) {
         if (roomID != null && clubId != null && objectKey != null) {
             val snapshot =
-                FirebaseDatabase.getInstance().reference.child("room-chat-data").child("images")
+                FirebaseDatabase.getInstance().reference.child("room-chat-data").child("files")
                     .child(clubId).child(roomID).child(objectKey)
                     .addValueEventListener(valueEventListener)
         }

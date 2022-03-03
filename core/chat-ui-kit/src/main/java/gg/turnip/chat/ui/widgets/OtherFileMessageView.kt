@@ -104,6 +104,7 @@ class OtherFileMessageView @JvmOverloads constructor(
 
         binding?.userName?.text = message.sender
         binding?.timeStamp?.text = DateTimeUtil.getChatMessageTimeStamp(message.clientTimestamp)
+        if(!message.deleted)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.getFileMessageData(
                 message.roomId,
@@ -118,32 +119,47 @@ class OtherFileMessageView @JvmOverloads constructor(
         else
             binding?.icDownloadFile?.visibility = View.VISIBLE
 
-        when(message.status){
-            MessageStatus.SENDING.value->{
+        when (message.status) {
+            MessageStatus.SENDING.value -> {
                 binding?.pbFileLoading?.visibility = View.VISIBLE
             }
-            MessageStatus.SUCCESS.value->{
+            MessageStatus.SUCCESS.value -> {
                 binding?.pbFileLoading?.visibility = View.GONE
+            }
+            MessageStatus.FAILED.value->{
+                binding?.pbFileLoading?.visibility = View.GONE
+                binding?.icDownloadFile?.visibility = View.GONE
+                binding!!.tvRetry.visibility = View.VISIBLE
+
+//                binding?.dot?.visibility = View.GONE
             }
         }
 
-        if (message.senderId != Prefs.getString(Constants.USER_ID)){
-            when(message.download?.downloadState){
-                DownloadState.DOWNLOADING.value->{
+        if (message.senderId != Prefs.getString(Constants.USER_ID)) {
+            when (message.download?.downloadState) {
+                DownloadState.DOWNLOADING.value -> {
                     binding?.pbFileLoading?.visibility = View.VISIBLE
                     binding?.icDownloadFile?.visibility = View.INVISIBLE
                 }
-                DownloadState.DOWNLOADED.value->{
+                DownloadState.DOWNLOADED.value -> {
                     binding?.pbFileLoading?.visibility = View.GONE
                     binding?.icDownloadFile?.visibility = View.GONE
                 }
-                else->{
+                else -> {
                     binding?.pbFileLoading?.visibility = View.GONE
                 }
             }
         }
 
 
+        if (message.deleted) {
+            binding!!.message.text = binding!!.message.context.getString(R.string.message_deleted)
+            binding!!.message.visibility = View.VISIBLE
+            binding!!.fileViewContainer.visibility = View.GONE
+        } else {
+            binding!!.message.visibility = View.GONE
+            binding!!.fileViewContainer.visibility = View.VISIBLE
+        }
     }
 
     private val fileDataValueEventListener: ValueEventListener = object : ValueEventListener {
@@ -151,10 +167,16 @@ class OtherFileMessageView @JvmOverloads constructor(
             try {
                 val data: FileChatMessageData? =
                     snapshot.getValue(FileChatMessageData::class.java)
-                binding?.fileMimeType?.text = FileUtil.humanReadableMimeType(data?.mimeType?:"")
-                binding?.fileSize?.text = FileUtil.humanReadableByteCountBin(data?.fileSize?.toLong()?:0L)
+                binding?.fileMimeType?.text = FileUtil.humanReadableMimeType(data?.mimeType ?: "")
+                binding?.fileSize?.text =
+                    FileUtil.humanReadableByteCountBin(data?.fileSize?.toLong() ?: 0L)
                 binding?.tvFile?.text = data?.fileName
-                binding?.icFile?.setImageDrawable(FileUtil.getfileThumbnail(data?.mimeType?:"",context))
+                binding?.icFile?.setImageDrawable(
+                    FileUtil.getfileThumbnail(
+                        data?.mimeType ?: "",
+                        context
+                    )
+                )
             } catch (e: Exception) {
 
             }

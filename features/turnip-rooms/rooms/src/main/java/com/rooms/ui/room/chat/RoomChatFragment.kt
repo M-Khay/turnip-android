@@ -254,21 +254,10 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     )
                 }
                 ChatMessageType.FILE.value -> {
-                    if (data.senderId == Prefs.getString(Constants.USER_ID)) {
-                        val i = Intent(Intent.ACTION_VIEW)
-                        val file = File(data.objectProperties?.localUri)
-                        val uri = FileProvider.getUriForFile(
-                            requireContext(),
-                            "gg.turnip.android.fileprovider",
-                            file
-                        )
-                        i.setDataAndType(uri, file.mimeType)
-                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        startActivity(i)
-                    } else {
-                        if (data.download != null) {
+                    try {
+                        if (data.senderId == Prefs.getString(Constants.USER_ID)) {
                             val i = Intent(Intent.ACTION_VIEW)
-                            val file = File(data.download?.fileSavedUri)
+                            val file = File(data.objectProperties?.localUri)
                             val uri = FileProvider.getUriForFile(
                                 requireContext(),
                                 "gg.turnip.android.fileprovider",
@@ -277,10 +266,26 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                             i.setDataAndType(uri, file.mimeType)
                             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                             startActivity(i)
-                        } else
-                            onDownloadClicked(data)
-                    }
+                        } else {
+                            if (data.download != null) {
+                                val i = Intent(Intent.ACTION_VIEW)
+                                val file = File(data.download?.fileSavedUri)
+                                val uri = FileProvider.getUriForFile(
+                                    requireContext(),
+                                    "gg.turnip.android.fileprovider",
+                                    file
+                                )
+                                i.setDataAndType(uri, file.mimeType)
+                                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                startActivity(i)
+                            } else
+                                onDownloadClicked(data)
+                        }
 
+                    } catch (exception: Exception) {
+                        Toast.makeText(requireContext(), "Cannot open file", Toast.LENGTH_LONG)
+                            .show()
+                    }
                 }
             }
 
@@ -303,23 +308,48 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         }
 
         chatsListAdapter?.setOnRetryClickListener { view, position, data ->
-
-            val sourceFile = DocumentFile.fromSingleUri(
-                requireContext(),
-                Uri.parse(data.objectProperties?.localUri)
-            )
-            val fileExists = sourceFile!!.exists()
-            if (fileExists) {
-                roomChatVieModel.retrySendingImageMessage(
-                    args!!.roomID, roomInfo?.club?._id ?: "",
-                    data,
-                    ImageChatMessageData("", "", ""),
-                    Uri.parse(data.objectProperties?.localUri)
-                )
+            when (data.type) {
+                ChatMessageType.IMAGE.value -> {
+                    val sourceFile = DocumentFile.fromSingleUri(
+                        requireContext(),
+                        Uri.parse(data.objectProperties?.localUri)
+                    )
+                    val fileExists = sourceFile!!.exists()
+                    if (fileExists) {
+                        roomChatVieModel.retrySendingImageMessage(
+                            args!!.roomID, roomInfo?.club?._id ?: "",
+                            data,
+                            ImageChatMessageData("", "", ""),
+                            Uri.parse(data.objectProperties?.localUri)
+                        )
+                    }
+                }
+                ChatMessageType.FILE.value -> {
+                    val file = File(data.objectProperties?.localUri)
+                    roomChatVieModel.retrySendingFileMessage(
+                        args!!.roomID, roomInfo?.club?._id ?: "",
+                        data,
+                        FileChatMessageData(
+                            file?.name,
+                            file?.length().toString(),
+                            file?.mimeType ?: "unknown",
+                            "",
+                            ""
+                        ),
+                        file?.toUri(),
+                        file?.path
+                    )
+                }
             }
+
+
         }
         chatsRV.recycledViewPool.setMaxRecycledViews(
             MessageType.VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER.value,
+            0
+        );
+        chatsRV.recycledViewPool.setMaxRecycledViews(
+            MessageType.VIEW_TYPE_FILE_MESSAGE_OTHER.value,
             0
         );
         chatsRV.adapter = chatsListAdapter
@@ -545,7 +575,17 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 "application/vnd.ms-powerpoint" to "ppt",
                 "application/vnd.openxmlformats-officedocument.presentationml.presentation" to "pptx",
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" to "xlsx",
-                "application/vnd.ms-excel" to "xls"
+                "application/vnd.ms-excel" to "xls",
+                "video/mp4" to "mp4",
+                "video/quicktime" to "quicktime",
+                "video/x-msvideo" to "A/V interleave",
+                "video/x-ms-wmv" to "Windows Media",
+                "audio/m4a" to "MPEG-4",
+                "audio/mpeg" to "mp3",
+                "audio/x-wav" to "wav",
+                "audio/mp4" to "m4a",
+                "audio/aac" to "aac",
+                "audio/mp3" to "mp3",
             )
 
             intent.action = Intent.ACTION_OPEN_DOCUMENT
@@ -554,7 +594,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             intent.putExtra(Intent.EXTRA_MIME_TYPES, supportedMimeTypes.keys.toTypedArray())
             intent.putExtra("return-data", true)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
-                intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, false)
             }
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             activityResultLauncher?.launch(intent)
@@ -746,7 +786,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         item?.download =
                             Download(chatFileSaved.downloadState, chatFileSaved.localUri)
                         updateChatList(chatsList)
-
                     }
 
                 }

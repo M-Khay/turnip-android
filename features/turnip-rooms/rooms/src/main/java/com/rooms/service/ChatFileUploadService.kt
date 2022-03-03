@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
 import java.io.File
 import kotlin.coroutines.CoroutineContext
 
-class ChatImageUploadService : LifecycleService() {
+class ChatFileUploadService : LifecycleService() {
     data class ImageUploadObject(
         val objectKey: String?,
         val pushKey: String?,
@@ -213,6 +213,58 @@ class ChatImageUploadService : LifecycleService() {
                     null
                 )
 
+                getUploadUrlForFile(
+                    startId,
+                    ImageUtil.getRequestBodyForChatFileUpload(
+                        baseContext,
+                        filePath!!,
+                        "chatUpload",
+                        roomId ?: "",
+                        clubId ?: ""
+                    )!!, baseContext
+                )
+            }
+            Action.RETRY_UPLOAD_FILE.name -> {
+                var objectKey: String? = null
+                var pushKey: String? = null
+                var clubId: String? = null
+                var roomId: String? = null
+                var selectedImage: Uri? = null
+                var roomChatMessage: RoomChatMessage? = null
+                var filePath: String? = null
+                var thumbnailBitmap: Bitmap? = null
+
+                objectKey = intent.getStringExtra(OBJECT_KEY)
+                pushKey = intent.getStringExtra(PUSH_KEY)
+                selectedImage = intent.getParcelableExtra(SELECTED_IMAGE_URI)
+                clubId = intent.getStringExtra(CLUB_ID)
+                roomId = intent.getStringExtra(ROOM_ID)
+                roomChatMessage = intent.getSerializableExtra(ROOM_CHAT_MESSAGE) as RoomChatMessage
+                filePath = intent.getStringExtra(SELECTED_FILE_PATH)
+
+                requestMap[startId] = ImageUploadObject(
+                    objectKey,
+                    pushKey,
+                    clubId,
+                    roomId,
+                    selectedImage,
+                    filePath,
+                    roomChatMessage,
+                    null
+                )
+
+                val requestObject = requestMap[startId]
+
+                updateFileMessageStatus(
+                    startId, requestObject?.roomID, requestObject?.clubId,
+                    requestObject?.roomChatMessage!!,
+                    FileChatMessageData(
+                        "",
+                        "",
+                        ""
+                    ),
+                    MessageStatus.SENDING.value
+                )
                 getUploadUrlForFile(
                     startId,
                     ImageUtil.getRequestBodyForChatFileUpload(
@@ -706,6 +758,39 @@ class ChatImageUploadService : LifecycleService() {
                     objectProperties = roomChatMessage.objectProperties
                 ),
                 imageChatMessageData
+            )
+    }
+
+    fun updateFileMessageStatus(
+        requestId: Int,
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: RoomChatMessage,
+        fileChatMessageData: FileChatMessageData,
+        status: String
+    ) {
+
+        val requestObject = requestMap[requestId]
+        roomChatMessage.objectKey = requestObject?.objectKey
+        roomChatMessage.pushKey = requestObject?.pushKey ?: ""
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.updateFileMessageStatus(
+                roomID, clubId,
+                ChatMessage(
+                    requestObject?.pushKey,
+                    roomChatMessage.message,
+                    roomChatMessage.sender,
+                    roomChatMessage.serverTimestamp,
+                    roomChatMessage.clientTimestamp,
+                    roomChatMessage.profilePic,
+                    false,
+                    roomChatMessage.senderId,
+                    type = ChatMessageType.FILE.value,
+                    requestObject?.objectKey,
+                    status = status,
+                    objectProperties = roomChatMessage.objectProperties
+                ),
+                fileChatMessageData
             )
     }
 

@@ -135,6 +135,7 @@ class OtherImageFileMessageView @JvmOverloads constructor(
             binding!!.message.visibility = View.VISIBLE
             binding!!.ivSentImage.visibility = View.GONE
             binding!!.pbImageLoading.visibility = View.GONE
+            binding!!.tvRetry.visibility = View.GONE
             binding!!.ivThumbnailIcon.visibility = View.GONE
         } else {
             binding!!.message.visibility = View.GONE

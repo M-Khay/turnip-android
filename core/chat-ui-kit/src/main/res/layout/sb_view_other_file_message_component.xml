@@ -141,13 +141,37 @@
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
+                <TextView
+                    android:id="@+id/tvRetry"
+                    style="@style/SpaceBold16spWhiteNormal"
+                    android:layout_width="wrap_content"
+                    android:padding="@dimen/twelve_dp"
+                    android:background="@drawable/background_round_corner_accent_18dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/eight_dp"
+                    android:layout_marginTop="2dp"
+                    app:layout_goneMarginStart="@dimen/twelve_dp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    android:visibility="gone"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    android:text="Retry" />
+
+
 
             </androidx.constraintlayout.widget.ConstraintLayout>
 
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="wrap_content"
+                app:layout_constraintTop_toBottomOf="@id/fileView"
+                android:layout_marginTop="@dimen/four_dp"
+                android:id="@+id/file_meta_container"
+                android:layout_height="wrap_content">
             <TextView
                 android:id="@+id/file_size"
                 android:layout_width="wrap_content"
-                android:layout_marginTop="@dimen/four_dp"
                 android:layout_height="wrap_content"
                 app:layout_constraintTop_toBottomOf="@id/fileView"
                 tools:text="12MB"
@@ -181,27 +205,12 @@
                 android:layout_marginStart="@dimen/two_dp"
                 app:layout_constraintStart_toEndOf="@id/dot"
                 />
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
 
-        <TextView
-            android:id="@+id/tvRetry"
-            style="@style/SpaceBold16spWhiteNormal"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/eight_dp"
-            android:layout_marginTop="2dp"
-            android:background="@drawable/background_round_corner_accent_18dp"
-            android:padding="@dimen/twelve_dp"
-            android:text="Retry"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/userImage"
-            app:layout_constraintTop_toBottomOf="@id/userName"
-            app:layout_goneMarginStart="@dimen/twelve_dp" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

@@ -11,7 +11,7 @@ import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.ValueEventListener
 import com.rooms.network.remote.ApiClient
-import com.rooms.service.ChatImageUploadService
+import com.rooms.service.ChatFileUploadService
 import com.rooms.util.ImageUtil
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -87,7 +87,8 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                         Constants.USER_ID
                     )
                 ) {
-
+                    message.roomId = roomId
+                    message.clubId = clubId
                     val index = messages.indexOfFirst { it.pushKey == message.pushKey }
                     if (index == -1) {
                         messages.add(data)
@@ -232,7 +233,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 imageMessageKeys?.first!!,
                 imageMessageKeys.second!!,
                 null,
-                ChatImageUploadService.Action.UPLOAD_SINGLE_IMAGE
+                ChatFileUploadService.Action.UPLOAD_SINGLE_IMAGE
             )
         }
     }
@@ -282,7 +283,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 imageMessageKeys?.first!!,
                 imageMessageKeys.second!!,
                 filePath,
-                ChatImageUploadService.Action.UPLOAD_FILE
+                ChatFileUploadService.Action.UPLOAD_FILE
             )
         }
     }
@@ -310,7 +311,38 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 roomChatMessage.pushKey!!,
                 roomChatMessage.objectKey!!,
                 null,
-                ChatImageUploadService.Action.RETRY_UPLOAD_SINGLE_IMAGE
+                ChatFileUploadService.Action.RETRY_UPLOAD_SINGLE_IMAGE
+            )
+        }
+
+    }
+
+    fun retrySendingFileMessage(
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: RoomChatMessage,
+        fileChatMessageData: FileChatMessageData,
+        selectedImage: Uri?,
+        filePath: String?
+    ) {
+        selectedImage?.let {
+
+            roomChatMessage.roomId = roomID
+            roomChatMessage.clubId = clubId
+//            val resolution = ImageUtil.getImageResolution(selectedImage, context)
+//            roomChatMessage.objectProperties =
+//                ObjectProperties(resolution.first, resolution.second, selectedImage.toString())
+            roomChatMessage.objectProperties =
+                ObjectProperties(200, 100,filePath)
+            startImageUploadService(
+                roomID,
+                clubId,
+                selectedImage,
+                roomChatMessage,
+                roomChatMessage.pushKey!!,
+                roomChatMessage.objectKey!!,
+                filePath,
+                ChatFileUploadService.Action.RETRY_UPLOAD_FILE
             )
         }
 
@@ -324,18 +356,18 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         pushKey: String,
         objectKey: String,
         filePath: String?,
-        action: ChatImageUploadService.Action
+        action: ChatFileUploadService.Action
     ) {
         val uploadImageData = Bundle()
-        uploadImageData.putString(ChatImageUploadService.PUSH_KEY, pushKey)
-        uploadImageData.putString(ChatImageUploadService.OBJECT_KEY, objectKey)
-        uploadImageData.putParcelable(ChatImageUploadService.SELECTED_IMAGE_URI, selectedImage)
-        uploadImageData.putString(ChatImageUploadService.SELECTED_FILE_PATH, filePath?:"")
-        uploadImageData.putString(ChatImageUploadService.CLUB_ID, clubId ?: "")
-        uploadImageData.putString(ChatImageUploadService.ROOM_ID, roomId ?: "")
-        uploadImageData.putSerializable(ChatImageUploadService.ROOM_CHAT_MESSAGE, roomChatMessage)
+        uploadImageData.putString(ChatFileUploadService.PUSH_KEY, pushKey)
+        uploadImageData.putString(ChatFileUploadService.OBJECT_KEY, objectKey)
+        uploadImageData.putParcelable(ChatFileUploadService.SELECTED_IMAGE_URI, selectedImage)
+        uploadImageData.putString(ChatFileUploadService.SELECTED_FILE_PATH, filePath?:"")
+        uploadImageData.putString(ChatFileUploadService.CLUB_ID, clubId ?: "")
+        uploadImageData.putString(ChatFileUploadService.ROOM_ID, roomId ?: "")
+        uploadImageData.putSerializable(ChatFileUploadService.ROOM_CHAT_MESSAGE, roomChatMessage)
 
-        context.startService(Intent(context, ChatImageUploadService::class.java).apply {
+        context.startService(Intent(context, ChatFileUploadService::class.java).apply {
             this.action = action.name
         }.putExtras(uploadImageData))
     }

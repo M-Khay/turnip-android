@@ -22,6 +22,7 @@ public final class OtherFileMessageViewHolder extends GroupChannelMessageViewHol
 //        clickableViewMap.put(ClickableViewIdentifier.Download.name(), root.getBinding().ic_download_file);
         clickableViewMap.put(ClickableViewIdentifier.Chat.name(), root.getBinding().fileView);
         clickableViewMap.put(ClickableViewIdentifier.Download.name(), root.getBinding().icDownloadFile);
+        clickableViewMap.put(ClickableViewIdentifier.Retry.name(), root.getBinding().tvRetry);
 //        clickableViewMap.put(ClickableViewIdentifier.QuoteReply.name(), root.getBinding().quoteReplyPanel);
     }
 

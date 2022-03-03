@@ -178,7 +178,7 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         roomChatMessage: ChatMessage,
         fileChatMessageData: FileChatMessageData
     ) {
-        firebaseDatabaseManager.updateFileMessageData(roomID,clubId,roomChatMessage.pushKey!!,roomChatMessage.objectKey!!,roomChatMessage,fileChatMessageData)
+        firebaseDatabaseManager.updateFileMessageStatus(roomID,clubId,roomChatMessage.pushKey!!,roomChatMessage.objectKey!!,roomChatMessage,fileChatMessageData)
     }
 
     override fun getImageMessageData(roomID: String?, clubId: String?,objectKey: String?,valueEventListener: ValueEventListener) {

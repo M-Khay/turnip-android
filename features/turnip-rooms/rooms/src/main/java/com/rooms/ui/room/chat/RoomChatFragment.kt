@@ -26,6 +26,7 @@ import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.annotation.Keep
@@ -38,6 +39,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.SCROLL_STATE_IDLE
@@ -70,6 +72,7 @@ import com.rooms.util.*
 import com.rooms.worker.FileDownloadWorker
 import com.rooms.worker.FileDownloadWorker.Companion.ARG_PROGRESS
 import com.rooms.worker.FileDownloadWorker.Companion.ARG_WORK_TYPE
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.chat.ui.data.Download
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.ui.viewholder.MessageType
@@ -233,6 +236,17 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        val callback: OnBackPressedCallback =
+            object : OnBackPressedCallback(true /* enabled by default */) {
+                override fun handleOnBackPressed() {
+                    if(roomInfo?.roomType == RoomType.CHAT.value) {
+                        AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_LEAVE_CHATROOM, null)
+                        AnalyticsApiImpl.trackOnFacebook(requireContext(), Analytics.TA_LEAVE_CHATROOM)
+                    }
+                    onBackPressed()
+                }
+            }
+        requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
         chatsListAdapter =
             ChatsListAdapter()
         chatsRV.layoutManager =
@@ -396,6 +410,14 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 //        }
     }
 
+    private fun onBackPressed() {
+        if (!findNavController().popBackStack()) {
+            // Call finish() on your Activity
+            requireActivity().finish()
+        }
+
+    }
+
     private fun isMyMessage(message: RoomChatMessage?): Boolean {
         return message?.senderId == Prefs.getString(Constants.USER_ID)
     }
@@ -425,7 +447,18 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         return false
     }
 
+    
+    private fun  logEnterChatRoomEvent(){
+        if(roomInfo?.roomType== RoomType.CHAT.value){
+            AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_ENTER_CHATROOM, null)
+            AnalyticsApiImpl.trackOnFacebook(requireContext(), Analytics.TA_ENTER_CHATROOM)
+        }else if(roomInfo?.roomType== RoomType.AUDIO.value){
+            AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_OPEN_CHAT_AUDIOROOM, null)
+            AnalyticsApiImpl.trackOnFacebook(requireContext(), Analytics.TA_OPEN_CHAT_AUDIOROOM)
+        }
+    }
     private fun setupView() {
+       logEnterChatRoomEvent()
         if (roomInfo?.roomEntryAllowed == false) {
             locked_state_view.visibility = View.VISIBLE
         } else {

@@ -208,7 +208,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     override fun onResume() {
         super.onResume()
         AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_ENTER_AUDIO_LOBBY_V2, null)
-        AnalyticsApiImpl.trackOnFacebook(requireContext(), Analytics.TA_ENTER_AUDIO_LOBBY_V2)
         updateView()
     }
 
@@ -698,7 +697,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private fun onLeaveChannelClick() {
         AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_LEAVE_AUDIO_LOBBY, null)
-        AnalyticsApiImpl.trackOnFacebook(requireContext(), Analytics.TA_LEAVE_AUDIO_LOBBY)
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = RoomService.RoomAction.LEAVE_ROOM.name
         })

@@ -241,7 +241,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 override fun handleOnBackPressed() {
                     if(roomInfo?.roomType == RoomType.CHAT.value) {
                         AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_LEAVE_CHATROOM, null)
-                        AnalyticsApiImpl.trackOnFacebook(requireContext(), Analytics.TA_LEAVE_CHATROOM)
                     }
                     onBackPressed()
                 }
@@ -451,10 +450,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     private fun  logEnterChatRoomEvent(){
         if(roomInfo?.roomType== RoomType.CHAT.value){
             AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_ENTER_CHATROOM, null)
-            AnalyticsApiImpl.trackOnFacebook(requireContext(), Analytics.TA_ENTER_CHATROOM)
         }else if(roomInfo?.roomType== RoomType.AUDIO.value){
             AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_OPEN_CHAT_AUDIOROOM, null)
-            AnalyticsApiImpl.trackOnFacebook(requireContext(), Analytics.TA_OPEN_CHAT_AUDIOROOM)
         }
     }
     private fun setupView() {

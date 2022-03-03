@@ -81,7 +81,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     ): View? {
         // Inflate the layout for this fragment
         AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_OPEN_CLUB, null)
-        AnalyticsApiImpl.trackOnFacebook(requireContext(), Analytics.TA_OPEN_CLUB)
         return inflater.inflate(R.layout.fragment_club_details, container, false)
     }
 

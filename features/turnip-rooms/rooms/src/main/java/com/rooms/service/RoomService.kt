@@ -170,6 +170,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
             }
             RoomAction.LEAVE_ROOM.name -> {
+                AnalyticsApiImpl.trackOnFirebase(baseContext, Analytics.TA_LEAVE_AUDIO_LOBBY, null)
                 result = Service.START_NOT_STICKY
                 leaveChatChannel()
                 mRoomManager?.leaveChannel()

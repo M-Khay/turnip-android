@@ -696,7 +696,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun onLeaveChannelClick() {
-        AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_LEAVE_AUDIO_LOBBY, null)
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = RoomService.RoomAction.LEAVE_ROOM.name
         })

@@ -9,7 +9,6 @@ import android.os.Environment
 import android.util.Log
 import android.webkit.MimeTypeMap
 import androidx.core.app.NotificationCompat
-import androidx.core.net.toUri
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
@@ -64,10 +63,6 @@ class FileDownloadWorker(
     override suspend fun doWork(): Result {
         Log.d(TAG, "Start job")
         createNotificationChannel()
-        val notification = notificationBuilder.build()
-        val foregroundInfo = ForegroundInfo(NOTIFICATION_ID, notification)
-        setForeground(foregroundInfo)
-
         roomId = inputData.getString("room_id")
          clubId = inputData.getString("club_id")
          objectKey = inputData.getString("object_key")
@@ -75,6 +70,10 @@ class FileDownloadWorker(
          type = inputData.getString("chat_message_type")
         when (type) {
             ChatMessageType.IMAGE.value -> {
+                notificationBuilder.setContentTitle("Downloading Image")
+                val notification = notificationBuilder.build()
+                val foregroundInfo = ForegroundInfo(NOTIFICATION_ID, notification)
+                setForeground(foregroundInfo)
                 result = scope.async {
                     TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
                         ?.getImageMessageData(
@@ -85,7 +84,13 @@ class FileDownloadWorker(
                         )
                 }
             }
+
             ChatMessageType.FILE.value -> {
+                notificationBuilder.setContentTitle("Downloading File")
+                val notification = notificationBuilder.build()
+
+                val foregroundInfo = ForegroundInfo(NOTIFICATION_ID, notification)
+                setForeground(foregroundInfo)
                 val chatFilesSaved = ChatFilesSaved(pushKey?:"",roomId,DownloadState.DOWNLOADING.value,"")
                 TurnipRoomDatabaseClient.instance.chatFilesSavedDao().insertNewMessage(chatFilesSaved)
 

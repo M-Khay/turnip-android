@@ -77,8 +77,17 @@ class ScreenRecorderFragment : BaseNavFragment() {
 //                }
             }
 
+        initializeState()
         wireListeners()
         wireObservers()
+
+    }
+
+    private fun initializeState() {
+        recordAudioSwitch.isSelected = recorderSharedViewModel.recordAudio
+        mircophoneSelector.isSelected = recorderSharedViewModel.recordMicAudio
+        internalAudioSelector.isSelected = recorderSharedViewModel.recordInternalAudio
+        seekBarAudioSlider.progress = recorderSharedViewModel.internalAudioFactor.toInt()
 
     }
 

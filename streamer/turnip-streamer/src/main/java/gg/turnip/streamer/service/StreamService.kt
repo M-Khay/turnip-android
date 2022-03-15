@@ -720,6 +720,15 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
             ScreenCaptureType.RECORDING -> {
                 val audioOn = intent.getBooleanExtra(StreamerNavHostFragment.RECORD_AUDIO, true)
 
+                overlayManager?.setActionViewsInitState(
+                    false,
+                    audioOn && intent.getBooleanExtra(
+                        StreamerNavHostFragment.RECORD_MIC_AUDIO,
+                        true
+                    ),
+                    true // initially screen share should be started with enabled state.
+                )
+
                 streamManager.setRecorderInitialState(
                     InitialRecorderConfig(
                         intent.getBooleanExtra(

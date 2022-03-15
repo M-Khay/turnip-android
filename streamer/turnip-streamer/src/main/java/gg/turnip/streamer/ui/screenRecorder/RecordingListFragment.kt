@@ -87,11 +87,12 @@ class RecordingListFragment : BaseNavFragment() {
 
     private fun showRecordingsList(recordingList: List<RecordingListModel>) {
 //        val recordingList = arguments?.getParcelableArrayList<RecordingListModel>("ARG_PARAM1")
+        val sortedRecordingList = recordingList.sortedBy {  it.timeStamp }
         if (rvRecordingList.adapter == null) {
             this.rvRecordingList.layoutManager = LinearLayoutManager(requireContext())
             rvRecordingList.itemAnimator = null
             val recordingListAdapter = RecordingListAdapter(
-                recordingList ?: emptyList<RecordingListModel>(), requireContext()
+                sortedRecordingList ?: emptyList<RecordingListModel>(), requireContext()
             )
             rvRecordingList.adapter = recordingListAdapter
         }

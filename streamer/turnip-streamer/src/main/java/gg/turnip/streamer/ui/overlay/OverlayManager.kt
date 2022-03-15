@@ -20,10 +20,7 @@ import android.provider.Settings
 import android.view.*
 import android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
 import android.view.animation.AnimationUtils
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.TextView
-import android.widget.Toast
+import android.widget.*
 import androidx.annotation.RequiresApi
 import androidx.cardview.widget.CardView
 import androidx.core.view.isVisible
@@ -181,6 +178,7 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
     private var live: View? = null
     private var play: View? = null
     private var audio: View? = null
+    private var recordingBubbleView: FrameLayout? = null
     private var logo: ImageView? = null
     private var cameraControl: View? = null
     private var micControl: View? = null
@@ -428,6 +426,14 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
         }
     }
 
+    private fun toggleAudioIndicatorForRecordingBubble(auidoOn: Boolean) {
+        val params = recordingBubbleView?.layoutParams as FrameLayout.LayoutParams
+        val DpPixel = if (auidoOn) Config.changeDPtoPixels(2f, context) else 0
+        params.setMargins(DpPixel, DpPixel, DpPixel, DpPixel)
+        params.gravity = Gravity.NO_GRAVITY
+
+        recordingBubbleView?.layoutParams = params
+    }
     //4.
     private fun wireObserver() {
         viewModel.controllerEvent.observe(lifecycleOwner, Observer {
@@ -437,12 +443,16 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
                     listener?.muteMic()
                     micOn = false
                     audio?.visibility = View.GONE
+
+                    toggleAudioIndicatorForRecordingBubble(false)
                 }
                 OverlayFooterPanelViewModel.Controller.UNMUTE_MICE -> {
                     AnalyticsApiImpl.track(context, Constants.TRACK_STREAM_MIC_ON)
                     listener?.startMic()
                     micOn = true
                     audio?.visibility = View.VISIBLE
+
+                    toggleAudioIndicatorForRecordingBubble(true)
                 }
 
                 OverlayFooterPanelViewModel.Controller.CAMERA_ON -> {
@@ -499,9 +509,15 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
                 }
                 OverlayFooterPanelViewModel.Controller.RECORDER_PAUSE -> {
                     listener?.pauseRecorder()
+                    (live as ImageView)?.run {
+                        setImageResource(R.drawable.grey_round_indicator_icon_8dp)
+                    }
                 }
                 OverlayFooterPanelViewModel.Controller.RECORDER_RESUME -> {
                     listener?.resumeRecorder()
+                    (live as ImageView)?.run {
+                        setImageResource(R.drawable.red_round_indicator_icon_8dp)
+                    }
                 }
             }
         })
@@ -777,6 +793,7 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
                 R.anim.overlay_live_background_anim
             )
         )
+        recordingBubbleView = floatingView?.findViewById<FrameLayout>(R.id.bubbleFrameLayout)
 //        recordingProgressBar = floatingView?.findViewById(R.id.progress_bar)
 
         streamControl = floatingView?.findViewById<View>(R.id.stream_control)
@@ -922,6 +939,7 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
             })
         }
         wireObserver()
+        toggleAudioIndicatorForRecordingBubble(micOn)
     }
 
     private fun listenForExternalSpeakerDetail() {

@@ -155,6 +155,7 @@ class FileDownloadWorker(
                     downloadAndSaveFile(data?.fileUrl ?: "",fileName)
                 }
             } catch (e: Exception) {
+                Log.d(TAG, "${e.localizedMessage}")
 
             }
         }

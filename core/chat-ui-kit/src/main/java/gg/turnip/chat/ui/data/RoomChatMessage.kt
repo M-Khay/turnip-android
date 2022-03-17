@@ -25,6 +25,23 @@ data class RoomChatMessage(
     var download: Download? = null
 ) : Serializable
 
+
+@Keep
+data class FileChatMessageData(
+    val fileName: String? = "",
+    val fileSize: String = "",
+    val mimeType: String = "",
+    val fileUrl: String? = "",
+    val thumbnailUrl: String? = "",
+    val deleted: Boolean = false,
+    val profilePic: String="",
+    val sender: String = "",
+    val senderId: String = "",
+    val serverTimestamp: Long = 0,
+    var pushKey: String?= "",
+    var download: Download? = null
+    )
+
 @Keep
 data class Download(val downloadState: String, val fileSavedUri: String) : Serializable
 

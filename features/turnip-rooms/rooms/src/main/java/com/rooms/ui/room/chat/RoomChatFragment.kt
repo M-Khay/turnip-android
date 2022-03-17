@@ -763,23 +763,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         }
     }
 
-    private fun requestFileReadWritePermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            PermissionHelper.requestPermissions(
-                requireParentFragment().requireParentFragment(),
-                listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
-                PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
-            ) {
-                PermissionConfirmationDialog.getInstance(
-                    "Require Read External Storage permission to let you select thumbnail image from your phone",
-                    it
-                ).show(
-                    requireParentFragment().requireParentFragment().childFragmentManager,
-                    "Permission Dialog"
-                )
-            }
-        }
-    }
+
 
 
     private fun collapsePinnedNote() {
@@ -817,7 +801,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                             Download(chatFileSaved.downloadState, chatFileSaved.localUri)
                         updateChatList(chatsList)
                     }
-
                 }
             }
 
@@ -1010,8 +993,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
     override fun onDownloadClicked(data: RoomChatMessage?) {
-        if (checkFileReadWritePermission()) {
-            requestFileReadWritePermission()
+        if (RoomUtil.checkFileReadWritePermission(requireContext())) {
+            RoomUtil.requestFileReadWritePermission(this,"Require read external permission to download file")
         } else {
             val workManager = WorkManager.getInstance(requireContext())
             val workManagerData: Data.Builder = Data.Builder()
@@ -1307,14 +1290,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
 
-    fun checkFileReadWritePermission(): Boolean {
-        return (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
-            requireContext(),
-            listOf(
-                Manifest.permission.READ_EXTERNAL_STORAGE,
-                Manifest.permission.WRITE_EXTERNAL_STORAGE
-            )
-        ))
-    }
+
 
 }

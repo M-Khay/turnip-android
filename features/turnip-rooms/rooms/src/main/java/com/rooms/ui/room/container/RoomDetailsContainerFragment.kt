@@ -879,6 +879,13 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     override fun auditLogClicked() {
         findNavController().navigate(
             RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToAuditLogFragment(navigationArgs.roomID,false))
+
+    }
+
+    override fun viewAllFilesClicked() {
+        findNavController().navigate(
+            RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomFilesListFragment(navigationArgs.roomID,roomInfo?.club?._id!!))
+
     }
 
 

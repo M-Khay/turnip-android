@@ -59,7 +59,7 @@
                 android:id="@+id/turnip_logo"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:src="@drawable/turnip_bubble_logo"
+                android:src="@drawable/turnip_recorder_bubble"
               />
         </FrameLayout>
 

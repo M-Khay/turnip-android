@@ -19,11 +19,20 @@ class RecorderSharedViewModel(private val context: Application) : AndroidViewMod
     RecorderFrameRateDialog.RecorderFrameRateViewModelContract {
     private val TAG = RecorderSharedViewModel::class.java.simpleName
 
+    sealed class ScreenRecorderStateEvent {
+        object DefaultState : ScreenRecorderStateEvent()
+        object RecordingAudioStateUpdate : ScreenRecorderStateEvent()
+    }
+
     var dataIntentForRecordingScreenCapture = Intent()
 
     val startRecording: LiveData<Boolean>
         get() = _startRecording
     val _startRecording = MutableLiveData<Boolean>()
+
+    val stateEvent: MutableLiveData<ScreenRecorderStateEvent> = MutableLiveData(
+        ScreenRecorderStateEvent.DefaultState
+    )
 
     var selectedRecordQuality = MutableLiveData<StreamQualityModel>()
     var defaultRecorderQuality: StreamQualityModel =
@@ -37,6 +46,7 @@ class RecorderSharedViewModel(private val context: Application) : AndroidViewMod
         Prefs.getBoolean(RecorderPreference.RECORDER_GLOBAL_AUDIO_SETTING.name, true)
         set(value) {
             Prefs.putBoolean(RecorderPreference.RECORDER_GLOBAL_AUDIO_SETTING.name, value)
+            recorderAudioStateUpdate()
             field = value
         }
     var recordMicAudio: Boolean =
@@ -103,6 +113,7 @@ class RecorderSharedViewModel(private val context: Application) : AndroidViewMod
         } ?: defaultFrameRate
     }
 
+    fun recorderAudioStateUpdate() { stateEvent.value = ScreenRecorderStateEvent.RecordingAudioStateUpdate }
     fun getRecorderQualityList(): List<StreamQualityModel> = recordQualityList
     fun getRecorderBitrateList(): List<BitrateModel> = bitrateList
     fun getRecorderFrameRateList(): List<FrameRateModel> = frameRateList

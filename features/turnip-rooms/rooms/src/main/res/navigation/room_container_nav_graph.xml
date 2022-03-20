@@ -190,6 +190,9 @@
         <action
             android:id="@+id/action_roomDetailsContainerFragment_to_auditLogFragment"
             app:destination="@id/auditLogFragment" />
+        <action
+            android:id="@+id/action_roomDetailsContainerFragment_to_createPollsFragment"
+            app:destination="@id/createPollsFragment" />
 
 
     </fragment>
@@ -263,6 +266,17 @@
 
         <argument app:argType="string" android:name="id" app:nullable="false"/>
         <argument app:argType="boolean" android:name="isClub" app:nullable="false"/>
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/createPollsFragment"
+        android:name="com.rooms.ui.room.polls.CreatePollsFragment"
+        android:label="CreatePollsFragment"
+        tools:layout="@layout/fragment_create_poll">
+
+        <argument app:argType="string" android:name="roomId" app:nullable="false"/>
+        <argument app:argType="string" android:name="clubId" app:nullable="false"/>
 
     </fragment>
 

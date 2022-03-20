@@ -1,0 +1,118 @@
+package com.rooms.ui.room.polls
+
+import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.view.children
+import androidx.core.widget.addTextChangedListener
+import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
+import androidx.navigation.fragment.navArgs
+import com.example.rooms_ui.R
+import com.rooms.network.data.poll.PollOption
+import com.rooms.ui.BaseNavFragment
+import kotlinx.android.synthetic.main.fragment_create_poll.*
+import kotlinx.android.synthetic.main.fragment_room_members.back_icon
+
+class CreatePollsFragment : BaseNavFragment() {
+
+    var optionsCount : Int = 1
+    val viewModel : AddPollViewModel by viewModels()
+    val args : CreatePollsFragmentArgs by navArgs()
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        return inflater.inflate(R.layout.fragment_create_poll, container, false)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        back_icon.setOnClickListener { findNavController().popBackStack() }
+        options_container.removeAllViews()
+        setUpDefaultState()
+        add_option_container.setOnClickListener {
+            addPollOptionView()
+        }
+        add_Poll_button.setOnClickListener {
+            addPoll()
+        }
+        wireObservers()
+
+    }
+
+    private fun addPoll() {
+        viewModel.addPoll(requireContext(),args.roomId,args.clubId,question_text.text.toString(),"",getAllPollOptions())
+    }
+
+    private fun getAllPollOptions(): List<PollOption> {
+        val pollOptions : MutableList<PollOption> = mutableListOf()
+        options_container.children.forEach {
+            pollOptions.add(PollOption(it.findViewById<EditText>(R.id.option_text).text.toString()))
+        }
+        return pollOptions
+    }
+
+    private fun setUpDefaultState() {
+        addPollOptionView()
+        addPollOptionView()
+    }
+
+    val optionsTextWatcher = object : TextWatcher {
+        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
+        }
+
+        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+        }
+
+        override fun afterTextChanged(s: Editable?) {
+            checkEnableDoneButton()
+        }
+
+    }
+
+    private fun checkEnableDoneButton() {
+        add_Poll_button.isEnabled = question_text.text.isNotEmpty() && allOptionsFilled()
+    }
+
+    private fun allOptionsFilled(): Boolean {
+        if (options_container.childCount > 0) {
+            options_container.children.forEach {
+                if (it.findViewById<EditText>(R.id.option_text).text.isNullOrEmpty()) {
+                    return false
+                }
+            }
+        }
+        return true
+    }
+
+    private fun addPollOptionView() {
+        val option =
+            LinearLayout.inflate(requireContext(), R.layout.item_add_poll_option, null) as LinearLayout
+        val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            setMargins(0,8,0,8)
+        }
+
+        val optionsET = option.findViewById<TextView>(R.id.option_text) as EditText
+        optionsET.hint = getString(R.string.option_x,optionsCount.toString())
+        optionsET.addTextChangedListener(optionsTextWatcher)
+        optionsCount++
+        option.layoutParams = params
+        options_container.addView(option)
+    }
+
+    private fun wireObservers() {
+
+    }
+
+
+}

@@ -52,6 +52,8 @@ object ApiConstant {
     const val GET_AUDIT_LOGS_ROOM = "/api/v1/rooms/{roomId}/activityLog"
     const val GET_AUDIT_LOGS_CLUB = "/api/v1/clubs/{clubId}/activityLog"
 
+    const val ADD_POLL = "/api/v1/poll"
+
 
     const val GOOGLE_AUTH = "api/v1/oauth/callback/google"
     const val FACEBOOK_AUTH = "api/v1/oauth/callback/facebook"

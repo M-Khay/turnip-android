@@ -7,6 +7,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.network.data.editroom.HostNoteData
 import com.rooms.network.data.editroom.UpdateHostNote
+import com.rooms.network.data.poll.AddPollData
 import com.rooms.network.data.poll.AddPollRequest
 import com.rooms.network.data.poll.PollOption
 import com.rooms.network.remote.ApiClient
@@ -39,7 +40,7 @@ class AddPollViewModel(val context: Application) : AndroidViewModel(context) {
             try {
                 val data =
                     StatefulResponseHandler(_addPollResponse) {
-                        repository.addPoll(AddPollRequest(roomId,clubId,title,description, options))
+                        repository.addPoll(AddPollData(AddPollRequest(roomId,clubId,title,description, options)))
                     }.handleResponse(
                         context
                     )

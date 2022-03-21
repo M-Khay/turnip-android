@@ -11,6 +11,7 @@ import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.editroom.EditRoomInfoRequest
 import com.rooms.network.data.editroom.ToggleSlowModelRequest
 import com.rooms.network.data.editroom.UpdateHostNote
+import com.rooms.network.data.poll.AddPollData
 import com.rooms.network.data.poll.AddPollRequest
 import com.rooms.network.data.registration.CreateRoomRegistrationRequest
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
@@ -236,7 +237,7 @@ class ApiClient(context: Context) {
 
     suspend fun downloadFile(fileUrl: String) = apiService.downloadFile(fileUrl)
 
-    suspend fun addPoll(createPollRequest : AddPollRequest) = apiService.addPoll(createPollRequest)
+    suspend fun addPoll(createPollRequest : AddPollData) = apiService.addPoll(createPollRequest)
 
 }
 

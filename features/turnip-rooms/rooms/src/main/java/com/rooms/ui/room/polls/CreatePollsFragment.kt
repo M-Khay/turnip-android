@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.view.children
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.viewModels
@@ -17,6 +18,7 @@ import androidx.navigation.fragment.navArgs
 import com.example.rooms_ui.R
 import com.rooms.network.data.poll.PollOption
 import com.rooms.ui.BaseNavFragment
+import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_create_poll.*
 import kotlinx.android.synthetic.main.fragment_room_members.back_icon
 
@@ -111,7 +113,24 @@ class CreatePollsFragment : BaseNavFragment() {
     }
 
     private fun wireObservers() {
+        viewModel.addPollResponse.observe(viewLifecycleOwner, {
+            when (it) {
+                is Success<Any> -> {
+                    Toast.makeText(
+                        requireContext(),
+                        "Poll Successfully Created",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    findNavController().popBackStack()
+                }
+                is Error -> {
 
+                }
+                else -> {
+
+                }
+            }
+        })
     }
 
 

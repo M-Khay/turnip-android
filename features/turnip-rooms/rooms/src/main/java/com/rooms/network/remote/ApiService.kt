@@ -12,6 +12,7 @@ import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.editroom.EditRoomInfoRequest
 import com.rooms.network.data.editroom.ToggleSlowModelRequest
 import com.rooms.network.data.editroom.UpdateHostNote
+import com.rooms.network.data.poll.AddPollData
 import com.rooms.network.data.poll.AddPollRequest
 import com.rooms.network.data.registration.*
 import com.rooms.network.data.roomChat.ChatImageUploadUrlResponse
@@ -267,7 +268,8 @@ interface ApiService {
 
     @POST(ApiConstant.ADD_POLL)
     suspend fun addPoll(
-        @Body createPollRequest: AddPollRequest): Response<Any>
+        @Body createPollRequest: AddPollData
+    ): Response<Any>
 
 }
 

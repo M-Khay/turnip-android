@@ -7,3 +7,6 @@ data class AddPollRequest(val room : String, val club : String, val title : Stri
 
 @Keep
 data class PollOption(val text : String)
+
+@Keep
+data class AddPollData(val data : AddPollRequest)

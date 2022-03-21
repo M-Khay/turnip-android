@@ -222,7 +222,8 @@ class FileDownloadWorker(
                 ResponseHandler(apiClient.downloadFile(it.split("?")?.get(0))).handleResponse(
                     appContext
                 )?.let {
-                    saveFileToDevice(it, extension, fileName)
+
+                    saveFileToDevice(it, extension, fileName.split(".")[0])
 
                 }
             } catch (e: java.lang.Exception) {
@@ -264,7 +265,7 @@ class FileDownloadWorker(
   suspend fun saveFileToDevice(body: ResponseBody, extension: String,fileName: String) {
 
         val outputFile = File(
-            savedFiles, "$fileName.${extension}"
+            savedFiles, "$fileName-"+  java.lang.Long.toHexString(System.currentTimeMillis())+ ".${extension}"
         )
         if (outputFile.parentFile.exists().not()) {
             outputFile.parentFile.mkdirs()

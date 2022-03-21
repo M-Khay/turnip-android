@@ -829,6 +829,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
 
                     } else {
+                        shouldUpdateBadgeCount = list.size - chatsList.size > 0
                         chatsList.clear()
                         chatsList.addAll(list)
                         updateChatList(chatsList)

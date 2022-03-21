@@ -2,6 +2,8 @@ package com.rooms.ui.room.files
 
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -27,6 +29,7 @@ import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.util.RoomUtil
 import com.rooms.worker.FileDownloadWorker
 import gg.turnip.chat.ui.data.Download
+import gg.turnip.chat.ui.data.DownloadState
 import gg.turnip.chat.ui.data.FileChatMessageData
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
@@ -85,7 +88,7 @@ class RoomFilesListFragment : BaseNavFragment(), OnItemClickListener<FileChatMes
             viewLifecycleOwner,
             Observer { firebaseFileList ->
                 Log.d(RealtimeDatabaseManager.TAG, "fileChatFirebaseData: ${firebaseFileList.size}")
-                if (fileList.size == 0) {
+               synchronized(fileList) {
                     fileList.clear()
                     fileList.addAll(firebaseFileList)
                     val result = viewLifecycleOwner.lifecycleScope.async {
@@ -100,8 +103,12 @@ class RoomFilesListFragment : BaseNavFragment(), OnItemClickListener<FileChatMes
 
                         val duplicateItems = fileList.filter { it.fileUrl == "" }
                         fileList -= duplicateItems
+
                         val unsupportedFiles= fileList.filter { it.pushKey=="" }
                         fileList-=unsupportedFiles
+
+                        fileList.sortByDescending { it.serverTimestamp }
+
                         requireActivity().runOnUiThread {
                             populateFileList(fileList.toList())
                         }
@@ -113,32 +120,6 @@ class RoomFilesListFragment : BaseNavFragment(), OnItemClickListener<FileChatMes
 
             })
 
-//        roomChatVieModel.roomChatFirebaseData.observe(
-//            viewLifecycleOwner
-//        ) { list ->
-//            synchronized(fileList) {
-//                if (list.isNullOrEmpty().not()) {
-//                    if (fileList.size == 0) {
-//                        val result = viewLifecycleOwner.lifecycleScope.async {
-//                            val result = TurnipRoomDatabaseClient.instance.chatFilesSavedDao()
-//                                .getAllFile(args?.roomId ?: "")
-//                            result.forEach { chatFileSaved ->
-//                                val item = list.find { chatFileSaved.pushKey == it.pushKey }
-//                                item?.download =
-//                                    Download(chatFileSaved.downloadState, chatFileSaved.localUri)
-//                            }
-//
-//                            requireActivity().runOnUiThread {
-////                                chatsList.addAll(list)
-////                                updateChatList(chatsList)
-//                            }
-//
-//                        }
-//                    }
-//                }
-//            }
-//
-//        }
     }
 
     private fun populateFileList(fileList: List<FileChatMessageData>) {
@@ -178,7 +159,7 @@ class RoomFilesListFragment : BaseNavFragment(), OnItemClickListener<FileChatMes
                         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         startActivity(i)
                     } else {
-                        if (data?.download != null) {
+                        if (data?.download != null && data.download?.downloadState== DownloadState.DOWNLOADED.value) {
                             val i = Intent(Intent.ACTION_VIEW)
                             val file = File(data.download?.fileSavedUri)
                             val uri = FileProvider.getUriForFile(

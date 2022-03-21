@@ -100,6 +100,8 @@ class RoomFilesListFragment : BaseNavFragment(), OnItemClickListener<FileChatMes
 
                         val duplicateItems = fileList.filter { it.fileUrl == "" }
                         fileList -= duplicateItems
+                        val unsupportedFiles= fileList.filter { it.pushKey=="" }
+                        fileList-=unsupportedFiles
                         requireActivity().runOnUiThread {
                             populateFileList(fileList.toList())
                         }
@@ -111,32 +113,32 @@ class RoomFilesListFragment : BaseNavFragment(), OnItemClickListener<FileChatMes
 
             })
 
-        roomChatVieModel.roomChatFirebaseData.observe(
-            viewLifecycleOwner
-        ) { list ->
-            synchronized(fileList) {
-                if (list.isNullOrEmpty().not()) {
-                    if (fileList.size == 0) {
-                        val result = viewLifecycleOwner.lifecycleScope.async {
-                            val result = TurnipRoomDatabaseClient.instance.chatFilesSavedDao()
-                                .getAllFile(args?.roomId ?: "")
-                            result.forEach { chatFileSaved ->
-                                val item = list.find { chatFileSaved.pushKey == it.pushKey }
-                                item?.download =
-                                    Download(chatFileSaved.downloadState, chatFileSaved.localUri)
-                            }
-
-                            requireActivity().runOnUiThread {
-//                                chatsList.addAll(list)
-//                                updateChatList(chatsList)
-                            }
-
-                        }
-                    }
-                }
-            }
-
-        }
+//        roomChatVieModel.roomChatFirebaseData.observe(
+//            viewLifecycleOwner
+//        ) { list ->
+//            synchronized(fileList) {
+//                if (list.isNullOrEmpty().not()) {
+//                    if (fileList.size == 0) {
+//                        val result = viewLifecycleOwner.lifecycleScope.async {
+//                            val result = TurnipRoomDatabaseClient.instance.chatFilesSavedDao()
+//                                .getAllFile(args?.roomId ?: "")
+//                            result.forEach { chatFileSaved ->
+//                                val item = list.find { chatFileSaved.pushKey == it.pushKey }
+//                                item?.download =
+//                                    Download(chatFileSaved.downloadState, chatFileSaved.localUri)
+//                            }
+//
+//                            requireActivity().runOnUiThread {
+////                                chatsList.addAll(list)
+////                                updateChatList(chatsList)
+//                            }
+//
+//                        }
+//                    }
+//                }
+//            }
+//
+//        }
     }
 
     private fun populateFileList(fileList: List<FileChatMessageData>) {

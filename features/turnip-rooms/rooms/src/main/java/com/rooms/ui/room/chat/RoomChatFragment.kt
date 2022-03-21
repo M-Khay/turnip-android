@@ -296,7 +296,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         }
 
                     } catch (exception: Exception) {
-                        Toast.makeText(requireContext(), "Cannot open file", Toast.LENGTH_LONG)
+                        Toast.makeText(requireContext(), "Cannot find application to open file", Toast.LENGTH_LONG)
                             .show()
                     }
                 }

@@ -1,9 +1,9 @@
 package com.rooms.ui.room.files
 
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.pm.ResolveInfo
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -25,7 +25,6 @@ import com.example.rooms_ui.R
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.room.chat.ChatDetailsFragmentViewModel
-import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.util.RoomUtil
 import com.rooms.worker.FileDownloadWorker
 import gg.turnip.chat.ui.data.Download
@@ -154,6 +153,7 @@ class RoomFilesListFragment : BaseNavFragment(), OnItemClickListener<FileChatMes
                 ) {
                 it.result?.getValue(RoomChatMessage::class.java)?.let {
                     if (data?.senderId == Prefs.getString(Constants.USER_ID)) {
+
                         val i = Intent(Intent.ACTION_VIEW)
                         val file = File(it.objectProperties?.localUri)
                         val uri = FileProvider.getUriForFile(
@@ -163,7 +163,14 @@ class RoomFilesListFragment : BaseNavFragment(), OnItemClickListener<FileChatMes
                         )
                         i.setDataAndType(uri, file.mimeType)
                         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        startActivity(i)
+                        val pm: PackageManager = requireContext().packageManager
+                        val info: ResolveInfo? =
+                            pm.resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY)
+                        if (info != null) {
+                            startActivity(i)
+                        } else {
+                            Toast.makeText(requireContext(),"Cannot find application to open file",Toast.LENGTH_SHORT).show()
+                        }
                     } else {
                         if (data?.download != null && data.download?.downloadState== DownloadState.DOWNLOADED.value) {
                             val i = Intent(Intent.ACTION_VIEW)

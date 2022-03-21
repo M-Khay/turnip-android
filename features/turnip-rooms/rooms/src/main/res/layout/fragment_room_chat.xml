@@ -124,7 +124,7 @@
             android:id="@+id/upload_image"
             android:layout_width="@dimen/forty_dp"
             android:layout_height="@dimen/forty_dp"
-            android:layout_marginEnd="@dimen/sixteen_dp"
+            android:layout_marginEnd="@dimen/twelve_dp"
             android:src="@drawable/ic_image_upload_icon"
             android:visibility="visible"
             app:layout_constraintBottom_toBottomOf="parent"

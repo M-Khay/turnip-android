@@ -215,7 +215,8 @@ class ClubRoomsListFragment : Fragment(),
                     roomSelected.token,
                     roomSelected.agoraChannel,
                     roomSelected.thumbnail_url,
-                    isNewleyCreatedRoom
+                    isNewleyCreatedRoom,
+                    roomSelected.clubId ?: ""
                 )
             findNavController().navigate(action)
         }

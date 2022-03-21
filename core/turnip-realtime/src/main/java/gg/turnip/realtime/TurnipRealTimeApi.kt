@@ -63,6 +63,9 @@ interface TurnipRealTimeApi {
     fun deleteChatMessageNode(roomID: String?, clubId: String?, pushKey: String)
 
     fun getCurrentChatCount(channelKey: String?, clubId: String?, onCompleteListener: OnCompleteListener<DataSnapshot?>)
+
+    fun subscribeToPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener)
+    fun unSubscribeToPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener)
 }
 
 interface TurnipRealTimeEventListener {

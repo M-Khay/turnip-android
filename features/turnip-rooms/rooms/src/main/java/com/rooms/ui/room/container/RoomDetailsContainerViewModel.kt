@@ -11,7 +11,7 @@ import com.google.firebase.database.ChildEventListener
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.ValueEventListener
-import com.rooms.firebaseDatabase.data.RoomInfoResponse
+import com.rooms.firebaseDatabase.data.PollInfoData
 import com.rooms.firebaseDatabase.data.WatchPartyResponse
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.editroom.HostNoteData
@@ -98,6 +98,9 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
     private val _addWatchPartyResponse: MutableLiveData<StatefulResult<Any>> =
         MutableLiveData()
     val addWatchPartyResponse: LiveData<StatefulResult<Any>> get() = _addWatchPartyResponse
+
+    private val pollsList : MutableList<PollInfoData> = mutableListOf()
+    private val roomPollsInfo : MutableLiveData<MutableList<PollInfoData>> = MutableLiveData()
 
     fun onCreate() {
         listenForRoomEvents()
@@ -312,18 +315,75 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         }
     }
 
+
+    private val pollsListener: ChildEventListener = object : ChildEventListener {
+
+        override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
+            try {
+                val data: PollInfoData? = snapshot.getValue(PollInfoData::class.java)
+                data?.let {
+                    pollsList.add(data)
+                    roomPollsInfo.postValue(pollsList)
+                }
+                Log.d(TAG, "onPollAdded:  $data")
+            } catch (e: Exception) {
+                Log.e(TAG, "onPollAdded: ${e.localizedMessage}", e)
+            }
+        }
+
+        override fun onChildChanged(snapshot: DataSnapshot, previousChildName: String?) {
+            try {
+                val data: PollInfoData? = snapshot.getValue(PollInfoData::class.java)
+                data?.let {info ->
+                    val pollIndex = pollsList.indexOfFirst { it._id == info._id }
+                    if (pollIndex > -1) {
+                        pollsList.add(pollIndex,info)
+                    }
+                }
+                Log.d(TAG, "onPollDataChange:  $data")
+            } catch (e: Exception) {
+                Log.e(TAG, "onPollDataChange: ${e.localizedMessage}", e)
+            }
+        }
+
+        override fun onChildRemoved(snapshot: DataSnapshot) {
+            try {
+                val data: PollInfoData? = snapshot.getValue(PollInfoData::class.java)
+                data?.let {info ->
+                    val pollIndex = pollsList.indexOfFirst { it._id == info._id }
+                    if (pollIndex > -1) {
+                        pollsList.removeAt(pollIndex)
+                    }
+                }
+                Log.d(TAG, "onPollRemoved:  $data")
+            } catch (e: Exception) {
+                Log.e(TAG, "onPollRemoved: ${e.localizedMessage}", e)
+            }
+        }
+
+        override fun onChildMoved(snapshot: DataSnapshot, previousChildName: String?) {
+            Log.e(TAG, "onChildMoved: not handled for Polls", )
+        }
+
+        override fun onCancelled(error: DatabaseError) {
+            Log.e(TAG, "Can't listen to query $error", error.toException())
+        }
+    }
+
     var membersEventListener : MembersEventListener? = null
 
-    fun subscribeToFirebaseDB(channelKey: String?, eventListener: MembersEventListener) {
+    fun subscribeToFirebaseDB(channelKey: String?,clubId : String?, eventListener: MembersEventListener) {
         membersEventListener = eventListener
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToAudioRoomChild(channelKey,roomChildListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToWatchParty(channelKey,watchPartyListener)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToPolls(channelKey,clubId,pollsListener)
     }
 
-    fun unsubscribeToFirebase(channelKey: String?) {
+    fun unsubscribeToFirebase(channelKey: String?, clubId : String?) {
         Log.d(TAG, "unsubscribeToFirebase: ")
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToAudioRoomChild(channelKey,roomChildListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToWatchParty(channelKey,watchPartyListener)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unSubscribeToPolls(channelKey,clubId,pollsListener)
     }
 
     fun updateWatchPartyPlayerInfo(roomId: String, playerInfo: WatchPartyPlayerInfo) {

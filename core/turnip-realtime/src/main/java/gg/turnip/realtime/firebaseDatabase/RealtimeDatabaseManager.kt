@@ -343,6 +343,21 @@ class RealtimeDatabaseManager {
         }
     }
 
+    fun subscribeToPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener) {
+        getPollsPathForRoom(roomID, clubId)?.addChildEventListener(pollsListener)
+    }
+
+    fun unSubscribeToPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener) {
+        getPollsPathForRoom(roomID,clubId)?.removeEventListener(pollsListener)
+    }
+
+    private fun getPollsPathForRoom(roomID: String?, clubId: String?) : Query? {
+        if (roomID != null && clubId != null) {
+            return FirebaseDatabase.getInstance().reference.child("room-chat-data").child("polls").child("club").child(clubId).child(roomID)
+        }
+        return null
+    }
+
     companion object {
         const val TAG = "RealtimeDatabaseManager"
     }

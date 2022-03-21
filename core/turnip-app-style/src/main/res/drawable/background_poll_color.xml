@@ -8,7 +8,7 @@
                 android:endColor="#ffd73f"
                 android:centerX="94%"
                 android:centerY="-12%"
-                android:gradientRadius="103%" />
+                android:gradientRadius="270%" />
             <corners android:radius="@dimen/sixteen_dp" />
         </shape>
     </item>

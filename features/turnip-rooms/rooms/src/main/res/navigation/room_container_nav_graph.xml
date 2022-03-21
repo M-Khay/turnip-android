@@ -172,6 +172,10 @@
         <argument
             android:name="isNewelyCreatedRoom"
             app:argType="boolean" />
+        <argument
+            android:name="clubId"
+            app:argType="string" />
+
         <action
             android:id="@+id/action_roomDetailsContainerFragment_to_roomSettingsFragment"
             app:destination="@id/roomSettingsFragment" />

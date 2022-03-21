@@ -199,4 +199,20 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
     override fun getCurrentChatCount(channelKey: String?, clubId: String?, onCompleteListener: OnCompleteListener<DataSnapshot?>){
         return firebaseDatabaseManager.getCurrentChatCount(channelKey, clubId, onCompleteListener)
     }
+
+    override fun subscribeToPolls(
+        roomID: String?,
+        clubId: String?,
+        pollsListener: ChildEventListener
+    ) {
+        firebaseDatabaseManager.subscribeToPolls(roomID,clubId,pollsListener)
+    }
+
+    override fun unSubscribeToPolls(
+        roomID: String?,
+        clubId: String?,
+        pollsListener: ChildEventListener
+    ) {
+        firebaseDatabaseManager.unSubscribeToPolls(roomID,clubId,pollsListener)
+    }
 }

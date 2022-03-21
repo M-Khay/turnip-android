@@ -15,7 +15,6 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.OnBackPressedCallback
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -39,7 +38,6 @@ import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.data.roomdetails.*
 import com.rooms.service.RoomService
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.auditLogs.AuditLogFragmentArgs
 import com.rooms.ui.bottomSheetDialog.ChangeAudioLobbySettingsDialogFragment
 import com.rooms.ui.bottomSheetDialog.ChangeChatSettingsDialogFragment
 import com.rooms.ui.room.chat.RoomChatFragment
@@ -406,6 +404,14 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         share_room.setOnClickListener {
             inviteUsingLink()
         }
+
+        poll_count_container.setOnClickListener {
+            openPollsBottomSheet()
+        }
+    }
+
+    private fun openPollsBottomSheet() {
+        //PollsBottomsheetFragment.newInstance(null).show(childFragmentManager,"PollsBottomsheetFragment")
     }
 
     private fun wireObserver() {
@@ -497,7 +503,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 navigationArgs.channelKey,
                 navigationArgs.roomID,
                 navigationArgs.thumbnail,
-                navigationArgs.token
+                navigationArgs.token,
+                navigationArgs.clubId
             )
             roomDetailsFragmentList.add(RoomInfoFragment.newInstance(navigationArgs.isNewelyCreatedRoom))
             basic_info.visibility = View.VISIBLE
@@ -527,7 +534,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                     navigationArgs.channelKey,
                     navigationArgs.roomID,
                     navigationArgs.thumbnail,
-                    navigationArgs.token
+                    navigationArgs.token,
+                    navigationArgs.clubId
                 )
             )
             viewPager.adapter = adapter
@@ -806,7 +814,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     override fun onDestroy() {
         super.onDestroy()
-        roomDetailsContainerViewModel.unsubscribeToFirebase(navigationArgs.channelKey)
+        roomDetailsContainerViewModel.unsubscribeToFirebase(navigationArgs.channelKey, navigationArgs.clubId)
         if (roomInfo?.roomEntryAllowed == true)
             Prefs.putBoolean(navigationArgs.roomID, true)
     }

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="@drawable/button_grey_bg_rounded_16"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:padding="@dimen/sixteen_dp">
+
+    <ImageView
+        android:id="@+id/creator_avi"
+        android:layout_width="@dimen/twenty_dp"
+        android:layout_height="@dimen/twenty_dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:id="@+id/creator_name"
+        style="@style/SpaceMedium16spWhiteNormal"
+        tools:text = "Doki"
+        app:layout_constraintStart_toEndOf="@id/creator_avi"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        app:layout_constraintTop_toTopOf="@id/creator_avi"
+        app:layout_constraintBottom_toBottomOf="@id/creator_avi"/>
+
+    <TextView
+        android:id="@+id/question"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/creator_avi"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        style="@style/Space14spWhiteBold"
+        tools:text="Now this is a large question with a lot of words and an unneccessary length"/>
+
+    <LinearLayout
+        android:id="@+id/optionsContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/question"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:orientation="vertical"/>
+
+    <TextView
+        android:id="@+id/time"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        app:layout_constraintTop_toBottomOf="@id/optionsContainer"
+        tools:text="11:16 PM"
+        style="@style/SpaceMedium12spGreyMediumNormal"/>
+
+    <TextView
+        android:id="@+id/vote_count"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toStartOf="@id/time"
+        app:layout_constraintTop_toTopOf="@id/time"
+        app:layout_constraintBottom_toBottomOf="@id/time"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        tools:text="171 votes"
+        style="@style/SpaceMedium12spGreyMediumNormal"/>
+
+    <View
+        android:background="@color/grey_med"
+        android:layout_width="@dimen/two_dp"
+        android:layout_height="@dimen/two_dp"
+        app:layout_constraintTop_toTopOf="@id/vote_count"
+        app:layout_constraintBottom_toBottomOf="@id/vote_count"
+        app:layout_constraintStart_toEndOf="@id/vote_count"
+        app:layout_constraintEnd_toStartOf="@id/time"/>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

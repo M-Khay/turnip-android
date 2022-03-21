@@ -72,6 +72,18 @@ class RealtimeDatabaseManager {
         }
     }
 
+    fun unsubscribeToRoomFiles(
+        roomKey: String?,
+        clubKey: String?,
+        childEventListener: ChildEventListener
+    ) {
+        if (roomKey != null && clubKey != null) {
+            Log.d(TAG, "unsubscribeToRoomChat: $roomKey $clubKey")
+            getRoomFileChatDataToObserve(roomKey, clubKey)
+                .removeEventListener(childEventListener)
+        }
+    }
+
 
     fun subscribeToChatSlowMode(
         channelKey: String?,
@@ -269,12 +281,15 @@ class RealtimeDatabaseManager {
         }
     }
 
-    fun deleteChatMessageNode(roomID: String?, clubId: String?, pushKey: String) {
+    fun deleteChatMessageNode(roomID: String?, clubId: String?, pushKey: String, objectKey: String?) {
         if (roomID != null && clubId != null) {
             getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey)
                 .child("deleted").setValue(true) { error, reference ->
                     Log.d(TAG, " deleteChatMessageNode: $reference $error ")
                 }
+            objectKey?.let {
+                getRoomFileChatDataToObserve(roomID,clubId).ref.child(objectKey).child("deleted").setValue(true)
+            }
         }
 
     }

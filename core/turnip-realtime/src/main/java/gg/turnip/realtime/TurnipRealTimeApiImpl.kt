@@ -109,6 +109,11 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         firebaseDatabaseManager.subscribeToRoomFiles(roomKey, clubKey, childEventListener)
     }
 
+    override fun unsubscribeToRoomFiles(roomKey: String?,clubKey : String?, childEventListener: ChildEventListener) {
+        firebaseDatabaseManager.unsubscribeToRoomFiles(roomKey, clubKey, childEventListener)
+    }
+
+
     override fun subscribeToChatSlowMode(
         channelKey: String?,
         clubKey: String?,
@@ -198,8 +203,8 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         firebaseDatabaseManager.setReadOffsetForRoom(userId, roomID, clubId, readOffsetChat)
     }
 
-    override fun deleteChatMessageNode(roomID: String?, clubId: String?, pushKey: String) {
-        firebaseDatabaseManager.deleteChatMessageNode(roomID, clubId, pushKey)
+    override fun deleteChatMessageNode(roomID: String?, clubId: String?, pushKey: String,objectKey: String?) {
+        firebaseDatabaseManager.deleteChatMessageNode(roomID, clubId, pushKey,objectKey)
     }
 
     override fun getCurrentChatCount(channelKey: String?, clubId: String?, onCompleteListener: OnCompleteListener<DataSnapshot?>){

@@ -139,6 +139,12 @@ class RoomFilesListFragment : BaseNavFragment(), OnItemClickListener<FileChatMes
         }
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+        roomFilesListViewModel.unsubscribeToFirebaseDB(args.roomId, args.clubId)
+    }
+
+
     override fun onItemClick(view: View?, position: Int, data: FileChatMessageData?) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.getChatMessage(

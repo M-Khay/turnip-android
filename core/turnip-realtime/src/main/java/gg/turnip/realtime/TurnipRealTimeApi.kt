@@ -29,6 +29,11 @@ interface TurnipRealTimeApi {
         childEventListener: ChildEventListener
     )
 
+    fun unsubscribeToRoomChat(
+        channelKey: String?,
+        clubKey: String?,
+        childEventListener: ChildEventListener
+    )
 
     fun subscribeToRoomFiles(
         roomKey: String?,
@@ -37,17 +42,19 @@ interface TurnipRealTimeApi {
     )
 
 
+    fun unsubscribeToRoomFiles(
+        roomKey: String?,
+        clubKey: String?,
+        childEventListener: ChildEventListener
+    )
+
     fun subscribeToChatSlowMode(
         channelKey: String?,
         clubKey: String?,
         eventListener: ValueEventListener
     )
 
-    fun unsubscribeToRoomChat(
-        channelKey: String?,
-        clubKey: String?,
-        childEventListener: ChildEventListener
-    )
+
 
     fun unsubscribeToChatSlowMode(
         channelKey: String?,
@@ -128,7 +135,7 @@ interface TurnipRealTimeApi {
         readOffsetChat: ReadOffsetChat
     )
 
-    fun deleteChatMessageNode(roomID: String?, clubId: String?, pushKey: String)
+    fun deleteChatMessageNode(roomID: String?, clubId: String?, pushKey: String, objectKey: String?)
 
     fun getCurrentChatCount(
         channelKey: String?,

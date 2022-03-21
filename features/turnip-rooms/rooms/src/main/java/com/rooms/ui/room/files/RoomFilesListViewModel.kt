@@ -8,7 +8,6 @@ import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.rooms.ui.room.chat.ChatDetailsFragmentViewModel
 import gg.turnip.chat.ui.data.FileChatMessageData
-import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.utils.Log
@@ -24,7 +23,8 @@ class RoomFilesListViewModel(val context: Application) : AndroidViewModel(contex
             val data = snapshot.getValue(FileChatMessageData::class.java)
             Log.d(TAG, "onChildAdded:  $data")
             data?.let {
-                filesList.add(it)
+                if (!data.deleted)
+                    filesList.add(it)
             }
             filesChatFirebaseData.postValue(filesList)
         }
@@ -53,7 +53,11 @@ class RoomFilesListViewModel(val context: Application) : AndroidViewModel(contex
         }
 
         override fun onCancelled(error: DatabaseError) {
-            Log.e(ChatDetailsFragmentViewModel.TAG, "Can't listen to query $error", error.toException())
+            Log.e(
+                ChatDetailsFragmentViewModel.TAG,
+                "Can't listen to query $error",
+                error.toException()
+            )
         }
     }
 
@@ -64,5 +68,11 @@ class RoomFilesListViewModel(val context: Application) : AndroidViewModel(contex
     fun subscribeToFirebaseDB(roomId: String?, clubId: String?) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.subscribeToRoomFiles(roomId, clubId, roomFilesChildListener)
+    }
+
+
+    fun unsubscribeToFirebaseDB(roomId: String?, clubId: String?) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.unsubscribeToRoomFiles(roomId, clubId, roomFilesChildListener)
     }
 }

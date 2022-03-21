@@ -402,9 +402,9 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         }
     }
 
-    fun deleteMessage(roomID: String?, clubId: String?, pushKey: String) {
+    fun deleteMessage(roomID: String?, clubId: String?, pushKey: String,objectKey: String?) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-            ?.deleteChatMessageNode(roomID, clubId, pushKey)
+            ?.deleteChatMessageNode(roomID, clubId, pushKey,objectKey)
     }
 
     fun getPushKeyForItem(pos: Int): String? {

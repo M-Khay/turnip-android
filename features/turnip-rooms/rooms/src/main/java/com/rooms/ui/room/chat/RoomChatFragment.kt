@@ -970,7 +970,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             roomChatVieModel.deleteMessage(
                 args?.roomID,
                 roomInfo?.club?._id,
-                pushKey ?: ""
+                pushKey ?: "",
+                message?.objectKey
             )
         }
 

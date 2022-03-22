@@ -14,7 +14,7 @@
         android:paddingStart="@dimen/sixteen_dp"
         android:paddingEnd="@dimen/sixteen_dp"
         android:paddingTop="@dimen/twenty_dp"
-        android:minHeight="300dp"
+        android:minHeight="400dp"
         >
 
         <ImageView

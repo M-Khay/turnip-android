@@ -14,6 +14,7 @@ import com.rooms.network.data.editroom.ToggleSlowModelRequest
 import com.rooms.network.data.editroom.UpdateHostNote
 import com.rooms.network.data.poll.AddPollData
 import com.rooms.network.data.poll.AddPollRequest
+import com.rooms.network.data.poll.SubmitPollResponseRequest
 import com.rooms.network.data.registration.*
 import com.rooms.network.data.roomChat.ChatImageUploadUrlResponse
 import com.rooms.network.data.roomhome.RoomsHomeResponse
@@ -269,6 +270,26 @@ interface ApiService {
     @POST(ApiConstant.ADD_POLL)
     suspend fun addPoll(
         @Body createPollRequest: AddPollData
+    ): Response<Any>
+
+    @PUT(ApiConstant.SUBMIT_POLL_RESPONSE)
+    suspend fun submitPollResponse(
+        @Body submitPoll: SubmitPollResponseRequest
+    ): Response<Any>
+
+    @GET(ApiConstant.END_POLL)
+    suspend fun endPoll(
+        @Path("pollId") pollId: String
+    ): Response<Any>
+
+    @GET(ApiConstant.GET_POLL_SUMMARY)
+    suspend fun getPollSummary(
+        @Path("pollId") pollId: String
+    ): Response<Any>
+
+    @DELETE(ApiConstant.DELETE_POLL)
+    suspend fun deletePoll(
+        @Path("pollId") pollId: String
     ): Response<Any>
 
 }

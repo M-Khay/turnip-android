@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.MutableLiveData
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
@@ -11,9 +12,10 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.firebaseDatabase.data.PollInfoData
 import kotlinx.android.synthetic.main.bottomsheet_polls.*
 
-class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList<PollInfoData>>) : BottomSheetDialogFragment() {
+class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList<PollInfoData>>, private val isAdmin : Boolean) : BottomSheetDialogFragment() {
 
     private var mPollsAdapter : PollsAdapter? = null
+    val viewModel : PollBottomsheetViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,10 +37,23 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
     }
 
     private fun initView() {
-        mPollsAdapter = PollsAdapter(requireContext(), mutableListOf(),
+
+        mPollsAdapter = PollsAdapter(requireContext(), mutableListOf(), isAdmin,
             object : PollSelectionListener {
                 override fun onOptionSelection(pollId: String, optionId: String) {
-                    
+                    viewModel.submitPollResponse(requireContext(),pollId,optionId)
+                }
+
+                override fun deletePoll(pollId: String) {
+                    viewModel.deletePoll(requireContext(),pollId)
+                }
+
+                override fun endPoll(pollId: String) {
+                    viewModel.endPoll(requireContext(),pollId)
+                }
+
+                override fun seeResponses(pollId: String) {
+                    launchPollResponseFragment(pollId)
                 }
             })
 
@@ -58,14 +73,17 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
 
     }
 
+    private fun launchPollResponseFragment(pollId: String) {
+    }
+
     private fun populatePolls(mutableList: MutableList<PollInfoData>) {
         poll_count_text.text = getString(R.string.x_active_polls,mutableList.size.toString())
         mPollsAdapter?.updateItems(mutableList)
     }
 
     companion object {
-        fun newInstance(liveData: MutableLiveData<MutableList<PollInfoData>>): PollsBottomsheetFragment {
-            return PollsBottomsheetFragment(liveData)
+        fun newInstance(liveData: MutableLiveData<MutableList<PollInfoData>>, isAdmin : Boolean): PollsBottomsheetFragment {
+            return PollsBottomsheetFragment(liveData, isAdmin)
         }
     }
 }

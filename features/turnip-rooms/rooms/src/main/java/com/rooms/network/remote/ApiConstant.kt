@@ -53,6 +53,10 @@ object ApiConstant {
     const val GET_AUDIT_LOGS_CLUB = "/api/v1/clubs/{clubId}/activityLog"
 
     const val ADD_POLL = "/api/v1/poll"
+    const val SUBMIT_POLL_RESPONSE = "/api/v1/poll/submit"
+    const val END_POLL = "/api/v1/poll/{pollId}/end"
+    const val GET_POLL_SUMMARY = "/api/v1/poll/{pollId}/summary"
+    const val DELETE_POLL = "/api/v1/poll/{pollId}"
 
 
     const val GOOGLE_AUTH = "api/v1/oauth/callback/google"

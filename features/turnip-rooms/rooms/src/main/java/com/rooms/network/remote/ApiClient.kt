@@ -13,6 +13,7 @@ import com.rooms.network.data.editroom.ToggleSlowModelRequest
 import com.rooms.network.data.editroom.UpdateHostNote
 import com.rooms.network.data.poll.AddPollData
 import com.rooms.network.data.poll.AddPollRequest
+import com.rooms.network.data.poll.SubmitPollResponseRequest
 import com.rooms.network.data.registration.CreateRoomRegistrationRequest
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.data.registration.EndRegistrationRequest
@@ -238,6 +239,14 @@ class ApiClient(context: Context) {
     suspend fun downloadFile(fileUrl: String) = apiService.downloadFile(fileUrl)
 
     suspend fun addPoll(createPollRequest : AddPollData) = apiService.addPoll(createPollRequest)
+
+    suspend fun submitPollResponse(submitPoll : SubmitPollResponseRequest) = apiService.submitPollResponse(submitPoll)
+
+    suspend fun endPoll(pollId : String) = apiService.endPoll(pollId)
+
+    suspend fun getPollSummary(pollId: String) = apiService.getPollSummary(pollId)
+
+    suspend fun deletePoll(pollId: String) = apiService.deletePoll(pollId)
 
 }
 

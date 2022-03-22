@@ -338,8 +338,9 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
                 data?.let {info ->
                     val pollIndex = pollsList.indexOfFirst { it._id == info._id }
                     if (pollIndex > -1) {
-                        pollsList.add(pollIndex,info)
+                        pollsList[pollIndex] = info
                     }
+                    roomPollsInfo.postValue(pollsList)
                 }
                 Log.d(TAG, "onPollDataChange:  $data")
             } catch (e: Exception) {
@@ -355,6 +356,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
                     if (pollIndex > -1) {
                         pollsList.removeAt(pollIndex)
                     }
+                    roomPollsInfo.postValue(pollsList)
                 }
                 Log.d(TAG, "onPollRemoved:  $data")
             } catch (e: Exception) {
@@ -510,7 +512,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
 
 
     companion object {
-        const val TAG = "RoomDetailsContainerViewModel"
+        const val TAG = "RoomDetailsContainerVM"
     }
 
     interface MembersEventListener {

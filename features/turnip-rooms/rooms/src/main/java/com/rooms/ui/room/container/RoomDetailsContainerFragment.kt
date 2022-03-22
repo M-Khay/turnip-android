@@ -418,7 +418,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     }
 
     private fun openPollsBottomSheet() {
-            PollsBottomsheetFragment.newInstance(roomDetailsContainerViewModel.roomPollsInfo).show(childFragmentManager,"PollsBottomsheetFragment")
+        val isAdmin = RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "")
+        PollsBottomsheetFragment.newInstance(roomDetailsContainerViewModel.roomPollsInfo, isAdmin).show(childFragmentManager,"PollsBottomsheetFragment")
     }
 
     private fun wireObserver() {

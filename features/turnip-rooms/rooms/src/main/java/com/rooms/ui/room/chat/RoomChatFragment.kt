@@ -181,9 +181,15 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
 
                 if (roomInfo?.roomType == RoomType.CHAT.value) {
-                    trackSendFileEvent(Analytics.TA_SEND_FILE_CHATROOM,FileUtil.humanReadableMimeType(file?.mimeType?:""))
+                    trackSendFileEvent(
+                        Analytics.TA_SEND_FILE_CHATROOM,
+                        FileUtil.humanReadableMimeType(file?.mimeType ?: "")
+                    )
                 } else if (roomInfo?.roomType == RoomType.AUDIO.value) {
-                    trackSendFileEvent(Analytics.TA_SEND_FILE_AUDIOROOM,FileUtil.humanReadableMimeType(file?.mimeType?:""))
+                    trackSendFileEvent(
+                        Analytics.TA_SEND_FILE_AUDIOROOM,
+                        FileUtil.humanReadableMimeType(file?.mimeType ?: "")
+                    )
                 }
 
             }
@@ -257,10 +263,15 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             object : OnBackPressedCallback(true /* enabled by default */) {
                 override fun handleOnBackPressed() {
                     if (roomInfo?.roomType == RoomType.CHAT.value) {
+
+                        val properties = listOf<Property>(
+                            Property("club_id", roomInfo?.club?._id ?: ""),
+                            Property("room_id", roomInfo?._id?:"")
+                        )
                         AnalyticsApiImpl.trackOnFirebase(
                             requireContext(),
                             Analytics.TA_LEAVE_CHATROOM,
-                            null
+                            properties
                         )
                     }
                     onBackPressed()
@@ -299,6 +310,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                             )
                             i.setDataAndType(uri, file.mimeType)
                             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            trackViewFileEvent(file.mimeType?:"")
                             startActivity(i)
                         } else {
                             if (data.download != null) {
@@ -311,18 +323,9 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                                 )
                                 i.setDataAndType(uri, file.mimeType)
                                 i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                trackViewFileEvent(file.mimeType?:"")
                                 startActivity(i)
-                                if (roomInfo?.roomType == RoomType.CHAT.value) {
-                                    trackViewFileEvent(
-                                        Analytics.TA_VIEW_FILE_CHATROOM,
-                                        FileUtil.humanReadableMimeType(file.mimeType?: "")
-                                    )
-                                } else if (roomInfo?.roomType == RoomType.AUDIO.value) {
-                                    trackViewFileEvent(
-                                        Analytics.TA_VIEW_FILE_AUDIOROOM,
-                                        FileUtil.humanReadableMimeType(file.mimeType?: "")
-                                    )
-                                }
+
                             } else
                                 onDownloadClicked(data)
                         }
@@ -336,7 +339,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                             .show()
                     }
                 }
-                else->{
+                else -> {
                     getUrl(
                         (view as MaterialTextView)?.text,
                         view
@@ -490,16 +493,23 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
 
     private fun logEnterChatRoomEvent() {
+
+        roomInfo?.let {
+            val properties = listOf<Property>(
+                Property("club_id", it.club?._id ?: ""),
+                Property("room_id", it._id)
+            )
         if (roomInfo?.roomType == RoomType.CHAT.value) {
-            AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_ENTER_CHATROOM, null)
+            AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_ENTER_CHATROOM, properties)
         } else if (roomInfo?.roomType == RoomType.AUDIO.value) {
             AnalyticsApiImpl.trackOnFirebase(
                 requireContext(),
                 Analytics.TA_OPEN_CHAT_AUDIOROOM,
-                null
+                properties
             )
         }
     }
+        }
 
     private fun setupView() {
         logEnterChatRoomEvent()
@@ -1377,7 +1387,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 Property("char_count", textSent.length.toString()),
                 Property("user_role", roomInfo?.role ?: "")
 
-                )
+            )
             AnalyticsApiImpl.trackOnFirebase(requireContext(), eventName, properties)
         }
 
@@ -1425,18 +1435,24 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 Property("file_format", fileFormat),
                 Property("user_role", roomInfo?.role ?: "")
 
-                )
+            )
             AnalyticsApiImpl.trackOnFirebase(requireContext(), eventName, properties)
         }
     }
 
-    fun trackViewFileEvent(eventName: String, fileFormat: String) {
+    fun trackViewFileEvent(mimeType: String) {
+        var eventName: String = ""
+        if (roomInfo?.roomType == RoomType.CHAT.value) {
+            eventName = Analytics.TA_VIEW_FILE_CHATROOM
+        } else if (roomInfo?.roomType == RoomType.AUDIO.value) {
+            eventName = Analytics.TA_VIEW_FILE_AUDIOROOM
+        }
         roomInfo?.let {
             val properties = listOf<Property>(
                 Property("club_id", it.club?._id ?: ""),
                 Property("room_id", it._id),
-                Property("file_format", fileFormat)
-                )
+                Property("file_format", FileUtil.humanReadableMimeType(mimeType ?: ""))
+            )
             AnalyticsApiImpl.trackOnFirebase(requireContext(), eventName, properties)
         }
     }

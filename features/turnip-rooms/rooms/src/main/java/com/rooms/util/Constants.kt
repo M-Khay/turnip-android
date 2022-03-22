@@ -39,7 +39,7 @@ object Analytics {
     const val TA_SEND_FILE_CHATROOM = "send_file_chatroom"
     const val TA_VIEW_FILE_AUDIOROOM = "view_file_audioroom"
     const val TA_VIEW_FILE_CHATROOM = "view_file_chatroom"
-    const val TA_RAISE_HAND_EVENT = "raise_hand "
+    const val TA_RAISE_HAND_EVENT = "raise_hand"
     const val TA_LOWER_HAND_EVENT = "lower_hand"
 }
 

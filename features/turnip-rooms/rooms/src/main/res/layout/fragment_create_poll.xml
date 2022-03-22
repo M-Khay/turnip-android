@@ -50,6 +50,7 @@
         app:layout_constraintTop_toBottomOf="@id/back_icon"/>
 
     <TextView
+        android:id="@+id/question_charactors"
         style="@style/SpaceMedium14spGreyMediumNormal"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -80,6 +81,7 @@
             android:minLines="2"
             android:paddingStart="@dimen/sixteen_dp"
             android:paddingTop="@dimen/eight_dp"
+            android:maxLength="100"
             android:paddingBottom="@dimen/eight_dp"
             android:textColorHint="@color/turnipGreyMedium"
             android:theme="@style/AppTheme"

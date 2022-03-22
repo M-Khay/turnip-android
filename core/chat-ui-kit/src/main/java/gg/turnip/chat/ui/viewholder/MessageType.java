@@ -4,8 +4,8 @@ package gg.turnip.chat.ui.viewholder;
  * Represents type of messages.
  */
 public enum MessageType {
-    VIEW_TYPE_USER_MESSAGE_ME("text", 0),
-    VIEW_TYPE_USER_MESSAGE_OTHER("text", 1),
+    VIEW_TYPE_USER_MESSAGE_ME("chat", 0),
+    VIEW_TYPE_USER_MESSAGE_OTHER("chat", 1),
     VIEW_TYPE_FILE_MESSAGE_ME("file", 2),
     VIEW_TYPE_FILE_MESSAGE_OTHER("file", 3),
     VIEW_TYPE_FILE_MESSAGE_IMAGE_ME("image", 4),

@@ -44,6 +44,7 @@ import com.rooms.ui.room.report.RoomUserReportFragment
 import com.rooms.ui.room.roomreactions.RoomActionOptions
 import com.rooms.ui.room.roomreactions.RoomReactions
 import com.rooms.ui.room.roomreactions.RoomReactionsPopUp
+import com.rooms.util.Analytics
 import com.rooms.util.RoomCommonUtils
 import com.rooms.util.RoomCommonUtils.clientRole
 import com.rooms.util.RoomCommonUtils.isAdminOrOwner
@@ -51,6 +52,7 @@ import com.rooms.util.RoomPrefsUtil
 import com.rooms.util.RoomPrefsUtil.getUID
 import com.skydoves.balloon.Balloon
 import com.skydoves.balloon.balloon
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.EventType
 import gg.turnip.realtime.TurnipRealTimeApi
@@ -108,6 +110,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
+
         binding =
             DataBindingUtil.inflate(inflater, R.layout.fragment_room_audio_lobby, container, false)
         return binding.root
@@ -204,6 +207,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     override fun onResume() {
         super.onResume()
+        AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_ENTER_AUDIO_LOBBY_V2, null)
         updateView()
     }
 
@@ -692,6 +696,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun onLeaveChannelClick() {
+        AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_LEAVE_AUDIO_LOBBY, null)
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = RoomService.RoomAction.LEAVE_ROOM.name
         })

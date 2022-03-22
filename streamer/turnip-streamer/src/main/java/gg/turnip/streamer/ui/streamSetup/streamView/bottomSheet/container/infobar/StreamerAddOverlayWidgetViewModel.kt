@@ -3,36 +3,24 @@ package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infob
 import android.app.Application
 import android.content.Context
 import android.graphics.ImageDecoder
-import android.graphics.Movie
-import android.graphics.drawable.AnimatedImageDrawable
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
-import androidx.core.net.toFile
-import androidx.core.net.toUri
 import androidx.lifecycle.*
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.db.CustomBanner
 import gg.turnip.streamer.infobar.InfoBarModel
-import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
-import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
 import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.ui.streamSetup.streamView.*
 import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.ImageUtil
 import gg.turnip.streamer.utils.Prefs
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import okhttp3.ResponseBody
-import java.io.File
 import android.webkit.MimeTypeMap
 
 
 import android.content.ContentResolver
-
-
+import java.io.File
 
 
 class StreamerAddOverlayWidgetViewModel(private val context: Application) : AndroidViewModel(context) {
@@ -171,7 +159,7 @@ class StreamerAddOverlayWidgetViewModel(private val context: Application) : Andr
             val list = mutableListOf<OverlayType>()
             // To save/retrieve multiple custom banner, use Database.
             // val savedCustomBanner = StreamerDatabaseClient.instance.customBannerDao().getCustomBannerList()
-            val savedCustomBanner = Prefs.getString(Constants.CUSTOM_BANNER_URI)
+            val savedCustomBanner = getSavedCustomBannerUri()
             if (savedCustomBanner == "" )
                 list.add(OverlayType(OverlayBannerType.ADD_NEW_OVERLAY, null))
             else list.add(OverlayType(OverlayBannerType.CUSTOM_BANNER, CustomBanner(savedCustomBanner)))
@@ -180,6 +168,11 @@ class StreamerAddOverlayWidgetViewModel(private val context: Application) : Andr
             }
             return list
         }
+
+    private fun getSavedCustomBannerUri(): String {
+        val uri = Prefs.getString(Constants.CUSTOM_BANNER_URI)
+        return if (File(uri).isFile) uri else ""
+    }
 
     private val listOfInfoBarBanner: List<InfoBarBanner>
         get() {
@@ -248,8 +241,10 @@ class StreamerAddOverlayWidgetViewModel(private val context: Application) : Andr
             }
             val inforBarModel = InfoBarModel(ApiClient(context),context)
             val file = inforBarModel.writeOverlayToDisc(bitmap)
-            Prefs.putString(Constants.CUSTOM_BANNER_URI, uri.toString())
-            Prefs.putBoolean(Constants.IS_CUSTOM_BANNER_URI_GIF,isGifResource(uri, context))
+            if (file != null && file.exists()) {
+                Prefs.putString(Constants.CUSTOM_BANNER_URI, uri.toString())
+                Prefs.putBoolean(Constants.IS_CUSTOM_BANNER_URI_GIF,isGifResource(uri, context))
+            }
 
         }catch (e: Exception) {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logException(e)

@@ -59,17 +59,17 @@ public class MessageViewHolderFactory {
             case VIEW_TYPE_USER_MESSAGE_OTHER:
                 holder = new OtherUserMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_other_user_message, parent, false));
                 break;
-//            case VIEW_TYPE_FILE_MESSAGE_ME:
-//                holder = new MyFileMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_my_file_message, parent, false), useMessageGroupUI);
-//                break;
-//            case VIEW_TYPE_FILE_MESSAGE_OTHER:
-//                holder = new OtherFileMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_other_file_message, parent, false), useMessageGroupUI);
-//                break;
+            case VIEW_TYPE_FILE_MESSAGE_ME:
+                holder = new MyFileMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_my_file_message, parent, false));
+                break;
+            case VIEW_TYPE_FILE_MESSAGE_OTHER:
+                holder = new OtherFileMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_other_file_message, parent, false));
+                break;
             case VIEW_TYPE_FILE_MESSAGE_IMAGE_ME:
-                holder = new MyImageFileMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_my_file_image_message, parent, false));
+                holder = new MyImageMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_my_file_image_message, parent, false));
                 break;
             case VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER:
-                holder = new OtherImageFileMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_other_file_image_message, parent, false));
+                holder = new OtherImageMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_other_file_image_message, parent, false));
                 break;
 //            case VIEW_TYPE_FILE_MESSAGE_VIDEO_ME:
 //                holder = new MyVideoFileMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_my_file_video_message, parent, false), useMessageGroupUI);
@@ -117,8 +117,8 @@ public class MessageViewHolderFactory {
                 break;
 
             case VIEW_TYPE_FILE_MESSAGE_ME:
-                break;
             case VIEW_TYPE_FILE_MESSAGE_OTHER:
+                type = MessageType.VIEW_TYPE_FILE_MESSAGE_OTHER;
                 break;
             case VIEW_TYPE_FILE_MESSAGE_IMAGE_ME:
             case VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER:

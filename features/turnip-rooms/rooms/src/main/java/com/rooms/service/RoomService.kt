@@ -66,7 +66,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.*
 import kotlin.coroutines.CoroutineContext
 
 
@@ -281,8 +280,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     private fun joinChannel(authToken: String, uid: Int, role: Int) {
         mRoomManager?.joinChannel(mChannelKey, authToken, uid, role)
         subscribeToPusherEvent()
-        AnalyticsApiImpl.trackOnFirebase(baseContext, Analytics.FA_ENTER_AUDIO_LOBBY, null)
-        AnalyticsApiImpl.trackOnFacebook(baseContext, Analytics.FA_ENTER_AUDIO_LOBBY)
+
     }
 
     private fun fetchRoomDetails(roomId: String?, context: Context) {

@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.provider.OpenableColumns
+import com.anggrayudi.storage.file.mimeType
 import com.rooms.network.data.roomChat.ChatImageUploadRequest
 import gg.turnip.streamer.utils.Log
 import java.io.ByteArrayOutputStream
@@ -41,29 +42,45 @@ object ImageUtil {
         return null
     }
 
+    fun getRequestBodyForChatFileUpload(
+        context: Context,
+        filePath: String,
+        reason: String,
+        roomId: String,
+        clubId: String
+    ): ChatImageUploadRequest? {
+        try {
+            val file = File(filePath)
+            val mimeType = file.mimeType
+            val size = file.length()
+            return ChatImageUploadRequest(mimeType ?: "", size, reason, roomId, clubId)
+        } catch (e: Exception) {
+            Log.e("ImageUtil", "getRequestBodyForUpload: ${e.localizedMessage}", e)
+        }
+        return null
+    }
+
 
     fun getImageResolution(imageUri: Uri?, context: Context): Pair<Int, Int> {
         try {
             val options = BitmapFactory.Options().apply {
                 inJustDecodeBounds = true
             }
-
             val filePathColumn = arrayOf(MediaStore.Images.Media.DATA)
-            imageUri?.let {
-                val cursor: Cursor? = context.contentResolver.query(
-                    imageUri, filePathColumn, null, null, null
-                )
-                cursor?.moveToFirst()
-                val columnIndex = cursor?.getColumnIndex(filePathColumn[0])
-                val filePath = cursor?.getString(columnIndex ?: 0)
-                cursor?.close()
-                val bitmap = BitmapFactory.decodeFile(filePath, options)
-                val imageHeight: Int = options.outHeight
-                val imageWidth: Int = options.outWidth
-                return Pair(imageWidth, imageHeight)
-            }
+            val cursor: Cursor? = context.contentResolver.query(
+                imageUri!!, filePathColumn, null, null, null
+            )
+            cursor?.moveToFirst()
+
+            val columnIndex = cursor?.getColumnIndex(filePathColumn.get(0))
+            val filePath = cursor?.getString(columnIndex!!)
+            cursor?.close()
+            val bitmap = BitmapFactory.decodeFile(filePath, options)
+            val imageHeight: Int = options.outHeight
+            val imageWidth: Int = options.outWidth
+            return Pair(imageWidth?: 0, imageHeight?: 0)
+
         } catch (e: Exception) {
-            Log.d("Error", "Error while getting image resolution ${e.localizedMessage}")
 
         }
         return Pair(0, 0)

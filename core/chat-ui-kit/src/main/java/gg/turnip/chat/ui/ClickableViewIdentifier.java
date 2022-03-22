@@ -6,5 +6,7 @@ public enum ClickableViewIdentifier {
     Profile,
     QuoteReply,
     Image,
-    Retry
+    Retry,
+    File,
+    Download
 }

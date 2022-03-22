@@ -245,6 +245,7 @@ interface ApiService {
         @Url uploadUrl: String,
         @Body image: RequestBody
     ): Response<ResponseBody>
+
     @GET(ApiConstant.GET_AUDIT_LOGS_ROOM)
     suspend fun fetchAuditLogsRoom(
         @Path("roomId") roomId: String,
@@ -259,4 +260,9 @@ interface ApiService {
         @Query("limit") limit : Int
     ): Response<AuditDataResponse>
 
+    @Streaming
+    @GET
+    suspend fun downloadFile(@Url fileUrl: String): Response<ResponseBody>
+
 }
+

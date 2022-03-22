@@ -20,6 +20,7 @@ class ChatsListAdapter :
     private val messageList: MutableList<RoomChatMessage> = mutableListOf<RoomChatMessage>()
     private var profileClickListener: OnItemClickListener<RoomChatMessage>? = null
     private var retryClickListener: OnItemClickListener<RoomChatMessage>? = null
+    private var downloadClickListener: OnItemClickListener<RoomChatMessage>? = null
     private var listener: OnItemClickListener<RoomChatMessage>? = null
     private var longClickListener: OnItemLongClickListener<RoomChatMessage>? = null
 
@@ -64,6 +65,14 @@ class ChatsListAdapter :
                         }
                         if (retryClickListener != null && identifier == ClickableViewIdentifier.Retry.name) {
                             retryClickListener?.onItemClick(
+                                v,
+                                messagePosition,
+                                getItem(messagePosition)
+                            )
+                        }
+
+                        if (downloadClickListener != null && identifier == ClickableViewIdentifier.Download.name) {
+                            downloadClickListener?.onItemClick(
                                 v,
                                 messagePosition,
                                 getItem(messagePosition)
@@ -191,6 +200,9 @@ class ChatsListAdapter :
 
     fun setOnRetryClickListener(retryClickListener: OnItemClickListener<RoomChatMessage>?) {
         this.retryClickListener = retryClickListener
+    }
+    fun setOnDownloadClickListener(downloadClickListener: OnItemClickListener<RoomChatMessage>?) {
+        this.downloadClickListener = downloadClickListener
     }
 
     /**

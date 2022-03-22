@@ -2,6 +2,7 @@ package gg.turnip.chat.ui.data
 
 import android.net.Uri
 import androidx.annotation.Keep
+import com.rooms.firebaseDatabase.data.PollInfoData
 import gg.turnip.realtime.firebaseDatabase.data.ObjectProperties
 import java.io.Serializable
 

@@ -71,6 +71,10 @@ public class MessageViewHolderFactory {
             case VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER:
                 holder = new OtherImageMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_other_file_image_message, parent, false));
                 break;
+
+            case VIEW_TYPE_POLL_SUMMARY:
+                holder = new PollSummaryMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_poll_summary_message, parent, false));
+                break;
 //            case VIEW_TYPE_FILE_MESSAGE_VIDEO_ME:
 //                holder = new MyVideoFileMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_my_file_video_message, parent, false), useMessageGroupUI);
 //                break;
@@ -123,6 +127,9 @@ public class MessageViewHolderFactory {
             case VIEW_TYPE_FILE_MESSAGE_IMAGE_ME:
             case VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER:
                 type = MessageType.VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER;
+                break;
+            case VIEW_TYPE_POLL_SUMMARY:
+                type = MessageType.VIEW_TYPE_POLL_SUMMARY;
                 break;
             case VIEW_TYPE_FILE_MESSAGE_VIDEO_ME:
                 break;

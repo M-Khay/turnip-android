@@ -359,8 +359,17 @@ class RealtimeDatabaseManager {
     }
 
     fun getPollResponseForUser(pollId : String,clubId: String,roomID: String, userId: String, completeListener: OnCompleteListener<DataSnapshot>) {
-        FirebaseDatabase.getInstance().reference.child("room-chat-data").child("polls").child("user")
-            .child(userId).child(clubId).child(roomID).child(pollId).get().addOnCompleteListener(completeListener)
+        FirebaseDatabase.getInstance().reference.child("room-chat-data").child("polls")
+            .child("user").child(userId).child(clubId).child(roomID).child(pollId).get().addOnCompleteListener(completeListener)
+    }
+
+    fun getPollDetails(
+        pollId: String,
+        clubId: String,
+        roomId: String,
+        completionListener: OnCompleteListener<DataSnapshot>
+    ) {
+        getPollsPathForRoom(roomId,clubId)?.ref?.child(pollId)?.get()?.addOnCompleteListener(completionListener)
     }
 
     companion object {

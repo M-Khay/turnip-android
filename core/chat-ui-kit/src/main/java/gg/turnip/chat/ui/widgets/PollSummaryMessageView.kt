@@ -1,0 +1,124 @@
+package gg.turnip.chat.ui.widgets
+
+import android.content.Context
+import android.util.AttributeSet
+import android.view.LayoutInflater
+import android.view.View
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.content.res.ResourcesCompat
+import androidx.databinding.DataBindingUtil
+import com.bumptech.glide.Glide
+import com.rooms.firebaseDatabase.data.PollInfoData
+import com.turnipstyle.UiUtil
+import gg.turnip.chat.ui.R
+import gg.turnip.chat.ui.data.RoomChatMessage
+import gg.turnip.chat.ui.databinding.SbViewPollSummaryMessageComponentBinding
+import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.realtime.TurnipRealTimeApi
+import gg.turnip.realtime.firebaseDatabase.data.ChatMessageType
+import gg.turnip.streamer.utils.Log
+
+class PollSummaryMessageView  @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+    defStyle: Int = R.attr.sb_message_file_style
+) : GroupChannelMessageView(context, attrs, defStyle) {
+    private var binding: SbViewPollSummaryMessageComponentBinding? = null
+
+    override fun getBinding(): SbViewPollSummaryMessageComponentBinding {
+        return binding!!
+    }
+
+    override fun getLayout(): View {
+        return binding!!.root
+    }
+
+
+    private fun init(context: Context, attrs: AttributeSet?, defStyle: Int) {
+        val a =
+            context.theme.obtainStyledAttributes(attrs, R.styleable.MessageView_File, defStyle, 0)
+        try {
+            binding = DataBindingUtil.inflate(
+                LayoutInflater.from(getContext()),
+                R.layout.sb_view_poll_summary_message_component,
+                this,
+                true
+            )
+        } finally {
+            a.recycle()
+        }
+    }
+
+    override fun drawMessage(message: RoomChatMessage) {
+        if (message.type == ChatMessageType.POLL_SUMMARY.value && message.deleted.not() && message.objectKey.isNullOrEmpty().not() && message.clubId !=null && message.roomId != null) {
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.getPollDetails(message.objectKey!!,message.clubId!!,message.roomId!! ) { pollData ->
+                try {
+                    pollData.result?.getValue(PollInfoData::class.java)?.let { info ->
+                        populateUI(info)
+                    }
+                } catch (e: java.lang.Exception) {
+                    Log.e(
+                        TAG,
+                        "populateSelectedResponseForPollId: ",
+                        e
+                    )
+                }
+            }
+
+        }
+    }
+
+    fun populateUI(data: PollInfoData) {
+        binding?.creatorName?.text = data.createdBy?.name
+        binding?.creatorAvi?.let {
+            Glide.with(context).load(data.createdBy?.thumbnailUrl).circleCrop().into(it)
+        }
+
+        binding?.question?.text = data.title
+
+        binding?.voteCount?.text =
+            context.getString(R.string.x_votes, data.responseCount.toString())
+        binding?.time?.text =
+            UiUtil.changeUTCDateFormat(data.createdAt, "yyyy-MM-dd'T'HH:mm:ss", "hh:mm a")
+
+
+        val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            setMargins(0,16,0,16)
+        }
+
+        val maxFillViewWidth : Int= (UiUtil.getScreenWidth() * 0.6).toInt()
+
+        binding?.optionsContainer?.removeAllViews()
+        data.options?.values?.forEach {
+            val option = LinearLayout.inflate(
+                context,
+                R.layout.item_voted_poll_option,
+                null
+            ) as ConstraintLayout
+            option.layoutParams = params
+
+
+            val votePercent : Int = (it.count * 100)/data.responseCount
+            option.findViewById<TextView>(R.id.vote_percent).text = "${votePercent}%"
+            option.findViewById<TextView>(R.id.option_text).text = it.text
+
+            val bgView = option.findViewById<View>(R.id.fill_background)
+            bgView.layoutParams.width  = (maxFillViewWidth * Math.max(votePercent,2))/100
+
+            if (data.userResponse.option == it._id) {
+                bgView.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_round_corner_accent_16dp,null)
+            }
+            binding?.optionsContainer?.addView(option)
+        }
+    }
+
+    init {
+        init(context, attrs, defStyle)
+    }
+
+    companion object {
+        const val TAG = "PollSummaryMessageView"
+    }
+}

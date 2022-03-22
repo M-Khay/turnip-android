@@ -186,12 +186,4 @@ object RoomCommonUtils {
         return RoomManager.AGORA_CLIENT_ROLE_BROADCASTER
     }
 
-    fun getScreenWidth(): Int {
-        return Resources.getSystem().getDisplayMetrics().widthPixels
-    }
-
-    fun getScreenHeight(): Int {
-        return Resources.getSystem().getDisplayMetrics().heightPixels
-    }
-
 }

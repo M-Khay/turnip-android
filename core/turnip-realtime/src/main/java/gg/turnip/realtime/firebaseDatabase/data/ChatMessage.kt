@@ -48,7 +48,8 @@ data class FileChatMessageData(
 enum class ChatMessageType(val value: String) {
     CHAT("chat"),
     IMAGE("image"),
-    FILE("file")
+    FILE("file"),
+    POLL_SUMMARY("pollSummary")
 }
 
 @Keep

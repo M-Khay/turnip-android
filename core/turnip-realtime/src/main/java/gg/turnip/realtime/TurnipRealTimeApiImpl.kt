@@ -225,4 +225,13 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
     ) {
         firebaseDatabaseManager.getPollResponseForUser(pollId, clubId,roomID, userId, completeListener)
     }
+
+    override fun getPollDetails(
+        pollId: String,
+        clubId: String,
+        roomId: String,
+        completionListener: OnCompleteListener<DataSnapshot>
+    ) {
+        firebaseDatabaseManager.getPollDetails(pollId,clubId,roomId,completionListener)
+    }
 }

@@ -966,7 +966,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     override fun onDestroy() {
         super.onDestroy()
-
         unSubscribeToFirebaseForChat()
     }
 

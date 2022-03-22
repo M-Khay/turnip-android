@@ -1,6 +1,7 @@
 package com.turnipstyle
 
 import android.content.Context
+import android.content.res.Resources
 import android.util.Log
 import android.widget.EditText
 import com.example.turnip_app_style.R
@@ -171,6 +172,14 @@ object UiUtil {
             return false
         }
         return true
+    }
+
+    fun getScreenWidth(): Int {
+        return Resources.getSystem().getDisplayMetrics().widthPixels
+    }
+
+    fun getScreenHeight(): Int {
+        return Resources.getSystem().getDisplayMetrics().heightPixels
     }
 
 }

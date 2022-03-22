@@ -17,7 +17,6 @@ import com.rooms.ui.main.BaseViewHolder
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.util.RoomCommonUtils
 import com.turnipstyle.UiUtil
-import kotlinx.android.synthetic.main.fragment_polls_responses.*
 import kotlinx.android.synthetic.main.item_poll_view.view.*
 
 class PollsAdapter(val context : Context, var pollsList: MutableList<PollInfoData>,
@@ -81,14 +80,14 @@ class PollViewHolder(val context: Context, val itemView : View, val isAdmin: Boo
             }
 
             if (data.userResponse.option == "") {
-                showViewForVoted(data)
+                showViewForToBeVoted(data)
             } else {
                 showViewForAlreadyVoted(data)
             }
         }
     }
 
-    private fun showViewForVoted(data: PollInfoData) {
+    private fun showViewForToBeVoted(data: PollInfoData) {
         itemView.optionsContainer.removeAllViews()
 
         val params = LinearLayout.LayoutParams(
@@ -119,7 +118,7 @@ class PollViewHolder(val context: Context, val itemView : View, val isAdmin: Boo
             setMargins(0,16,0,16)
         }
 
-        val maxFillViewWidth : Int= (RoomCommonUtils.getScreenWidth() * 0.6).toInt()
+        val maxFillViewWidth : Int= (UiUtil.getScreenWidth() * 0.6).toInt()
 
         itemView.optionsContainer.removeAllViews()
         data.options?.values?.forEach {

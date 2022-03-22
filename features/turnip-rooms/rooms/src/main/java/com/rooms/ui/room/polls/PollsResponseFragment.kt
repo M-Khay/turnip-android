@@ -18,7 +18,7 @@ import com.example.rooms_ui.R
 import com.rooms.network.data.poll.PollSummary
 import com.rooms.network.data.poll.PollSummaryResponse
 import com.rooms.ui.BaseNavFragment
-import com.rooms.util.RoomCommonUtils.getScreenWidth
+import com.turnipstyle.UiUtil.getScreenWidth
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_polls_responses.*
 import java.lang.Error

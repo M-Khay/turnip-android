@@ -24,6 +24,7 @@ class RoomOptionDialogFragment(
         fun reportRoom()
         fun chatSettingsClicked()
         fun auditLogClicked()
+        fun onClickedViewAllPoll()
     }
 
     override fun onCreateView(
@@ -82,6 +83,11 @@ class RoomOptionDialogFragment(
             listener.auditLogClicked()
             dismiss()
         }
+
+        viewAllPoll.setOnClickListener {
+            listener.onClickedViewAllPoll()
+            dismiss()
+        }
     }
 
     private fun setupView() {
@@ -108,6 +114,8 @@ class RoomOptionDialogFragment(
             chat_settings_icon.visibility = View.GONE
             room_audit.visibility = View.GONE
             room_audit.visibility = View.GONE
+            viewAllPoll.visibility = View.GONE
+            poll_icon.visibility = View.GONE
         }
 
         if (roomType == RoomType.CHAT) {

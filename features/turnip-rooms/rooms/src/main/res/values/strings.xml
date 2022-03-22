@@ -327,5 +327,7 @@
     <string name="load_more">Load more...</string>
     <string name="option_x">Option %s</string>
     <string name="x_active_polls">%s Active Polls</string>
+    <string name="view_all_polls">View All Polls</string>
+    <string name="all_polls">All Polls</string>
 
 </resources>

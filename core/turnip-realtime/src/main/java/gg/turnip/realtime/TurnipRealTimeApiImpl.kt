@@ -208,12 +208,29 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         firebaseDatabaseManager.subscribeToPolls(roomID,clubId,pollsListener)
     }
 
+    //no condition {Ended}
+    override fun subscribeToAllPolls(
+        roomID: String?,
+        clubId: String?,
+        pollsListener: ChildEventListener
+    ) {
+        firebaseDatabaseManager.subscribeToAllPolls(roomID,clubId,pollsListener)
+    }
+
     override fun unSubscribeToPolls(
         roomID: String?,
         clubId: String?,
         pollsListener: ChildEventListener
     ) {
         firebaseDatabaseManager.unSubscribeToPolls(roomID,clubId,pollsListener)
+    }
+
+    override fun unSubscribeToAllPolls(
+        roomID: String?,
+        clubId: String?,
+        pollsListener: ChildEventListener
+    ) {
+        firebaseDatabaseManager.unSubscribeToAllPolls(roomID,clubId,pollsListener)
     }
 
     override fun getPollResponseForUser(

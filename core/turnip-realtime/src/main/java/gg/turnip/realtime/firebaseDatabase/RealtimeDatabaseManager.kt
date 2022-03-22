@@ -347,8 +347,16 @@ class RealtimeDatabaseManager {
         getPollsPathForRoom(roomID, clubId)?.orderByChild("state")?.equalTo("Created")?.addChildEventListener(pollsListener)
     }
 
+    fun subscribeToAllPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener) {
+        getPollsPathForRoom(roomID, clubId)?.limitToLast(10)?.addChildEventListener(pollsListener)
+    }
+
     fun unSubscribeToPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener) {
         getPollsPathForRoom(roomID,clubId)?.removeEventListener(pollsListener)
+    }
+
+    fun unSubscribeToAllPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener) {
+        getPollsPathForRoom(roomID,clubId)?.limitToLast(10)?.removeEventListener(pollsListener)
     }
 
     private fun getPollsPathForRoom(roomID: String?, clubId: String?) : Query? {

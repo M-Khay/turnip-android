@@ -912,6 +912,13 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToAuditLogFragment(navigationArgs.roomID,false))
     }
 
+    override fun onClickedViewAllPoll() {
+        roomInfo?.club?._id?.let {
+            val isAdmin = RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "")
+            findNavController().navigate(RoomDetailsContainerFragmentDirections
+                .actionRoomDetailsContainerFragmentToRoomAllPollsFragment(it,roomInfo!!._id,isAdmin))
+        }
+    }
 
     private val audioRoomSettingListener = object :
         ChangeAudioLobbySettingsDialogFragment.AudioRoomSettingListener {

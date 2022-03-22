@@ -87,7 +87,7 @@ class ScreenRecorderFragment : BaseNavFragment() {
         recordAudioSwitch.isChecked = recorderSharedViewModel.recordAudio
         mircophoneSelector.isChecked = recorderSharedViewModel.recordMicAudio
         internalAudioSelector.isChecked = recorderSharedViewModel.recordInternalAudio
-        seekBarAudioSlider.progress = recorderSharedViewModel.internalAudioFactor.toInt()
+        seekBarAudioSlider.progress = (recorderSharedViewModel.internalAudioFactor * 100).toInt()
 
         recorderSharedViewModel.recorderAudioStateUpdate()
     }

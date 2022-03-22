@@ -427,6 +427,10 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
     }
 
     fun toggleAudioIndicatorForRecordingBubble(auidoOn: Boolean) {
+        // when not recording bubble ignore... find better way to handle
+        if (recordingBubbleView == null) {
+            return
+        }
         val params = recordingBubbleView?.layoutParams as FrameLayout.LayoutParams
         val DpPixel = if (auidoOn) Config.changeDPtoPixels(2f, context) else 0
         params.setMargins(DpPixel, DpPixel, DpPixel, DpPixel)

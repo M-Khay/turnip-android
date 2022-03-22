@@ -87,7 +87,7 @@ class RecordingListFragment : BaseNavFragment() {
 
     private fun showRecordingsList(recordingList: List<RecordingListModel>) {
 //        val recordingList = arguments?.getParcelableArrayList<RecordingListModel>("ARG_PARAM1")
-        val sortedRecordingList = recordingList.sortedBy {  it.timeStamp }
+        val sortedRecordingList = recordingList.sortedByDescending {  it.epochTime() }
         if (rvRecordingList.adapter == null) {
             this.rvRecordingList.layoutManager = LinearLayoutManager(requireContext())
             rvRecordingList.itemAnimator = null
@@ -107,4 +107,9 @@ class RecordingListFragment : BaseNavFragment() {
                 }
             }
     }
+}
+
+fun RecordingListFragment.RecordingListModel.epochTime() : Long {
+    val sdf = SimpleDateFormat("MM/dd/yyyy HH:mm:ss")
+    return sdf.parse(this.timeStamp).time
 }

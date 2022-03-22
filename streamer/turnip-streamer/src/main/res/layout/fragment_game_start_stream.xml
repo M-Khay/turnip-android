@@ -20,6 +20,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_margin="@dimen/sixteen_dp"
+        android:padding="10dp"
         android:background="@drawable/background_rounded_corner_grey_darkest_with_border_grey_black"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintTop_toTopOf="parent"

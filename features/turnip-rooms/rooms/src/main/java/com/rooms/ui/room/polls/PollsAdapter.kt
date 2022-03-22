@@ -7,13 +7,17 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.content.res.ResourcesCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import com.rooms.firebaseDatabase.data.PollInfoData
 import com.rooms.ui.main.BaseViewHolder
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
+import com.rooms.util.RoomCommonUtils
 import com.turnipstyle.UiUtil
+import kotlinx.android.synthetic.main.fragment_polls_responses.*
 import kotlinx.android.synthetic.main.item_poll_view.view.*
 
 class PollsAdapter(val context : Context, var pollsList: MutableList<PollInfoData>,
@@ -43,11 +47,14 @@ class PollViewHolder(val context: Context, val itemView : View, val isAdmin: Boo
     override fun bind(data: Any?) {
         if (data is PollInfoData) {
             itemView.creator_name.text = data.createdBy?.name
-            Glide.with(context).load(data.createdBy?.thumbnailUrl).circleCrop().into(itemView.creator_avi)
+            Glide.with(context).load(data.createdBy?.thumbnailUrl).circleCrop()
+                .into(itemView.creator_avi)
             itemView.question.text = data.title
 
-            itemView.vote_count.text = context.getString(R.string.x_votes,data.responseCount.toString())
-            itemView.time.text = UiUtil.changeUTCDateFormat(data.createdAt,"yyyy-MM-dd'T'HH:mm:ss","hh:mm a")
+            itemView.vote_count.text =
+                context.getString(R.string.x_votes, data.responseCount.toString())
+            itemView.time.text =
+                UiUtil.changeUTCDateFormat(data.createdAt, "yyyy-MM-dd'T'HH:mm:ss", "hh:mm a")
 
             if (isAdmin) {
                 itemView.poll_actions.visibility = View.VISIBLE
@@ -73,21 +80,68 @@ class PollViewHolder(val context: Context, val itemView : View, val isAdmin: Boo
                 }
             }
 
-            itemView.optionsContainer.removeAllViews()
-
-            val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-                setMargins(0,16,0,16)
+            if (data.userResponse.option == "") {
+                showViewForVoted(data)
+            } else {
+                showViewForAlreadyVoted(data)
             }
+        }
+    }
 
-            data.options?.values?.forEach {
-                val option = LinearLayout.inflate(context, R.layout.item_option_poll, null) as LinearLayout
-                option.layoutParams = params
-                option.findViewById<TextView>(R.id.option_text).text = it.text
-                option.setOnClickListener { view ->
-                    onPollOptionSelected(data._id,it._id)
-                }
-                itemView.optionsContainer.addView(option)
+    private fun showViewForVoted(data: PollInfoData) {
+        itemView.optionsContainer.removeAllViews()
+
+        val params = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            setMargins(0, 16, 0, 16)
+        }
+
+        data.options?.values?.forEach {
+            val option = LinearLayout.inflate(
+                context,
+                R.layout.item_option_poll,
+                null
+            ) as LinearLayout
+            option.layoutParams = params
+            option.findViewById<TextView>(R.id.option_text).text = it.text
+            option.setOnClickListener { view ->
+                onPollOptionSelected(data._id, it._id)
             }
+            itemView.optionsContainer.addView(option)
+        }
+    }
+
+    private fun showViewForAlreadyVoted(data: PollInfoData) {
+
+        val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            setMargins(0,16,0,16)
+        }
+
+        val maxFillViewWidth : Int= (RoomCommonUtils.getScreenWidth() * 0.6).toInt()
+
+        itemView.optionsContainer.removeAllViews()
+        data.options?.values?.forEach {
+            val option = LinearLayout.inflate(
+                context,
+                R.layout.item_voted_poll_option,
+                null
+            ) as ConstraintLayout
+            option.layoutParams = params
+
+
+            val votePercent : Int = (it.count * 100)/data.responseCount
+            option.findViewById<TextView>(R.id.vote_percent).text = "${votePercent}%"
+            option.findViewById<TextView>(R.id.option_text).text = it.text
+
+            val bgView = option.findViewById<View>(R.id.fill_background)
+            bgView.layoutParams.width  = (maxFillViewWidth * Math.max(votePercent,2))/100
+
+            if (data.userResponse.option == it._id) {
+                bgView.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_round_corner_accent_16dp,null)
+            }
+            itemView.optionsContainer.addView(option)
         }
     }
 

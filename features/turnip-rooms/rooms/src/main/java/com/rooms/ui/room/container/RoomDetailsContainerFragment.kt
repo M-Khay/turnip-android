@@ -27,6 +27,7 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.appState.PusherEventListener
+import com.rooms.firebaseDatabase.data.PollInfoData
 import com.rooms.firebaseDatabase.data.WatchPartyResponse
 import com.rooms.network.data.editroom.EditAudioLobbySettings
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
@@ -47,6 +48,7 @@ import com.rooms.ui.room.dialog.RoomOptionDialogFragment
 import com.rooms.ui.room.donation.RoomDonationFragment
 import com.rooms.ui.room.info.RoomInfoFragment
 import com.rooms.ui.room.leaderboard.RoomLeaderboardFragment
+import com.rooms.ui.room.polls.PollsBottomsheetFragment
 import com.rooms.ui.room.report.ReportClubOrRoomFragment
 import com.rooms.ui.room.report.ReportRoomOrClubBottomSheet
 import com.rooms.ui.room.watchparty.utils.CustomUIController
@@ -63,7 +65,6 @@ import gg.turnip.realtime.EventType
 import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
-import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationEntity
 import gg.turnip.streamer.utils.Log
@@ -98,6 +99,11 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     lateinit var roomDetailsFragmentList: MutableList<Fragment>
     var navigationHeaderSize: Int = 0
 
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        roomDetailsContainerViewModel.subscribeToPolls(navigationArgs.roomID,navigationArgs.clubId)
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -236,6 +242,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     override fun onDestroyView() {
         Log.d(TAG, "onDestroyView: ")
         super.onDestroyView()
+        roomDetailsContainerViewModel.unSubscribeToPolls(navigationArgs.roomID,navigationArgs.clubId)
         if (roomPusherEventDisposable?.isDisposed == false) {
             roomPusherEventDisposable?.dispose()
         }
@@ -411,13 +418,13 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     }
 
     private fun openPollsBottomSheet() {
-        //PollsBottomsheetFragment.newInstance(null).show(childFragmentManager,"PollsBottomsheetFragment")
+            PollsBottomsheetFragment.newInstance(roomDetailsContainerViewModel.roomPollsInfo).show(childFragmentManager,"PollsBottomsheetFragment")
     }
 
     private fun wireObserver() {
         roomDetailsContainerViewModel.roomDetails.observe(
             viewLifecycleOwner,
-            Observer<StatefulResult<RoomDetailsResponse>> { state ->
+            { state ->
                 when (state) {
                     is Success<RoomDetailsResponse> -> {
                         roomInfo = state.data.data
@@ -449,7 +456,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
         roomDetailsContainerViewModel.roomDeleteResponse.observe(
             viewLifecycleOwner,
-            Observer<StatefulResult<Any>> { state ->
+            Observer { state ->
                 when (state) {
                     is Success<Any> -> {
                         onDeleteRoomSuccess()
@@ -476,7 +483,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             viewLifecycleOwner,
             Observer {
                 when (it) {
-
                     is Success<RoomDetailsResponse> -> {
                         roomDetailsContainerViewModel.updateRoomDetails(it.data)
 
@@ -485,6 +491,21 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
             })
 
+        roomDetailsContainerViewModel.roomPollsInfo.observe(viewLifecycleOwner, {
+            it?.let {
+                onPollDataUpdated(it)
+            }
+        })
+
+    }
+
+    private fun onPollDataUpdated(it: MutableList<PollInfoData>) {
+        if (it.isEmpty()) {
+            poll_count_container.visibility = View.GONE
+        } else {
+            poll_count_container.visibility = View.VISIBLE
+            poll_count.text = it.size.toString()
+        }
     }
 
 

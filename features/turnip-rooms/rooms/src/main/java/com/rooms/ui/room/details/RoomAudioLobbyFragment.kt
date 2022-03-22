@@ -104,7 +104,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         args = arguments?.getParcelable(ROOM_DETAILS_ARGS)
-
     }
 
     override fun onCreateView(

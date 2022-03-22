@@ -423,7 +423,7 @@
             android:layout_height="@dimen/twelve_dp"
             android:background="@drawable/background_round_corner_accent_20_dp"
             android:gravity="center"
-            android:text="2"
+            tools:text="2"
             app:layout_constraintStart_toStartOf="@id/poll_icon"
             app:layout_constraintBottom_toBottomOf="@id/poll_icon"
             android:layout_marginStart="@dimen/ten_dp"

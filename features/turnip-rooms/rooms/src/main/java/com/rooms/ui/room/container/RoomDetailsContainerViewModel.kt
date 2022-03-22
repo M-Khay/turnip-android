@@ -100,7 +100,8 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
     val addWatchPartyResponse: LiveData<StatefulResult<Any>> get() = _addWatchPartyResponse
 
     private val pollsList : MutableList<PollInfoData> = mutableListOf()
-    private val roomPollsInfo : MutableLiveData<MutableList<PollInfoData>> = MutableLiveData()
+
+    val roomPollsInfo : MutableLiveData<MutableList<PollInfoData>> = MutableLiveData()
 
     fun onCreate() {
         listenForRoomEvents()
@@ -376,14 +377,20 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         membersEventListener = eventListener
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToAudioRoomChild(channelKey,roomChildListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToWatchParty(channelKey,watchPartyListener)
+    }
+
+    fun subscribeToPolls(channelKey: String?,clubId : String?) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToPolls(channelKey,clubId,pollsListener)
+    }
+
+    fun unSubscribeToPolls(channelKey: String?,clubId : String?) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unSubscribeToPolls(channelKey,clubId,pollsListener)
     }
 
     fun unsubscribeToFirebase(channelKey: String?, clubId : String?) {
         Log.d(TAG, "unsubscribeToFirebase: ")
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToAudioRoomChild(channelKey,roomChildListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToWatchParty(channelKey,watchPartyListener)
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unSubscribeToPolls(channelKey,clubId,pollsListener)
     }
 
     fun updateWatchPartyPlayerInfo(roomId: String, playerInfo: WatchPartyPlayerInfo) {

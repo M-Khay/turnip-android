@@ -326,6 +326,8 @@
     <string name="audit_log">Audit Log</string>
     <string name="load_more">Load more...</string>
     <string name="option_x">Option %s</string>
+    <string name="x_active_polls">%s Active Polls</string>
+    <string name="x_votes">%s votes</string>
 
 
 </resources>

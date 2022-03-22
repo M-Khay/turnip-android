@@ -190,6 +190,9 @@
         <action
             android:id="@+id/action_roomDetailsContainerFragment_to_auditLogFragment"
             app:destination="@id/auditLogFragment" />
+        <action
+            android:id="@+id/action_roomDetailsContainerFragment_to_roomFilesListFragment"
+            app:destination="@id/roomFilesListFragment" />
 
 
     </fragment>
@@ -264,6 +267,17 @@
         <argument app:argType="string" android:name="id" app:nullable="false"/>
         <argument app:argType="boolean" android:name="isClub" app:nullable="false"/>
 
+    </fragment>
+    <fragment
+        android:id="@+id/roomFilesListFragment"
+        android:name="com.rooms.ui.room.files.RoomFilesListFragment"
+        android:label="RoomFilesListFragment" >
+        <argument
+            android:name="roomId"
+            app:argType="string" />
+        <argument
+            android:name="clubId"
+            app:argType="string" />
     </fragment>
 
 

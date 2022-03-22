@@ -1,7 +1,6 @@
 package gg.turnip.analytics
 
 import android.content.Context
-import android.os.Bundle
 import android.util.Log
 import com.facebook.appevents.AppEventsLogger
 import com.google.firebase.analytics.FirebaseAnalytics
@@ -14,7 +13,7 @@ import java.util.*
 
 object AnalyticsApiImpl : AnalyticsApi {
 
-    var fbEventsLogger : AppEventsLogger? = null
+    var fbEventsLogger: AppEventsLogger? = null
 
 
     override fun register(context: Context) {
@@ -87,8 +86,9 @@ object AnalyticsApiImpl : AnalyticsApi {
         )
         try {
             Analytics.with(context).track(name)
+            trackOnFirebase(context, name)
         } catch (e: Exception) {
-            Log.e("AnalyticsApiImpl", "Analytics track exception "+e.printStackTrace())
+            Log.e("AnalyticsApiImpl", "Analytics track exception " + e.printStackTrace())
         }
 
     }
@@ -102,12 +102,20 @@ object AnalyticsApiImpl : AnalyticsApi {
         trackOnFirebase(context, name, property)
     }
 
-    override fun trackOnFirebase(context: Context,name: String, property: Property?) {
+    override fun trackOnFirebase(context: Context, name: String, property: Property?) {
         if (property == null) {
             trackOnFirebase(context, name)
         } else {
             FirebaseAnalytics.getInstance(context).logEvent(name) {
-                param(property.key,property.value)
+                param(property.key, property.value)
+            }
+        }
+    }
+
+    override fun trackOnFirebase(context: Context, name: String, property: List<Property>) {
+        FirebaseAnalytics.getInstance(context).logEvent(name) {
+            property.forEach {
+                param(it.key, it.value)
             }
         }
     }
@@ -116,12 +124,12 @@ object AnalyticsApiImpl : AnalyticsApi {
         getFBEventsLogger(context).logEvent(name)
     }
 
-    override fun trackPurchaseOnFacebook(context: Context, amount : Int,currency : Currency) {
-        getFBEventsLogger(context).logPurchase(amount.toBigDecimal(),currency)
+    override fun trackPurchaseOnFacebook(context: Context, amount: Int, currency: Currency) {
+        getFBEventsLogger(context).logPurchase(amount.toBigDecimal(), currency)
     }
 
-    private fun trackOnFirebase(context: Context,name: String) {
-        FirebaseAnalytics.getInstance(context).logEvent(name,null)
+    private fun trackOnFirebase(context: Context, name: String) {
+        FirebaseAnalytics.getInstance(context).logEvent(name, null)
     }
 
     override fun track(context: Context, name: String, properties: List<Property>) {
@@ -179,7 +187,7 @@ object AnalyticsApiImpl : AnalyticsApi {
         Analytics.with(context).reset()
     }
 
-    fun getFBEventsLogger(context: Context) : AppEventsLogger {
+    fun getFBEventsLogger(context: Context): AppEventsLogger {
         if (fbEventsLogger == null) {
             fbEventsLogger = AppEventsLogger.newLogger(context)
         }

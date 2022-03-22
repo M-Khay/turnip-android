@@ -312,9 +312,11 @@
     <string name="paste_link_hint">Paste link here...</string>
     <string name="default_watchparty_title">Join in Watch Party</string>
     <string name="audio_lobby_settings">Audio Lobby Settings</string>
+    <string name="view_files_text">View All Files</string>
     <string name="chat_settings">Chat Settings</string>
     <string name="copy_chat">Copy</string>
     <string name="delete_chat">Delete</string>
+    <string name="save_file">Save</string>
     <string name="anyone_can_post">Anyone can post?</string>
     <string name="chat_max_limit_text">Character limit reached</string>
     <string name="slow_more_alert_text">Slow mode is enabled.</string>
@@ -323,6 +325,7 @@
     <string name="raised_hands">Raised Hands</string>
     <string name="react">React</string>
     <string name="audit_log">Audit Log</string>
+    <string name="all_files">All Files</string>
     <string name="load_more">Load more...</string>
 
 

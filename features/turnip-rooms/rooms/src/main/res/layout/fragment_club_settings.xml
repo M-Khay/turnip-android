@@ -59,7 +59,6 @@
         android:layout_width="match_parent"
         android:layout_height="@dimen/forty_eight_dp"
         android:layout_marginTop="8dp"
-        android:text="Dance Club"
         android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
         app:layout_constraintStart_toStartOf="@+id/tv_club_name"

@@ -1,10 +1,8 @@
 package com.rooms.ui.club
 
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.os.Bundle
 import android.os.Handler
-import android.os.Looper
 import android.text.TextUtils
 import android.util.Log
 import android.view.LayoutInflater
@@ -29,7 +27,6 @@ import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomdetails.RoomType
 import com.rooms.network.data.roomhome.Club
-import com.rooms.network.reportUser.ReportUserRequest
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.LeaveClubDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
@@ -42,13 +39,12 @@ import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.room.container.ContainerFragmentPagerAdapter
 import com.rooms.ui.room.report.ReportClubOrRoomFragment
 import com.rooms.ui.room.report.ReportRoomOrClubBottomSheet
-import com.rooms.ui.room.report.ReportUserDialogFragment
-import com.rooms.ui.room.report.RoomUserReportFragment
 import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.Analytics
 import com.rooms.util.RoomCommonUtils
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.realtime.EventType
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -60,7 +56,6 @@ import kotlinx.android.synthetic.main.fragment_club_details.create_fab_option
 import kotlinx.android.synthetic.main.fragment_club_details.fab_overlay
 import kotlinx.android.synthetic.main.fragment_club_details.loading_view
 import kotlinx.android.synthetic.main.fragment_club_details.room_list_swipe_container
-import kotlinx.android.synthetic.main.fragment_rooms_list.*
 
 val TAG = ClubDetailsFragment::class.java.name
 
@@ -87,6 +82,15 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     ): View? {
         // Inflate the layout for this fragment
         return inflater.inflate(R.layout.fragment_club_details, container, false)
+    }
+
+    private fun trackOpebClubEvent() {
+        clubDetails?.let {
+            val properties = listOf<Property>(
+                Property("club_id", it._id ),
+            )
+            AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_OPEN_CLUB, properties)
+        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -363,6 +367,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 clubDetails = state.data.data
                 initClubDetailsView()
                 updatedRoomList = clubDetails?.rooms as MutableList<Room>?
+                trackOpebClubEvent()
+
 //                populateRoomList()
             }
             is Loading -> {

@@ -1,10 +1,11 @@
 package gg.turnip.chat.ui.data
 
+import android.net.Uri
 import androidx.annotation.Keep
 import gg.turnip.realtime.firebaseDatabase.data.ObjectProperties
 import java.io.Serializable
 
-// This is the object used populate client chat list.
+// This is the object used to populate client chat list.
 @Keep
 data class RoomChatMessage(
     var message: String = "",
@@ -16,10 +17,37 @@ data class RoomChatMessage(
     val deleted: Boolean = false,
     val senderId: String = "",
     val type: String? = null,
-    var objectKey:String? =null,
-    var roomId: String?=null,
-    var clubId: String?= null,
-    var status:String? = null,
+    var objectKey: String? = null,
+    var roomId: String? = null,
+    var clubId: String? = null,
+    var status: String? = null,
     var objectProperties: ObjectProperties? = null,
-): Serializable
+    var download: Download? = null,
+    val role:String =""
+) : Serializable
 
+
+@Keep
+data class FileChatMessageData(
+    val fileName: String? = "",
+    val fileSize: String = "",
+    val mimeType: String = "",
+    val fileUrl: String? = "",
+    val thumbnailUrl: String? = "",
+    val deleted: Boolean = false,
+    val profilePic: String="",
+    val sender: String = "",
+    val senderId: String = "",
+    val serverTimestamp: Long = 0,
+    var pushKey: String?= "",
+    var download: Download? = null
+    )
+
+@Keep
+data class Download(val downloadState: String, val fileSavedUri: String) : Serializable
+
+@Keep
+enum class DownloadState(val value: String) {
+    DOWNLOADING("downloading"),
+    DOWNLOADED("downloaded")
+}

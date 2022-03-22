@@ -73,16 +73,7 @@
 
         </LinearLayout>
 
-        <ImageView
-            android:id="@+id/upload_image"
-            android:layout_width="@dimen/forty_dp"
-            android:layout_height="@dimen/forty_dp"
-            android:layout_marginEnd="@dimen/sixteen_dp"
-            android:src="@drawable/ic_image_upload_icon"
-            android:visibility="visible"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="@id/reply_in_chat"
-            />
+
         <LinearLayout
             android:id="@+id/slow_mode_alert"
             android:layout_width="match_parent"
@@ -107,19 +98,6 @@
 
 
         <ImageView
-            android:id="@+id/pin_place"
-            android:layout_width="@dimen/forty_dp"
-            android:layout_height="@dimen/forty_dp"
-            android:src="@drawable/ic_pinned_note"
-            android:visibility="visible"
-            android:layout_marginEnd="@dimen/twelve_dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/upload_image"
-           />
-
-
-
-        <ImageView
             android:id="@+id/submit_btn"
             android:layout_width="40dp"
             android:layout_height="40dp"
@@ -127,8 +105,46 @@
             android:paddingTop="8dp"
             android:paddingBottom="8dp"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintRight_toLeftOf="@id/pin_place"
+            app:layout_constraintRight_toLeftOf="@id/upload_file"
             app:srcCompat="@drawable/ic_send_chat_disable" />
+
+
+        <ImageView
+            android:id="@+id/upload_file"
+            android:layout_width="@dimen/forty_dp"
+            android:layout_height="@dimen/forty_dp"
+            android:src="@drawable/ic_file_upload_icon"
+            android:visibility="visible"
+            android:layout_marginEnd="@dimen/twelve_dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/upload_image"
+            />
+
+        <ImageView
+            android:id="@+id/upload_image"
+            android:layout_width="@dimen/forty_dp"
+            android:layout_height="@dimen/forty_dp"
+            android:layout_marginEnd="@dimen/twelve_dp"
+            android:src="@drawable/ic_image_upload_icon"
+            android:visibility="visible"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/pin_place"
+            />
+
+
+        <ImageView
+            android:id="@+id/pin_place"
+            android:layout_width="@dimen/forty_dp"
+            android:layout_height="@dimen/forty_dp"
+            android:src="@drawable/ic_pinned_note"
+            android:visibility="visible"
+            android:layout_marginEnd="@dimen/twelve_dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="@id/reply_in_chat"
+
+            />
+
+
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/chat_text_container"

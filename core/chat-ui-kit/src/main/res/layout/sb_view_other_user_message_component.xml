@@ -55,7 +55,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/twelve_dp"
             android:autoLink="web"
-            android:background="@drawable/chat_bubble_background"
+            android:background="@drawable/chat_bubble_background_grey_black"
             android:lineSpacingExtra="4dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0"

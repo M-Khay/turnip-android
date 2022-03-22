@@ -4,11 +4,8 @@ import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.database.ChildEventListener
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.ValueEventListener
-import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 import gg.turnip.realtime.firebaseDatabase.RealtimeDatabaseManager
-import gg.turnip.realtime.firebaseDatabase.data.ChatMessage
-import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
-import gg.turnip.realtime.firebaseDatabase.data.ReadOffsetChat
+import gg.turnip.realtime.firebaseDatabase.data.*
 import gg.turnip.realtime.pusher.PusherListener
 import gg.turnip.realtime.pusher.PusherManager
 
@@ -108,6 +105,14 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
     override fun subscribeToRoomChat(channelKey: String?,clubKey : String?, childEventListener: ChildEventListener) {
         firebaseDatabaseManager.subscribeToRoomChat(channelKey, clubKey, childEventListener)
     }
+    override fun subscribeToRoomFiles(roomKey: String?,clubKey : String?, childEventListener: ChildEventListener) {
+        firebaseDatabaseManager.subscribeToRoomFiles(roomKey, clubKey, childEventListener)
+    }
+
+    override fun unsubscribeToRoomFiles(roomKey: String?,clubKey : String?, childEventListener: ChildEventListener) {
+        firebaseDatabaseManager.unsubscribeToRoomFiles(roomKey, clubKey, childEventListener)
+    }
+
 
     override fun subscribeToChatSlowMode(
         channelKey: String?,
@@ -137,6 +142,16 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
        return firebaseDatabaseManager.sendImageMessage(roomID,clubId,roomChatMessage,imageChatMessageData)
     }
 
+    override fun sendFileMessage(
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: ChatMessage,
+        fileChatMessageData: FileChatMessageData
+    ): Pair<String?, String?>? {
+        return firebaseDatabaseManager.sendFileMessage(roomID,clubId,roomChatMessage,fileChatMessageData)
+
+    }
+
     override fun updateImageMessageData(
         roomID: String?,
         clubId: String?,
@@ -145,7 +160,18 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
     ){
         firebaseDatabaseManager.updateImageMessageData(roomID,clubId,roomChatMessage.pushKey!!,roomChatMessage.objectKey!!,roomChatMessage,imageChatMessageData)
     }
- override fun updateImageMessageStatus(
+
+    override fun updateFileMessageData(
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: ChatMessage,
+        fileChatMessageData: FileChatMessageData
+    ) {
+        firebaseDatabaseManager.updateFileMessageData(roomID,clubId,roomChatMessage.pushKey!!,roomChatMessage.objectKey!!,roomChatMessage,fileChatMessageData)
+
+    }
+
+    override fun updateImageMessageStatus(
         roomID: String?,
         clubId: String?,
         roomChatMessage: ChatMessage,
@@ -154,16 +180,31 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         firebaseDatabaseManager.updateImageMessageStatus(roomID,clubId,roomChatMessage.pushKey!!,roomChatMessage.objectKey!!,roomChatMessage,imageChatMessageData)
     }
 
+    override fun updateFileMessageStatus(
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: ChatMessage,
+        fileChatMessageData: FileChatMessageData
+    ) {
+        firebaseDatabaseManager.updateFileMessageStatus(roomID,clubId,roomChatMessage.pushKey!!,roomChatMessage.objectKey!!,roomChatMessage,fileChatMessageData)
+    }
+
     override fun getImageMessageData(roomID: String?, clubId: String?,objectKey: String?,valueEventListener: ValueEventListener) {
           firebaseDatabaseManager.getImageMessageData(roomID,clubId,objectKey, valueEventListener)
+    }
+  override fun getFileMessageData(roomID: String?, clubId: String?,objectKey: String?,valueEventListener: ValueEventListener) {
+          firebaseDatabaseManager.getFileMessageData(roomID,clubId,objectKey, valueEventListener)
+    }
+    override fun getChatMessage(roomID: String?, clubId: String?,pushKey : String?, onCompleteListener: OnCompleteListener<DataSnapshot?>) {
+          firebaseDatabaseManager.getChatMessage(roomID,clubId,pushKey, onCompleteListener)
     }
 
     override fun setReadOffsetForRoom(userId: String,roomID: String, clubId: String? , readOffsetChat: ReadOffsetChat) {
         firebaseDatabaseManager.setReadOffsetForRoom(userId, roomID, clubId, readOffsetChat)
     }
 
-    override fun deleteChatMessageNode(roomID: String?, clubId: String?, pushKey: String) {
-        firebaseDatabaseManager.deleteChatMessageNode(roomID, clubId, pushKey)
+    override fun deleteChatMessageNode(roomID: String?, clubId: String?, pushKey: String,objectKey: String?) {
+        firebaseDatabaseManager.deleteChatMessageNode(roomID, clubId, pushKey,objectKey)
     }
 
     override fun getCurrentChatCount(channelKey: String?, clubId: String?, onCompleteListener: OnCompleteListener<DataSnapshot?>){

@@ -15,6 +15,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -53,9 +54,12 @@ import com.rooms.ui.room.report.ReportRoomOrClubBottomSheet
 import com.rooms.ui.room.watchparty.utils.CustomUIController
 import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
+import com.rooms.util.Analytics
 import com.rooms.util.RoomCommonUtils
 import com.turnipstyle.util.RandomUtils
 import com.turnipstyle.util.RandomUtils.isLandscapeMode
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
 import gg.turnip.realtime.EventType
@@ -97,18 +101,31 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     lateinit var roomDetailsFragmentList: MutableList<Fragment>
     var navigationHeaderSize: Int = 0
 
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
         App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
+
         return inflater.inflate(R.layout.fragment_room_details_container, container, false)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        back_icon.setOnClickListener { onBackPressed() }
+
+        back_icon.setOnClickListener {
+            if(roomInfo?.roomType == RoomType.CHAT.value) {
+                val properties = listOf<Property>(
+                    Property("club_id", roomInfo?.club?._id ?: ""),
+                    Property("room_id", roomInfo?._id?:"")
+                )
+                AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_LEAVE_CHATROOM, properties)
+
+            }
+            onBackPressed()
+        }
         roomDetailsContainerViewModel.onCreate()
         wireObserver()
         wireListeners()
@@ -544,7 +561,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             }
             initFragmentHeaderView()
 
-            if (Prefs.getBoolean(navigationArgs.roomID, false)) {
+            if (roomInfo?.roomEntryAllowed == true) {
                 viewPager.currentItem = 1
             }
         }
@@ -867,6 +884,13 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     override fun auditLogClicked() {
         findNavController().navigate(
             RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToAuditLogFragment(navigationArgs.roomID,false))
+
+    }
+
+    override fun viewAllFilesClicked() {
+        findNavController().navigate(
+            RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomFilesListFragment(navigationArgs.roomID,roomInfo?.club?._id!!))
+
     }
 
 

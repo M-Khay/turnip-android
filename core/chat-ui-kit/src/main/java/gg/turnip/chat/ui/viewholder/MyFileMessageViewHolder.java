@@ -4,34 +4,33 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.databinding.ViewDataBinding;
-import java.util.List;
 import java.util.Map;
 
 import gg.turnip.chat.ui.BR;
 import gg.turnip.chat.ui.ClickableViewIdentifier;
 import gg.turnip.chat.ui.data.RoomChatMessage;
-import gg.turnip.chat.ui.widgets.OtherImageFileMessageView;
+import gg.turnip.chat.ui.widgets.MyFileMessageView;
 
-public final class OtherImageFileMessageViewHolder extends GroupChannelMessageViewHolder {
+public final class MyFileMessageViewHolder extends GroupChannelMessageViewHolder {
 //    private final EmojiReactionListView emojiReactionListView;
 
-    OtherImageFileMessageViewHolder(@NonNull ViewDataBinding binding) {
+    MyFileMessageViewHolder(@NonNull ViewDataBinding binding) {
         super(binding);
-//        emojiReactionListView = ((OtherImageFileMessageView) binding.getRoot()).getBinding().rvEmojiReactionList;
-        final OtherImageFileMessageView root = (OtherImageFileMessageView) binding.getRoot();
-        clickableViewMap.put(ClickableViewIdentifier.Image.name(), root.getBinding().ivSentImage);
-        clickableViewMap.put(ClickableViewIdentifier.Profile.name(), root.getBinding().userImage);
-        clickableViewMap.put(ClickableViewIdentifier.Retry.name(), root.getBinding().tvRetry);
+//        emojiReactionListView = ((MyFileMessageView) binding.getRoot()).getBinding().rvEmojiReactionList;
+
+        final MyFileMessageView root = ((MyFileMessageView) binding.getRoot());
+//        clickableViewMap.put(ClickableViewIdentifier.Chat.name(), root.getBinding().contentPanelWithReactions);
 //        clickableViewMap.put(ClickableViewIdentifier.QuoteReply.name(), root.getBinding().quoteReplyPanel);
     }
 
     @Override
-    public void bind(@NonNull RoomChatMessage message) {
+    public void bind(RoomChatMessage message) {
 //        binding.setVariable(BR.channel, channel);
         binding.setVariable(BR.message, message);
 //        binding.setVariable(BR.messageGroupType, messageGroupType);
+//        binding.setVariable(BR.highlightInfo, highlight);
     }
-//
+
 //    @Override
 //    public void setEmojiReaction(List<Reaction> reactionList,
 //                                 OnItemClickListener<String> emojiReactionClickListener,

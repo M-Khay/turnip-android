@@ -4,24 +4,24 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.databinding.ViewDataBinding;
-
-
 import java.util.List;
 import java.util.Map;
 
 import gg.turnip.chat.ui.BR;
 import gg.turnip.chat.ui.ClickableViewIdentifier;
 import gg.turnip.chat.ui.data.RoomChatMessage;
-import gg.turnip.chat.ui.widgets.MyImageFileMessageView;
+import gg.turnip.chat.ui.widgets.OtherImageFileMessageView;
 
-public final class MyImageFileMessageViewHolder extends GroupChannelMessageViewHolder {
+public final class OtherImageMessageViewHolder extends GroupChannelMessageViewHolder {
 //    private final EmojiReactionListView emojiReactionListView;
 
-    MyImageFileMessageViewHolder(@NonNull ViewDataBinding binding) {
+    OtherImageMessageViewHolder(@NonNull ViewDataBinding binding) {
         super(binding);
-//        emojiReactionListView = ((MyImageFileMessageView) binding.getRoot()).getBinding().rvEmojiReactionList;
-        final MyImageFileMessageView root = (MyImageFileMessageView) binding.getRoot();
-        clickableViewMap.put(ClickableViewIdentifier.Chat.name(), root.getBinding().ivThumbnailOveray);
+//        emojiReactionListView = ((OtherImageFileMessageView) binding.getRoot()).getBinding().rvEmojiReactionList;
+        final OtherImageFileMessageView root = (OtherImageFileMessageView) binding.getRoot();
+        clickableViewMap.put(ClickableViewIdentifier.Image.name(), root.getBinding().ivSentImage);
+        clickableViewMap.put(ClickableViewIdentifier.Profile.name(), root.getBinding().userImage);
+        clickableViewMap.put(ClickableViewIdentifier.Retry.name(), root.getBinding().tvRetry);
 //        clickableViewMap.put(ClickableViewIdentifier.QuoteReply.name(), root.getBinding().quoteReplyPanel);
     }
 
@@ -31,7 +31,7 @@ public final class MyImageFileMessageViewHolder extends GroupChannelMessageViewH
         binding.setVariable(BR.message, message);
 //        binding.setVariable(BR.messageGroupType, messageGroupType);
     }
-
+//
 //    @Override
 //    public void setEmojiReaction(List<Reaction> reactionList,
 //                                 OnItemClickListener<String> emojiReactionClickListener,

@@ -5,6 +5,8 @@ import android.content.DialogInterface
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.view.View
 import android.widget.ImageView
@@ -95,6 +97,12 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
         }
         syncFirebaseToken()
+
+        if (intent?.data != null) {
+            Handler(Looper.getMainLooper()).postDelayed({
+                launchPageFromIntent(intent)
+            }, 2000)
+        }
     }
 
     private fun syncFirebaseToken() {
@@ -271,6 +279,11 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
+        launchPageFromIntent(intent)
+    }
+
+    private fun launchPageFromIntent(intent: Intent?) {
+        Log.d(TAG, "launchPageFromIntent: ${intent?.data}")
         intent?.let {
             when {
                 RoomCommonUtils.isRoomDeeplink(intent) -> {

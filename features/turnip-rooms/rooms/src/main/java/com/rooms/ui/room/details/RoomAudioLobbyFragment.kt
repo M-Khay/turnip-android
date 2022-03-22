@@ -911,6 +911,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             val properties = listOf<Property>(
                 Property("club_id", it.club?._id ?: ""),
                 Property("room_id", it._id),
+                Property("current_users", roomContainerViewModel.getMembersCount().toString())
             )
             AnalyticsApiImpl.trackOnFirebase(requireContext(), eventName, properties)
         }

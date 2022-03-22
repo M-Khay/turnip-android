@@ -87,6 +87,7 @@ object AnalyticsApiImpl : AnalyticsApi {
         )
         try {
             Analytics.with(context).track(name)
+            trackOnFirebase(context, name)
         } catch (e: Exception) {
             Log.e("AnalyticsApiImpl", "Analytics track exception "+e.printStackTrace())
         }

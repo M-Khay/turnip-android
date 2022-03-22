@@ -624,7 +624,9 @@ class ChatFileUploadService : LifecycleService() {
                     type = ChatMessageType.IMAGE.value,
                     requestObject?.objectKey,
                     status = "success",
-                    objectProperties = roomChatMessage.objectProperties
+                    objectProperties = roomChatMessage.objectProperties,
+                    role = roomChatMessage.role
+
                 ),
                 imageChatMessageData
             )
@@ -664,7 +666,9 @@ class ChatFileUploadService : LifecycleService() {
                     type = ChatMessageType.FILE.value,
                     requestObject?.objectKey,
                     status = "success",
-                    objectProperties = roomChatMessage.objectProperties
+                    objectProperties = roomChatMessage.objectProperties,
+                    role = roomChatMessage.role
+
                 ),
                 fileChatMessageData
             )
@@ -696,7 +700,9 @@ class ChatFileUploadService : LifecycleService() {
                     type = ChatMessageType.IMAGE.value,
                     requestObject?.objectKey,
                     status = MessageStatus.FAILED.value,
-                    objectProperties = roomChatMessage.objectProperties
+                    objectProperties = roomChatMessage.objectProperties,
+                    role = roomChatMessage.role
+
                 ),
                 imageChatMessageData
             )
@@ -728,7 +734,9 @@ class ChatFileUploadService : LifecycleService() {
                     type = ChatMessageType.FILE.value,
                     requestObject?.objectKey,
                     status = MessageStatus.FAILED.value,
-                    objectProperties = roomChatMessage.objectProperties
+                    objectProperties = roomChatMessage.objectProperties,
+                    role = roomChatMessage.role
+
                 ),
                 fileChatMessageData
             )
@@ -762,7 +770,8 @@ class ChatFileUploadService : LifecycleService() {
                     type = ChatMessageType.IMAGE.value,
                     requestObject?.objectKey,
                     status = status,
-                    objectProperties = roomChatMessage.objectProperties
+                    objectProperties = roomChatMessage.objectProperties,
+                    role = roomChatMessage.role
                 ),
                 imageChatMessageData
             )
@@ -795,7 +804,9 @@ class ChatFileUploadService : LifecycleService() {
                     type = ChatMessageType.FILE.value,
                     requestObject?.objectKey,
                     status = status,
-                    objectProperties = roomChatMessage.objectProperties
+                    objectProperties = roomChatMessage.objectProperties,
+                    role = roomChatMessage.role
+
                 ),
                 fileChatMessageData
             )

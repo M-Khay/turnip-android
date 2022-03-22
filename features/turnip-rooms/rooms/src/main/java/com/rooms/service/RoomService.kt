@@ -843,13 +843,24 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         if (membersList.isNullOrEmpty()) mRoomManager!!.getMemberCount() else membersList!!.size
 
     fun trackLeaveAudioLobbyEvent() {
-
-        val properties = listOf<Property>(
-            Property("club_id", mClubId),
-            Property("room_id", mRoomId),
-            Property("current_users", getMemberCount().toString())
-        )
-        AnalyticsApiImpl.trackOnFirebase(baseContext, Analytics.TA_LEAVE_AUDIO_LOBBY, properties)
+        try {
+            val properties = listOf<Property>(
+                Property("club_id", mClubId),
+                Property("room_id", mRoomId),
+                Property("current_users", getMemberCount().toString())
+            )
+            AnalyticsApiImpl.trackOnFirebase(
+                baseContext,
+                Analytics.TA_LEAVE_AUDIO_LOBBY,
+                properties
+            )
+        } catch (exception: java.lang.Exception) {
+            AnalyticsApiImpl.trackOnFirebase(
+                baseContext,
+                Analytics.TA_LEAVE_AUDIO_LOBBY,
+                null
+            )
+        }
     }
 }
 

@@ -166,7 +166,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         profilePic,
                         deleted = false,
                         senderId = Prefs.getString(Constants.USER_ID),
-                        status = MessageStatus.SENDING.value
+                        status = MessageStatus.SENDING.value,
+                        role= roomInfo?.role?:""
                     ),
                     FileChatMessageData(
                         file?.name,
@@ -235,7 +236,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     profilePic,
                     deleted = false,
                     senderId = Prefs.getString(Constants.USER_ID),
-                    status = MessageStatus.SENDING.value
+                    status = MessageStatus.SENDING.value,
+                    role= roomInfo?.role?:""
                 ),
                 ImageChatMessageData("", "", ""),
                 selectedImage?.uri
@@ -714,7 +716,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     profilePic,
                     deleted = false,
                     senderId = userId,
-                    status = MessageStatus.SUCCESS.value
+                    status = MessageStatus.SUCCESS.value,
+                    role= roomInfo?.role?:""
                 )
 
                 if ((RoomCommonUtils.hasBypassSameChatTimeoutPermission(roomInfo?.permissions)).not()) {

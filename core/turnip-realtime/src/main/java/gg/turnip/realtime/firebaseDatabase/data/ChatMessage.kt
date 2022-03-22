@@ -18,7 +18,8 @@ data class ChatMessage(
     val type: String = ChatMessageType.CHAT.value,
     var objectKey: String? = null,
     var status: String? = null,
-    var objectProperties: ObjectProperties? = null
+    var objectProperties: ObjectProperties? = null,
+    val role:String=""
 )
 
 @Keep

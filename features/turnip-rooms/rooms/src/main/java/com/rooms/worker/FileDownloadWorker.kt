@@ -192,6 +192,7 @@ class FileDownloadWorker(
         const val CHANNEL_ID = "Job progress"
         const val ARG_PROGRESS = "Progress"
         const val ARG_WORK_TYPE = "work_type"
+        const val ARG_FILE_TYPE = "file_type"
         private const val DELAY_DURATION = 100L // ms
     }
 
@@ -285,7 +286,7 @@ class FileDownloadWorker(
 
       val chatFilesSaved = ChatFilesSaved(pushKey?:"",roomId,DownloadState.DOWNLOADED.value,outputFile.path.toString())
 
-      setProgress(workDataOf(ARG_WORK_TYPE to "file",ARG_PROGRESS to 100))
+      setProgress(workDataOf(ARG_WORK_TYPE to "file",ARG_PROGRESS to 100, ARG_FILE_TYPE to extension))
 
       TurnipRoomDatabaseClient.instance.chatFilesSavedDao().insertNewMessage(chatFilesSaved)
         MediaScannerConnection.scanFile(

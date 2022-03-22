@@ -242,7 +242,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     override fun onDestroyView() {
         Log.d(TAG, "onDestroyView: ")
         super.onDestroyView()
-        roomDetailsContainerViewModel.unSubscribeToPolls(navigationArgs.roomID,navigationArgs.clubId)
         if (roomPusherEventDisposable?.isDisposed == false) {
             roomPusherEventDisposable?.dispose()
         }
@@ -494,6 +493,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
         roomDetailsContainerViewModel.roomPollsInfo.observe(viewLifecycleOwner, {
             it?.let {
+                Log.d(TAG, "wireObserver: $it")
                 onPollDataUpdated(it)
             }
         })
@@ -837,6 +837,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     override fun onDestroy() {
         super.onDestroy()
         roomDetailsContainerViewModel.unsubscribeToFirebase(navigationArgs.channelKey, navigationArgs.clubId)
+        roomDetailsContainerViewModel.unSubscribeToPolls(navigationArgs.roomID,navigationArgs.clubId)
         if (roomInfo?.roomEntryAllowed == true)
             Prefs.putBoolean(navigationArgs.roomID, true)
     }

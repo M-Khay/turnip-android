@@ -56,9 +56,9 @@ class ApiClient(context: Context) {
         var interceptor  = HttpLoggingInterceptor().apply {
 
             // todo changes based on url, only keep it Leve.None for S3 url upload request Otherwise keep it to Level.Body
-                level = HttpLoggingInterceptor.Level.NONE
-
+                level = HttpLoggingInterceptor.Level.BODY
             }
+
         val client = OkHttpClient.Builder()
             .connectTimeout(10000, TimeUnit.SECONDS) //10 sec - test
             .readTimeout(10000, TimeUnit.SECONDS)

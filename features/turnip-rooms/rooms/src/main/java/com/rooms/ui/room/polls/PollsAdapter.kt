@@ -43,7 +43,7 @@ class PollViewHolder(val context: Context, val itemView : View, val isAdmin: Boo
     override fun bind(data: Any?) {
         if (data is PollInfoData) {
             itemView.creator_name.text = data.createdBy?.name
-            Glide.with(context).load(data.createdBy?.thumbnailUrl).into(itemView.creator_avi)
+            Glide.with(context).load(data.createdBy?.thumbnailUrl).circleCrop().into(itemView.creator_avi)
             itemView.question.text = data.title
 
             itemView.vote_count.text = context.getString(R.string.x_votes,data.responseCount.toString())

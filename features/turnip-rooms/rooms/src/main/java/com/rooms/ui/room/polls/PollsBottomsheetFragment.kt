@@ -6,10 +6,14 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.MutableLiveData
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.firebaseDatabase.data.PollInfoData
+import com.rooms.ui.room.container.RoomDetailsContainerFragment
+import com.rooms.ui.room.container.RoomDetailsContainerFragmentDirections
+import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.bottomsheet_polls.*
 
 class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList<PollInfoData>>, private val isAdmin : Boolean) : BottomSheetDialogFragment() {
@@ -63,6 +67,7 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
 
         liveData.observe(viewLifecycleOwner, {
             it?.let {
+                Log.d(TAG, "wireObserver: $it")
                 populatePolls(it)
             }
         })
@@ -74,6 +79,7 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
     }
 
     private fun launchPollResponseFragment(pollId: String) {
+        findNavController().navigate(RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToPollsResponseFragment(pollId))
     }
 
     private fun populatePolls(mutableList: MutableList<PollInfoData>) {
@@ -85,5 +91,6 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
         fun newInstance(liveData: MutableLiveData<MutableList<PollInfoData>>, isAdmin : Boolean): PollsBottomsheetFragment {
             return PollsBottomsheetFragment(liveData, isAdmin)
         }
+        const val TAG = "PollsBottomsheetFragment"
     }
 }

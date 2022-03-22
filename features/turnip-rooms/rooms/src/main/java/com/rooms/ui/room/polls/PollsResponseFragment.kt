@@ -1,0 +1,138 @@
+package com.rooms.ui.room.polls
+
+import android.os.Bundle
+import android.util.Log
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Observer
+import androidx.navigation.fragment.findNavController
+import androidx.navigation.fragment.navArgs
+import com.bumptech.glide.Glide
+import com.example.rooms_ui.R
+import com.rooms.network.data.poll.PollSummary
+import com.rooms.network.data.poll.PollSummaryResponse
+import com.rooms.ui.BaseNavFragment
+import com.rooms.util.RoomCommonUtils.getScreenWidth
+import gg.turnip.streamer.network.remote.Success
+import kotlinx.android.synthetic.main.fragment_polls_responses.*
+import java.lang.Error
+
+class PollsResponseFragment : BaseNavFragment() {
+
+    val args : PollsResponseFragmentArgs by navArgs()
+    val viewModel : PollsResponseViewModel by viewModels()
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        return inflater.inflate(R.layout.fragment_polls_responses, container, false)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        initView()
+        wireObservers()
+        viewModel.fetchPollsSummary(requireContext(),args.pollId)
+    }
+
+    private fun initView() {
+        back_icon.setOnClickListener {
+            findNavController().popBackStack()
+        }
+
+    }
+
+    private fun wireObservers() {
+        viewModel.pollDetailsResponse.observe(viewLifecycleOwner, Observer {
+            when(it) {
+                is Success<PollSummaryResponse> -> {
+                    Log.d(TAG, "pollDetailsResponse: ${it.data}")
+
+                    populateData(it.data.data)
+                }
+                is Error -> {
+                    Log.d(TAG, "pollDetailsResponse: error $it")
+                }
+                else -> {
+
+                }
+            }
+        })
+    }
+
+    private fun populateData(data: PollSummary) {
+        question.text = data.title
+        vote_count.text = getString(R.string.x_votes,data.responseCount.toString())
+
+        answers_container.removeAllViews()
+        answers_details_container.removeAllViews()
+
+        val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            setMargins(0,16,0,16)
+        }
+
+        val paramsDetails = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            setMargins(0,0,0,0)
+        }
+
+        val maxFillViewWidth : Int= (getScreenWidth() * 0.7).toInt()
+
+        data.options.forEach {
+            val option = ConstraintLayout.inflate(context, R.layout.item_summary_poll_option, null) as ConstraintLayout
+            option.layoutParams = params
+
+            val votePercent : Int = (it.count * 100)/data.responseCount
+            option.findViewById<TextView>(R.id.vote_percent).text = "${votePercent}%"
+            option.findViewById<TextView>(R.id.option_text).text = it.text
+
+            val bgView = option.findViewById<View>(R.id.fill_background)
+            bgView.layoutParams.width  = (maxFillViewWidth * Math.max(votePercent,2))/100
+            answers_container.addView(option)
+
+            val usersView = ConstraintLayout.inflate(context, R.layout.item_summary_poll_users, null) as ConstraintLayout
+            usersView.layoutParams = paramsDetails
+
+            usersView.findViewById<TextView>(R.id.vote_count_option).text = getString(R.string.x_votes,it.count.toString())
+            usersView.findViewById<TextView>(R.id.option_text).text = it.text
+
+
+            if (it.userList.isNotEmpty()) {
+                val userToShow = if (it.userList.size > 4) 4 else it.userList.size
+                val imageViewContainer = usersView.findViewById<LinearLayout>(R.id.users_faces)
+
+                val vp: LinearLayout.LayoutParams = LinearLayout.LayoutParams(
+                    100,
+                    100
+                )
+                var addNegativePadding = false
+
+                for (i in 0 until userToShow) {
+                    val view  = ImageView(requireContext())
+                    if (addNegativePadding) {
+                        vp.setMargins(-16,0,0,0)
+                    } else {
+                        vp.setMargins(0,0,0,0)
+                        addNegativePadding = true
+                    }
+                    view.layoutParams = vp
+                    Glide.with(requireContext()).load(it.userList[i].profilePic).circleCrop().into(view)
+                    imageViewContainer.addView(view)
+                }
+            }
+
+            answers_details_container.addView(usersView)
+        }
+    }
+
+    companion object {
+        const val TAG = "PollsResponseFragment"
+    }
+}

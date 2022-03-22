@@ -36,7 +36,7 @@ public enum MessageType {
                     return t;
                 }
         }
-        return VIEW_TYPE_USER_MESSAGE_OTHER;
+        return VIEW_TYPE_UNKNOWN_MESSAGE_OTHER;
     }
 
 
@@ -46,7 +46,7 @@ public enum MessageType {
                 return type;
             }
         }
-        return VIEW_TYPE_ADMIN_MESSAGE;
+        return VIEW_TYPE_UNKNOWN_MESSAGE_OTHER;
     }
 
 }

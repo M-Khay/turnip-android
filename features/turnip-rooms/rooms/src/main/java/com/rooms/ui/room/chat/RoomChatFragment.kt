@@ -300,6 +300,12 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                             .show()
                     }
                 }
+                else->{
+                    getUrl(
+                        (view as MaterialTextView)?.text,
+                        view
+                    )
+                }
             }
 
         }

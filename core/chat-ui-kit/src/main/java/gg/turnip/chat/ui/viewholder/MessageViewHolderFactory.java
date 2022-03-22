@@ -107,7 +107,7 @@ public class MessageViewHolderFactory {
      * @return Type of message as {@link MessageType}.
      */
     public static MessageType getMessageType(@NonNull RoomChatMessage message) {
-        MessageType type = MessageType.VIEW_TYPE_USER_MESSAGE_OTHER;
+        MessageType type = MessageType.VIEW_TYPE_UNKNOWN_MESSAGE_OTHER;
 
 
         switch (MessageType.from(message.getType())) {
@@ -137,7 +137,7 @@ public class MessageViewHolderFactory {
             case VIEW_TYPE_UNKNOWN_MESSAGE_OTHER:
                 break;
             default:
-                throw new IllegalStateException("Unexpected value: " + message.getType());
+              type = MessageType.VIEW_TYPE_UNKNOWN_MESSAGE_OTHER;
         }
 
 //        if (message instanceof UserChatMessage) {

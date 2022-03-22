@@ -358,6 +358,11 @@ class RealtimeDatabaseManager {
         return null
     }
 
+    fun getPollResponseForUser(pollId : String,clubId: String,roomID: String, userId: String, completeListener: OnCompleteListener<DataSnapshot>) {
+        FirebaseDatabase.getInstance().reference.child("room-chat-data").child("polls").child("user")
+            .child(userId).child(clubId).child(roomID).child(pollId).get().addOnCompleteListener(completeListener)
+    }
+
     companion object {
         const val TAG = "RealtimeDatabaseManager"
     }

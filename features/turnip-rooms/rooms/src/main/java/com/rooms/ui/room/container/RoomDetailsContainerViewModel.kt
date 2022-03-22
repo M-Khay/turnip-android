@@ -7,11 +7,14 @@ import android.os.Handler
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.database.ChildEventListener
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.ValueEventListener
 import com.rooms.firebaseDatabase.data.PollInfoData
+import com.rooms.firebaseDatabase.data.PollOptionInfo
+import com.rooms.firebaseDatabase.data.UserOption
 import com.rooms.firebaseDatabase.data.WatchPartyResponse
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.editroom.HostNoteData
@@ -26,6 +29,8 @@ import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
+import com.rooms.util.RoomCommonUtils
+import com.rooms.util.RoomPrefsUtil
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
@@ -35,6 +40,7 @@ import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
+import gg.turnip.streamer.utils.Prefs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -325,6 +331,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
                 data?.let {
                     pollsList.add(data)
                     roomPollsInfo.postValue(pollsList)
+                    populateSelectedResponseForPollId(data._id,data.club,data.room,RoomPrefsUtil.getUserId())
                 }
                 Log.d(TAG, "onPollAdded:  $data")
             } catch (e: Exception) {
@@ -341,6 +348,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
                         pollsList[pollIndex] = info
                     }
                     roomPollsInfo.postValue(pollsList)
+                    populateSelectedResponseForPollId(data._id,data.club,data.room,RoomPrefsUtil.getUserId())
                 }
                 Log.d(TAG, "onPollDataChange:  $data")
             } catch (e: Exception) {
@@ -370,6 +378,27 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
 
         override fun onCancelled(error: DatabaseError) {
             Log.e(TAG, "Can't listen to query $error", error.toException())
+        }
+    }
+
+
+    private fun populateSelectedResponseForPollId(
+        _id: String,
+        club: String,
+        room: String,
+        uid: String
+    ) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.getPollResponseForUser(_id,club,room,
+            uid
+        ) { data ->
+            try {
+                data.result?.getValue(UserOption::class.java)?.let { info ->
+                    pollsList.find { it._id == _id }?.userResponse = info
+                    roomPollsInfo.postValue(pollsList)
+                }
+            } catch (e: java.lang.Exception) {
+                Log.e(TAG, "populateSelectedResponseForPollId: ", e)
+            }
         }
     }
 

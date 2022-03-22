@@ -182,7 +182,14 @@ class RoomFilesListFragment : BaseNavFragment(), OnItemClickListener<FileChatMes
                             )
                             i.setDataAndType(uri, file.mimeType)
                             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            val pm: PackageManager = requireContext().packageManager
+                            val info: ResolveInfo? =
+                                pm.resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY)
+                            if (info != null) {
                             startActivity(i)
+                            } else {
+                                Toast.makeText(requireContext(),"Cannot find application to open file",Toast.LENGTH_SHORT).show()
+                            }
                         } else
                             onDownloadClicked(it)
                     }

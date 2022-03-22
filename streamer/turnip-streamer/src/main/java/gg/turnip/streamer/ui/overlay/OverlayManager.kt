@@ -426,7 +426,7 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
         }
     }
 
-    private fun toggleAudioIndicatorForRecordingBubble(auidoOn: Boolean) {
+    fun toggleAudioIndicatorForRecordingBubble(auidoOn: Boolean) {
         val params = recordingBubbleView?.layoutParams as FrameLayout.LayoutParams
         val DpPixel = if (auidoOn) Config.changeDPtoPixels(2f, context) else 0
         params.setMargins(DpPixel, DpPixel, DpPixel, DpPixel)
@@ -939,7 +939,6 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
             })
         }
         wireObserver()
-        toggleAudioIndicatorForRecordingBubble(micOn)
     }
 
     private fun listenForExternalSpeakerDetail() {

@@ -82,6 +82,7 @@ import java.util.*
 const val DEFAULT_INTERNAL_AUDIO_PERCENTAGE = 100
 const val FRAME_DROP_ALERT_THRESHOLD = 20
 const val FRAME_DROP_WARNING_TOAST_INTERVAL = 5 * 60 * 1000
+const val FRAME_DROP_INITIAL_DELAY = 5 * 60 * 1000
 
 class StreamService : LifecycleService(), ConnectCheckerRtmp {
     companion object {
@@ -353,12 +354,31 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 overlayManager?.setupOverlayExpandedView(screenCaptureType ?: ScreenCaptureType.STREAMING)
                 captureIntentData?.getStringExtra(CHANNEL_ID)
                     ?.let { overlayManager?.subscribeEvents(it) }
-                if (screenCaptureType == ScreenCaptureType.STREAMING) {
-                    overlayManager?.setActionViewsInitState(
-                        captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
-                        captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true,
-                        true //  initially ScreenShare view should be only enabled if stream is running.
-                    )
+                when(screenCaptureType) {
+                    ScreenCaptureType.STREAMING -> {
+                        overlayManager?.setActionViewsInitState(
+                            captureIntentData?.getBooleanExtra(STREAM_CAMERA, true) ?: true,
+                            captureIntentData?.getBooleanExtra(STREAM_AUDIO, true) ?: true,
+                            true //  initially ScreenShare view should be only enabled if stream is running.
+                        )
+                    }
+
+                    ScreenCaptureType.RECORDING -> {
+                        val audioOn = intent.getBooleanExtra(StreamerNavHostFragment.RECORD_AUDIO, true)
+                        overlayManager?.setActionViewsInitState(
+                            false,
+                            audioOn && intent.getBooleanExtra(
+                                StreamerNavHostFragment.RECORD_MIC_AUDIO,
+                                true
+                            ),
+                            true // initially screen share should be started with enabled state.
+                        )
+                        overlayManager?.toggleAudioIndicatorForRecordingBubble(audioOn && intent.getBooleanExtra(
+                            StreamerNavHostFragment.RECORD_MIC_AUDIO,
+                            true
+                        ))
+                    }
+
                 }
 
                 if (captureIntentData?.getBooleanExtra(STREAM_CAMERA, false) != false) {
@@ -719,16 +739,6 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
             ScreenCaptureType.RECORDING -> {
                 val audioOn = intent.getBooleanExtra(StreamerNavHostFragment.RECORD_AUDIO, true)
-
-                overlayManager?.setActionViewsInitState(
-                    false,
-                    audioOn && intent.getBooleanExtra(
-                        StreamerNavHostFragment.RECORD_MIC_AUDIO,
-                        true
-                    ),
-                    true // initially screen share should be started with enabled state.
-                )
-
                 streamManager.setRecorderInitialState(
                     InitialRecorderConfig(
                         intent.getBooleanExtra(
@@ -1328,6 +1338,11 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
     override fun onVideoFrameDrop(framesDropped: Long) {
         Log.d(TAG, "onVideoFrameDrop: $framesDropped")
+        val currentTime = System.currentTimeMillis()
+        // don't show frame drop toast until 5 mins of streaming is done
+        if(currentTime - (overlayManager?.getStreamStartTime() ?: currentTime) <= FRAME_DROP_INITIAL_DELAY ) {
+            return
+        }
         if (framesDropped > FRAME_DROP_ALERT_THRESHOLD)
             frameDropData.postValue(framesDropped)
     }

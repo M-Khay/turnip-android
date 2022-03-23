@@ -504,8 +504,21 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         if (it.isEmpty()) {
             poll_count_container.visibility = View.GONE
         } else {
-            poll_count_container.visibility = View.VISIBLE
-            poll_count.text = it.size.toString()
+            var notVotedPolls  = 0
+            it.forEach {
+                if (it.userResponse.option.isEmpty()) {
+                    notVotedPolls++
+                }
+            }
+            if (notVotedPolls == 0) {
+                poll_count_container.visibility = View.VISIBLE
+                poll_count.visibility = View.GONE
+            } else {
+                poll_count_container.visibility = View.VISIBLE
+                poll_count.text = notVotedPolls.toString()
+                poll_count.visibility = View.VISIBLE
+            }
+
         }
     }
 

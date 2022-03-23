@@ -16,3 +16,9 @@ data class PollOptionInfo(val _id : String = "", val count : Int = 0, val text :
 
 @Keep
 data class UserOption(val option : String = "")
+
+enum class PollState(val state : String){
+    CREATED("Created"),
+    ENDED("Ended"),
+    DELETED("Deleted")
+}

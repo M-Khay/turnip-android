@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
@@ -12,8 +13,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.rooms.firebaseDatabase.data.PollInfoData
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.room.container.RoomDetailsContainerFragmentDirections
-import kotlinx.android.synthetic.main.bottomsheet_polls.*
+import com.turnipstyle.util.RandomUtils
+import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_room_all_polls.*
 
 class RoomAllPollsFragment : BaseNavFragment() {
@@ -30,6 +31,22 @@ class RoomAllPollsFragment : BaseNavFragment() {
         viewModel.subscribeToPolls(requireContext(),args.clubId,args.roomId)
     }
 
+    private fun wireObservers() {
+        commonViewModel.endPollResponse.observe(viewLifecycleOwner, {
+            when (it) {
+                is Success<Any> -> {
+                    Toast.makeText(requireContext(),getString(R.string.poll_ended_successfully),Toast.LENGTH_SHORT).show()
+                }
+                is Error -> {
+                    RandomUtils.showErrorToast(requireContext())
+                }
+                else -> {
+
+                }
+            }
+        })
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -42,6 +59,7 @@ class RoomAllPollsFragment : BaseNavFragment() {
         super.onViewCreated(view, savedInstanceState)
 
         initView()
+        wireObservers()
 
         viewModel.roomPollsInfo.observe(viewLifecycleOwner, Observer {
             populatePolls(it)
@@ -72,6 +90,10 @@ class RoomAllPollsFragment : BaseNavFragment() {
         all_polls_rv.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         all_polls_rv.adapter = mPollsAdapter
+
+        back_icon.setOnClickListener {
+            findNavController().popBackStack()
+        }
     }
 
     private fun populatePolls(polls: MutableList<PollInfoData>) {

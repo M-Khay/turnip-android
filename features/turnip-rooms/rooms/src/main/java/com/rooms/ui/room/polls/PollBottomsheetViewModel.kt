@@ -30,6 +30,11 @@ class PollBottomsheetViewModel(val context: Application) : AndroidViewModel(cont
         MutableLiveData()
     val submitPollResponse: LiveData<StatefulResult<Any>> get() = _submitPollResponse
 
+    //end poll
+    private val _endPollResponse: MutableLiveData<StatefulResult<Any>> =
+        MutableLiveData()
+    val endPollResponse: LiveData<StatefulResult<Any>> get() = _endPollResponse
+
 
     fun submitPollResponse(context: Context, pollId : String, responseId : String) {
         scope.launch(ApiConstant.context) {
@@ -69,7 +74,7 @@ class PollBottomsheetViewModel(val context: Application) : AndroidViewModel(cont
         scope.launch(ApiConstant.context) {
             try {
                 val data =
-                    StatefulResponseHandler(_submitPollResponse) {
+                    StatefulResponseHandler(_endPollResponse) {
                         repository.endPoll(pollId)
                     }.handleResponse(
                         context

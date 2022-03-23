@@ -8,7 +8,9 @@ import android.net.Uri
 import kotlin.math.roundToInt
 import android.R.attr.path
 import android.content.res.Configuration
+import android.widget.Toast
 import androidx.fragment.app.Fragment
+import com.example.turnip_app_style.R
 import java.util.regex.Matcher
 import java.util.regex.Pattern
 
@@ -64,6 +66,10 @@ object RandomUtils {
     fun isLandscapeMode(fragment : Fragment): Boolean {
         val currentOrientation = fragment.resources.configuration.orientation
         return currentOrientation == Configuration.ORIENTATION_LANDSCAPE
+    }
+
+    fun showErrorToast(context: Context) {
+        Toast.makeText(context,context.getString(R.string.error), Toast.LENGTH_SHORT).show()
     }
 
 }

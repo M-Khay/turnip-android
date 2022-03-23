@@ -52,6 +52,7 @@ class PollSummaryMessageView  @JvmOverloads constructor(
     }
 
     override fun drawMessage(message: RoomChatMessage) {
+
         if (message.type == ChatMessageType.POLL_SUMMARY.value && message.deleted.not() && message.objectKey.isNullOrEmpty().not() && message.clubId !=null && message.roomId != null) {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.getPollDetails(message.objectKey!!,message.clubId!!,message.roomId!! ) { pollData ->
                 try {
@@ -66,7 +67,6 @@ class PollSummaryMessageView  @JvmOverloads constructor(
                     )
                 }
             }
-
         }
     }
 
@@ -100,7 +100,7 @@ class PollSummaryMessageView  @JvmOverloads constructor(
             option.layoutParams = params
 
 
-            val votePercent : Int = (it.count * 100)/data.responseCount
+            val votePercent : Int = if(data.responseCount > 0) (it.count * 100)/data.responseCount else 0
             option.findViewById<TextView>(R.id.vote_percent).text = "${votePercent}%"
             option.findViewById<TextView>(R.id.option_text).text = it.text
 

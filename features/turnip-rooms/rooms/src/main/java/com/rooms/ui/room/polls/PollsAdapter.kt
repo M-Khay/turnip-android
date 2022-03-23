@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import com.rooms.firebaseDatabase.data.PollInfoData
+import com.rooms.firebaseDatabase.data.PollState
 import com.rooms.ui.main.BaseViewHolder
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.util.RoomCommonUtils
@@ -69,17 +70,24 @@ class PollViewHolder(val context: Context, val itemView : View, val isAdmin: Boo
                     pollListener.seeResponses(data._id)
                     actionsView.visibility = View.GONE
                 }
-                itemView.end_poll.setOnClickListener {
-                    pollListener.endPoll(data._id)
-                    actionsView.visibility = View.GONE
+                if (data.state != PollState.ENDED.state) {
+                    itemView.end_poll.visibility = View.VISIBLE
+                    itemView.end_poll.setOnClickListener {
+                        pollListener.endPoll(data._id)
+                        actionsView.visibility = View.GONE
+                    }
+                } else {
+                    itemView.end_poll.visibility = View.GONE
                 }
+
+
                 itemView.delete_poll.setOnClickListener {
                     pollListener.deletePoll(data._id)
                     actionsView.visibility = View.GONE
                 }
             }
 
-            if (data.userResponse.option == "") {
+            if (data.userResponse.option == "" && data.state != PollState.ENDED.state) {
                 showViewForToBeVoted(data)
             } else {
                 showViewForAlreadyVoted(data)
@@ -109,6 +117,8 @@ class PollViewHolder(val context: Context, val itemView : View, val isAdmin: Boo
                 onPollOptionSelected(data._id, it._id)
             }
             itemView.optionsContainer.addView(option)
+            itemView.vote_ended_et.visibility = View.GONE
+            itemView.vote_separator.visibility = View.GONE
         }
     }
 
@@ -130,7 +140,7 @@ class PollViewHolder(val context: Context, val itemView : View, val isAdmin: Boo
             option.layoutParams = params
 
 
-            val votePercent : Int = (it.count * 100)/data.responseCount
+            val votePercent : Int = if(data.responseCount > 0) (it.count * 100)/data.responseCount else 0
             option.findViewById<TextView>(R.id.vote_percent).text = "${votePercent}%"
             option.findViewById<TextView>(R.id.option_text).text = it.text
 
@@ -141,6 +151,9 @@ class PollViewHolder(val context: Context, val itemView : View, val isAdmin: Boo
                 bgView.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_round_corner_accent_16dp,null)
             }
             itemView.optionsContainer.addView(option)
+
+            itemView.vote_ended_et.visibility = if (data.state == PollState.ENDED.state) View.VISIBLE else View.GONE
+            itemView.vote_separator.visibility = if (data.state == PollState.ENDED.state) View.VISIBLE else View.GONE
         }
     }
 

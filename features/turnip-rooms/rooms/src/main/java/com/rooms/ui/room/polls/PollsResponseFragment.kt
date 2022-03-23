@@ -89,7 +89,7 @@ class PollsResponseFragment : BaseNavFragment() {
             val option = ConstraintLayout.inflate(context, R.layout.item_summary_poll_option, null) as ConstraintLayout
             option.layoutParams = params
 
-            val votePercent : Int = (it.count * 100)/data.responseCount
+            val votePercent : Int = if(data.responseCount > 0) (it.count * 100)/data.responseCount else 0
             option.findViewById<TextView>(R.id.vote_percent).text = "${votePercent}%"
             option.findViewById<TextView>(R.id.option_text).text = it.text
 

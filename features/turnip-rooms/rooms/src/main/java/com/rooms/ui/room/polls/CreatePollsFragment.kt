@@ -58,7 +58,10 @@ class CreatePollsFragment : BaseNavFragment() {
     private fun getAllPollOptions(): List<PollOption> {
         val pollOptions : MutableList<PollOption> = mutableListOf()
         options_container.children.forEach {
-            pollOptions.add(PollOption(it.findViewById<EditText>(R.id.option_text).text.toString()))
+            val text = it.findViewById<EditText>(R.id.option_text).text.toString()
+            if (text.isNotEmpty()) {
+                pollOptions.add(PollOption(text))
+            }
         }
         return pollOptions
     }
@@ -82,14 +85,20 @@ class CreatePollsFragment : BaseNavFragment() {
     }
 
     private fun checkEnableDoneButton() {
-        add_Poll_button.isEnabled = question_text.text.isNotEmpty() && allOptionsFilled()
+        add_Poll_button.isEnabled = question_text.text.isNotEmpty() && atLeastTwoOptionsFilled()
     }
 
-    private fun allOptionsFilled(): Boolean {
+    private fun atLeastTwoOptionsFilled(): Boolean {
+        var optionsFilled = 0
         if (options_container.childCount > 0) {
             options_container.children.forEach {
                 if (it.findViewById<EditText>(R.id.option_text).text.isNullOrEmpty()) {
                     return false
+                } else {
+                    optionsFilled++
+                }
+                if (optionsFilled > 1) {
+                    return true
                 }
             }
         }
@@ -141,6 +150,7 @@ class CreatePollsFragment : BaseNavFragment() {
             override fun afterTextChanged(s: Editable?) {
                 val length : Int = s?.length ?:0
                 question_charactors.text = "${length}/100"
+                checkEnableDoneButton()
             }
 
         })

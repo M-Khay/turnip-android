@@ -924,7 +924,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 Property("room_id", it._id),
                 Property("current_users", roomContainerViewModel.getMembersCount().toString())
             )
-            AnalyticsApiImpl.trackOnFirebase(requireContext(), eventName, properties)
+            context?.let { it -> AnalyticsApiImpl.trackOnFirebase(it, eventName, properties) }
         }
     }
 

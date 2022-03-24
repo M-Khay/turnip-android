@@ -15,6 +15,7 @@ import com.turnipstyle.UiUtil
 import gg.turnip.chat.ui.R
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.ui.databinding.SbViewPollSummaryMessageComponentBinding
+import gg.turnip.chat.util.DateTimeUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.ChatMessageType
@@ -57,7 +58,7 @@ class PollSummaryMessageView  @JvmOverloads constructor(
             TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.getPollDetails(message.objectKey!!,message.clubId!!,message.roomId!! ) { pollData ->
                 try {
                     pollData.result?.getValue(PollInfoData::class.java)?.let { info ->
-                        populateUI(info)
+                        populateUI(info,message.clientTimestamp)
                     }
                 } catch (e: java.lang.Exception) {
                     Log.e(
@@ -70,7 +71,7 @@ class PollSummaryMessageView  @JvmOverloads constructor(
         }
     }
 
-    fun populateUI(data: PollInfoData) {
+    fun populateUI(data: PollInfoData, clientTimestamp: Long) {
         binding?.creatorName?.text = data.createdBy?.name
         binding?.creatorAvi?.let {
             Glide.with(context).load(data.createdBy?.thumbnailUrl).circleCrop().into(it)
@@ -82,13 +83,15 @@ class PollSummaryMessageView  @JvmOverloads constructor(
             context.getString(R.string.x_votes, data.responseCount.toString())
         binding?.time?.text =
             UiUtil.changeUTCDateFormat(data.createdAt, "yyyy-MM-dd'T'HH:mm:ss", "hh:mm a")
+        binding!!.timeStamp.text = DateTimeUtil.getChatMessageTimeStamp(clientTimestamp)
+
 
 
         val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
             setMargins(0,16,0,16)
         }
 
-        val maxFillViewWidth : Int= (UiUtil.getScreenWidth() * 0.6).toInt()
+        val maxFillViewWidth : Int= (UiUtil.getScreenWidth() * 0.65).toInt()
 
         binding?.optionsContainer?.removeAllViews()
         data.options?.values?.forEach {

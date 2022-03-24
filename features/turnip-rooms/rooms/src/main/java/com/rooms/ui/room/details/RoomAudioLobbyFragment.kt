@@ -47,9 +47,9 @@ import com.rooms.ui.room.roomreactions.RoomActionOptions
 import com.rooms.ui.room.roomreactions.RoomReactions
 import com.rooms.ui.room.roomreactions.RoomReactionsPopUp
 import com.rooms.util.Analytics
-import com.rooms.util.RoomCommonUtils
-import com.rooms.util.RoomCommonUtils.clientRole
-import com.rooms.util.RoomCommonUtils.isAdminOrOwner
+import com.rooms.util.AudioRoomCommonUtils
+import com.rooms.util.AudioRoomCommonUtils.clientRole
+import com.rooms.util.AudioRoomCommonUtils.isAdminOrOwner
 import com.rooms.util.RoomPrefsUtil
 import com.rooms.util.RoomPrefsUtil.getUID
 import com.skydoves.balloon.Balloon
@@ -672,7 +672,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun updateSettingsView() {
         roomInfo?.let { roomInfo ->
             binding.controlsView.watch_party_button.visibility =
-                if (RoomCommonUtils.canAddWatchParty(roomInfo.permissions)) View.VISIBLE else View.GONE
+                if (AudioRoomCommonUtils.canAddWatchParty(roomInfo.permissions)) View.VISIBLE else View.GONE
             if (isRoomModerator() && roomInfo.hasAudience) {
                 binding.controlsView.expand_options.visibility = View.VISIBLE
                 binding.controlsView.audio_room_reactions.visibility = View.GONE

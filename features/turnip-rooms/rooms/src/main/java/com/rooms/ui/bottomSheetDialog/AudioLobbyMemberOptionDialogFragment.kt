@@ -11,7 +11,7 @@ import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.ui.room.details.RoomAudioLobbyFragment
-import com.rooms.util.RoomCommonUtils
+import com.rooms.util.AudioRoomCommonUtils
 import kotlinx.android.synthetic.main.bottomsheet_audio_room_member_option.*
 
 class AudioLobbyMemberOptionDialogFragment(
@@ -76,10 +76,10 @@ class AudioLobbyMemberOptionDialogFragment(
         }
 
         club_role_container.setOnClickListener {
-            RoomCommonUtils.isAdmin(user.role)
+            AudioRoomCommonUtils.isAdmin(user.role)
             (parentFragment as? RoomAudioLobbyFragment)?.updateUserClubLevelRole(
                 userId = user.id,
-                makeAdmin = RoomCommonUtils.isAdmin(user.role).not()
+                makeAdmin = AudioRoomCommonUtils.isAdmin(user.role).not()
             )
             dismiss()
         }
@@ -108,7 +108,7 @@ class AudioLobbyMemberOptionDialogFragment(
 
 
         if (hasAudience) {
-            if (RoomCommonUtils.hasUpdatePublisherRoomPermission(permissions ?: emptyList())) {
+            if (AudioRoomCommonUtils.hasUpdatePublisherRoomPermission(permissions ?: emptyList())) {
                 audio_looby_role_container.visibility = View.VISIBLE
                 if (user.publisher) {
                     mute_action_container.visibility = View.VISIBLE
@@ -127,14 +127,14 @@ class AudioLobbyMemberOptionDialogFragment(
 
 
 
-        if (RoomCommonUtils.hasChangeClubRolePermission(permissions ?: emptyList())) {
+        if (AudioRoomCommonUtils.hasChangeClubRolePermission(permissions ?: emptyList())) {
             club_role_container.visibility = View.VISIBLE
         } else {
             club_role_container.visibility = View.GONE
         }
-        if (RoomCommonUtils.hasBanMemeberPermission(
+        if (AudioRoomCommonUtils.hasBanMemeberPermission(
                 permissions ?: emptyList()
-            ) && RoomCommonUtils.isOwner(user.role).not()
+            ) && AudioRoomCommonUtils.isOwner(user.role).not()
         ) {
             ban_container.visibility = View.VISIBLE
         } else {
@@ -142,7 +142,7 @@ class AudioLobbyMemberOptionDialogFragment(
         }
 
 
-        if (RoomCommonUtils.isAdmin(user.role)) {
+        if (AudioRoomCommonUtils.isAdmin(user.role)) {
             Glide.with(requireContext()).load(R.drawable.ic_admin_remove)
                 .into(room_role_iv)
             room_role_tv.text = resources.getString(R.string.remove_club_admin)
@@ -152,14 +152,14 @@ class AudioLobbyMemberOptionDialogFragment(
                 .into(room_role_iv)
         }
 
-        if (RoomCommonUtils.hasMuteUserPermission(permissions) && RoomCommonUtils.isOwner(user.role).not() && !isMuted
+        if (AudioRoomCommonUtils.hasMuteUserPermission(permissions) && AudioRoomCommonUtils.isOwner(user.role).not() && !isMuted
         ) {
             mute_action_container.visibility = View.VISIBLE
         } else {
             mute_action_container.visibility = View.GONE
         }
 
-        if (RoomCommonUtils.hasRemoveUserPermission(permissions) && RoomCommonUtils.isOwner(user.role)
+        if (AudioRoomCommonUtils.hasRemoveUserPermission(permissions) && AudioRoomCommonUtils.isOwner(user.role)
                 .not()
         ) {
             remove_container.visibility = View.VISIBLE

@@ -8,7 +8,7 @@ import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.rooms.appState.UserStateManager
 import com.rooms.service.RoomService
 import com.rooms.ui.main.RoomsListFragment
-import com.rooms.util.RoomCommonUtils
+import com.rooms.util.AudioRoomCommonUtils
 import gg.turnip.tunrip_rooms_api.RoomsApi
 
 
@@ -39,7 +39,7 @@ class TurnipRoomAPIImpl : TurnipRoomAPI, RoomsApi {
     }
 
     override fun isCurrentlyInAnyRooms(): Boolean {
-        RoomCommonUtils.getCurrentJoinedRoomInfo()?.let {
+        AudioRoomCommonUtils.getCurrentJoinedRoomInfo()?.let {
             return true
         }
         return false

@@ -10,8 +10,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.ui.room.chat.RoomChatFragment
-import com.rooms.ui.room.details.RoomAudioLobbyFragment
-import com.rooms.util.RoomCommonUtils
+import com.rooms.util.AudioRoomCommonUtils
 import gg.turnip.chat.ui.data.RoomChatMessage
 import kotlinx.android.synthetic.main.bottomsheet_chat_room_memeber_option.*
 
@@ -86,7 +85,7 @@ class ChatRoomMemberOptionsDialogFragment(
 //        } else {
 //            club_role_container.visibility = View.GONE
 //        }
-        if (RoomCommonUtils.hasBanMemeberPermission(
+        if (AudioRoomCommonUtils.hasBanMemeberPermission(
                 permissions ?: emptyList()
             )
 //            && RoomCommonUtils.isOwner(user.role).not()
@@ -106,7 +105,7 @@ class ChatRoomMemberOptionsDialogFragment(
 //                .into(room_role_iv)
 //        }
 
-        if (RoomCommonUtils.hasRemoveUserPermission(permissions)
+        if (AudioRoomCommonUtils.hasRemoveUserPermission(permissions)
 //            && RoomCommonUtils.isOwner(user.role).not()
         ) {
             remove_container.visibility = View.VISIBLE

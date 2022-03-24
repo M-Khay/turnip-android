@@ -42,7 +42,8 @@ import com.rooms.ui.room.report.ReportRoomOrClubBottomSheet
 import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.Analytics
-import com.rooms.util.RoomCommonUtils
+import com.rooms.util.AudioRoomCommonUtils
+import com.rooms.util.RoomCommonUtil
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.realtime.EventType
@@ -385,7 +386,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private fun initClubDetailsView() {
         clubDetails?.let {
             setupFragments()
-            if (RoomCommonUtils.hasCreateRoomPermissions(it.permissions)) {
+            if (AudioRoomCommonUtils.hasCreateRoomPermissions(it.permissions)) {
                 addNewRoomToClub.visibility = View.VISIBLE
                 empty_ghost_view_cta.visibility = View.VISIBLE
             } else {
@@ -397,7 +398,9 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 .into(clubImage as ImageView)
             clubName.text = it.name
             memberCount.text =
-                if (it.memberCount == 1) "${it.memberCount} Member" else "${it.memberCount} Members"
+                RoomCommonUtil.getFormattedCount(it.memberCount.toLong())
+            totalVisitors.text=
+                RoomCommonUtil.getFormattedCount(it.totalViews.toLong())
 
             if (it.details?.coverImageUrl != null) {
                 clubCoverIv.visibility = View.VISIBLE
@@ -461,7 +464,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun showSelectedFragmentView(page: Int) {
-        if (RoomCommonUtils.hasCreateRoomPermissions(clubDetails?.permissions?: emptyList()))
+        if (AudioRoomCommonUtils.hasCreateRoomPermissions(clubDetails?.permissions?: emptyList()))
             if (page == 0) {
                 addNewRoomToClub.visibility = View.VISIBLE
             }else{
@@ -528,7 +531,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     fun onRoomSelected(roomSelected: RoomSelected?, isNewleCreatedRoom: Boolean) {
         roomSelected?.let {
-            if (RoomCommonUtils.isInAnotherRoom(roomSelected.agoraChannel)) {
+            if (AudioRoomCommonUtils.isInAnotherRoom(roomSelected.agoraChannel)) {
                 showSwitchChannelDialog(roomSelected, isNewleCreatedRoom)
             } else
                 launchRoomDetails(roomSelected, isNewleCreatedRoom)

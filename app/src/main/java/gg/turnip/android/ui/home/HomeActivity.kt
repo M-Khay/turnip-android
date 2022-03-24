@@ -25,7 +25,7 @@ import com.rooms.network.remote.data.MeData
 import com.rooms.network.remote.data.MeResponse
 import com.rooms.service.RoomService
 import com.rooms.ui.navcontainer.RoomContainerFragment
-import com.rooms.util.RoomCommonUtils
+import com.rooms.util.AudioRoomCommonUtils
 import com.skydoves.balloon.balloon
 import gg.turnip.android.R
 import gg.turnip.android.`attribution-partner`.AttributionApi
@@ -286,7 +286,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         Log.d(TAG, "launchPageFromIntent: ${intent?.data}")
         intent?.let {
             when {
-                RoomCommonUtils.isRoomDeeplink(intent) -> {
+                AudioRoomCommonUtils.isRoomDeeplink(intent) -> {
                     viewPager.currentItem = 0
                     bottomNavigationMenu.selectedItemId = R.id.navigation_room
                     App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()

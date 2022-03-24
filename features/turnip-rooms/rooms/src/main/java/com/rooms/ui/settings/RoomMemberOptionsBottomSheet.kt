@@ -10,8 +10,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RoomMemberInfo
-import com.rooms.ui.club.setting.ClubMembersFragment
-import com.rooms.util.RoomCommonUtils
+import com.rooms.util.AudioRoomCommonUtils
 import kotlinx.android.synthetic.main.bottomsheet_member_list_options.*
 import kotlinx.android.synthetic.main.bottomsheet_member_list_options.club_role_container
 import kotlinx.android.synthetic.main.bottomsheet_member_list_options.remove_container
@@ -45,7 +44,7 @@ class RoomMemberOptionsBottomSheet(private val member: RoomMemberInfo) :
 
         user_name.text = member.firstName
 
-        if (RoomCommonUtils.isAdmin(member.role)) {
+        if (AudioRoomCommonUtils.isAdmin(member.role)) {
             Glide.with(requireContext()).load(R.drawable.ic_admin_remove)
                 .into(room_role_iv)
             room_role_tv.text = resources.getString(R.string.remove_club_admin)
@@ -59,7 +58,7 @@ class RoomMemberOptionsBottomSheet(private val member: RoomMemberInfo) :
             dismiss()
         }
         club_role_container.setOnClickListener {
-            (parentFragment as? RoomMembersFragment)?.changeMemberRole(member.id, RoomCommonUtils.isAdmin(member.role))
+            (parentFragment as? RoomMembersFragment)?.changeMemberRole(member.id, AudioRoomCommonUtils.isAdmin(member.role))
             dismiss()
         }
     }

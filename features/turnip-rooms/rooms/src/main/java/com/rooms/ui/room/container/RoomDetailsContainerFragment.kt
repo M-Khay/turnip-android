@@ -15,7 +15,6 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.OnBackPressedCallback
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -39,7 +38,6 @@ import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.data.roomdetails.*
 import com.rooms.service.RoomService
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.auditLogs.AuditLogFragmentArgs
 import com.rooms.ui.bottomSheetDialog.ChangeAudioLobbySettingsDialogFragment
 import com.rooms.ui.bottomSheetDialog.ChangeChatSettingsDialogFragment
 import com.rooms.ui.room.chat.RoomChatFragment
@@ -55,7 +53,7 @@ import com.rooms.ui.room.watchparty.utils.CustomUIController
 import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.Analytics
-import com.rooms.util.RoomCommonUtils
+import com.rooms.util.AudioRoomCommonUtils
 import com.turnipstyle.util.RandomUtils
 import com.turnipstyle.util.RandomUtils.isLandscapeMode
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -194,7 +192,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             requireContext(),
             customPlayerUi!!,
             youtube_player_view,
-            RoomCommonUtils.hasWatchPartyModifyAccess(roomInfo!!.permissions),
+            AudioRoomCommonUtils.hasWatchPartyModifyAccess(roomInfo!!.permissions),
             watchPartyActions,
             getLifecycleForVideo()
         )
@@ -842,7 +840,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                     it.thumbnailUrl,
                     it.inviteDynamicLink,
                     it.permissions.toTypedArray(),
-                    RoomCommonUtils.isOwner(it.role)
+                    AudioRoomCommonUtils.isOwner(it.role)
                 )
             )
         }
@@ -853,7 +851,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             findNavController().navigate(
                 RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomMembersFragment(
                     it._id,
-                    RoomCommonUtils.isOwner(it.role),
+                    AudioRoomCommonUtils.isOwner(it.role),
                     it.roomType,
                     it.club?._id ?: ""
                 )

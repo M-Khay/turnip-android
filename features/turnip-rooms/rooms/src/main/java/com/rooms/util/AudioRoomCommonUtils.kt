@@ -12,7 +12,7 @@ import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.turnip.rooms_api.RoomManager
 
-object RoomCommonUtils {
+object AudioRoomCommonUtils {
 
     const val TAG = "RoomCommonUtils"
 

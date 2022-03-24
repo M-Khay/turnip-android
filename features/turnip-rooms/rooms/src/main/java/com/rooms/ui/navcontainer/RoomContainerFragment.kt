@@ -16,7 +16,7 @@ import com.example.rooms_ui.R
 import com.rooms.service.RoomService
 import com.rooms.ui.main.RoomsListFragment
 import com.rooms.ui.main.RoomsListFragmentDirections
-import com.rooms.util.RoomCommonUtils
+import com.rooms.util.AudioRoomCommonUtils
 import gg.turnip.auth.helper.TwitchBrandSignInHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.platform.TurnipActivity
@@ -144,7 +144,7 @@ class RoomContainerFragment : Fragment(), ActivityCompat.OnRequestPermissionsRes
     }
 
     private fun isRoomDeeplink(intent: Intent?): Boolean {
-        if (RoomCommonUtils.isRoomDeeplink(intent)) {
+        if (AudioRoomCommonUtils.isRoomDeeplink(intent)) {
             try {
                 // hardcoded for fest, to be revisited
                 if (mNavController?.currentDestination?.id == R.id.roomsListFragment) {

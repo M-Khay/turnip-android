@@ -7,7 +7,7 @@ import android.view.*
 import androidx.fragment.app.DialogFragment
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomType
-import com.rooms.util.RoomCommonUtils
+import com.rooms.util.AudioRoomCommonUtils
 import kotlinx.android.synthetic.main.dialog_room_detials_options.*
 
 class RoomOptionDialogFragment(
@@ -90,21 +90,21 @@ class RoomOptionDialogFragment(
     }
 
     private fun setupView() {
-        if (RoomCommonUtils.hasDeleteRoomPermission(permissionList.toList())) {
+        if (AudioRoomCommonUtils.hasDeleteRoomPermission(permissionList.toList())) {
             delete_room.visibility = View.VISIBLE
         } else {
             delete_room.visibility = View.GONE
             delete_icon.visibility = View.GONE
 
         }
-        if (RoomCommonUtils.hasFetchMemberPermission(permissionList.toList())) {
+        if (AudioRoomCommonUtils.hasFetchMemberPermission(permissionList.toList())) {
             room_members.visibility = View.VISIBLE
         } else {
             room_members.visibility = View.GONE
             members_icon.visibility = View.GONE
         }
 
-        if (RoomCommonUtils.hasEditRoomPermissions(permissionList).not()) {
+        if (AudioRoomCommonUtils.hasEditRoomPermissions(permissionList).not()) {
             audio_lobby_settings.visibility = View.GONE
             audio_lobby_settings_icon.visibility = View.GONE
             edit_room.visibility = View.GONE

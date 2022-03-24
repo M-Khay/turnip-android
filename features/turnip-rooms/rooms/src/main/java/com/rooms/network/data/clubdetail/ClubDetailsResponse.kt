@@ -31,7 +31,8 @@ data class ClubDetails(
     var owner: Boolean,
     var permissions: List<String>,
     var about:  About,
-    var leaderBoard: LeaderBoard
+    var leaderBoard: LeaderBoard,
+    val totalViews: Int
 ) : Parcelable,Serializable {
 
     fun isModerator() : Boolean{

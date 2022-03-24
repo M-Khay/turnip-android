@@ -17,7 +17,7 @@ import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.You
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.utils.YouTubePlayerTracker
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.utils.loadOrCueVideo
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView
-import com.rooms.util.RoomCommonUtils.getElapsedSecondsFromEpoc
+import com.rooms.util.AudioRoomCommonUtils.getElapsedSecondsFromEpoc
 import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 import com.turnipstyle.util.RandomUtils.getMinutesFromSeconds
 import gg.turnip.realtime.firebaseDatabase.data.PlayerStatus

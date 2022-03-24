@@ -38,7 +38,7 @@ import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.event.*
 import com.rooms.util.Analytics
-import com.rooms.util.RoomCommonUtils.clientRole
+import com.rooms.util.AudioRoomCommonUtils.clientRole
 import com.turnip.rooms_api.RoomManager
 import com.turnip.rooms_api.RoomManager.Companion.AGORA_CLIENT_ROLE_AUDIENCE
 import com.turnip.rooms_api.listener.RoomAPIListener

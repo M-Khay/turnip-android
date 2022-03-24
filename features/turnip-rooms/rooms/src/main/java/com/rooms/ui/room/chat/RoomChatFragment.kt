@@ -286,7 +286,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         chatsListAdapter?.setOnItemLongClickListener { view, position, data ->
             val showDelete =
-                RoomCommonUtils.hasDeleteRoomChatPermission(roomInfo?.permissions) || isMyMessage(
+                AudioRoomCommonUtils.hasDeleteRoomChatPermission(roomInfo?.permissions) || isMyMessage(
                     data
                 )
             ChatItemLongClickBottomSheet.newInstance(this, data?.pushKey, data, showDelete)
@@ -525,7 +525,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             }
         }
         roomInfo?.let {
-            if (RoomCommonUtils.hasEditRoomPermissions(it.permissions)) {
+            if (AudioRoomCommonUtils.hasEditRoomPermissions(it.permissions)) {
                 pin_place.visibility = View.VISIBLE
                 close_button.visibility = View.VISIBLE
                 edit_button.visibility = View.VISIBLE
@@ -582,7 +582,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         }
 
         // only set max character limit for non admins/owners.
-        if (RoomCommonUtils.hasBypassMaxCharPermission(roomInfo?.permissions).not())
+        if (AudioRoomCommonUtils.hasBypassMaxCharPermission(roomInfo?.permissions).not())
             payments_text.maxLength(CHAT_TEXT_MAX_COUNT)
         // initialize ChatInput View.
         setChatInputViewState(ChatInputState.INITIALIZED, null)
@@ -720,7 +720,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     role= roomInfo?.role?:""
                 )
 
-                if ((RoomCommonUtils.hasBypassSameChatTimeoutPermission(roomInfo?.permissions)).not()) {
+                if ((AudioRoomCommonUtils.hasBypassSameChatTimeoutPermission(roomInfo?.permissions)).not()) {
                     if (roomChatVieModel.isSameAsLastMessage(roomChatMessage)) {
                         setChatInputViewState(
                             ChatInputState.ERROR_MSG_TIMEOUT,
@@ -816,7 +816,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             } else {
                 expand_note.rotation = 180f
                 pinned_note_text.maxLines = Int.MAX_VALUE
-                pinned_note_text.maxHeight = RoomCommonUtils.dpToPixel(216, requireContext())
+                pinned_note_text.maxHeight = AudioRoomCommonUtils.dpToPixel(216, requireContext())
             }
         }
 
@@ -1033,7 +1033,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
     override fun onDeleteClicked(pushKey: String?, message: RoomChatMessage?) {
-        if (RoomCommonUtils.hasDeleteRoomChatPermission(roomInfo?.permissions) || isMyMessage(
+        if (AudioRoomCommonUtils.hasDeleteRoomChatPermission(roomInfo?.permissions) || isMyMessage(
                 message
             )
         ) {
@@ -1065,8 +1065,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
     override fun onDownloadClicked(data: RoomChatMessage?) {
-        if (RoomUtil.checkFileReadWritePermission(requireContext())) {
-            RoomUtil.requestFileReadWritePermission(
+        if (RoomPermissionUtil.checkFileReadWritePermission(requireContext())) {
+            RoomPermissionUtil.requestFileReadWritePermission(
                 this,
                 "Require read external permission to download file"
             )
@@ -1155,7 +1155,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
 
     private fun initializeChatInputView() {
-        if (RoomCommonUtils.hasBypassMaxCharPermission(roomInfo?.permissions))
+        if (AudioRoomCommonUtils.hasBypassMaxCharPermission(roomInfo?.permissions))
             character_count.visibility = View.GONE
         else
             character_count.visibility = View.VISIBLE
@@ -1204,13 +1204,13 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     private fun showSendChatView() {
         submit_btn?.setImageResource(R.drawable.ic_send_chat_enable)
-        if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: emptyList()))
+        if (AudioRoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: emptyList()))
             pin_place.visibility = View.GONE
     }
 
     private fun showEnterChatView() {
         submit_btn?.setImageResource(R.drawable.ic_send_chat_disable)
-        if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: emptyList()))
+        if (AudioRoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: emptyList()))
             pin_place.visibility = View.VISIBLE
     }
 
@@ -1227,7 +1227,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     initializeChatInputView()
                 }
                 ChatInputState.KEYBOARD_OPEN -> {
-                    if (RoomCommonUtils.hasBypassMaxCharPermission(roomInfo?.permissions)) {
+                    if (AudioRoomCommonUtils.hasBypassMaxCharPermission(roomInfo?.permissions)) {
                         character_count.visibility = View.GONE
                     } else {
                         if (timer_count.isVisible.not())
@@ -1239,7 +1239,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 }
 
                 ChatInputState.KEYBOARD_CLOSED -> {
-                    if (RoomCommonUtils.hasBypassMaxCharPermission(roomInfo?.permissions)) {
+                    if (AudioRoomCommonUtils.hasBypassMaxCharPermission(roomInfo?.permissions)) {
                         character_count.visibility = View.GONE
                     } else {
                         if (payments_text.text.isNullOrEmpty() || (timer_count.isVisible)) {
@@ -1275,7 +1275,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     }
                 }
                 ChatInputState.ERROR_CHAR_LIMIT -> {
-                    if (roomChatVieModel.isSlowModeTimeOver() && RoomCommonUtils.hasBypassMaxCharPermission(
+                    if (roomChatVieModel.isSlowModeTimeOver() && AudioRoomCommonUtils.hasBypassMaxCharPermission(
                             roomInfo?.permissions
                         ).not()
                     ) {
@@ -1287,7 +1287,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 }
 
                 ChatInputState.ERROR_MSG_TIMEOUT -> {
-                    if (RoomCommonUtils.hasBypassSameChatTimeoutPermission(roomInfo?.permissions)
+                    if (AudioRoomCommonUtils.hasBypassSameChatTimeoutPermission(roomInfo?.permissions)
                             .not()
                     ) {
                         showEnterChatView()
@@ -1320,7 +1320,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
                 ChatInputState.MESSAGE_SENT -> {
                     resetSendChatView()
-                    if (roomChatVieModel.chatSlowModeValue.value == true && RoomCommonUtils.hasBypassSlowModePermission(
+                    if (roomChatVieModel.chatSlowModeValue.value == true && AudioRoomCommonUtils.hasBypassSlowModePermission(
                             roomInfo?.permissions
                         ).not()
                     ) {

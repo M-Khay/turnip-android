@@ -7,7 +7,7 @@ import android.os.Build
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.PermissionHelper
 
-object RoomUtil {
+object RoomPermissionUtil {
 
     fun checkFileReadWritePermission(context:Context): Boolean {
         return (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(

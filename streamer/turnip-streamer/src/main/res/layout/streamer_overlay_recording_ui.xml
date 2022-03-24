@@ -30,13 +30,15 @@
 
     <androidx.cardview.widget.CardView
         android:id="@+id/camera_view_container"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
         android:layout_marginEnd="@dimen/five_dp"
-        android:background="@color/colorWhite"
         android:clickable="false"
         android:focusable="false"
         android:padding="1dp"
+        app:cardBackgroundColor="@color/colorAccent"
+        app:strokeColor="@color/lightGreen"
+        app:strokeWidth="12dp"
         app:cardCornerRadius="30dp"
         app:cardPreventCornerOverlap="false"
         app:layout_constraintStart_toStartOf="parent"
@@ -57,7 +59,7 @@
                 android:id="@+id/turnip_logo"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:src="@drawable/turnip_bubble_logo"
+                android:src="@drawable/turnip_recorder_bubble"
               />
         </FrameLayout>
 
@@ -95,24 +97,16 @@
     </androidx.cardview.widget.CardView>
 
 
-    <TextView
+    <ImageView
         android:id="@+id/live"
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent"
-        android:layout_gravity="center"
-        android:layout_marginStart="30dp"
-        android:background="@drawable/overlay_live_background"
-        android:fontFamily="@font/space_bold"
-        android:gravity="center"
-        android:paddingLeft="4dp"
-        android:paddingRight="4dp"
-        android:text="@string/live"
-        android:textColor="@color/colorTimerText"
-        android:textSize="10sp"
+        android:layout_width="8dp"
+        android:layout_height="8dp"
+        android:src="@drawable/red_round_indicator_icon_8dp"
         android:translationY="@dimen/four_dp"
         android:translationZ="10dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
         android:visibility="gone"
-        app:layout_constraintStart_toStartOf="parent" />
-
+        />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

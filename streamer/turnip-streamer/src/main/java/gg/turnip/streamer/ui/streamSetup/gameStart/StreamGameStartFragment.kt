@@ -40,6 +40,7 @@ import gg.turnip.streamer.network.data.stream.StreamHomeData
 import gg.turnip.streamer.network.data.stream.StreamHomeResponse
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.service.StreamService
 import gg.turnip.streamer.service.isStreaming
 import gg.turnip.streamer.utils.*
@@ -151,7 +152,6 @@ class StreamGameStartFragment() : BaseNavFragment() {
         }
 
         ivProfile.setOnClickListener {
-            TurnipPlatformApiImpl
             if (findNavController().currentDestination?.id == R.id.StreamGameStartFragment)
                 findNavController().navigate(R.id.action_StreamGameStartFragment_to_ProfileFragment)
             AnalyticsApiImpl.track(requireContext(), Constants.PROFILE)
@@ -161,6 +161,10 @@ class StreamGameStartFragment() : BaseNavFragment() {
             if (findNavController().currentDestination?.id == R.id.StreamGameStartFragment)
                 findNavController().navigate(R.id.action_StreamGameStartFragment_to_FAQFragment)
             AnalyticsApiImpl.track(requireContext(), Constants.Analytics.FAQ_HOME_SCREEN)
+        }
+
+        myVideos.setOnClickListener {
+            openRecordingsFolder()
         }
 
         sharedViewModel.streamHome.observe(viewLifecycleOwner) { state ->
@@ -178,6 +182,34 @@ class StreamGameStartFragment() : BaseNavFragment() {
                     Log.d(TAG, "wireListerners: ")
                 }
             }
+        }
+    }
+
+    private fun openRecordingsFolder() {
+        if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
+                requireContext(),
+                PermissionHelper.RECORDER_PERMISSIONS
+            )
+        ) {
+            sharedViewModel.permissionRequested.clear()
+            sharedViewModel.permissionRequested.addAll(PermissionHelper.RECORDER_PERMISSIONS)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+                PermissionHelper.requestPermissions(
+                    requireParentFragment().requireParentFragment(),
+                    PermissionHelper.RECORDER_PERMISSIONS, PermissionHelper.REQUEST_CODE_PERMISSION
+                ) {
+                    PermissionConfirmationDialog.getInstance(
+                        "Require these permission to stream",
+                        it
+                    ).show(
+                        requireParentFragment().requireParentFragment().childFragmentManager,
+                        "Permission Dialog"
+                    )
+                }
+            }
+        } else {
+            if (findNavController().currentDestination?.id == R.id.StreamGameStartFragment)
+                findNavController().navigate(R.id.action_StreamGameStartFragment_to_recordingListFragment)
         }
     }
 

@@ -148,7 +148,7 @@ class PollViewHolder(val context: Context, val itemView : View, val isAdmin: Boo
             bgView.layoutParams.width  = (maxFillViewWidth * Math.max(votePercent,2))/100
 
             if (data.userResponse.option == it._id) {
-                bgView.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_round_corner_accent_16dp,null)
+                bgView.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_round_corner_accent_4dp,null)
             }
             itemView.optionsContainer.addView(option)
 

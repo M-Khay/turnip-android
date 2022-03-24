@@ -45,6 +45,7 @@ class CreatePollsFragment : BaseNavFragment() {
             addPollOptionView()
         }
         add_Poll_button.setOnClickListener {
+            add_Poll_button.isClickable = false
             addPoll()
         }
         wireObservers()
@@ -116,6 +117,9 @@ class CreatePollsFragment : BaseNavFragment() {
         optionsET.hint = getString(R.string.option_x,optionsCount.toString())
         optionsET.addTextChangedListener(optionsTextWatcher)
         optionsCount++
+        if (optionsCount > 4) {
+            add_option_container.visibility = View.GONE
+        }
         option.layoutParams = params
         options_container.addView(option)
     }

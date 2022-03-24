@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/border_rounded_white_16dp"
+    android:background="@drawable/border_rounded_corner_white_12dp"
     android:paddingStart="@dimen/sixteen_dp"
     android:paddingTop="@dimen/eight_dp"
     android:paddingBottom="@dimen/eight_dp">
@@ -11,6 +11,7 @@
         android:id="@+id/option_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        style="@style/Space12spWhiteBold"/>
+        style="@style/Space12spWhiteBold"
+        android:gravity="center"/>
 
 </LinearLayout>

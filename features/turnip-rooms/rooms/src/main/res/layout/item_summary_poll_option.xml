@@ -35,7 +35,7 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginEnd="@dimen/thirty_two_dp"
-        android:background="@drawable/background_rounded_corner_grey_medium_opacity70_16dp"
+        android:background="@drawable/background_rounded_corner_grey_medium_opacity70_4dp"
         android:elevation="-2dp"
         app:layout_constraintBottom_toBottomOf="@id/option_text"
         app:layout_constraintStart_toStartOf="@id/option_text"

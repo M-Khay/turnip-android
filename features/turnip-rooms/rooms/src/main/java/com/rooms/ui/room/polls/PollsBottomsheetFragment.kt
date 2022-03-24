@@ -84,6 +84,7 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
 
     private fun populatePolls(mutableList: MutableList<PollInfoData>) {
         poll_count_text.text = getString(R.string.x_active_polls,mutableList.size.toString())
+        mutableList.sortBy { it.userResponse.option }
         mPollsAdapter?.updateItems(mutableList)
     }
 
@@ -93,4 +94,5 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
         }
         const val TAG = "PollsBottomsheetFragment"
     }
+
 }

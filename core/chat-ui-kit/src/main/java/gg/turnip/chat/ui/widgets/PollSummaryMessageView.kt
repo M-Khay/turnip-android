@@ -58,7 +58,7 @@ class PollSummaryMessageView  @JvmOverloads constructor(
             TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.getPollDetails(message.objectKey!!,message.clubId!!,message.roomId!! ) { pollData ->
                 try {
                     pollData.result?.getValue(PollInfoData::class.java)?.let { info ->
-                        populateUI(info,message.clientTimestamp)
+                        populateUI(info,message)
                     }
                 } catch (e: java.lang.Exception) {
                     Log.e(
@@ -71,10 +71,10 @@ class PollSummaryMessageView  @JvmOverloads constructor(
         }
     }
 
-    fun populateUI(data: PollInfoData, clientTimestamp: Long) {
-        binding?.creatorName?.text = data.createdBy?.name
+    fun populateUI(data: PollInfoData, message: RoomChatMessage) {
+        binding?.creatorName?.text = message.sender
         binding?.creatorAvi?.let {
-            Glide.with(context).load(data.createdBy?.thumbnailUrl).circleCrop().into(it)
+            Glide.with(context).load(message.profilePic).circleCrop().into(it)
         }
 
         binding?.question?.text = data.title
@@ -83,7 +83,7 @@ class PollSummaryMessageView  @JvmOverloads constructor(
             context.getString(R.string.x_votes, data.responseCount.toString())
         binding?.time?.text =
             UiUtil.changeUTCDateFormat(data.createdAt, "yyyy-MM-dd'T'HH:mm:ss", "hh:mm a")
-        binding!!.timeStamp.text = DateTimeUtil.getChatMessageTimeStamp(clientTimestamp)
+        binding!!.timeStamp.text = DateTimeUtil.getChatMessageTimeStamp(message.clientTimestamp)
 
 
 

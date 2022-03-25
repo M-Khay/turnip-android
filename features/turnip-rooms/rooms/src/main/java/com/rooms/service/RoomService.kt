@@ -43,6 +43,7 @@ import com.turnip.rooms_api.RoomManager
 import com.turnip.rooms_api.RoomManager.Companion.AGORA_CLIENT_ROLE_AUDIENCE
 import com.turnip.rooms_api.listener.RoomAPIListener
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.chats_api.ChatsManagerApi
 import gg.turnip.chats_api.data.Message
 import gg.turnip.chats_api.data.UserInfo
@@ -79,6 +80,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     private lateinit var mChannelName: String
     private lateinit var mThumnailUrl: String
     private lateinit var mRoomId: String
+    private lateinit var mClubId: String
     private var mJoinMuted: Boolean = false
     private var imageBitmap: Bitmap? = null
     private var expandedNotification = true
@@ -98,6 +100,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         private val NOTIFICATION = SystemClock.uptimeMillis().toInt()
         private val NOTIFICATION_CHANNEL_ID = "${NOTIFICATION}_${R.string.channel_name}"
         const val ROOM_ID = "ROOM_ID"
+        const val CLUB_ID = "CLUB_ID"
         const val AUTH_TOKEN = "AUTH"
         const val CHANNEL_KEY = "CHANNEL_KEY"
         const val CHANNEL_NAME = "CHANNEL_NAME"
@@ -170,6 +173,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
             }
             RoomAction.LEAVE_ROOM.name -> {
+                trackLeaveAudioLobbyEvent()
                 result = Service.START_NOT_STICKY
                 leaveChatChannel()
                 mRoomManager?.leaveChannel()
@@ -258,6 +262,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             mChannelName = data.getString(CHANNEL_NAME, "")
             mThumnailUrl = data.getString(THUMBNAIL, "")
             mRoomId = data.getString(ROOM_ID, "")
+            mClubId = data.getString(CLUB_ID, "")
             mJoinMuted = data.getBoolean(JOIN_CHANNEL_MUTED, false)
             val authToken = data.getString(AUTH_TOKEN, "")
             val role = data.getInt(CLIENT_ROLE, AGORA_CLIENT_ROLE_AUDIENCE)
@@ -272,6 +277,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         mChannelName = data.name
         mThumnailUrl = data.thumbnailUrl
         mRoomId = data._id
+        mClubId = data.club?._id ?: ""
         mJoinMuted = data.joinMuted
         val authToken = data.token
         joinChannel(authToken, Prefs.getInt(ROOM_UID, 0), clientRole(data))
@@ -591,6 +597,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         val intent =
             Intent(applicationContext, Class.forName("gg.turnip.android.ui.home.HomeActivity"))
         intent.putExtra(ROOM_ID, mRoomId)
+        intent.putExtra(CLUB_ID, mClubId)
         intent.putExtra(THUMBNAIL, mThumnailUrl)
         intent.putExtra(CHANNEL_NAME, mChannelName)
         intent.putExtra(CHANNEL_KEY, mChannelKey)
@@ -835,4 +842,25 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     private fun getMemberCount(): Int =
         if (membersList.isNullOrEmpty()) mRoomManager!!.getMemberCount() else membersList!!.size
 
+    fun trackLeaveAudioLobbyEvent() {
+        try {
+            val properties = listOf<Property>(
+                Property("club_id", mClubId),
+                Property("room_id", mRoomId),
+                Property("current_users", getMemberCount().toString())
+            )
+            AnalyticsApiImpl.trackOnFirebase(
+                baseContext,
+                Analytics.TA_LEAVE_AUDIO_LOBBY,
+                properties
+            )
+        } catch (exception: java.lang.Exception) {
+            AnalyticsApiImpl.trackOnFirebase(
+                baseContext,
+                Analytics.TA_LEAVE_AUDIO_LOBBY,
+                null
+            )
+        }
+    }
 }
+

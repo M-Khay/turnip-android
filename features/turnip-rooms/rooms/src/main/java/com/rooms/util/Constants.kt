@@ -27,6 +27,20 @@ object Analytics {
     const val TA_ENTER_CHATROOM = "enter_chatroom"
     const val TA_LEAVE_CHATROOM = "leave_chatroom"
 
+    const val TA_SEND_TEXT_CHAT_AUDIOROOM = "send_text_chat_audioroom"
+    const val TA_SEND_TEXT_CHAT_CHATROOM = "send_text_chat_chatroom"
+    const val TA_SEND_IMAGE_CHAT_AUDIOROOM = "send_image_chat_audioroom"
+    const val TA_SEND_IMAGE_CHAT_CHATROOM = "send_image_chat_chatroom"
+    const val TA_SAVE_IMAGE_AUDIOROOM = "save_image_audioroom"
+    const val TA_SAVE_IMAGE_CHATROOM = "save_image_chatroom"
+    const val TA_DOWNLOAD_FILE_AUDIOROOM = "download_file_audioroom"
+    const val TA_DOWNLOAD_FILE_CHATROOM = "download_file_chatroom"
+    const val TA_SEND_FILE_AUDIOROOM = "send_file_audioroom"
+    const val TA_SEND_FILE_CHATROOM = "send_file_chatroom"
+    const val TA_VIEW_FILE_AUDIOROOM = "view_file_audioroom"
+    const val TA_VIEW_FILE_CHATROOM = "view_file_chatroom"
+    const val TA_RAISE_HAND_EVENT = "raise_hand"
+    const val TA_LOWER_HAND_EVENT = "lower_hand"
 }
 
 

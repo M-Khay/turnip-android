@@ -34,6 +34,7 @@ interface AnalyticsApi {
     fun reset(context: Context)
 
     fun trackOnFirebase(context: Context, name: String, property: Property?)
+    fun trackOnFirebase(context: Context, name: String, property: List<Property>)
 
     fun trackOnFacebook(context: Context,name: String)
 

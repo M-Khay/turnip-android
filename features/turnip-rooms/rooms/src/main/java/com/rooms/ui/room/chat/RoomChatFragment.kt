@@ -70,11 +70,14 @@ import com.rooms.ui.room.hostnote.RoomHostNoteBottomSheet
 import com.rooms.ui.room.report.ReportUserDialogFragment
 import com.rooms.util.*
 import com.rooms.worker.FileDownloadWorker
+import com.rooms.worker.FileDownloadWorker.Companion.ARG_FILE_TYPE
 import com.rooms.worker.FileDownloadWorker.Companion.ARG_PROGRESS
 import com.rooms.worker.FileDownloadWorker.Companion.ARG_WORK_TYPE
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.chat.ui.data.Download
 import gg.turnip.chat.ui.data.RoomChatMessage
+import gg.turnip.chat.ui.util.FileUtil
 import gg.turnip.chat.ui.viewholder.MessageType
 import gg.turnip.realtime.EventType
 import gg.turnip.realtime.firebaseDatabase.data.ChatMessageType
@@ -150,6 +153,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         ) { result ->
             if (result.resultCode == Activity.RESULT_OK) {
 
+
                 val data = result.data
                 val file = ScopeStoreUtils.copyFileIntoFilesDir(requireContext(), data?.data!!)
                 roomChatVieModel.sendFileMessage(
@@ -162,7 +166,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         profilePic,
                         deleted = false,
                         senderId = Prefs.getString(Constants.USER_ID),
-                        status = MessageStatus.SENDING.value
+                        status = MessageStatus.SENDING.value,
+                        role= roomInfo?.role?:""
                     ),
                     FileChatMessageData(
                         file?.name,
@@ -174,6 +179,19 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     file?.toUri(),
                     file?.path
                 )
+
+
+                if (roomInfo?.roomType == RoomType.CHAT.value) {
+                    trackSendFileEvent(
+                        Analytics.TA_SEND_FILE_CHATROOM,
+                        FileUtil.humanReadableMimeType(file?.mimeType ?: "")
+                    )
+                } else if (roomInfo?.roomType == RoomType.AUDIO.value) {
+                    trackSendFileEvent(
+                        Analytics.TA_SEND_FILE_AUDIOROOM,
+                        FileUtil.humanReadableMimeType(file?.mimeType ?: "")
+                    )
+                }
 
             }
         }
@@ -202,6 +220,12 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         imagePickerLauncher = registerImagePicker {
             val firstImage = it.firstOrNull() ?: return@registerImagePicker
             selectedImage = firstImage
+
+            if (roomInfo?.roomType == RoomType.CHAT.value) {
+                trackSendImageEvent(Analytics.TA_SEND_IMAGE_CHAT_CHATROOM)
+            } else if (roomInfo?.roomType == RoomType.AUDIO.value) {
+                trackSendImageEvent(Analytics.TA_SEND_IMAGE_CHAT_AUDIOROOM)
+            }
             roomChatVieModel.sendImageMessage(
                 args!!.roomID, roomInfo?.club?._id ?: "",
                 RoomChatMessage(
@@ -212,7 +236,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     profilePic,
                     deleted = false,
                     senderId = Prefs.getString(Constants.USER_ID),
-                    status = MessageStatus.SENDING.value
+                    status = MessageStatus.SENDING.value,
+                    role= roomInfo?.role?:""
                 ),
                 ImageChatMessageData("", "", ""),
                 selectedImage?.uri
@@ -239,8 +264,17 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         val callback: OnBackPressedCallback =
             object : OnBackPressedCallback(true /* enabled by default */) {
                 override fun handleOnBackPressed() {
-                    if(roomInfo?.roomType == RoomType.CHAT.value) {
-                        AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_LEAVE_CHATROOM, null)
+                    if (roomInfo?.roomType == RoomType.CHAT.value) {
+
+                        val properties = listOf<Property>(
+                            Property("club_id", roomInfo?.club?._id ?: ""),
+                            Property("room_id", roomInfo?._id?:"")
+                        )
+                        AnalyticsApiImpl.trackOnFirebase(
+                            requireContext(),
+                            Analytics.TA_LEAVE_CHATROOM,
+                            properties
+                        )
                     }
                     onBackPressed()
                 }
@@ -278,6 +312,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                             )
                             i.setDataAndType(uri, file.mimeType)
                             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            trackViewFileEvent(file.mimeType?:"")
                             startActivity(i)
                         } else {
                             if (data.download != null) {
@@ -290,15 +325,27 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                                 )
                                 i.setDataAndType(uri, file.mimeType)
                                 i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                trackViewFileEvent(file.mimeType?:"")
                                 startActivity(i)
+
                             } else
                                 onDownloadClicked(data)
                         }
 
                     } catch (exception: Exception) {
-                        Toast.makeText(requireContext(), "Cannot open file", Toast.LENGTH_LONG)
+                        Toast.makeText(
+                            requireContext(),
+                            "Cannot find application to open file",
+                            Toast.LENGTH_LONG
+                        )
                             .show()
                     }
+                }
+                else -> {
+                    getUrl(
+                        (view as MaterialTextView)?.text,
+                        view
+                    )
                 }
             }
 
@@ -446,16 +493,28 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         return false
     }
 
-    
-    private fun  logEnterChatRoomEvent(){
-        if(roomInfo?.roomType== RoomType.CHAT.value){
-            AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_ENTER_CHATROOM, null)
-        }else if(roomInfo?.roomType== RoomType.AUDIO.value){
-            AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_OPEN_CHAT_AUDIOROOM, null)
+
+    private fun logEnterChatRoomEvent() {
+
+        roomInfo?.let {
+            val properties = listOf<Property>(
+                Property("club_id", it.club?._id ?: ""),
+                Property("room_id", it._id)
+            )
+        if (roomInfo?.roomType == RoomType.CHAT.value) {
+            AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_ENTER_CHATROOM, properties)
+        } else if (roomInfo?.roomType == RoomType.AUDIO.value) {
+            AnalyticsApiImpl.trackOnFirebase(
+                requireContext(),
+                Analytics.TA_OPEN_CHAT_AUDIOROOM,
+                properties
+            )
         }
     }
+        }
+
     private fun setupView() {
-       logEnterChatRoomEvent()
+        logEnterChatRoomEvent()
         if (roomInfo?.roomEntryAllowed == false) {
             locked_state_view.visibility = View.VISIBLE
         } else {
@@ -657,7 +716,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     profilePic,
                     deleted = false,
                     senderId = userId,
-                    status = MessageStatus.SUCCESS.value
+                    status = MessageStatus.SUCCESS.value,
+                    role= roomInfo?.role?:""
                 )
 
                 if ((RoomCommonUtils.hasBypassSameChatTimeoutPermission(roomInfo?.permissions)).not()) {
@@ -678,6 +738,18 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 }
 
                 // otherwise send message.
+
+                if (roomInfo?.roomType == RoomType.CHAT.value) {
+                    trackSendChatEvent(
+                        Analytics.TA_SEND_TEXT_CHAT_CHATROOM,
+                        roomChatMessage.message
+                    )
+                } else if (roomInfo?.roomType == RoomType.AUDIO.value) {
+                    trackSendChatEvent(
+                        Analytics.TA_SEND_TEXT_CHAT_AUDIOROOM,
+                        roomChatMessage.message
+                    )
+                }
                 roomChatVieModel.sendMessage(
                     args!!.roomID, roomInfo?.club?._id ?: "",
                     roomChatMessage
@@ -763,24 +835,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         }
     }
 
-    private fun requestFileReadWritePermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            PermissionHelper.requestPermissions(
-                requireParentFragment().requireParentFragment(),
-                listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
-                PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
-            ) {
-                PermissionConfirmationDialog.getInstance(
-                    "Require Read External Storage permission to let you select thumbnail image from your phone",
-                    it
-                ).show(
-                    requireParentFragment().requireParentFragment().childFragmentManager,
-                    "Permission Dialog"
-                )
-            }
-        }
-    }
-
 
     private fun collapsePinnedNote() {
         expand_note.rotation = 0f
@@ -817,7 +871,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                             Download(chatFileSaved.downloadState, chatFileSaved.localUri)
                         updateChatList(chatsList)
                     }
-
                 }
             }
 
@@ -846,6 +899,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
 
                     } else {
+                        shouldUpdateBadgeCount = list.size - chatsList.size > 0
                         chatsList.clear()
                         chatsList.addAll(list)
                         updateChatList(chatsList)
@@ -986,7 +1040,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             roomChatVieModel.deleteMessage(
                 args?.roomID,
                 roomInfo?.club?._id,
-                pushKey ?: ""
+                pushKey ?: "",
+                message?.objectKey
             )
         }
 
@@ -1010,9 +1065,13 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
     override fun onDownloadClicked(data: RoomChatMessage?) {
-        if (checkFileReadWritePermission()) {
-            requestFileReadWritePermission()
+        if (RoomUtil.checkFileReadWritePermission(requireContext())) {
+            RoomUtil.requestFileReadWritePermission(
+                this,
+                "Require read external permission to download file"
+            )
         } else {
+
             val workManager = WorkManager.getInstance(requireContext())
             val workManagerData: Data.Builder = Data.Builder()
             workManagerData.putString("room_id", data?.roomId)
@@ -1028,10 +1087,22 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     if (workInfo != null) {
                         val progress = workInfo.progress
                         val type = progress.getString(ARG_WORK_TYPE)
+                        val fileFormat = progress.getString(ARG_FILE_TYPE)
                         val value = progress.getInt(ARG_PROGRESS, 0)
                         Log.d("WorkerProgress", " Type $type and progress $value ")
                         when (type) {
                             "file" -> {
+                                if (roomInfo?.roomType == RoomType.CHAT.value) {
+                                    trackSaveFileEvent(
+                                        Analytics.TA_DOWNLOAD_FILE_CHATROOM,
+                                        fileFormat ?: ""
+                                    )
+                                } else if (roomInfo?.roomType == RoomType.AUDIO.value) {
+                                    trackSaveFileEvent(
+                                        Analytics.TA_DOWNLOAD_FILE_AUDIOROOM,
+                                        fileFormat ?: ""
+                                    )
+                                }
                                 if (value == 100)
                                     Toast.makeText(
                                         requireContext(),
@@ -1040,6 +1111,11 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                                     ).show()
                             }
                             "image" -> {
+                                if (roomInfo?.roomType == RoomType.CHAT.value) {
+                                    trackSaveImageEvent(Analytics.TA_SAVE_IMAGE_CHATROOM)
+                                } else if (roomInfo?.roomType == RoomType.AUDIO.value) {
+                                    trackSaveImageEvent(Analytics.TA_SAVE_IMAGE_AUDIOROOM)
+                                }
                                 if (value == 100)
                                     Toast.makeText(
                                         requireContext(),
@@ -1291,7 +1367,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         }
     }
 
-
     fun blockUser(userName: String?) {
         BlockUserBottomSheet.newInstance(
             userName ?: "user",
@@ -1307,14 +1382,83 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
 
-    fun checkFileReadWritePermission(): Boolean {
-        return (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
-            requireContext(),
-            listOf(
-                Manifest.permission.READ_EXTERNAL_STORAGE,
-                Manifest.permission.WRITE_EXTERNAL_STORAGE
+    fun trackSendChatEvent(eventName: String, textSent: String) {
+        roomInfo?.let {
+            val properties = listOf<Property>(
+                Property("club_id", it.club?._id ?: ""),
+                Property("room_id", it._id),
+                Property("char_count", textSent.length.toString()),
+                Property("user_role", roomInfo?.role ?: "")
+
             )
-        ))
+            AnalyticsApiImpl.trackOnFirebase(requireContext(), eventName, properties)
+        }
+
     }
+
+    fun trackSendImageEvent(eventName: String) {
+        roomInfo?.let {
+            val properties = listOf<Property>(
+                Property("club_id", it.club?._id ?: ""),
+                Property("room_id", it._id),
+                Property("image_count", 1.toString()),
+                Property("user_role", roomInfo?.role ?: "")
+            )
+            AnalyticsApiImpl.trackOnFirebase(requireContext(), eventName, properties)
+        }
+    }
+
+    fun trackSaveImageEvent(eventName: String) {
+        roomInfo?.let {
+            val properties = listOf<Property>(
+                Property("club_id", it.club?._id ?: ""),
+                Property("room_id", it._id)
+            )
+            AnalyticsApiImpl.trackOnFirebase(requireContext(), eventName, properties)
+        }
+
+    }
+
+    fun trackSaveFileEvent(eventName: String, fileFormat: String) {
+        roomInfo?.let {
+            val properties = listOf<Property>(
+                Property("club_id", it.club?._id ?: ""),
+                Property("room_id", it._id),
+                Property("file_format", fileFormat)
+            )
+            AnalyticsApiImpl.trackOnFirebase(requireContext(), eventName, properties)
+        }
+    }
+
+    fun trackSendFileEvent(eventName: String, fileFormat: String) {
+        roomInfo?.let {
+            val properties = listOf<Property>(
+                Property("club_id", it.club?._id ?: ""),
+                Property("room_id", it._id),
+                Property("file_format", fileFormat),
+                Property("user_role", roomInfo?.role ?: "")
+
+            )
+            AnalyticsApiImpl.trackOnFirebase(requireContext(), eventName, properties)
+        }
+    }
+
+    fun trackViewFileEvent(mimeType: String) {
+        var eventName: String = ""
+        if (roomInfo?.roomType == RoomType.CHAT.value) {
+            eventName = Analytics.TA_VIEW_FILE_CHATROOM
+        } else if (roomInfo?.roomType == RoomType.AUDIO.value) {
+            eventName = Analytics.TA_VIEW_FILE_AUDIOROOM
+        }
+        roomInfo?.let {
+            val properties = listOf<Property>(
+                Property("club_id", it.club?._id ?: ""),
+                Property("room_id", it._id),
+                Property("file_format", FileUtil.humanReadableMimeType(mimeType ?: ""))
+            )
+            AnalyticsApiImpl.trackOnFirebase(requireContext(), eventName, properties)
+        }
+    }
+
 
 }

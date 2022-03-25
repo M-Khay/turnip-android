@@ -24,6 +24,7 @@ class RoomOptionDialogFragment(
         fun reportRoom()
         fun chatSettingsClicked()
         fun auditLogClicked()
+        fun viewAllFilesClicked()
     }
 
     override fun onCreateView(
@@ -82,6 +83,10 @@ class RoomOptionDialogFragment(
             listener.auditLogClicked()
             dismiss()
         }
+        tv_view_files.setOnClickListener {
+            listener.viewAllFilesClicked()
+            dismiss()
+        }
     }
 
     private fun setupView() {
@@ -107,7 +112,7 @@ class RoomOptionDialogFragment(
             chat_settings.visibility = View.GONE
             chat_settings_icon.visibility = View.GONE
             room_audit.visibility = View.GONE
-            room_audit.visibility = View.GONE
+            room_audit_icon.visibility = View.GONE
         }
 
         if (roomType == RoomType.CHAT) {

@@ -59,6 +59,7 @@ import com.rooms.util.RoomCommonUtils
 import com.turnipstyle.util.RandomUtils
 import com.turnipstyle.util.RandomUtils.isLandscapeMode
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
 import gg.turnip.realtime.EventType
@@ -116,8 +117,12 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
         back_icon.setOnClickListener {
             if(roomInfo?.roomType == RoomType.CHAT.value) {
-                AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_LEAVE_CHATROOM, null)
-                AnalyticsApiImpl.trackOnFacebook(requireContext(), Analytics.TA_LEAVE_CHATROOM)
+                val properties = listOf<Property>(
+                    Property("club_id", roomInfo?.club?._id ?: ""),
+                    Property("room_id", roomInfo?._id?:"")
+                )
+                AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_LEAVE_CHATROOM, properties)
+
             }
             onBackPressed()
         }
@@ -879,6 +884,13 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     override fun auditLogClicked() {
         findNavController().navigate(
             RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToAuditLogFragment(navigationArgs.roomID,false))
+
+    }
+
+    override fun viewAllFilesClicked() {
+        findNavController().navigate(
+            RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomFilesListFragment(navigationArgs.roomID,roomInfo?.club?._id!!))
+
     }
 
 

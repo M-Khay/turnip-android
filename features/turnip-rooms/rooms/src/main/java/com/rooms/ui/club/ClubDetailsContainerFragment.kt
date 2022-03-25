@@ -44,6 +44,7 @@ import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.Analytics
 import com.rooms.util.RoomCommonUtils
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.realtime.EventType
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -80,8 +81,16 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_OPEN_CLUB, null)
         return inflater.inflate(R.layout.fragment_club_details, container, false)
+    }
+
+    private fun trackOpebClubEvent() {
+        clubDetails?.let {
+            val properties = listOf<Property>(
+                Property("club_id", it._id ),
+            )
+            AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_OPEN_CLUB, properties)
+        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -358,6 +367,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 clubDetails = state.data.data
                 initClubDetailsView()
                 updatedRoomList = clubDetails?.rooms as MutableList<Room>?
+                trackOpebClubEvent()
+
 //                populateRoomList()
             }
             is Loading -> {

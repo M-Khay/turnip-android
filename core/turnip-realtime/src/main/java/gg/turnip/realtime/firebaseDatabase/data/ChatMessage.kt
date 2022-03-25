@@ -18,7 +18,8 @@ data class ChatMessage(
     val type: String = ChatMessageType.CHAT.value,
     var objectKey: String? = null,
     var status: String? = null,
-    var objectProperties: ObjectProperties? = null
+    var objectProperties: ObjectProperties? = null,
+    val role:String=""
 )
 
 @Keep
@@ -30,6 +31,7 @@ data class ImageChatMessageData(
     val senderId: String = "",
     val serverTimestamp: Long = 0,
 )
+
 @Keep
 data class FileChatMessageData(
     val fileName: String? = "",
@@ -42,7 +44,9 @@ data class FileChatMessageData(
     val sender: String = "",
     val senderId: String = "",
     val serverTimestamp: Long = 0,
-)
+    var pushKey: String?= "",
+
+    )
 
 @Keep
 enum class ChatMessageType(val value: String) {

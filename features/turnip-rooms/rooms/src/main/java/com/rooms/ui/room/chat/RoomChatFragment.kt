@@ -1141,12 +1141,15 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         submit_btn?.setImageResource(R.drawable.ic_send_chat_enable)
         if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: emptyList()))
             pin_place.visibility = View.GONE
+        create_poll.visibility = View.GONE
     }
 
     private fun showEnterChatView() {
         submit_btn?.setImageResource(R.drawable.ic_send_chat_disable)
         if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: emptyList()))
             pin_place.visibility = View.VISIBLE
+            create_poll.visibility = View.VISIBLE
+
     }
 
 

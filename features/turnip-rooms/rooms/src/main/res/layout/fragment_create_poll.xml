@@ -81,6 +81,7 @@
             android:minLines="2"
             android:paddingStart="@dimen/sixteen_dp"
             android:paddingTop="@dimen/eight_dp"
+            android:inputType="textMultiLine"
             android:maxLength="100"
             android:paddingBottom="@dimen/eight_dp"
             android:textColorHint="@color/turnipGreyMedium"

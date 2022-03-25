@@ -43,6 +43,7 @@ import com.turnip.rooms_api.RoomManager
 import com.turnip.rooms_api.RoomManager.Companion.AGORA_CLIENT_ROLE_AUDIENCE
 import com.turnip.rooms_api.listener.RoomAPIListener
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.chats_api.ChatsManagerApi
 import gg.turnip.chats_api.data.Message
 import gg.turnip.chats_api.data.UserInfo
@@ -172,6 +173,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
             }
             RoomAction.LEAVE_ROOM.name -> {
+                trackLeaveAudioLobbyEvent()
                 result = Service.START_NOT_STICKY
                 leaveChatChannel()
                 mRoomManager?.leaveChannel()
@@ -840,4 +842,25 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     private fun getMemberCount(): Int =
         if (membersList.isNullOrEmpty()) mRoomManager!!.getMemberCount() else membersList!!.size
 
+    fun trackLeaveAudioLobbyEvent() {
+        try {
+            val properties = listOf<Property>(
+                Property("club_id", mClubId),
+                Property("room_id", mRoomId),
+                Property("current_users", getMemberCount().toString())
+            )
+            AnalyticsApiImpl.trackOnFirebase(
+                baseContext,
+                Analytics.TA_LEAVE_AUDIO_LOBBY,
+                properties
+            )
+        } catch (exception: java.lang.Exception) {
+            AnalyticsApiImpl.trackOnFirebase(
+                baseContext,
+                Analytics.TA_LEAVE_AUDIO_LOBBY,
+                null
+            )
+        }
+    }
 }
+

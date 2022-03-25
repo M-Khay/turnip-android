@@ -150,7 +150,8 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 roomChatMessage.clientTimestamp,
                 roomChatMessage.profilePic,
                 false,
-                roomChatMessage.senderId
+                roomChatMessage.senderId,
+                role = roomChatMessage.role,
             )
         )
     }
@@ -222,7 +223,8 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                             roomChatMessage.senderId,
                             type = ChatMessageType.IMAGE.value,
                             status = MessageStatus.SENDING.value,
-                            objectProperties = roomChatMessage.objectProperties
+                            objectProperties = roomChatMessage.objectProperties,
+                            role = roomChatMessage.role
                         ),
                         imageChatMessageData
                     )
@@ -272,7 +274,8 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                             roomChatMessage.senderId,
                             type = ChatMessageType.FILE.value,
                             status = MessageStatus.SENDING.value,
-                            objectProperties = roomChatMessage.objectProperties
+                            objectProperties = roomChatMessage.objectProperties,
+                            role = roomChatMessage.role
                         ),
                         fileChatMessageData
                     )
@@ -403,9 +406,9 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         }
     }
 
-    fun deleteMessage(roomID: String?, clubId: String?, pushKey: String) {
+    fun deleteMessage(roomID: String?, clubId: String?, pushKey: String,objectKey: String?) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-            ?.deleteChatMessageNode(roomID, clubId, pushKey)
+            ?.deleteChatMessageNode(roomID, clubId, pushKey,objectKey)
     }
 
     fun getPushKeyForItem(pos: Int): String? {

@@ -28,7 +28,7 @@ import kotlinx.android.synthetic.main.fragment_club_settings.profile_icon
 
 class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.CreateNewRoomListener {
 
-    private val viewModel: ClubDetailsViewModel by viewModels(ownerProducer = {requireParentFragment()})
+    private val viewModel: ClubDetailsViewModel by viewModels(ownerProducer = {requireActivity()})
     private var clubDetails : ClubDetails? = null
 
     override fun onCreateView(

@@ -15,16 +15,35 @@ interface TurnipRealTimeApi {
     //firebase database
     fun subscribeToAudioRoomChild(channelKey: String?, childEventListener: ChildEventListener)
     fun unsubscribeToAudioRoomChild(channelKey: String?, childEventListener: ChildEventListener)
-    fun subscribeToAudioRoom(channelKey: String?, valueEventListener : ValueEventListener)
-    fun unsubscribeToAudioRoom(channelKey: String?, valueEventListener : ValueEventListener)
+    fun subscribeToAudioRoom(channelKey: String?, valueEventListener: ValueEventListener)
+    fun unsubscribeToAudioRoom(channelKey: String?, valueEventListener: ValueEventListener)
 
-    fun subscribeToWatchParty(key: String?, valueEventListener : ValueEventListener)
-    fun unsubscribeToWatchParty(key: String?, valueEventListener : ValueEventListener)
+    fun subscribeToWatchParty(key: String?, valueEventListener: ValueEventListener)
+    fun unsubscribeToWatchParty(key: String?, valueEventListener: ValueEventListener)
     fun loginWithFirebaseApp(firebaseToken: String)
-    fun updatePlayerInfo(roomID: String,info : WatchPartyPlayerInfo)
+    fun updatePlayerInfo(roomID: String, info: WatchPartyPlayerInfo)
 
     fun subscribeToRoomChat(
         channelKey: String?,
+        clubKey: String?,
+        childEventListener: ChildEventListener
+    )
+
+    fun unsubscribeToRoomChat(
+        channelKey: String?,
+        clubKey: String?,
+        childEventListener: ChildEventListener
+    )
+
+    fun subscribeToRoomFiles(
+        roomKey: String?,
+        clubKey: String?,
+        childEventListener: ChildEventListener
+    )
+
+
+    fun unsubscribeToRoomFiles(
+        roomKey: String?,
         clubKey: String?,
         childEventListener: ChildEventListener
     )
@@ -35,11 +54,7 @@ interface TurnipRealTimeApi {
         eventListener: ValueEventListener
     )
 
-    fun unsubscribeToRoomChat(
-        channelKey: String?,
-        clubKey: String?,
-        childEventListener: ChildEventListener
-    )
+
 
     fun unsubscribeToChatSlowMode(
         channelKey: String?,
@@ -49,18 +64,78 @@ interface TurnipRealTimeApi {
 
     fun sendMessage(roomID: String?, clubId: String?, roomChatMessage: ChatMessage)
 
-    fun sendImageMessage(roomID: String?, clubId: String?, roomChatMessage: ChatMessage, imageChatMessageData: ImageChatMessageData):Pair<String?,String?>?
-    fun sendFileMessage(roomID: String?, clubId: String?, roomChatMessage: ChatMessage, fileChatMessageData: FileChatMessageData):Pair<String?,String?>?
-    fun updateImageMessageData(roomID: String?, clubId: String?, roomChatMessage: ChatMessage, imageChatMessageData: ImageChatMessageData)
-    fun updateFileMessageData(roomID: String?, clubId: String?, roomChatMessage: ChatMessage, fileChatMessageData: FileChatMessageData)
-    fun updateImageMessageStatus(roomID: String?, clubId: String?, roomChatMessage: ChatMessage, imageChatMessageData: ImageChatMessageData)
-    fun updateFileMessageStatus(roomID: String?, clubId: String?, roomChatMessage: ChatMessage, fileChatMessageData: FileChatMessageData)
+    fun sendImageMessage(
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: ChatMessage,
+        imageChatMessageData: ImageChatMessageData
+    ): Pair<String?, String?>?
 
-    fun getImageMessageData(roomID: String?,clubId: String?,objectKey :String?,valueEventListener: ValueEventListener)
-    fun getFileMessageData(roomID: String?,clubId: String?,objectKey :String?,valueEventListener: ValueEventListener)
-    fun setReadOffsetForRoom(userId: String,roomID: String, clubId: String? , readOffsetChat: ReadOffsetChat)
+    fun sendFileMessage(
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: ChatMessage,
+        fileChatMessageData: FileChatMessageData
+    ): Pair<String?, String?>?
 
-    fun deleteChatMessageNode(roomID: String?, clubId: String?, pushKey: String)
+    fun updateImageMessageData(
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: ChatMessage,
+        imageChatMessageData: ImageChatMessageData
+    )
+
+    fun updateFileMessageData(
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: ChatMessage,
+        fileChatMessageData: FileChatMessageData
+    )
+
+    fun updateImageMessageStatus(
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: ChatMessage,
+        imageChatMessageData: ImageChatMessageData
+    )
+
+    fun updateFileMessageStatus(
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: ChatMessage,
+        fileChatMessageData: FileChatMessageData
+    )
+
+    fun getImageMessageData(
+        roomID: String?,
+        clubId: String?,
+        objectKey: String?,
+        valueEventListener: ValueEventListener
+    )
+
+
+    fun getChatMessage(
+        roomID: String?,
+        clubId: String?,
+        objectKey: String?,
+        onCompleteListener: OnCompleteListener<DataSnapshot?>
+    )
+
+    fun getFileMessageData(
+        roomID: String?,
+        clubId: String?,
+        objectKey: String?,
+        valueEventListener: ValueEventListener
+    )
+
+    fun setReadOffsetForRoom(
+        userId: String,
+        roomID: String,
+        clubId: String?,
+        readOffsetChat: ReadOffsetChat
+    )
+
+    fun deleteChatMessageNode(roomID: String?, clubId: String?, pushKey: String, objectKey: String?)
 
     fun getCurrentChatCount(channelKey: String?, clubId: String?, onCompleteListener: OnCompleteListener<DataSnapshot?>)
 

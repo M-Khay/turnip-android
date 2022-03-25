@@ -46,6 +46,10 @@
         <action
             android:id="@+id/action_StreamGameStartFragment_to_recordingOngoingFragment"
             app:destination="@id/recordingOngoingFragment" />
+        <action
+            android:id="@+id/action_StreamGameStartFragment_to_recordingListFragment"
+            app:destination="@id/recordingListFragment"
+            />
     </fragment>
 
     <fragment

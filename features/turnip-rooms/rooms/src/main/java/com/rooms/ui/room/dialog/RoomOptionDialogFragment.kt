@@ -24,6 +24,7 @@ class RoomOptionDialogFragment(
         fun reportRoom()
         fun chatSettingsClicked()
         fun auditLogClicked()
+        fun viewAllFilesClicked()
         fun onClickedViewAllPoll()
     }
 
@@ -83,6 +84,10 @@ class RoomOptionDialogFragment(
             listener.auditLogClicked()
             dismiss()
         }
+        tv_view_files.setOnClickListener {
+            listener.viewAllFilesClicked()
+            dismiss()
+        }
 
         viewAllPoll.setOnClickListener {
             listener.onClickedViewAllPoll()
@@ -113,7 +118,7 @@ class RoomOptionDialogFragment(
             chat_settings.visibility = View.GONE
             chat_settings_icon.visibility = View.GONE
             room_audit.visibility = View.GONE
-            room_audit.visibility = View.GONE
+            room_audit_icon.visibility = View.GONE
             viewAllPoll.visibility = View.GONE
             poll_icon.visibility = View.GONE
         }

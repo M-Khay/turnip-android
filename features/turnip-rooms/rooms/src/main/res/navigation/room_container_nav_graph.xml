@@ -204,6 +204,9 @@
         <action
             android:id="@+id/action_roomDetailsContainerFragment_to_roomAllPollsFragment"
             app:destination="@id/roomAllPollsFragment" />
+        <action
+            android:id="@+id/action_roomDetailsContainerFragment_to_roomFilesListFragment"
+            app:destination="@id/roomFilesListFragment" />
 
 
     </fragment>
@@ -313,6 +316,17 @@
             android:id="@+id/action_roomAllPollsFragment_to_pollsResponseFragment"
             app:destination="@id/pollsResponseFragment" />
 
+    </fragment>
+    <fragment
+        android:id="@+id/roomFilesListFragment"
+        android:name="com.rooms.ui.room.files.RoomFilesListFragment"
+        android:label="RoomFilesListFragment" >
+        <argument
+            android:name="roomId"
+            app:argType="string" />
+        <argument
+            android:name="clubId"
+            app:argType="string" />
     </fragment>
 
 

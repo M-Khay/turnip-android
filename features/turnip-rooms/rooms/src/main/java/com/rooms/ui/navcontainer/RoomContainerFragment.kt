@@ -154,7 +154,6 @@ class RoomContainerFragment : Fragment(), ActivityCompat.OnRequestPermissionsRes
                 }
             } else {
                 mNavController?.navigateUp()
-                isRoomDeeplink(intent)
             }
             return true
         } catch (e : Exception) {

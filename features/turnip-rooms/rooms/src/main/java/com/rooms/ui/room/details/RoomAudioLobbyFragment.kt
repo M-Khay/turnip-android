@@ -3,7 +3,9 @@ package com.rooms.ui.room.details
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.os.*
+import android.os.Build
+import android.os.Bundle
+import android.os.Parcelable
 import android.text.TextUtils
 import android.util.Log
 import android.view.LayoutInflater
@@ -53,6 +55,7 @@ import com.rooms.util.RoomPrefsUtil.getUID
 import com.skydoves.balloon.Balloon
 import com.skydoves.balloon.balloon
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.EventType
 import gg.turnip.realtime.TurnipRealTimeApi
@@ -84,7 +87,7 @@ const val ROOM_DETAILS_ARGS = "ROOM_DETIALS_ARGS"
 
 class RoomAudioLobbyFragment : BaseNavFragment() {
 
-    private val viewModel: RoomAudioLobbyViewModel by viewModels(ownerProducer = {requireParentFragment()})
+    private val viewModel: RoomAudioLobbyViewModel by viewModels(ownerProducer = { requireParentFragment() })
     private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
 
@@ -98,7 +101,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private var mRooMembersViewAdapter: RoomMembersViewAdapter? = null
     private var isJoined = false
 
-    private var reactionBalloon : Balloon? = null
+    private var reactionBalloon: Balloon? = null
     private val moreOptionsBalloon by balloon(RoomActionOptions::class)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -207,7 +210,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     override fun onResume() {
         super.onResume()
-        AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_ENTER_AUDIO_LOBBY_V2, null)
+        trackEnterAudioLobbyEvent()
         updateView()
     }
 
@@ -345,7 +348,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private fun wireObservers() {
 
-        viewModel.memberRaiseHandResponse.observe(viewLifecycleOwner, {
+        viewModel.memberRaiseHandResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success -> {
                     binding.controlsView.hand_control.isEnabled = true
@@ -358,69 +361,69 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     binding.controlsView.hand_control.isEnabled = true
                 }
             }
-        })
+        }
 
         roomContainerViewModel.roomDetails.observe(
-            viewLifecycleOwner,
-            { state ->
-                when (state) {
-                    is Success<RoomDetailsResponse> -> {
-                        binding.roomContainerSwipe.isRefreshing = false
-                        roomInfo = state.data.data
-                        setUpReactionView()
-                        updateMicStatus()
-                        updateSettingsView()
-                        binding.errorView.visibility = View.GONE
-                        binding.roomDetailsContainer.visibility = View.VISIBLE
-                        if (roomInfo != null) {
-                            if (roomInfo?.roomEntryAllowed == false) {
-                                // if payment or registration is required,
-                                // show locked view
-                                if (roomInfo?.isBanned == true) {
-                                    locked_state_view.visibility = View.VISIBLE
-                                } else if (roomInfo?.hasRegistration == true) {
-                                    getRegistrationItemDetails()?.run {
-                                        if (registrationRequired || price > 0)
-                                            locked_state_view.visibility = View.VISIBLE
-                                    }
+            viewLifecycleOwner
+        ) { state ->
+            when (state) {
+                is Success<RoomDetailsResponse> -> {
+                    binding.roomContainerSwipe.isRefreshing = false
+                    roomInfo = state.data.data
+                    setUpReactionView()
+                    updateMicStatus()
+                    updateSettingsView()
+                    binding.errorView.visibility = View.GONE
+                    binding.roomDetailsContainer.visibility = View.VISIBLE
+                    if (roomInfo != null) {
+                        if (roomInfo?.roomEntryAllowed == false) {
+                            // if payment or registration is required,
+                            // show locked view
+                            if (roomInfo?.isBanned == true) {
+                                locked_state_view.visibility = View.VISIBLE
+                            } else if (roomInfo?.hasRegistration == true) {
+                                getRegistrationItemDetails()?.run {
+                                    if (registrationRequired || price > 0)
+                                        locked_state_view.visibility = View.VISIBLE
                                 }
+                            }
 
-                                // else if roomEntryAllowed is false due to limited slot entry do nothing.
-                                // we already make a background API call in RoomContainerFragment to buy a slot.
-                                // Updated data will be available if, on that API call back and
-                                // and the below else case will get executed.
+                            // else if roomEntryAllowed is false due to limited slot entry do nothing.
+                            // we already make a background API call in RoomContainerFragment to buy a slot.
+                            // Updated data will be available if, on that API call back and
+                            // and the below else case will get executed.
+                        } else {
+                            if (roomInfo?.isBanned == true) {
+                                locked_state_view.visibility = View.VISIBLE
                             } else {
-                                if (roomInfo?.isBanned == true) {
-                                    locked_state_view.visibility = View.VISIBLE
-                                } else {
-                                    rtmToken = roomInfo?.rtmToken
-                                    joinAudioLobby()
-                                }
+                                rtmToken = roomInfo?.rtmToken
+                                joinAudioLobby()
                             }
                         }
                     }
-                    is Loading -> {
-                        entering_room?.visibility = View.VISIBLE
-                        Log.d(TAG, "room details Loading ")
-                        binding.roomContainerSwipe.isRefreshing = true
-                    }
-                    is Failed -> {
-                        onApiError()
-                        binding.roomContainerSwipe.isRefreshing = false
-                    }
-                    else -> {
-                        binding.roomContainerSwipe.isRefreshing = false
-                    }
                 }
-            })
+                is Loading -> {
+                    entering_room?.visibility = View.VISIBLE
+                    Log.d(TAG, "room details Loading ")
+                    binding.roomContainerSwipe.isRefreshing = true
+                }
+                is Failed -> {
+                    onApiError()
+                    binding.roomContainerSwipe.isRefreshing = false
+                }
+                else -> {
+                    binding.roomContainerSwipe.isRefreshing = false
+                }
+            }
+        }
 
-        viewModel.roomStatusEvent.observe(viewLifecycleOwner, {
+        viewModel.roomStatusEvent.observe(viewLifecycleOwner) {
             updateView(it)
-        })
-        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, {
+        }
+        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner) {
             onPusherRoomEvent(it.getContentIfNotHandled())
-        })
-        roomContainerViewModel.audioLobbySetting.observe(viewLifecycleOwner, { state ->
+        }
+        roomContainerViewModel.audioLobbySetting.observe(viewLifecycleOwner) { state ->
             when (state) {
                 is Success<RoomDetailsResponse> -> {
                     loading_view.visibility = View.GONE
@@ -433,19 +436,21 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
                 }
             }
-        })
+        }
     }
 
     private fun toggleAudienceHand() {
         roomInfo?.let {
             viewModel.raiseHandForRoom(handRaised.not(), it._id, requireContext())
         }
+        trackRaiseHandEvent(if (handRaised) Analytics.TA_RAISE_HAND_EVENT else Analytics.TA_LOWER_HAND_EVENT)
     }
 
     private fun raiseHandToggleSuccess() {
         handRaised = !handRaised
         binding.controlsView.hand_control.isActivated = handRaised
     }
+
 
     private fun joinAudioLobby() {
         locked_state_view.visibility = View.GONE
@@ -471,7 +476,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         }
         binding.controlsView.visibility = View.VISIBLE
     }
-    
+
     private fun subscribeToFirebaseDB() {
         roomContainerViewModel.subscribeToFirebaseDB(args?.channelKey, args?.clubId,object : RoomDetailsContainerViewModel.MembersEventListener {
             override fun onMemberJoined(memberInfo: RoomMemberInfo) {
@@ -479,20 +484,20 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 onMemberCountUpdated()
             }
 
-            override fun onMemberLeft(memberInfo: RoomMemberInfo) {
-                mRooMembersViewAdapter?.onMemberLeft(memberInfo)
-                onMemberCountUpdated()
-            }
-
-            override fun onMemberUpdated(memberInfo: RoomMemberInfo) {
-                mRooMembersViewAdapter?.onMemberUpdated(memberInfo)
-                if (uid == memberInfo.agoraUid && (memberInfo.publisher != roomInfo?.publisher || memberInfo.role != roomInfo?.role)) {
-                    roomInfo?.updateDataOnMemberUpdated(memberInfo)
-                    updateView()
+                override fun onMemberLeft(memberInfo: RoomMemberInfo) {
+                    mRooMembersViewAdapter?.onMemberLeft(memberInfo)
+                    onMemberCountUpdated()
                 }
-            }
 
-        })
+                override fun onMemberUpdated(memberInfo: RoomMemberInfo) {
+                    mRooMembersViewAdapter?.onMemberUpdated(memberInfo)
+                    if (uid == memberInfo.agoraUid && (memberInfo.publisher != roomInfo?.publisher || memberInfo.role != roomInfo?.role)) {
+                        roomInfo?.updateDataOnMemberUpdated(memberInfo)
+                        updateView()
+                    }
+                }
+
+            })
     }
 
     private fun onMemberCountUpdated() {
@@ -621,20 +626,20 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun onEmojiIconClicked() {
-        updateExpandIcon(true,true)
+        updateExpandIcon(true, true)
         reactionBalloon?.showAlignBottom(expand_options, 140, -16)
     }
 
     private fun onRaisedHandClicked() {
         RaisedHandBottomSheet.newInstance(roomContainerViewModel.audienceList,
             object : RaisedHandAdapter.ItemClickListener {
-            override fun makeSpeakerClicked(roomMemberInfo: RoomMemberInfo) {
-                changeUserRole(
-                    userId = roomMemberInfo.id,
-                    isPublisher = roomMemberInfo.publisher.not()
-                )
-            }
-        }).show(childFragmentManager,"RaisedHandBottomSheet")
+                override fun makeSpeakerClicked(roomMemberInfo: RoomMemberInfo) {
+                    changeUserRole(
+                        userId = roomMemberInfo.id,
+                        isPublisher = roomMemberInfo.publisher.not()
+                    )
+                }
+            }).show(childFragmentManager, "RaisedHandBottomSheet")
     }
 
     private fun showMoreOptions() {
@@ -642,7 +647,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         moreOptionsBalloon?.showAlignBottom(expand_options, 140, -16)
     }
 
-    private fun updateExpandIcon(optionsOpened : Boolean, reactionsOpened : Boolean) {
+    private fun updateExpandIcon(optionsOpened: Boolean, reactionsOpened: Boolean) {
         val resource = when {
             reactionsOpened -> {
                 R.drawable.ic_emoji_icon_active
@@ -663,7 +668,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private fun updateSettingsView() {
         roomInfo?.let { roomInfo ->
-            binding.controlsView.watch_party_button.visibility = if (RoomCommonUtils.canAddWatchParty(roomInfo.permissions)) View.VISIBLE else View.GONE
+            binding.controlsView.watch_party_button.visibility =
+                if (RoomCommonUtils.canAddWatchParty(roomInfo.permissions)) View.VISIBLE else View.GONE
             if (isRoomModerator() && roomInfo.hasAudience) {
                 binding.controlsView.expand_options.visibility = View.VISIBLE
                 binding.controlsView.audio_room_reactions.visibility = View.GONE
@@ -696,7 +702,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun onLeaveChannelClick() {
-        AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_LEAVE_AUDIO_LOBBY, null)
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = RoomService.RoomAction.LEAVE_ROOM.name
         })
@@ -744,7 +749,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     fun sendUserReport(userId: String, issue: String) {
         val reportUserRequest = ReportUserRequest(issue)
         roomInfo?._id?.let {
-            RoomUserReportFragment.newInstance(reportUserRequest, it, userId).show(childFragmentManager, tag)
+            RoomUserReportFragment.newInstance(reportUserRequest, it, userId)
+                .show(childFragmentManager, tag)
         }
     }
 
@@ -840,13 +846,18 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     fun blockUser(userName: String?) {
-        BlockUserBottomSheet.newInstance(userName?:"user", object : BlockUserBottomSheet.BlockUSerBottomSheetListener{
-            override fun showBlockUserNotification(userName: String?) {
-                (parentFragment as RoomDetailsContainerFragment).showInternalNotificationView("$userName is blocked and won’t be able to see your profile or send you a direct message.",R.color.turnipLightYellow )
+        BlockUserBottomSheet.newInstance(
+            userName ?: "user",
+            object : BlockUserBottomSheet.BlockUSerBottomSheetListener {
+                override fun showBlockUserNotification(userName: String?) {
+                    (parentFragment as RoomDetailsContainerFragment).showInternalNotificationView(
+                        "$userName is blocked and won’t be able to see your profile or send you a direct message.",
+                        R.color.turnipLightYellow
+                    )
 
-            }
+                }
 
-        }).show(childFragmentManager,tag)
+            }).show(childFragmentManager, tag)
     }
 
     fun changeOtherMemberAudioVolume(uid: String, agorId: Int, volume: Int) {
@@ -893,11 +904,43 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         roomInfo?.registrationDetails?.firstOrNull { it.type == "roomEntry" }
 
     private fun showWatchParty() {
-        AddWatchPartyDialogFragment().show(childFragmentManager,tag)
+        AddWatchPartyDialogFragment().show(childFragmentManager, tag)
     }
 
     fun addWatchParty(link: String) {
-        roomContainerViewModel.createWatchParty(args!!.roomID,link,getString(R.string.default_watchparty_title))
+        roomContainerViewModel.createWatchParty(
+            args!!.roomID,
+            link,
+            getString(R.string.default_watchparty_title)
+        )
     }
+
+    fun trackRaiseHandEvent(eventName: String) {
+        roomInfo?.let {
+            val properties = listOf<Property>(
+                Property("club_id", it.club?._id ?: ""),
+                Property("room_id", it._id),
+                Property("current_users", roomContainerViewModel.getMembersCount().toString())
+            )
+            context?.let { it -> AnalyticsApiImpl.trackOnFirebase(it, eventName, properties) }
+        }
+    }
+
+    fun trackEnterAudioLobbyEvent() {
+
+        roomInfo?.let {
+            val properties = listOf<Property>(
+                Property("club_id", it.club?._id ?: ""),
+                Property("room_id", it._id),
+                Property("current_users", roomContainerViewModel.getMembersCount().toString())
+            )
+            AnalyticsApiImpl.trackOnFirebase(
+                requireContext(),
+                Analytics.TA_ENTER_AUDIO_LOBBY_V2,
+                properties
+            )
+        }
+    }
+
 
 }

@@ -105,6 +105,14 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
     override fun subscribeToRoomChat(channelKey: String?,clubKey : String?, childEventListener: ChildEventListener) {
         firebaseDatabaseManager.subscribeToRoomChat(channelKey, clubKey, childEventListener)
     }
+    override fun subscribeToRoomFiles(roomKey: String?,clubKey : String?, childEventListener: ChildEventListener) {
+        firebaseDatabaseManager.subscribeToRoomFiles(roomKey, clubKey, childEventListener)
+    }
+
+    override fun unsubscribeToRoomFiles(roomKey: String?,clubKey : String?, childEventListener: ChildEventListener) {
+        firebaseDatabaseManager.unsubscribeToRoomFiles(roomKey, clubKey, childEventListener)
+    }
+
 
     override fun subscribeToChatSlowMode(
         channelKey: String?,
@@ -187,13 +195,16 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
   override fun getFileMessageData(roomID: String?, clubId: String?,objectKey: String?,valueEventListener: ValueEventListener) {
           firebaseDatabaseManager.getFileMessageData(roomID,clubId,objectKey, valueEventListener)
     }
+    override fun getChatMessage(roomID: String?, clubId: String?,pushKey : String?, onCompleteListener: OnCompleteListener<DataSnapshot?>) {
+          firebaseDatabaseManager.getChatMessage(roomID,clubId,pushKey, onCompleteListener)
+    }
 
     override fun setReadOffsetForRoom(userId: String,roomID: String, clubId: String? , readOffsetChat: ReadOffsetChat) {
         firebaseDatabaseManager.setReadOffsetForRoom(userId, roomID, clubId, readOffsetChat)
     }
 
-    override fun deleteChatMessageNode(roomID: String?, clubId: String?, pushKey: String) {
-        firebaseDatabaseManager.deleteChatMessageNode(roomID, clubId, pushKey)
+    override fun deleteChatMessageNode(roomID: String?, clubId: String?, pushKey: String,objectKey: String?) {
+        firebaseDatabaseManager.deleteChatMessageNode(roomID, clubId, pushKey,objectKey)
     }
 
     override fun getCurrentChatCount(channelKey: String?, clubId: String?, onCompleteListener: OnCompleteListener<DataSnapshot?>){

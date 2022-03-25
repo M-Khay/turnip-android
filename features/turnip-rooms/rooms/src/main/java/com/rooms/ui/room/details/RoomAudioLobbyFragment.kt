@@ -443,13 +443,12 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         roomInfo?.let {
             viewModel.raiseHandForRoom(handRaised.not(), it._id, requireContext())
         }
+        trackRaiseHandEvent(if (handRaised) Analytics.TA_RAISE_HAND_EVENT else Analytics.TA_LOWER_HAND_EVENT)
     }
 
     private fun raiseHandToggleSuccess() {
-
         handRaised = !handRaised
         binding.controlsView.hand_control.isActivated = handRaised
-        trackRaiseHandEvent(if (handRaised) Analytics.TA_RAISE_HAND_EVENT else Analytics.TA_LOWER_HAND_EVENT)
     }
 
 
@@ -925,7 +924,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 Property("room_id", it._id),
                 Property("current_users", roomContainerViewModel.getMembersCount().toString())
             )
-            AnalyticsApiImpl.trackOnFirebase(requireContext(), eventName, properties)
+            context?.let { it -> AnalyticsApiImpl.trackOnFirebase(it, eventName, properties) }
         }
     }
 

@@ -17,10 +17,13 @@ import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import com.rooms.network.data.poll.PollSummary
 import com.rooms.network.data.poll.PollSummaryResponse
+import com.rooms.network.data.poll.PollUserData
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.room.polls.response.PollResponseBottomsheet
 import com.turnipstyle.UiUtil.getScreenWidth
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_polls_responses.*
+import kotlinx.android.synthetic.main.item_summary_poll_users.view.*
 import java.lang.Error
 
 class PollsResponseFragment : BaseNavFragment() {
@@ -126,10 +129,20 @@ class PollsResponseFragment : BaseNavFragment() {
                     Glide.with(requireContext()).load(it.userList[i].profilePic).circleCrop().into(view)
                     imageViewContainer.addView(view)
                 }
+                usersView.view_all_tv.visibility = View.VISIBLE
+                usersView.view_all_tv.setOnClickListener { view ->
+                    showAllResponses(it.userList,it.text)
+                }
+            } else {
+                usersView.view_all_tv.visibility = View.GONE
             }
 
             answers_details_container.addView(usersView)
         }
+    }
+
+    private fun showAllResponses(userList: List<PollUserData>, title: String) {
+        PollResponseBottomsheet.newInstance(userList,title).show(childFragmentManager,"PollResponseBottomsheet")
     }
 
     companion object {

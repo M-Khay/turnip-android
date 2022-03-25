@@ -128,7 +128,7 @@ class PollViewHolder(val context: Context, val itemView : View, val isAdmin: Boo
             setMargins(0,16,0,16)
         }
 
-        val maxFillViewWidth : Int= (UiUtil.getScreenWidth() * 0.6).toInt()
+        val maxFillViewWidth : Int= (UiUtil.getScreenWidth() * 0.8).toInt()
 
         itemView.optionsContainer.removeAllViews()
         data.options?.values?.forEach {

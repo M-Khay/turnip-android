@@ -147,7 +147,7 @@
             android:id="@+id/create_poll"
             android:layout_width="@dimen/forty_dp"
             android:layout_height="@dimen/forty_dp"
-            android:src="@drawable/ic_create_poll"
+            android:src="@drawable/ic_add_poll"
             android:visibility="visible"
             android:layout_marginEnd="@dimen/twelve_dp"
             app:layout_constraintBottom_toBottomOf="parent"

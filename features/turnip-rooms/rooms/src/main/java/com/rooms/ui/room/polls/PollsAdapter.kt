@@ -105,16 +105,18 @@ class PollViewHolder(val context: Context, val itemView : View, val isAdmin: Boo
             setMargins(0, 16, 0, 16)
         }
 
-        data.options?.values?.forEach {
+        val optionsListSorted = data.options?.toSortedMap(compareBy { it })
+
+        optionsListSorted?.forEach {
             val option = LinearLayout.inflate(
                 context,
                 R.layout.item_option_poll,
                 null
             ) as LinearLayout
             option.layoutParams = params
-            option.findViewById<TextView>(R.id.option_text).text = it.text
+            option.findViewById<TextView>(R.id.option_text).text = it.value.text
             option.setOnClickListener { view ->
-                onPollOptionSelected(data._id, it._id)
+                onPollOptionSelected(data._id, it.value._id)
             }
             itemView.optionsContainer.addView(option)
             itemView.vote_ended_et.visibility = View.GONE
@@ -131,7 +133,9 @@ class PollViewHolder(val context: Context, val itemView : View, val isAdmin: Boo
         val maxFillViewWidth : Int= (UiUtil.getScreenWidth() * 0.8).toInt()
 
         itemView.optionsContainer.removeAllViews()
-        data.options?.values?.forEach {
+        val optionsListSorted = data.options?.toSortedMap(compareBy { it })
+
+        optionsListSorted?.forEach {
             val option = LinearLayout.inflate(
                 context,
                 R.layout.item_voted_poll_option,
@@ -140,14 +144,14 @@ class PollViewHolder(val context: Context, val itemView : View, val isAdmin: Boo
             option.layoutParams = params
 
 
-            val votePercent : Int = if(data.responseCount > 0) (it.count * 100)/data.responseCount else 0
+            val votePercent : Int = if(data.responseCount > 0) (it.value.count * 100)/data.responseCount else 0
             option.findViewById<TextView>(R.id.vote_percent).text = "${votePercent}%"
-            option.findViewById<TextView>(R.id.option_text).text = it.text
+            option.findViewById<TextView>(R.id.option_text).text = it.value.text
 
             val bgView = option.findViewById<View>(R.id.fill_background)
             bgView.layoutParams.width  = (maxFillViewWidth * Math.max(votePercent,2))/100
 
-            if (data.userResponse.option == it._id) {
+            if (data.userResponse.option == it.value._id) {
                 bgView.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_round_corner_accent_4dp,null)
             }
             itemView.optionsContainer.addView(option)

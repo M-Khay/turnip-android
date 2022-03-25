@@ -97,6 +97,7 @@ class RoomAllPollsFragment : BaseNavFragment() {
     }
 
     private fun populatePolls(polls: MutableList<PollInfoData>) {
+        polls.sortByDescending { it._id }
         mPollsAdapter?.updateItems(polls)
     }
 

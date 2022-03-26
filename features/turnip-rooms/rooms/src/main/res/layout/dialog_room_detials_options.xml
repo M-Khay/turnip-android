@@ -46,7 +46,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="24dp"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/edit_icon"
+                app:layout_constraintTop_toBottomOf="@id/ic_view_files"
                 app:srcCompat="@drawable/ic_solid_poll_grey" />
 
             <TextView

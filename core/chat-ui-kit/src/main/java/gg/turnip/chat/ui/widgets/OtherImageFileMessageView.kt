@@ -24,6 +24,7 @@ import gg.turnip.chat.ui.R
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.ui.databinding.SbViewOtherFileImageMessageComponentBinding
 import gg.turnip.chat.util.DateTimeUtil
+import gg.turnip.chat.util.MessageCommonUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
@@ -55,7 +56,8 @@ class OtherImageFileMessageView @JvmOverloads constructor(
     }
 
     override fun drawMessage(message: RoomChatMessage) {
-        binding!!.userName.text = message.sender
+//        binding!!.userName.text = message.sender
+        MessageCommonUtil.getRoomDisplayName(context,message.role,message.sender,binding?.userName!!)
 
         var screenWidthDp = resources.displayMetrics.run { widthPixels }
         screenWidthDp -= 324

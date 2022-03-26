@@ -66,6 +66,10 @@ object RoomCommonUtils {
         return permissions.firstOrNull { it == "changeRole_club" } != null
     }
 
+    fun hasPrivilegeChatPermission(permissions : List<String>?) : Boolean {
+        return permissions?.firstOrNull { it == "privilegedChat_room" } != null
+    }
+
     fun isAdmin(role: String): Boolean {
         return role == "admin"
     }

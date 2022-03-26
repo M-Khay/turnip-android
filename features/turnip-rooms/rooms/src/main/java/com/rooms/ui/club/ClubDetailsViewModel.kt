@@ -8,6 +8,8 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
+import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
+import com.rooms.network.data.clubsettings.UpdateClubRequestBody
 import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.roomsettings.UpdateRoomRequestBody
@@ -158,8 +160,8 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
                     StatefulResponseHandler(_clubDetailsUpdateResponse) {
                         repository.updateClubDetails(
                             clubId,
-                            UpdateRoomInfoRequest(
-                                UpdateRoomRequestBody(
+                            UpdateClubInfoRequest(
+                                UpdateClubRequestBody(
                                     "Club",
                                     roomName,
                                     thumbnail

@@ -842,7 +842,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                     it.thumbnailUrl,
                     it.inviteDynamicLink,
                     it.permissions.toTypedArray(),
-                    RoomCommonUtils.isOwner(it.role)
+                    RoomCommonUtils.isOwner(it.role),
+                    it.privilegedChat
                 )
             )
         }

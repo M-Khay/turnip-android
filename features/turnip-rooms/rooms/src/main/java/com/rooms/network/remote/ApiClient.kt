@@ -6,6 +6,8 @@ import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
+import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
+import com.rooms.network.data.clubsettings.UpdateClubRequestBody
 import com.rooms.network.data.donation.SendDonationRequest
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.editroom.EditRoomInfoRequest
@@ -40,7 +42,7 @@ class ApiClient(context: Context) {
 
     // private var testUrl = "https://7998ad8b-adbf-479c-a259-bd951a33c8bf.mock.pstmn.io/"
     private var baseUrl =
-        if (gg.turnip.streamer.BuildConfig.DEBUG) "https://fortnite.turnip.gg/" else "https://asphalt.turnip.gg"
+        if (gg.turnip.streamer.BuildConfig.DEBUG) "https://asphalt.turnip.gg/" else "https://asphalt.turnip.gg"
 
 
     init {
@@ -51,9 +53,8 @@ class ApiClient(context: Context) {
     private fun initRetrofit(context: Context): Retrofit {
 
         var interceptor  = HttpLoggingInterceptor().apply {
-
             // todo changes based on url, only keep it Leve.None for S3 url upload request Otherwise keep it to Level.Body
-                level = HttpLoggingInterceptor.Level.NONE
+                level = HttpLoggingInterceptor.Level.BODY
 
             }
         val client = OkHttpClient.Builder()
@@ -160,7 +161,7 @@ class ApiClient(context: Context) {
     suspend fun updateRoomDetails(roomId: String, updateRoomInfoRequest: UpdateRoomInfoRequest) =
         apiService.updateRoomDetails(roomId, updateRoomInfoRequest)
 
-    suspend fun updateClubDetails(clubId: String, updateClubInfoRequest: UpdateRoomInfoRequest) =
+    suspend fun updateClubDetails(clubId: String, updateClubInfoRequest: UpdateClubInfoRequest) =
         apiService.updateClubDetails(clubId, updateClubInfoRequest)
 
     suspend fun muteUserInRoom(roomId: String, userId: String) =

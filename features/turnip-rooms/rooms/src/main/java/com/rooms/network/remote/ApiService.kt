@@ -5,6 +5,7 @@ import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.audit.AuditDataResponse
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
+import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.createroom.CreateRoomResponse
 import com.rooms.network.data.donation.GetDonationResponse
 import com.rooms.network.data.donation.SendDonationRequest
@@ -142,7 +143,7 @@ interface ApiService {
     suspend fun toggleSlowModeForChats( @Path("roomId") roomId : String, @Body slowModelRequest: ToggleSlowModelRequest) : Response<RoomDetailsResponse>
 
     @PATCH(ApiConstant.UPDATE_CLUB_DETAILS)
-    suspend fun updateClubDetails( @Path("clubId") roomId : String, @Body updateRoomInfoRequest: UpdateRoomInfoRequest): Response<Any>
+    suspend fun updateClubDetails( @Path("clubId") roomId : String, @Body updateClubInfoRequest: UpdateClubInfoRequest): Response<Any>
 
     @POST(ApiConstant.LEAVE_CLUB)
     suspend fun leaveClub( @Path("clubId") clubId: String): Response<Any>

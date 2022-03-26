@@ -589,6 +589,10 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         sameChatTimeOut = RoomRemoteConfigHelper.getDouble(KEY_SAME_CHAT_TIMEOUT)?.toInt()
             ?: 30
         roomChatVieModel.setSameChatTimeOut(sameChatTimeOut)
+
+        if(roomInfo?.privilegedChat == true){
+          enablePriviligeChatMode()
+        }
     }
 
     private fun EditText.maxLength(max: Int) {
@@ -955,7 +959,19 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         })
 
 
+        roomChatVieModel.privilegedChatModeValue.observe(viewLifecycleOwner, Observer {
+            when(it){
+                true->{
+                    enablePriviligeChatMode()
+                }
+                false->{
+                    disablePriviligeChatMode()
+                }
+            }
+        })
+
     }
+
 
 
     private fun subscribeToPusher() {
@@ -1178,6 +1194,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         submit_btn.isClickable = true
         roomChatVieModel.setIsSlowModeTimeOver(true)
 
+
     }
 
     private fun showChatInputError(show: Boolean, errorMessage: String?) {
@@ -1381,6 +1398,18 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             }).show(childFragmentManager, tag)
     }
 
+
+    private fun disablePriviligeChatMode() {
+        reply_in_chat_disabled.visibility= View.GONE
+
+    }
+
+    private fun enablePriviligeChatMode() {
+        if(RoomCommonUtils.hasPrivilegeChatPermission(roomInfo?.permissions).not()){
+            reply_in_chat_disabled.visibility= View.VISIBLE
+        }
+
+    }
 
     fun trackSendChatEvent(eventName: String, textSent: String) {
         roomInfo?.let {

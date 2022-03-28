@@ -21,8 +21,8 @@ public enum MessageType {
     int value;
 
     MessageType(String type, int value) {
-        this.value = value;
         this.type = type;
+        this.value = value;
     }
 
     public int getValue() {
@@ -30,6 +30,12 @@ public enum MessageType {
     }
 
     public static MessageType from(String type) {
+        //  TODO
+        //  remove this type == null hack, this is only
+        //  because in older version of our app when sending messages we were not sending type, and hence it was coming out to be null.
+        if(type == null){
+            return VIEW_TYPE_USER_MESSAGE_OTHER;
+        }
         for (MessageType t : values()) {
             if (type != null)
                 if (t.type.equalsIgnoreCase(type)) {

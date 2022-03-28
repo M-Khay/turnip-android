@@ -837,6 +837,10 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             }
             return@setOnTouchListener false
         }
+
+        reply_in_chat_disabled.setOnClickListener {
+
+        }
     }
 
 

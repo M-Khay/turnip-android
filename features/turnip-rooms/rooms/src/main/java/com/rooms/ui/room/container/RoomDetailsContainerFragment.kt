@@ -150,10 +150,12 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             val width = getScreenWidth()
             Log.d(TAG, "updateOnOrientation: height $height width : $width")
             params.height = height - dpToPx(60f, requireContext())
+            poll_count_container.visibility = View.GONE
         } else {
             params.height = FrameLayout.LayoutParams.WRAP_CONTENT
             info_container.visibility = View.VISIBLE
             viewPager.visibility = View.VISIBLE
+            poll_count_container.visibility = if (roomDetailsContainerViewModel.isPollsAdded()) View.VISIBLE else View.GONE
         }
         customPlayerUiController?.toggleFullScreen()
         youtube_player_view_container.layoutParams = params
@@ -516,12 +518,13 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 }
             }
             if (notVotedPolls == 0) {
-                poll_count_container.visibility = View.VISIBLE
                 poll_count.visibility = View.GONE
             } else {
-                poll_count_container.visibility = View.VISIBLE
                 poll_count.text = notVotedPolls.toString()
                 poll_count.visibility = View.VISIBLE
+            }
+            if (isLandscapeMode(this).not()) {
+                poll_count_container.visibility = View.VISIBLE
             }
 
         }

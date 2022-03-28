@@ -317,7 +317,10 @@
     <string name="copy_chat">Copy</string>
     <string name="delete_chat">Delete</string>
     <string name="save_file">Save</string>
-    <string name="anyone_can_post">Anyone can post?</string>
+    <string name="anyone_can_post">All Members can Post?</string>
+    <string name="anyone_can_post_disbale_note">Only owner &amp; admins can send messages</string>
+    <string name="anyone_can_post_enable_note">Everyone can send chats, images, etc.</string>
+    <string name="reply_in_chat_disabled_text">Sending messages is not allowed in this room.</string>
     <string name="chat_max_limit_text">Character limit reached</string>
     <string name="slow_more_alert_text">Slow mode is enabled.</string>
     <string name="chat_max_time_limit">Wait %d sec before sending same message</string>

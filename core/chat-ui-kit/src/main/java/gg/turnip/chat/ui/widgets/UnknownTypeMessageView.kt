@@ -22,6 +22,7 @@ import com.google.firebase.database.ValueEventListener
 import gg.turnip.chat.ui.R
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.ui.databinding.SbViewUnknowMessageComponentBinding
+import gg.turnip.chat.util.DateTimeUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
@@ -61,6 +62,8 @@ class UnknownTypeMessageView @JvmOverloads constructor(
                 )
                 .into(binding!!.userImage)
             binding!!.message.text = "Unsupported Message.\n \nPlease update your app to view message.\nhttps://play.google.com/store/apps/details?id=gg.turnip.android"
+            binding!!.timeStamp.text = DateTimeUtil.getChatMessageTimeStamp(message.clientTimestamp)
+
         }
 
 

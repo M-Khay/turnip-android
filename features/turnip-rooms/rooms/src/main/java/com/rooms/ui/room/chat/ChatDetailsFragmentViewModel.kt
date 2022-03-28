@@ -34,6 +34,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
 
     val roomChatFirebaseData: MutableLiveData<MutableList<RoomChatMessage>> = MutableLiveData()
     val chatSlowModeValue: MutableLiveData<Boolean> = MutableLiveData()
+    val privilegedChatModeValue: MutableLiveData<Boolean> = MutableLiveData()
 
 
     private var lastSentMessage: RoomChatMessage? = null
@@ -60,6 +61,19 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
 
         override fun onCancelled(error: DatabaseError) {
             Log.e(TAG, "Event Listener  Can't listen to query $error", error.toException())
+        }
+
+    }
+
+    private val privilegedChatValueListener: ValueEventListener = object : ValueEventListener {
+        override fun onDataChange(snapshot: DataSnapshot) {
+            val value = snapshot.getValue(Boolean::class.java)
+            privilegedChatModeValue.value = value
+            Log.d(TAG, "PrivilegedChatValue Event Listener onChildChanged:  ${snapshot}")
+        }
+
+        override fun onCancelled(error: DatabaseError) {
+            Log.e(TAG, "PrivilegedChatValue  Event Listener  Can't listen to query $error", error.toException())
         }
 
     }
@@ -124,10 +138,15 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
             ?.subscribeToRoomChat(channelKey, clubId, roomChatChildListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.subscribeToChatSlowMode(channelKey, clubId, slowModeValueListener)
+    TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.subscribeToPrivilegedChatMode(channelKey, clubId, privilegedChatValueListener)
+
 
         this.roomId = channelKey
         this.clubId = clubId
     }
+
+
 
 
     fun unSubscribeToFirebaseDB(channelKey: String?, clubId: String?) {
@@ -136,6 +155,10 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
 
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.unsubscribeToChatSlowMode(channelKey, clubId, slowModeValueListener)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.unsubscribeToPrivilegedChatMode(channelKey, clubId, privilegedChatValueListener)
+
+
     }
 
     fun sendMessage(roomID: String?, clubId: String?, roomChatMessage: RoomChatMessage) {

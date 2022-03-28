@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.TextView
 import androidx.databinding.DataBindingUtil
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
@@ -17,6 +18,7 @@ import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.ui.databinding.SbViewOtherFileMessageComponentBinding
 import gg.turnip.chat.ui.util.FileUtil
 import gg.turnip.chat.util.DateTimeUtil
+import gg.turnip.chat.util.MessageCommonUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.FileChatMessageData
@@ -102,7 +104,11 @@ class OtherFileMessageView @JvmOverloads constructor(
             )
             .into(binding!!.userImage)
 
-        binding?.userName?.text = message.sender
+
+
+//        binding?.userName?.text = message.sender
+        MessageCommonUtil.getRoomDisplayName(context,message.role,message.sender,binding?.userName!!)
+
         binding?.timeStamp?.text = DateTimeUtil.getChatMessageTimeStamp(message.clientTimestamp)
         if(!message.deleted)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)

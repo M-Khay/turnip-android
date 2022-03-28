@@ -182,12 +182,12 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
         }
     }
 
-    fun updateRoomDetails(roomId: String,context: Context, roomName : String, thumbnail : String) {
+    fun updateRoomDetails(roomId: String,context: Context, roomName : String, thumbnail : String, privilegedChat :Boolean) {
         scope.launch(ApiConstant.context) {
             try{
             val data =
                 StatefulResponseHandler(_roomDetailsUpdateResponse) {
-                    repository.updateRoomDetails(roomId,UpdateRoomInfoRequest(UpdateRoomRequestBody("Room", roomName,thumbnail)))
+                    repository.updateRoomDetails(roomId,UpdateRoomInfoRequest(UpdateRoomRequestBody("Room", roomName,thumbnail,privilegedChat)))
                 }.handleResponse(
                     context
                 )

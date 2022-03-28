@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/transparent">
+
+    <TextView
+        android:id="@+id/vote_percent"
+        style="@style/SpaceBold12spWhiteNormal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="60%" />
+
+    <TextView
+        android:id="@+id/option_text"
+        style="@style/SpaceBold12spWhiteNormal"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:paddingStart="@dimen/sixteen_dp"
+        android:paddingTop="@dimen/eight_dp"
+        android:paddingBottom="@dimen/eight_dp"
+        app:layout_constraintEnd_toStartOf="@id/vote_percent"
+        app:layout_constraintStart_toStartOf="parent"
+        tools:text="Yep, totally" />
+
+    <View
+        android:id="@+id/fill_background"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginEnd="@dimen/thirty_two_dp"
+        android:background="@drawable/background_rounded_corner_grey_medium_opacity70_4dp"
+        android:elevation="-2dp"
+        app:layout_constraintBottom_toBottomOf="@id/option_text"
+        app:layout_constraintStart_toStartOf="@id/option_text"
+        app:layout_constraintTop_toTopOf="@id/option_text" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

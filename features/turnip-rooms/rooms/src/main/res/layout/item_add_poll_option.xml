@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    android:id="@+id/option_2_container"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_edittext_rounded_12dp"
+    android:orientation="horizontal"
+    android:layout_marginTop="@dimen/eight_dp"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <EditText
+        android:id="@+id/option_text"
+        style="@style/SpaceSemiBold16spWhiteNormal"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@null"
+        android:gravity="center_vertical"
+        android:hint="@string/option_x"
+        android:imeActionLabel="Send"
+        android:imeOptions="flagNoFullscreen|actionDone"
+        android:maxLines="5"
+        android:minLines="2"
+        android:maxLength="25"
+        android:paddingStart="@dimen/sixteen_dp"
+        android:paddingTop="@dimen/eight_dp"
+        android:paddingBottom="@dimen/eight_dp"
+        android:textColorHint="@color/turnipGreyMedium"
+        android:theme="@style/AppTheme"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintHorizontal_bias="1.0"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toLeftOf="@id/character_count"
+        app:layout_constraintVertical_bias="0.0" />
+</LinearLayout>

@@ -13,6 +13,9 @@ import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.editroom.EditRoomInfoRequest
 import com.rooms.network.data.editroom.ToggleSlowModelRequest
 import com.rooms.network.data.editroom.UpdateHostNote
+import com.rooms.network.data.poll.AddPollData
+import com.rooms.network.data.poll.AddPollRequest
+import com.rooms.network.data.poll.SubmitPollResponseRequest
 import com.rooms.network.data.registration.CreateRoomRegistrationRequest
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.data.registration.EndRegistrationRequest
@@ -42,7 +45,7 @@ class ApiClient(context: Context) {
 
     // private var testUrl = "https://7998ad8b-adbf-479c-a259-bd951a33c8bf.mock.pstmn.io/"
     private var baseUrl =
-        if (gg.turnip.streamer.BuildConfig.DEBUG) "https://asphalt.turnip.gg/" else "https://asphalt.turnip.gg"
+        if (gg.turnip.streamer.BuildConfig.DEBUG) "https://fortnite.turnip.gg/" else "https://asphalt.turnip.gg"
 
 
     init {
@@ -235,6 +238,16 @@ class ApiClient(context: Context) {
     suspend fun fetchAuditLogsClub(roomId: String, index : Int,limit: Int)  = apiService.fetchAuditLogsClub(roomId,index,limit)
 
     suspend fun downloadFile(fileUrl: String) = apiService.downloadFile(fileUrl)
+
+    suspend fun addPoll(createPollRequest : AddPollData) = apiService.addPoll(createPollRequest)
+
+    suspend fun submitPollResponse(submitPoll : SubmitPollResponseRequest) = apiService.submitPollResponse(submitPoll)
+
+    suspend fun endPoll(pollId : String) = apiService.endPoll(pollId)
+
+    suspend fun getPollSummary(pollId: String) = apiService.getPollSummary(pollId)
+
+    suspend fun deletePoll(pollId: String) = apiService.deletePoll(pollId)
 
 }
 

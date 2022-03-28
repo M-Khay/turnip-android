@@ -15,7 +15,8 @@ public enum MessageType {
     VIEW_TYPE_ADMIN_MESSAGE("admin", 8),
     VIEW_TYPE_TIME_LINE("time_line", 9),
     VIEW_TYPE_UNKNOWN_MESSAGE_ME("unknown", 10),
-    VIEW_TYPE_UNKNOWN_MESSAGE_OTHER("unknown", 11);
+    VIEW_TYPE_UNKNOWN_MESSAGE_OTHER("unknown", 11),
+    VIEW_TYPE_POLL_SUMMARY("pollSummary", 12);
 
     String type;
     int value;

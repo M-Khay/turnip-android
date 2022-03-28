@@ -15,7 +15,6 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.OnBackPressedCallback
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -28,6 +27,7 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.appState.PusherEventListener
+import com.rooms.firebaseDatabase.data.PollInfoData
 import com.rooms.firebaseDatabase.data.WatchPartyResponse
 import com.rooms.network.data.editroom.EditAudioLobbySettings
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
@@ -39,7 +39,6 @@ import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.data.roomdetails.*
 import com.rooms.service.RoomService
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.auditLogs.AuditLogFragmentArgs
 import com.rooms.ui.bottomSheetDialog.ChangeAudioLobbySettingsDialogFragment
 import com.rooms.ui.bottomSheetDialog.ChangeChatSettingsDialogFragment
 import com.rooms.ui.room.chat.RoomChatFragment
@@ -49,6 +48,7 @@ import com.rooms.ui.room.dialog.RoomOptionDialogFragment
 import com.rooms.ui.room.donation.RoomDonationFragment
 import com.rooms.ui.room.info.RoomInfoFragment
 import com.rooms.ui.room.leaderboard.RoomLeaderboardFragment
+import com.rooms.ui.room.polls.PollsBottomsheetFragment
 import com.rooms.ui.room.report.ReportClubOrRoomFragment
 import com.rooms.ui.room.report.ReportRoomOrClubBottomSheet
 import com.rooms.ui.room.watchparty.utils.CustomUIController
@@ -66,7 +66,6 @@ import gg.turnip.realtime.EventType
 import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
-import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationEntity
 import gg.turnip.streamer.utils.Log
@@ -101,6 +100,11 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     lateinit var roomDetailsFragmentList: MutableList<Fragment>
     var navigationHeaderSize: Int = 0
 
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        roomDetailsContainerViewModel.subscribeToPolls(navigationArgs.roomID,navigationArgs.clubId)
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -146,10 +150,12 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             val width = getScreenWidth()
             Log.d(TAG, "updateOnOrientation: height $height width : $width")
             params.height = height - dpToPx(60f, requireContext())
+            poll_count_container.visibility = View.GONE
         } else {
             params.height = FrameLayout.LayoutParams.WRAP_CONTENT
             info_container.visibility = View.VISIBLE
             viewPager.visibility = View.VISIBLE
+            poll_count_container.visibility = if (roomDetailsContainerViewModel.isPollsAdded()) View.VISIBLE else View.GONE
         }
         customPlayerUiController?.toggleFullScreen()
         youtube_player_view_container.layoutParams = params
@@ -419,12 +425,21 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         share_room.setOnClickListener {
             inviteUsingLink()
         }
+
+        poll_count_container.setOnClickListener {
+            openPollsBottomSheet()
+        }
+    }
+
+    private fun openPollsBottomSheet() {
+        val isAdmin = RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "")
+        PollsBottomsheetFragment.newInstance(roomDetailsContainerViewModel.roomPollsInfo, isAdmin).show(childFragmentManager,"PollsBottomsheetFragment")
     }
 
     private fun wireObserver() {
         roomDetailsContainerViewModel.roomDetails.observe(
             viewLifecycleOwner,
-            Observer<StatefulResult<RoomDetailsResponse>> { state ->
+            { state ->
                 when (state) {
                     is Success<RoomDetailsResponse> -> {
                         roomInfo = state.data.data
@@ -456,7 +471,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
         roomDetailsContainerViewModel.roomDeleteResponse.observe(
             viewLifecycleOwner,
-            Observer<StatefulResult<Any>> { state ->
+            Observer { state ->
                 when (state) {
                     is Success<Any> -> {
                         onDeleteRoomSuccess()
@@ -483,7 +498,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             viewLifecycleOwner,
             Observer {
                 when (it) {
-
                     is Success<RoomDetailsResponse> -> {
                         roomDetailsContainerViewModel.updateRoomDetails(it.data)
 
@@ -492,6 +506,36 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
             })
 
+        roomDetailsContainerViewModel.roomPollsInfo.observe(viewLifecycleOwner, {
+            it?.let {
+                Log.d(TAG, "wireObserver: $it")
+                onPollDataUpdated(it)
+            }
+        })
+
+    }
+
+    private fun onPollDataUpdated(it: MutableList<PollInfoData>) {
+        if (it.isEmpty()) {
+            poll_count_container.visibility = View.GONE
+        } else {
+            var notVotedPolls  = 0
+            it.forEach {
+                if (it.userResponse.option.isEmpty()) {
+                    notVotedPolls++
+                }
+            }
+            if (notVotedPolls == 0) {
+                poll_count.visibility = View.GONE
+            } else {
+                poll_count.text = notVotedPolls.toString()
+                poll_count.visibility = View.VISIBLE
+            }
+            if (isLandscapeMode(this).not()) {
+                poll_count_container.visibility = View.VISIBLE
+            }
+
+        }
     }
 
 
@@ -510,7 +554,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 navigationArgs.channelKey,
                 navigationArgs.roomID,
                 navigationArgs.thumbnail,
-                navigationArgs.token
+                navigationArgs.token,
+                navigationArgs.clubId
             )
             roomDetailsFragmentList.add(RoomInfoFragment.newInstance(navigationArgs.isNewelyCreatedRoom))
             basic_info.visibility = View.VISIBLE
@@ -540,7 +585,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                     navigationArgs.channelKey,
                     navigationArgs.roomID,
                     navigationArgs.thumbnail,
-                    navigationArgs.token
+                    navigationArgs.token,
+                    navigationArgs.clubId
                 )
             )
             viewPager.adapter = adapter
@@ -819,7 +865,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     override fun onDestroy() {
         super.onDestroy()
-        roomDetailsContainerViewModel.unsubscribeToFirebase(navigationArgs.channelKey)
+        roomDetailsContainerViewModel.unsubscribeToFirebase(navigationArgs.channelKey, navigationArgs.clubId)
+        roomDetailsContainerViewModel.unSubscribeToPolls(navigationArgs.roomID,navigationArgs.clubId)
         if (roomInfo?.roomEntryAllowed == true)
             Prefs.putBoolean(navigationArgs.roomID, true)
     }
@@ -902,6 +949,13 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     }
 
+    override fun onClickedViewAllPoll() {
+        roomInfo?.club?._id?.let {
+            val isAdmin = RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "")
+            findNavController().navigate(RoomDetailsContainerFragmentDirections
+                .actionRoomDetailsContainerFragmentToRoomAllPollsFragment(it,roomInfo!!._id,isAdmin))
+        }
+    }
 
     private val audioRoomSettingListener = object :
         ChangeAudioLobbySettingsDialogFragment.AudioRoomSettingListener {

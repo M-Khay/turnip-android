@@ -148,6 +148,7 @@
             app:argType="boolean" />
 
     </fragment>
+
     <fragment
         android:id="@+id/roomDetailsContainerFragment"
         android:name="com.rooms.ui.room.container.RoomDetailsContainerFragment"
@@ -175,6 +176,10 @@
         <argument
             android:name="isNewelyCreatedRoom"
             app:argType="boolean" />
+        <argument
+            android:name="clubId"
+            app:argType="string" />
+
         <action
             android:id="@+id/action_roomDetailsContainerFragment_to_roomSettingsFragment"
             app:destination="@id/roomSettingsFragment" />
@@ -193,6 +198,15 @@
         <action
             android:id="@+id/action_roomDetailsContainerFragment_to_auditLogFragment"
             app:destination="@id/auditLogFragment" />
+        <action
+            android:id="@+id/action_roomDetailsContainerFragment_to_createPollsFragment"
+            app:destination="@id/createPollsFragment" />
+        <action
+            android:id="@+id/action_roomDetailsContainerFragment_to_pollsResponseFragment"
+            app:destination="@id/pollsResponseFragment" />
+        <action
+            android:id="@+id/action_roomDetailsContainerFragment_to_roomAllPollsFragment"
+            app:destination="@id/roomAllPollsFragment" />
         <action
             android:id="@+id/action_roomDetailsContainerFragment_to_roomFilesListFragment"
             app:destination="@id/roomFilesListFragment" />
@@ -269,6 +283,41 @@
 
         <argument app:argType="string" android:name="id" app:nullable="false"/>
         <argument app:argType="boolean" android:name="isClub" app:nullable="false"/>
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/createPollsFragment"
+        android:name="com.rooms.ui.room.polls.CreatePollsFragment"
+        android:label="CreatePollsFragment"
+        tools:layout="@layout/fragment_create_poll">
+
+        <argument app:argType="string" android:name="roomId" app:nullable="false"/>
+        <argument app:argType="string" android:name="clubId" app:nullable="false"/>
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/pollsResponseFragment"
+        android:name="com.rooms.ui.room.polls.PollsResponseFragment"
+        android:label="PollsResponseFragment"
+        tools:layout="@layout/fragment_polls_responses">
+        <argument app:argType="string" android:name="pollId" app:nullable="false"/>
+    </fragment>
+
+    <fragment
+        android:id="@+id/roomAllPollsFragment"
+        android:name="com.rooms.ui.room.polls.RoomAllPollsFragment"
+        android:label="RoomAllPollsFragment"
+        tools:layout="@layout/fragment_room_all_polls">
+
+        <argument app:argType="string" android:name="clubId" app:nullable="false"/>
+        <argument app:argType="string" android:name="roomId" app:nullable="false"/>
+        <argument app:argType="boolean" android:name="isAdmin" app:nullable="false"/>
+
+        <action
+            android:id="@+id/action_roomAllPollsFragment_to_pollsResponseFragment"
+            app:destination="@id/pollsResponseFragment" />
 
     </fragment>
     <fragment

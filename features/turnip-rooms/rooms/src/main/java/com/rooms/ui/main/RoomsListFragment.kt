@@ -696,7 +696,8 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
             data.data.token,
             data.data.agoraChannel,
             data.data.thumbnailUrl,
-            false
+            false,
+            data.data.club?._id ?: ""
         ))
     }
 
@@ -718,7 +719,8 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
                     roomSelected.token,
                     roomSelected.agoraChannel,
                     roomSelected.thumbnail_url,
-                    isNewleyCreatedRoom
+                    isNewleyCreatedRoom,
+                    roomSelected.clubId ?: ""
                 )
             findNavController().navigate(action)
 
@@ -863,8 +865,9 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
                 room.agoraChannel,
                 room.token,
                 room.name,
-                room.thumbnailUrl
-            ), true
+                room.thumbnailUrl,
+                room.club?._id
+            ), true,
         )
     }
 

@@ -520,7 +520,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 room.agoraChannel,
                 room.token,
                 room.name,
-                room.thumbnailUrl
+                room.thumbnailUrl,
+                room.club?._id
             ),
             isNewleCreatedRoom = true
         )
@@ -556,7 +557,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                     roomSelected.token,
                     roomSelected.agoraChannel,
                     roomSelected.thumbnail_url,
-                    isNewleyCreatedRoom
+                    isNewleyCreatedRoom,
+                    roomSelected.clubId ?: ""
                 )
             findNavController().navigate(action)
         }

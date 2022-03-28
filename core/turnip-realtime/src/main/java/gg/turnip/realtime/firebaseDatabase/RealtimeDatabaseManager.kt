@@ -438,6 +438,43 @@ class RealtimeDatabaseManager {
         }
     }
 
+    fun subscribeToPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener) {
+        getPollsPathForRoom(roomID, clubId)?.orderByChild("state")?.equalTo("Created")?.addChildEventListener(pollsListener)
+    }
+
+    fun subscribeToAllPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener) {
+        getPollsPathForRoom(roomID, clubId)?.limitToLast(10)?.addChildEventListener(pollsListener)
+    }
+
+    fun unSubscribeToPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener) {
+        getPollsPathForRoom(roomID,clubId)?.removeEventListener(pollsListener)
+    }
+
+    fun unSubscribeToAllPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener) {
+        getPollsPathForRoom(roomID,clubId)?.limitToLast(10)?.removeEventListener(pollsListener)
+    }
+
+    private fun getPollsPathForRoom(roomID: String?, clubId: String?) : Query? {
+        if (roomID != null && clubId != null) {
+            return FirebaseDatabase.getInstance().reference.child("room-chat-data").child("polls").child("club").child(clubId).child(roomID)
+        }
+        return null
+    }
+
+    fun getPollResponseForUser(pollId : String,clubId: String,roomID: String, userId: String, completeListener: OnCompleteListener<DataSnapshot>) {
+        FirebaseDatabase.getInstance().reference.child("room-chat-data").child("polls")
+            .child("user").child(userId).child(clubId).child(roomID).child(pollId).get().addOnCompleteListener(completeListener)
+    }
+
+    fun getPollDetails(
+        pollId: String,
+        clubId: String,
+        roomId: String,
+        completionListener: OnCompleteListener<DataSnapshot>
+    ) {
+        getPollsPathForRoom(roomId,clubId)?.ref?.child(pollId)?.get()?.addOnCompleteListener(completionListener)
+    }
+
     companion object {
         const val TAG = "RealtimeDatabaseManager"
     }

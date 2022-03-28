@@ -37,7 +37,8 @@ data class RoomSelected(
     val agoraChannel: String,
     val token: String,
     val name: String,
-    val thumbnail_url: String
+    val thumbnail_url: String,
+    val clubId: String?
 )
 
 class MyRoomsViewHolder(
@@ -126,7 +127,8 @@ class MyRoomsViewHolder(
                         roomData.agoraChannel,
                         roomData.token ?: "",
                         roomData.name,
-                        roomData.thumbnailUrl
+                        roomData.thumbnailUrl,
+                        roomData.club?._id
                     )
                 )
             }
@@ -170,7 +172,8 @@ class OtherRoomsViewHolder(
                         roomData.agoraChannel,
                         roomData.token ?: "",
                         roomData.name,
-                        roomData.thumbnailUrl
+                        roomData.thumbnailUrl,
+                        ""
                     )
                 )
             }
@@ -261,7 +264,8 @@ class AudioRoomsWithClubViewHolder(
                         roomData.agoraChannel,
                         roomData.token,
                         roomData.name,
-                        roomData.thumbnailUrl
+                        roomData.thumbnailUrl,
+                        roomData.club?._id
                     )
                 )
             }
@@ -344,7 +348,8 @@ class AudioRoomsWithoutClubViewHolder(
                         it.agoraChannel,
                         it.token ?: "",
                         it.name,
-                        it.thumbnailUrl
+                        it.thumbnailUrl,
+                        it.club?._id
                     )
                 )
             }
@@ -431,7 +436,8 @@ class ChatRoomsWithClubViewHolder(
                         roomData.agoraChannel,
                         roomData.token,
                         roomData.name,
-                        roomData.thumbnailUrl
+                        roomData.thumbnailUrl,
+                        roomData.club?._id
                     )
                 )
             }
@@ -505,7 +511,8 @@ class ChatRoomsWithoutClubViewHolder(
                         it.agoraChannel,
                         it.token ?: "",
                         it.name,
-                        it.thumbnailUrl
+                        it.thumbnailUrl,
+                        it.club?._id
                     )
                 )
             }

@@ -2,6 +2,7 @@ package com.rooms.util
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.Resources
 import android.util.Log
 import android.util.TypedValue
 import android.widget.TextView
@@ -188,6 +189,5 @@ object RoomCommonUtils {
         }
         return RoomManager.AGORA_CLIENT_ROLE_BROADCASTER
     }
-
 
 }

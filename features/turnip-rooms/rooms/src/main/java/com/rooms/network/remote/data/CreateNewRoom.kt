@@ -13,5 +13,6 @@ data class CreateNewRoom(
     val thumbnailType: String,
     val thumbnailUrl: String,
     val clubId: String?,
-    val roomType: String
+    val roomType: String,
+    val privilegedChat:Boolean
 )

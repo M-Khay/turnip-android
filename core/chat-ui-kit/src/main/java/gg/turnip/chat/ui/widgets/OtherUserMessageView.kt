@@ -12,6 +12,7 @@ import gg.turnip.chat.ui.R
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.ui.databinding.SbViewOtherUserMessageComponentBinding
 import gg.turnip.chat.util.DateTimeUtil.getChatMessageTimeStamp
+import gg.turnip.chat.util.MessageCommonUtil
 
 class OtherUserMessageView @JvmOverloads constructor(
     context: Context,
@@ -103,7 +104,9 @@ class OtherUserMessageView @JvmOverloads constructor(
         } else {
             binding!!.message.text = message.message
         }
-        binding!!.userName.text = message.sender
+//        binding!!.userName.text = message.sender
+        MessageCommonUtil.getRoomDisplayName(context,message.role,message.sender,binding?.userName!!)
+
         Glide.with(binding!!.userImage.context).load(message.profilePic)
             .transform(CenterCrop(), RoundedCorners(40))
             .error(

@@ -6,6 +6,8 @@ import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
+import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
+import com.rooms.network.data.clubsettings.UpdateClubRequestBody
 import com.rooms.network.data.donation.SendDonationRequest
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.editroom.EditRoomInfoRequest
@@ -54,11 +56,10 @@ class ApiClient(context: Context) {
     private fun initRetrofit(context: Context): Retrofit {
 
         var interceptor  = HttpLoggingInterceptor().apply {
-
             // todo changes based on url, only keep it Leve.None for S3 url upload request Otherwise keep it to Level.Body
                 level = HttpLoggingInterceptor.Level.BODY
-            }
 
+            }
         val client = OkHttpClient.Builder()
             .connectTimeout(10000, TimeUnit.SECONDS) //10 sec - test
             .readTimeout(10000, TimeUnit.SECONDS)
@@ -163,7 +164,7 @@ class ApiClient(context: Context) {
     suspend fun updateRoomDetails(roomId: String, updateRoomInfoRequest: UpdateRoomInfoRequest) =
         apiService.updateRoomDetails(roomId, updateRoomInfoRequest)
 
-    suspend fun updateClubDetails(clubId: String, updateClubInfoRequest: UpdateRoomInfoRequest) =
+    suspend fun updateClubDetails(clubId: String, updateClubInfoRequest: UpdateClubInfoRequest) =
         apiService.updateClubDetails(clubId, updateClubInfoRequest)
 
     suspend fun muteUserInRoom(roomId: String, userId: String) =

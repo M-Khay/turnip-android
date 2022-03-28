@@ -1,6 +1,8 @@
 <resources>
     <string name="app_name">uikit</string>
 
+    <string name="room_details_host_name">%s 👑</string>
+    <string name="room_details_admin_name">%s</string>
     <!-- Header Title -->
     <string name="sb_text_header_channel_list">Channels</string>
     <string name="sb_text_header_channel_settings">Channel information</string>

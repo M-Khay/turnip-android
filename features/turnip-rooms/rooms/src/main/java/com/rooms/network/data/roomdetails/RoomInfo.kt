@@ -45,7 +45,8 @@ data class RoomInfo(
     val token: String,
     val roomType: String,
     val unReadChatCount : Int,
-    var slowModeChatInterval: Int
+    var slowModeChatInterval: Int,
+    val privilegedChat:Boolean
     ) : Serializable {
 
     fun updateData(payload: RoomEventMetadata?) {

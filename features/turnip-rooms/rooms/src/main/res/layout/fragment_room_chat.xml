@@ -155,6 +155,7 @@
             android:layout_width="@dimen/forty_dp"
             android:layout_height="@dimen/forty_dp"
             android:src="@drawable/ic_add_poll"
+            app:layout_constraintTop_toTopOf="parent"
             android:visibility="visible"
             android:layout_marginEnd="@dimen/twelve_dp"
             app:layout_constraintBottom_toBottomOf="parent"

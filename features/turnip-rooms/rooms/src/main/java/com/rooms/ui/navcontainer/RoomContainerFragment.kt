@@ -178,7 +178,9 @@ class RoomContainerFragment : Fragment(), ActivityCompat.OnRequestPermissionsRes
                             "",
                             intent.getStringExtra(RoomService.CHANNEL_KEY) ?:"",
                             intent.getStringExtra(RoomService.THUMBNAIL) ?: "",
-                            false
+                            false,
+                            intent.getStringExtra(RoomService.CLUB_ID) ?: ""
+
                         )
                     mNavController?.navigate(action)
                     return true

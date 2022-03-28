@@ -79,7 +79,8 @@ data class RoomDetailsArgs(
     val channelKey: String,
     val roomID: String,
     val thumbnail: String,
-    val token: String
+    val token: String,
+    val clubId: String
 ) : Parcelable
 
 const val ROOM_DETAILS_ARGS = "ROOM_DETIALS_ARGS"
@@ -106,7 +107,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         args = arguments?.getParcelable(ROOM_DETAILS_ARGS)
-
     }
 
     override fun onCreateView(
@@ -478,13 +478,11 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun subscribeToFirebaseDB() {
-        roomContainerViewModel.subscribeToFirebaseDB(
-            args?.channelKey,
-            object : RoomDetailsContainerViewModel.MembersEventListener {
-                override fun onMemberJoined(memberInfo: RoomMemberInfo) {
-                    mRooMembersViewAdapter?.onMemberJoined(memberInfo)
-                    onMemberCountUpdated()
-                }
+        roomContainerViewModel.subscribeToFirebaseDB(args?.channelKey, args?.clubId,object : RoomDetailsContainerViewModel.MembersEventListener {
+            override fun onMemberJoined(memberInfo: RoomMemberInfo) {
+                mRooMembersViewAdapter?.onMemberJoined(memberInfo)
+                onMemberCountUpdated()
+            }
 
                 override fun onMemberLeft(memberInfo: RoomMemberInfo) {
                     mRooMembersViewAdapter?.onMemberLeft(memberInfo)
@@ -770,7 +768,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         channelData.putString(RoomService.AUTH_TOKEN, args?.token)
         channelData.putString(RoomService.CHANNEL_KEY, args?.channelKey)
         channelData.putString(RoomService.ROOM_ID, args?.roomID)
-        channelData.putString(RoomService.CLUB_ID, roomInfo?.club?._id)
+        channelData.putString(RoomService.CLUB_ID, args?.clubId)
         channelData.putInt(RoomService.UID, getUID())
         channelData.putString(RoomService.CHANNEL_NAME, args?.channelName)
         channelData.putString(RoomService.THUMBNAIL, args?.thumbnail)

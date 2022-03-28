@@ -183,5 +183,6 @@
     <string name="sb_text_error_original_message_not_found">Couldn\'t find the original message for this reply.</string>
 
     <string name="dot">\u00b7</string>
+    <string name="poll_ended">Poll ended</string>
 
 </resources>

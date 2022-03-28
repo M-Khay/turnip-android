@@ -62,6 +62,7 @@ import com.rooms.ui.bottomSheetDialog.ChatItemLongClickBottomSheet
 import com.rooms.ui.bottomSheetDialog.ChatRoomMemberOptionsDialogFragment
 import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
+import com.rooms.ui.room.container.RoomDetailsContainerFragmentDirections
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.ui.room.details.ROOM_DETAILS_ARGS
 import com.rooms.ui.room.details.RoomDetailsArgs
@@ -529,10 +530,12 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 pin_place.visibility = View.VISIBLE
                 close_button.visibility = View.VISIBLE
                 edit_button.visibility = View.VISIBLE
+                create_poll.visibility = View.VISIBLE
             } else {
                 pin_place.visibility = View.GONE
                 close_button.visibility = View.GONE
                 edit_button.visibility = View.GONE
+                create_poll.visibility = View.GONE
             }
 
             if (it.hostNote.isNullOrEmpty().not()) {
@@ -801,6 +804,10 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             }
         }
 
+        create_poll.setOnClickListener {
+            launchCreatePoll()
+        }
+
         close_button.setOnClickListener {
             onRemovePinnedNoteClicked()
         }
@@ -832,6 +839,29 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 }
             }
             return@setOnTouchListener false
+        }
+    }
+
+    private fun launchCreatePoll() {
+        findNavController().navigate(RoomDetailsContainerFragmentDirections
+            .actionRoomDetailsContainerFragmentToCreatePollsFragment(roomInfo!!._id,roomInfo!!.club!!._id))
+    }
+
+    private fun requestFileReadWritePermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            PermissionHelper.requestPermissions(
+                requireParentFragment().requireParentFragment(),
+                listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
+                PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
+            ) {
+                PermissionConfirmationDialog.getInstance(
+                    "Require Read External Storage permission to let you select thumbnail image from your phone",
+                    it
+                ).show(
+                    requireParentFragment().requireParentFragment().childFragmentManager,
+                    "Permission Dialog"
+                )
+            }
         }
     }
 
@@ -1008,7 +1038,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     override fun onDestroy() {
         super.onDestroy()
-
         unSubscribeToFirebaseForChat()
     }
 
@@ -1206,12 +1235,15 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         submit_btn?.setImageResource(R.drawable.ic_send_chat_enable)
         if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: emptyList()))
             pin_place.visibility = View.GONE
+        create_poll.visibility = View.GONE
     }
 
     private fun showEnterChatView() {
         submit_btn?.setImageResource(R.drawable.ic_send_chat_disable)
         if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: emptyList()))
             pin_place.visibility = View.VISIBLE
+            create_poll.visibility = View.VISIBLE
+
     }
 
 

@@ -210,4 +210,56 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
     override fun getCurrentChatCount(channelKey: String?, clubId: String?, onCompleteListener: OnCompleteListener<DataSnapshot?>){
         return firebaseDatabaseManager.getCurrentChatCount(channelKey, clubId, onCompleteListener)
     }
+
+    override fun subscribeToPolls(
+        roomID: String?,
+        clubId: String?,
+        pollsListener: ChildEventListener
+    ) {
+        firebaseDatabaseManager.subscribeToPolls(roomID,clubId,pollsListener)
+    }
+
+    //no condition {Ended}
+    override fun subscribeToAllPolls(
+        roomID: String?,
+        clubId: String?,
+        pollsListener: ChildEventListener
+    ) {
+        firebaseDatabaseManager.subscribeToAllPolls(roomID,clubId,pollsListener)
+    }
+
+    override fun unSubscribeToPolls(
+        roomID: String?,
+        clubId: String?,
+        pollsListener: ChildEventListener
+    ) {
+        firebaseDatabaseManager.unSubscribeToPolls(roomID,clubId,pollsListener)
+    }
+
+    override fun unSubscribeToAllPolls(
+        roomID: String?,
+        clubId: String?,
+        pollsListener: ChildEventListener
+    ) {
+        firebaseDatabaseManager.unSubscribeToAllPolls(roomID,clubId,pollsListener)
+    }
+
+    override fun getPollResponseForUser(
+        pollId: String,
+        clubId: String,
+        roomID: String,
+        userId: String,
+        completeListener: OnCompleteListener<DataSnapshot>
+    ) {
+        firebaseDatabaseManager.getPollResponseForUser(pollId, clubId,roomID, userId, completeListener)
+    }
+
+    override fun getPollDetails(
+        pollId: String,
+        clubId: String,
+        roomId: String,
+        completionListener: OnCompleteListener<DataSnapshot>
+    ) {
+        firebaseDatabaseManager.getPollDetails(pollId,clubId,roomId,completionListener)
+    }
 }

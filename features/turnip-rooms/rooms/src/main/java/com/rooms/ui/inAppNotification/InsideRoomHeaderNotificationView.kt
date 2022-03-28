@@ -42,6 +42,7 @@ class InsideRoomHeaderNotificationView(
                 val intent =
                     Intent(context, Class.forName("gg.turnip.android.ui.home.HomeActivity"))
                 intent.putExtra(RoomService.ROOM_ID, room?._id)
+                intent.putExtra(RoomService.CLUB_ID, room?.club?._id)
                 intent.putExtra(RoomService.THUMBNAIL, room?.thumbnailUrl)
                 intent.putExtra(RoomService.CHANNEL_NAME, room?.name)
                 intent.putExtra(RoomService.CHANNEL_KEY, room?.agoraChannel)

@@ -81,5 +81,7 @@
     <string name="video_progress">%s %s</string>
     <string name="first_name_last_name">%s %s</string>
     <string name="raised_hand_count">Raised ✋🏼 to speak (%s)</string>
+    <string name="x_votes">%s votes</string>
+    <string name="error">Something went wrong!!</string>
 
 </resources>

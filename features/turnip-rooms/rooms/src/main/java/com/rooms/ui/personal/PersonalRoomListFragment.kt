@@ -222,7 +222,8 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
                 roomSelected.token,
                 roomSelected.agoraChannel,
                 roomSelected.thumbnail_url,
-                isNewleyCreatedRoom
+                isNewleyCreatedRoom,
+                roomSelected.clubId ?: ""
             )
         findNavController().navigate(action)
 
@@ -263,7 +264,8 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
                 room.agoraChannel,
                 room.token,
                 room.name,
-                room.thumbnailUrl
+                room.thumbnailUrl,
+                room.club?._id
             ),
             isNewleyCreatedRoom = true
         )

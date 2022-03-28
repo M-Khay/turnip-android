@@ -348,21 +348,29 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     }
 
     private fun showDonationToast(userName: String?, donationStickerUrl: String?) {
-        GlobalScope.launch(Dispatchers.Main) {
-            val layoutInflater =
-                LayoutInflater.from(context)
-                    .inflate(R.layout.donation_custom_toast_message_view, null) as ConstraintLayout
-            (layoutInflater.findViewById<TextView>(R.id.donationToastTv)).text =
-                "$userName donated a sticker"
-            Glide.with(requireContext()).load(donationStickerUrl)
-                .transform(CenterCrop(), RoundedCorners(88))
-                .into(layoutInflater.findViewById<ImageView>(R.id.donationToastIv))
-            val toast = Toast(context)
-            toast.duration = Toast.LENGTH_LONG
-            toast.setGravity(Gravity.BOTTOM or Gravity.HORIZONTAL_GRAVITY_MASK, 0, 300)
-            toast.view = layoutInflater //setting the view of custom toast layout
-            toast.show()
+        context?.let {
+            GlobalScope.launch(Dispatchers.Main) {
+                val layoutInflater =
+                    LayoutInflater.from(it)
+                        .inflate(
+                            R.layout.donation_custom_toast_message_view,
+                            null
+                        ) as ConstraintLayout
+                (layoutInflater.findViewById<TextView>(R.id.donationToastTv)).text =
+                    "$userName donated a sticker"
+
+                Glide.with(it).load(donationStickerUrl)
+                    .transform(CenterCrop(), RoundedCorners(88))
+                    .into(layoutInflater.findViewById<ImageView>(R.id.donationToastIv))
+                val toast = Toast(it)
+                toast.duration = Toast.LENGTH_LONG
+                toast.setGravity(Gravity.BOTTOM or Gravity.HORIZONTAL_GRAVITY_MASK, 0, 300)
+                toast.view = layoutInflater //setting the view of custom toast layout
+                Log.d(TAG, "Toast.show() called")
+                toast.show()
+            }
         }
+
     }
 
     private fun updateChildFragmentsView() {

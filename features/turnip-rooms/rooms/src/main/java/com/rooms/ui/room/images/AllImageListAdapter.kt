@@ -67,8 +67,8 @@ class AllImageListAdapter: RecyclerView.Adapter<BaseViewHolder>() {
                 Glide.with(view.context).load(data?.imageUrl?.split("?")?.get(0))
                     .into(view!!.ivSentImage)
 
-                view.tvSenderName.text = data.sender
-                view.tvTimeStamp.text = DateTimeUtil.getChatMessageTimeStamp(data.serverTimestamp)
+//                view.tvSenderName.text = data.sender
+//                view.tvTimeStamp.text = DateTimeUtil.getChatMessageTimeStamp(data.serverTimestamp)
 
 //                view.file_mime_type?.text = FileUtil.humanReadableMimeType(data.mimeType ?: "")
 //                view.file_size?.text =

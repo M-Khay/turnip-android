@@ -1,0 +1,102 @@
+package com.rooms.ui.room.images
+
+import android.content.Context
+import android.graphics.drawable.Drawable
+import android.os.Looper
+import android.util.Log
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.LinearLayout
+import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.viewpager.widget.PagerAdapter
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.DataSource
+import com.bumptech.glide.load.engine.DiskCacheStrategy
+import com.bumptech.glide.load.engine.GlideException
+import com.bumptech.glide.request.RequestListener
+import com.bumptech.glide.request.target.Target
+import com.example.rooms_ui.R
+import gg.turnip.chat.util.DateTimeUtil
+import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
+import kotlinx.android.synthetic.main.layout_fullscreen_image.view.*
+import java.util.*
+
+
+class FullScreenImageViewPagerAdapter : PagerAdapter {
+    var context: Context? = null
+    var images: List<ImageChatMessageData>
+    var mLayoutInflater: LayoutInflater? = null
+
+    constructor(context: Context, images: List<ImageChatMessageData>) {
+        this.context = context
+        this.images = images
+        mLayoutInflater = context.getSystemService(Context.LAYOUT_INFLATER_SERVICE) as LayoutInflater?
+    }
+
+    override fun getCount(): Int {
+        // return the number of images
+        return images.size
+    }
+
+    override fun isViewFromObject(view: View, `object`: Any): Boolean {
+        return view === `object` as ConstraintLayout
+    }
+
+
+    override fun instantiateItem( container: ViewGroup, position: Int): Any {
+        // inflating the item.xml
+        val mView: View = mLayoutInflater!!.inflate(R.layout.layout_fullscreen_image, container, false)
+
+        try {
+
+
+            mView.let {
+                android.os.Handler(Looper.getMainLooper()).post {
+                    Glide.with(mView.context).load(images[position].imageUrl?.split("?")?.get(0))
+                        .error(gg.turnip.chat.ui.R.drawable.ic_turnip_icon_rounded)
+                        .listener(object : RequestListener<Drawable> {
+                            override fun onLoadFailed(
+                                e: GlideException?,
+                                model: Any?,
+                                target: Target<Drawable>?,
+                                isFirstResource: Boolean
+                            ): Boolean {
+                                Log.d("Error", "&{e.message}")
+                                return true
+                            }
+
+                            override fun onResourceReady(
+                                resource: Drawable?,
+                                model: Any?,
+                                target: Target<Drawable>?,
+                                dataSource: DataSource?,
+                                isFirstResource: Boolean
+                            ): Boolean {
+
+                                it.ivSentImage.setImageDrawable(resource)
+                                return false
+                            }
+                        })
+                        .diskCacheStrategy(DiskCacheStrategy.ALL)
+                        .into(it.ivSentImage).getSize { width, height ->
+                            Log.d("OriginalSize image", "$width $height")
+                        }
+                }
+
+            }
+
+        } catch (e: Exception) {
+
+        }
+
+        // Adding the View
+        Objects.requireNonNull(container)?.addView(mView)
+        return mView
+    }
+
+    override fun destroyItem(container: ViewGroup, position: Int, `object`: Any) {
+        container.removeView(`object` as ConstraintLayout?)
+    }
+}

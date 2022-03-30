@@ -10,6 +10,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
+import androidx.viewpager.widget.ViewPager
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.engine.DiskCacheStrategy
@@ -17,19 +18,14 @@ import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
 import com.example.rooms_ui.R
-import com.google.firebase.database.DataSnapshot
-import com.google.firebase.database.DatabaseError
-import com.google.firebase.database.ValueEventListener
-import com.rooms.ui.room.chat.FullScreenImagePreviewFragment
-import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.util.DateTimeUtil
-import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
-import kotlinx.android.synthetic.main.fragment_full_screen_image_preview.view.*
+import kotlinx.android.synthetic.main.fragment_full_screen_image_preivew_scrollable.view.*
 
 class RoomAllImageFullscreenImageViewFragment  : DialogFragment() {
 
+    var imageList: List<ImageChatMessageData>? = null
+    var startPosition: Int = 0
     override fun onStart() {
         super.onStart()
         dialog?.window?.setLayout(
@@ -46,80 +42,60 @@ class RoomAllImageFullscreenImageViewFragment  : DialogFragment() {
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        mView =  inflater.inflate(R.layout.fragment_full_screen_image_preview, container, false)
+        mView =  inflater.inflate(R.layout.fragment_full_screen_image_preivew_scrollable, container, false)
         mView?.back_icon?.setOnClickListener {
             dismiss()
         }
-
         return mView
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        try {
+        val adapter = FullScreenImageViewPagerAdapter(requireContext(),imageList!!)
+        view.imageViewPager.adapter = adapter
+        view.imageViewPager.currentItem = startPosition
 
-            mView?.sender_name?.text = arguments?.getString(SENDER)
-            mView?.timestamp?.text = arguments?.getLong(TIMESTAMP)
-                ?.let { DateTimeUtil.getChatMessageTimeStamp(it) }
+        view.imageViewPager.addOnPageChangeListener(object : ViewPager.OnPageChangeListener{
+            override fun onPageScrolled(
+                position: Int,
+                positionOffset: Float,
+                positionOffsetPixels: Int
+            ) {
 
-            mView?.let {
+            mView?.sender_name?.text = imageList?.get(position)?.sender
+            mView?.timestamp?.text =  imageList?.get(position)?.serverTimestamp
+                ?.let { com.rooms.ui.bottomSheetDialog.DateTimeUtil.getFormattedDateTime(it.toString()) }
 
-
-                android.os.Handler(Looper.getMainLooper()).post {
-                    Glide.with(requireContext()).load(arguments?.getString(IMAGE_URL)?.split("?")?.get(0))
-                        .error(gg.turnip.chat.ui.R.drawable.ic_turnip_icon_rounded)
-                        .listener(object : RequestListener<Drawable> {
-                            override fun onLoadFailed(
-                                e: GlideException?,
-                                model: Any?,
-                                target: Target<Drawable>?,
-                                isFirstResource: Boolean
-                            ): Boolean {
-                                Log.d("Error", "&{e.message}")
-                                return true
-                            }
-
-                            override fun onResourceReady(
-                                resource: Drawable?,
-                                model: Any?,
-                                target: Target<Drawable>?,
-                                dataSource: DataSource?,
-                                isFirstResource: Boolean
-                            ): Boolean {
-
-                                it.ivSentImage.setImageDrawable(resource)
-                                return false
-                            }
-                        })
-                        .diskCacheStrategy(DiskCacheStrategy.ALL)
-                        .into(it.ivSentImage).getSize { width, height ->
-                            Log.d("OriginalSize image", "$width $height")
-                        }
-                }
 
             }
 
-        } catch (e: Exception) {
+            override fun onPageSelected(position: Int) {
+            }
 
-        }
+            override fun onPageScrollStateChanged(state: Int) {
+            }
+
+        })
     }
 
 
 
     companion object {
-        val SENDER = "sender"
-        val TIMESTAMP = "timestamp"
-        val IMAGE_URL = "image_url"
-
+//        val SENDER = "sender"
+//        val TIMESTAMP = "timestamp"
+//        val IMAGE_URL = "image_url"
+//
 
         @JvmStatic
-        fun newInstance(sender: String?, timeStamp:Long?,imageUrl: String?) =
+        fun newInstance(imageList: List<ImageChatMessageData>,startPosition:Int) =
             RoomAllImageFullscreenImageViewFragment().apply {
-                arguments = Bundle().apply {
-                    putString(SENDER,sender)
-                    putString(IMAGE_URL,imageUrl)
-                    putLong(TIMESTAMP,timeStamp?:0L)
-                }
+                this.imageList = imageList
+                this.startPosition = startPosition
+//                arguments = Bundle().apply {
+//                    putString(SENDER,sender)
+//                    putString(IMAGE_URL,imageUrl)
+//                    putLong(TIMESTAMP,timeStamp?:0L)
+//                }
 
             }
     }

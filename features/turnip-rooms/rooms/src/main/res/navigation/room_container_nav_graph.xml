@@ -210,6 +210,12 @@
         <action
             android:id="@+id/action_roomDetailsContainerFragment_to_roomFilesListFragment"
             app:destination="@id/roomFilesListFragment" />
+        <action
+            android:id="@+id/action_roomDetailsContainerFragment_to_fullScreenImagePreviewFragment"
+            app:destination="@id/fullScreenImagePreviewFragment" />
+        <action
+            android:id="@+id/action_roomDetailsContainerFragment_to_roomAllImageListFragment"
+            app:destination="@id/roomAllImageListFragment" />
 
 
     </fragment>
@@ -324,6 +330,31 @@
         android:id="@+id/roomFilesListFragment"
         android:name="com.rooms.ui.room.files.RoomFilesListFragment"
         android:label="RoomFilesListFragment" >
+        <argument
+            android:name="roomId"
+            app:argType="string" />
+        <argument
+            android:name="clubId"
+            app:argType="string" />
+    </fragment>
+    <fragment
+        android:id="@+id/fullScreenImagePreviewFragment"
+        android:name="com.rooms.ui.room.chat.FullScreenImagePreviewFragment"
+        android:label="FullScreenImagePreviewFragment" >
+        <argument
+            android:name="objectKey"
+            app:argType="string" />
+        <argument
+            android:name="roomId"
+            app:argType="string" />
+        <argument
+            android:name="clubId"
+            app:argType="string" />
+    </fragment>
+    <fragment
+        android:id="@+id/roomAllImageListFragment"
+        android:name="com.rooms.ui.room.images.RoomAllImageListFragment"
+        android:label="RoomAllImageListFragment" >
         <argument
             android:name="roomId"
             app:argType="string" />

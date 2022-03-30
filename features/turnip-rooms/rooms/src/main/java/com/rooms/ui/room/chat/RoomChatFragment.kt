@@ -342,6 +342,9 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                             .show()
                     }
                 }
+                ChatMessageType.IMAGE.value->{
+                    onImageClicked(data)
+                }
                 else -> {
                     getUrl(
                         (view as MaterialTextView)?.text,
@@ -1111,6 +1114,12 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         clipBoard.setPrimaryClip(clipData)
         Toast.makeText(context, "Message Copied to Clipboard", Toast.LENGTH_SHORT).show()
 
+    }
+
+    private fun onImageClicked(data: RoomChatMessage?){
+
+        childFragmentManager.beginTransaction().add( FullScreenImagePreviewFragment.newInstance(data?.objectKey?:"",roomInfo?._id?:"",roomInfo?.club?._id?:""),tag).commitAllowingStateLoss()
+//        findNavController().navigate(RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToFullScreenImagePreviewFragment(data?.objectKey?:"",roomInfo?._id?:"",roomInfo?.club?._id?:""))
     }
 
     override fun onDownloadClicked(data: RoomChatMessage?) {

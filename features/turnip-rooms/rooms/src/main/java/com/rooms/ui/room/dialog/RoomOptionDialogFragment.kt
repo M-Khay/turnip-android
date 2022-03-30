@@ -25,6 +25,7 @@ class RoomOptionDialogFragment(
         fun chatSettingsClicked()
         fun auditLogClicked()
         fun viewAllFilesClicked()
+        fun viewAllImagesClicked()
         fun onClickedViewAllPoll()
     }
 
@@ -86,6 +87,11 @@ class RoomOptionDialogFragment(
         }
         tv_view_files.setOnClickListener {
             listener.viewAllFilesClicked()
+            dismiss()
+        }
+
+        tv_view_images.setOnClickListener {
+            listener.viewAllImagesClicked()
             dismiss()
         }
 

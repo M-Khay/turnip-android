@@ -24,7 +24,9 @@ data class ChatMessage(
 
 @Keep
 data class ImageChatMessageData(
-    val caption: String? = "", val imageUrl: String? = "", val thumbnailUrl: String? = "",
+    val caption: String? = "",
+    val imageUrl: String? = "",
+    val thumbnailUrl: String? = "",
     val deleted: Boolean = false,
     val profilePic: String="",
     val sender: String = "",

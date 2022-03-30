@@ -49,8 +49,6 @@ class RoomFilesListFragment : BaseNavFragment(), OnItemClickListener<FileChatMes
     val args: RoomFilesListFragmentArgs by navArgs()
     private var allFilesListAdapter: AllFilesListAdapter? = null
     private val fileList = mutableListOf<FileChatMessageData>()
-    private val roomChatVieModel: ChatDetailsFragmentViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
-
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,

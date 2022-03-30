@@ -53,7 +53,7 @@ class ChatsListAdapter :
 //                            )
 //                        }
 
-                        if (listener != null && identifier == ClickableViewIdentifier.Chat.name) {
+                        if (listener != null && (identifier == ClickableViewIdentifier.Chat.name|| identifier == ClickableViewIdentifier.Image.name)) {
                             listener?.onItemClick(v, messagePosition, getItem(messagePosition))
                         }
                         if (profileClickListener != null && identifier == ClickableViewIdentifier.Profile.name) {

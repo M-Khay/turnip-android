@@ -496,7 +496,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun onMemberCountUpdated() {
-        roomInfo?.updateCount(roomContainerViewModel.getMembersCount())
         updateViewOnMemberCountUpdate()
     }
 

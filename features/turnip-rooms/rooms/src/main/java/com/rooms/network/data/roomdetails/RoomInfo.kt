@@ -5,9 +5,7 @@ import com.google.gson.annotations.SerializedName
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.pusher.RoomEventMetadata
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
-import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.Prefs
 import java.io.Serializable
 import java.lang.Exception
 
@@ -18,14 +16,12 @@ data class RoomInfo(
     var thumbnailUrl: String,
     var userId: String,
     var agoraChannel: String,
-    var memberCount: Int,
     var audienceCount: Int,
     var publisherCount: Int,
     var host: Boolean,
     var roomEntryAllowed: Boolean,
     var isBanned: Boolean,
     var inviteDynamicLink: String,
-    var members: MutableList<RoomMemberInfo>,
     var club: ClubDetails?,
     var rtmToken: String,
         var details: RoomDetails,
@@ -52,28 +48,12 @@ data class RoomInfo(
     fun updateData(payload: RoomEventMetadata?) {
         Log.d("RoomInfo", "updateData: $payload")
         payload?.let {
-            it.members?.let { list ->
-                updateMembers(list)
-            }
-            audienceCount = it.audienceCount
-            publisherCount = it.publisherCount
             it.publisher?.let { isPub ->
                     publisher = isPub
             }
             it.role?.let { r ->
                     role = r
             }
-        }
-    }
-
-    fun memberListUpdate(payload: RoomEventMetadata?) {
-        payload?.let {
-            memberCount = it.memberCount
-            it.members?.let { list ->
-                updateMembers(list)
-            }
-            audienceCount = it.audienceCount
-            publisherCount = it.publisherCount
         }
     }
 
@@ -88,39 +68,11 @@ data class RoomInfo(
         }
     }
 
-    fun updateMembers(roomMembers : List<RoomMemberInfo>) {
-        members.clear()
-        roomMembers.let { membersAll ->
-            members.addAll(membersAll)
-        }
-        memberCount = members.size
-    }
-
-    fun addMember(member : RoomMemberInfo) {
-        if (members.isNullOrEmpty()) {
-            members = listOf(member).toMutableList()
-        } else {
-            members.add(member)
-        }
-        memberCount++
-    }
-
-    fun updatePublisher(payload: RoomEventMetadata?) {
-        payload?.members?.let {
-            updateMembers(it)
-        }
-        val self = findSelfFromMemberList()
-        self?.let { user ->
-            publisher = user.publisher
-            role = user.role
-        }
-    }
     fun  updateAudienceSection(payload: RoomEventMetadata?) {
         hasAudience = payload?.hasAudience ?: hasAudience
     }
 
-    private fun findSelfFromMemberList() =
-        members.find { it.agoraUid == Prefs.getInt(Constants.ROOM_UID) }
+
 
     fun updateAllData(meta: RoomEventMetadata) {
         try {
@@ -129,13 +81,11 @@ data class RoomInfo(
             thumbnailUrl = meta.thumbnailUrl!!
             userId = meta.userId!!
             agoraChannel = meta.agoraChannel!!
-            memberCount = meta.memberCount
             publisherCount = meta.publisherCount
             audienceCount = meta.audienceCount
             host = meta.host!!
 //            roomEntryAllowed = meta.roomEntryAllowed!!
             inviteDynamicLink = meta.inviteDynamicLink!!
-            members = meta.members?.toMutableList() ?: members
             club = meta.club
             rtmToken = meta.rtmToken!!
             details = meta.details!!
@@ -150,24 +100,9 @@ data class RoomInfo(
         }
     }
 
-    fun updateInfoFromFirebase(memberList: List<RoomMemberInfo>) {
-        updateMembers(memberList)
-        val user = findSelfFromMemberList()
-        user?.let {
-            publisher = user.publisher
-            role = user.role
-
-        }
-    }
-
-    fun updateCount(membersCount: Int) {
-        memberCount = membersCount
-    }
-
     fun updateDataOnMemberUpdated(memberInfo: RoomMemberInfo) {
         publisher = memberInfo.publisher
         role = memberInfo.role
-
     }
 }
 

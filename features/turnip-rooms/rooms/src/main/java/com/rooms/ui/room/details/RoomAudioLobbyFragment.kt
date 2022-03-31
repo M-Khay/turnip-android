@@ -248,7 +248,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private fun updateMembersView() {
         Log.d(TAG, " #### updateMembersView: ")
-        if (roomInfo?.members?.isNotEmpty() == true) {
+        if (roomContainerViewModel.getMembersCount() > 0) {
             entering_room?.visibility = View.GONE
             updateViewOnMemberCountUpdate()
             populateMembers()
@@ -257,7 +257,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private fun updateViewOnMemberCountUpdate() {
         roomInfo?.let {
-            if (it.memberCount > 1) {
+            if (roomContainerViewModel.getMembersCount() > 1) {
                 empty_room_invite_view?.visibility = View.GONE
             } else {
                 empty_room_invite_view?.visibility = View.VISIBLE
@@ -340,11 +340,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         )
 //        }
     }
-
-    private fun getMembersList(): MutableList<RoomMemberInfo> {
-        return roomInfo?.members?.toMutableList() ?: mutableListOf()
-    }
-
 
     private fun wireObservers() {
 
@@ -571,33 +566,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
 
             }
-
-
-            //hack to add self first
-
-            if (roomInfo?.members?.isEmpty() == true || roomInfo?.members?.find { it.agoraUid == uid } == null) {
-                roomInfo?.let { roomInfo ->
-                    roomInfo.addMember(
-                        RoomMemberInfo(
-                            roomInfo._id,
-                            RoomPrefsUtil.getUserFirstName(),
-                            RoomPrefsUtil.getUserLastName(),
-                            RoomPrefsUtil.getProfileUrl(),
-                            getUID(),
-                            roomInfo.publisher || !roomInfo.hasAudience,
-                            roomInfo.host,
-                            true,
-                            roomInfo.role,
-                            false,
-                            1.0,
-                            ""
-                        )
-                    )
-                    Log.d(TAG, " #### added to list: ")
-
-                    updateMembersView()
-                }
-            }
+            updateMembersView()
         }
 
     }

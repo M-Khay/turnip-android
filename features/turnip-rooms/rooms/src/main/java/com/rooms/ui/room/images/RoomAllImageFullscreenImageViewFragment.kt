@@ -35,6 +35,7 @@ class RoomAllImageFullscreenImageViewFragment  : DialogFragment() {
         dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.BLACK));
 
     }
+
     var mView: View? = null
 
     override fun onCreateView(
@@ -42,7 +43,11 @@ class RoomAllImageFullscreenImageViewFragment  : DialogFragment() {
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        mView =  inflater.inflate(R.layout.fragment_full_screen_image_preivew_scrollable, container, false)
+        mView = inflater.inflate(
+            R.layout.fragment_full_screen_image_preivew_scrollable,
+            container,
+            false
+        )
         mView?.back_icon?.setOnClickListener {
             dismiss()
         }
@@ -51,20 +56,23 @@ class RoomAllImageFullscreenImageViewFragment  : DialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        val adapter = FullScreenImageViewPagerAdapter(requireContext(),imageList!!)
+        val adapter = FullScreenImageViewPagerAdapter(requireContext(), imageList!!)
         view.imageViewPager.adapter = adapter
+        val listOfImage = arguments?.getParcelableArrayList<ImageChatMessageData>(IMAGE_URL)
+        adapter.setImageList(listOfImage!!)
+        adapter.notifyDataSetChanged()
         view.imageViewPager.currentItem = startPosition
 
-        view.imageViewPager.addOnPageChangeListener(object : ViewPager.OnPageChangeListener{
+        view.imageViewPager.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
             override fun onPageScrolled(
                 position: Int,
                 positionOffset: Float,
                 positionOffsetPixels: Int
             ) {
 
-            mView?.sender_name?.text = imageList?.get(position)?.sender
-            mView?.timestamp?.text =  imageList?.get(position)?.serverTimestamp
-                ?.let { com.rooms.ui.bottomSheetDialog.DateTimeUtil.getFormattedDateTime(it.toString()) }
+                mView?.sender_name?.text = imageList?.get(position)?.sender
+                mView?.timestamp?.text = imageList?.get(position)?.serverTimestamp
+                    ?.let { com.rooms.ui.bottomSheetDialog.DateTimeUtil.getFormattedDateTime(it.toString()) }
 
 
             }
@@ -79,24 +87,26 @@ class RoomAllImageFullscreenImageViewFragment  : DialogFragment() {
     }
 
 
-
     companion object {
-//        val SENDER = "sender"
+        //        val SENDER = "sender"
 //        val TIMESTAMP = "timestamp"
-//        val IMAGE_URL = "image_url"
+        val IMAGE_URL = "image_url"
 //
 
         @JvmStatic
-        fun newInstance(imageList: List<ImageChatMessageData>,startPosition:Int) =
+        fun newInstance(imageList: List<ImageChatMessageData>, startPosition: Int) =
             RoomAllImageFullscreenImageViewFragment().apply {
                 this.imageList = imageList
                 this.startPosition = startPosition
-//                arguments = Bundle().apply {
+                arguments = Bundle().apply {
 //                    putString(SENDER,sender)
-//                    putString(IMAGE_URL,imageUrl)
+                    val imageArrayList = arrayListOf<ImageChatMessageData>()
+                    imageArrayList.addAll(imageList)
+                    putParcelableArrayList(IMAGE_URL, imageArrayList)
 //                    putLong(TIMESTAMP,timeStamp?:0L)
 //                }
 
+                }
             }
     }
 }

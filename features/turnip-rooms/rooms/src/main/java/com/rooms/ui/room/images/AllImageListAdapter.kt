@@ -67,47 +67,6 @@ class AllImageListAdapter: RecyclerView.Adapter<BaseViewHolder>() {
                 Glide.with(view.context).load(data?.imageUrl?.split("?")?.get(0))
                     .into(view!!.ivSentImage)
 
-//                view.tvSenderName.text = data.sender
-//                view.tvTimeStamp.text = DateTimeUtil.getChatMessageTimeStamp(data.serverTimestamp)
-
-//                view.file_mime_type?.text = FileUtil.humanReadableMimeType(data.mimeType ?: "")
-//                view.file_size?.text =
-//                    FileUtil.humanReadableByteCountBin(data.fileSize.toLong() ?: 0L)
-//                view.tv_file?.text = data?.fileName
-//                view.ic_file?.setImageDrawable(
-//                    FileUtil.getfileThumbnail(
-//                        data?.mimeType ?: "",
-//                        view.context
-//                    )
-//                )
-//
-//                // don't show download sign for my own message.
-//                if (data.senderId == Prefs.getString(Constants.USER_ID))
-//                    view.icDownloadFile?.visibility = View.INVISIBLE
-//                else
-//                    view.icDownloadFile?.visibility = View.VISIBLE
-//
-//                if (data.senderId != Prefs.getString(Constants.USER_ID)) {
-//                    when (data.download?.downloadState) {
-//                        DownloadState.DOWNLOADING.value -> {
-//                            view.pbFileLoading?.visibility = View.VISIBLE
-//                            view.icDownloadFile?.visibility = View.INVISIBLE
-//                        }
-//                        DownloadState.DOWNLOADED.value -> {
-//                            view.pbFileLoading?.visibility = View.INVISIBLE
-//                            view.icDownloadFile?.visibility = View.INVISIBLE
-//                        }
-//                        else -> {
-//                            view.pbFileLoading?.visibility = View.GONE
-//                        }
-//                    }
-//                }
-
-
-
-
-
-
             }
         }
     }

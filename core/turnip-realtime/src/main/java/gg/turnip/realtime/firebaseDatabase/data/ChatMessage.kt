@@ -1,6 +1,8 @@
 package gg.turnip.realtime.firebaseDatabase.data;
 
+import android.os.Parcelable
 import androidx.annotation.Keep
+import kotlinx.android.parcel.Parcelize
 import java.io.Serializable
 
 
@@ -22,6 +24,7 @@ data class ChatMessage(
     val role:String=""
 )
 
+@Parcelize
 @Keep
 data class ImageChatMessageData(
     val caption: String? = "",
@@ -32,7 +35,7 @@ data class ImageChatMessageData(
     val sender: String = "",
     val senderId: String = "",
     val serverTimestamp: Long = 0,
-)
+):Parcelable
 
 @Keep
 data class FileChatMessageData(

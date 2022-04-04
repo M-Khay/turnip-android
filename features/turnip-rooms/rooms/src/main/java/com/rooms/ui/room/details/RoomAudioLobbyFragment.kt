@@ -79,7 +79,6 @@ data class RoomDetailsArgs(
     val channelKey: String,
     val roomID: String,
     val thumbnail: String,
-    val token: String,
     val clubId: String
 ) : Parcelable
 
@@ -765,7 +764,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private fun joinChannel() {
         val channelData = Bundle()
-        channelData.putString(RoomService.AUTH_TOKEN, args?.token)
+        channelData.putString(RoomService.AUTH_TOKEN, roomInfo?.token)
         channelData.putString(RoomService.CHANNEL_KEY, args?.channelKey)
         channelData.putString(RoomService.ROOM_ID, args?.roomID)
         channelData.putString(RoomService.CLUB_ID, args?.clubId)

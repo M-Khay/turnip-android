@@ -162,9 +162,6 @@
         <argument
             android:name="channelName"
             app:argType="string" />
-        <argument
-            android:name="token"
-            app:argType="string" />
 
         <argument
             android:name="channelKey"

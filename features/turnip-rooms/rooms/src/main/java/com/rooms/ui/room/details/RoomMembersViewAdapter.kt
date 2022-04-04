@@ -68,7 +68,7 @@ class RoomMembersViewAdapter(
     }
 
     fun updateMembersView() {
-        Log.d(TAG, "updateMembersView: $audienceMembers")
+        Log.d(TAG, "updateMembersView: $audienceMembers $publisherMembers")
         membersToShow.clear()
         publisherMembers.forEach {
             membersToShow.add(RoomMembersInfoWithViewType(RoomMemberViewType.PUBLISHER, it))
@@ -213,7 +213,6 @@ class RoomMembersViewAdapter(
 
     fun onMemberJoined(memberInfo: RoomMemberInfo) {
         Log.d(TAG, "onMemberJoined: ${audienceMembers.size}")
-        val member = membersToShow.firstOrNull { it.data?.agoraUid == memberInfo.agoraUid }
         if (memberInfo.agoraUid == selfUID || getAudienceCount() == SHOW_LIMIT + 1) {
             updateMembersView()
             return
@@ -222,10 +221,14 @@ class RoomMembersViewAdapter(
             onCountUpdatedCollapsedMember()
             return
         }
+        val member = membersToShow.firstOrNull { it.data?.agoraUid == memberInfo.agoraUid }
         if (member != null) {
             return
         }
         if (memberInfo.publisher) {
+            muteStatusInfo?.get(memberInfo.agoraUid)?.let {
+                memberInfo.muted = it
+            }
             membersToShow.add(publisherMembers.size -1, RoomMembersInfoWithViewType(RoomMemberViewType.PUBLISHER,memberInfo))
             notifyItemInserted(getPublishersCount())
         } else {

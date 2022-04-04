@@ -249,7 +249,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun updateMembersView() {
         Log.d(TAG, " #### updateMembersView: ")
         if (roomContainerViewModel.getMembersCount() > 0) {
-            entering_room?.visibility = View.GONE
             updateViewOnMemberCountUpdate()
             populateMembers()
         }
@@ -277,12 +276,13 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         var volumeState: Map<Int, Int>? = null
         var usersAudioOutputVolumeState: Map<Int, Int>? = null
 
-        viewModel.roomStatusEvent.value?.let {
-            if (it.channelKey == args?.channelKey) {
-                muteState = it.userAudioState
-                volumeState = it.userAudioVolume
-                usersAudioOutputVolumeState = it.usersAudioOutputVolume
-            }
+        val data = RoomRxBus.getLatestValue()
+            if (data is RoomEvent) {
+                if (data.channelKey == args?.channelKey) {
+                    muteState = data.userAudioState
+                    volumeState = data.userAudioVolume
+                    usersAudioOutputVolumeState = data.usersAudioOutputVolume
+                }
         }
 
         if (mRooMembersViewAdapter == null) {
@@ -320,7 +320,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
         mRooMembersViewAdapter?.toggleAudienceSection(roomInfo?.hasAudience)
         mRooMembersViewAdapter?.updateMembersView()
-
     }
 
     private fun onUserImageTap(
@@ -398,7 +397,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     }
                 }
                 is Loading -> {
-                    entering_room?.visibility = View.VISIBLE
                     Log.d(TAG, "room details Loading ")
                     binding.roomContainerSwipe.isRefreshing = true
                 }
@@ -450,7 +448,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun joinAudioLobby() {
         locked_state_view.visibility = View.GONE
         joinUpdateChannel(viewModel.roomStatusEvent.value)
-        updateMembersView()
     }
 
     private fun onApiError() {
@@ -473,6 +470,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun subscribeToFirebaseDB() {
+        populateMembers()
         roomContainerViewModel.subscribeToFirebaseDB(args?.channelKey, args?.clubId,object : RoomDetailsContainerViewModel.MembersEventListener {
             override fun onMemberJoined(memberInfo: RoomMemberInfo) {
                 mRooMembersViewAdapter?.onMemberJoined(memberInfo)
@@ -507,22 +505,16 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     EventType.ROOM_UPDATE_MEMBERS.eventName -> {
                         if (it.payload?.members.isNullOrEmpty1().not()) {
                             info.updateData(it.payload)
-                            updateMembersView()
                             updateControlView()
                         }
                     }
-//                    EventType.ROOM_TOGGLE_AUDIENCE.eventName -> {
-//                        info.updateAudienceSection(it.payload)
-//                        info.updatePublisher(it.payload)
-//                        updateView()
-//
-//                    }
 
                     EventType.ROOM_TOGGLE_AUDIENCE_V2.eventName -> {
                         info.updateAudienceSection(it.payload)
                     }
                 }
             }
+
         }
 
     }
@@ -534,8 +526,10 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             if (!roomEvent.isJoined && isJoined && roomEvent.channelKey == args?.channelKey) {
                 onBackPressed()
                 return
-            } else {
+            } else if (isJoined.not()){
                 isJoined = true
+                entering_room?.visibility = View.GONE
+                updateMembersView()
             }
 
             when (roomEvent.updateType) {
@@ -562,10 +556,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 RoomUpdateType.REFRESH -> {
                     mRooMembersViewAdapter?.updateUserAudioOutputVolumeInfo(roomEvent.usersAudioOutputVolume)
                 }
-
-
             }
-            updateMembersView()
+            //updateMembersView()
         }
 
     }

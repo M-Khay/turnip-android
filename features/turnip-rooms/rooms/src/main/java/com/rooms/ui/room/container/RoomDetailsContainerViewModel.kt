@@ -539,6 +539,10 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         }
     }
 
+    fun isPollsAdded(): Boolean {
+        return pollsList.isNotEmpty()
+    }
+
 
     companion object {
         const val TAG = "RoomDetailsContainerVM"

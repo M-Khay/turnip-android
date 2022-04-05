@@ -6,4 +6,4 @@ import androidx.annotation.Keep
 data class UpdateRoomInfoRequest(val data : UpdateRoomRequestBody)
 
 @Keep
-data class UpdateRoomRequestBody(val type : String, val name : String, val thumbnailUrl : String)
+data class UpdateRoomRequestBody(val type : String, val name : String, val thumbnailUrl : String, val privilegedChat: Boolean)

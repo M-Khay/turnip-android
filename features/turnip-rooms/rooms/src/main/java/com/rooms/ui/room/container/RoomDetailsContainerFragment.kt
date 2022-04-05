@@ -150,10 +150,12 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             val width = getScreenWidth()
             Log.d(TAG, "updateOnOrientation: height $height width : $width")
             params.height = height - dpToPx(60f, requireContext())
+            poll_count_container.visibility = View.GONE
         } else {
             params.height = FrameLayout.LayoutParams.WRAP_CONTENT
             info_container.visibility = View.VISIBLE
             viewPager.visibility = View.VISIBLE
+            poll_count_container.visibility = if (roomDetailsContainerViewModel.isPollsAdded()) View.VISIBLE else View.GONE
         }
         customPlayerUiController?.toggleFullScreen()
         youtube_player_view_container.layoutParams = params
@@ -352,21 +354,29 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     }
 
     private fun showDonationToast(userName: String?, donationStickerUrl: String?) {
-        GlobalScope.launch(Dispatchers.Main) {
-            val layoutInflater =
-                LayoutInflater.from(context)
-                    .inflate(R.layout.donation_custom_toast_message_view, null) as ConstraintLayout
-            (layoutInflater.findViewById<TextView>(R.id.donationToastTv)).text =
-                "$userName donated a sticker"
-            Glide.with(requireContext()).load(donationStickerUrl)
-                .transform(CenterCrop(), RoundedCorners(88))
-                .into(layoutInflater.findViewById<ImageView>(R.id.donationToastIv))
-            val toast = Toast(context)
-            toast.duration = Toast.LENGTH_LONG
-            toast.setGravity(Gravity.BOTTOM or Gravity.HORIZONTAL_GRAVITY_MASK, 0, 300)
-            toast.view = layoutInflater //setting the view of custom toast layout
-            toast.show()
+        context?.let {
+            GlobalScope.launch(Dispatchers.Main) {
+                val layoutInflater =
+                    LayoutInflater.from(it)
+                        .inflate(
+                            R.layout.donation_custom_toast_message_view,
+                            null
+                        ) as ConstraintLayout
+                (layoutInflater.findViewById<TextView>(R.id.donationToastTv)).text =
+                    "$userName donated a sticker"
+
+                Glide.with(it).load(donationStickerUrl)
+                    .transform(CenterCrop(), RoundedCorners(88))
+                    .into(layoutInflater.findViewById<ImageView>(R.id.donationToastIv))
+                val toast = Toast(it)
+                toast.duration = Toast.LENGTH_LONG
+                toast.setGravity(Gravity.BOTTOM or Gravity.HORIZONTAL_GRAVITY_MASK, 0, 300)
+                toast.view = layoutInflater //setting the view of custom toast layout
+                Log.d(TAG, "Toast.show() called")
+                toast.show()
+            }
         }
+
     }
 
     private fun updateChildFragmentsView() {
@@ -516,12 +526,13 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 }
             }
             if (notVotedPolls == 0) {
-                poll_count_container.visibility = View.VISIBLE
                 poll_count.visibility = View.GONE
             } else {
-                poll_count_container.visibility = View.VISIBLE
                 poll_count.text = notVotedPolls.toString()
                 poll_count.visibility = View.VISIBLE
+            }
+            if (isLandscapeMode(this).not()) {
+                poll_count_container.visibility = View.VISIBLE
             }
 
         }
@@ -886,7 +897,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                     it.thumbnailUrl,
                     it.inviteDynamicLink,
                     it.permissions.toTypedArray(),
-                    RoomCommonUtils.isOwner(it.role)
+                    RoomCommonUtils.isOwner(it.role),
+                    it.privilegedChat
                 )
             )
         }

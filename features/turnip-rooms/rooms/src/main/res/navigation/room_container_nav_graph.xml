@@ -100,6 +100,9 @@
         <argument
             android:name="isOwner"
             app:argType="boolean" />
+        <argument
+            android:name="privilegedMode"
+            app:argType="boolean" />
     </fragment>
 
     <fragment

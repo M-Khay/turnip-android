@@ -24,19 +24,19 @@ import com.example.rooms_ui.R
 import com.example.turnip_audio.TurnipAudioApi
 import com.example.turnip_audio.data.RoomData
 import com.example.turnip_audio.data.SpeakerData
+import com.google.firebase.database.ChildEventListener
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
-import com.google.firebase.database.ValueEventListener
 import com.google.gson.Gson
 import com.rooms.appState.PusherEventListener
 import com.rooms.database.ChatMessages
 import com.rooms.database.TurnipRoomDatabaseClient
-import com.rooms.firebaseDatabase.data.RoomInfoResponse
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.event.*
+import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.util.Analytics
 import com.rooms.util.RoomCommonUtils.clientRole
 import com.turnip.rooms_api.RoomManager
@@ -89,7 +89,6 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
     private var speakerNameLiveData: MutableLiveData<SpeakerData>? = MutableLiveData()
-    private var membersList: Map<String, RoomMemberInfo>? = null
     private lateinit var repository: ApiClient
     private val _roomDetails: MutableLiveData<StatefulResult<RoomDetailsResponse>> =
         MutableLiveData()
@@ -618,7 +617,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     private fun subscribeToChannelPusher() {
         PusherEventListener.subscribeToRoomEvent(mChannelKey)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-            ?.subscribeToAudioRoom(mChannelKey, valueEventListener)
+            ?.subscribeToAudioRoomChild(mChannelKey, roomChildListener)
     }
 
     private fun setUpRawPlaybackAudio() {
@@ -641,7 +640,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         }
         if (this::mChannelKey.isInitialized) {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-                ?.unsubscribeToAudioRoom(mChannelKey, valueEventListener)
+                ?.unsubscribeToAudioRoomChild(mChannelKey, roomChildListener)
             unSubscribeToChannelPusher()
             clearRoomInfo()
         }
@@ -710,15 +709,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             )
             Log.d(TAG, "onProminentSpeakerChanged: none")
         } else {
-/*            CoroutineScope(Main).launch {
-                withContext(IO) {
-                    val userInfo = mChatsManager?.getUserAttributesForUser(uId)
-                    Log.d(TAG, "onProminentSpeakerChanged: ${userInfo?.first}  pic : ${userInfo?.second}")
-                    speakerNameLiveData?.postValue(SpeakerData(userInfo?.first,userInfo?.second,volume,mRoomManager!!.getMemberCount()))
-                }
-            }*/
-            if (membersList != null) {
-                val member = membersList?.values?.firstOrNull { it.agoraUid == uId }
+                val member = publisherList.firstOrNull { it.agoraUid == uId }
                 member?.let {
                     speakerNameLiveData?.postValue(
                         SpeakerData(
@@ -729,7 +720,6 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                         )
                     )
                 }
-            }
         }
     }
 
@@ -817,30 +807,54 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         }
     }
 
-    private val valueEventListener: ValueEventListener = object : ValueEventListener {
-        override fun onDataChange(snapshot: DataSnapshot) {
-            try {
-                val data: RoomInfoResponse? = snapshot.getValue(RoomInfoResponse::class.java)
-                if (mRoomId == data?.roomId) {
-                    membersList = data.members
-                    updateRoomInfo()
-                    onProminentSpeakerChanged(-1, 0)
-//                        clearUserRoomAudioVolume(data.members)
-                    Log.d(TAG, "onDataChange: members ${membersList?.size}")
-                }
-            } catch (e: Exception) {
-                Log.e(TAG, "onDataChange: ${e.localizedMessage}", e)
-            }
+    val publisherList : MutableList<RoomMemberInfo> = mutableListOf()
 
+    private val roomChildListener : ChildEventListener = object : ChildEventListener {
+        override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
+            val data = snapshot.getValue(RoomMemberInfo::class.java)
+            if (data != null) {
+                if (data.publisher) {
+                    if (publisherList.indexOfFirst { it.agoraUid == data.agoraUid } == -1) {
+                        publisherList.add(data)
+                    }
+                }
+            }
         }
 
+        override fun onChildChanged(snapshot: DataSnapshot, previousChildName: String?) {
+            val data = snapshot.getValue(RoomMemberInfo::class.java)
+            data?.let { info ->
+                val indexP = publisherList.indexOfFirst { info.agoraUid == it.agoraUid }
+                if (indexP > -1) {
+                        publisherList[indexP] = info
+                    } else {
+                        publisherList.add(info)
+                    }
+                }
+        }
+
+        override fun onChildRemoved(snapshot: DataSnapshot) {
+            val data = snapshot.getValue(RoomMemberInfo::class.java)
+            data?.let { info ->
+                if (info.publisher) {
+                    val index = publisherList.indexOfFirst { info.agoraUid == it.agoraUid }
+                    if (index > -1) {
+                        publisherList.removeAt(index)
+                    }
+                }
+            }
+        }
+
+        override fun onChildMoved(snapshot: DataSnapshot, previousChildName: String?) {
+            gg.turnip.streamer.utils.Log.d(RoomDetailsContainerViewModel.TAG, "onChildMoved:  $snapshot")             }
+
         override fun onCancelled(error: DatabaseError) {
-            gg.turnip.streamer.utils.Log.e(TAG, "Can't listen to query $error", error.toException())
+            gg.turnip.streamer.utils.Log.d(RoomDetailsContainerViewModel.TAG, "onCancelled: $error")
         }
     }
 
     private fun getMemberCount(): Int =
-        if (membersList.isNullOrEmpty()) mRoomManager!!.getMemberCount() else membersList!!.size
+        if (publisherList.isNullOrEmpty()) mRoomManager!!.getMemberCount() else publisherList.size
 
     fun trackLeaveAudioLobbyEvent() {
         try {

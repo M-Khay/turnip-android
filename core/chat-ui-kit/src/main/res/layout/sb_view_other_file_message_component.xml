@@ -32,6 +32,7 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:text="This is My Name" />
 
+
         <TextView
             android:id="@+id/timeStamp"
             style="@style/SpaceMedium10spGreyMediumNormal"

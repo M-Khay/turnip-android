@@ -34,8 +34,8 @@ class ApiClient(context: Context) {
         }
         val client = OkHttpClient.Builder()
             .connectTimeout(10000, TimeUnit.SECONDS) //10 sec - test
-            .readTimeout(10000, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
+            .readTimeout(10000, TimeUnit.SECONDS)
             .apply {
                 networkInterceptors().add(
                     Interceptor { chain ->

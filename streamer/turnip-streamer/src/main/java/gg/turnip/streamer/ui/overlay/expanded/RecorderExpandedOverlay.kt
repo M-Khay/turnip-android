@@ -6,6 +6,8 @@ import android.os.Build
 import android.view.*
 import android.widget.ImageView
 import androidx.lifecycle.LifecycleOwner
+import com.facebook.appevents.AppEventsConstants
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
@@ -212,6 +214,7 @@ class RecorderExpandedOverlay(
                 OverlayFooterPanelViewModel.Controller.RECORDER_STOP -> {
                     removeOverlay()
                     removeOverlayWrapper()
+                    AnalyticsApiImpl.trackOnFacebook(context, AppEventsConstants.EVENT_NAME_COMPLETED_TUTORIAL)
                 }
                 OverlayFooterPanelViewModel.Controller.RECORDER_PAUSE -> pauseView?.setImageResource(R.drawable.resume_icon)
                 OverlayFooterPanelViewModel.Controller.RECORDER_RESUME -> pauseView?.setImageResource(R.drawable.pause_icon)

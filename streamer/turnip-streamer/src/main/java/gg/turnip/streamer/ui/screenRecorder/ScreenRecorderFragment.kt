@@ -7,6 +7,8 @@ import android.view.ViewGroup
 import android.widget.SeekBar
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
+import com.facebook.appevents.AppEventsConstants
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.RecorderSharedViewModel
@@ -17,6 +19,7 @@ import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.ui.screenRecorder.bottomsheet.recorderFrameRate.RecorderFrameRateDialog
 import gg.turnip.streamer.ui.screenRecorder.bottomsheet.recorderQuality.RecorderQualityDialog
 import gg.turnip.streamer.ui.screenRecorder.bottomsheet.reocrderBitrate.RecorderBitrateDialog
+import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.fragment_screen_recorder.*
 
@@ -191,6 +194,8 @@ class ScreenRecorderFragment : BaseNavFragment() {
             recorderSharedViewModel.recordInternalAudio =  internalAudioSelector.isChecked
             recorderSharedViewModel.recordMicAudio = mircophoneSelector.isChecked
             startScreenCapture()
+
+            AnalyticsApiImpl.trackOnFacebook(requireContext(), AppEventsConstants.EVENT_NAME_START_TRIAL)
         }
     }
 

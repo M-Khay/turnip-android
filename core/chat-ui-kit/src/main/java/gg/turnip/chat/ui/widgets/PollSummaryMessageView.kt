@@ -11,6 +11,7 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.databinding.DataBindingUtil
 import com.bumptech.glide.Glide
 import com.rooms.firebaseDatabase.data.PollInfoData
+import com.rooms.firebaseDatabase.data.UserOption
 import com.turnipstyle.UiUtil
 import gg.turnip.chat.ui.R
 import gg.turnip.chat.ui.data.RoomChatMessage
@@ -19,14 +20,20 @@ import gg.turnip.chat.util.DateTimeUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.ChatMessageType
+import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
+import gg.turnip.streamer.utils.Prefs
 
 class PollSummaryMessageView  @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyle: Int = R.attr.sb_message_file_style
 ) : GroupChannelMessageView(context, attrs, defStyle) {
+
     private var binding: SbViewPollSummaryMessageComponentBinding? = null
+
+    private var response : UserOption? = null
+    private var pollInfoData : PollInfoData? = null
 
     override fun getBinding(): SbViewPollSummaryMessageComponentBinding {
         return binding!!
@@ -55,9 +62,26 @@ class PollSummaryMessageView  @JvmOverloads constructor(
     override fun drawMessage(message: RoomChatMessage) {
 
         if (message.type == ChatMessageType.POLL_SUMMARY.value && message.deleted.not() && message.objectKey.isNullOrEmpty().not() && message.clubId !=null && message.roomId != null) {
+
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.getPollResponseForUser(message.objectKey ?: "",message.clubId!!,message.roomId!!,
+                Prefs.getString(Constants.USER_ID)
+            ) { data ->
+                try {
+                    data.result?.getValue(UserOption::class.java)?.let { info ->
+                        response = info
+                        pollInfoData?.let {
+                            populateUI(it,message)
+                        }
+                    }
+                } catch (e: java.lang.Exception) {
+                    Log.e(TAG, "populateSelectedResponseForPollId: ", e)
+                }
+            }
+
             TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.getPollDetails(message.objectKey!!,message.clubId!!,message.roomId!! ) { pollData ->
                 try {
                     pollData.result?.getValue(PollInfoData::class.java)?.let { info ->
+                        pollInfoData =info
                         populateUI(info,message)
                     }
                 } catch (e: java.lang.Exception) {
@@ -113,7 +137,7 @@ class PollSummaryMessageView  @JvmOverloads constructor(
             val bgView = option.findViewById<View>(R.id.fill_background)
             bgView.layoutParams.width  = (maxFillViewWidth * Math.max(votePercent,2))/100
 
-            if (data.userResponse.option == it.value._id) {
+            if (response?.option == it.value._id) {
                 bgView.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_round_corner_accent_4dp,null)
             }
             binding?.optionsContainer?.addView(option)

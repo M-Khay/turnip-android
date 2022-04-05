@@ -212,7 +212,6 @@ class ClubRoomsListFragment : Fragment(),
                 ClubDetailsFragmentDirections.actionClubDetailsFragmentToRoomDetailsContainerFragment(
                     roomSelected._id,
                     roomSelected.name,
-                    roomSelected.token,
                     roomSelected.agoraChannel,
                     roomSelected.thumbnail_url,
                     isNewleyCreatedRoom,

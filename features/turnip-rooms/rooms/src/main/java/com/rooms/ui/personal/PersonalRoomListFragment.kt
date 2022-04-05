@@ -219,7 +219,6 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
             PersonalRoomListFragmentDirections.actionPersonalRoomListFragmentToRoomDetailsContainerFragment(
                 roomSelected._id,
                 roomSelected.name,
-                roomSelected.token,
                 roomSelected.agoraChannel,
                 roomSelected.thumbnail_url,
                 isNewleyCreatedRoom,
@@ -262,7 +261,6 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
             RoomSelected(
                 room._id,
                 room.agoraChannel,
-                room.token,
                 room.name,
                 room.thumbnailUrl,
                 room.club?._id

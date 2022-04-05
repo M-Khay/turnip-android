@@ -35,7 +35,6 @@ import kotlinx.android.synthetic.main.fragment_room_list_all_room_without_club_i
 data class RoomSelected(
     val _id: String,
     val agoraChannel: String,
-    val token: String,
     val name: String,
     val thumbnail_url: String,
     val clubId: String?
@@ -125,7 +124,6 @@ class MyRoomsViewHolder(
                     RoomSelected(
                         roomData._id,
                         roomData.agoraChannel,
-                        roomData.token ?: "",
                         roomData.name,
                         roomData.thumbnailUrl,
                         roomData.club?._id
@@ -170,7 +168,6 @@ class OtherRoomsViewHolder(
                     RoomSelected(
                         roomData._id,
                         roomData.agoraChannel,
-                        roomData.token ?: "",
                         roomData.name,
                         roomData.thumbnailUrl,
                         ""
@@ -262,7 +259,6 @@ class AudioRoomsWithClubViewHolder(
                     RoomSelected(
                         roomData._id,
                         roomData.agoraChannel,
-                        roomData.token,
                         roomData.name,
                         roomData.thumbnailUrl,
                         roomData.club?._id
@@ -346,7 +342,6 @@ class AudioRoomsWithoutClubViewHolder(
                     RoomSelected(
                         it._id,
                         it.agoraChannel,
-                        it.token ?: "",
                         it.name,
                         it.thumbnailUrl,
                         it.club?._id
@@ -434,7 +429,6 @@ class ChatRoomsWithClubViewHolder(
                     RoomSelected(
                         roomData._id,
                         roomData.agoraChannel,
-                        roomData.token,
                         roomData.name,
                         roomData.thumbnailUrl,
                         roomData.club?._id
@@ -509,7 +503,6 @@ class ChatRoomsWithoutClubViewHolder(
                     RoomSelected(
                         it._id,
                         it.agoraChannel,
-                        it.token ?: "",
                         it.name,
                         it.thumbnailUrl,
                         it.club?._id

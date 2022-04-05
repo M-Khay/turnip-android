@@ -532,7 +532,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 navigationArgs.channelKey,
                 navigationArgs.roomID,
                 navigationArgs.thumbnail,
-                navigationArgs.token,
                 navigationArgs.clubId
             )
             roomDetailsFragmentList.add(RoomInfoFragment.newInstance(navigationArgs.isNewelyCreatedRoom))
@@ -563,7 +562,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                     navigationArgs.channelKey,
                     navigationArgs.roomID,
                     navigationArgs.thumbnail,
-                    navigationArgs.token,
                     navigationArgs.clubId
                 )
             )

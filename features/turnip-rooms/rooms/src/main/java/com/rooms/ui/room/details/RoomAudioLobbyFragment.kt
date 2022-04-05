@@ -217,6 +217,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun updateView() {
         updateMembersView()
         updateSettingsView()
+        entering_room?.visibility = if (isJoined) View.GONE else View.VISIBLE
     }
 
 

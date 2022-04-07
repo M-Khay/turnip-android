@@ -153,7 +153,7 @@ class RoomContainerFragment : Fragment(), ActivityCompat.OnRequestPermissionsRes
                     fragment.onNewIntent(intent)
                 }
             } else {
-                mNavController?.navigateUp()
+                //mNavController?.navigateUp()
             }
             return true
         } catch (e : Exception) {

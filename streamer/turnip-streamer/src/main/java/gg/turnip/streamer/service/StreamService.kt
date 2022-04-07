@@ -422,7 +422,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                                 }
                             }
                         }
-                    } else {
+                    } else if (screenCaptureType != ScreenCaptureType.RECORDING){
                         overlayManager?.setupTurnipToastInfoView(OverlayManager.ToastInfoViewType.DND)
                     }
 

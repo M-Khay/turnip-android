@@ -115,8 +115,6 @@ class ApiClient(context: Context) {
             apiService = retrofit.create(ApiService::class.java)
     }
 
-    suspend fun getRoomsList() = apiService.getRoomsList()
-
     suspend fun getRoomsHomeList() = apiService.getRoomsHomeList()
 
     suspend fun getPersonalRoomList() = apiService.getPersonalRoomList()

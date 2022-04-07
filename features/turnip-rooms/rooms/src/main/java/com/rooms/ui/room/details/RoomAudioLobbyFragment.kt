@@ -112,6 +112,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
+        subscribeToFirebaseDB()
 
         binding =
             DataBindingUtil.inflate(inflater, R.layout.fragment_room_audio_lobby, container, false)
@@ -470,7 +471,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun subscribeToFirebaseDB() {
-        populateMembers()
         roomContainerViewModel.subscribeToFirebaseDB(args?.channelKey, args?.clubId,object : RoomDetailsContainerViewModel.MembersEventListener {
             override fun onMemberJoined(memberInfo: RoomMemberInfo) {
                 mRooMembersViewAdapter?.onMemberJoined(memberInfo)
@@ -738,7 +738,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = RoomService.RoomAction.JOIN_ROOM.name
         }.putExtras(channelData))
-        subscribeToFirebaseDB()
+        populateMembers()
     }
 
 

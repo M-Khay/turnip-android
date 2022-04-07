@@ -40,9 +40,6 @@ import retrofit2.http.*
 
 interface ApiService {
 
-    @GET(ApiConstant.ROOMS_LIST)
-    suspend fun getRoomsList(): Response<RoomsListResponse>
-
     @GET(ApiConstant.ROOMS_HOME)
     suspend fun getRoomsHomeList(): Response<RoomsHomeResponse>
 

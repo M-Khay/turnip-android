@@ -106,7 +106,7 @@ class PollSummaryMessageView  @JvmOverloads constructor(
         binding?.voteCount?.text =
             context.getString(R.string.x_votes, data.responseCount.toString())
         binding?.time?.text =
-            UiUtil.changeUTCDateFormat(data.createdAt, "yyyy-MM-dd'T'HH:mm:ss", "hh:mm a")
+            UiUtil.changeUTCDateFormat(data.createdAt, "yyyy-MM-dd'T'HH:mm:ss", UiUtil.getShortDateFormatToShow(data.createdAt))
         binding!!.timeStamp.text = DateTimeUtil.getChatMessageTimeStamp(message.clientTimestamp)
 
 

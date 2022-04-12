@@ -6,10 +6,7 @@ import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.TextView
-import android.widget.Toast
+import android.widget.*
 import androidx.core.view.children
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -72,19 +69,6 @@ class CreatePollsFragment : BaseNavFragment() {
         addPollOptionView()
     }
 
-    val optionsTextWatcher = object : TextWatcher {
-        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
-        }
-
-        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-        }
-
-        override fun afterTextChanged(s: Editable?) {
-            checkEnableDoneButton()
-        }
-
-    }
-
     private fun checkEnableDoneButton() {
         add_Poll_button.isEnabled = question_text.text.isNotEmpty() && atLeastTwoOptionsFilled()
     }
@@ -108,20 +92,38 @@ class CreatePollsFragment : BaseNavFragment() {
 
     private fun addPollOptionView() {
         val option =
-            LinearLayout.inflate(requireContext(), R.layout.item_add_poll_option, null) as LinearLayout
-        val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            FrameLayout.inflate(requireContext(), R.layout.item_add_poll_option, null) as FrameLayout
+        val params = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT).apply {
             setMargins(0,8,0,8)
         }
 
         val optionsET = option.findViewById<TextView>(R.id.option_text) as EditText
         optionsET.hint = getString(R.string.option_x,optionsCount.toString())
-        optionsET.addTextChangedListener(optionsTextWatcher)
-        optionsCount++
+        val optionsCharacters = option.findViewById(R.id.options_charactors) as TextView
+
+        optionsET.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
+            }
+
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+            }
+
+            override fun afterTextChanged(s: Editable?) {
+                checkEnableDoneButton()
+                val length : Int= s?.length  ?: 0
+                optionsCharacters.text = "${length}/25"
+            }
+
+        })
         if (optionsCount > 4) {
             add_option_container.visibility = View.GONE
         }
         option.layoutParams = params
+        if (optionsCount > 2) {
+            option.requestFocus()
+        }
         options_container.addView(option)
+        optionsCount++
     }
 
     private fun wireObservers() {

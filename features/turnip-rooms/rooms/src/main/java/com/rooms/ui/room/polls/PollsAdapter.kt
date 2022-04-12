@@ -1,6 +1,7 @@
 package com.rooms.ui.room.polls
 
 import android.content.Context
+import android.text.format.DateUtils
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -19,6 +20,10 @@ import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.util.RoomCommonUtils
 import com.turnipstyle.UiUtil
 import kotlinx.android.synthetic.main.item_poll_view.view.*
+import java.sql.Time
+import java.text.DateFormat
+import java.text.SimpleDateFormat
+import java.util.*
 
 class PollsAdapter(val context : Context, var pollsList: MutableList<PollInfoData>,
                    val isAdmin : Boolean, private val pollListener : PollSelectionListener) : RecyclerView.Adapter<PollViewHolder>() {
@@ -54,7 +59,9 @@ class PollViewHolder(val context: Context, val itemView : View, val isAdmin: Boo
             itemView.vote_count.text =
                 context.getString(R.string.x_votes, data.responseCount.toString())
             itemView.time.text =
-                UiUtil.changeUTCDateFormat(data.createdAt, "yyyy-MM-dd'T'HH:mm:ss", "hh:mm a")
+                UiUtil.changeUTCDateFormat(data.createdAt, "yyyy-MM-dd'T'HH:mm:ss",
+                    UiUtil.getShortDateFormatToShow(data.createdAt)
+                )
 
             if (isAdmin) {
                 itemView.poll_actions.visibility = View.VISIBLE

@@ -78,7 +78,7 @@
             android:imeActionLabel="Send"
             android:imeOptions="flagNoFullscreen|actionDone"
             android:maxLines="5"
-            android:minLines="2"
+            android:minLines="3"
             android:paddingStart="@dimen/sixteen_dp"
             android:paddingTop="@dimen/eight_dp"
             android:inputType="textMultiLine"

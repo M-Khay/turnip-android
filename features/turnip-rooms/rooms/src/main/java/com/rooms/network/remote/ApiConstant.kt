@@ -7,15 +7,15 @@ import kotlinx.coroutines.Dispatchers
 object ApiConstant {
 
     //endpoints
-    const val ROOMS_LIST = "api/v1/rooms"
-    const val ROOMS_HOME = "api/v1/rooms/home"
+    const val ROOMS_LIST = "api/v2/rooms"
+    const val ROOMS_HOME = "/api/v2/rooms/home"
     const val PERSONAL_ROOMS_LIST = "api/v1/rooms/personal"
     const val INVITE_DETAILS = "api/v1/invites/{inviteCode}"
 
     const val JOIN_ROOM = "api/v1/rooms/join/{inviteCode}"
     const val JOIN_CLUB = "api/v1/clubs/join/{inviteCode}"
 
-    const val ROOM_DETAILS = "api/v1/rooms/{roomId}"
+    const val ROOM_DETAILS = "api/v2/rooms/{roomId}"
     const val CLUB_DETAILS = "api/v1/clubs/{clubId}"
     const val CREATE_NEW_ROOM = "api/v1/rooms/"
     const val CREATE_NEW_CLUB = "api/v1/clubs/"
@@ -51,6 +51,12 @@ object ApiConstant {
 
     const val GET_AUDIT_LOGS_ROOM = "/api/v1/rooms/{roomId}/activityLog"
     const val GET_AUDIT_LOGS_CLUB = "/api/v1/clubs/{clubId}/activityLog"
+
+    const val ADD_POLL = "/api/v1/poll"
+    const val SUBMIT_POLL_RESPONSE = "/api/v1/poll/submit"
+    const val END_POLL = "/api/v1/poll/{pollId}/end"
+    const val GET_POLL_SUMMARY = "/api/v1/poll/{pollId}/summary"
+    const val DELETE_POLL = "/api/v1/poll/{pollId}"
 
 
     const val GOOGLE_AUTH = "api/v1/oauth/callback/google"

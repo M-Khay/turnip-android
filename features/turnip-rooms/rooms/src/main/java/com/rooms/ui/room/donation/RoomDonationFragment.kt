@@ -290,12 +290,19 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
 
     override fun onDonationItemClicked(donationItems: DonationItems) {
         if (donationItems.totalInventory - donationItems.inventoryBought > 0)
-            SendDonationFragment.newInstance(donationItems,
-                object : SendDonationFragment.DonationSuccessCallback {
-                    override fun onDonationSuccess() {
-                        roomContainerViewModel.fetchRoomDetails(roomInfo?._id,requireActivity())
-                    }
-                }).show(childFragmentManager, tag)
+//            SendDonationFragment.newInstance(donationItems,
+//                object : SendDonationFragment.DonationSuccessCallback {
+//                    override fun onDonationSuccess() {
+//                        roomContainerViewModel.fetchRoomDetails(roomInfo?._id,requireActivity())
+//                    }
+//                }).show(childFragmentManager, tag)
+
+        childFragmentManager.beginTransaction().add( SendDonationFragment.newInstance(donationItems,
+            object : SendDonationFragment.DonationSuccessCallback {
+                override fun onDonationSuccess() {
+                    roomContainerViewModel.fetchRoomDetails(roomInfo?._id,requireActivity())
+                }
+            }), tag).commitAllowingStateLoss()
     }
 
 

@@ -693,15 +693,15 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
         findNavController().navigate(RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsContainerFragment(
             data.data._id,
             data.data.name,
-            data.data.token,
             data.data.agoraChannel,
             data.data.thumbnailUrl,
-            false
+            false,
+            data.data.club?._id ?: ""
         ))
     }
 
     override fun onRoomSelected(roomSelected: RoomSelected?, isNewleyCreatedRoom: Boolean) {
-        if (roomSelected == null || TextUtils.isEmpty(roomSelected.token)) {
+        if (roomSelected == null) {
             initiateLogin(false)
         } else if (isInAnotherRoom(roomSelected.agoraChannel)) {
             showSwitchChannelDialog(roomSelected, isNewleyCreatedRoom)
@@ -715,10 +715,10 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
                 RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsContainerFragment(
                     roomSelected._id,
                     roomSelected.name,
-                    roomSelected.token,
                     roomSelected.agoraChannel,
                     roomSelected.thumbnail_url,
-                    isNewleyCreatedRoom
+                    isNewleyCreatedRoom,
+                    roomSelected.clubId ?: ""
                 )
             findNavController().navigate(action)
 
@@ -861,10 +861,10 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
             RoomSelected(
                 room._id,
                 room.agoraChannel,
-                room.token,
                 room.name,
-                room.thumbnailUrl
-            ), true
+                room.thumbnailUrl,
+                room.club?._id
+            ), true,
         )
     }
 

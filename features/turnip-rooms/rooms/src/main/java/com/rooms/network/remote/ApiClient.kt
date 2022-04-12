@@ -6,11 +6,16 @@ import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
+import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
+import com.rooms.network.data.clubsettings.UpdateClubRequestBody
 import com.rooms.network.data.donation.SendDonationRequest
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.editroom.EditRoomInfoRequest
 import com.rooms.network.data.editroom.ToggleSlowModelRequest
 import com.rooms.network.data.editroom.UpdateHostNote
+import com.rooms.network.data.poll.AddPollData
+import com.rooms.network.data.poll.AddPollRequest
+import com.rooms.network.data.poll.SubmitPollResponseRequest
 import com.rooms.network.data.registration.CreateRoomRegistrationRequest
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.data.registration.EndRegistrationRequest
@@ -51,9 +56,8 @@ class ApiClient(context: Context) {
     private fun initRetrofit(context: Context): Retrofit {
 
         var interceptor  = HttpLoggingInterceptor().apply {
-
             // todo changes based on url, only keep it Leve.None for S3 url upload request Otherwise keep it to Level.Body
-                level = HttpLoggingInterceptor.Level.NONE
+                level = HttpLoggingInterceptor.Level.BODY
 
             }
         val client = OkHttpClient.Builder()
@@ -111,8 +115,6 @@ class ApiClient(context: Context) {
             apiService = retrofit.create(ApiService::class.java)
     }
 
-    suspend fun getRoomsList() = apiService.getRoomsList()
-
     suspend fun getRoomsHomeList() = apiService.getRoomsHomeList()
 
     suspend fun getPersonalRoomList() = apiService.getPersonalRoomList()
@@ -160,7 +162,7 @@ class ApiClient(context: Context) {
     suspend fun updateRoomDetails(roomId: String, updateRoomInfoRequest: UpdateRoomInfoRequest) =
         apiService.updateRoomDetails(roomId, updateRoomInfoRequest)
 
-    suspend fun updateClubDetails(clubId: String, updateClubInfoRequest: UpdateRoomInfoRequest) =
+    suspend fun updateClubDetails(clubId: String, updateClubInfoRequest: UpdateClubInfoRequest) =
         apiService.updateClubDetails(clubId, updateClubInfoRequest)
 
     suspend fun muteUserInRoom(roomId: String, userId: String) =
@@ -234,6 +236,16 @@ class ApiClient(context: Context) {
     suspend fun fetchAuditLogsClub(roomId: String, index : Int,limit: Int)  = apiService.fetchAuditLogsClub(roomId,index,limit)
 
     suspend fun downloadFile(fileUrl: String) = apiService.downloadFile(fileUrl)
+
+    suspend fun addPoll(createPollRequest : AddPollData) = apiService.addPoll(createPollRequest)
+
+    suspend fun submitPollResponse(submitPoll : SubmitPollResponseRequest) = apiService.submitPollResponse(submitPoll)
+
+    suspend fun endPoll(pollId : String) = apiService.endPoll(pollId)
+
+    suspend fun getPollSummary(pollId: String) = apiService.getPollSummary(pollId)
+
+    suspend fun deletePoll(pollId: String) = apiService.deletePoll(pollId)
 
 }
 

@@ -53,10 +53,21 @@ interface TurnipRealTimeApi {
         clubKey: String?,
         eventListener: ValueEventListener
     )
+    fun subscribeToPrivilegedChatMode(
+        channelKey: String?,
+        clubKey: String?,
+        eventListener: ValueEventListener
+    )
 
 
 
     fun unsubscribeToChatSlowMode(
+        channelKey: String?,
+        clubKey: String?,
+        childEventListener: ValueEventListener
+    )
+
+    fun unsubscribeToPrivilegedChatMode(
         channelKey: String?,
         clubKey: String?,
         childEventListener: ValueEventListener
@@ -137,11 +148,17 @@ interface TurnipRealTimeApi {
 
     fun deleteChatMessageNode(roomID: String?, clubId: String?, pushKey: String, objectKey: String?)
 
-    fun getCurrentChatCount(
-        channelKey: String?,
-        clubId: String?,
-        onCompleteListener: OnCompleteListener<DataSnapshot?>
-    )
+    fun getCurrentChatCount(channelKey: String?, clubId: String?, onCompleteListener: OnCompleteListener<DataSnapshot?>)
+
+    fun subscribeToPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener)
+    fun subscribeToAllPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener)
+
+    fun unSubscribeToPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener)
+    fun unSubscribeToAllPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener)
+
+    fun getPollResponseForUser(pollId : String,clubId: String,roomID: String, userId: String, completeListener: OnCompleteListener<DataSnapshot>)
+
+    fun getPollDetails(pollId: String, clubId: String, roomId: String, completionListener: OnCompleteListener<DataSnapshot>)
 }
 
 interface TurnipRealTimeEventListener {

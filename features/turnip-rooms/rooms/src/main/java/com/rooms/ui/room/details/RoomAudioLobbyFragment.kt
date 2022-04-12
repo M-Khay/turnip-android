@@ -79,7 +79,7 @@ data class RoomDetailsArgs(
     val channelKey: String,
     val roomID: String,
     val thumbnail: String,
-    val token: String
+    val clubId: String
 ) : Parcelable
 
 const val ROOM_DETAILS_ARGS = "ROOM_DETIALS_ARGS"
@@ -106,13 +106,13 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         args = arguments?.getParcelable(ROOM_DETAILS_ARGS)
-
     }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
+        subscribeToFirebaseDB()
 
         binding =
             DataBindingUtil.inflate(inflater, R.layout.fragment_room_audio_lobby, container, false)
@@ -217,6 +217,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun updateView() {
         updateMembersView()
         updateSettingsView()
+        entering_room?.visibility = if (isJoined) View.GONE else View.VISIBLE
     }
 
 
@@ -248,8 +249,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private fun updateMembersView() {
         Log.d(TAG, " #### updateMembersView: ")
-        if (roomInfo?.members?.isNotEmpty() == true) {
-            entering_room?.visibility = View.GONE
+        if (roomContainerViewModel.getMembersCount() > 0) {
             updateViewOnMemberCountUpdate()
             populateMembers()
         }
@@ -257,7 +257,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private fun updateViewOnMemberCountUpdate() {
         roomInfo?.let {
-            if (it.memberCount > 1) {
+            if (roomContainerViewModel.getMembersCount() > 1) {
                 empty_room_invite_view?.visibility = View.GONE
             } else {
                 empty_room_invite_view?.visibility = View.VISIBLE
@@ -277,12 +277,13 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         var volumeState: Map<Int, Int>? = null
         var usersAudioOutputVolumeState: Map<Int, Int>? = null
 
-        viewModel.roomStatusEvent.value?.let {
-            if (it.channelKey == args?.channelKey) {
-                muteState = it.userAudioState
-                volumeState = it.userAudioVolume
-                usersAudioOutputVolumeState = it.usersAudioOutputVolume
-            }
+        val data = RoomRxBus.getLatestValue()
+            if (data is RoomEvent) {
+                if (data.channelKey == args?.channelKey) {
+                    muteState = data.userAudioState
+                    volumeState = data.userAudioVolume
+                    usersAudioOutputVolumeState = data.usersAudioOutputVolume
+                }
         }
 
         if (mRooMembersViewAdapter == null) {
@@ -320,7 +321,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
         mRooMembersViewAdapter?.toggleAudienceSection(roomInfo?.hasAudience)
         mRooMembersViewAdapter?.updateMembersView()
-
     }
 
     private fun onUserImageTap(
@@ -340,11 +340,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         )
 //        }
     }
-
-    private fun getMembersList(): MutableList<RoomMemberInfo> {
-        return roomInfo?.members?.toMutableList() ?: mutableListOf()
-    }
-
 
     private fun wireObservers() {
 
@@ -403,7 +398,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     }
                 }
                 is Loading -> {
-                    entering_room?.visibility = View.VISIBLE
                     Log.d(TAG, "room details Loading ")
                     binding.roomContainerSwipe.isRefreshing = true
                 }
@@ -443,20 +437,18 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         roomInfo?.let {
             viewModel.raiseHandForRoom(handRaised.not(), it._id, requireContext())
         }
+        trackRaiseHandEvent(if (handRaised) Analytics.TA_RAISE_HAND_EVENT else Analytics.TA_LOWER_HAND_EVENT)
     }
 
     private fun raiseHandToggleSuccess() {
-
         handRaised = !handRaised
         binding.controlsView.hand_control.isActivated = handRaised
-        trackRaiseHandEvent(if (handRaised) Analytics.TA_RAISE_HAND_EVENT else Analytics.TA_LOWER_HAND_EVENT)
     }
 
 
     private fun joinAudioLobby() {
         locked_state_view.visibility = View.GONE
         joinUpdateChannel(viewModel.roomStatusEvent.value)
-        updateMembersView()
     }
 
     private fun onApiError() {
@@ -479,13 +471,11 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun subscribeToFirebaseDB() {
-        roomContainerViewModel.subscribeToFirebaseDB(
-            args?.channelKey,
-            object : RoomDetailsContainerViewModel.MembersEventListener {
-                override fun onMemberJoined(memberInfo: RoomMemberInfo) {
-                    mRooMembersViewAdapter?.onMemberJoined(memberInfo)
-                    onMemberCountUpdated()
-                }
+        roomContainerViewModel.subscribeToFirebaseDB(args?.channelKey, args?.clubId,object : RoomDetailsContainerViewModel.MembersEventListener {
+            override fun onMemberJoined(memberInfo: RoomMemberInfo) {
+                mRooMembersViewAdapter?.onMemberJoined(memberInfo)
+                onMemberCountUpdated()
+            }
 
                 override fun onMemberLeft(memberInfo: RoomMemberInfo) {
                     mRooMembersViewAdapter?.onMemberLeft(memberInfo)
@@ -504,7 +494,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun onMemberCountUpdated() {
-        roomInfo?.updateCount(roomContainerViewModel.getMembersCount())
         updateViewOnMemberCountUpdate()
     }
 
@@ -516,22 +505,16 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     EventType.ROOM_UPDATE_MEMBERS.eventName -> {
                         if (it.payload?.members.isNullOrEmpty1().not()) {
                             info.updateData(it.payload)
-                            updateMembersView()
                             updateControlView()
                         }
                     }
-//                    EventType.ROOM_TOGGLE_AUDIENCE.eventName -> {
-//                        info.updateAudienceSection(it.payload)
-//                        info.updatePublisher(it.payload)
-//                        updateView()
-//
-//                    }
 
                     EventType.ROOM_TOGGLE_AUDIENCE_V2.eventName -> {
                         info.updateAudienceSection(it.payload)
                     }
                 }
             }
+
         }
 
     }
@@ -543,8 +526,10 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             if (!roomEvent.isJoined && isJoined && roomEvent.channelKey == args?.channelKey) {
                 onBackPressed()
                 return
-            } else {
+            } else if (isJoined.not()){
                 isJoined = true
+                entering_room?.visibility = View.GONE
+                updateMembersView()
             }
 
             when (roomEvent.updateType) {
@@ -571,36 +556,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 RoomUpdateType.REFRESH -> {
                     mRooMembersViewAdapter?.updateUserAudioOutputVolumeInfo(roomEvent.usersAudioOutputVolume)
                 }
-
-
             }
-
-
-            //hack to add self first
-
-            if (roomInfo?.members?.isEmpty() == true || roomInfo?.members?.find { it.agoraUid == uid } == null) {
-                roomInfo?.let { roomInfo ->
-                    roomInfo.addMember(
-                        RoomMemberInfo(
-                            roomInfo._id,
-                            RoomPrefsUtil.getUserFirstName(),
-                            RoomPrefsUtil.getUserLastName(),
-                            RoomPrefsUtil.getProfileUrl(),
-                            getUID(),
-                            roomInfo.publisher || !roomInfo.hasAudience,
-                            roomInfo.host,
-                            true,
-                            roomInfo.role,
-                            false,
-                            1.0,
-                            ""
-                        )
-                    )
-                    Log.d(TAG, " #### added to list: ")
-
-                    updateMembersView()
-                }
-            }
+            //updateMembersView()
         }
 
     }
@@ -768,10 +725,10 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private fun joinChannel() {
         val channelData = Bundle()
-        channelData.putString(RoomService.AUTH_TOKEN, args?.token)
+        channelData.putString(RoomService.AUTH_TOKEN, roomInfo?.token)
         channelData.putString(RoomService.CHANNEL_KEY, args?.channelKey)
         channelData.putString(RoomService.ROOM_ID, args?.roomID)
-        channelData.putString(RoomService.CLUB_ID, roomInfo?.club?._id)
+        channelData.putString(RoomService.CLUB_ID, args?.clubId)
         channelData.putInt(RoomService.UID, getUID())
         channelData.putString(RoomService.CHANNEL_NAME, args?.channelName)
         channelData.putString(RoomService.THUMBNAIL, args?.thumbnail)
@@ -781,7 +738,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = RoomService.RoomAction.JOIN_ROOM.name
         }.putExtras(channelData))
-        subscribeToFirebaseDB()
+        populateMembers()
     }
 
 
@@ -925,7 +882,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 Property("room_id", it._id),
                 Property("current_users", roomContainerViewModel.getMembersCount().toString())
             )
-            AnalyticsApiImpl.trackOnFirebase(requireContext(), eventName, properties)
+            context?.let { it -> AnalyticsApiImpl.trackOnFirebase(it, eventName, properties) }
         }
     }
 

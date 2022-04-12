@@ -685,7 +685,7 @@ class StreamManager(
             muteMic = !initialState.enableMic
             initialState.enableInternalAudio.takeIf { it }?.run {
                 changeInternalAudioPercentage((initialState.internalAudioFactor * 100).toInt())
-            }
+            } ?: muteInternalAudio()
         }
     }
 

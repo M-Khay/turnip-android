@@ -25,6 +25,7 @@ class RoomOptionDialogFragment(
         fun chatSettingsClicked()
         fun auditLogClicked()
         fun viewAllFilesClicked()
+        fun onClickedViewAllPoll()
     }
 
     override fun onCreateView(
@@ -85,6 +86,11 @@ class RoomOptionDialogFragment(
         }
         tv_view_files.setOnClickListener {
             listener.viewAllFilesClicked()
+            dismiss()
+        }
+
+        viewAllPoll.setOnClickListener {
+            listener.onClickedViewAllPoll()
             dismiss()
         }
     }

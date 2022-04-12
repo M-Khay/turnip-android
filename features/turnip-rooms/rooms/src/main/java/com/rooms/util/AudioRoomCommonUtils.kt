@@ -2,6 +2,7 @@ package com.rooms.util
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.Resources
 import android.util.Log
 import android.util.TypedValue
 import android.widget.TextView
@@ -14,7 +15,7 @@ import com.turnip.rooms_api.RoomManager
 
 object AudioRoomCommonUtils {
 
-    const val TAG = "RoomCommonUtils"
+    const val TAG = "AudioRoomCommonUtils"
 
     fun getCurrentlyJoinedChannel(): String {
         val roomEvent = RoomRxBus.getLatestValue()
@@ -64,6 +65,10 @@ object AudioRoomCommonUtils {
 
     fun hasChangeClubRolePermission(permissions : List<String>) : Boolean {
         return permissions.firstOrNull { it == "changeRole_club" } != null
+    }
+
+    fun hasPrivilegeChatPermission(permissions : List<String>?) : Boolean {
+        return permissions?.firstOrNull { it == "privilegedChat_room" } != null
     }
 
     fun isAdmin(role: String): Boolean {
@@ -184,6 +189,5 @@ object AudioRoomCommonUtils {
         }
         return RoomManager.AGORA_CLIENT_ROLE_BROADCASTER
     }
-
 
 }

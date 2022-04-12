@@ -96,6 +96,17 @@ class RealtimeDatabaseManager {
         }
     }
 
+    fun subscribeToPrivilegedChatMode(
+        channelKey: String?,
+        clubKey: String?,
+        valueEventListener: ValueEventListener
+    ) {
+        if (channelKey != null && clubKey != null) {
+            Log.d(TAG, "subscribeToRoomSlowMode: $channelKey $clubKey")
+            getPrivilegedChatObserver(clubKey, channelKey).addValueEventListener(valueEventListener)
+        }
+    }
+
     fun unsubscribeToChatSlowMode(
         channelKey: String?,
         clubKey: String?,
@@ -104,6 +115,17 @@ class RealtimeDatabaseManager {
         if (channelKey != null && clubKey != null) {
             Log.d(TAG, "subscribeToRoomSlowMode: $channelKey $clubKey")
             getChatSlowModeObserver(channelKey, clubKey).removeEventListener(valueEventListener)
+        }
+    }
+
+    fun unsubscribeToPrivilegedChatMode(
+        channelKey: String?,
+        clubKey: String?,
+        valueEventListener: ValueEventListener
+    ) {
+        if (channelKey != null && clubKey != null) {
+            Log.d(TAG, "subscribeToRoomSlowMode: $channelKey $clubKey")
+            getPrivilegedChatObserver(channelKey, clubKey).removeEventListener(valueEventListener)
         }
     }
 
@@ -138,6 +160,11 @@ class RealtimeDatabaseManager {
     private fun getChatSlowModeObserver(clubId: String, roomID: String): Query {
         return FirebaseDatabase.getInstance().reference.child("room-chat-meta").child(clubId)
             .child(roomID).child("slowModeChatInterval")
+    }
+
+    private fun getPrivilegedChatObserver(clubId: String, roomID: String): Query {
+        return FirebaseDatabase.getInstance().reference.child("room-chat-meta").child(clubId)
+            .child(roomID).child("privilegedChat")
     }
 
     fun authenticate(token: String) {
@@ -276,19 +303,26 @@ class RealtimeDatabaseManager {
         pushKey: String?,
         onCompleteListener: OnCompleteListener<DataSnapshot?>
     ) {
-        if (roomID != null && clubId != null && pushKey !=null) {
-            getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).get().addOnCompleteListener(onCompleteListener)
+        if (roomID != null && clubId != null && pushKey != null) {
+            getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).get()
+                .addOnCompleteListener(onCompleteListener)
         }
     }
 
-    fun deleteChatMessageNode(roomID: String?, clubId: String?, pushKey: String, objectKey: String?) {
+    fun deleteChatMessageNode(
+        roomID: String?,
+        clubId: String?,
+        pushKey: String,
+        objectKey: String?
+    ) {
         if (roomID != null && clubId != null) {
             getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey)
                 .child("deleted").setValue(true) { error, reference ->
                     Log.d(TAG, " deleteChatMessageNode: $reference $error ")
                 }
             objectKey?.let {
-                getRoomFileChatDataToObserve(roomID,clubId).ref.child(objectKey).child("deleted").setValue(true)
+                getRoomFileChatDataToObserve(roomID, clubId).ref.child(objectKey).child("deleted")
+                    .setValue(true)
             }
         }
 
@@ -402,6 +436,43 @@ class RealtimeDatabaseManager {
                 .child(channelKey)
                 .child("counter").get().addOnCompleteListener(onCompleteListener)
         }
+    }
+
+    fun subscribeToPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener) {
+        getPollsPathForRoom(roomID, clubId)?.orderByChild("state")?.equalTo("Created")?.addChildEventListener(pollsListener)
+    }
+
+    fun subscribeToAllPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener) {
+        getPollsPathForRoom(roomID, clubId)?.limitToLast(10)?.addChildEventListener(pollsListener)
+    }
+
+    fun unSubscribeToPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener) {
+        getPollsPathForRoom(roomID,clubId)?.removeEventListener(pollsListener)
+    }
+
+    fun unSubscribeToAllPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener) {
+        getPollsPathForRoom(roomID,clubId)?.limitToLast(10)?.removeEventListener(pollsListener)
+    }
+
+    private fun getPollsPathForRoom(roomID: String?, clubId: String?) : Query? {
+        if (roomID != null && clubId != null) {
+            return FirebaseDatabase.getInstance().reference.child("room-chat-data").child("polls").child("club").child(clubId).child(roomID)
+        }
+        return null
+    }
+
+    fun getPollResponseForUser(pollId : String,clubId: String,roomID: String, userId: String, completeListener: OnCompleteListener<DataSnapshot>) {
+        FirebaseDatabase.getInstance().reference.child("room-chat-data").child("polls")
+            .child("user").child(userId).child(clubId).child(roomID).child(pollId).get().addOnCompleteListener(completeListener)
+    }
+
+    fun getPollDetails(
+        pollId: String,
+        clubId: String,
+        roomId: String,
+        completionListener: OnCompleteListener<DataSnapshot>
+    ) {
+        getPollsPathForRoom(roomId,clubId)?.ref?.child(pollId)?.get()?.addOnCompleteListener(completionListener)
     }
 
     companion object {

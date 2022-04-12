@@ -11,6 +11,7 @@ import gg.turnip.streamer.ui.screenRecorder.bottomsheet.recorderQuality.Recorder
 import gg.turnip.streamer.ui.screenRecorder.bottomsheet.reocrderBitrate.BitrateModel
 import gg.turnip.streamer.ui.screenRecorder.bottomsheet.reocrderBitrate.RecorderBitrateDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityModel
+import gg.turnip.streamer.utils.Prefs
 
 class RecorderSharedViewModel(private val context: Application) : AndroidViewModel(context),
     RecorderQualityDialog.RecorderQualityViewModelContract,
@@ -18,12 +19,20 @@ class RecorderSharedViewModel(private val context: Application) : AndroidViewMod
     RecorderFrameRateDialog.RecorderFrameRateViewModelContract {
     private val TAG = RecorderSharedViewModel::class.java.simpleName
 
+    sealed class ScreenRecorderStateEvent {
+        object DefaultState : ScreenRecorderStateEvent()
+        object RecordingAudioStateUpdate : ScreenRecorderStateEvent()
+    }
 
     var dataIntentForRecordingScreenCapture = Intent()
 
     val startRecording: LiveData<Boolean>
         get() = _startRecording
     val _startRecording = MutableLiveData<Boolean>()
+
+    val stateEvent: MutableLiveData<ScreenRecorderStateEvent> = MutableLiveData(
+        ScreenRecorderStateEvent.DefaultState
+    )
 
     var selectedRecordQuality = MutableLiveData<StreamQualityModel>()
     var defaultRecorderQuality: StreamQualityModel =
@@ -33,10 +42,31 @@ class RecorderSharedViewModel(private val context: Application) : AndroidViewMod
     var selectedFrameRate = MutableLiveData<FrameRateModel>()
     var defaultFrameRate = FrameRateModel("30 FPS", 30, false)
 
-    var recordAudio: Boolean = true
-    var recordMicAudio: Boolean = true
-    var recordInternalAudio: Boolean = true
-    var internalAudioFactor: Float = 1.0f
+    var recordAudio: Boolean =
+        Prefs.getBoolean(RecorderPreference.RECORDER_GLOBAL_AUDIO_SETTING.name, true)
+        set(value) {
+            Prefs.putBoolean(RecorderPreference.RECORDER_GLOBAL_AUDIO_SETTING.name, value)
+            recorderAudioStateUpdate()
+            field = value
+        }
+    var recordMicAudio: Boolean =
+        Prefs.getBoolean(RecorderPreference.RECORDER_MIC_SETTING.name, true)
+        set(value) {
+            Prefs.putBoolean(RecorderPreference.RECORDER_MIC_SETTING.name, value)
+            field = value
+        }
+    var recordInternalAudio: Boolean =
+        Prefs.getBoolean(RecorderPreference.RECORDER_INTERNAL_AUDIO_SETTING.name, true)
+        set(value) {
+            Prefs.putBoolean(RecorderPreference.RECORDER_INTERNAL_AUDIO_SETTING.name, value)
+            field = value
+        }
+    var internalAudioFactor: Float =
+        Prefs.getFloat(RecorderPreference.RECORDER_INTERNAL_AUDIO_FACTOR_SETTING.name, 1.0f)
+        set(value) {
+            Prefs.putFloat(RecorderPreference.RECORDER_INTERNAL_AUDIO_FACTOR_SETTING.name, value)
+            field = value
+        }
 
 
     val recordQualityList = mutableListOf<StreamQualityModel>().apply {
@@ -65,11 +95,25 @@ class RecorderSharedViewModel(private val context: Application) : AndroidViewMod
     }
 
     init {
-        selectedRecordQuality.value = defaultRecorderQuality
-        selectedBitrate.value = defaultBitrate
-        selectedFrameRate.value = defaultFrameRate
+        selectedRecordQuality.value = Prefs.getString(
+            RecorderPreference.RECORDER_RESOLUTION_SETTING.name,
+            defaultRecorderQuality.quality
+        )?.let {
+            getStreamQualityModel(
+                it
+            )
+        } ?: defaultRecorderQuality
+        selectedBitrate.value =
+            Prefs.getFloat(RecorderPreference.RECORDER_BITRATE_SETTING.name)?.let {
+                getBitrateModel(it)
+            } ?: defaultBitrate
+
+        selectedFrameRate.value = Prefs.getInt(RecorderPreference.RECORDER_FRAME_RATE_SETTING.name)?.let {
+            getFrameRateModel(it)
+        } ?: defaultFrameRate
     }
 
+    fun recorderAudioStateUpdate() { stateEvent.value = ScreenRecorderStateEvent.RecordingAudioStateUpdate }
     fun getRecorderQualityList(): List<StreamQualityModel> = recordQualityList
     fun getRecorderBitrateList(): List<BitrateModel> = bitrateList
     fun getRecorderFrameRateList(): List<FrameRateModel> = frameRateList
@@ -79,14 +123,36 @@ class RecorderSharedViewModel(private val context: Application) : AndroidViewMod
     fun getSelectedFrameRate(): FrameRateModel? = selectedFrameRate.value
     override fun setSelectedQuality(quality: StreamQualityModel) {
         selectedRecordQuality.value = quality
+        Prefs.putString(RecorderPreference.RECORDER_RESOLUTION_SETTING.name, quality.quality)
     }
 
     override fun setSelectedBitrate(bitrate: BitrateModel) {
         selectedBitrate.value = bitrate
+        Prefs.putFloat(RecorderPreference.RECORDER_BITRATE_SETTING.name, bitrate.bitrateValue)
     }
 
     override fun setSelectedFrameRate(frameRate: FrameRateModel) {
         selectedFrameRate.value = frameRate
+        Prefs.putInt(RecorderPreference.RECORDER_FRAME_RATE_SETTING.name, frameRate.frameRateValue)
+    }
+
+    private fun getStreamQualityModel(quality: String): StreamQualityModel? =
+        recordQualityList.find { it.quality == quality }
+
+
+    private fun getBitrateModel(bitrateValue: Float): BitrateModel? =
+        bitrateList.find { it.bitrateValue == bitrateValue }
+
+    private fun getFrameRateModel(frameRateValue: Int) : FrameRateModel? = frameRateList.find { it.frameRateValue == frameRateValue }
+
+    enum class RecorderPreference {
+        RECORDER_RESOLUTION_SETTING,
+        RECORDER_BITRATE_SETTING,
+        RECORDER_FRAME_RATE_SETTING,
+        RECORDER_GLOBAL_AUDIO_SETTING,
+        RECORDER_INTERNAL_AUDIO_SETTING,
+        RECORDER_INTERNAL_AUDIO_FACTOR_SETTING,
+        RECORDER_MIC_SETTING
     }
 
 

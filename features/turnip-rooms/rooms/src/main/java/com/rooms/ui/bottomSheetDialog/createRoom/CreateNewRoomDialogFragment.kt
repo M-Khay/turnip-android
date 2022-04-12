@@ -59,6 +59,9 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
     var ownedClubList: List<Club>? = null
 
     var selectedClubId: String? = null
+
+    var privilegedChatDisabled:Boolean = true
+
     var roomType: RoomType? = null
 
     var listener: CreateNewRoomListener? = null
@@ -142,8 +145,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
         when(roomType){
             RoomType.AUDIO->{
-        showCreateAudioRoomFromHomePageFlow()
-
+                 showCreateAudioRoomFromHomePageFlow()
             }
             RoomType.CHAT->{
                 showCreateChatRoomFromHomePageFlow()
@@ -178,9 +180,10 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
             val thumbnailType = "image"
             val thumbnailUrl = selectedIcon
             val clubID: String? = selectedClubId
+            val privilegedChatEnabled: Boolean = this.privilegedChatDisabled.not()
 
             val createNewRoomRequest =
-                CreateNewRoom(type, name, thumbnailType, thumbnailUrl ?: "", clubID,roomType?.value?:RoomType.AUDIO.value)
+                CreateNewRoom(type, name, thumbnailType, thumbnailUrl ?: "", clubID,roomType?.value?:RoomType.AUDIO.value, privilegedChatEnabled)
             createNewClubOrRoomViewModel.createNewRoom(createNewRoomRequest)
         }
 
@@ -207,6 +210,11 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
         roomTitleTv.addTextChangedListener(textWatcher)
 
+        privilegedChatSwitch.setOnCheckedChangeListener { _, isChecked ->
+            privilegedChatDisabled = isChecked
+
+            privilegedChatNote.text = requireContext().getString( if(isChecked) R.string.anyone_can_post_enable_note else R.string.anyone_can_post_disbale_note)
+        }
 
     }
 
@@ -223,6 +231,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
         roomNameOptionsRV.visibility = View.GONE
         choose_with_container.visibility = View.GONE
         roomTitleContainer.visibility = View.VISIBLE
+        anyone_can_post_container.visibility = View.VISIBLE
 
         if (arguments?.getBoolean(IS_A_CLUB_ROOM, false) == false)
             select_club_container.visibility = View.VISIBLE
@@ -290,6 +299,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
         choose_with_container.visibility = View.GONE
         select_club_container.visibility = View.GONE
         roomTitleContainer.visibility = View.GONE
+        anyone_can_post_container.visibility = View.GONE
 
 //        if (ownedClubList?.isNotEmpty() == true) {
         selectedClubId = ownedClubList?.getOrNull(0)?._id

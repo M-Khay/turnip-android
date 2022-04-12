@@ -1,0 +1,168 @@
+package com.rooms.ui.room.polls
+
+import android.content.Context
+import android.util.Log
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.content.res.ResourcesCompat
+import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
+import com.example.rooms_ui.R
+import com.rooms.firebaseDatabase.data.PollInfoData
+import com.rooms.firebaseDatabase.data.PollState
+import com.rooms.ui.main.BaseViewHolder
+import com.rooms.ui.room.container.RoomDetailsContainerViewModel
+import com.rooms.util.AudioRoomCommonUtils
+import com.turnipstyle.UiUtil
+import kotlinx.android.synthetic.main.item_poll_view.view.*
+
+class AllPollsAdapter(val context : Context, var pollsList: MutableList<PollInfoData>,
+                   val isAdmin : Boolean, private val pollListener : PollSelectionListener) : RecyclerView.Adapter<AllPollViewHolder>() {
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AllPollViewHolder {
+        return AllPollViewHolder(context,LayoutInflater.from(context).inflate(R.layout.item_all_poll_view, parent,false), isAdmin, pollListener)
+    }
+
+    override fun onBindViewHolder(holder: AllPollViewHolder, position: Int) {
+        holder.bind(pollsList[position])
+    }
+
+    override fun getItemCount(): Int {
+        return pollsList.size
+    }
+
+    fun updateItems(mutableList: MutableList<PollInfoData>) {
+        Log.d(RoomDetailsContainerViewModel.TAG, "updateItems: $mutableList")
+        pollsList = mutableList
+        notifyDataSetChanged()
+    }
+}
+
+class AllPollViewHolder(val context: Context, val itemView : View, val isAdmin: Boolean,val pollListener : PollSelectionListener) : BaseViewHolder(itemView) {
+
+    override fun bind(data: Any?) {
+        if (data is PollInfoData) {
+            itemView.creator_name.text = data.createdBy?.name
+            Glide.with(context).load(data.createdBy?.thumbnailUrl).circleCrop()
+                .into(itemView.creator_avi)
+            itemView.question.text = data.title
+
+            itemView.vote_count.text =
+                context.getString(R.string.x_votes, data.responseCount.toString())
+            itemView.time.text =
+                UiUtil.changeUTCDateFormat(data.createdAt, "yyyy-MM-dd'T'HH:mm:ss", "hh:mm a")
+
+            if (isAdmin) {
+                itemView.poll_actions.visibility = View.VISIBLE
+                val actionsView = itemView.actions_container
+                itemView.poll_actions.setOnClickListener {
+                    actionsView.visibility = View.VISIBLE
+                }
+
+                actionsView.setOnClickListener {
+                    actionsView.visibility = View.GONE
+                }
+                itemView.see_responses.setOnClickListener {
+                    pollListener.seeResponses(data._id)
+                    actionsView.visibility = View.GONE
+                }
+                if (data.state != PollState.ENDED.state) {
+                    itemView.end_poll.visibility = View.VISIBLE
+                    itemView.end_poll.setOnClickListener {
+                        pollListener.endPoll(data._id)
+                        actionsView.visibility = View.GONE
+                    }
+                } else {
+                    itemView.end_poll.visibility = View.GONE
+                }
+
+
+                itemView.delete_poll.setOnClickListener {
+                    pollListener.deletePoll(data._id)
+                    actionsView.visibility = View.GONE
+                }
+            }
+
+            if (data.userResponse.option == "" && data.state != PollState.ENDED.state) {
+                showViewForToBeVoted(data)
+            } else {
+                showViewForAlreadyVoted(data)
+            }
+        }
+    }
+
+    private fun showViewForToBeVoted(data: PollInfoData) {
+        itemView.optionsContainer.removeAllViews()
+
+        val params = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            setMargins(0, 16, 0, 16)
+        }
+
+        val optionsListSorted = data.options?.toSortedMap(compareBy { it })
+
+        optionsListSorted?.forEach {
+            val option = LinearLayout.inflate(
+                context,
+                R.layout.item_option_poll,
+                null
+            ) as LinearLayout
+            option.layoutParams = params
+            option.findViewById<TextView>(R.id.option_text).text = it.value.text
+            option.setOnClickListener { view ->
+                onPollOptionSelected(data._id, it.value._id)
+            }
+            itemView.optionsContainer.addView(option)
+            itemView.vote_ended_et.visibility = View.GONE
+            itemView.vote_separator.visibility = View.GONE
+        }
+    }
+
+    private fun showViewForAlreadyVoted(data: PollInfoData) {
+
+        val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            setMargins(0,16,0,16)
+        }
+
+        val maxFillViewWidth : Int= (UiUtil.getScreenWidth() - 2* AudioRoomCommonUtils.dpToPixel(36,context))
+
+        itemView.optionsContainer.removeAllViews()
+        val optionsListSorted = data.options?.toSortedMap(compareBy { it })
+
+        optionsListSorted?.forEach {
+            val option = LinearLayout.inflate(
+                context,
+                R.layout.item_voted_poll_option,
+                null
+            ) as ConstraintLayout
+            option.layoutParams = params
+
+
+            val votePercent : Int = if(data.responseCount > 0) (it.value.count * 100)/data.responseCount else 0
+            option.findViewById<TextView>(R.id.vote_percent).text = "${votePercent}%"
+            option.findViewById<TextView>(R.id.option_text).text = it.value.text
+
+            val bgView = option.findViewById<View>(R.id.fill_background)
+            bgView.layoutParams.width  = (maxFillViewWidth * Math.max(votePercent,2))/100
+
+            if (data.userResponse.option == it.value._id) {
+                bgView.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_round_corner_accent_4dp,null)
+            }
+            itemView.optionsContainer.addView(option)
+
+            itemView.vote_ended_et.visibility = if (data.state == PollState.ENDED.state) View.VISIBLE else View.GONE
+            itemView.vote_separator.visibility = if (data.state == PollState.ENDED.state) View.VISIBLE else View.GONE
+        }
+    }
+
+    private fun onPollOptionSelected(pollId: String, optionId: String) {
+        pollListener.onOptionSelection(pollId, optionId)
+    }
+
+}

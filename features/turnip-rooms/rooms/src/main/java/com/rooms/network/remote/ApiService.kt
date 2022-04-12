@@ -1,10 +1,12 @@
 package com.rooms.network.remote
 
+import com.rooms.firebaseDatabase.data.PollInfoData
 import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.audit.AuditDataResponse
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
+import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.createroom.CreateRoomResponse
 import com.rooms.network.data.donation.GetDonationResponse
 import com.rooms.network.data.donation.SendDonationRequest
@@ -12,6 +14,10 @@ import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.editroom.EditRoomInfoRequest
 import com.rooms.network.data.editroom.ToggleSlowModelRequest
 import com.rooms.network.data.editroom.UpdateHostNote
+import com.rooms.network.data.poll.AddPollData
+import com.rooms.network.data.poll.AddPollRequest
+import com.rooms.network.data.poll.PollSummaryResponse
+import com.rooms.network.data.poll.SubmitPollResponseRequest
 import com.rooms.network.data.registration.*
 import com.rooms.network.data.roomChat.ChatImageUploadUrlResponse
 import com.rooms.network.data.roomhome.RoomsHomeResponse
@@ -33,9 +39,6 @@ import retrofit2.Response
 import retrofit2.http.*
 
 interface ApiService {
-
-    @GET(ApiConstant.ROOMS_LIST)
-    suspend fun getRoomsList(): Response<RoomsListResponse>
 
     @GET(ApiConstant.ROOMS_HOME)
     suspend fun getRoomsHomeList(): Response<RoomsHomeResponse>
@@ -142,7 +145,7 @@ interface ApiService {
     suspend fun toggleSlowModeForChats( @Path("roomId") roomId : String, @Body slowModelRequest: ToggleSlowModelRequest) : Response<RoomDetailsResponse>
 
     @PATCH(ApiConstant.UPDATE_CLUB_DETAILS)
-    suspend fun updateClubDetails( @Path("clubId") roomId : String, @Body updateRoomInfoRequest: UpdateRoomInfoRequest): Response<Any>
+    suspend fun updateClubDetails( @Path("clubId") roomId : String, @Body updateClubInfoRequest: UpdateClubInfoRequest): Response<Any>
 
     @POST(ApiConstant.LEAVE_CLUB)
     suspend fun leaveClub( @Path("clubId") clubId: String): Response<Any>
@@ -263,6 +266,31 @@ interface ApiService {
     @Streaming
     @GET
     suspend fun downloadFile(@Url fileUrl: String): Response<ResponseBody>
+
+    @POST(ApiConstant.ADD_POLL)
+    suspend fun addPoll(
+        @Body createPollRequest: AddPollData
+    ): Response<Any>
+
+    @PUT(ApiConstant.SUBMIT_POLL_RESPONSE)
+    suspend fun submitPollResponse(
+        @Body submitPoll: SubmitPollResponseRequest
+    ): Response<Any>
+
+    @GET(ApiConstant.END_POLL)
+    suspend fun endPoll(
+        @Path("pollId") pollId: String
+    ): Response<Any>
+
+    @GET(ApiConstant.GET_POLL_SUMMARY)
+    suspend fun getPollSummary(
+        @Path("pollId") pollId: String
+    ): Response<PollSummaryResponse>
+
+    @DELETE(ApiConstant.DELETE_POLL)
+    suspend fun deletePoll(
+        @Path("pollId") pollId: String
+    ): Response<Any>
 
 }
 

@@ -102,7 +102,7 @@ class AllPollViewHolder(val context: Context, val itemView : View, val isAdmin: 
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply {
-            setMargins(0, 16, 0, 16)
+            setMargins(0, 8, 0, 8)
         }
 
         val optionsListSorted = data.options?.toSortedMap(compareBy { it })
@@ -127,7 +127,7 @@ class AllPollViewHolder(val context: Context, val itemView : View, val isAdmin: 
     private fun showViewForAlreadyVoted(data: PollInfoData) {
 
         val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-            setMargins(0,16,0,16)
+            setMargins(0,8,0,8)
         }
 
         val maxFillViewWidth : Int= (UiUtil.getScreenWidth() - 2* RoomCommonUtils.dpToPixel(36,context))

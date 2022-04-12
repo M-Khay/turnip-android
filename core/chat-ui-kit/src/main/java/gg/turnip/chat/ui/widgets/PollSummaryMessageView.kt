@@ -112,7 +112,7 @@ class PollSummaryMessageView  @JvmOverloads constructor(
 
 
         val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-            setMargins(0,16,0,16)
+            setMargins(0,8,0,8)
         }
 
         val maxFillViewWidth : Int= (UiUtil.getScreenWidth() * 0.65).toInt()

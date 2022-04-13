@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.TextUtils
+import android.util.DisplayMetrics
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -81,6 +82,7 @@ import kotlinx.android.synthetic.main.internal_notification_view.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
+
 
 class RoomDetailsContainerFragment : BaseNavFragment(),
     RoomOptionDialogFragment.RoomOptionDialogListener {
@@ -979,6 +981,31 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     private fun getRegistrationItemDetails() =
         roomInfo?.registrationDetails?.firstOrNull { it.type == "roomEntry" }
 
+
+    fun changePollsViewPosition(){
+        poll_count_container?.let {
+
+        val  layoutParams= poll_count_container.layoutParams as ConstraintLayout.LayoutParams
+        layoutParams.setMargins( 0, 0,  0,  dpFormat(136));
+        poll_count_container.layoutParams = layoutParams;
+//        poll_count_container.y = 300f
+        }
+
+    }
+
+    fun resetPollsViewPosition(){
+        poll_count_container?.let {
+        val  layoutParams= poll_count_container.layoutParams as ConstraintLayout.LayoutParams
+        layoutParams.setMargins( 0, 0,  0,  dpFormat(80));
+        poll_count_container.layoutParams = layoutParams;
+        }
+
+    }
+
+    fun dpFormat(dp: Int): Int {
+        val displayMetrics = requireContext().resources.displayMetrics
+        return Math.round(dp * (displayMetrics.xdpi / DisplayMetrics.DENSITY_DEFAULT))
+    }
     companion object {
         const val TAG = "RoomDetailsContainerFragment"
     }

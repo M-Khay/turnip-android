@@ -38,6 +38,44 @@
         app:layout_constraintVertical_bias=".4" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/scroll_to_bottom_container"
+        android:layout_width="@dimen/thirty_two_dp"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:layout_marginBottom="@dimen/eighty_dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:elevation="@dimen/four_dp"
+        android:visibility="gone"
+        >
+
+        <ImageView
+            android:id="@+id/iv_scroll_to_bottom"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:layout_width="@dimen/thirty_two_dp"
+            android:layout_height="@dimen/thirty_two_dp"
+            app:srcCompat="@drawable/ic_bottom_arrow_with_background"/>
+
+        <TextView
+            android:id="@+id/tv_new_message_count"
+            style="@style/SpaceBold10spWhiteNormal"
+            android:layout_width="@dimen/twelve_dp"
+            android:layout_height="@dimen/twelve_dp"
+            android:background="@drawable/background_round_corner_accent_20_dp"
+            android:gravity="center"
+            tools:text="2"
+            app:layout_constraintTop_toTopOf="@id/scroll_to_bottom_container"
+            app:layout_constraintEnd_toEndOf="@id/iv_scroll_to_bottom"
+            android:layout_marginStart="@dimen/ten_dp"
+            android:layout_marginBottom="@dimen/ten_dp"/>
+
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/reply_in_chat"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -144,7 +182,6 @@
             android:layout_marginEnd="@dimen/twelve_dp"
             android:layout_marginBottom="@dimen/sixteen_dp"
             android:src="@drawable/ic_pinned_note"
-
             android:visibility="visible"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/create_poll"
@@ -155,12 +192,13 @@
             android:layout_width="@dimen/forty_dp"
             android:layout_height="@dimen/forty_dp"
             android:src="@drawable/ic_add_poll"
-            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginBottom="@dimen/sixteen_dp"
             android:visibility="visible"
             android:layout_marginEnd="@dimen/twelve_dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             />
+
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/chat_text_container"

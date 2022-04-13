@@ -8,10 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Rect
 import android.net.Uri
-import android.os.Build
-import android.os.Bundle
-import android.os.CountDownTimer
-import android.os.Environment
+import android.os.*
 import android.provider.MediaStore
 import android.text.InputFilter
 import android.text.Spannable
@@ -91,6 +88,7 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_room_chat.*
+import kotlinx.android.synthetic.main.fragment_room_details_container.*
 import kotlinx.android.synthetic.main.room_chat_pinned.*
 import kotlinx.coroutines.async
 import java.io.File
@@ -129,6 +127,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         val errorMessage: String?
     )
 
+    private var newMessageCounter: Int = 0
     private var shouldUpdateBadgeCount: Boolean = false
     private var chatsListAdapter: ChatsListAdapter? = null
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
@@ -283,8 +282,10 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
         chatsListAdapter =
             ChatsListAdapter()
-        chatsRV.layoutManager =
-            LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
+
+          val layoutManager =   LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
+        layoutManager.stackFromEnd = true
+        chatsRV.layoutManager = layoutManager
         chatsListAdapter?.setOnItemLongClickListener { view, position, data ->
             val showDelete =
                 AudioRoomCommonUtils.hasDeleteRoomChatPermission(roomInfo?.permissions) || isMyMessage(
@@ -609,6 +610,14 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     private fun wireListener() {
 
+        scroll_to_bottom_container.setOnClickListener{
+            chatsRV.scrollToPosition(chatsList?.size - 1)
+            Handler(Looper.getMainLooper()).postDelayed({
+                resetPollsViewPosition()
+            },1000)
+
+
+        }
         upload_image.setOnClickListener {
 
             if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
@@ -892,10 +901,15 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         chatsRV.visibility = View.VISIBLE
         chatsListAdapter?.setItems(list)
         val rvLayoutManager = chatsRV.layoutManager as LinearLayoutManager
-        if (rvLayoutManager.findLastVisibleItemPosition() == -1 || rvLayoutManager.findLastVisibleItemPosition() >= list.size - 3) {
+        if (rvLayoutManager.findLastVisibleItemPosition() == -1 || rvLayoutManager.findLastVisibleItemPosition() >= list.size - 2) {
             chatsRV.scrollToPosition(list?.size - 1)
         }
-    }
+        if (rvLayoutManager.findLastVisibleItemPosition() == -1 || rvLayoutManager.findLastVisibleItemPosition() <= chatsList.size - 2) {
+            showNewChatCount()
+        }
+
+
+        }
 
     private fun wireObserver() {
         args = arguments?.getParcelable(ROOM_DETAILS_ARGS)
@@ -1078,7 +1092,29 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     }
 
                 }
+
+                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                    super.onScrolled(recyclerView, dx, dy)
+                    val rvLayoutManager = chatsRV.layoutManager as LinearLayoutManager
+                    if (rvLayoutManager.findLastVisibleItemPosition() == -1 || rvLayoutManager.findLastVisibleItemPosition() <= chatsList.size - 2) {
+                        changePollsViewPosition()
+                        scroll_to_bottom_container.visibility = View.VISIBLE
+                    }else{
+                        resetPollsViewPosition()
+                        scroll_to_bottom_container.visibility = View.GONE
+                        resetAndHideNewChatCount()
+                    }
+                }
             })
+    }
+
+    private fun resetPollsViewPosition() {
+        (parentFragment as RoomDetailsContainerFragment).resetPollsViewPosition()
+    }
+
+    private fun changePollsViewPosition() {
+        (parentFragment as RoomDetailsContainerFragment).changePollsViewPosition()
+
     }
 
     override fun onDeleteClicked(pushKey: String?, message: RoomChatMessage?) {
@@ -1526,5 +1562,20 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         }
     }
 
+
+    fun showNewChatCount() {
+        newMessageCounter++
+        if(newMessageCounter>9){
+            tv_new_message_count.text = "9+"
+        }else{
+        tv_new_message_count.text = "$newMessageCounter"
+        }
+        tv_new_message_count.visibility = View.VISIBLE
+    }
+
+    fun resetAndHideNewChatCount() {
+        newMessageCounter = 0
+        tv_new_message_count.visibility = View.GONE
+    }
 
 }

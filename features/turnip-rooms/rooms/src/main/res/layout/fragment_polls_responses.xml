@@ -5,7 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/turnip_grey_darkest"
-    android:padding="@dimen/sixteen_dp">
+    android:paddingTop="@dimen/sixteen_dp"
+    android:paddingBottom="@dimen/sixteen_dp">
 
     <ImageView
         android:id="@+id/back_icon"
@@ -13,7 +14,8 @@
         android:layout_height="40dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/back_black" />
+        app:srcCompat="@drawable/back_black"
+        android:layout_marginStart="@dimen/sixteen_dp"/>
 
     <LinearLayout
         android:layout_width="wrap_content"
@@ -26,8 +28,8 @@
         app:layout_constraintTop_toTopOf="@id/back_icon">
 
         <ImageView
-            android:layout_width="@dimen/twenty_four_dp"
-            android:layout_height="@dimen/twenty_four_dp"
+            android:layout_width="@dimen/sixteen_dp"
+            android:layout_height="@dimen/sixteen_dp"
             app:srcCompat="@drawable/ic_solid_poll" />
 
         <TextView
@@ -46,6 +48,7 @@
         android:layout_marginTop="@dimen/twenty_four_dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/back_icon"
+        android:layout_marginEnd="@dimen/sixteen_dp"
         tools:text="1 Vote" />
 
     <TextView
@@ -59,7 +62,8 @@
         app:layout_constraintEnd_toStartOf="@id/vote_count"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/back_icon"
-        tools:text="Is this a small question?" />
+        tools:text="Is this a small question?"
+        android:layout_marginStart="@dimen/sixteen_dp"/>
 
     <LinearLayout
         android:id="@+id/answers_container"

@@ -20,6 +20,8 @@ import com.rooms.network.data.poll.PollSummaryResponse
 import com.rooms.network.data.poll.PollUserData
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.room.polls.response.PollResponseBottomsheet
+import com.rooms.util.RoomCommonUtils.dpToPixel
+import com.turnipstyle.UiUtil
 import com.turnipstyle.UiUtil.getScreenWidth
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_polls_responses.*
@@ -112,8 +114,8 @@ class PollsResponseFragment : BaseNavFragment() {
                 val imageViewContainer = usersView.findViewById<LinearLayout>(R.id.users_faces)
 
                 val vp: LinearLayout.LayoutParams = LinearLayout.LayoutParams(
-                    100,
-                    100
+                    dpToPixel(32,requireContext()),
+                    dpToPixel(32,requireContext())
                 )
                 var addNegativePadding = false
 

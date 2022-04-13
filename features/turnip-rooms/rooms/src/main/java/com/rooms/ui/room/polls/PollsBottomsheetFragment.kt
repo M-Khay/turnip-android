@@ -86,6 +86,9 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
         poll_count_text.text = getString(R.string.x_active_polls,mutableList.size.toString())
         mutableList.sortByDescending { it._id }
         mPollsAdapter?.updateItems(mutableList)
+
+//        val index = mutableList.indexOfFirst { it.userResponse.option == ""  }
+//        polls_view.smoothScrollToPosition(index)
     }
 
     companion object {

@@ -29,7 +29,7 @@ class PollsAdapter(val context : Context, var pollsList: MutableList<PollInfoDat
                    val isAdmin : Boolean, private val pollListener : PollSelectionListener) : RecyclerView.Adapter<PollViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PollViewHolder {
-        return PollViewHolder(context,LayoutInflater.from(context).inflate(R.layout.item_poll_view, parent,false), isAdmin, pollListener)
+        return PollViewHolder(context,LayoutInflater.from(context).inflate(if (pollsList.size == 1) R.layout.item_poll_view_match_parent else R.layout.item_poll_view, parent,false), isAdmin, pollListener)
     }
 
     override fun onBindViewHolder(holder: PollViewHolder, position: Int) {
@@ -136,9 +136,9 @@ class PollViewHolder(val context: Context, val itemView : View, val isAdmin: Boo
         val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
             setMargins(0,8,0,8)
         }
+        val screenWidth = if (itemView.layoutParams.width >0 ) itemView.layoutParams.width else (UiUtil.getScreenWidth()- 2*RoomCommonUtils.dpToPixel(16,context))
 
-        val maxFillViewWidth : Int=
-            itemView.layoutParams.width - 2*RoomCommonUtils.dpToPixel(16,context)
+        val maxFillViewWidth : Int= screenWidth - 2*RoomCommonUtils.dpToPixel(16,context)
 
         itemView.optionsContainer.removeAllViews()
         val optionsListSorted = data.options?.toSortedMap(compareBy { it })

@@ -6,6 +6,7 @@ import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.*
 import androidx.core.view.children
 import androidx.fragment.app.viewModels
@@ -23,6 +24,12 @@ class CreatePollsFragment : BaseNavFragment() {
     var optionsCount : Int = 1
     val viewModel : AddPollViewModel by viewModels()
     val args : CreatePollsFragmentArgs by navArgs()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        activity?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
+
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -115,7 +122,7 @@ class CreatePollsFragment : BaseNavFragment() {
             }
 
         })
-        if (optionsCount > 4) {
+        if (optionsCount > 3) {
             add_option_container.visibility = View.GONE
         }
         option.layoutParams = params

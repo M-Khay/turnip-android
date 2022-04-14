@@ -74,12 +74,12 @@ class RealtimeDatabaseManager {
     fun subscribeToRoomImages(
         roomKey: String?,
         clubKey: String?,
-        childEventListener: ChildEventListener
+        childEventListener: OnCompleteListener<DataSnapshot>
     ) {
         if (roomKey != null && clubKey != null) {
             Log.d(TAG, "subscribeToRoomChat: $roomKey $clubKey")
             getRoomImageChatDataToObserve(roomKey, clubKey)
-                .addChildEventListener(childEventListener)
+                .get().addOnCompleteListener(childEventListener)
         }
     }
 
@@ -345,6 +345,8 @@ class RealtimeDatabaseManager {
                 }
             objectKey?.let {
                 getRoomFileChatDataToObserve(roomID, clubId).ref.child(objectKey).child("deleted")
+                    .setValue(true)
+                getRoomImageChatDataToObserve(roomID, clubId).ref.child(objectKey).child("deleted")
                     .setValue(true)
             }
         }

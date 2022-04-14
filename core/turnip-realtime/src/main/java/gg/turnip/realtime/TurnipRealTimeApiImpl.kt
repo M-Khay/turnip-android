@@ -108,7 +108,7 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
     override fun subscribeToRoomFiles(roomKey: String?,clubKey : String?, childEventListener: ChildEventListener) {
         firebaseDatabaseManager.subscribeToRoomFiles(roomKey, clubKey, childEventListener)
     }
-    override fun subscribeToRoomImage(roomKey: String?,clubKey : String?, childEventListener: ChildEventListener) {
+    override fun subscribeToRoomImage(roomKey: String?,clubKey : String?, childEventListener: OnCompleteListener<DataSnapshot>) {
         firebaseDatabaseManager.subscribeToRoomImages(roomKey, clubKey, childEventListener)
     }
 

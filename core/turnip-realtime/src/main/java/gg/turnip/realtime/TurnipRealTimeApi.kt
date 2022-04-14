@@ -44,7 +44,7 @@ interface TurnipRealTimeApi {
     fun subscribeToRoomImage(
         roomKey: String?,
         clubKey: String?,
-        childEventListener: ChildEventListener
+        childEventListener: OnCompleteListener<DataSnapshot>
     )
 
 

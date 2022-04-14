@@ -3,20 +3,33 @@ package com.rooms.ui.room.images
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
+import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.database.ChildEventListener
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.rooms.ui.room.chat.ChatDetailsFragmentViewModel
-import gg.turnip.chat.ui.data.FileChatMessageData
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
 import gg.turnip.streamer.utils.Log
 
-class RoomAllImageListViewModel (val context: Application) : AndroidViewModel(context) {
-    val imageChatFirebaseData: MutableLiveData<MutableList<ImageChatMessageData>> = MutableLiveData()
+class RoomAllImageListViewModel(val context: Application) : AndroidViewModel(context) {
+    val imageChatFirebaseData: MutableLiveData<MutableList<ImageChatMessageData>> =
+        MutableLiveData()
 
     private val imageList: MutableList<ImageChatMessageData> = mutableListOf()
+    private val roomImageGetCompleteListener: OnCompleteListener<DataSnapshot> =
+        OnCompleteListener<DataSnapshot> { snapshot ->
+            snapshot.result.children.forEach {
+                val data = it.getValue(ImageChatMessageData::class.java)
+                Log.d(TAG, "onChildAdded:  $data")
+                data?.let {
+                    if (!data.deleted)
+                        imageList.add(it)
+                }
+            }
+            imageChatFirebaseData.postValue(imageList)
+        }
 
     private val roomImageChildListener: ChildEventListener = object : ChildEventListener {
 
@@ -68,7 +81,7 @@ class RoomAllImageListViewModel (val context: Application) : AndroidViewModel(co
 
     fun subscribeToFirebaseDB(roomId: String?, clubId: String?) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-            ?.subscribeToRoomImage(roomId, clubId, roomImageChildListener)
+            ?.subscribeToRoomImage(roomId, clubId, roomImageGetCompleteListener)
     }
 
 

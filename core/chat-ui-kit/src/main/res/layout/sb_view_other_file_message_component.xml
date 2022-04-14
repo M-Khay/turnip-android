@@ -5,17 +5,17 @@
 
 
     <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/parent_view"
+        android:id="@+id/messageParentView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/twelve_dp"
         android:paddingStart="@dimen/sixteen_dp"
         android:paddingEnd="@dimen/sixteen_dp">
 
         <ImageView
             android:id="@+id/userImage"
-            android:layout_width="@dimen/thirty_two_dp"
-            android:layout_height="@dimen/thirty_two_dp"
+            android:layout_width="@dimen/forty_dp"
+            android:layout_height="@dimen/forty_dp"
             android:layout_marginTop="@dimen/four_dp"
             android:clickable="false"
             android:src="@drawable/ic_avatar"
@@ -27,8 +27,8 @@
             style="@style/SpaceMedium14spGreyMediumNormal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/twelve_dp"
-            app:layout_constraintStart_toEndOf="@id/userImage"
+            android:layout_marginStart="@dimen/eight_dp"
+            app:layout_constraintStart_toEndOf="@id/guideline5"
             app:layout_constraintTop_toTopOf="parent"
             tools:text="This is My Name" />
 
@@ -62,7 +62,7 @@
             app:layout_constrainedWidth="true"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0"
-            app:layout_constraintStart_toEndOf="@id/userImage"
+            app:layout_constraintStart_toEndOf="@id/guideline5"
             app:layout_constraintTop_toBottomOf="@id/userName"
             tools:text="012678 " />
 
@@ -70,7 +70,7 @@
             android:id="@+id/fileViewContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/twelve_dp"
+            android:layout_marginStart="@dimen/eight_dp"
             android:layout_marginTop="@dimen/four_dp"
             android:adjustViewBounds="true"
             android:background="@drawable/chat_bubble_background_grey_black"
@@ -81,7 +81,7 @@
             app:layout_constrainedWidth="true"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0"
-            app:layout_constraintStart_toEndOf="@id/userImage"
+            app:layout_constraintStart_toEndOf="@id/guideline5"
             app:layout_constraintTop_toBottomOf="@id/userName">
 
             <androidx.constraintlayout.widget.ConstraintLayout
@@ -107,17 +107,17 @@
 
                 <TextView
                     android:id="@+id/tv_file"
+                    style="@style/Rubik16spWhiteNormal"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    style="@style/Rubik16spWhiteNormal"
                     android:layout_marginStart="@dimen/eight_dp"
+                    android:layout_marginEnd="@dimen/eight_dp"
                     android:maxLines="2"
                     app:layout_constrainedWidth="true"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toStartOf="@id/icDownloadFile"
                     app:layout_constraintHorizontal_bias="0"
                     app:layout_constraintStart_toEndOf="@id/ic_file"
-                    android:layout_marginEnd="@dimen/eight_dp"
                     app:layout_constraintTop_toTopOf="parent"
                     tools:text="Hello Wo 12 2 3 24 34 5  55 dsa asdfasdfa as 121212  12 asdrld" />
 
@@ -125,13 +125,13 @@
                     android:id="@+id/pbFileLoading"
                     android:layout_width="@dimen/twenty_four_dp"
                     android:layout_height="@dimen/twenty_four_dp"
+                    android:layout_marginEnd="16dp"
+                    android:indeterminateTint="@color/turnipWhite"
+                    android:progressBackgroundTint="@color/turnipWhite"
+                    android:progressTint="@color/turnipWhite"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    android:indeterminateTint="@color/turnipWhite"
-                    android:progressTint="@color/turnipWhite"
-                    android:progressBackgroundTint="@color/turnipWhite"
-                    android:layout_marginEnd="16dp"/>
+                    app:layout_constraintTop_toTopOf="parent" />
 
                 <ImageView
                     android:id="@+id/icDownloadFile"
@@ -142,75 +142,79 @@
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
+
                 <TextView
                     android:id="@+id/tvRetry"
                     style="@style/SpaceBold16spWhiteNormal"
                     android:layout_width="wrap_content"
-                    android:padding="@dimen/twelve_dp"
-                    android:background="@drawable/background_round_corner_accent_18dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/eight_dp"
                     android:layout_marginTop="2dp"
-                    app:layout_goneMarginStart="@dimen/twelve_dp"
-                    app:layout_constraintEnd_toEndOf="parent"
+                    android:background="@drawable/background_round_corner_accent_18dp"
+                    android:padding="@dimen/twelve_dp"
+                    android:text="Retry"
                     android:visibility="gone"
                     app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
-                    android:text="Retry" />
-
+                    app:layout_goneMarginStart="@dimen/twelve_dp" />
 
 
             </androidx.constraintlayout.widget.ConstraintLayout>
 
 
             <androidx.constraintlayout.widget.ConstraintLayout
-                android:layout_width="wrap_content"
-                app:layout_constraintTop_toBottomOf="@id/fileView"
-                android:layout_marginTop="@dimen/four_dp"
                 android:id="@+id/file_meta_container"
-                android:layout_height="wrap_content">
-            <TextView
-                android:id="@+id/file_size"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:layout_constraintTop_toBottomOf="@id/fileView"
-                tools:text="12MB"
-                style="@style/SpaceMedium10spGreyMediumNormal"
-                app:layout_constraintStart_toStartOf="@id/fileView"
-                />
-
-            <TextView
-                android:id="@+id/dot"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/four_dp"
-                android:fontFamily="@font/space_bold"
-                android:gravity="center"
-                android:text="@string/dot"
-                app:layout_constraintTop_toBottomOf="@id/fileView"
-                android:layout_marginStart="@dimen/four_dp"
-                android:textColor="@color/turnip_grey_med"
-                android:textSize="@dimen/ten_sp"
-                app:layout_constraintHorizontal_bias="0.5"
-                app:layout_constraintStart_toEndOf="@+id/file_size" />
+                app:layout_constraintTop_toBottomOf="@id/fileView">
 
-            <TextView
-                android:id="@+id/file_mime_type"
-                android:layout_marginTop="@dimen/four_dp"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:layout_constraintTop_toBottomOf="@id/fileView"
-                tools:text="12 mb"
-                style="@style/SpaceMedium10spGreyMediumNormal"
-                android:layout_marginStart="@dimen/two_dp"
-                app:layout_constraintStart_toEndOf="@id/dot"
-                />
+                <TextView
+                    android:id="@+id/file_size"
+                    style="@style/SpaceMedium10spGreyMediumNormal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:layout_constraintStart_toStartOf="@id/fileView"
+                    app:layout_constraintTop_toBottomOf="@id/fileView"
+                    tools:text="12MB" />
+
+                <TextView
+                    android:id="@+id/dot"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/four_dp"
+                    android:layout_marginTop="@dimen/four_dp"
+                    android:fontFamily="@font/space_bold"
+                    android:gravity="center"
+                    android:text="@string/dot"
+                    android:textColor="@color/turnip_grey_med"
+                    android:textSize="@dimen/ten_sp"
+                    app:layout_constraintHorizontal_bias="0.5"
+                    app:layout_constraintStart_toEndOf="@+id/file_size"
+                    app:layout_constraintTop_toBottomOf="@id/fileView" />
+
+                <TextView
+                    android:id="@+id/file_mime_type"
+                    style="@style/SpaceMedium10spGreyMediumNormal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/two_dp"
+                    android:layout_marginTop="@dimen/four_dp"
+                    app:layout_constraintStart_toEndOf="@id/dot"
+                    app:layout_constraintTop_toBottomOf="@id/fileView"
+                    tools:text="12 mb" />
             </androidx.constraintlayout.widget.ConstraintLayout>
 
 
         </androidx.constraintlayout.widget.ConstraintLayout>
-
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/guideline5"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_constraintGuide_begin="40dp" />
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

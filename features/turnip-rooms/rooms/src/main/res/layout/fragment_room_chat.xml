@@ -272,12 +272,11 @@
             android:layout_height="0dp"
             android:text="@string/reply_in_chat_disabled_text"
             android:gravity="center"
-            android:visibility="gone"
             android:background="@color/turnipGreyBlack"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="@id/chat_text_container" />
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

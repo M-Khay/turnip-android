@@ -23,7 +23,8 @@ data class RoomChatMessage(
     var status: String? = null,
     var objectProperties: ObjectProperties? = null,
     var download: Download? = null,
-    val role:String =""
+    val role:String ="",
+    var isPreviousMine : Boolean = false
 ) : Serializable
 
 

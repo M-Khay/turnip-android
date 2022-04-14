@@ -136,12 +136,12 @@ class ChatsListAdapter :
         var next: RoomChatMessage? = null
         val current: RoomChatMessage = getItem(position)
         val itemCount = itemCount
-        if (position < itemCount - 1) {
-            prev = getItem(position + 1)
-        }
+//        if (position < itemCount - 1) {
+//            prev = getItem(position - 1)
+//        }
 
         if (position > 0) {
-            next = getItem(position - 1)
+            prev = getItem(position - 1)
         }
         holder.onBindViewHolder(prev, current)
     }

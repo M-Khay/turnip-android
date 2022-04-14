@@ -6,7 +6,6 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
-import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.database.ChildEventListener
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
@@ -73,7 +72,11 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         }
 
         override fun onCancelled(error: DatabaseError) {
-            Log.e(TAG, "PrivilegedChatValue  Event Listener  Can't listen to query $error", error.toException())
+            Log.e(
+                TAG,
+                "PrivilegedChatValue  Event Listener  Can't listen to query $error",
+                error.toException()
+            )
         }
 
     }
@@ -83,9 +86,9 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
             val data = snapshot.getValue(RoomChatMessage::class.java)
             if (data != null && messages.find { it.pushKey == data.pushKey } == null)
-                if (data.status == "success" || data.status.isNullOrEmpty() || data.senderId == Prefs.getString(
+                if ((data.status == "success" || data.status.isNullOrEmpty() || data.senderId == Prefs.getString(
                         Constants.USER_ID
-                    )
+                    )) && !data.deleted
                 ) {
                     data.roomId = roomId
                     data.clubId = clubId
@@ -111,6 +114,12 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                         messages[index] = message
                     }
                 }
+                if (data.deleted) {
+                    val index = messages.indexOfFirst { it.pushKey == message.pushKey }
+                    if (index != -1)
+                        messages.removeAt(index)
+                }
+
             }
             roomChatFirebaseData.postValue(messages)
         }
@@ -138,15 +147,13 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
             ?.subscribeToRoomChat(channelKey, clubId, roomChatChildListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.subscribeToChatSlowMode(channelKey, clubId, slowModeValueListener)
-    TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.subscribeToPrivilegedChatMode(channelKey, clubId, privilegedChatValueListener)
 
 
         this.roomId = channelKey
         this.clubId = clubId
     }
-
-
 
 
     fun unSubscribeToFirebaseDB(channelKey: String?, clubId: String?) {
@@ -278,7 +285,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
             roomChatMessage.clubId = clubId
 //            val resolution = ImageUtil.getImageResolution(selectedImage, context)
             roomChatMessage.objectProperties =
-                ObjectProperties(200, 100,filePath)
+                ObjectProperties(200, 100, filePath)
 
             var imageMessageKeys: Pair<String?, String?>? = null
 
@@ -360,7 +367,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
 //            roomChatMessage.objectProperties =
 //                ObjectProperties(resolution.first, resolution.second, selectedImage.toString())
             roomChatMessage.objectProperties =
-                ObjectProperties(200, 100,filePath)
+                ObjectProperties(200, 100, filePath)
             startImageUploadService(
                 roomID,
                 clubId,
@@ -389,7 +396,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         uploadImageData.putString(ChatFileUploadService.PUSH_KEY, pushKey)
         uploadImageData.putString(ChatFileUploadService.OBJECT_KEY, objectKey)
         uploadImageData.putParcelable(ChatFileUploadService.SELECTED_IMAGE_URI, selectedImage)
-        uploadImageData.putString(ChatFileUploadService.SELECTED_FILE_PATH, filePath?:"")
+        uploadImageData.putString(ChatFileUploadService.SELECTED_FILE_PATH, filePath ?: "")
         uploadImageData.putString(ChatFileUploadService.CLUB_ID, clubId ?: "")
         uploadImageData.putString(ChatFileUploadService.ROOM_ID, roomId ?: "")
         uploadImageData.putSerializable(ChatFileUploadService.ROOM_CHAT_MESSAGE, roomChatMessage)
@@ -429,9 +436,9 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         }
     }
 
-    fun deleteMessage(roomID: String?, clubId: String?, pushKey: String,objectKey: String?) {
+    fun deleteMessage(roomID: String?, clubId: String?, pushKey: String, objectKey: String?) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-            ?.deleteChatMessageNode(roomID, clubId, pushKey,objectKey)
+            ?.deleteChatMessageNode(roomID, clubId, pushKey, objectKey)
     }
 
     fun getPushKeyForItem(pos: Int): String? {

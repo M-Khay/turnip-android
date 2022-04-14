@@ -88,7 +88,6 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_room_chat.*
-import kotlinx.android.synthetic.main.fragment_room_details_container.*
 import kotlinx.android.synthetic.main.room_chat_pinned.*
 import kotlinx.coroutines.async
 import java.io.File
@@ -167,7 +166,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         deleted = false,
                         senderId = Prefs.getString(Constants.USER_ID),
                         status = MessageStatus.SENDING.value,
-                        role= roomInfo?.role?:""
+                        role = roomInfo?.role ?: ""
                     ),
                     FileChatMessageData(
                         file?.name,
@@ -237,7 +236,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     deleted = false,
                     senderId = Prefs.getString(Constants.USER_ID),
                     status = MessageStatus.SENDING.value,
-                    role= roomInfo?.role?:""
+                    role = roomInfo?.role ?: ""
                 ),
                 ImageChatMessageData("", "", ""),
                 selectedImage?.uri
@@ -268,7 +267,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
                         val properties = listOf<Property>(
                             Property("club_id", roomInfo?.club?._id ?: ""),
-                            Property("room_id", roomInfo?._id?:"")
+                            Property("room_id", roomInfo?._id ?: "")
                         )
                         AnalyticsApiImpl.trackOnFirebase(
                             requireContext(),
@@ -283,7 +282,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         chatsListAdapter =
             ChatsListAdapter()
 
-          val layoutManager =   LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
+        val layoutManager =
+            LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         layoutManager.stackFromEnd = true
         chatsRV.layoutManager = layoutManager
         chatsListAdapter?.setOnItemLongClickListener { view, position, data ->
@@ -314,7 +314,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                             )
                             i.setDataAndType(uri, file.mimeType)
                             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                            trackViewFileEvent(file.mimeType?:"")
+                            trackViewFileEvent(file.mimeType ?: "")
                             startActivity(i)
                         } else {
                             if (data.download != null) {
@@ -327,7 +327,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                                 )
                                 i.setDataAndType(uri, file.mimeType)
                                 i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                trackViewFileEvent(file.mimeType?:"")
+                                trackViewFileEvent(file.mimeType ?: "")
                                 startActivity(i)
 
                             } else
@@ -503,17 +503,21 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 Property("club_id", it.club?._id ?: ""),
                 Property("room_id", it._id)
             )
-        if (roomInfo?.roomType == RoomType.CHAT.value) {
-            AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_ENTER_CHATROOM, properties)
-        } else if (roomInfo?.roomType == RoomType.AUDIO.value) {
-            AnalyticsApiImpl.trackOnFirebase(
-                requireContext(),
-                Analytics.TA_OPEN_CHAT_AUDIOROOM,
-                properties
-            )
+            if (roomInfo?.roomType == RoomType.CHAT.value) {
+                AnalyticsApiImpl.trackOnFirebase(
+                    requireContext(),
+                    Analytics.TA_ENTER_CHATROOM,
+                    properties
+                )
+            } else if (roomInfo?.roomType == RoomType.AUDIO.value) {
+                AnalyticsApiImpl.trackOnFirebase(
+                    requireContext(),
+                    Analytics.TA_OPEN_CHAT_AUDIOROOM,
+                    properties
+                )
+            }
         }
     }
-        }
 
     private fun setupView() {
         logEnterChatRoomEvent()
@@ -594,8 +598,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             ?: 30
         roomChatVieModel.setSameChatTimeOut(sameChatTimeOut)
 
-        if(roomInfo?.privilegedChat == true){
-          enablePriviligeChatMode()
+        if (roomInfo?.privilegedChat == true) {
+            enablePriviligeChatMode()
         }
     }
 
@@ -610,11 +614,11 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     private fun wireListener() {
 
-        scroll_to_bottom_container.setOnClickListener{
-            chatsRV.scrollToPosition(chatsList?.size - 1)
+        scroll_to_bottom_container.setOnClickListener {
+            chatsRV.smoothScrollToPosition(chatsList?.size - 1)
             Handler(Looper.getMainLooper()).postDelayed({
                 resetPollsViewPosition()
-            },1000)
+            }, 1000)
 
 
         }
@@ -733,7 +737,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     deleted = false,
                     senderId = userId,
                     status = MessageStatus.SUCCESS.value,
-                    role= roomInfo?.role?:""
+                    role = roomInfo?.role ?: ""
                 )
 
                 if ((AudioRoomCommonUtils.hasBypassSameChatTimeoutPermission(roomInfo?.permissions)).not()) {
@@ -860,8 +864,13 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
     private fun launchCreatePoll() {
-        findNavController().navigate(RoomDetailsContainerFragmentDirections
-            .actionRoomDetailsContainerFragmentToCreatePollsFragment(roomInfo!!._id,roomInfo!!.club!!._id))
+        findNavController().navigate(
+            RoomDetailsContainerFragmentDirections
+                .actionRoomDetailsContainerFragmentToCreatePollsFragment(
+                    roomInfo!!._id,
+                    roomInfo!!.club!!._id
+                )
+        )
     }
 
     private fun requestFileReadWritePermission() {
@@ -909,7 +918,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         }
 
 
-        }
+    }
 
     private fun wireObserver() {
         args = arguments?.getParcelable(ROOM_DETAILS_ARGS)
@@ -1008,18 +1017,17 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
 
         roomChatVieModel.privilegedChatModeValue.observe(viewLifecycleOwner, Observer {
-            when(it){
-                true->{
+            when (it) {
+                true -> {
                     enablePriviligeChatMode()
                 }
-                false->{
+                false -> {
                     disablePriviligeChatMode()
                 }
             }
         })
 
     }
-
 
 
     private fun subscribeToPusher() {
@@ -1099,7 +1107,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     if (rvLayoutManager.findLastVisibleItemPosition() == -1 || rvLayoutManager.findLastVisibleItemPosition() <= chatsList.size - 2) {
                         changePollsViewPosition()
                         scroll_to_bottom_container.visibility = View.VISIBLE
-                    }else{
+                    } else {
                         resetPollsViewPosition()
                         scroll_to_bottom_container.visibility = View.GONE
                         resetAndHideNewChatCount()
@@ -1290,7 +1298,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     private fun showSendChatView() {
         submit_btn?.setImageResource(R.drawable.ic_send_chat_enable)
-        if (AudioRoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: emptyList())){
+        if (AudioRoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: emptyList())) {
             pin_place.visibility = View.GONE
             create_poll.visibility = View.GONE
         }
@@ -1298,7 +1306,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     private fun showEnterChatView() {
         submit_btn?.setImageResource(R.drawable.ic_send_chat_disable)
-        if (AudioRoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: emptyList())){
+        if (AudioRoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: emptyList())) {
             pin_place.visibility = View.VISIBLE
             create_poll.visibility = View.VISIBLE
         }
@@ -1473,13 +1481,19 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
 
     private fun disablePriviligeChatMode() {
-        reply_in_chat_disabled.visibility= View.GONE
+        reply_in_chat_disabled.visibility = View.GONE
+        // only hide chat input error view,
+        // so that reply in chat disabled view does not take too much height
+        chat_Input_error_container.visibility = View.VISIBLE
 
     }
 
     private fun enablePriviligeChatMode() {
-        if(AudioRoomCommonUtils.hasPrivilegeChatPermission(roomInfo?.permissions).not()){
-            reply_in_chat_disabled.visibility= View.VISIBLE
+        if (AudioRoomCommonUtils.hasPrivilegeChatPermission(roomInfo?.permissions).not()) {
+            reply_in_chat_disabled.visibility = View.VISIBLE
+            // show back again chat input error view,
+            // it was hidden so that reply in chat disabled view does not take too much height
+            chat_Input_error_container.visibility = View.GONE
         }
 
     }
@@ -1565,10 +1579,10 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     fun showNewChatCount() {
         newMessageCounter++
-        if(newMessageCounter>9){
+        if (newMessageCounter > 9) {
             tv_new_message_count.text = "9+"
-        }else{
-        tv_new_message_count.text = "$newMessageCounter"
+        } else {
+            tv_new_message_count.text = "$newMessageCounter"
         }
         tv_new_message_count.visibility = View.VISIBLE
     }

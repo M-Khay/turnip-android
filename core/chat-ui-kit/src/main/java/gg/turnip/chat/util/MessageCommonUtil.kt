@@ -1,8 +1,11 @@
 package gg.turnip.chat.util
 
 import android.content.Context
+import android.util.DisplayMetrics
 import android.widget.TextView
+import androidx.core.content.ContentProviderCompat.requireContext
 import gg.turnip.chat.ui.R
+import gg.turnip.chat.ui.data.RoomChatMessage
 
 object MessageCommonUtil {
 
@@ -22,4 +25,16 @@ object MessageCommonUtil {
         textView.setCompoundDrawablesWithIntrinsicBounds(0,0, if(role == "admin") R.drawable.ic_room_admin else 0,0)
 
     }
+
+
+    fun dpFormat(context : Context, dp: Int): Int {
+        val displayMetrics = context.resources.displayMetrics
+        return Math.round(dp * (displayMetrics.xdpi / DisplayMetrics.DENSITY_DEFAULT))
+    }
+
+    @JvmStatic
+    fun isPreviousMessageMine(prevMessage : RoomChatMessage? ,  message: RoomChatMessage):Boolean{
+        return prevMessage?.senderId == message.senderId
+    }
+
 }

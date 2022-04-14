@@ -1502,10 +1502,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     private fun disablePriviligeChatMode() {
         reply_in_chat_disabled.visibility = View.GONE
-        // only hide chat input error view,
-        // so that reply in chat disabled view does not take too much height
-        chat_Input_error_container.visibility = View.VISIBLE
-
     }
 
     private fun enablePriviligeChatMode() {

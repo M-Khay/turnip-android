@@ -247,7 +247,7 @@
                 android:layout_height="match_parent"
                 android:background="@null"
                 android:gravity="center_vertical"
-                android:hint="Type a Message"
+                android:hint= "@string/type_a_message_hint"
                 android:imeActionLabel="Send"
                 android:imeOptions="flagNoFullscreen|actionDone"
                 android:maxLines="5"

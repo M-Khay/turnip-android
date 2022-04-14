@@ -73,7 +73,8 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                                 it.imageUrlApp,
                                 it.price,
                                 it.totalInventory,
-                                it.inventoryBought
+                                it.inventoryBought,
+                                it.limitedInventory
                             )
                         )
                     }
@@ -97,7 +98,8 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                             it.itemDetails.imageUrlApp,
                             it.itemDetails.price.toFloat(),
                             0,
-                            0
+                            0,
+                            it.itemDetails.limitedInventory
                         )
                     )
                 }
@@ -211,7 +213,8 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                             it.imageUrlApp,
                             it.price,
                             it.totalInventory,
-                            it.inventoryBought
+                            it.inventoryBought,
+                            it.limitedInventory
                         )
                     )
             }
@@ -289,7 +292,7 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
     }
 
     override fun onDonationItemClicked(donationItems: DonationItems) {
-        if (donationItems.totalInventory - donationItems.inventoryBought > 0)
+        if (!donationItems.limitedInventory || (donationItems.totalInventory - donationItems.inventoryBought > 0))
 //            SendDonationFragment.newInstance(donationItems,
 //                object : SendDonationFragment.DonationSuccessCallback {
 //                    override fun onDonationSuccess() {

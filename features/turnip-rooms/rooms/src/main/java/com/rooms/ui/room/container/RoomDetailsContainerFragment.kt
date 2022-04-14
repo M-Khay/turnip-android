@@ -923,7 +923,16 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     override fun viewAllFilesClicked() {
         findNavController().navigate(
-            RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomFilesListFragment(navigationArgs.roomID,roomInfo?.club?._id!!))
+            RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomFilesListFragment(navigationArgs.roomID,roomInfo?.club?._id?:""))
+//    findNavController().navigate(
+//            RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomAllImageListFragment(navigationArgs.roomID,roomInfo?.club?._id?:""))
+
+    }
+
+    override fun viewAllImagesClicked() {
+
+        findNavController().navigate(
+            RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomAllImageListFragment(navigationArgs.roomID,roomInfo?.club?._id?:""))
 
     }
 

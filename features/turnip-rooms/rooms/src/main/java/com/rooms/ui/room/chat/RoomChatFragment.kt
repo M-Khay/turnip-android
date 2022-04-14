@@ -343,7 +343,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                             .show()
                     }
                 }
-                ChatMessageType.IMAGE.value->{
+                ChatMessageType.IMAGE.value -> {
                     onImageClicked(data)
                 }
                 else -> {
@@ -1120,12 +1120,17 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
     private fun resetPollsViewPosition() {
-        (parentFragment as RoomDetailsContainerFragment).resetPollsViewPosition()
+        parentFragment?.let {
+        if (parentFragment is RoomDetailsContainerFragment)
+            (parentFragment as RoomDetailsContainerFragment).resetPollsViewPosition()
+        }
     }
 
     private fun changePollsViewPosition() {
-        (parentFragment as RoomDetailsContainerFragment).changePollsViewPosition()
-
+        parentFragment?.let {
+            if (parentFragment is RoomDetailsContainerFragment)
+                (parentFragment as RoomDetailsContainerFragment).changePollsViewPosition()
+        }
     }
 
     override fun onDeleteClicked(pushKey: String?, message: RoomChatMessage?) {
@@ -1160,9 +1165,15 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     }
 
-    private fun onImageClicked(data: RoomChatMessage?){
+    private fun onImageClicked(data: RoomChatMessage?) {
 
-        childFragmentManager.beginTransaction().add( FullScreenImagePreviewFragment.newInstance(data?.objectKey?:"",roomInfo?._id?:"",roomInfo?.club?._id?:""),tag).commitAllowingStateLoss()
+        childFragmentManager.beginTransaction().add(
+            FullScreenImagePreviewFragment.newInstance(
+                data?.objectKey ?: "",
+                roomInfo?._id ?: "",
+                roomInfo?.club?._id ?: ""
+            ), tag
+        ).commitAllowingStateLoss()
 //        findNavController().navigate(RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToFullScreenImagePreviewFragment(data?.objectKey?:"",roomInfo?._id?:"",roomInfo?.club?._id?:""))
     }
 

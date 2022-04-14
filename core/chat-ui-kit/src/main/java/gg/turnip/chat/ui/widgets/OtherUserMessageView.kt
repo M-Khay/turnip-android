@@ -133,10 +133,10 @@ class OtherUserMessageView @JvmOverloads constructor(
         MessageCommonUtil.getRoomDisplayName(context,message.role,message.sender,binding?.userName!!)
 
         Glide.with(binding!!.userImage.context).load(message.profilePic)
-            .transform(CenterCrop(), RoundedCorners(48))
+            .transform(CenterCrop(), RoundedCorners(56))
             .error(
                 Glide.with(binding!!.userImage.context).load(R.drawable.ic_placeholder_room_club)
-                    .transform(CenterCrop(), RoundedCorners(48))
+                    .transform(CenterCrop(), RoundedCorners(56))
             )
             .into(binding!!.userImage)
         binding!!.timeStamp.text = getChatMessageTimeStamp(message.clientTimestamp)

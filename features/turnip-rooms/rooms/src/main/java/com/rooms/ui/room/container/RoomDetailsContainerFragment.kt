@@ -307,20 +307,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                         Log.d("RoleSwitched", " ${it}")
                     }
                 }
-                EventType.SWITCH_TO_AUDIENCE.eventName -> {
-                    if (isSameRoom) {
-                        roomInfo?.updatePublisher(it.payload)
-                        updateViewOnRoomInfoUpdate()
-                    }
-                    return
-                }
-                EventType.SWITCH_TO_HOST.eventName -> {
-                    if (isSameRoom) {
-                        roomInfo?.updatePublisher(it.payload)
-                        updateViewOnRoomInfoUpdate()
-                    }
-                    return
-                }
                 EventType.ROOM_UPDATE.eventName -> {
                     if (isSameRoom) {
                         it.payload?.let { meta ->
@@ -337,14 +323,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                     }
                     return
                 }
-                EventType.JOIN_ROOM.eventName, EventType.LEAVE_ROOM.eventName -> {
-                    if (isSameRoom) {
-                        roomInfo?.memberListUpdate(it.payload)
-                        updateViewOnRoomInfoUpdate()
-                    }
-                    return
-                }
-
 
                 else -> {
                     // do Nothing
@@ -554,7 +532,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 navigationArgs.channelKey,
                 navigationArgs.roomID,
                 navigationArgs.thumbnail,
-                navigationArgs.token,
                 navigationArgs.clubId
             )
             roomDetailsFragmentList.add(RoomInfoFragment.newInstance(navigationArgs.isNewelyCreatedRoom))
@@ -585,7 +562,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                     navigationArgs.channelKey,
                     navigationArgs.roomID,
                     navigationArgs.thumbnail,
-                    navigationArgs.token,
                     navigationArgs.clubId
                 )
             )
@@ -742,7 +718,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     fun updateHeaderView(roomInfo: RoomInfo?) {
         member_count?.text =
-            roomInfo?.memberCount?.toString()
+            roomDetailsContainerViewModel.getMembersCount().toString()
         channel_name?.text = roomInfo?.name
         club_name?.text = roomInfo?.club?.name
     }
@@ -920,7 +896,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     override fun audioLobbySettingsClicked() {
         roomInfo?.let {
             ChangeAudioLobbySettingsDialogFragment.newInstance(
-                it.hasAudience, it.memberCount,
+                it.hasAudience, roomDetailsContainerViewModel.getMembersCount(),
                 audioRoomSettingListener
             ).show(childFragmentManager, this.tag)
         }

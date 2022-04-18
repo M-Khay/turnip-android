@@ -518,7 +518,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             RoomSelected(
                 room._id,
                 room.agoraChannel,
-                room.token,
                 room.name,
                 room.thumbnailUrl,
                 room.club?._id
@@ -554,7 +553,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 ClubDetailsFragmentDirections.actionClubDetailsFragmentToRoomDetailsContainerFragment(
                     roomSelected._id,
                     roomSelected.name,
-                    roomSelected.token,
                     roomSelected.agoraChannel,
                     roomSelected.thumbnail_url,
                     isNewleyCreatedRoom,

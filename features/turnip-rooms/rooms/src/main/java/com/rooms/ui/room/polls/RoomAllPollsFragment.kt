@@ -23,7 +23,7 @@ class RoomAllPollsFragment : BaseNavFragment() {
     val commonViewModel : PollBottomsheetViewModel by viewModels()
 
     val args : RoomAllPollsFragmentArgs by navArgs()
-    private var mPollsAdapter : PollsAdapter? = null
+    private var mPollsAdapter : AllPollsAdapter? = null
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -67,7 +67,7 @@ class RoomAllPollsFragment : BaseNavFragment() {
     }
 
     private fun initView() {
-        mPollsAdapter = PollsAdapter(requireContext(), mutableListOf(), args.isAdmin,
+        mPollsAdapter = AllPollsAdapter(requireContext(), mutableListOf(), args.isAdmin,
             object : PollSelectionListener {
 
                 override fun onOptionSelection(pollId: String, optionId: String) {

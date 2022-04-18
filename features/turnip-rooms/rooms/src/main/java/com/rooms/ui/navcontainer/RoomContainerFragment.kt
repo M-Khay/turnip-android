@@ -153,7 +153,7 @@ class RoomContainerFragment : Fragment(), ActivityCompat.OnRequestPermissionsRes
                     fragment.onNewIntent(intent)
                 }
             } else {
-                mNavController?.navigateUp()
+                //mNavController?.navigateUp()
             }
             return true
         } catch (e : Exception) {
@@ -175,7 +175,6 @@ class RoomContainerFragment : Fragment(), ActivityCompat.OnRequestPermissionsRes
                         RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsContainerFragment(
                             intent.getStringExtra(RoomService.ROOM_ID) ?: "",
                             intent.getStringExtra(RoomService.CHANNEL_NAME) ?: "",
-                            "",
                             intent.getStringExtra(RoomService.CHANNEL_KEY) ?:"",
                             intent.getStringExtra(RoomService.THUMBNAIL) ?: "",
                             false,

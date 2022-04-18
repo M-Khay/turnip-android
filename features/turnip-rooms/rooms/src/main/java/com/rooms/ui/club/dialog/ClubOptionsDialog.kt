@@ -7,7 +7,7 @@ import android.view.*
 import androidx.fragment.app.DialogFragment
 import com.example.rooms_ui.R
 import com.rooms.ui.club.ClubDetailsFragment
-import com.rooms.util.RoomCommonUtils
+import com.rooms.util.AudioRoomCommonUtils
 import kotlinx.android.synthetic.main.dialog_club_details_options.*
 import kotlinx.android.synthetic.main.dialog_club_details_options.delete_club
 import kotlinx.android.synthetic.main.dialog_club_details_options.share_club
@@ -71,14 +71,14 @@ class ClubOptionsDialog(private val permissions: List<String>, private val membe
             dismiss()
         }
 
-        if (!RoomCommonUtils.showClubMemberList(permissions)) {
+        if (!AudioRoomCommonUtils.showClubMemberList(permissions)) {
             members_icon.visibility = View.GONE
             club_members.visibility = View.GONE
             audit_club.visibility = View.GONE
             audit_icon.visibility = View.GONE
         }
 
-        if (!RoomCommonUtils.hasEditClubPermissions(permissions)) {
+        if (!AudioRoomCommonUtils.hasEditClubPermissions(permissions)) {
             delete_club.visibility = View.GONE
             delete_icon.visibility = View.GONE
             edit_club.visibility = View.GONE

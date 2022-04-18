@@ -4,19 +4,19 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/parent_view"
+        android:id="@+id/messageParentView"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/twelve_dp"
         android:paddingStart="@dimen/sixteen_dp"
         android:paddingEnd="@dimen/sixteen_dp">
 
         <ImageView
             android:id="@+id/userImage"
-            android:layout_width="@dimen/thirty_two_dp"
-            android:layout_height="@dimen/thirty_two_dp"
-            android:clickable="false"
+            android:layout_width="@dimen/forty_dp"
+            android:layout_height="@dimen/forty_dp"
             android:layout_marginTop="@dimen/four_dp"
+            android:clickable="false"
             android:src="@drawable/ic_avatar"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -26,44 +26,51 @@
             style="@style/SpaceMedium14spGreyMediumNormal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/twelve_dp"
-            app:layout_constraintStart_toEndOf="@id/userImage"
-            app:layout_constraintEnd_toStartOf="@id/timeStamp"
+            android:layout_marginStart="@dimen/eight_dp"
             app:layout_constrainedWidth="true"
+            app:layout_constraintEnd_toStartOf="@id/timeStamp"
+            app:layout_constraintStart_toEndOf="@id/guideline5"
             app:layout_constraintTop_toTopOf="parent"
             tools:text="User name" />
 
         <TextView
             android:id="@+id/timeStamp"
+            style="@style/SpaceMedium10spGreyMediumNormal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="11:54 a.m"
             android:layout_marginStart="@dimen/eight_dp"
-            style="@style/SpaceMedium10spGreyMediumNormal"
+            android:text="11:54 a.m"
             app:layout_constraintBottom_toBottomOf="@id/userName"
-            app:layout_constraintTop_toTopOf="@id/userName"
             app:layout_constraintStart_toEndOf="@id/userName"
-            />
+            app:layout_constraintTop_toTopOf="@id/userName" />
+
         <TextView
             android:id="@+id/message"
             style="@style/SpaceMedium16spWhiteNormal"
             android:layout_width="wrap_content"
-            android:paddingEnd="@dimen/eight_dp"
-            android:paddingStart="@dimen/eight_dp"
-            android:paddingTop="@dimen/six_dp"
-            android:paddingBottom="@dimen/six_dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/twelve_dp"
+            android:layout_marginStart="@dimen/eight_dp"
             android:autoLink="web"
             android:background="@drawable/chat_bubble_background_grey_black"
             android:lineSpacingExtra="4dp"
+            android:linksClickable="false"
+            android:paddingStart="@dimen/eight_dp"
+            android:paddingTop="@dimen/six_dp"
+            android:paddingEnd="@dimen/eight_dp"
+            android:paddingBottom="@dimen/six_dp"
+            app:layout_constrainedWidth="true"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0"
-            android:linksClickable="false"
-            app:layout_constrainedWidth="true"
-            app:layout_constraintStart_toEndOf="@id/userImage"
+            app:layout_constraintStart_toEndOf="@id/guideline5"
             app:layout_constraintTop_toBottomOf="@id/userName"
             tools:text="012678  asdf sadfasdfdas fsda" />
+
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/guideline5"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_constraintGuide_begin="40dp" />
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

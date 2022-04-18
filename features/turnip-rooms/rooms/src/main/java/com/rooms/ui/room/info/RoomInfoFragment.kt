@@ -18,17 +18,13 @@ import com.rooms.network.data.registration.RegistrationStateRequest
 import com.rooms.network.data.roomdetails.RegistrationState
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
-import com.rooms.service.event.RoomEvent
-import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.DateTimeUtil
 import com.rooms.ui.bottomSheetDialog.RoomInfoContainerDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomInfoMoreOptionsDialogFragment
 import com.rooms.ui.room.container.RoomDetailsContainerFragmentDirections
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
-import com.rooms.util.RoomCommonUtils
-import gg.turnip.in_app_notification.InAppNotificationApi
-import gg.turnip.platform.App
+import com.rooms.util.AudioRoomCommonUtils
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -175,7 +171,7 @@ class RoomInfoFragment : BaseNavFragment(),
                 .show(childFragmentManager, tag)
         }
 
-        controls_view.visibility = if (RoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: arrayListOf()))  View.VISIBLE else View.GONE
+        controls_view.visibility = if (AudioRoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: arrayListOf()))  View.VISIBLE else View.GONE
 
         if (roomInfo?.hasRegistration == true) {
             getRegistrationItemDetails()?.let { registrationDetails ->
@@ -194,7 +190,7 @@ class RoomInfoFragment : BaseNavFragment(),
                 }
                 // check the room registration state before checking if the user has registered or not,
                 // otherwise the UI breaks in some corner cases
-                if (roomInfo?.hasRegistration == true && roomInfo?.roomEntryAllowed == true && RoomCommonUtils.isAdminOrOwner(
+                if (roomInfo?.hasRegistration == true && roomInfo?.roomEntryAllowed == true && AudioRoomCommonUtils.isAdminOrOwner(
                         roomInfo?.role ?: ""
                     ).not()
                 ) {

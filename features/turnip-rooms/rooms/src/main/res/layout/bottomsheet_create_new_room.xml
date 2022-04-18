@@ -22,7 +22,6 @@
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/mainContainer"
-
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:layout_constraintTop_toBottomOf="@id/bottom_sheet_handle">
@@ -93,91 +92,6 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
 
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/choose_with_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/sixteen_dp"
-            android:layout_marginEnd="@dimen/sixteen_dp"
-            android:visibility="gone"
-            app:layout_constraintTop_toBottomOf="@id/roomNameOptionsRV"
-            tools:visibility="visible">
-
-            <TextView
-                android:id="@+id/choose_with_option"
-                style="@style/Space20spWhiteBold"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/thirty_two_dp"
-                android:letterSpacing="0.02"
-                android:lineSpacingExtra="2.8sp"
-                android:text="@string/with_text"
-                android:textSize="@dimen/sixteen_sp"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
-
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/with_teammates"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/eight_dp"
-                android:layout_marginEnd="@dimen/twelve_dp"
-                android:background="@drawable/background_rounded_corners_gray_black_12_dp"
-                android:padding="@dimen/twelve_dp"
-                app:layout_constraintEnd_toStartOf="@id/with_viewers"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/choose_with_option">
-
-                <TextView
-                    style="@style/SpaceBold14spWhiteNormal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/teammates"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-
-                <ImageView
-                    android:layout_width="@dimen/sixteen_dp"
-                    android:layout_height="@dimen/sixteen_dp"
-                    android:src="@drawable/drawable_background_concentric_circle_grey_light_and_grey_dark"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintRight_toRightOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-
-            </androidx.constraintlayout.widget.ConstraintLayout>
-
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/with_viewers"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/eight_dp"
-                android:background="@drawable/background_rounded_corners_gray_black_12_dp"
-                android:padding="@dimen/twelve_dp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toEndOf="@id/with_teammates"
-                app:layout_constraintTop_toBottomOf="@id/choose_with_option">
-
-                <TextView
-                    style="@style/SpaceBold14spWhiteNormal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/viewers"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-
-                <ImageView
-                    android:layout_width="@dimen/sixteen_dp"
-                    android:layout_height="@dimen/sixteen_dp"
-                    android:src="@drawable/drawable_background_concentric_circle_grey_light_and_grey_dark"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintRight_toRightOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-
-            </androidx.constraintlayout.widget.ConstraintLayout>
-        </androidx.constraintlayout.widget.ConstraintLayout>
 
 
         <!--        <androidx.core.widget.NestedScrollView-->

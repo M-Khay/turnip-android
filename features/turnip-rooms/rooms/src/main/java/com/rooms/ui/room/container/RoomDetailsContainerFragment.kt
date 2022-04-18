@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.TextUtils
+import android.util.DisplayMetrics
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -55,7 +56,7 @@ import com.rooms.ui.room.watchparty.utils.CustomUIController
 import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.Analytics
-import com.rooms.util.RoomCommonUtils
+import com.rooms.util.AudioRoomCommonUtils
 import com.turnipstyle.util.RandomUtils
 import com.turnipstyle.util.RandomUtils.isLandscapeMode
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -81,6 +82,7 @@ import kotlinx.android.synthetic.main.internal_notification_view.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
+
 
 class RoomDetailsContainerFragment : BaseNavFragment(),
     RoomOptionDialogFragment.RoomOptionDialogListener {
@@ -200,7 +202,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             requireContext(),
             customPlayerUi!!,
             youtube_player_view,
-            RoomCommonUtils.hasWatchPartyModifyAccess(roomInfo!!.permissions),
+            AudioRoomCommonUtils.hasWatchPartyModifyAccess(roomInfo!!.permissions),
             watchPartyActions,
             getLifecycleForVideo()
         )
@@ -410,7 +412,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     }
 
     private fun openPollsBottomSheet() {
-        val isAdmin = RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "")
+        val isAdmin = AudioRoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "")
         PollsBottomsheetFragment.newInstance(roomDetailsContainerViewModel.roomPollsInfo, isAdmin).show(childFragmentManager,"PollsBottomsheetFragment")
     }
 
@@ -873,7 +875,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                     it.thumbnailUrl,
                     it.inviteDynamicLink,
                     it.permissions.toTypedArray(),
-                    RoomCommonUtils.isOwner(it.role),
+                    AudioRoomCommonUtils.isOwner(it.role),
                     it.privilegedChat
                 )
             )
@@ -885,7 +887,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             findNavController().navigate(
                 RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomMembersFragment(
                     it._id,
-                    RoomCommonUtils.isOwner(it.role),
+                    AudioRoomCommonUtils.isOwner(it.role),
                     it.roomType,
                     it.club?._id ?: ""
                 )
@@ -921,13 +923,22 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     override fun viewAllFilesClicked() {
         findNavController().navigate(
-            RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomFilesListFragment(navigationArgs.roomID,roomInfo?.club?._id!!))
+            RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomFilesListFragment(navigationArgs.roomID,roomInfo?.club?._id?:""))
+//    findNavController().navigate(
+//            RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomAllImageListFragment(navigationArgs.roomID,roomInfo?.club?._id?:""))
+
+    }
+
+    override fun viewAllImagesClicked() {
+
+        findNavController().navigate(
+            RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomAllImageListFragment(navigationArgs.roomID,roomInfo?.club?._id?:""))
 
     }
 
     override fun onClickedViewAllPoll() {
         roomInfo?.club?._id?.let {
-            val isAdmin = RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "")
+            val isAdmin = AudioRoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "")
             findNavController().navigate(RoomDetailsContainerFragmentDirections
                 .actionRoomDetailsContainerFragmentToRoomAllPollsFragment(it,roomInfo!!._id,isAdmin))
         }
@@ -979,6 +990,31 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     private fun getRegistrationItemDetails() =
         roomInfo?.registrationDetails?.firstOrNull { it.type == "roomEntry" }
 
+
+    fun changePollsViewPosition(){
+        poll_count_container?.let {
+
+        val  layoutParams= poll_count_container.layoutParams as ConstraintLayout.LayoutParams
+        layoutParams.setMargins( 0, 0,  0,  dpFormat(136));
+        poll_count_container.layoutParams = layoutParams;
+//        poll_count_container.y = 300f
+        }
+
+    }
+
+    fun resetPollsViewPosition(){
+        poll_count_container?.let {
+        val  layoutParams= poll_count_container.layoutParams as ConstraintLayout.LayoutParams
+        layoutParams.setMargins( 0, 0,  0,  dpFormat(80));
+        poll_count_container.layoutParams = layoutParams;
+        }
+
+    }
+
+    fun dpFormat(dp: Int): Int {
+        val displayMetrics = requireContext().resources.displayMetrics
+        return Math.round(dp * (displayMetrics.xdpi / DisplayMetrics.DENSITY_DEFAULT))
+    }
     companion object {
         const val TAG = "RoomDetailsContainerFragment"
     }

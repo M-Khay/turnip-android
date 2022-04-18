@@ -9,7 +9,10 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import kotlinx.android.synthetic.main.all_donation_list_item.view.*
 import kotlinx.android.synthetic.main.donation_item_view.view.*
+import kotlinx.android.synthetic.main.donation_item_view.view.donation_iv
+import kotlinx.android.synthetic.main.donation_item_view.view.donation_left_tv
 
 class DonationListItemAdapter(
     val context: Context,
@@ -54,21 +57,28 @@ class DonationItemViewHolder(
             .transform(CenterCrop(), RoundedCorners(80))
             .into(itemView.donation_iv)
 
-        if(donationItem.price.toInt()==0){
+        if (donationItem.price.toInt() == 0) {
             itemView.donation_price_tv.text = "FREE"
-        }else{
-            itemView.donation_price_tv.text = itemView.context.resources.getString((R.string.entry_amount_text), donationItem.price.toInt())
+        } else {
+            itemView.donation_price_tv.text = itemView.context.resources.getString(
+                (R.string.entry_amount_text),
+                donationItem.price.toInt()
+            )
 
         }
 
-        val donationItemLeft = donationItem.totalInventory - donationItem.inventoryBought
-        if(donationItemLeft==1){
-            itemView.donation_left_tv.text = "Only 1 Left"
+        if (!donationItem.limitedInventory) {
+            itemView.donation_left_tv.visibility = View.GONE
+        } else {
+            val donationItemLeft = donationItem.totalInventory - donationItem.inventoryBought
+            if (donationItemLeft == 1) {
+                itemView.donation_left_tv.text = "Only 1 Left"
 
-        }else{
-            itemView.donation_left_tv.text = " $donationItemLeft Left"
+            } else {
+                itemView.donation_left_tv.text = " $donationItemLeft Left"
+
+            }
 
         }
-
-        }
+    }
 }

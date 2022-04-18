@@ -25,7 +25,7 @@ import com.example.rooms_ui.R
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.room.chat.ChatDetailsFragmentViewModel
-import com.rooms.util.RoomUtil
+import com.rooms.util.RoomPermissionUtil
 import com.rooms.worker.FileDownloadWorker
 import gg.turnip.chat.ui.data.Download
 import gg.turnip.chat.ui.data.DownloadState
@@ -37,7 +37,6 @@ import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.RealtimeDatabaseManager
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
-import kotlinx.android.synthetic.main.fragment_room_chat.*
 import kotlinx.android.synthetic.main.fragment_room_files_list.*
 import kotlinx.coroutines.async
 import java.io.File
@@ -49,8 +48,6 @@ class RoomFilesListFragment : BaseNavFragment(), OnItemClickListener<FileChatMes
     val args: RoomFilesListFragmentArgs by navArgs()
     private var allFilesListAdapter: AllFilesListAdapter? = null
     private val fileList = mutableListOf<FileChatMessageData>()
-    private val roomChatVieModel: ChatDetailsFragmentViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
-
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -199,8 +196,8 @@ class RoomFilesListFragment : BaseNavFragment(), OnItemClickListener<FileChatMes
     }
 
     fun onDownloadClicked(data: RoomChatMessage?) {
-        if (RoomUtil.checkFileReadWritePermission(requireContext())) {
-            RoomUtil.requestFileReadWritePermission(
+        if (RoomPermissionUtil.checkFileReadWritePermission(requireContext())) {
+            RoomPermissionUtil.requestFileReadWritePermission(
                 this,
                 "We require read external permission to download file"
             )

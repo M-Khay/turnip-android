@@ -28,9 +28,11 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
+
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent">
+
 
 
     <ImageView
@@ -114,82 +116,141 @@
             app:layout_constraintTop_toBottomOf="@id/clubName"
             tools:visibility="visible" />
 
-        <TextView
-            android:id="@+id/memberCount"
-            style="@style/SpaceMedium14spTurnipWhite"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/twelve_dp"
-            android:background="@drawable/background_rounded_corners_gray_black_20dp"
-            android:drawableStart="@drawable/ic_people_with_purple_yello_gradient"
-            android:drawablePadding="6dp"
-            android:paddingStart="@dimen/twelve_dp"
-            android:paddingTop="@dimen/six_dp"
-            android:paddingEnd="@dimen/twelve_dp"
-            android:paddingBottom="@dimen/six_dp"
-            android:text="2eo Members"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.5"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/clubDescriptionTv" />
 
-        <HorizontalScrollView
-            android:id="@+id/view_pager_header"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/thirty_two_dp"
-            android:scrollbars="none"
-            app:layout_constraintTop_toBottomOf="@id/memberCount">
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent">
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/sixteen_dp"
+                android:layout_marginTop="@dimen/four_dp"
+                android:layout_marginEnd="@dimen/sixteen_dp"
+                android:gravity="center"
+                android:visibility="gone"
+                app:layout_constraintTop_toBottomOf="@id/clubName"
+                tools:visibility="visible" />
+
+            <LinearLayout
+                android:id="@+id/member_count_container"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/sixteen_dp"
+                android:orientation="vertical"
+                app:layout_constraintEnd_toStartOf="@+id/total_visit_container"
+                app:layout_constraintHorizontal_bias="0.5"
+                app:layout_constraintHorizontal_chainStyle="packed"
+                android:layout_marginEnd="@dimen/twenty_four_dp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/clubDescriptionTv">
 
                 <TextView
-                    android:id="@+id/roomsListTitle"
-                    style="@style/Space16spGreyLightBold"
+                    android:id="@+id/memberCount"
+                    style="@style/SpaceSemiBold14spTurnipWhite"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/sixteen_dp"
-
-                    android:text="@string/all_rooms"
-                    android:textColor="@drawable/selector_text_color_white_70_opacity_white"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    android:layout_gravity="center"
+                    android:drawableStart="@drawable/ic_people_with_purple_yello_gradient"
+                    android:drawablePadding="@dimen/four_dp"
+                    android:text="2K" />
 
                 <TextView
-                    android:id="@+id/sneakPeakTitle"
-                    style="@style/Space16spGreyLightBold"
+                    style="@style/SpaceSemiBold12spGreyMediumNormal"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/twenty_dp"
-                    android:text="@string/sneak_peak"
+                    android:layout_marginTop="@dimen/four_dp"
+                    android:text="Club Members" />
 
-                    android:textColor="@drawable/selector_text_color_white_70_opacity_white"
-                    app:layout_constraintStart_toEndOf="@id/roomsListTitle"
-                    app:layout_constraintTop_toTopOf="parent" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/total_visit_container"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/sixteen_dp"
+                android:orientation="vertical"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintHorizontal_bias="0.5"
+                app:layout_constraintStart_toEndOf="@+id/member_count_container"
+                app:layout_constraintTop_toBottomOf="@id/clubDescriptionTv">
 
                 <TextView
-                    android:id="@+id/leaderboardTitle"
-                    style="@style/Space16spGreyLightBold"
+                    android:id="@+id/totalVisitors"
+                    style="@style/SpaceSemiBold14spTurnipWhite"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/twenty_dp"
+                    android:layout_gravity="center"
+                    android:drawableStart="@drawable/ic_eyes"
+                    android:drawablePadding="@dimen/four_dp"
+                    android:text="2K" />
 
-                    android:text="@string/leaderboard"
-                    android:textColor="@drawable/selector_text_color_white_70_opacity_white"
-                    app:layout_constraintStart_toEndOf="@id/sneakPeakTitle"
-                    app:layout_constraintTop_toTopOf="parent" />
-            </androidx.constraintlayout.widget.ConstraintLayout>
-        </HorizontalScrollView>
+                <TextView
+                    style="@style/SpaceSemiBold12spGreyMediumNormal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/four_dp"
+                    android:text="Total Visits" />
 
 
-        <androidx.viewpager2.widget.ViewPager2
-            android:id="@+id/clubViewPager"
-            app:layout_constraintTop_toBottomOf="@id/view_pager_header"
-            android:layout_width="match_parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            android:layout_height="0dp" />
+            </LinearLayout>
+
+
+            <HorizontalScrollView
+                android:id="@+id/view_pager_header"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/thirty_two_dp"
+                android:scrollbars="none"
+                app:layout_constraintTop_toBottomOf="@id/member_count_container">
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+
+                    <TextView
+                        android:id="@+id/roomsListTitle"
+                        style="@style/Space16spGreyLightBold"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/sixteen_dp"
+
+                        android:text="@string/all_rooms"
+                        android:textColor="@drawable/selector_text_color_white_70_opacity_white"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <TextView
+                        android:id="@+id/sneakPeakTitle"
+                        style="@style/Space16spGreyLightBold"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/twenty_dp"
+                        android:text="@string/sneak_peak"
+
+                        android:textColor="@drawable/selector_text_color_white_70_opacity_white"
+                        app:layout_constraintStart_toEndOf="@id/roomsListTitle"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <TextView
+                        android:id="@+id/leaderboardTitle"
+                        style="@style/Space16spGreyLightBold"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/twenty_dp"
+
+                        android:text="@string/leaderboard"
+                        android:textColor="@drawable/selector_text_color_white_70_opacity_white"
+                        app:layout_constraintStart_toEndOf="@id/sneakPeakTitle"
+                        app:layout_constraintTop_toTopOf="parent" />
+                </androidx.constraintlayout.widget.ConstraintLayout>
+            </HorizontalScrollView>
+
+
+            <androidx.viewpager2.widget.ViewPager2
+                android:id="@+id/clubViewPager"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/view_pager_header" />
         </androidx.constraintlayout.widget.ConstraintLayout>
 
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

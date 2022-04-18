@@ -1,6 +1,5 @@
 package com.rooms.ui.settings
 
-import android.opengl.Visibility
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -12,7 +11,7 @@ import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.ui.club.setting.ClubMembersFragment
-import com.rooms.util.RoomCommonUtils
+import com.rooms.util.AudioRoomCommonUtils
 import kotlinx.android.synthetic.main.bottomsheet_club_member_options.*
 import kotlinx.android.synthetic.main.item_members_list_view.view.*
 
@@ -35,7 +34,7 @@ class ClubOptionsBottomSheet(private val member: RoomMemberInfo, private val isO
         super.onViewCreated(view, savedInstanceState)
 
         if (isOwner) {
-            if (RoomCommonUtils.isAdminOrOwner(member.role)) {
+            if (AudioRoomCommonUtils.isAdminOrOwner(member.role)) {
                 makeAdmin.visibility = View.GONE
                 removeAdmin.visibility = View.VISIBLE
             } else {
@@ -47,7 +46,7 @@ class ClubOptionsBottomSheet(private val member: RoomMemberInfo, private val isO
             removeAdmin.visibility = View.GONE
         }
 
-        RoomCommonUtils.getRoomDisplayName(requireContext(),member.role,member.firstName,tvUserName)
+        AudioRoomCommonUtils.getRoomDisplayName(requireContext(),member.role,member.firstName,tvUserName)
 
         Glide.with(requireContext()).load(member.profilePicUrl)
             .error(Glide.with(requireContext()).load(R.drawable.room_member_placeholder)

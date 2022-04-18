@@ -30,7 +30,8 @@ data class ItemDetails(
     val price: Int,
     val type: String,
     val _id: String,
-    val imageUrlApp: String
+    val imageUrlApp: String,
+    val limitedInventory: Boolean
 )
 
 @Keep

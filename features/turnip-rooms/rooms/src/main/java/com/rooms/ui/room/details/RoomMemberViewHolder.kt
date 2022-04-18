@@ -7,13 +7,11 @@ import android.view.animation.AnimationUtils
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
-import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
-import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.ui.room.roomreactions.getInteractionDrawable
-import com.rooms.util.RoomCommonUtils
+import com.rooms.util.AudioRoomCommonUtils
 import kotlinx.android.synthetic.main.item_audio_lobby_audience_view.view.*
 import kotlinx.android.synthetic.main.item_audio_lobby_publisher_view.view.*
 import kotlinx.android.synthetic.main.item_audio_lobby_header_view.view.*
@@ -50,7 +48,7 @@ open class PublisherViewHolder(
     ) {
         if (view.tag != member.agoraUid.toString().plus(member.role)) {
             view.tag = member.agoraUid.toString().plus(member.role)
-            RoomCommonUtils.getRoomDisplayName(
+            AudioRoomCommonUtils.getRoomDisplayName(
                 context,
                 member.role,
                 member.firstName,
@@ -131,7 +129,7 @@ class AudienceViewHolder(
     ) {
         if (view.tag != member.agoraUid.toString().plus(member.role)) {
             view.tag = member.agoraUid.toString().plus(member.role)
-            RoomCommonUtils.getRoomDisplayName(
+            AudioRoomCommonUtils.getRoomDisplayName(
                 context,
                 member.role,
                 member.firstName,

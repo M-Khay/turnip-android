@@ -11,7 +11,8 @@ data class DonationItems(
     val imageUrl: String,
     val price: Float,
     val totalInventory: Int,
-    val inventoryBought: Int
+    val inventoryBought: Int,
+    val limitedInventory: Boolean
 ) : Parcelable
 
 

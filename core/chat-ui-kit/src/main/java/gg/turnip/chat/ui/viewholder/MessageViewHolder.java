@@ -11,12 +11,13 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import gg.turnip.chat.ui.data.RoomChatMessage;
 import gg.turnip.chat.ui.util.DateUtils;
+import gg.turnip.chat.util.MessageCommonUtil;
 
 public abstract class MessageViewHolder extends RecyclerView.ViewHolder {
     protected ViewDataBinding binding;
     protected Map<String, View> clickableViewMap = new ConcurrentHashMap<>();
     private boolean isNewDate = false;
-    private boolean isMine = false;
+    private boolean isPreviousMine = false;
     private boolean isShowProfile = true;
 
     /**
@@ -41,8 +42,8 @@ public abstract class MessageViewHolder extends RecyclerView.ViewHolder {
         }
 
 //      this.isMine = MessageUtils.isMine(message);
-        this.isMine = false;
-        this.isShowProfile = !isMine;
+        this.isPreviousMine =  MessageCommonUtil.isPreviousMessageMine(prevMessage,message);;
+        this.isShowProfile = !isPreviousMine;
 
         bind(message);
         if (binding != null) {
@@ -85,8 +86,8 @@ public abstract class MessageViewHolder extends RecyclerView.ViewHolder {
      *
      * @return <code>true</code> if the message is from the current user, <code>false</code> otherwise.
      */
-    protected boolean isMine() {
-        return isMine;
+    protected boolean isPreviousMine() {
+        return isPreviousMine;
     }
 
     /**

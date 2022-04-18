@@ -18,7 +18,7 @@ import com.rooms.ui.bottomSheetDialog.YourDonationsBottomSheet
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.ui.room.details.ROOM_DETAILS_ARGS
 import com.rooms.ui.room.details.RoomDetailsArgs
-import com.rooms.util.RoomCommonUtils
+import com.rooms.util.AudioRoomCommonUtils
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -73,7 +73,8 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                                 it.imageUrlApp,
                                 it.price,
                                 it.totalInventory,
-                                it.inventoryBought
+                                it.inventoryBought,
+                                it.limitedInventory
                             )
                         )
                     }
@@ -97,7 +98,8 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                             it.itemDetails.imageUrlApp,
                             it.itemDetails.price.toFloat(),
                             0,
-                            0
+                            0,
+                            it.itemDetails.limitedInventory
                         )
                     )
                 }
@@ -186,7 +188,7 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
 
     private fun setupEnableDonationView() {
         enable_donation.visibility = View.VISIBLE
-        if (RoomCommonUtils.isOwner(roomInfo?.role ?: "").not()) {
+        if (AudioRoomCommonUtils.isOwner(roomInfo?.role ?: "").not()) {
             enable_donation_streamer_view.visibility = View.GONE
         } else {
             enable_donation_visitor_view.visibility = View.GONE
@@ -211,12 +213,13 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                             it.imageUrlApp,
                             it.price,
                             it.totalInventory,
-                            it.inventoryBought
+                            it.inventoryBought,
+                            it.limitedInventory
                         )
                     )
             }
             donationResponse?.let {
-                if (RoomCommonUtils.isAdminOrOwner(roomInfo.role)) {
+                if (AudioRoomCommonUtils.isAdminOrOwner(roomInfo.role)) {
                     donation_view_participant.visibility = View.GONE
                     donation_view_owner.visibility = View.VISIBLE
 
@@ -289,7 +292,7 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
     }
 
     override fun onDonationItemClicked(donationItems: DonationItems) {
-        if (donationItems.totalInventory - donationItems.inventoryBought > 0)
+        if (!donationItems.limitedInventory || (donationItems.totalInventory - donationItems.inventoryBought > 0))
 //            SendDonationFragment.newInstance(donationItems,
 //                object : SendDonationFragment.DonationSuccessCallback {
 //                    override fun onDonationSuccess() {

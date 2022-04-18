@@ -17,7 +17,7 @@ import com.rooms.network.data.roomdetails.RegistrationState
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.room.info.adapter.RegistrationItemClickListener
-import com.rooms.util.RoomCommonUtils.isOwner
+import com.rooms.util.AudioRoomCommonUtils.isOwner
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.UserUtil

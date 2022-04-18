@@ -76,6 +76,7 @@ import gg.turnip.streamer.utils.RandomUtils.getScreenHeight
 import gg.turnip.streamer.utils.RandomUtils.getScreenWidth
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
+import kotlinx.android.synthetic.main.bottomsheet_polls.*
 import kotlinx.android.synthetic.main.bottomview_room_register.*
 import kotlinx.android.synthetic.main.fragment_room_details_container.*
 import kotlinx.android.synthetic.main.internal_notification_view.*
@@ -423,6 +424,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 when (state) {
                     is Success<RoomDetailsResponse> -> {
                         roomInfo = state.data.data
+                        checkForOpenPolls()
                         setupFragments()
                         loading_view.visibility = View.GONE
                     }
@@ -495,6 +497,16 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     }
 
+    //TODO remove true
+    private fun checkForOpenPolls() {
+        if (openPollsViewTimes > 0 && roomDetailsContainerViewModel.shouldOpenPollView() && (roomInfo?.showActivePollsView == true || true)) {
+            openPollsBottomSheet()
+            openPollsViewTimes--;
+        }
+    }
+
+    var openPollsViewTimes : Int = 1
+
     private fun onPollDataUpdated(it: MutableList<PollInfoData>) {
         if (it.isEmpty()) {
             poll_count_container.visibility = View.GONE
@@ -508,6 +520,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             if (notVotedPolls == 0) {
                 poll_count.visibility = View.GONE
             } else {
+                checkForOpenPolls()
                 poll_count.text = notVotedPolls.toString()
                 poll_count.visibility = View.VISIBLE
             }

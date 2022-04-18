@@ -542,6 +542,10 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         return pollsList.isNotEmpty()
     }
 
+    fun shouldOpenPollView(): Boolean {
+        val data = pollsList.firstOrNull{it.userResponse.option == ""}
+        return data != null
+    }
 
     companion object {
         const val TAG = "RoomDetailsContainerVM"

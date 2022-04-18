@@ -306,6 +306,7 @@
         android:label="PollsResponseFragment"
         tools:layout="@layout/fragment_polls_responses">
         <argument app:argType="string" android:name="pollId" app:nullable="false"/>
+        <argument app:argType="boolean" android:name="isAdmin" app:nullable="false"/>
     </fragment>
 
     <fragment

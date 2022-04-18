@@ -136,9 +136,9 @@ class PollViewHolder(val context: Context, val itemView : View, val isAdmin: Boo
         val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
             setMargins(0,8,0,8)
         }
-        val screenWidth = if (itemView.layoutParams.width >0 ) itemView.layoutParams.width else (UiUtil.getScreenWidth()- 2*RoomCommonUtils.dpToPixel(16,context))
+        val screenWidth = if (itemView.layoutParams.width >0 ) itemView.layoutParams.width else (UiUtil.getScreenWidth()- 2*AudioRoomCommonUtils.dpToPixel(16,context))
 
-        val maxFillViewWidth : Int= screenWidth - 2*RoomCommonUtils.dpToPixel(16,context)
+        val maxFillViewWidth : Int= screenWidth - 2*AudioRoomCommonUtils.dpToPixel(16,context)
 
         itemView.optionsContainer.removeAllViews()
         val optionsListSorted = data.options?.toSortedMap(compareBy { it })

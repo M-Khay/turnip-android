@@ -21,6 +21,8 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
     private var mPollsAdapter : PollsAdapter? = null
     val viewModel : PollBottomsheetViewModel by viewModels()
 
+    private var scrollToUnVoted = true
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, gg.turnip.streamer.R.style.BottomSheetDialog)
@@ -36,7 +38,6 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
         initView()
     }
 
@@ -66,9 +67,10 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
         polls_view.adapter = mPollsAdapter
 
         liveData.observe(viewLifecycleOwner, {
-            it?.let {
-                Log.d(TAG, "wireObserver: $it")
+            if (it.isNullOrEmpty().not()) {
                 populatePolls(it)
+            } else {
+                dismiss()
             }
         })
 
@@ -79,7 +81,7 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
     }
 
     private fun launchPollResponseFragment(pollId: String) {
-        findNavController().navigate(RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToPollsResponseFragment(pollId))
+        findNavController().navigate(RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToPollsResponseFragment(pollId,isAdmin))
     }
 
     private fun populatePolls(mutableList: MutableList<PollInfoData>) {
@@ -87,8 +89,14 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
         mutableList.sortByDescending { it._id }
         mPollsAdapter?.updateItems(mutableList)
 
-//        val index = mutableList.indexOfFirst { it.userResponse.option == ""  }
-//        polls_view.smoothScrollToPosition(index)
+            if (scrollToUnVoted) {
+                val index = mutableList.indexOfFirst { it.userResponse.option == "" }
+                if (index > -1 && index < mutableList.size) {
+                    polls_view.smoothScrollToPosition(index)
+                    scrollToUnVoted = false
+            }
+        }
+
     }
 
     companion object {

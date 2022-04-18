@@ -191,12 +191,11 @@
             android:id="@+id/create_poll"
             android:layout_width="@dimen/forty_dp"
             android:layout_height="@dimen/forty_dp"
-            android:src="@drawable/ic_add_poll"
-            android:layout_marginBottom="@dimen/sixteen_dp"
+            app:srcCompat="@drawable/ic_add_poll"
             android:visibility="visible"
             android:layout_marginEnd="@dimen/twelve_dp"
-            app:layout_constraintBottom_toBottomOf="@id/pin_place"
             app:layout_constraintTop_toTopOf="@id/pin_place"
+            app:layout_constraintBottom_toBottomOf="@id/pin_place"
             app:layout_constraintEnd_toEndOf="parent"
             />
 

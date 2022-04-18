@@ -15,6 +15,7 @@ import androidx.navigation.fragment.navArgs
 import com.example.rooms_ui.R
 import com.rooms.network.data.poll.PollOption
 import com.rooms.ui.BaseNavFragment
+import com.turnipstyle.util.RandomUtils.hideKeyboard
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_create_poll.*
 import kotlinx.android.synthetic.main.fragment_room_members.back_icon
@@ -52,9 +53,13 @@ class CreatePollsFragment : BaseNavFragment() {
             add_Poll_button.isClickable = false
             addPoll()
         }
+
+        question_text.onFocusChangeListener = focusChangeListener
         wireObservers()
 
     }
+
+    val focusChangeListener = View.OnFocusChangeListener { v, hasFocus -> if (!hasFocus)hideKeyboard(requireContext(),v) }
 
     private fun addPoll() {
         viewModel.addPoll(requireContext(),args.roomId,args.clubId,question_text.text.toString(),"",getAllPollOptions())
@@ -122,6 +127,8 @@ class CreatePollsFragment : BaseNavFragment() {
             }
 
         })
+        optionsET.onFocusChangeListener = focusChangeListener
+
         if (optionsCount > 3) {
             add_option_container.visibility = View.GONE
         }

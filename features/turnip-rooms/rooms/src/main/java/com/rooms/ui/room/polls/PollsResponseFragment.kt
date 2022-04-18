@@ -10,7 +10,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.bumptech.glide.Glide
@@ -25,7 +24,6 @@ import com.rooms.util.AudioRoomCommonUtils.dpToPixel
 import com.turnipstyle.UiUtil.getScreenWidth
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_polls_responses.*
-import kotlinx.android.synthetic.main.item_poll_view.view.*
 import kotlinx.android.synthetic.main.item_summary_poll_users.view.*
 
 class PollsResponseFragment : BaseNavFragment() {
@@ -136,23 +134,24 @@ class PollsResponseFragment : BaseNavFragment() {
         val maxFillViewWidth: Int = (getScreenWidth() * 0.7).toInt()
 
         data.options.forEach {
+
+            val option = ConstraintLayout.inflate(
+                context,
+                R.layout.item_summary_poll_option,
+                null
+            ) as ConstraintLayout
+            option.layoutParams = params
+
+            val votePercent: Int =
+                if (data.responseCount > 0) (it.count * 100) / data.responseCount else 0
+            option.findViewById<TextView>(R.id.vote_percent).text = "${votePercent}%"
+            option.findViewById<TextView>(R.id.option_text).text = it.text
+
+            val bgView = option.findViewById<View>(R.id.fill_background)
+            bgView.layoutParams.width = (maxFillViewWidth * Math.max(votePercent, 2)) / 100
+            answers_container.addView(option)
+
             if (it.count > 0) {
-
-                val option = ConstraintLayout.inflate(
-                    context,
-                    R.layout.item_summary_poll_option,
-                    null
-                ) as ConstraintLayout
-                option.layoutParams = params
-
-                val votePercent: Int =
-                    if (data.responseCount > 0) (it.count * 100) / data.responseCount else 0
-                option.findViewById<TextView>(R.id.vote_percent).text = "${votePercent}%"
-                option.findViewById<TextView>(R.id.option_text).text = it.text
-
-                val bgView = option.findViewById<View>(R.id.fill_background)
-                bgView.layoutParams.width = (maxFillViewWidth * Math.max(votePercent, 2)) / 100
-                answers_container.addView(option)
 
                 val usersView = ConstraintLayout.inflate(
                     context,

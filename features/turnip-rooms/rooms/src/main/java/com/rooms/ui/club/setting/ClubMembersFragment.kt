@@ -18,9 +18,7 @@ import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.club.ClubDetailsViewModel
 import com.rooms.ui.settings.ClubOptionsBottomSheet
-import com.rooms.ui.settings.RemoveUserBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
-import com.rooms.util.RoomCommonUtils
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult

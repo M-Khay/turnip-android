@@ -152,7 +152,6 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
             }
             else ->{
                 showCreateAudioRoomFromHomePageFlow()
-
             }
         }
 
@@ -191,16 +190,16 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
             // do nothing.
         }
 
-
-        with_viewers.setOnClickListener {
-            suggestedRoomName.append(" w/ viewers")
-            showSuggestedRoomNameView()
-        }
-
-        with_teammates.setOnClickListener {
-            suggestedRoomName.append(" w/ teammates")
-            showSuggestedRoomNameView()
-        }
+//
+//        with_viewers.setOnClickListener {
+//            suggestedRoomName.append(" w/ viewers")
+//            showSuggestedRoomNameView()
+//        }
+//
+//        with_teammates.setOnClickListener {
+//            suggestedRoomName.append(" w/ teammates")
+//            showSuggestedRoomNameView()
+//        }
 
         deleteText.setOnClickListener {
             roomTitleTv.setText("")
@@ -229,7 +228,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
     private fun showSuggestedRoomNameView() {
         roomNameOptionsRV.visibility = View.GONE
-        choose_with_container.visibility = View.GONE
+//        choose_with_container.visibility = View.GONE
         roomTitleContainer.visibility = View.VISIBLE
         anyone_can_post_container.visibility = View.VISIBLE
 
@@ -253,7 +252,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
     }
     private fun showCreateChatRoomFromHomePageFlow() {
         roomNameOptionsRV.visibility = View.GONE
-        choose_with_container.visibility = View.GONE
+//        choose_with_container.visibility = View.GONE
         select_club_container.visibility = View.GONE
         roomTitleContainer.visibility = View.GONE
         deleteText.visibility = View.GONE
@@ -296,7 +295,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
     private fun showCreateAudioRoomFromHomePageFlow() {
         roomNameOptionsRV.visibility = View.VISIBLE
-        choose_with_container.visibility = View.GONE
+//        choose_with_container.visibility = View.GONE
         select_club_container.visibility = View.GONE
         roomTitleContainer.visibility = View.GONE
         anyone_can_post_container.visibility = View.GONE
@@ -348,10 +347,14 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
                 override fun onRoomNameClicked(room: SuggestedRoomNames) {
                     when (room.type) {
                         SuggestedRoomNameType.DEFAULT.value -> {
-                            choose_with_container.visibility = View.VISIBLE
+
+//                            choose_with_container.visibility = View.VISIBLE
+
                             suggestedRoomName?.clear()
                             suggestedRoomName?.append(room.room_title_text)
                             selectedIcon = room.room_icon
+                            showSuggestedRoomNameView()
+
 //                            selectedIconThumbnail = room.room_thumbnail_icon
                         }
                         SuggestedRoomNameType.CUSTOM.value -> {

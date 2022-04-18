@@ -16,7 +16,7 @@ import com.rooms.firebaseDatabase.data.PollInfoData
 import com.rooms.firebaseDatabase.data.PollState
 import com.rooms.ui.main.BaseViewHolder
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
-import com.rooms.util.RoomCommonUtils
+import com.rooms.util.AudioRoomCommonUtils
 import com.turnipstyle.UiUtil
 import kotlinx.android.synthetic.main.item_poll_view.view.*
 
@@ -130,7 +130,7 @@ class AllPollViewHolder(val context: Context, val itemView : View, val isAdmin: 
             setMargins(0,8,0,8)
         }
 
-        val maxFillViewWidth : Int= (UiUtil.getScreenWidth() - 2* RoomCommonUtils.dpToPixel(36,context))
+        val maxFillViewWidth : Int= (UiUtil.getScreenWidth() - 2* AudioRoomCommonUtils.dpToPixel(36,context))
 
         itemView.optionsContainer.removeAllViews()
         val optionsListSorted = data.options?.toSortedMap(compareBy { it })

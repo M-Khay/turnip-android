@@ -20,7 +20,7 @@ import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
 import com.rooms.ui.inAppNotification.InsideRoomHeaderNotificationView
 import com.rooms.ui.main.*
-import com.rooms.util.RoomCommonUtils
+import com.rooms.util.AudioRoomCommonUtils
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
 import gg.turnip.streamer.network.remote.Failed
@@ -55,8 +55,8 @@ class ClubRoomsListFragment : Fragment(),
 
     override fun onResume() {
         super.onResume()
-        val currentlyJoinedRoomInfo = RoomCommonUtils.getCurrentJoinedRoomInfo()
-        val currentJoinedChannel = RoomCommonUtils.getCurrentlyJoinedChannel()
+        val currentlyJoinedRoomInfo = AudioRoomCommonUtils.getCurrentJoinedRoomInfo()
+        val currentJoinedChannel = AudioRoomCommonUtils.getCurrentlyJoinedChannel()
         var room: Room? = null
         updatedRoomList?.forEach {
             if (currentJoinedChannel == it.agoraChannel) {
@@ -101,7 +101,7 @@ class ClubRoomsListFragment : Fragment(),
     private fun populateRoomList() {
         updatedRoomList?.let { allRoomsList ->
             val roomListWithType = mutableListOf<RoomsListWithType>()
-            val currentJoinedChannel = RoomCommonUtils.getCurrentlyJoinedChannel()
+            val currentJoinedChannel = AudioRoomCommonUtils.getCurrentlyJoinedChannel()
             if (allRoomsList.isNotEmpty()) {
                 allRoomsList.let {
                     repeat(it.size) { count ->
@@ -187,7 +187,7 @@ class ClubRoomsListFragment : Fragment(),
 
     override fun onRoomSelected(roomSelected: RoomSelected?, isNewleCreatedRoom: Boolean) {
         roomSelected?.let {
-            if (RoomCommonUtils.isInAnotherRoom(roomSelected.agoraChannel)) {
+            if (AudioRoomCommonUtils.isInAnotherRoom(roomSelected.agoraChannel)) {
                 showSwitchChannelDialog(roomSelected, isNewleCreatedRoom)
             } else
                 launchRoomDetails(roomSelected, isNewleCreatedRoom)

@@ -22,7 +22,7 @@ import com.rooms.ui.room.details.RoomAudioLobbyViewModel
 import com.rooms.ui.settings.adapter.AudioRoomMembersListAdapter
 import com.rooms.ui.settings.adapter.ChatRoomMemberListAdapter
 import com.rooms.ui.settings.adapter.MuteUserBottomSheet
-import com.rooms.util.RoomCommonUtils
+import com.rooms.util.AudioRoomCommonUtils
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -219,7 +219,7 @@ class RoomMembersFragment : BaseNavFragment() {
 
         roomMembers?.let {
             it.members.forEach { member ->
-                if (RoomCommonUtils.isOwner(member.role)) {
+                if (AudioRoomCommonUtils.isOwner(member.role)) {
                     owner = member
                 } else if (member.active) {
                     activeList.add(member)
@@ -241,7 +241,7 @@ class RoomMembersFragment : BaseNavFragment() {
 
         roomMembers?.let {
             it.members.forEach { member ->
-                if (RoomCommonUtils.isOwner(member.role)) {
+                if (AudioRoomCommonUtils.isOwner(member.role)) {
                     owner = member
                 } else if (member.active) {
                     activeList.add(member)

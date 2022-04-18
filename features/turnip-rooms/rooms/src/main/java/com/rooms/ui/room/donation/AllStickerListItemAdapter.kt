@@ -53,11 +53,15 @@ class AllDonationItemViewHolder(
             .into(itemView.donation_iv)
 
         val donationItemLeft = donationItem.totalInventory - donationItem.inventoryBought
-        if(donationItemLeft==1){
-            itemView.donation_left_tv.text = "Only 1 Left"
+        if(!donationItem.limitedInventory){
+            itemView.donation_left_tv.visibility = View.GONE
+        }else {
+            if (donationItemLeft == 1) {
+                itemView.donation_left_tv.text = "Only 1 Left"
 
-        }else{
-            itemView.donation_left_tv.text = " $donationItemLeft Left"
+            } else {
+                itemView.donation_left_tv.text = " $donationItemLeft Left"
+            }
         }
 
         if (donationItem.price.toInt() == 0) {

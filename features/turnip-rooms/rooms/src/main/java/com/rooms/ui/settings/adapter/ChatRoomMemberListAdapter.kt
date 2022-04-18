@@ -12,7 +12,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.ui.main.BaseViewHolder
-import com.rooms.util.RoomCommonUtils
+import com.rooms.util.AudioRoomCommonUtils
 import kotlinx.android.synthetic.main.item_member_tag.view.*
 import kotlinx.android.synthetic.main.item_members_list_view.view.*
 
@@ -131,7 +131,7 @@ class ChatRoomMemberListAdapter(
 
             if (data is RoomMemberInfo) {
 
-                if (RoomCommonUtils.isOwner(data.role) || (!isOwner && RoomCommonUtils.isAdmin(data.role))) {
+                if (AudioRoomCommonUtils.isOwner(data.role) || (!isOwner && AudioRoomCommonUtils.isAdmin(data.role))) {
                     view.remove.visibility = View.GONE
                 } else {
                     view.remove.setOnClickListener {
@@ -155,7 +155,7 @@ class ChatRoomMemberListAdapter(
                     view.speaker_state.visibility = View.GONE
                 }
 
-                RoomCommonUtils.getRoomDisplayName(context, data.role, data.firstName,view.tvUserName)
+                AudioRoomCommonUtils.getRoomDisplayName(context, data.role, data.firstName,view.tvUserName)
 
                 Glide.with(context).load(data.profilePicUrl)
                     .error(Glide.with(context).load(R.drawable.room_member_placeholder)

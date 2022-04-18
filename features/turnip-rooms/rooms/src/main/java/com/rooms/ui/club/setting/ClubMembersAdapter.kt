@@ -11,7 +11,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.ui.main.BaseViewHolder
-import com.rooms.util.RoomCommonUtils
+import com.rooms.util.AudioRoomCommonUtils
 import kotlinx.android.synthetic.main.item_members_list_view.view.*
 
 class ClubMembersAdapter(
@@ -59,8 +59,8 @@ class ClubMembersAdapter(
 
                 view.speaker_state.visibility = View.GONE
 
-                RoomCommonUtils.getRoomDisplayName(context, data.role, data.firstName,view.tvUserName)
-                if (RoomCommonUtils.isOwner(data.role) || (!isOwner && RoomCommonUtils.isAdmin(data.role))) {
+                AudioRoomCommonUtils.getRoomDisplayName(context, data.role, data.firstName,view.tvUserName)
+                if (AudioRoomCommonUtils.isOwner(data.role) || (!isOwner && AudioRoomCommonUtils.isAdmin(data.role))) {
                     view.remove.visibility = View.GONE
                 } else {
                     view.remove.setOnClickListener {

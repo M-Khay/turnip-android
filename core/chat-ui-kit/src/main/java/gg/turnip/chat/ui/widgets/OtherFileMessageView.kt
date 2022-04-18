@@ -1,9 +1,11 @@
 package gg.turnip.chat.ui.widgets
 
 import android.content.Context
+import android.os.Build
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.databinding.DataBindingUtil
 import com.bumptech.glide.Glide
@@ -96,11 +98,32 @@ class OtherFileMessageView @JvmOverloads constructor(
     }
 
     override fun drawMessage(message: RoomChatMessage) {
+        if(message.isPreviousMine){
+            binding!!.userImage.visibility = View.INVISIBLE
+            binding!!.userName.visibility = View.GONE
+            binding!!.timeStamp.visibility = View.GONE
+            val layoutParams =   binding!!.messageParentView.layoutParams as FrameLayout.LayoutParams
+            layoutParams.topMargin = MessageCommonUtil.dpFormat(context,4)
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                binding!!.fileViewContainer.background = context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
+            }
+        }else{
+            binding!!.userImage.visibility = View.VISIBLE
+            binding!!.userName.visibility = View.VISIBLE
+            binding!!.timeStamp.visibility = View.VISIBLE
+            val layoutParams =   binding!!.messageParentView.layoutParams as FrameLayout.LayoutParams
+            layoutParams.topMargin = MessageCommonUtil.dpFormat(context,12)
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                binding!!.fileViewContainer.background = context.getDrawable(R.drawable.chat_bubble_background_grey_black)
+            }
+        }
         Glide.with(binding!!.userImage.context).load(message.profilePic)
-            .transform(CenterCrop(), RoundedCorners(40))
+            .transform(CenterCrop(), RoundedCorners(56))
             .error(
                 Glide.with(binding!!.userImage.context).load(R.drawable.ic_placeholder_room_club)
-                    .transform(CenterCrop(), RoundedCorners(40))
+                    .transform(CenterCrop(), RoundedCorners(56))
             )
             .into(binding!!.userImage)
 

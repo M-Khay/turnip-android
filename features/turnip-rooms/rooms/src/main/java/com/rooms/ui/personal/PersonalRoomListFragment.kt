@@ -21,8 +21,8 @@ import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
 import com.rooms.ui.main.*
 import com.rooms.ui.inAppNotification.InsideRoomHeaderNotificationView
-import com.rooms.util.RoomCommonUtils
-import com.rooms.util.RoomCommonUtils.isInAnotherRoom
+import com.rooms.util.AudioRoomCommonUtils
+import com.rooms.util.AudioRoomCommonUtils.isInAnotherRoom
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
 import gg.turnip.streamer.network.remote.Loading
@@ -81,8 +81,8 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
         }
 
     private fun setupInAppHeaderNotification() {
-        val currentlyJoinedRoomInfo = RoomCommonUtils.getCurrentJoinedRoomInfo()
-        val currentJoinedChannel = RoomCommonUtils.getCurrentlyJoinedChannel()
+        val currentlyJoinedRoomInfo = AudioRoomCommonUtils.getCurrentJoinedRoomInfo()
+        val currentJoinedChannel = AudioRoomCommonUtils.getCurrentlyJoinedChannel()
         var room: Room? = null
         personalRoomList?.forEach {
             if (currentJoinedChannel == it.agoraChannel) {
@@ -158,7 +158,7 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
     private fun populateRoomList() {
         val roomListWithType = mutableListOf<RoomsListWithType>()
         personalRoomList.let {
-            val currentJoinedChannel = RoomCommonUtils.getCurrentlyJoinedChannel()
+            val currentJoinedChannel = AudioRoomCommonUtils.getCurrentlyJoinedChannel()
             if (it.isNotEmpty()) {
                 repeat(it.size) { count ->
                     it[count].joined = currentJoinedChannel == it[count].agoraChannel

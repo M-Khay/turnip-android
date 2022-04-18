@@ -1,5 +1,6 @@
 package com.rooms.ui.room.polls
 
+import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -9,6 +10,8 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.content.ContextCompat.getDrawable
+import androidx.core.view.updatePadding
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
@@ -20,7 +23,10 @@ import com.rooms.network.data.poll.PollSummaryResponse
 import com.rooms.network.data.poll.PollUserData
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.room.polls.response.PollResponseBottomsheet
+import com.rooms.ui.room.roomreactions.getInteractionDrawable
+import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.AudioRoomCommonUtils.dpToPixel
+import com.turnipstyle.UiUtil
 import com.turnipstyle.UiUtil.getScreenWidth
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_polls_responses.*
@@ -131,7 +137,7 @@ class PollsResponseFragment : BaseNavFragment() {
             setMargins(0, 0, 0, 0)
         }
 
-        val maxFillViewWidth: Int = (getScreenWidth() * 0.7).toInt()
+        val maxFillViewWidth : Int= getScreenWidth() - 2* dpToPixel(16,requireContext())
 
         data.options.forEach {
 
@@ -169,23 +175,22 @@ class PollsResponseFragment : BaseNavFragment() {
                     val userToShow = if (it.userList.size > 4) 4 else it.userList.size
                     val imageViewContainer = usersView.findViewById<LinearLayout>(R.id.users_faces)
 
-                    val vp: LinearLayout.LayoutParams = LinearLayout.LayoutParams(
-                        dpToPixel(32, requireContext()),
-                        dpToPixel(32, requireContext())
-                    )
+
                     var addNegativePadding = false
 
                     for (i in 0 until userToShow) {
                         val view = ImageView(requireContext())
-                        if (addNegativePadding) {
-                            vp.setMargins(-16, 0, 0, 0)
-                        } else {
-                            vp.setMargins(0, 0, 0, 0)
-                            addNegativePadding = true
-                        }
+
+                        val vp: LinearLayout.LayoutParams = LinearLayout.LayoutParams(
+                            dpToPixel(32, requireContext()),
+                            dpToPixel(32, requireContext())
+                        ).apply { marginStart = if (addNegativePadding)  -16 else 0 }
+                        view.updatePadding(4,4,4,4)
+                        addNegativePadding = true
                         view.layoutParams = vp
                         Glide.with(requireContext()).load(it.userList[i].profilePic).circleCrop()
                             .into(view)
+                        view.background = getDrawable(requireContext(),R.drawable.image_stroke_circular_black)
                         imageViewContainer.addView(view)
                     }
                     usersView.view_all_tv.setOnClickListener { view ->

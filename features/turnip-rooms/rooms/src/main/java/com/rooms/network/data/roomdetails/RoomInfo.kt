@@ -120,7 +120,7 @@ data class RoomMemberInfo(
     val handRaised: Boolean?,
     val score : Double?,
     val interaction : String?,
-    var muted: Boolean = true,
+    var muted: Boolean = false,
     var volumeInfo: Int? = null,
     var audioOutputVolumeInfo : Int?=null
 ) : Serializable {

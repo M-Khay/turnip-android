@@ -9,22 +9,25 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import kotlinx.android.synthetic.main.bottomsheet_change_chat_settings.*
 
 const val SLOW_MODE_ENABLED = "slow_mode_enabled"
+const val SENDING_LINK_ALLOWED = "sending_link_allowed"
 
 class ChangeChatSettingsDialogFragment: BottomSheetDialogFragment() {
     var chatSettingListener: ChatSettingListener? = null
 
     interface ChatSettingListener {
-        fun onDoneClicked(slowModeEnabled: Boolean)
+        fun onDoneClicked(slowModeEnabled: Boolean, linkSendingAllowed: Boolean)
     }
 
     companion object {
         fun newInstance(
             slowModeEnabled: Boolean,
+            sendingLinkAllowed: Boolean,
             mChatSettingsListener :ChatSettingListener
         ): ChangeChatSettingsDialogFragment =
             ChangeChatSettingsDialogFragment().apply {
                 arguments = Bundle().apply {
                     putBoolean(SLOW_MODE_ENABLED, slowModeEnabled)
+                    putBoolean(SENDING_LINK_ALLOWED, sendingLinkAllowed)
                     chatSettingListener = mChatSettingsListener
                 }
             }
@@ -46,7 +49,9 @@ class ChangeChatSettingsDialogFragment: BottomSheetDialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val slowModeEnabled = arguments?.getBoolean(SLOW_MODE_ENABLED, false) ?: false
+        val sendingLinkAllowed = arguments?.getBoolean(SENDING_LINK_ALLOWED, false) ?: false
         enableSlowModeSwitch.isChecked = slowModeEnabled
+        enableSendingLinkSwitch.isChecked = sendingLinkAllowed
         if(slowModeEnabled){
             infoContainer.visibility = View.VISIBLE
         }
@@ -59,8 +64,11 @@ class ChangeChatSettingsDialogFragment: BottomSheetDialogFragment() {
             }
         }
 
+        enableSendingLinkSwitch.setOnCheckedChangeListener { _, isChecked ->
+
+        }
         done.setOnClickListener {
-            chatSettingListener?.onDoneClicked(enableSlowModeSwitch.isChecked)
+            chatSettingListener?.onDoneClicked(enableSlowModeSwitch.isChecked,enableSendingLinkSwitch.isChecked)
             dismiss()
         }
 

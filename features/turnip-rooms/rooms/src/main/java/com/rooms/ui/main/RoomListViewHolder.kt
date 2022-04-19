@@ -270,6 +270,7 @@ class AudioRoomsWithClubViewHolder(
             shareRoomIconSelectedListener(data.name, data.inviteDynamicLink)
         }
         itemView.live.visibility = if (data.watchParty == null) View.GONE else View.VISIBLE
+        itemView.poll_tag.visibility = if (data.activePollList?.isEmpty() == true) View.GONE else View.VISIBLE
     }
 }
 
@@ -439,6 +440,8 @@ class ChatRoomsWithClubViewHolder(
         itemView.add_members.setOnClickListener {
             shareRoomIconSelectedListener(data.name, data.inviteDynamicLink)
         }
+        itemView.poll_tag.visibility = if (data.activePollList?.isEmpty() == true) View.GONE else View.VISIBLE
+
 //        itemView.live.visibility = if (data.watchParty == null) View.GONE else View.VISIBLE
     }
 }

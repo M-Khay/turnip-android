@@ -6,12 +6,14 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
+import com.example.rooms_ui.R
 import com.google.firebase.database.ChildEventListener
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.ValueEventListener
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.ChatFileUploadService
+import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.ImageUtil
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -34,6 +36,9 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     val roomChatFirebaseData: MutableLiveData<MutableList<RoomChatMessage>> = MutableLiveData()
     val chatSlowModeValue: MutableLiveData<Boolean> = MutableLiveData()
     val privilegedChatModeValue: MutableLiveData<Boolean> = MutableLiveData()
+    val postingLinksAllowed: MutableLiveData<Boolean> = MutableLiveData()
+
+    val chatSettingsValue: MutableLiveData<RoomChatSettings> = MutableLiveData()
 
 
     private var lastSentMessage: RoomChatMessage? = null
@@ -51,30 +56,52 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     private var chatInputViewState: RoomChatFragment.ChatInputState =
         RoomChatFragment.ChatInputState.INITIALIZED
 
-    private val slowModeValueListener: ValueEventListener = object : ValueEventListener {
+//    private val slowModeValueListener: ValueEventListener = object : ValueEventListener {
+//        override fun onDataChange(snapshot: DataSnapshot) {
+//            val value = snapshot.getValue(Int::class.java)
+//            chatSlowModeValue.value = value?.equals(0)?.not() ?: false
+//            Log.d(TAG, "Event Listener onChildChanged:  ${snapshot}")
+//        }
+//
+//        override fun onCancelled(error: DatabaseError) {
+//            Log.e(TAG, "Event Listener  Can't listen to query $error", error.toException())
+//        }
+//
+//    }
+//
+//    private val privilegedChatValueListener: ValueEventListener = object : ValueEventListener {
+//        override fun onDataChange(snapshot: DataSnapshot) {
+//            val value = snapshot.getValue(Boolean::class.java)
+//            privilegedChatModeValue.value = value
+//            Log.d(TAG, "PrivilegedChatValue Event Listener onChildChanged:  ${snapshot}")
+//        }
+//
+//        override fun onCancelled(error: DatabaseError) {
+//            Log.e(
+//                TAG,
+//                "PrivilegedChatValue  Event Listener  Can't listen to query $error",
+//                error.toException()
+//            )
+//        }
+//
+//    }
+
+    private val chatSettingsListener: ValueEventListener = object : ValueEventListener {
         override fun onDataChange(snapshot: DataSnapshot) {
-            val value = snapshot.getValue(Int::class.java)
-            chatSlowModeValue.value = value?.equals(0)?.not() ?: false
-            Log.d(TAG, "Event Listener onChildChanged:  ${snapshot}")
-        }
 
-        override fun onCancelled(error: DatabaseError) {
-            Log.e(TAG, "Event Listener  Can't listen to query $error", error.toException())
-        }
+            val value = snapshot.getValue(RoomChatSettings::class.java)
+            chatSettingsValue.value = value
+            chatSlowModeValue.value = chatSettingsValue.value?.slowModeChatInterval?.equals(0)?.not() ?: false
+            privilegedChatModeValue.value = chatSettingsValue.value?.privilegedChat?:false
+            postingLinksAllowed.value = chatSettingsValue.value?.linksAllowed?:true
 
-    }
-
-    private val privilegedChatValueListener: ValueEventListener = object : ValueEventListener {
-        override fun onDataChange(snapshot: DataSnapshot) {
-            val value = snapshot.getValue(Boolean::class.java)
-            privilegedChatModeValue.value = value
-            Log.d(TAG, "PrivilegedChatValue Event Listener onChildChanged:  ${snapshot}")
+            Log.d(TAG, "ChatModerationForLink Event Listener onChildChanged:  $snapshot")
         }
 
         override fun onCancelled(error: DatabaseError) {
             Log.e(
                 TAG,
-                "PrivilegedChatValue  Event Listener  Can't listen to query $error",
+                "ChatModerationForLink  Event Listener  Can't listen to query $error",
                 error.toException()
             )
         }
@@ -145,11 +172,12 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     fun subscribeToFirebaseDB(channelKey: String?, clubId: String?) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.subscribeToRoomChat(channelKey, clubId, roomChatChildListener)
+//        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+//            ?.subscribeToChatSlowMode(channelKey, clubId, slowModeValueListener)
+//        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+//            ?.subscribeToPrivilegedChatMode(channelKey, clubId, privilegedChatValueListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-            ?.subscribeToChatSlowMode(channelKey, clubId, slowModeValueListener)
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-            ?.subscribeToPrivilegedChatMode(channelKey, clubId, privilegedChatValueListener)
-
+            ?.subscribeToChatSettings(channelKey, clubId, chatSettingsListener)
 
         this.roomId = channelKey
         this.clubId = clubId
@@ -159,13 +187,12 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     fun unSubscribeToFirebaseDB(channelKey: String?, clubId: String?) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.unsubscribeToRoomChat(channelKey, clubId, roomChatChildListener)
-
+//        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+//            ?.unsubscribeToChatSlowMode(channelKey, clubId, slowModeValueListener)
+//        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+//            ?.unsubscribeToPrivilegedChatMode(channelKey, clubId, privilegedChatValueListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-            ?.unsubscribeToChatSlowMode(channelKey, clubId, slowModeValueListener)
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-            ?.unsubscribeToPrivilegedChatMode(channelKey, clubId, privilegedChatValueListener)
-
-
+            ?.unsubscribeToChatSettings(channelKey, clubId, chatSettingsListener)
     }
 
     fun sendMessage(roomID: String?, clubId: String?, roomChatMessage: RoomChatMessage) {

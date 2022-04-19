@@ -75,6 +75,7 @@
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/reply_in_chat"
         android:layout_width="match_parent"
@@ -83,11 +84,33 @@
 
 
         <LinearLayout
+            android:id="@+id/slow_mode_alert"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/sixteen_dp"
+            android:layout_marginBottom="@dimen/four_dp"
+            android:background="@color/turnipGreyDarkest"
+            app:layout_constraintBottom_toTopOf="@id/chat_text_container"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <TextView
+                android:id="@+id/slow_mode_text"
+                style="@style/Rubik12spGreyMediumNormal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom"
+                android:layout_marginStart="@dimen/four_dp"
+                android:text="@string/slow_more_alert_text" />
+
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/chat_Input_error_container"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/sixteen_dp"
             android:layout_marginBottom="@dimen/four_dp"
+            android:background="@color/turnipGreyDarkest"
             android:visibility="gone"
             app:layout_constraintBottom_toTopOf="@id/chat_text_container"
             app:layout_constraintStart_toStartOf="parent"
@@ -112,28 +135,6 @@
         </LinearLayout>
 
 
-        <LinearLayout
-            android:id="@+id/slow_mode_alert"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/sixteen_dp"
-            android:layout_marginBottom="@dimen/four_dp"
-            android:background="@color/turnipGreyDarkest"
-            android:visibility="gone"
-
-            app:layout_constraintBottom_toTopOf="@id/chat_text_container"
-            app:layout_constraintStart_toStartOf="parent">
-
-            <TextView
-                android:id="@+id/slow_mode_text"
-                style="@style/Rubik12spGreyMediumNormal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="bottom"
-                android:layout_marginStart="@dimen/four_dp"
-                android:text="@string/slow_more_alert_text" />
-
-        </LinearLayout>
 
 
         <ImageView

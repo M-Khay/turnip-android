@@ -58,25 +58,31 @@
             app:layout_constraintTop_toBottomOf="@id/club_name"
             tool:text="Talk to Teammates on Stream • 👨‍💼 🍻 Android 9/11 Mic Issue solved " />
 
-        <TextView
+        <ImageView
             android:id="@+id/live"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:background="@drawable/overlay_live_background"
-            android:gravity="center"
-            android:paddingLeft="4dp"
-            android:paddingRight="4dp"
-            android:text="@string/live"
-            style="@style/Space10spWhiteBold"
+            android:src="@drawable/ic_watch_party_tag"
             android:textColor="@color/colorTimerText"
             android:translationY="@dimen/four_dp"
             android:visibility="visible"
             app:layout_constraintStart_toEndOf="@id/club_name"
             app:layout_constraintTop_toTopOf="@id/club_name"
             android:layout_marginStart="@dimen/eight_dp"
-            android:drawableStart="@drawable/ic_wifi"
-            android:drawablePadding="@dimen/two_dp"
-            android:lineSpacingExtra="3.5sp"/>
+            />
+
+        <ImageView
+            android:id="@+id/poll_tag"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:src="@drawable/ic_poll_tag"
+            android:textColor="@color/colorTimerText"
+            android:translationY="@dimen/four_dp"
+            android:visibility="visible"
+            app:layout_constraintStart_toEndOf="@id/live"
+            app:layout_constraintTop_toTopOf="@id/club_name"
+            android:layout_marginStart="@dimen/eight_dp"
+            />
 
         <ImageView
             android:id="@+id/room_joined_indicator"

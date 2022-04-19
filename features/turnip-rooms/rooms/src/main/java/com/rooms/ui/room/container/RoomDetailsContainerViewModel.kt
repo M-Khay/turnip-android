@@ -7,18 +7,16 @@ import android.os.Handler
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.database.ChildEventListener
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.ValueEventListener
 import com.rooms.firebaseDatabase.data.PollInfoData
-import com.rooms.firebaseDatabase.data.PollOptionInfo
 import com.rooms.firebaseDatabase.data.UserOption
 import com.rooms.firebaseDatabase.data.WatchPartyResponse
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.editroom.HostNoteData
-import com.rooms.network.data.editroom.ToggleSlowModelRequest
+import com.rooms.network.data.editroom.EditChatSettingsRequest
 import com.rooms.network.data.editroom.UpdateHostNote
 import com.rooms.network.data.registration.DoRegistrationResponse
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
@@ -39,7 +37,6 @@ import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.Prefs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -254,12 +251,11 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         }
     }
 
-    fun editChatRoomSettings(roomId: String, toggleSlowModelRequest: ToggleSlowModelRequest) {
+    fun editChatRoomSettings(roomId: String, editChatSettingsRequest: EditChatSettingsRequest) {
         scope.launch(ApiConstant.context) {
             try {
-
                 StatefulResponseHandler(_chatSettings) {
-                    repository.toggleSlowModeForChats(roomId, toggleSlowModelRequest)
+                    repository.toggleSlowModeForChats(roomId, editChatSettingsRequest)
                 }.handleResponse(
                     context
                 )

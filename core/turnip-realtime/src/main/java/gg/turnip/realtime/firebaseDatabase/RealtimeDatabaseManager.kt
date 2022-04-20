@@ -130,6 +130,18 @@ class RealtimeDatabaseManager {
         }
     }
 
+
+    fun subscribeToChatSettings(
+        channelKey: String?,
+        clubKey: String?,
+        valueEventListener: ValueEventListener
+    ) {
+        if (channelKey != null && clubKey != null) {
+            Log.d(TAG, "subscribeToRoomSlowMode: $channelKey $clubKey")
+            getChatSettingsObserver(clubKey, channelKey).addValueEventListener(valueEventListener)
+        }
+    }
+
     fun unsubscribeToChatSlowMode(
         channelKey: String?,
         clubKey: String?,
@@ -149,6 +161,17 @@ class RealtimeDatabaseManager {
         if (channelKey != null && clubKey != null) {
             Log.d(TAG, "subscribeToRoomSlowMode: $channelKey $clubKey")
             getPrivilegedChatObserver(channelKey, clubKey).removeEventListener(valueEventListener)
+        }
+    }
+
+    fun unsubscribeToChatSettings(
+        channelKey: String?,
+        clubKey: String?,
+        valueEventListener: ValueEventListener
+    ) {
+        if (channelKey != null && clubKey != null) {
+            Log.d(TAG, "subscribeToRoomSlowMode: $channelKey $clubKey")
+            getChatSettingsObserver(channelKey, clubKey).removeEventListener(valueEventListener)
         }
     }
 
@@ -188,6 +211,10 @@ class RealtimeDatabaseManager {
     private fun getPrivilegedChatObserver(clubId: String, roomID: String): Query {
         return FirebaseDatabase.getInstance().reference.child("room-chat-meta").child(clubId)
             .child(roomID).child("privilegedChat")
+    }
+    private fun getChatSettingsObserver(clubId: String, roomID: String): Query {
+        return FirebaseDatabase.getInstance().reference.child("room-chat-meta").child(clubId)
+            .child(roomID).child("settings")
     }
 
     fun authenticate(token: String) {

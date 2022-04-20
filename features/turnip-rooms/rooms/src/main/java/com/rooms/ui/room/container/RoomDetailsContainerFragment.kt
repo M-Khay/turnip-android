@@ -30,10 +30,7 @@ import com.example.rooms_ui.R
 import com.rooms.appState.PusherEventListener
 import com.rooms.firebaseDatabase.data.PollInfoData
 import com.rooms.firebaseDatabase.data.WatchPartyResponse
-import com.rooms.network.data.editroom.EditAudioLobbySettings
-import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
-import com.rooms.network.data.editroom.SlowMode
-import com.rooms.network.data.editroom.ToggleSlowModelRequest
+import com.rooms.network.data.editroom.*
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.registration.DoRegistrationResponse
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
@@ -488,12 +485,12 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
             })
 
-        roomDetailsContainerViewModel.roomPollsInfo.observe(viewLifecycleOwner, {
+        roomDetailsContainerViewModel.roomPollsInfo.observe(viewLifecycleOwner) {
             it?.let {
                 Log.d(TAG, "wireObserver: $it")
                 onPollDataUpdated(it)
             }
-        })
+        }
 
     }
 
@@ -921,7 +918,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     override fun chatSettingsClicked() {
         roomInfo?.let {
             ChangeChatSettingsDialogFragment.newInstance(
-                it.slowModeChatInterval > 0,
+                it.slowModeChatInterval > 0,it.chatModeration.linksAllowed,
                 chatSettingListener
             ).show(childFragmentManager, this.tag)
         }
@@ -978,10 +975,10 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     private val chatSettingListener = object :
         ChangeChatSettingsDialogFragment.ChatSettingListener {
-        override fun onDoneClicked(slowModeValue: Boolean) {
+        override fun onDoneClicked(slowModeValue: Boolean, linkSendingAllowed: Boolean) {
             roomInfo?.let {
                 roomDetailsContainerViewModel.editChatRoomSettings(
-                    it._id, ToggleSlowModelRequest(SlowMode(slowModeValue))
+                    it._id, EditChatSettingsRequest(ChatSettingData(slowModeValue,ChatModeration(linkSendingAllowed)))
                 )
             }
         }

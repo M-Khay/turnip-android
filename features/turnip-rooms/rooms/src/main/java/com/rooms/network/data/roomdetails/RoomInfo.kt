@@ -43,6 +43,7 @@ data class RoomInfo(
     val unReadChatCount : Int,
     var slowModeChatInterval: Int,
     val privilegedChat:Boolean,
+    val chatModeration: ChatModeration,
     val showActivePollsView: Boolean = true
     ) : Serializable {
 
@@ -189,6 +190,8 @@ data class WatchParty(val _id : String,val hostUserId : String, val url : String
                       val platform : String, val thumbnailUrl : String, val type : String,
                       val active : Boolean, val startTime : String) : Serializable
 
+@Keep
+data class ChatModeration(val linksAllowed: Boolean)
 @Keep
 enum class RegistrationState(val value: String) {
     ACTIVE("active"),

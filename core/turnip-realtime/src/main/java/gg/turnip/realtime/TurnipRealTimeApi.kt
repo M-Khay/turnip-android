@@ -71,6 +71,12 @@ interface TurnipRealTimeApi {
         eventListener: ValueEventListener
     )
 
+    fun subscribeToChatSettings(
+        channelKey: String?,
+        clubKey: String?,
+        eventListener: ValueEventListener
+    )
+
 
 
     fun unsubscribeToChatSlowMode(
@@ -80,6 +86,12 @@ interface TurnipRealTimeApi {
     )
 
     fun unsubscribeToPrivilegedChatMode(
+        channelKey: String?,
+        clubKey: String?,
+        childEventListener: ValueEventListener
+    )
+
+     fun unsubscribeToChatSettings(
         channelKey: String?,
         clubKey: String?,
         childEventListener: ValueEventListener

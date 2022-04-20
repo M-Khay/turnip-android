@@ -16,6 +16,7 @@ import android.text.Spanned
 import android.text.TextUtils
 import android.text.style.ClickableSpan
 import android.util.Log
+import android.util.Patterns
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
@@ -114,6 +115,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         TYPING_IN_PROGRESS,
         ERROR_CHAR_LIMIT,
         ERROR_MSG_TIMEOUT,
+        ERROR_CONTAINS_LINK,
         MESSAGE_SENT,
         WAITING_SLOW_MODE,
         WAITING_SLOW_MODE_END
@@ -498,6 +500,34 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         return false
     }
 
+    fun containsLink(input: String): Boolean {
+        var result = false
+        val parts = input.split("\\s+".toRegex()).toTypedArray()
+        for (item in parts) {
+            if (Patterns.WEB_URL.matcher(item).matches()) {
+                result = true
+                break
+            }
+        }
+        return result
+    }
+//    fun containsLink(input: CharSequence): Boolean {
+//    if (input is Spanned) {
+//        val buffer = input as Spannable
+//        val link = buffer.getSpans(
+//            0, input.length,
+//            ClickableSpan::class.java
+//        )
+//
+//        if (link.isNotEmpty()) {
+//            return true
+//        }
+//    }
+//        return false
+//    }
+
+
+
 
     private fun logEnterChatRoomEvent() {
 
@@ -760,8 +790,22 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     }
                 }
 
+                if(roomChatVieModel.postingLinksAllowed.value == false) {
+                    if (AudioRoomCommonUtils.hasBypassChatModerationPermission(roomInfo?.permissions).not()
+                        && containsLink(payments_text.text.toString())) {
+                        setChatInputViewState(
+                            ChatInputState.ERROR_CONTAINS_LINK,
+                            InputStateMetaData(
+                                null,
+                                null,
+                                resources.getString(
+                                    R.string.chat_link_sending_disable)
+                            )
+                        )
+                    return@setOnClickListener
+                    }
+                }
                 // otherwise send message.
-
                 if (roomInfo?.roomType == RoomType.CHAT.value) {
                     trackSendChatEvent(
                         Analytics.TA_SEND_TEXT_CHAT_CHATROOM,
@@ -773,6 +817,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         roomChatMessage.message
                     )
                 }
+
                 roomChatVieModel.sendMessage(
                     args!!.roomID, roomInfo?.club?._id ?: "",
                     roomChatMessage
@@ -1387,7 +1432,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 //                            "${inputStateMetaData?.textLength}/${CHAT_TEXT_MAX_COUNT}"
                         character_count.visibility = View.VISIBLE
                         timer_count.visibility = View.GONE
-
                         showSendChatView()  // TYPING_IN_PROGRESS
                         showChatInputError(false, null)
                     }
@@ -1404,7 +1448,12 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     }
                 }
 
-                ChatInputState.ERROR_MSG_TIMEOUT -> {
+                ChatInputState.ERROR_CONTAINS_LINK -> {
+                    showEnterChatView()
+                    showChatInputError(true, inputStateMetaData?.errorMessage ?: "")
+                }
+
+                ChatInputState.ERROR_MSG_TIMEOUT-> {
                     if (AudioRoomCommonUtils.hasBypassSameChatTimeoutPermission(roomInfo?.permissions)
                             .not()
                     ) {

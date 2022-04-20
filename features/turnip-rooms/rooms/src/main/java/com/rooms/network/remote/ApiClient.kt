@@ -10,8 +10,8 @@ import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.clubsettings.UpdateClubRequestBody
 import com.rooms.network.data.donation.SendDonationRequest
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
+import com.rooms.network.data.editroom.EditChatSettingsRequest
 import com.rooms.network.data.editroom.EditRoomInfoRequest
-import com.rooms.network.data.editroom.ToggleSlowModelRequest
 import com.rooms.network.data.editroom.UpdateHostNote
 import com.rooms.network.data.poll.AddPollData
 import com.rooms.network.data.poll.AddPollRequest
@@ -230,7 +230,7 @@ class ApiClient(context: Context) {
         url.contains(".turnip.gg/")  -> true
         else -> false
     }
-    suspend fun toggleSlowModeForChats(roomId: String, toggleSlowModelRequest: ToggleSlowModelRequest) = apiService.toggleSlowModeForChats(roomId,toggleSlowModelRequest)
+    suspend fun toggleSlowModeForChats(roomId: String, toggleSlowModelRequest: EditChatSettingsRequest) = apiService.toggleSlowModeForChats(roomId,toggleSlowModelRequest)
     suspend fun fetchAuditLogsRoom(roomId: String, index : Int, limit : Int)  = apiService.fetchAuditLogsRoom(roomId,index,limit)
 
     suspend fun fetchAuditLogsClub(roomId: String, index : Int,limit: Int)  = apiService.fetchAuditLogsClub(roomId,index,limit)

@@ -41,9 +41,9 @@ class PollsAdapter(val context : Context, var pollsList: MutableList<PollInfoDat
     }
 
     fun updateItems(mutableList: MutableList<PollInfoData>) {
-        Log.d(RoomDetailsContainerViewModel.TAG, "updateItems: $mutableList")
-        pollsList = mutableList
-        notifyDataSetChanged()
+            Log.d(RoomDetailsContainerViewModel.TAG, "updateItems: ${mutableList.size}")
+            pollsList = mutableList
+            notifyDataSetChanged()
     }
 }
 

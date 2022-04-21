@@ -67,6 +67,7 @@ import com.rooms.ui.room.details.RoomDetailsArgs
 import com.rooms.ui.room.hostnote.RemoveHostNoteBottomSheet
 import com.rooms.ui.room.hostnote.RoomHostNoteBottomSheet
 import com.rooms.ui.room.report.ReportUserDialogFragment
+import com.rooms.ui.room.video.VideoPlayerFragment
 import com.rooms.util.*
 import com.rooms.worker.FileDownloadWorker
 import com.rooms.worker.FileDownloadWorker.Companion.ARG_FILE_TYPE
@@ -314,6 +315,19 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                                 "gg.turnip.android.fileprovider",
                                 file
                             )
+
+                            val mimeTypes = listOf( "video/mp4",
+                                "video/quicktime" ,
+                                "video/x-msvideo" ,
+                                "video/x-ms-wmv" )
+                            if(mimeTypes.contains(file.mimeType)){
+                                childFragmentManager.beginTransaction().add(
+                                    VideoPlayerFragment.newInstance(
+                                        data
+                                    ), tag
+                                ).commitAllowingStateLoss()
+                                return@setOnItemClickListener
+                            }
                             i.setDataAndType(uri, file.mimeType)
                             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                             trackViewFileEvent(file.mimeType ?: "")
@@ -327,6 +341,18 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                                     "gg.turnip.android.fileprovider",
                                     file
                                 )
+                                val mimeTypes = listOf( "video/mp4",
+                                "video/quicktime" ,
+                                "video/x-msvideo" ,
+                                "video/x-ms-wmv" )
+                                if(mimeTypes.contains(file.mimeType)){
+                                    childFragmentManager.beginTransaction().add(
+                                        VideoPlayerFragment.newInstance(
+                                            data
+                                        ), tag
+                                    ).commitAllowingStateLoss()
+                                    return@setOnItemClickListener
+                                }
                                 i.setDataAndType(uri, file.mimeType)
                                 i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                 trackViewFileEvent(file.mimeType ?: "")

@@ -213,6 +213,9 @@
         <action
             android:id="@+id/action_roomDetailsContainerFragment_to_roomAllImageListFragment"
             app:destination="@id/roomAllImageListFragment" />
+        <action
+            android:id="@+id/action_roomDetailsContainerFragment_to_videoPlayerFragment"
+            app:destination="@id/videoPlayerFragment" />
 
 
     </fragment>
@@ -359,6 +362,14 @@
         <argument
             android:name="clubId"
             app:argType="string" />
+    </fragment>
+    <fragment
+        android:id="@+id/videoPlayerFragment"
+        android:name="com.rooms.ui.room.video.VideoPlayerFragment"
+        android:label="VideoPlayerFragment" >
+        <argument
+            android:name="roomChatMessage"
+            app:argType="gg.turnip.chat.ui.data.RoomChatMessage" />
     </fragment>
 
 

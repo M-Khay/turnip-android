@@ -288,7 +288,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
         if (mRooMembersViewAdapter == null) {
             mRooMembersViewAdapter = RoomMembersViewAdapter(
-                requireContext(),
+                requireActivity(),
                 roomContainerViewModel.publisherList,
                 roomContainerViewModel.audienceList,
                 muteState,

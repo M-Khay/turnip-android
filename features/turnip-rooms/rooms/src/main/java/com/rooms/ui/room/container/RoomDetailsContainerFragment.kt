@@ -410,8 +410,10 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     }
 
     private fun openPollsBottomSheet() {
-        val isAdmin = AudioRoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "")
-        PollsBottomsheetFragment.newInstance(roomDetailsContainerViewModel.roomPollsInfo, isAdmin).show(childFragmentManager,"PollsBottomsheetFragment")
+        if (isAdded && isResumed) {
+            val isAdmin = AudioRoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "")
+            PollsBottomsheetFragment.newInstance(roomDetailsContainerViewModel.roomPollsInfo, isAdmin).show(childFragmentManager,"PollsBottomsheetFragment")
+        }
     }
 
     private fun wireObserver() {
@@ -494,11 +496,14 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     }
 
-    //TODO remove true
     private fun checkForOpenPolls() {
-        if (openPollsViewTimes > 0 && roomDetailsContainerViewModel.shouldOpenPollView() && (roomInfo?.showActivePollsView == true || true)) {
-            openPollsBottomSheet()
-            openPollsViewTimes--;
+        if (openPollsViewTimes > 0 && (roomInfo?.showActivePollsView == true || true)) {
+            Handler(Looper.getMainLooper()).postDelayed({
+                if (roomDetailsContainerViewModel.shouldOpenPollView() ) {
+                    openPollsBottomSheet()
+                }
+            }, 3000)
+            openPollsViewTimes--
         }
     }
 

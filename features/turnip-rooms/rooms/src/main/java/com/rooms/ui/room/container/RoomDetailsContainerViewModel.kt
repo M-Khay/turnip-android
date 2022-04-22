@@ -340,6 +340,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
                 data?.let {info ->
                     val pollIndex = pollsList.indexOfFirst { it._id == info._id }
                     if (pollIndex > -1) {
+                        info.userResponse = pollsList[pollIndex].userResponse
                         pollsList[pollIndex] = info
                     }
                     roomPollsInfo.postValue(pollsList)

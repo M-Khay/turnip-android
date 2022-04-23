@@ -50,7 +50,6 @@ import com.rooms.util.Analytics
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.AudioRoomCommonUtils.clientRole
 import com.rooms.util.AudioRoomCommonUtils.isAdminOrOwner
-import com.rooms.util.RoomPrefsUtil
 import com.rooms.util.RoomPrefsUtil.getUID
 import com.skydoves.balloon.Balloon
 import com.skydoves.balloon.balloon
@@ -347,7 +346,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             when (it) {
                 is Success -> {
                     binding.controlsView.hand_control.isEnabled = true
-                    raiseHandToggleSuccess()
                 }
                 is Loading -> {
                     binding.controlsView.hand_control.isEnabled = false
@@ -364,7 +362,12 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             when (state) {
                 is Success<RoomDetailsResponse> -> {
                     binding.roomContainerSwipe.isRefreshing = false
-                    roomInfo = state.data.data
+                    val newRoomInfo = state.data.data
+                    // retain publisher value
+                    if (roomInfo != null) {
+                        newRoomInfo.publisher = roomInfo!!.publisher
+                    }
+                    roomInfo = newRoomInfo
                     setUpReactionView()
                     updateMicStatus()
                     updateSettingsView()
@@ -440,11 +443,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         trackRaiseHandEvent(if (handRaised) Analytics.TA_RAISE_HAND_EVENT else Analytics.TA_LOWER_HAND_EVENT)
     }
 
-    private fun raiseHandToggleSuccess() {
-        handRaised = !handRaised
-        binding.controlsView.hand_control.isActivated = handRaised
-    }
-
 
     private fun joinAudioLobby() {
         locked_state_view.visibility = View.GONE
@@ -474,6 +472,9 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         roomContainerViewModel.subscribeToFirebaseDB(args?.channelKey, args?.clubId,object : RoomDetailsContainerViewModel.MembersEventListener {
             override fun onMemberJoined(memberInfo: RoomMemberInfo) {
                 mRooMembersViewAdapter?.onMemberJoined(memberInfo)
+                if (uid == memberInfo.agoraUid) {
+                    selfUserUpdate(memberInfo)
+                }
                 onMemberCountUpdated()
             }
 
@@ -484,13 +485,19 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
                 override fun onMemberUpdated(memberInfo: RoomMemberInfo) {
                     mRooMembersViewAdapter?.onMemberUpdated(memberInfo)
-                    if (uid == memberInfo.agoraUid && (memberInfo.publisher != roomInfo?.publisher || memberInfo.role != roomInfo?.role)) {
-                        roomInfo?.updateDataOnMemberUpdated(memberInfo)
-                        updateView()
+                    if (uid == memberInfo.agoraUid) {
+                        selfUserUpdate(memberInfo)
                     }
                 }
-
             })
+    }
+
+    private fun selfUserUpdate(memberInfo: RoomMemberInfo) {
+            roomInfo?.updateDataOnMemberUpdated(memberInfo)
+            memberInfo.handRaised?.let {
+                handRaised = it
+            }
+            updateView()
     }
 
     private fun onMemberCountUpdated() {
@@ -505,7 +512,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     EventType.ROOM_UPDATE_MEMBERS.eventName -> {
                         if (it.payload?.members.isNullOrEmpty1().not()) {
                             info.updateData(it.payload)
-                            updateControlView()
                         }
                     }
 
@@ -546,7 +552,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     mRooMembersViewAdapter?.updateAudioInfo(roomEvent.userAudioVolume)
                 }
                 RoomUpdateType.MEMBER_COUNT_CHANGE, RoomUpdateType.JOIN_CHANNEL, RoomUpdateType.LEAVE_CHANNEL -> {
-                    //nothing
+                    updateMicControlVisibility(eventInfo.isPublisher)
                 }
 
                 RoomUpdateType.USER_VOLUME_CHANGE -> {
@@ -555,6 +561,9 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
                 RoomUpdateType.REFRESH -> {
                     mRooMembersViewAdapter?.updateUserAudioOutputVolumeInfo(roomEvent.usersAudioOutputVolume)
+                }
+                RoomUpdateType.ROLE_CHANGE -> {
+                    updateMicControlVisibility(eventInfo.isPublisher)
                 }
             }
             //updateMembersView()
@@ -637,28 +646,25 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 binding.controlsView.expand_options.visibility = View.GONE
                 binding.controlsView.audio_room_reactions.visibility = View.VISIBLE
             }
-            updateControlView()
+            updateControlView(roomInfo.publisher)
         }
     }
 
-    private fun updateMicControlVisibility(roomInfo: RoomInfo) {
-        val showMic = roomInfo.publisher || !roomInfo.hasAudience
-        if (showMic) {
+    private fun updateMicControlVisibility(isPublisher: Boolean) {
+        if (isPublisher) {
             binding.controlsView.mic_control.visibility = View.VISIBLE
             binding.controlsView.hand_control.visibility = View.GONE
-            if (handRaised) {
-                raiseHandToggleSuccess()
-            }
+            handRaised = false
         } else {
             binding.controlsView.mic_control.visibility = View.GONE
             binding.controlsView.hand_control.visibility = View.VISIBLE
+            binding.controlsView.hand_control.isEnabled = true
+            binding.controlsView.hand_control.isActivated = handRaised
         }
     }
 
-    private fun updateControlView() {
-        roomInfo?.let {
-            updateMicControlVisibility(it)
-        }
+    private fun updateControlView(publisher: Boolean) {
+            updateMicControlVisibility(publisher)
     }
 
     private fun onLeaveChannelClick() {

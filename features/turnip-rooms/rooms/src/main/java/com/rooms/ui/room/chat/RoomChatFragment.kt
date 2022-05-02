@@ -952,6 +952,10 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
             }
 
+            override fun onOlderMessagesFetched(list: List<RoomChatMessage>) {
+                chatsListAdapter?.onOlderMessagesFetched(list)
+            }
+
         })
     }
 
@@ -1117,9 +1121,11 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
                     if (newState == SCROLL_STATE_IDLE) {
                         val pos =
-                            (chatsRV.layoutManager as? LinearLayoutManager)?.findLastVisibleItemPosition()
+                            (chatsRV.layoutManager as? LinearLayoutManager)?.findFirstVisibleItemPosition()
                         pos?.let {
-                            //setReadOffset(roomChatVieModel.getPushKeyForItem(pos))
+                            if (it == 0 && chatsListAdapter!!.itemCount >= CHAT_LMQ_COUNT-1) {
+                                roomChatVieModel.fetchOlderMessages(chatsListAdapter!!.getItem(pos).pushKey)
+                            }
                         }
                     }
 
@@ -1638,6 +1644,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         fun onChatAdded(message: RoomChatMessage)
         fun onChatDeleted(message: RoomChatMessage)
         fun onChatUpdated(message: RoomChatMessage)
+        fun onOlderMessagesFetched(list: List<RoomChatMessage>)
     }
 
 }

@@ -6,15 +6,14 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
-import com.example.rooms_ui.R
+import com.google.android.gms.tasks.OnCompleteListener
+import com.google.android.gms.tasks.Task
 import com.google.firebase.database.ChildEventListener
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.ValueEventListener
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.ChatFileUploadService
-import com.rooms.ui.room.container.RoomDetailsContainerViewModel
-import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.ImageUtil
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -27,6 +26,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlin.coroutines.CoroutineContext
+
+const val CHAT_LMQ_COUNT = 50
+const val RMQ_FETCH_SIZE = 20
 
 class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(context) {
 
@@ -159,7 +161,6 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
             Log.d(TAG, "onChildRemoved:  $data")
             messages.find { it.pushKey == data?.pushKey }?.let {
                 messages.remove(it)
-                chatEventListener?.onChatDeleted(it)
             }
         }
 
@@ -181,7 +182,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     ) {
         chatEventListener = chatListener
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-            ?.subscribeToRoomChat(channelKey, clubId, roomChatChildListener)
+            ?.subscribeToRoomChat(channelKey, clubId, CHAT_LMQ_COUNT,roomChatChildListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.subscribeToChatSettings(channelKey, clubId, chatSettingsListener)
 
@@ -490,6 +491,28 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     }
 
     fun isSlowModeTimeOver() = isSlowModeTimeOver
+
+
+    fun fetchOlderMessages(pushKey: String) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.fetchMessagesBeforePushKey(roomId!!,clubId!!,
+            RMQ_FETCH_SIZE,pushKey
+        ) { snapshot ->
+            if (snapshot.isSuccessful) {
+
+                val list: MutableList<RoomChatMessage> = mutableListOf()
+                snapshot.result?.children?.forEach { child ->
+                    child.getValue(RoomChatMessage::class.java)?.let {
+                        list.add(it)
+                    }
+                }
+                if (list.size > 0) {
+                    messages.addAll(0,list)
+                    chatEventListener?.onOlderMessagesFetched(list)
+                }
+            }
+        }
+
+    }
 
 
     companion object {

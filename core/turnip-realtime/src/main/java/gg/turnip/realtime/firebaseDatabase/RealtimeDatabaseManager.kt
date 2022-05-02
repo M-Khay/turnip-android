@@ -51,11 +51,12 @@ class RealtimeDatabaseManager {
     fun subscribeToRoomChat(
         channelKey: String?,
         clubKey: String?,
+        itemCount: Int,
         childEventListener: ChildEventListener
     ) {
         if (channelKey != null && clubKey != null) {
             Log.d(TAG, "subscribeToRoomChat: $channelKey $clubKey")
-            getRoomChatToObserve(channelKey, clubKey).ref.child("message").limitToLast(500)
+            getRoomChatToObserve(channelKey, clubKey).ref.child("message").limitToLast(itemCount)
                 .addChildEventListener(childEventListener)
         }
     }
@@ -502,6 +503,16 @@ class RealtimeDatabaseManager {
         completionListener: OnCompleteListener<DataSnapshot>
     ) {
         getPollsPathForRoom(roomId,clubId)?.ref?.child(pollId)?.get()?.addOnCompleteListener(completionListener)
+    }
+
+    fun fetchMessagesBeforePushKey(
+        channelKey: String,
+        clubKey: String,
+        loadSize: Int,
+        pushKey: String?,
+        completionListener: OnCompleteListener<DataSnapshot>
+    ) {
+        getRoomChatToObserve(channelKey,clubKey).ref.child("message").endBefore(pushKey).limitToLast(loadSize).get().addOnCompleteListener(completionListener)
     }
 
     companion object {

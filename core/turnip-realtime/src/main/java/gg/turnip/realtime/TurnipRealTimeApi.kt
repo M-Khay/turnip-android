@@ -190,7 +190,7 @@ interface TurnipRealTimeApi {
         clubKey: String,
         loadSize: Int,
         pushKey: String?,
-        completionListener: OnCompleteListener<DataSnapshot>
+        completionListener: ValueEventListener
     )
 }
 

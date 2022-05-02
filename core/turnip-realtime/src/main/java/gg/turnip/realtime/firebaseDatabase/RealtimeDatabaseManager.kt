@@ -510,9 +510,10 @@ class RealtimeDatabaseManager {
         clubKey: String,
         loadSize: Int,
         pushKey: String?,
-        completionListener: OnCompleteListener<DataSnapshot>
+        completionListener: ValueEventListener
     ) {
-        getRoomChatToObserve(channelKey,clubKey).ref.child("message").endBefore(pushKey).limitToLast(loadSize).get().addOnCompleteListener(completionListener)
+        FirebaseDatabase.getInstance().reference.child("room-chat").child(clubKey)
+            .child(channelKey).ref.child("message").endBefore(null,pushKey).limitToLast(loadSize).addValueEventListener(completionListener)
     }
 
     companion object {

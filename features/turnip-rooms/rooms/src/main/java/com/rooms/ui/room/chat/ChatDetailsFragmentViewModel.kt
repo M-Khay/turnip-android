@@ -456,7 +456,6 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 ) {
                     if (it.isSuccessful) {
                         it.result?.getValue(Int::class.java)?.let { count ->
-                            Log.d(TAG, "onMessagesCount : $count")
                             TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
                                 ?.setReadOffsetForRoom(
                                     userId,
@@ -495,22 +494,27 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
 
     fun fetchOlderMessages(pushKey: String) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.fetchMessagesBeforePushKey(roomId!!,clubId!!,
-            RMQ_FETCH_SIZE,pushKey
-        ) { snapshot ->
-            if (snapshot.isSuccessful) {
-
-                val list: MutableList<RoomChatMessage> = mutableListOf()
-                snapshot.result?.children?.forEach { child ->
-                    child.getValue(RoomChatMessage::class.java)?.let {
-                        list.add(it)
+            RMQ_FETCH_SIZE,pushKey, object : ValueEventListener {
+                override fun onDataChange(snapshot: DataSnapshot) {
+                        if (snapshot.exists()) {
+                            val list: MutableList<RoomChatMessage> = mutableListOf()
+                            snapshot.children.forEach { child ->
+                                child.getValue(RoomChatMessage::class.java)?.let {
+                                    list.add(it)
+                                }
+                            }
+                            if (list.size > 0) {
+                                Log.d(TAG, "onDataChange: ${list}")
+                                chatEventListener?.onOlderMessagesFetched(list)
+                            }
+                        }
                     }
+
+                override fun onCancelled(error: DatabaseError) {
                 }
-                if (list.size > 0) {
-                    messages.addAll(0,list)
-                    chatEventListener?.onOlderMessagesFetched(list)
-                }
+
             }
-        }
+        )
 
     }
 

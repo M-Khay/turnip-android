@@ -141,8 +141,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     private var chatOffset = 0
 
-    private var chatsList: MutableList<RoomChatMessage> =
-        emptyList<RoomChatMessage>().toMutableList()
     private var imagePickerLauncher: ImagePickerLauncher? = null
     var activityResultLauncher: ActivityResultLauncher<Intent>? = null
     var path = ArrayList<Uri>()
@@ -1134,7 +1132,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                     super.onScrolled(recyclerView, dx, dy)
                     val rvLayoutManager = chatsRV.layoutManager as LinearLayoutManager
-                    if (rvLayoutManager.findLastVisibleItemPosition() == -1 || rvLayoutManager.findLastVisibleItemPosition() <= chatsList.size - 2) {
+                    if (rvLayoutManager.findLastVisibleItemPosition() == -1 || rvLayoutManager.findLastVisibleItemPosition() <= chatsListAdapter!!.itemCount - 2) {
                         changePollsViewPosition()
                         scroll_to_bottom_container.visibility = View.VISIBLE
                     } else {

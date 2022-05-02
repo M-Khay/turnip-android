@@ -249,6 +249,7 @@ class ChatsListAdapter :
     }
 
     fun onOlderMessagesFetched(list: List<RoomChatMessage>) {
+        messageList.addAll(0,list)
         notifyItemRangeInserted(0,list.size)
     }
 

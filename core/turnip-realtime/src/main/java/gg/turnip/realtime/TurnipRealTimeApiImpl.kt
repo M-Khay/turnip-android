@@ -421,7 +421,7 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         clubKey: String,
         loadSize: Int,
         pushKey: String?,
-        completionListener: OnCompleteListener<DataSnapshot>
+        completionListener: ValueEventListener
     ) {
         firebaseDatabaseManager.fetchMessagesBeforePushKey(channelKey, clubKey, loadSize, pushKey, completionListener)
     }

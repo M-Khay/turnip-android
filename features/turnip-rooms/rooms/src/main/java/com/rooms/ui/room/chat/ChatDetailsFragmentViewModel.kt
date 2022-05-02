@@ -13,6 +13,7 @@ import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.ValueEventListener
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.ChatFileUploadService
+import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.ImageUtil
 import gg.turnip.chat.ui.data.RoomChatMessage
@@ -33,7 +34,9 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
 
-    val roomChatFirebaseData: MutableLiveData<MutableList<RoomChatMessage>> = MutableLiveData()
+    //LMQ
+    val roomChatFirebaseData: MutableList<RoomChatMessage> = mutableListOf()
+
     val chatSlowModeValue: MutableLiveData<Boolean> = MutableLiveData()
     val privilegedChatModeValue: MutableLiveData<Boolean> = MutableLiveData()
     val postingLinksAllowed: MutableLiveData<Boolean> = MutableLiveData()
@@ -120,8 +123,8 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                     data.roomId = roomId
                     data.clubId = clubId
                     messages.add(data)
-                    roomChatFirebaseData.postValue(messages)
                     Log.d(TAG, "onChildAdded:  $data")
+                    chatEventListener?.onChatAdded(data)
                 }
         }
 
@@ -140,23 +143,24 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                     } else {
                         messages[index] = message
                     }
+                    chatEventListener?.onChatUpdated(message)
                 }
                 if (data.deleted) {
                     val index = messages.indexOfFirst { it.pushKey == message.pushKey }
                     if (index != -1)
                         messages.removeAt(index)
+                    chatEventListener?.onChatDeleted(message)
                 }
-
             }
-            roomChatFirebaseData.postValue(messages)
         }
 
         override fun onChildRemoved(snapshot: DataSnapshot) {
             val data = snapshot.getValue(RoomChatMessage::class.java)
             Log.d(TAG, "onChildRemoved:  $data")
-            val deletedMessage = messages.find { it.pushKey == data?.pushKey }
-            messages.remove(deletedMessage)
-            roomChatFirebaseData.postValue(messages)
+            messages.find { it.pushKey == data?.pushKey }?.let {
+                messages.remove(it)
+                chatEventListener?.onChatDeleted(it)
+            }
         }
 
         override fun onChildMoved(snapshot: DataSnapshot, previousChildName: String?) {
@@ -168,14 +172,16 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
             Log.e(TAG, "Can't listen to query $error", error.toException())
         }
     }
+    var chatEventListener : RoomChatFragment.RoomChatListener? = null
 
-    fun subscribeToFirebaseDB(channelKey: String?, clubId: String?) {
+    fun subscribeToFirebaseDB(
+        channelKey: String?,
+        clubId: String?,
+        chatListener: RoomChatFragment.RoomChatListener
+    ) {
+        chatEventListener = chatListener
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.subscribeToRoomChat(channelKey, clubId, roomChatChildListener)
-//        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-//            ?.subscribeToChatSlowMode(channelKey, clubId, slowModeValueListener)
-//        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-//            ?.subscribeToPrivilegedChatMode(channelKey, clubId, privilegedChatValueListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.subscribeToChatSettings(channelKey, clubId, chatSettingsListener)
 

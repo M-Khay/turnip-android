@@ -4,8 +4,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.rooms.database.ChatFilesSaved
 import gg.turnip.chat.ui.ClickableViewIdentifier
 import gg.turnip.chat.ui.adapter.BaseMessageAdapter
+import gg.turnip.chat.ui.data.Download
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
@@ -168,6 +170,25 @@ class ChatsListAdapter :
             notifyDataSetChanged()
     }
 
+    public fun onChatAdded(message: RoomChatMessage) {
+        messageList.add(message)
+        notifyItemInserted(messageList.size-1)
+    }
+
+    public fun onChatRemoved(message: RoomChatMessage) {
+        val index = messageList.indexOfFirst { it.pushKey == message.pushKey }
+        messageList.removeAt(index)
+        notifyItemRemoved(index)
+    }
+
+    public fun onChatUpdated(message: RoomChatMessage) {
+        val index = messageList.indexOfFirst { it.pushKey == message.pushKey }
+        messageList[index] = message
+        notifyItemChanged(index)
+    }
+
+
+
 //    override fun getItemId(position: Int): Long {
 //        val item: RoomChatMessage = getItem(position)
 //
@@ -218,6 +239,13 @@ class ChatsListAdapter :
     override fun getItemViewType(position: Int): Int {
         val message: RoomChatMessage = getItem(position)
         return MessageViewHolderFactory.getViewType(message)
+    }
+
+    fun onChatFileStatusUpdated(chatFileSaved: ChatFilesSaved) {
+        val index = messageList.indexOfLast { chatFileSaved.pushKey == it.pushKey }
+        val message = messageList[index]
+        message.download = Download(chatFileSaved.downloadState, chatFileSaved.localUri)
+        notifyItemChanged(index)
     }
 
 }

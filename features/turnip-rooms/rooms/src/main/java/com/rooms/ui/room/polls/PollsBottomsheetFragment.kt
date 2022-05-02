@@ -1,13 +1,15 @@
 package com.rooms.ui.room.polls
 
 import android.app.Dialog
-import android.content.Context
 import android.graphics.Rect
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.MutableLiveData
 import androidx.navigation.fragment.findNavController
@@ -20,7 +22,11 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.turnipstyle.UiUtil
 import gg.turnip.streamer.utils.RandomUtils.dpToPx
+import kotlinx.android.synthetic.main.fragment_room_files_list.*
+import kotlinx.android.synthetic.main.item_members_list_view.view.*
+import kotlinx.android.synthetic.main.item_poll_view.view.*
 
 
 class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList<PollInfoData>>, private val isAdmin : Boolean) : BottomSheetDialogFragment() {
@@ -114,6 +120,8 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
 
     private fun populatePolls(mutableList: MutableList<PollInfoData>) {
         poll_count_text.text = getString(R.string.x_active_polls,mutableList.size.toString())
+        determineViewHeight(mutableList)
+
         mutableList.sortByDescending { it._id }
         mPollsAdapter?.updateItems(mutableList)
 
@@ -124,7 +132,60 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
                     scrollToUnVoted = false
             }
         }
+    }
 
+    private fun determineViewHeight(mutableList: MutableList<PollInfoData>) {
+            var longestPollIndex = -1
+            var defaultOptions = 1
+            var textLength = 0
+            mutableList.forEachIndexed { index, data ->
+                if (data.options?.isNotEmpty() == true) {
+                    if (data.options!!.size > defaultOptions) {
+                        defaultOptions = data.options!!.size
+                        textLength = data.title.length
+                        longestPollIndex = index
+                    } else if (data.options!!.size == defaultOptions && data.title.length > textLength) {
+                        longestPollIndex = index
+                        textLength = data.title.length
+                    }
+                }
+            }
+            if (longestPollIndex > -1) {
+                val item = mutableList[longestPollIndex]
+                val view = ConstraintLayout.inflate(
+                    context,R.layout.item_poll_view,
+                    null
+                ) as ConstraintLayout
+
+                view.findViewById<TextView>(R.id.question).text = item.title
+
+
+                view.optionsContainer.removeAllViews()
+
+                val params = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    setMargins(0, 8, 0, 8)
+                }
+
+                val optionsListSorted = item.options?.toSortedMap(compareBy { it })
+
+                optionsListSorted?.forEach {
+                    val option = ConstraintLayout.inflate(
+                        context,
+                        R.layout.item_voted_poll_option,
+                        null
+                    ) as ConstraintLayout
+                    option.layoutParams = params
+                    option.findViewById<TextView>(R.id.option_text).text = it.value.text
+                    view.optionsContainer.addView(option)
+                    view.vote_ended_et.visibility = View.VISIBLE
+                }
+                poll_container.removeAllViews()
+                poll_container.addView(view)
+            }
+        child_container.requestLayout()
     }
 
     companion object {
@@ -155,95 +216,6 @@ class SpacesItemDecoration(val space: Int) : RecyclerView.ItemDecoration() {
         }
     }
 
-}
-
-class MyLinearLayoutManager(context: Context?, orientation: Int, reverseLayout: Boolean) :
-    LinearLayoutManager(context, orientation, reverseLayout) {
-    private val mMeasuredDimension = IntArray(2)
-    override fun onMeasure(
-        recycler: RecyclerView.Recycler, state: RecyclerView.State,
-        widthSpec: Int, heightSpec: Int
-    ) {
-        val widthMode = View.MeasureSpec.getMode(widthSpec)
-        val heightMode = View.MeasureSpec.getMode(heightSpec)
-        val widthSize = View.MeasureSpec.getSize(widthSpec)
-        val heightSize = View.MeasureSpec.getSize(heightSpec)
-        var width = 0
-        var height = 0
-        for (i in 0 until itemCount) {
-            measureScrapChild(
-                recycler, i,
-                View.MeasureSpec.makeMeasureSpec(i, View.MeasureSpec.UNSPECIFIED),
-                View.MeasureSpec.makeMeasureSpec(i, View.MeasureSpec.UNSPECIFIED),
-                mMeasuredDimension
-            )
-            if (orientation == HORIZONTAL) {
-                width = width + mMeasuredDimension[0]
-                if (i == 0) {
-                    height = mMeasuredDimension[1]
-                }
-            } else {
-                height = height + mMeasuredDimension[1]
-                if (i == 0) {
-                    width = mMeasuredDimension[0]
-                }
-            }
-        }
-
-        // If child view is more than screen size, there is no need to make it wrap content. We can use original onMeasure() so we can scroll view.
-        if (height < heightSize && width < widthSize) {
-            when (widthMode) {
-                View.MeasureSpec.EXACTLY -> width = widthSize
-                View.MeasureSpec.AT_MOST, View.MeasureSpec.UNSPECIFIED -> {
-                }
-            }
-            when (heightMode) {
-                View.MeasureSpec.EXACTLY -> height = heightSize
-                View.MeasureSpec.AT_MOST, View.MeasureSpec.UNSPECIFIED -> {
-                }
-            }
-            setMeasuredDimension(width, height)
-        } else {
-            super.onMeasure(recycler, state, widthSpec, heightSpec)
-        }
-        Log.d(TAG, "onMeasure: $height $width")
-    }
-
-    private fun measureScrapChild(
-        recycler: RecyclerView.Recycler, position: Int, widthSpec: Int,
-        heightSpec: Int, measuredDimension: IntArray
-    ) {
-        try {
-            val view = recycler.getViewForPosition(position)
-
-
-            // For adding Item Decor Insets to view
-            super.measureChildWithMargins(view, 0, 0)
-            if (view != null) {
-                val p = view.layoutParams as RecyclerView.LayoutParams
-                val childWidthSpec = ViewGroup.getChildMeasureSpec(
-                    widthSpec,
-                    paddingLeft + paddingRight + getDecoratedLeft(view) + getDecoratedRight(view),
-                    p.width
-                )
-                val childHeightSpec = ViewGroup.getChildMeasureSpec(
-                    heightSpec,
-                    paddingTop + paddingBottom + paddingBottom + getDecoratedBottom(view), p.height
-                )
-                view.measure(childWidthSpec, childHeightSpec)
-
-                // Get decorated measurements
-                measuredDimension[0] =
-                    getDecoratedMeasuredWidth(view) + p.leftMargin + p.rightMargin
-                measuredDimension[1] =
-                    getDecoratedMeasuredHeight(view) + p.bottomMargin + p.topMargin
-                recycler.recycleView(view)
-            }
-        } catch (e : Exception) {
-            Log.e(TAG, "measureScrapChild: ", e)
-        }
-        Log.d(TAG, "measureScrapChild: $width $height")
-    }
 
     companion object {
         const val TAG = " PollsBottomsheet"

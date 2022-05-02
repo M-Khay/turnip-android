@@ -270,6 +270,9 @@ class RoomMembersViewAdapter(
 
         if (index > -1 && if (memberInfo.publisher) (getItemViewType(index) == RoomMemberViewType.PUBLISHER.value)
             else (getItemViewType(index) == RoomMemberViewType.AUDIENCE.value)) {
+            muteStatusInfo?.get(memberInfo.agoraUid)?.let {
+                memberInfo.muted = it
+            }
             membersToShow[index].data = memberInfo
             notifyItemChanged(index)
         } else {

@@ -83,7 +83,7 @@ class RoomAllPollsFragment : BaseNavFragment() {
                 }
 
                 override fun seeResponses(pollId: String) {
-                    findNavController().navigate(RoomAllPollsFragmentDirections.actionRoomAllPollsFragmentToPollsResponseFragment(pollId))
+                    findNavController().navigate(RoomAllPollsFragmentDirections.actionRoomAllPollsFragmentToPollsResponseFragment(pollId,args.isAdmin))
                 }
             })
 

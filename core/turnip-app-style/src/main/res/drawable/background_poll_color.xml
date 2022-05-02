@@ -6,9 +6,9 @@
                 android:type="radial"
                 android:startColor="#6fcf97"
                 android:endColor="#ffd73f"
-                android:centerX="94%"
-                android:centerY="-12%"
-                android:gradientRadius="270%" />
+                android:centerX="180%"
+                android:centerY="-25%"
+                android:gradientRadius="300%" />
             <corners android:radius="@dimen/sixteen_dp" />
         </shape>
     </item>

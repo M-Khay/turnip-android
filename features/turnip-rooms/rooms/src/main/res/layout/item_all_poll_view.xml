@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/background_rounded_corners_gray_darkest_16dp"
+    android:background="@drawable/bg_rounded_corners_gray_black_16dp"
     android:padding="@dimen/sixteen_dp"
     android:layout_marginStart="@dimen/four_dp"
     android:layout_marginEnd="@dimen/four_dp"
@@ -13,11 +13,10 @@
 
     <ImageView
         android:id="@+id/creator_avi"
-        android:layout_width="@dimen/twenty_dp"
-        android:layout_height="@dimen/twenty_dp"
+        android:layout_width="@dimen/twenty_four_dp"
+        android:layout_height="@dimen/twenty_four_dp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        android:background="@color/colorTitleBackground"/>
+        app:layout_constraintTop_toTopOf="parent"/>
 
     <TextView
         android:id="@+id/creator_name"

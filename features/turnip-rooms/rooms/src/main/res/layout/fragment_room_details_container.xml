@@ -397,7 +397,7 @@
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/poll_count_container"
-        android:layout_width="@dimen/fifty_six_dp"
+        android:layout_width="@dimen/forty_eight_dp"
         android:layout_height="@dimen/thirty_six_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:layout_marginBottom="@dimen/eighty_dp"
@@ -405,7 +405,8 @@
         app:layout_constraintEnd_toEndOf="parent"
         android:background="@drawable/background_poll_color"
         android:elevation="@dimen/four_dp"
-        android:visibility="gone">
+        android:visibility="gone"
+        tools:visibility="visible">
 
         <ImageView
             android:id="@+id/poll_icon"
@@ -420,13 +421,14 @@
         <TextView
             android:id="@+id/poll_count"
             style="@style/SpaceBold10spWhiteNormal"
-            android:layout_width="@dimen/twelve_dp"
-            android:layout_height="@dimen/twelve_dp"
-            android:background="@drawable/background_round_corner_accent_20_dp"
+            android:layout_width="@dimen/twenty_dp"
+            android:layout_height="@dimen/eighteen_dp"
+            android:background="@drawable/bg_stroke_black_2dp_accent"
             android:gravity="center"
-            tools:text="2"
-            app:layout_constraintStart_toStartOf="@id/poll_icon"
-            app:layout_constraintBottom_toBottomOf="@id/poll_icon"
+            android:lineSpacingExtra="1sp"
+            tools:text="20"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
             android:layout_marginStart="@dimen/ten_dp"
             android:layout_marginBottom="@dimen/ten_dp"/>
 

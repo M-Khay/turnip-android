@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background_700"
+    android:background="@color/turnipGreyDarkest"
     android:padding="@dimen/sixteen_dp">
 
     <ImageView
@@ -26,8 +26,8 @@
         app:layout_constraintTop_toTopOf="@id/back_icon">
 
         <ImageView
-            android:layout_width="@dimen/twenty_four_dp"
-            android:layout_height="@dimen/twenty_four_dp"
+            android:layout_width="@dimen/sixteen_dp"
+            android:layout_height="@dimen/sixteen_dp"
             app:srcCompat="@drawable/ic_solid_poll"/>
 
         <TextView

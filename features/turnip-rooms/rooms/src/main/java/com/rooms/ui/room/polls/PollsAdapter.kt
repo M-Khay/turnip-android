@@ -1,6 +1,7 @@
 package com.rooms.ui.room.polls
 
 import android.content.Context
+import android.text.format.DateUtils
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -19,12 +20,16 @@ import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.util.AudioRoomCommonUtils
 import com.turnipstyle.UiUtil
 import kotlinx.android.synthetic.main.item_poll_view.view.*
+import java.sql.Time
+import java.text.DateFormat
+import java.text.SimpleDateFormat
+import java.util.*
 
 class PollsAdapter(val context : Context, var pollsList: MutableList<PollInfoData>,
                    val isAdmin : Boolean, private val pollListener : PollSelectionListener) : RecyclerView.Adapter<PollViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PollViewHolder {
-        return PollViewHolder(context,LayoutInflater.from(context).inflate(R.layout.item_poll_view, parent,false), isAdmin, pollListener)
+        return PollViewHolder(context,LayoutInflater.from(context).inflate(if (pollsList.size == 1) R.layout.item_poll_view_match_parent else R.layout.item_poll_view, parent,false), isAdmin, pollListener)
     }
 
     override fun onBindViewHolder(holder: PollViewHolder, position: Int) {
@@ -36,9 +41,9 @@ class PollsAdapter(val context : Context, var pollsList: MutableList<PollInfoDat
     }
 
     fun updateItems(mutableList: MutableList<PollInfoData>) {
-        Log.d(RoomDetailsContainerViewModel.TAG, "updateItems: $mutableList")
-        pollsList = mutableList
-        notifyDataSetChanged()
+            Log.d(RoomDetailsContainerViewModel.TAG, "updateItems: ${mutableList.size}")
+            pollsList = mutableList
+            notifyDataSetChanged()
     }
 }
 
@@ -54,7 +59,9 @@ class PollViewHolder(val context: Context, val itemView : View, val isAdmin: Boo
             itemView.vote_count.text =
                 context.getString(R.string.x_votes, data.responseCount.toString())
             itemView.time.text =
-                UiUtil.changeUTCDateFormat(data.createdAt, "yyyy-MM-dd'T'HH:mm:ss", "hh:mm a")
+                UiUtil.changeUTCDateFormat(data.createdAt, "yyyy-MM-dd'T'HH:mm:ss",
+                    UiUtil.getShortDateFormatToShow(data.createdAt)
+                )
 
             if (isAdmin) {
                 itemView.poll_actions.visibility = View.VISIBLE
@@ -102,7 +109,7 @@ class PollViewHolder(val context: Context, val itemView : View, val isAdmin: Boo
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply {
-            setMargins(0, 16, 0, 16)
+            setMargins(0, 8, 0, 8)
         }
 
         val optionsListSorted = data.options?.toSortedMap(compareBy { it })
@@ -127,11 +134,11 @@ class PollViewHolder(val context: Context, val itemView : View, val isAdmin: Boo
     private fun showViewForAlreadyVoted(data: PollInfoData) {
 
         val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-            setMargins(0,16,0,16)
+            setMargins(0,8,0,8)
         }
+        val screenWidth = if (itemView.layoutParams.width >0 ) itemView.layoutParams.width else (UiUtil.getScreenWidth()- 2*AudioRoomCommonUtils.dpToPixel(16,context))
 
-        val maxFillViewWidth : Int=
-            itemView.layoutParams.width - 2*AudioRoomCommonUtils.dpToPixel(16,context)
+        val maxFillViewWidth : Int= screenWidth - 2*AudioRoomCommonUtils.dpToPixel(16,context)
 
         itemView.optionsContainer.removeAllViews()
         val optionsListSorted = data.options?.toSortedMap(compareBy { it })

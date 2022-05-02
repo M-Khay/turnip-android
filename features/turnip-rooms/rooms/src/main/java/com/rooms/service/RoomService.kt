@@ -159,7 +159,6 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
         Log.d(TAG, "onStartCommand: ${intent?.action}")
-        fireRoomEvent(isJoined = true, updateType = RoomUpdateType.REFRESH)
         var result = Service.START_STICKY
         when (intent?.action) {
 
@@ -168,8 +167,6 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                     imageBitmap = null
                 }
                 joinAudioChannel(intent)
-                //joinChatChannel(intent)
-
             }
             RoomAction.LEAVE_ROOM.name -> {
                 trackLeaveAudioLobbyEvent()
@@ -256,7 +253,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     //TODO 1 : from actual
     private fun joinAudioChannel(intent: Intent) {
         val data = intent.extras
-        if (data != null) {
+        if (data != null && !(this::mChannelName.isInitialized && mChannelKey == data.getString(CHANNEL_KEY, "") && mRoomManager?.isChannelAlreadyJoined() == true)) {
             mChannelKey = data.getString(CHANNEL_KEY, "")
             mChannelName = data.getString(CHANNEL_NAME, "")
             mThumnailUrl = data.getString(THUMBNAIL, "")
@@ -344,18 +341,18 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                         if (it.payload?.publisher == true)
                             RoomManager.AGORA_CLIENT_ROLE_BROADCASTER
                         else
-                            RoomManager.AGORA_CLIENT_ROLE_AUDIENCE
+                            AGORA_CLIENT_ROLE_AUDIENCE
                     )
                     mRoomManager?.muteMic()
                 }
                 EventType.ROOM_TOGGLE_AUDIENCE.eventName -> {
                     val self =
-                        it.payload?.members?.find { it.agoraUid == Prefs.getInt(Constants.ROOM_UID) }
+                        it.payload?.members?.find { it.agoraUid == Prefs.getInt(ROOM_UID) }
                     mRoomManager?.changeUserRole(
                         if (self?.publisher == true)
                             RoomManager.AGORA_CLIENT_ROLE_BROADCASTER
                         else
-                            RoomManager.AGORA_CLIENT_ROLE_AUDIENCE
+                            AGORA_CLIENT_ROLE_AUDIENCE
                     )
 
                     if (self?.publisher == false)
@@ -374,10 +371,10 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                     when (it.payload?.hasAudience) {
                         true -> {
                             val self = it.payload.speakers?.find { speakerId ->
-                                speakerId == Prefs.getInt(Constants.ROOM_UID)
+                                speakerId == Prefs.getInt(ROOM_UID)
                             }
                             if (self == null) {
-                                mRoomManager?.changeUserRole(RoomManager.AGORA_CLIENT_ROLE_AUDIENCE)
+                                mRoomManager?.changeUserRole(AGORA_CLIENT_ROLE_AUDIENCE)
                                 val state = mRoomManager?.isMicEnabled()
                                 if (state == false) {
                                     mRoomManager?.muteMic()
@@ -693,7 +690,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     }
 
     override fun onUserRoleChanged() {
-        // Fire Room EVent
+        fireRoomEvent(isJoined = true, updateType = RoomUpdateType.ROLE_CHANGE)
     }
 
     override fun onProminentSpeakerChanged(uId: Int, volume: Int) {
@@ -748,7 +745,8 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                     userAudioState = it.getAudioState(),
                     userAudioVolume = it.getAudioVolume(),
                     remoteAudioOn = it.isRemoteAudioOn(),
-                    usersAudioOutputVolume = it.getUsersAudioOutputVolume()
+                    usersAudioOutputVolume = it.getUsersAudioOutputVolume(),
+                    isPublisher = it.isPublisher()
                 )
             )
             Log.d(

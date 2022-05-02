@@ -226,7 +226,9 @@
     <string name="audio_lobby_setting_text">Audio Lobby Settings</string>
     <string name="enable_audience_title">Enable Audience Section</string>
     <string name="enable_slow_mode">Enable Slow Mode</string>
+    <string name="send_link_enable_title">Members can Send links</string>
     <string name="enable_slow_mode_desc">Members will have to wait for 10 seconds in between sending messages</string>
+    <string name="send_link_enable_desc">Restrict members from spamming the chat room with links</string>
     <string name="enable_audience_desc">An audience section will be created in the audio lobby</string>
     <string name="enable_slow_mode_info1">Slow mode will not affect the owner and admin(s).</string>
     <string name="enable_audience_info1">The owner and admin(s) will be the speakers.</string>
@@ -325,6 +327,7 @@
     <string name="chat_max_limit_text">Character limit reached</string>
     <string name="slow_more_alert_text">Slow mode is enabled.</string>
     <string name="chat_max_time_limit">Wait %d sec before sending same message</string>
+    <string name="chat_link_sending_disable">Sending links has been disabled.</string>
     <string name="set_topic_text">Set a Topic</string>
     <string name="raised_hands">Raised Hands</string>
     <string name="react">React</string>

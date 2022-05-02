@@ -1,6 +1,5 @@
 package com.rooms.network.remote
 
-import com.rooms.firebaseDatabase.data.PollInfoData
 import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.audit.AuditDataResponse
@@ -12,10 +11,9 @@ import com.rooms.network.data.donation.GetDonationResponse
 import com.rooms.network.data.donation.SendDonationRequest
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.editroom.EditRoomInfoRequest
-import com.rooms.network.data.editroom.ToggleSlowModelRequest
+import com.rooms.network.data.editroom.EditChatSettingsRequest
 import com.rooms.network.data.editroom.UpdateHostNote
 import com.rooms.network.data.poll.AddPollData
-import com.rooms.network.data.poll.AddPollRequest
 import com.rooms.network.data.poll.PollSummaryResponse
 import com.rooms.network.data.poll.SubmitPollResponseRequest
 import com.rooms.network.data.registration.*
@@ -25,14 +23,12 @@ import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
 import com.rooms.network.data.roomList.PersonalRoomListResponse
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
-import com.rooms.network.data.roomList.RoomsListResponse
 import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.remote.data.*
 import com.rooms.network.reportUser.ReportUserRequest
-import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
@@ -140,9 +136,8 @@ interface ApiService {
     @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
     suspend fun editAudioLobbySettings(@Path("roomId") roomId : String, @Body editRoomRequest: EditAudioLobbySettingsRequest): Response<RoomDetailsResponse>
 
-
     @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
-    suspend fun toggleSlowModeForChats( @Path("roomId") roomId : String, @Body slowModelRequest: ToggleSlowModelRequest) : Response<RoomDetailsResponse>
+    suspend fun toggleSlowModeForChats( @Path("roomId") roomId : String, @Body slowModelRequest: EditChatSettingsRequest) : Response<RoomDetailsResponse>
 
     @PATCH(ApiConstant.UPDATE_CLUB_DETAILS)
     suspend fun updateClubDetails( @Path("clubId") roomId : String, @Body updateClubInfoRequest: UpdateClubInfoRequest): Response<Any>

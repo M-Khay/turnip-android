@@ -130,6 +130,18 @@ class RealtimeDatabaseManager {
         }
     }
 
+
+    fun subscribeToChatSettings(
+        channelKey: String?,
+        clubKey: String?,
+        valueEventListener: ValueEventListener
+    ) {
+        if (channelKey != null && clubKey != null) {
+            Log.d(TAG, "subscribeToRoomSlowMode: $channelKey $clubKey")
+            getChatSettingsObserver(clubKey, channelKey).addValueEventListener(valueEventListener)
+        }
+    }
+
     fun unsubscribeToChatSlowMode(
         channelKey: String?,
         clubKey: String?,
@@ -149,6 +161,17 @@ class RealtimeDatabaseManager {
         if (channelKey != null && clubKey != null) {
             Log.d(TAG, "subscribeToRoomSlowMode: $channelKey $clubKey")
             getPrivilegedChatObserver(channelKey, clubKey).removeEventListener(valueEventListener)
+        }
+    }
+
+    fun unsubscribeToChatSettings(
+        channelKey: String?,
+        clubKey: String?,
+        valueEventListener: ValueEventListener
+    ) {
+        if (channelKey != null && clubKey != null) {
+            Log.d(TAG, "subscribeToRoomSlowMode: $channelKey $clubKey")
+            getChatSettingsObserver(channelKey, clubKey).removeEventListener(valueEventListener)
         }
     }
 
@@ -189,14 +212,18 @@ class RealtimeDatabaseManager {
         return FirebaseDatabase.getInstance().reference.child("room-chat-meta").child(clubId)
             .child(roomID).child("privilegedChat")
     }
+    private fun getChatSettingsObserver(clubId: String, roomID: String): Query {
+        return FirebaseDatabase.getInstance().reference.child("room-chat-meta").child(clubId)
+            .child(roomID).child("settings")
+    }
 
     fun authenticate(token: String) {
         FirebaseAuth.getInstance().signInWithCustomToken(token).addOnCompleteListener {
             if (it.isSuccessful) {
                 // Sign in success, update UI with the signed-in user's information
-                Log.d(TAG, "signInWithCustomToken:success");
+                Log.d(TAG, "signInWithCustomToken:success")
             } else {
-                Log.w(TAG, "signInWithCustomToken:failure", it.exception);
+                Log.w(TAG, "signInWithCustomToken:failure", it.exception)
             }
         }
     }
@@ -299,7 +326,6 @@ class RealtimeDatabaseManager {
         valueEventListener: ValueEventListener
     ) {
         if (roomID != null && clubId != null && objectKey != null) {
-            val snapshot =
                 FirebaseDatabase.getInstance().reference.child("room-chat-data").child("images")
                     .child(clubId).child(roomID).child(objectKey)
                     .addValueEventListener(valueEventListener)
@@ -313,7 +339,6 @@ class RealtimeDatabaseManager {
         valueEventListener: ValueEventListener
     ) {
         if (roomID != null && clubId != null && objectKey != null) {
-            val snapshot =
                 FirebaseDatabase.getInstance().reference.child("room-chat-data").child("files")
                     .child(clubId).child(roomID).child(objectKey)
                     .addValueEventListener(valueEventListener)
@@ -414,27 +439,6 @@ class RealtimeDatabaseManager {
         }
 
     }
-
-    fun updateFailedImageMessageStatus(
-        roomID: String?,
-        clubId: String?,
-        pushKey: String,
-        objectKey: String,
-        roomChatMesage: ChatMessage,
-        roomImageChatMessageData: ImageChatMessageData
-    ) {
-        if (roomID != null && clubId != null) {
-
-            getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey)
-                .setValue(roomChatMesage) { error, reference ->
-                    Log.d(TAG, " updatedMessageStatus: $reference $error ")
-
-                }
-
-        }
-
-    }
-
 
     fun setReadOffsetForRoom(
         userId: String,

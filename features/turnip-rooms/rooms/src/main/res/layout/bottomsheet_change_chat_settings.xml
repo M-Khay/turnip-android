@@ -113,6 +113,49 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+
+    <TextView
+        android:id="@+id/sendLinkTitleTv"
+        style="@style/SpaceBold16spWhiteNormal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/twenty_four_dp"
+        android:text="@string/send_link_enable_title"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/infoContainer" />
+
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/enableSendingLinkSwitch"
+        android:layout_width="@dimen/forty_two_dp"
+        android:layout_height="@dimen/twenty_four_dp"
+        android:layout_alignParentEnd="true"
+        android:layout_centerVertical="true"
+        android:layout_marginTop="@dimen/twenty_four_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:background="@drawable/toggle_switch_background_selector"
+        android:checked="false"
+        android:gravity="center"
+        android:theme="@style/Theme.AppCompat"
+        android:thumb="@null"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/infoContainer"
+        app:track="@null" />
+
+    <TextView
+        android:id="@+id/sendLinkSubTitleTv"
+        style="@style/Rubik14spGreyMediumNormal"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/four_dp"
+        android:layout_marginEnd="@dimen/twelve_dp"
+        android:text="@string/send_link_enable_desc"
+        app:layout_constraintEnd_toStartOf="@id/enableSlowModeSwitch"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/sendLinkTitleTv" />
+
     <TextView
         android:id="@+id/done"
         style="@style/SpaceBold14spWhiteNormal"
@@ -129,7 +172,7 @@
         android:textColor="@color/turnipGreyDarkest"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/infoContainer"
+        app:layout_constraintTop_toBottomOf="@id/sendLinkSubTitleTv"
         android:layout_marginTop="@dimen/forty_eight_dp"
         app:layout_constraintStart_toStartOf="parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>

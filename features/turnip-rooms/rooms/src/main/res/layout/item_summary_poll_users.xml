@@ -3,8 +3,6 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:paddingEnd="@dimen/sixteen_dp"
-    android:paddingStart="@dimen/sixteen_dp"
     android:background="@color/turnip_grey_darkest"
     xmlns:tools="http://schemas.android.com/tools">
 
@@ -12,6 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="@dimen/one_dp"
         android:background="@color/grey_med"
+        android:alpha="0.2"
         app:layout_constraintTop_toTopOf="parent"/>
 
     <TextView
@@ -22,7 +21,8 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         tools:text="Just happy to be here bro"
-        android:layout_marginTop="@dimen/sixteen_dp"/>
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:layout_marginStart="@dimen/sixteen_dp"/>
 
     <TextView
         android:id="@+id/vote_count_option"
@@ -32,6 +32,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         tools:text="144 Votes"
+        android:layout_marginEnd="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/sixteen_dp"/>
 
     <TextView
@@ -44,7 +45,8 @@
         android:layout_marginTop="@dimen/sixteen_dp"
         style="@style/SpaceMedium16spAccentBold"
         app:layout_constraintBottom_toBottomOf="parent"
-        android:layout_marginBottom="@dimen/sixteen_dp"/>
+        android:layout_marginBottom="@dimen/sixteen_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"/>
 
     <LinearLayout
         android:id="@+id/users_faces"
@@ -54,16 +56,18 @@
         app:layout_constraintTop_toBottomOf="@id/option_text"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@id/view_all_tv"
-        android:layout_marginEnd="@dimen/forty_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
         app:layout_constraintBottom_toBottomOf="parent"
         android:layout_marginBottom="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/sixteen_dp"
-        android:minHeight="@dimen/forty_dp"/>
+        android:minHeight="@dimen/forty_dp"
+        android:layout_marginStart="@dimen/sixteen_dp"/>
 
     <View
         android:layout_width="match_parent"
         android:layout_height="@dimen/one_dp"
         android:background="@color/grey_med"
-        app:layout_constraintBottom_toBottomOf="parent"/>
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:alpha="0.2" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

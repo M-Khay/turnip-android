@@ -30,10 +30,7 @@ import com.example.rooms_ui.R
 import com.rooms.appState.PusherEventListener
 import com.rooms.firebaseDatabase.data.PollInfoData
 import com.rooms.firebaseDatabase.data.WatchPartyResponse
-import com.rooms.network.data.editroom.EditAudioLobbySettings
-import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
-import com.rooms.network.data.editroom.SlowMode
-import com.rooms.network.data.editroom.ToggleSlowModelRequest
+import com.rooms.network.data.editroom.*
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.registration.DoRegistrationResponse
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
@@ -76,6 +73,7 @@ import gg.turnip.streamer.utils.RandomUtils.getScreenHeight
 import gg.turnip.streamer.utils.RandomUtils.getScreenWidth
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
+import kotlinx.android.synthetic.main.bottomsheet_polls.*
 import kotlinx.android.synthetic.main.bottomview_room_register.*
 import kotlinx.android.synthetic.main.fragment_room_details_container.*
 import kotlinx.android.synthetic.main.internal_notification_view.*
@@ -412,8 +410,10 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     }
 
     private fun openPollsBottomSheet() {
-        val isAdmin = AudioRoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "")
-        PollsBottomsheetFragment.newInstance(roomDetailsContainerViewModel.roomPollsInfo, isAdmin).show(childFragmentManager,"PollsBottomsheetFragment")
+        if (isAdded && isResumed) {
+            val isAdmin = AudioRoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "")
+            PollsBottomsheetFragment.newInstance(roomDetailsContainerViewModel.roomPollsInfo, isAdmin).show(childFragmentManager,"PollsBottomsheetFragment")
+        }
     }
 
     private fun wireObserver() {
@@ -423,6 +423,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 when (state) {
                     is Success<RoomDetailsResponse> -> {
                         roomInfo = state.data.data
+                        checkForOpenPolls()
                         setupFragments()
                         loading_view.visibility = View.GONE
                     }
@@ -486,14 +487,27 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
             })
 
-        roomDetailsContainerViewModel.roomPollsInfo.observe(viewLifecycleOwner, {
+        roomDetailsContainerViewModel.roomPollsInfo.observe(viewLifecycleOwner) {
             it?.let {
                 Log.d(TAG, "wireObserver: $it")
                 onPollDataUpdated(it)
             }
-        })
+        }
 
     }
+
+    private fun checkForOpenPolls() {
+        if (openPollsViewTimes > 0 && (roomInfo?.showActivePollsView == true || true)) {
+            Handler(Looper.getMainLooper()).postDelayed({
+                if (roomDetailsContainerViewModel.shouldOpenPollView() ) {
+                    openPollsBottomSheet()
+                }
+            }, 3000)
+            openPollsViewTimes--
+        }
+    }
+
+    var openPollsViewTimes : Int = 1
 
     private fun onPollDataUpdated(it: MutableList<PollInfoData>) {
         if (it.isEmpty()) {
@@ -508,6 +522,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             if (notVotedPolls == 0) {
                 poll_count.visibility = View.GONE
             } else {
+                checkForOpenPolls()
                 poll_count.text = notVotedPolls.toString()
                 poll_count.visibility = View.VISIBLE
             }
@@ -908,7 +923,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     override fun chatSettingsClicked() {
         roomInfo?.let {
             ChangeChatSettingsDialogFragment.newInstance(
-                it.slowModeChatInterval > 0,
+                it.slowModeChatInterval > 0,it.chatModeration.linksAllowed,
                 chatSettingListener
             ).show(childFragmentManager, this.tag)
         }
@@ -965,10 +980,10 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     private val chatSettingListener = object :
         ChangeChatSettingsDialogFragment.ChatSettingListener {
-        override fun onDoneClicked(slowModeValue: Boolean) {
+        override fun onDoneClicked(slowModeValue: Boolean, linkSendingAllowed: Boolean) {
             roomInfo?.let {
                 roomDetailsContainerViewModel.editChatRoomSettings(
-                    it._id, ToggleSlowModelRequest(SlowMode(slowModeValue))
+                    it._id, EditChatSettingsRequest(ChatSettingData(slowModeValue,ChatModeration(linkSendingAllowed)))
                 )
             }
         }

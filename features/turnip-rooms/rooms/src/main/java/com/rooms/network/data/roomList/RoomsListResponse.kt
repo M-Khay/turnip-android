@@ -50,7 +50,8 @@ data class Room(
     @SerializedName("items")
     val registrationDetails: MutableList<RegistrationDetails>?,
     val watchParty : WatchParty?,
-    val unReadChatCount : Int?
+    val unReadChatCount : Int?,
+    val activePollList:List<String>?
 ) : Parcelable,Serializable
 
 

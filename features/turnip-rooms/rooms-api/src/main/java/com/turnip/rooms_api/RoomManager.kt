@@ -40,6 +40,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     private lateinit var mChannelKey : String
     private val mByteQueue : Queue<ByteArray> = LinkedList<ByteArray>()
     private var memberCount  = 0
+    private var mRole : Int = AGORA_CLIENT_ROLE_BROADCASTER
 
 
     //private val fileWriter = PCMDataFileWriter(context, "room")
@@ -163,6 +164,7 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     }
 
     fun joinChannel(channelKey: String, token: String, uid: Int, clientRole : Int ) {
+        mRole = clientRole
         mRtcEngine?.setClientRole(clientRole)
         // Notify the Rtc Engine that we want to use external
         // audio sources, instead of creating a recorder inside
@@ -296,8 +298,8 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     }
 
     fun changeUserRole(role : Int){
+        mRole = role
         mRtcEngine?.setClientRole(role)
-
         roomAPIListener?.onUserRoleChanged()
     }
 
@@ -454,5 +456,6 @@ class RoomManager(private val context: Context, private val roomAPIListener: Roo
     }
 
     fun getMemberCount() : Int = memberCount
+    fun isPublisher(): Boolean = mRole == AGORA_CLIENT_ROLE_BROADCASTER
 
 }

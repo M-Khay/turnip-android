@@ -54,7 +54,7 @@ class AllPollViewHolder(val context: Context, val itemView : View, val isAdmin: 
             itemView.vote_count.text =
                 context.getString(R.string.x_votes, data.responseCount.toString())
             itemView.time.text =
-                UiUtil.changeUTCDateFormat(data.createdAt, "yyyy-MM-dd'T'HH:mm:ss", "hh:mm a")
+                UiUtil.changeUTCDateFormat(data.createdAt, "yyyy-MM-dd'T'HH:mm:ss", UiUtil.getShortDateFormatToShow(data.createdAt))
 
             if (isAdmin) {
                 itemView.poll_actions.visibility = View.VISIBLE
@@ -102,7 +102,7 @@ class AllPollViewHolder(val context: Context, val itemView : View, val isAdmin: 
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply {
-            setMargins(0, 16, 0, 16)
+            setMargins(0, 8, 0, 8)
         }
 
         val optionsListSorted = data.options?.toSortedMap(compareBy { it })
@@ -127,7 +127,7 @@ class AllPollViewHolder(val context: Context, val itemView : View, val isAdmin: 
     private fun showViewForAlreadyVoted(data: PollInfoData) {
 
         val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-            setMargins(0,16,0,16)
+            setMargins(0,8,0,8)
         }
 
         val maxFillViewWidth : Int= (UiUtil.getScreenWidth() - 2* AudioRoomCommonUtils.dpToPixel(36,context))

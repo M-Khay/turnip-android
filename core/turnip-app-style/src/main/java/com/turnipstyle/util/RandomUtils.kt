@@ -8,11 +8,17 @@ import android.net.Uri
 import kotlin.math.roundToInt
 import android.R.attr.path
 import android.content.res.Configuration
+import android.view.View
+import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.example.turnip_app_style.R
 import java.util.regex.Matcher
 import java.util.regex.Pattern
+import android.app.Activity
+
+
+
 
 
 object RandomUtils {
@@ -71,5 +77,13 @@ object RandomUtils {
     fun showErrorToast(context: Context) {
         Toast.makeText(context,context.getString(R.string.error), Toast.LENGTH_SHORT).show()
     }
+
+
+    fun hideKeyboard(context: Context,view: View) {
+        val inputMethodManager =
+            context.getSystemService(Activity.INPUT_METHOD_SERVICE) as InputMethodManager
+        inputMethodManager.hideSoftInputFromWindow(view.windowToken, 0)
+    }
+
 
 }

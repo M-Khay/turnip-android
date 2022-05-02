@@ -42,7 +42,9 @@ data class RoomInfo(
     val roomType: String,
     val unReadChatCount : Int,
     var slowModeChatInterval: Int,
-    val privilegedChat:Boolean
+    val privilegedChat:Boolean,
+    val chatModeration: ChatModeration,
+    val showActivePollsView: Boolean = true
     ) : Serializable {
 
     fun updateData(payload: RoomEventMetadata?) {
@@ -120,7 +122,7 @@ data class RoomMemberInfo(
     val handRaised: Boolean?,
     val score : Double?,
     val interaction : String?,
-    var muted: Boolean = true,
+    var muted: Boolean = false,
     var volumeInfo: Int? = null,
     var audioOutputVolumeInfo : Int?=null
 ) : Serializable {
@@ -188,6 +190,8 @@ data class WatchParty(val _id : String,val hostUserId : String, val url : String
                       val platform : String, val thumbnailUrl : String, val type : String,
                       val active : Boolean, val startTime : String) : Serializable
 
+@Keep
+data class ChatModeration(val linksAllowed: Boolean)
 @Keep
 enum class RegistrationState(val value: String) {
     ACTIVE("active"),

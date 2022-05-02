@@ -2,6 +2,7 @@ package com.turnipstyle
 
 import android.content.Context
 import android.content.res.Resources
+import android.text.format.DateUtils
 import android.util.Log
 import android.widget.EditText
 import com.example.turnip_app_style.R
@@ -180,6 +181,15 @@ object UiUtil {
 
     fun getScreenHeight(): Int {
         return Resources.getSystem().getDisplayMetrics().heightPixels
+    }
+
+    fun getShortDateFormatToShow(createdAt: String) : String {
+        val originalFormat: DateFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.ENGLISH)
+        originalFormat.timeZone = TimeZone.getTimeZone("UTC")
+        val isToday : Boolean = originalFormat.parse(createdAt)?.time?.let {
+            DateUtils.isToday(it)
+        } ?: false
+        return if (isToday)  "hh:mm a" else "dd MMM hh:mm a"
     }
 
 }

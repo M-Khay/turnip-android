@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
+<FrameLayout
     android:id="@+id/option_2_container"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -32,4 +32,14 @@
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toLeftOf="@id/character_count"
         app:layout_constraintVertical_bias="0.0" />
-</LinearLayout>
+
+    <TextView
+        android:id="@+id/options_charactors"
+        style="@style/SpaceMedium14spGreyMediumNormal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="0/25"
+        android:layout_gravity="end|center_vertical"
+        android:layout_marginEnd="@dimen/sixteen_dp"/>
+
+</FrameLayout>

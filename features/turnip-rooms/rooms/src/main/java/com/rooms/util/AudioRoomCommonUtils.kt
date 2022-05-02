@@ -134,6 +134,10 @@ object AudioRoomCommonUtils {
         if (permissions.isNullOrEmpty()) return false
         return permissions.firstOrNull { it == "bypassSlowMode_room" } != null
     }
+    fun hasBypassChatModerationPermission(permissions: List<String>?): Boolean {
+        if (permissions.isNullOrEmpty()) return false
+        return permissions.firstOrNull { it == "bypassChatModeration_room" } != null
+    }
     fun hasBypassMaxCharPermission(permissions: List<String>?): Boolean {
         if (permissions.isNullOrEmpty()) return false
         return permissions.firstOrNull { it == "bypassMaxCharLimit_room" } != null

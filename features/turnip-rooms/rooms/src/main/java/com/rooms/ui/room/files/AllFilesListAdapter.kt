@@ -11,6 +11,7 @@ import gg.turnip.chat.ui.data.FileChatMessageData
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.chat.ui.util.FileUtil
+import gg.turnip.realtime.firebaseDatabase.data.VideoChatMessageData
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.all_file_list_item.view.*

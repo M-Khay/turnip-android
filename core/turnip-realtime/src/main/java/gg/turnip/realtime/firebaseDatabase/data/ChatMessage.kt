@@ -35,7 +35,28 @@ data class ImageChatMessageData(
     val sender: String = "",
     val senderId: String = "",
     val serverTimestamp: Long = 0,
-):Parcelable
+    var pushKey: String?= "",
+    val type: String="image"
+    ):Parcelable
+
+@Parcelize
+@Keep
+data class VideoChatMessageData(
+    val fileName: String? = "",
+    val fileSize: String = "",
+    val mimeType: String = "",
+    val fileUrl: String? = "",
+    val duration: Long=0,
+    val thumbnailUrl: String? = "",
+    val highResThumbnailUrl: String? = "",
+    val deleted: Boolean = false,
+    val profilePic: String="",
+    val sender: String = "",
+    val senderId: String = "",
+    val serverTimestamp: Long = 0,
+    var pushKey: String?= "",
+    val type: String = "video"
+    ):Parcelable
 
 @Keep
 data class FileChatMessageData(
@@ -49,8 +70,7 @@ data class FileChatMessageData(
     val sender: String = "",
     val senderId: String = "",
     val serverTimestamp: Long = 0,
-    var pushKey: String?= "",
-
+    var pushKey: String?= ""
     )
 
 @Keep
@@ -58,7 +78,8 @@ enum class ChatMessageType(val value: String) {
     CHAT("chat"),
     IMAGE("image"),
     FILE("file"),
-    POLL_SUMMARY("pollSummary")
+    POLL_SUMMARY("pollSummary"),
+    VIDEO("video")
 }
 
 @Keep

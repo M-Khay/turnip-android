@@ -24,7 +24,6 @@ import com.anggrayudi.storage.file.mimeType
 import com.example.rooms_ui.R
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.room.chat.ChatDetailsFragmentViewModel
 import com.rooms.util.RoomPermissionUtil
 import com.rooms.worker.FileDownloadWorker
 import gg.turnip.chat.ui.data.Download
@@ -47,7 +46,11 @@ class RoomFilesListFragment : BaseNavFragment(), OnItemClickListener<FileChatMes
     private val roomFilesListViewModel: RoomFilesListViewModel by viewModels()
     val args: RoomFilesListFragmentArgs by navArgs()
     private var allFilesListAdapter: AllFilesListAdapter? = null
+    val combinedFileList = mutableListOf<FileChatMessageData>()
+
     private val fileList = mutableListOf<FileChatMessageData>()
+    private val videoFileList: MutableList<FileChatMessageData> = mutableListOf()
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -70,13 +73,13 @@ class RoomFilesListFragment : BaseNavFragment(), OnItemClickListener<FileChatMes
         TurnipRoomDatabaseClient.instance.chatFilesSavedDao()
             .getAllFilesObserver(args.roomId)
             .observe(viewLifecycleOwner) {
-                it.forEach { chatFileSaved ->
-                    synchronized(fileList) {
-                        val item = fileList.find { chatFileSaved.pushKey == it.pushKey }
+                synchronized(fileList) {
+                    it.forEach { chatFileSaved ->
+                        val item = combinedFileList.find { chatFileSaved.pushKey == it.pushKey }
                         item?.download =
                             Download(chatFileSaved.downloadState, chatFileSaved.localUri)
-                        populateFileList(fileList)
                     }
+                    populateFileList()
                 }
             }
 
@@ -84,7 +87,7 @@ class RoomFilesListFragment : BaseNavFragment(), OnItemClickListener<FileChatMes
             viewLifecycleOwner,
             Observer { firebaseFileList ->
                 Log.d(RealtimeDatabaseManager.TAG, "fileChatFirebaseData: ${firebaseFileList.size}")
-               synchronized(fileList) {
+                synchronized(fileList) {
                     fileList.clear()
                     fileList.addAll(firebaseFileList)
                     val result = viewLifecycleOwner.lifecycleScope.async {
@@ -100,35 +103,67 @@ class RoomFilesListFragment : BaseNavFragment(), OnItemClickListener<FileChatMes
                         val duplicateItems = fileList.filter { it.fileUrl == "" }
                         fileList -= duplicateItems
 
-                        val unsupportedFiles= fileList.filter { it.pushKey=="" }
-                        fileList-=unsupportedFiles
+                        val unsupportedFiles = fileList.filter { it.pushKey == "" }
+                        fileList -= unsupportedFiles
 
                         fileList.sortByDescending { it.serverTimestamp }
 
                         requireActivity().runOnUiThread {
-                            populateFileList(fileList.toList())
+                            populateFileList()
+                        }
+                    }
+                }
+
+            })
+        roomFilesListViewModel.videoFilesChatFirebaseData.observe(
+            viewLifecycleOwner,
+            Observer { firebaseFileList ->
+                Log.d(RealtimeDatabaseManager.TAG, "fileChatFirebaseData: ${firebaseFileList.size}")
+                synchronized(fileList) {
+                    videoFileList.clear()
+                    videoFileList.addAll(firebaseFileList)
+                    val result = viewLifecycleOwner.lifecycleScope.async {
+                        val result = TurnipRoomDatabaseClient.instance.chatFilesSavedDao()
+                            .getAllFile(args.roomId)
+                        result.forEach { chatFileSaved ->
+                            val item =
+                                videoFileList.find { fileList -> chatFileSaved.pushKey == fileList.pushKey }
+                            item?.download =
+                                Download(chatFileSaved.downloadState, chatFileSaved.localUri)
                         }
 
+                        val duplicateItems = videoFileList.filter { it.fileUrl == "" }
+                        videoFileList -= duplicateItems
+
+                        val unsupportedFiles = videoFileList.filter { it.pushKey == "" }
+                        videoFileList -= unsupportedFiles
+
+                        videoFileList.sortByDescending { it.serverTimestamp }
+
+                        requireActivity().runOnUiThread {
+                            populateFileList()
+                        }
                     }
-
-
                 }
 
             })
 
     }
 
-    private fun populateFileList(fileList: List<FileChatMessageData>) {
-
+    private fun populateFileList() {
+        combinedFileList.clear()
+        combinedFileList.addAll(fileList)
+        combinedFileList.addAll(videoFileList)
+        combinedFileList.sortBy { it.serverTimestamp }
         if (allFilesListAdapter == null) {
             allFilesListAdapter = AllFilesListAdapter()
             allFilesListAdapter?.setOnItemClickListener(this)
-            allFilesListAdapter?.setFileList(fileList)
+            allFilesListAdapter?.setFileList(combinedFileList)
             filesListRV.adapter = allFilesListAdapter
             allFilesListAdapter?.notifyDataSetChanged()
         } else {
 
-            allFilesListAdapter?.setFileList(fileList)
+            allFilesListAdapter?.setFileList(combinedFileList)
             allFilesListAdapter?.notifyDataSetChanged()
 
 
@@ -147,7 +182,7 @@ class RoomFilesListFragment : BaseNavFragment(), OnItemClickListener<FileChatMes
                 args.roomId,
                 args.clubId,
                 data?.pushKey
-                ) {
+            ) {
                 it.result?.getValue(RoomChatMessage::class.java)?.let {
                     if (data?.senderId == Prefs.getString(Constants.USER_ID)) {
 
@@ -166,10 +201,14 @@ class RoomFilesListFragment : BaseNavFragment(), OnItemClickListener<FileChatMes
                         if (info != null) {
                             startActivity(i)
                         } else {
-                            Toast.makeText(requireContext(),"Cannot find application to open file",Toast.LENGTH_SHORT).show()
+                            Toast.makeText(
+                                requireContext(),
+                                "Cannot find application to open file",
+                                Toast.LENGTH_SHORT
+                            ).show()
                         }
                     } else {
-                        if (data?.download != null && data.download?.downloadState== DownloadState.DOWNLOADED.value) {
+                        if (data?.download != null && data.download?.downloadState == DownloadState.DOWNLOADED.value) {
                             val i = Intent(Intent.ACTION_VIEW)
                             val file = File(data.download?.fileSavedUri)
                             val uri = FileProvider.getUriForFile(
@@ -183,9 +222,13 @@ class RoomFilesListFragment : BaseNavFragment(), OnItemClickListener<FileChatMes
                             val info: ResolveInfo? =
                                 pm.resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY)
                             if (info != null) {
-                            startActivity(i)
+                                startActivity(i)
                             } else {
-                                Toast.makeText(requireContext(),"Cannot find application to open file",Toast.LENGTH_SHORT).show()
+                                Toast.makeText(
+                                    requireContext(),
+                                    "Cannot find application to open file",
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             }
                         } else
                             onDownloadClicked(it)

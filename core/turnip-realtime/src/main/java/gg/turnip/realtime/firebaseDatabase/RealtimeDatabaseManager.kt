@@ -244,6 +244,10 @@ class RealtimeDatabaseManager {
         return FirebaseDatabase.getInstance().reference.child("room-chat-data").child("images")
             .child(clubKey).child(roomID)
     }
+    private fun getRoomVideoChatDataToObserve(roomID: String, clubKey: String): Query {
+        return FirebaseDatabase.getInstance().reference.child("room-chat-data").child("images")
+            .child(clubKey).child(roomID)
+    }
 
     private fun getRoomFileChatDataToObserve(roomID: String, clubKey: String): Query {
         return FirebaseDatabase.getInstance().reference.child("room-chat-data").child("files")
@@ -319,6 +323,36 @@ class RealtimeDatabaseManager {
         return null
     }
 
+    fun sendVideoFileMessage(
+        roomID: String?,
+        clubId: String?,
+        message: ChatMessage,
+        videoChatMessageData: VideoChatMessageData
+    ): Pair<String?, String?>? {
+        if (roomID != null && clubId != null) {
+            val messageDataRef = getRoomVideoChatDataToObserve(roomID, clubId).ref
+            val ref1 = messageDataRef.push()
+            message.objectKey = ref1.key
+            Log.d(TAG, "sendVideoMessage: $roomID $clubId $message")
+            ref1.setValue(videoChatMessageData) { error, reference ->
+                Log.d(TAG, "chat onComplete: $reference $error ")
+            }
+            val messageRef = getRoomChatToObserve(roomID, clubId).ref
+            val ref2 = messageRef.child("message").ref.push()
+            message.pushKey = ref2.key
+            Log.d(TAG, "sendChatMessage: $roomID $clubId $message")
+            ref2.setValue(message) { error, reference ->
+                Log.d(TAG, "chat onComplete: $reference $error ")
+            }
+            val fileMessageDataRef = getRoomVideoChatDataToObserve(roomID, clubId).ref
+            fileMessageDataRef.child(message.objectKey!!).child("pushKey").setValue(message.pushKey)
+            FirebaseDatabase.getInstance().reference.child("room-chat-meta").child(clubId)
+                .child(roomID).child("counter").setValue(ServerValue.increment(1))
+            return Pair(message.pushKey, message.objectKey)
+        }
+        return null
+    }
+
     fun getImageMessageData(
         roomID: String?,
         clubId: String?,
@@ -342,6 +376,20 @@ class RealtimeDatabaseManager {
         if (roomID != null && clubId != null && objectKey != null) {
             val snapshot =
                 FirebaseDatabase.getInstance().reference.child("room-chat-data").child("files")
+                    .child(clubId).child(roomID).child(objectKey)
+                    .addValueEventListener(valueEventListener)
+        }
+    }
+
+    fun getVideoFileMessageData(
+        roomID: String?,
+        clubId: String?,
+        objectKey: String?,
+        valueEventListener: ValueEventListener
+    ) {
+        if (roomID != null && clubId != null && objectKey != null) {
+            val snapshot =
+                FirebaseDatabase.getInstance().reference.child("room-chat-data").child("images")
                     .child(clubId).child(roomID).child(objectKey)
                     .addValueEventListener(valueEventListener)
         }
@@ -412,6 +460,22 @@ class RealtimeDatabaseManager {
 
     }
 
+    fun updateVideoFileMessageData(
+        roomID: String?,
+        clubId: String?,
+        pushKey: String,
+        objectKey: String,
+        roomChatMessage: ChatMessage,
+        videoChatMessageData: VideoChatMessageData
+    ) {
+        if (roomID != null && clubId != null) {
+            getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).removeValue()
+            getRoomVideoChatDataToObserve(roomID, clubId).ref.child(objectKey).removeValue()
+            sendVideoFileMessage(roomID, clubId, roomChatMessage, videoChatMessageData)
+        }
+
+    }
+
     fun updateImageMessageStatus(
         roomID: String?,
         clubId: String?,
@@ -434,6 +498,21 @@ class RealtimeDatabaseManager {
         objectKey: String,
         chatMessage: ChatMessage,
         fileChatMessageData: FileChatMessageData
+    ) {
+        if (roomID != null && clubId != null) {
+            getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).child("status")
+                .setValue(chatMessage.status)
+        }
+
+    }
+
+    fun updateVideoFileMessageStatus(
+        roomID: String?,
+        clubId: String?,
+        pushKey: String,
+        objectKey: String,
+        chatMessage: ChatMessage,
+        videoChatMessageData: VideoChatMessageData
     ) {
         if (roomID != null && clubId != null) {
             getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).child("status")

@@ -3,10 +3,10 @@ package com.rooms.ui.room.video
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.view.*
+import android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.navigation.fragment.navArgs
@@ -84,9 +84,46 @@ class VideoPlayerFragment : DialogFragment() {
         val dataSourceFactory = DefaultDataSourceFactory(requireContext(), "turnip")
         video_player_view.setControllerVisibilityListener {
             header.visibility = it
+//            if(it==0){
+//                showSystemUi()
+//            }else{
+                hideSystemUi()
+//            }
         }
         return ProgressiveMediaSource.Factory(dataSourceFactory)
             .createMediaSource(Uri.parse(fileUri))
+    }
+
+    private fun hideSystemUi() {
+
+//        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+//            activity?.window?.setDecorFitsSystemWindows(true)
+//        } else {
+            // hide status bar
+//            activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+//            activity?.window?.decorView?.systemUiVisibility =
+//                View.SYSTEM_UI_FLAG_IMMERSIVE or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+//        }
+
+        // Hide the status bar.
+        activity?.window?.decorView?.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN
+// Remember that you should never show the action bar if the
+// status bar is hidden, so hide that too if necessary.
+        activity?.actionBar?.hide()
+
+
+    }
+
+    private fun showSystemUi() {
+
+//        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+//            activity?.window?.setDecorFitsSystemWindows(false)
+//        } else {
+            // Show status bar
+            activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            activity?.window?.decorView?.systemUiVisibility = SYSTEM_UI_FLAG_LAYOUT_STABLE
+//        }
+
     }
 
     override fun onResume() {

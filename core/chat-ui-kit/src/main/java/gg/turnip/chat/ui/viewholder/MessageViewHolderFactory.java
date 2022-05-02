@@ -71,16 +71,15 @@ public class MessageViewHolderFactory {
             case VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER:
                 holder = new OtherImageMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_other_file_image_message, parent, false));
                 break;
-
             case VIEW_TYPE_POLL_SUMMARY:
                 holder = new PollSummaryMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_poll_summary_message, parent, false));
                 break;
-//            case VIEW_TYPE_FILE_MESSAGE_VIDEO_ME:
-//                holder = new MyVideoFileMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_my_file_video_message, parent, false), useMessageGroupUI);
-//                break;
-//            case VIEW_TYPE_FILE_MESSAGE_VIDEO_OTHER:
-//                holder = new OtherVideoFileMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_other_file_video_message, parent, false), useMessageGroupUI);
-//                break;
+            case VIEW_TYPE_FILE_MESSAGE_VIDEO_ME:
+                holder = new MyVideoFileMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_my_file_video_message, parent, false));
+                break;
+            case VIEW_TYPE_FILE_MESSAGE_VIDEO_OTHER:
+                holder = new OtherVideoFileMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_other_file_video_message, parent, false));
+                break;
 //            case VIEW_TYPE_TIME_LINE:
 //                holder = new TimelineViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_time_line_message, parent, false), false);
 //                break;
@@ -132,8 +131,8 @@ public class MessageViewHolderFactory {
                 type = MessageType.VIEW_TYPE_POLL_SUMMARY;
                 break;
             case VIEW_TYPE_FILE_MESSAGE_VIDEO_ME:
-                break;
             case VIEW_TYPE_FILE_MESSAGE_VIDEO_OTHER:
+                type= MessageType.VIEW_TYPE_FILE_MESSAGE_VIDEO_OTHER;
                 break;
             case VIEW_TYPE_ADMIN_MESSAGE:
                 break;

@@ -154,7 +154,7 @@ class RoomFilesListFragment : BaseNavFragment(), OnItemClickListener<FileChatMes
         combinedFileList.clear()
         combinedFileList.addAll(fileList)
         combinedFileList.addAll(videoFileList)
-        combinedFileList.sortBy { it.serverTimestamp }
+        combinedFileList.sortByDescending { it.serverTimestamp }
         if (allFilesListAdapter == null) {
             allFilesListAdapter = AllFilesListAdapter()
             allFilesListAdapter?.setOnItemClickListener(this)
@@ -193,6 +193,7 @@ class RoomFilesListFragment : BaseNavFragment(), OnItemClickListener<FileChatMes
                             "gg.turnip.android.fileprovider",
                             file
                         )
+                        
                         i.setDataAndType(uri, file.mimeType)
                         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         val pm: PackageManager = requireContext().packageManager

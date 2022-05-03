@@ -1114,7 +1114,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         chatsRV.visibility = View.VISIBLE
         chatsListAdapter?.setItems(list)
         val rvLayoutManager = chatsRV.layoutManager as LinearLayoutManager
-        if (rvLayoutManager.findLastVisibleItemPosition() == -1 || rvLayoutManager.findLastVisibleItemPosition() >= list.size - 1) {
+        if (rvLayoutManager.findLastVisibleItemPosition() == -1 || rvLayoutManager.findLastVisibleItemPosition() >= list.size - 2) {
             chatsRV.scrollToPosition(list?.size - 1)
         }
         if (rvLayoutManager.findLastVisibleItemPosition() == -1 || rvLayoutManager.findLastVisibleItemPosition() <= chatsList.size - 2) {

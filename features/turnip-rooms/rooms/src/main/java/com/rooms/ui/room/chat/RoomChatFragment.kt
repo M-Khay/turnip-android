@@ -1121,7 +1121,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         val pos =
                             (chatsRV.layoutManager as? LinearLayoutManager)?.findFirstVisibleItemPosition()
                         pos?.let {
-                            if (it == 0 && chatsListAdapter!!.itemCount >= CHAT_LMQ_COUNT-1) {
+                            //TODO directional fetch true/false
+                            if (it == 0) {
                                 roomChatVieModel.fetchOlderMessages(chatsListAdapter!!.getItem(pos).pushKey)
                             }
                         }

@@ -1,6 +1,5 @@
 package gg.turnip.android.ui
 
-import android.Manifest
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
@@ -9,8 +8,13 @@ import android.view.MenuItem
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
 import gg.turnip.android.R
+import gg.turnip.android.`attribution-partner`.AttributionApi
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.onBoarding.OnBoardingActivity
+import gg.turnip.platform.TurnipPlatformApiImpl
+import io.branch.referral.Branch
+import io.branch.referral.BranchError
+import org.json.JSONObject
 
 
 class SplashScreenActivity : AppCompatActivity() {
@@ -25,12 +29,24 @@ class SplashScreenActivity : AppCompatActivity() {
         )
         setContentView(R.layout.activity_splash_screen)
 
-        Handler().postDelayed({
-            if (!OnBoardingActivity.isNewFeatureOnboardingRequired()) goToHome()
-            else goToOnBoarding()
-        }, 2000)
+
+        // After branch has retrived its deeplink, we go to next activity.
+        TurnipPlatformApiImpl.getApp().getAPI(AttributionApi::class.java)?.getBranchDeepLink(
+            this,
+            branchDeepLinkListener,
+            intent
+        )
 
     }
+
+    val branchDeepLinkListener = object:  Branch.BranchReferralInitListener{
+        override fun onInitFinished(referringParams: JSONObject?, error: BranchError?) {
+                if (!OnBoardingActivity.isNewFeatureOnboardingRequired()) goToHome()
+                else goToOnBoarding()
+        }
+
+    }
+
 
     private fun goToHome() {
         startActivity(Intent(this, HomeActivity::class.java))

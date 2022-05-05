@@ -170,7 +170,11 @@
 
 # recommened in Branch.io sdk documentation
 -keep class com.google.android.gms.** { *; }
+-keep class com.facebook.applinks.** { *; }
+-keepclassmembers class com.facebook.applinks.** { *; }
+-keep class com.facebook.FacebookSdk { *; }
 -keep class io.agora.**{*;}
+
 
 # Show unobfuscated logs on Firebase.
 -keepattributes SourceFile,LineNumberTable        # Keep file names and line numbers.

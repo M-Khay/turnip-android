@@ -28,7 +28,6 @@ public final class OtherFileMessageViewHolder extends GroupChannelMessageViewHol
 
     @Override
     public void bind(@NonNull RoomChatMessage message) {
-        message.setPreviousMine(isPreviousMine());
         binding.setVariable(BR.message, message);
     }
 

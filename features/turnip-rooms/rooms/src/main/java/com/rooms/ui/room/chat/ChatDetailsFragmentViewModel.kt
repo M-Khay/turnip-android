@@ -6,15 +6,13 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
-import com.example.rooms_ui.R
 import com.google.firebase.database.ChildEventListener
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.ValueEventListener
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.ChatFileUploadService
-import com.rooms.util.AudioRoomCommonUtils
-import com.rooms.util.ImageUtil
+import com.rooms.util.RoomMediaUtil
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
@@ -259,7 +257,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         selectedImage?.let {
             roomChatMessage.roomId = roomID
             roomChatMessage.clubId = clubId
-            val resolution = ImageUtil.getImageResolution(selectedImage, context)
+            val resolution = RoomMediaUtil.getImageResolution(selectedImage, context)
             roomChatMessage.objectProperties =
                 ObjectProperties(resolution.first, resolution.second, selectedImage.toString())
 
@@ -285,7 +283,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                         ),
                         imageChatMessageData
                     )
-            startImageUploadService(
+            startChatFileUploadService(
                 roomID,
                 clubId,
                 selectedImage,
@@ -336,7 +334,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                         ),
                         fileChatMessageData
                     )
-            startImageUploadService(
+            startChatFileUploadService(
                 roomID,
                 clubId,
                 selectedImage,
@@ -345,6 +343,56 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 imageMessageKeys.second!!,
                 filePath,
                 ChatFileUploadService.Action.UPLOAD_FILE
+            )
+        }
+    }
+
+    fun sendVideoFileMessage(
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: RoomChatMessage,
+        videoChatMessageData: VideoChatMessageData,
+        selectedImage: Uri?,
+        filePath: String?
+    ) {
+        selectedImage?.let {
+            roomChatMessage.roomId = roomID
+            roomChatMessage.clubId = clubId
+//            val resolution = ImageUtil.getImageResolution(selectedImage, context)
+            roomChatMessage.objectProperties =
+                ObjectProperties(200, 100, filePath)
+
+            var imageMessageKeys: Pair<String?, String?>? = null
+
+            imageMessageKeys =
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+                    ?.sendVideoFileMessage(
+                        roomID, clubId,
+                        ChatMessage(
+                            "",
+                            roomChatMessage.message,
+                            roomChatMessage.sender,
+                            roomChatMessage.serverTimestamp,
+                            roomChatMessage.clientTimestamp,
+                            roomChatMessage.profilePic,
+                            false,
+                            roomChatMessage.senderId,
+                            type = ChatMessageType.VIDEO.value,
+                            status = MessageStatus.SENDING.value,
+                            objectProperties = roomChatMessage.objectProperties,
+                            role = roomChatMessage.role
+                        ),
+                        videoChatMessageData
+                    )
+            startChatFileUploadService(
+                roomID,
+                clubId,
+                selectedImage,
+                roomChatMessage,
+                imageMessageKeys?.first!!,
+                imageMessageKeys.second!!,
+                filePath,
+                ChatFileUploadService.Action.UPLOAD_VIDEO_FILE
             )
         }
     }
@@ -361,10 +409,10 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
 
             roomChatMessage.roomId = roomID
             roomChatMessage.clubId = clubId
-            val resolution = ImageUtil.getImageResolution(selectedImage, context)
+            val resolution = RoomMediaUtil.getImageResolution(selectedImage, context)
             roomChatMessage.objectProperties =
                 ObjectProperties(resolution.first, resolution.second, selectedImage.toString())
-            startImageUploadService(
+            startChatFileUploadService(
                 roomID,
                 clubId,
                 selectedImage,
@@ -395,7 +443,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
 //                ObjectProperties(resolution.first, resolution.second, selectedImage.toString())
             roomChatMessage.objectProperties =
                 ObjectProperties(200, 100, filePath)
-            startImageUploadService(
+            startChatFileUploadService(
                 roomID,
                 clubId,
                 selectedImage,
@@ -409,7 +457,39 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
 
     }
 
-    private fun startImageUploadService(
+
+    fun retrySendingVideoFileMessage(
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: RoomChatMessage,
+        videoChatMessageData: VideoChatMessageData,
+        selectedImage: Uri?,
+        filePath: String?
+    ) {
+        selectedImage?.let {
+
+            roomChatMessage.roomId = roomID
+            roomChatMessage.clubId = clubId
+//            val resolution = ImageUtil.getImageResolution(selectedImage, context)
+//            roomChatMessage.objectProperties =
+//                ObjectProperties(resolution.first, resolution.second, selectedImage.toString())
+            roomChatMessage.objectProperties =
+                ObjectProperties(200, 100, filePath)
+            startChatFileUploadService(
+                roomID,
+                clubId,
+                selectedImage,
+                roomChatMessage,
+                roomChatMessage.pushKey!!,
+                roomChatMessage.objectKey!!,
+                filePath,
+                ChatFileUploadService.Action.RETRY_UPLOAD_VIDEO_FILE
+            )
+        }
+
+    }
+
+    private fun startChatFileUploadService(
         roomId: String?,
         clubId: String?,
         selectedImage: Uri,

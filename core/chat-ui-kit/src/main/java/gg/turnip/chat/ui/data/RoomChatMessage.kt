@@ -42,7 +42,7 @@ data class FileChatMessageData(
     val serverTimestamp: Long = 0,
     var pushKey: String?= "",
     var download: Download? = null
-    )
+    ) : Serializable
 
 @Keep
 data class Download(val downloadState: String, val fileSavedUri: String) : Serializable

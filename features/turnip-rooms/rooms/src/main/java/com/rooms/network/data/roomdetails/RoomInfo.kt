@@ -191,7 +191,7 @@ data class WatchParty(val _id : String,val hostUserId : String, val url : String
                       val active : Boolean, val startTime : String) : Serializable
 
 @Keep
-data class ChatModeration(val linksAllowed: Boolean)
+data class ChatModeration(val linksAllowed: Boolean):Serializable
 @Keep
 enum class RegistrationState(val value: String) {
     ACTIVE("active"),

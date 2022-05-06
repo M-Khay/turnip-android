@@ -29,7 +29,6 @@ public final class OtherUserMessageViewHolder extends GroupChannelMessageViewHol
 
     @Override
     public void bind(@NonNull RoomChatMessage message) {
-        message.setPreviousMine(isPreviousMine());
 //        binding.setVariable(BR.channel, channel);
         binding.setVariable(BR.message, message);
 //        binding.setVariable(BR.messageGroupType, messageGroupType);

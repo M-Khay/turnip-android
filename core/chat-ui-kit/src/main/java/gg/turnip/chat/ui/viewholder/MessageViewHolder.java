@@ -44,7 +44,7 @@ public abstract class MessageViewHolder extends RecyclerView.ViewHolder {
 //      this.isMine = MessageUtils.isMine(message);
         this.isPreviousMine =  MessageCommonUtil.isPreviousMessageMine(prevMessage,message);;
         this.isShowProfile = !isPreviousMine;
-
+        message.setPreviousMine(isPreviousMine);
         bind(message);
         if (binding != null) {
             binding.executePendingBindings();

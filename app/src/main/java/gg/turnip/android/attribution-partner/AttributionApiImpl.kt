@@ -63,10 +63,9 @@ class AttributionApiImpl(private val appContext: Context) : AttributionApi {
         branchReferralInitListener: Branch.BranchReferralInitListener,
         intent: Intent
     ) {
-        Branch.enableLogging();
+//        Branch.enableLogging();
         Branch.sessionBuilder(activity).withCallback { referringParams, error ->
             if (error == null) {
-
                 if (referringParams?.isNull("roomId")?.not() == true) {
                     App.getAPI(TurnipRoomAPI::class.java)
                         ?.getBranchDynamicLickSuccessListener()?.invoke(false,referringParams.getString("roomId"))
@@ -78,6 +77,7 @@ class AttributionApiImpl(private val appContext: Context) : AttributionApi {
             } else {
                 Log.e("Branch Error", error.message)
             }
+
             branchReferralInitListener.onInitFinished(referringParams,error)
 
         }.withData(intent?.data).init()

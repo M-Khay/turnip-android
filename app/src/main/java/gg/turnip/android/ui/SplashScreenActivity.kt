@@ -30,7 +30,7 @@ class SplashScreenActivity : AppCompatActivity() {
         setContentView(R.layout.activity_splash_screen)
 
 
-        // After branch has retrived its deeplink, we go to next activity.
+        // After branch has retrieved its deeplink, we go to next activity.
         TurnipPlatformApiImpl.getApp().getAPI(AttributionApi::class.java)?.getBranchDeepLink(
             this,
             branchDeepLinkListener,
@@ -39,13 +39,11 @@ class SplashScreenActivity : AppCompatActivity() {
 
     }
 
-    val branchDeepLinkListener = object:  Branch.BranchReferralInitListener{
-        override fun onInitFinished(referringParams: JSONObject?, error: BranchError?) {
-                if (!OnBoardingActivity.isNewFeatureOnboardingRequired()) goToHome()
-                else goToOnBoarding()
+    val branchDeepLinkListener =
+        Branch.BranchReferralInitListener { _, _ ->
+            if (!OnBoardingActivity.isNewFeatureOnboardingRequired()) goToHome()
+            else goToOnBoarding()
         }
-
-    }
 
 
     private fun goToHome() {

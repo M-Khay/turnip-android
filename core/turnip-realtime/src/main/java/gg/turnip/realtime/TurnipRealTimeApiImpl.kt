@@ -239,6 +239,20 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         )
 
     }
+    override fun sendVideoFileMessage(
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: ChatMessage,
+        videoChatMessageData: VideoChatMessageData
+    ): Pair<String?, String?>? {
+        return firebaseDatabaseManager.sendVideoFileMessage(
+            roomID,
+            clubId,
+            roomChatMessage,
+            videoChatMessageData
+        )
+
+    }
 
     override fun updateImageMessageData(
         roomID: String?,
@@ -273,6 +287,22 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
 
     }
 
+    override fun updateVideoFileMessageData(
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: ChatMessage,
+        videoChatMessageData: VideoChatMessageData
+    ) {
+        firebaseDatabaseManager.updateVideoFileMessageData(
+            roomID,
+            clubId,
+            roomChatMessage.pushKey!!,
+            roomChatMessage.objectKey!!,
+            roomChatMessage,
+            videoChatMessageData
+        )
+    }
+
     override fun updateImageMessageStatus(
         roomID: String?,
         clubId: String?,
@@ -305,6 +335,22 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         )
     }
 
+    override fun updateVideoFileMessageStatus(
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: ChatMessage,
+        videoChatMessageData: VideoChatMessageData
+    ) {
+        firebaseDatabaseManager.updateVideoFileMessageStatus(
+            roomID,
+            clubId,
+            roomChatMessage.pushKey!!,
+            roomChatMessage.objectKey!!,
+            roomChatMessage,
+            videoChatMessageData
+        )
+    }
+
     override fun getImageMessageData(
         roomID: String?,
         clubId: String?,
@@ -321,6 +367,15 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         valueEventListener: ValueEventListener
     ) {
         firebaseDatabaseManager.getFileMessageData(roomID, clubId, objectKey, valueEventListener)
+    }
+
+    override fun getVideoFileMessageData(
+        roomID: String?,
+        clubId: String?,
+        objectKey: String?,
+        valueEventListener: ValueEventListener
+    ) {
+        firebaseDatabaseManager.getVideoFileMessageData(roomID, clubId, objectKey, valueEventListener)
     }
 
     override fun getChatMessage(

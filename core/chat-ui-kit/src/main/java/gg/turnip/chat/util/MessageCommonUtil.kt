@@ -9,7 +9,7 @@ import gg.turnip.chat.ui.data.RoomChatMessage
 
 object MessageCommonUtil {
 
-    fun getRoomDisplayName(context: Context, role : String, firstName : String, textView: TextView)  {
+    fun getUserDisplayName(context: Context, role : String, firstName : String, textView: TextView)  {
         val text =  when (role) {
             "owner" -> context.resources.getString(
                 R.string.room_details_host_name,

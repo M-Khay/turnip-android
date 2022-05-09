@@ -59,7 +59,7 @@ class OtherImageFileMessageView @JvmOverloads constructor(
 
     override fun drawMessage(message: RoomChatMessage) {
 //        binding!!.userName.text = message.sender
-        MessageCommonUtil.getRoomDisplayName(context,message.role,message.sender,binding?.userName!!)
+        MessageCommonUtil.getUserDisplayName(context,message.role,message.sender,binding?.userName!!)
 
         var screenWidthDp = resources.displayMetrics.run { widthPixels }
         screenWidthDp -= 324

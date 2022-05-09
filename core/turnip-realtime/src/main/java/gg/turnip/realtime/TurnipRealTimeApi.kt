@@ -114,6 +114,14 @@ interface TurnipRealTimeApi {
         fileChatMessageData: FileChatMessageData
     ): Pair<String?, String?>?
 
+    fun sendVideoFileMessage(
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: ChatMessage,
+        fileChatMessageData: VideoChatMessageData
+    ): Pair<String?, String?>?
+
+
     fun updateImageMessageData(
         roomID: String?,
         clubId: String?,
@@ -126,6 +134,14 @@ interface TurnipRealTimeApi {
         clubId: String?,
         roomChatMessage: ChatMessage,
         fileChatMessageData: FileChatMessageData
+    )
+
+
+    fun updateVideoFileMessageData(
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: ChatMessage,
+        fileChatMessageData: VideoChatMessageData
     )
 
     fun updateImageMessageStatus(
@@ -141,6 +157,14 @@ interface TurnipRealTimeApi {
         roomChatMessage: ChatMessage,
         fileChatMessageData: FileChatMessageData
     )
+
+    fun updateVideoFileMessageStatus(
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: ChatMessage,
+        videoChatMessageData: VideoChatMessageData
+    )
+
 
     fun getImageMessageData(
         roomID: String?,
@@ -158,6 +182,14 @@ interface TurnipRealTimeApi {
     )
 
     fun getFileMessageData(
+        roomID: String?,
+        clubId: String?,
+        objectKey: String?,
+        valueEventListener: ValueEventListener
+    )
+
+
+    fun getVideoFileMessageData(
         roomID: String?,
         clubId: String?,
         objectKey: String?,

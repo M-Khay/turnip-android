@@ -3,6 +3,7 @@
     <color name="colorPrimary">#1b1d28</color>
     <color name="colorPrimaryDark">#17202a</color>
     <color name="turnipGreyBlack">#27323d</color>
+    <color name="turnipGreyBlackOpacity50">#A327323d</color>
     <color name="colorTextSubTitle">#8b98a4</color>
     <color name="turnipGreyMedium">#8b98a4</color>
     <color name="turnipGreyMediumOpacity70">#b38b98a4</color>

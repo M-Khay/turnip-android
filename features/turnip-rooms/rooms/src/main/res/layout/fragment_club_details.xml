@@ -212,7 +212,6 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/sixteen_dp"
-
                         android:text="@string/all_rooms"
                         android:textColor="@drawable/selector_text_color_white_70_opacity_white"
                         app:layout_constraintStart_toStartOf="parent"
@@ -225,7 +224,6 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/twenty_dp"
                         android:text="@string/sneak_peak"
-
                         android:textColor="@drawable/selector_text_color_white_70_opacity_white"
                         app:layout_constraintStart_toEndOf="@id/roomsListTitle"
                         app:layout_constraintTop_toTopOf="parent" />

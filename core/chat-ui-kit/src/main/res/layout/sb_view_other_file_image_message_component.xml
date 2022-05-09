@@ -171,7 +171,6 @@
             android:paddingEnd="@dimen/eight_dp"
             android:visibility="invisible"
             app:layout_constrainedWidth="true"
-
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0"
             app:layout_constraintStart_toEndOf="@id/guideline5"

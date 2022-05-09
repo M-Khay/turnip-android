@@ -67,6 +67,7 @@ import com.rooms.ui.room.details.RoomDetailsArgs
 import com.rooms.ui.room.hostnote.RemoveHostNoteBottomSheet
 import com.rooms.ui.room.hostnote.RoomHostNoteBottomSheet
 import com.rooms.ui.room.report.ReportUserDialogFragment
+import com.rooms.ui.room.video.VideoPlayerFragment
 import com.rooms.util.*
 import com.rooms.worker.FileDownloadWorker
 import com.rooms.worker.FileDownloadWorker.Companion.ARG_FILE_TYPE
@@ -79,10 +80,7 @@ import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.ui.util.FileUtil
 import gg.turnip.chat.ui.viewholder.MessageType
 import gg.turnip.realtime.EventType
-import gg.turnip.realtime.firebaseDatabase.data.ChatMessageType
-import gg.turnip.realtime.firebaseDatabase.data.FileChatMessageData
-import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
-import gg.turnip.realtime.firebaseDatabase.data.MessageStatus
+import gg.turnip.realtime.firebaseDatabase.data.*
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.Constants
@@ -153,10 +151,36 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             StartActivityForResult()
         ) { result ->
             if (result.resultCode == Activity.RESULT_OK) {
-
-
                 val data = result.data
                 val file = ScopeStoreUtils.copyFileIntoFilesDir(requireContext(), data?.data!!)
+                val mimeTypes = listOf( "video/mp4",
+                    "video/quicktime" ,
+                    "video/x-msvideo" ,
+                    "video/x-ms-wmv" )
+                if(mimeTypes.contains(file?.mimeType)){
+                    roomChatVieModel.sendVideoFileMessage(
+                        args!!.roomID, roomInfo?.club?._id ?: "",
+                        RoomChatMessage(
+                            message = "",
+                            sender = userName,
+                            System.currentTimeMillis(),
+                            System.currentTimeMillis(),
+                            profilePic,
+                            deleted = false,
+                            senderId = Prefs.getString(Constants.USER_ID),
+                            status = MessageStatus.SENDING.value,
+                            role = roomInfo?.role ?: ""
+                        ),
+                        VideoChatMessageData(
+                            file?.name,
+                            file?.length().toString(),
+                            file?.mimeType ?: "unknown"
+                        ),
+                        file?.toUri(),
+                        file?.path
+                    )
+                    return@registerForActivityResult
+                }
                 roomChatVieModel.sendFileMessage(
                     args!!.roomID, roomInfo?.club?._id ?: "",
                     RoomChatMessage(
@@ -173,9 +197,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     FileChatMessageData(
                         file?.name,
                         file?.length().toString(),
-                        file?.mimeType ?: "unknown",
-                        "",
-                        ""
+                        file?.mimeType ?: "unknown"
                     ),
                     file?.toUri(),
                     file?.path
@@ -315,6 +337,19 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                                 "gg.turnip.android.fileprovider",
                                 file
                             )
+
+                            val mimeTypes = listOf( "video/mp4",
+                                "video/quicktime" ,
+                                "video/x-msvideo" ,
+                                "video/x-ms-wmv" )
+                            if(mimeTypes.contains(file.mimeType)){
+                                childFragmentManager.beginTransaction().add(
+                                    VideoPlayerFragment.newInstance(
+                                        data
+                                    ), tag
+                                ).commitAllowingStateLoss()
+                                return@setOnItemClickListener
+                            }
                             i.setDataAndType(uri, file.mimeType)
                             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                             trackViewFileEvent(file.mimeType ?: "")
@@ -328,6 +363,18 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                                     "gg.turnip.android.fileprovider",
                                     file
                                 )
+                                val mimeTypes = listOf( "video/mp4",
+                                "video/quicktime" ,
+                                "video/x-msvideo" ,
+                                "video/x-ms-wmv" )
+                                if(mimeTypes.contains(file.mimeType)){
+                                    childFragmentManager.beginTransaction().add(
+                                        VideoPlayerFragment.newInstance(
+                                            data
+                                        ), tag
+                                    ).commitAllowingStateLoss()
+                                    return@setOnItemClickListener
+                                }
                                 i.setDataAndType(uri, file.mimeType)
                                 i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                 trackViewFileEvent(file.mimeType ?: "")
@@ -348,6 +395,72 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 }
                 ChatMessageType.IMAGE.value -> {
                     onImageClicked(data)
+                }
+                ChatMessageType.VIDEO.value -> {
+                    try {
+                        if (data.senderId == Prefs.getString(Constants.USER_ID)) {
+                            val i = Intent(Intent.ACTION_VIEW)
+                            val file = File(data.objectProperties?.localUri)
+                            val uri = FileProvider.getUriForFile(
+                                requireContext(),
+                                "gg.turnip.android.fileprovider",
+                                file
+                            )
+
+                            val mimeTypes = listOf( "video/mp4",
+                                "video/quicktime" ,
+                                "video/x-msvideo" ,
+                                "video/x-ms-wmv" )
+                            if(mimeTypes.contains(file.mimeType)){
+                                childFragmentManager.beginTransaction().add(
+                                    VideoPlayerFragment.newInstance(
+                                        data
+                                    ), tag
+                                ).commitAllowingStateLoss()
+                                return@setOnItemClickListener
+                            }
+                            i.setDataAndType(uri, file.mimeType)
+                            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            trackViewFileEvent(file.mimeType ?: "")
+                            startActivity(i)
+                        } else {
+                            if (data.download != null) {
+                                val i = Intent(Intent.ACTION_VIEW)
+                                val file = File(data.download?.fileSavedUri)
+                                val uri = FileProvider.getUriForFile(
+                                    requireContext(),
+                                    "gg.turnip.android.fileprovider",
+                                    file
+                                )
+                                val mimeTypes = listOf( "video/mp4",
+                                    "video/quicktime" ,
+                                    "video/x-msvideo" ,
+                                    "video/x-ms-wmv" )
+                                if(mimeTypes.contains(file.mimeType)){
+                                    childFragmentManager.beginTransaction().add(
+                                        VideoPlayerFragment.newInstance(
+                                            data
+                                        ), tag
+                                    ).commitAllowingStateLoss()
+                                    return@setOnItemClickListener
+                                }
+                                i.setDataAndType(uri, file.mimeType)
+                                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                trackViewFileEvent(file.mimeType ?: "")
+                                startActivity(i)
+
+                            } else
+                                onDownloadClicked(data)
+                        }
+
+                    } catch (exception: Exception) {
+                        Toast.makeText(
+                            requireContext(),
+                            "Cannot find application to open file",
+                            Toast.LENGTH_LONG
+                        )
+                            .show()
+                    }
                 }
                 else -> {
                     getUrl(
@@ -372,6 +485,33 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
         }
         chatsListAdapter?.setOnDownloadClickListener { view, position, data ->
+            if (data.download != null) {
+                val i = Intent(Intent.ACTION_VIEW)
+                val file = File(data.download?.fileSavedUri)
+                val uri = FileProvider.getUriForFile(
+                    requireContext(),
+                    "gg.turnip.android.fileprovider",
+                    file
+                )
+                val mimeTypes = listOf( "video/mp4",
+                    "video/quicktime" ,
+                    "video/x-msvideo" ,
+                    "video/x-ms-wmv" )
+                if(mimeTypes.contains(file.mimeType)){
+                    childFragmentManager.beginTransaction().add(
+                        VideoPlayerFragment.newInstance(
+                            data
+                        ), tag
+                    ).commitAllowingStateLoss()
+                    return@setOnDownloadClickListener
+                }
+                i.setDataAndType(uri, file.mimeType)
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                trackViewFileEvent(file.mimeType ?: "")
+                startActivity(i)
+
+            } else
+                onDownloadClicked(data)
             onDownloadClicked(data)
         }
 
@@ -403,6 +543,22 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                             file?.mimeType ?: "unknown",
                             "",
                             ""
+                        ),
+                        file?.toUri(),
+                        file?.path
+                    )
+                }
+                ChatMessageType.VIDEO.value -> {
+                    val file = File(data.objectProperties?.localUri)
+                    roomChatVieModel.retrySendingVideoFileMessage(
+                        args!!.roomID, roomInfo?.club?._id ?: "",
+                        data,
+                        VideoChatMessageData(
+                            file?.name,
+                            file?.length().toString(),
+                            file?.mimeType ?: "unknown",
+                            "",
+                            0
                         ),
                         file?.toUri(),
                         file?.path

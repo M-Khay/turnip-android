@@ -100,7 +100,6 @@ dependencies {
     // Import the BoM for the Firebase platform
     implementation platform("com.google.firebase:firebase-bom:$rootProject.firebase_version")
 
-
     // Declare the dependency for the Realtime Database library
     // When using the BoM, you don't specify versions in Firebase library dependencies
     implementation 'com.google.firebase:firebase-database'
@@ -123,6 +122,9 @@ dependencies {
 
     // Image picker lib.
     implementation 'com.github.esafirm:android-image-picker:3.0.0-beta1'
+
+    // Exo Player
+    implementation 'com.google.android.exoplayer:exoplayer:2.11.8'
 
     implementation "com.anggrayudi:storage:0.8.0"
     implementation 'com.github.HBiSoft:PickiT:2.0.3'

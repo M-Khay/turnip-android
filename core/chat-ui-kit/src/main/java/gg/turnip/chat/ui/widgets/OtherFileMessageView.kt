@@ -6,7 +6,6 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
-import android.widget.TextView
 import androidx.databinding.DataBindingUtil
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
@@ -130,7 +129,7 @@ class OtherFileMessageView @JvmOverloads constructor(
 
 
 //        binding?.userName?.text = message.sender
-        MessageCommonUtil.getRoomDisplayName(context,message.role,message.sender,binding?.userName!!)
+        MessageCommonUtil.getUserDisplayName(context,message.role,message.sender,binding?.userName!!)
 
         binding?.timeStamp?.text = DateTimeUtil.getChatMessageTimeStamp(message.clientTimestamp)
         if(!message.deleted)

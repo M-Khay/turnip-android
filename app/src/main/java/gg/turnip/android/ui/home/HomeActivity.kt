@@ -4,12 +4,14 @@ import android.app.AlertDialog
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.res.Configuration
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.view.View
 import android.widget.ImageView
+import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.get
@@ -50,8 +52,12 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.ui.coachmark.AudioIssueCoachmark
 import gg.turnip.streamer.utils.*
+import io.branch.referral.Branch
+import io.branch.referral.BranchError
+import io.branch.referral.validators.IntegrationValidator
 import kotlinx.android.synthetic.main.activity_main.*
 import okhttp3.ResponseBody
+import org.json.JSONObject
 
 
 class HomeActivity : AppCompatActivity(), TurnipActivity {
@@ -94,7 +100,6 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         } catch (ise: IllegalStateException) {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                 ?.logExceptionWithMessage(ise, "HomeActivity OnCreate()")
-
         }
         syncFirebaseToken()
 
@@ -304,6 +309,11 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                         onNewIntent(intent)
                     }
                 }
+                //when user has the app and  he clicks on a deeplink.
+                // when app in in background but running, this method is called from onNewIntent.. otherwise this method is called from onCreate.
+                //
+                //isFromBranchDeepLink()->{
+                //}
                 else -> {
                     when (viewPager.currentItem) {
                         0 -> {
@@ -394,26 +404,13 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         }
 
     private fun initUI(showBottomSheet: Boolean, pendingDynamicLinkData: PendingDynamicLinkData?) {
-
         val adapter = HomeActivityAdapter(this)
         viewPager.adapter = adapter
         if (showBottomSheet && Prefs.getBoolean(Constants.IS_FIRST_TIME_USER) && resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
             showWelcomeBottomSheet()
         }
         Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
-
         viewPager.isUserInputEnabled = false
-        //always open streamer as primary TODO to be removed in future
-        val deepLink = pendingDynamicLinkData?.link
-        if (!(deepLink.toString()
-                .contains(gg.turnip.android.util.Constants.ROOM_DEEP_LINK_HOST) ||
-                    deepLink.toString()
-                        .contains(gg.turnip.android.util.Constants.CLUB_DEEP_LINK_HOST))
-        ) {
-            viewPager.postDelayed({
-                bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
-            }, 100)
-        }
     }
 
     private fun showWelcomeBottomSheet() {
@@ -456,5 +453,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                 .show()
         }
     }
+
+
 
 }

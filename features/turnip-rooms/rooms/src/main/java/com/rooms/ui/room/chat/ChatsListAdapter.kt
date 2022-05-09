@@ -183,8 +183,10 @@ class ChatsListAdapter :
 
     public fun onChatUpdated(message: RoomChatMessage) {
         val index = messageList.indexOfFirst { it.pushKey == message.pushKey }
-        messageList[index] = message
-        notifyItemChanged(index)
+        if (index > -1) {
+            messageList[index] = message
+            notifyItemChanged(index)
+        }
     }
 
 

@@ -6,7 +6,6 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
-import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.databinding.DataBindingUtil
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
@@ -130,7 +129,7 @@ class OtherUserMessageView @JvmOverloads constructor(
             binding!!.message.text = message.message
         }
 //        binding!!.userName.text = message.sender
-        MessageCommonUtil.getRoomDisplayName(context,message.role,message.sender,binding?.userName!!)
+        MessageCommonUtil.getUserDisplayName(context,message.role,message.sender,binding?.userName!!)
 
         Glide.with(binding!!.userImage.context).load(message.profilePic)
             .transform(CenterCrop(), RoundedCorners(56))

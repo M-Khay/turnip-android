@@ -5,6 +5,7 @@ import android.database.Cursor
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -18,8 +19,26 @@ import java.io.File
 import java.io.FileOutputStream
 
 
-object ImageUtil {
+object RoomMediaUtil {
 
+
+    fun getVideoDuration(context: Context, source: Uri): Long? {
+        val retriever = MediaMetadataRetriever()
+        retriever.setDataSource(context, source)
+        val duration = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
+        retriever.release()
+        return duration?.toLongOrNull()
+    }
+
+    fun getVideoResolution(context: Context, source: Uri): Pair<Int,Int>? {
+        val retriever = MediaMetadataRetriever()
+        retriever.setDataSource(context, source)
+        val width: Int =
+            Integer.valueOf(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH))
+        val height: Int =
+            Integer.valueOf(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT))
+        return Pair(width,height)
+    }
     fun getRequestBodyForChatImageUpload(
         context: Context,
         imageUri: Uri,

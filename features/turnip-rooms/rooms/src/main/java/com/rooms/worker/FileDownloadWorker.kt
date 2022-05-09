@@ -26,6 +26,7 @@ import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.ChatMessageType
 import gg.turnip.realtime.firebaseDatabase.data.FileChatMessageData
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
+import gg.turnip.realtime.firebaseDatabase.data.VideoChatMessageData
 import gg.turnip.streamer.network.remote.ResponseHandler
 import kotlinx.coroutines.*
 import okhttp3.ResponseBody
@@ -104,7 +105,27 @@ class FileDownloadWorker(
                         )
                 }
             }
+            ChatMessageType.VIDEO.value->{
+                notificationBuilder.setContentTitle("Downloading File")
+                val notification = notificationBuilder.build()
+
+                val foregroundInfo = ForegroundInfo(NOTIFICATION_ID, notification)
+                setForeground(foregroundInfo)
+                val chatFilesSaved = ChatFilesSaved(pushKey?:"",roomId,DownloadState.DOWNLOADING.value,"")
+                TurnipRoomDatabaseClient.instance.chatFilesSavedDao().insertNewMessage(chatFilesSaved)
+
+                result = scope.async {
+                    TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+                        ?.getVideoFileMessageData(
+                            roomId,
+                            clubId,
+                            objectKey,
+                            fileDataValueEventListener
+                        )
+                }
+            }
             else -> {
+
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
                     ?.getImageMessageData(
                         roomId,
@@ -144,6 +165,31 @@ class FileDownloadWorker(
             try {
                 val data: FileChatMessageData? =
                     snapshot.getValue(FileChatMessageData::class.java)
+                Log.d(TAG, "${data.toString()}")
+                result = scope.async {
+                    val fileName = if(data?.fileName.isNullOrEmpty()){
+                        "Turnip-File-" +
+                                java.lang.Long.toHexString(System.currentTimeMillis())
+                    }else{
+                        data?.fileName?:""
+                    }
+                    downloadAndSaveFile(data?.fileUrl ?: "",fileName)
+                }
+            } catch (e: Exception) {
+                Log.d(TAG, "${e.localizedMessage}")
+
+            }
+        }
+
+        override fun onCancelled(error: DatabaseError) {
+        }
+    }
+
+    private val videoFileDataValueEventListener: ValueEventListener = object : ValueEventListener {
+        override fun onDataChange(snapshot: DataSnapshot) {
+            try {
+                val data: VideoChatMessageData? =
+                    snapshot.getValue(VideoChatMessageData::class.java)
                 Log.d(TAG, "${data.toString()}")
                 result = scope.async {
                     val fileName = if(data?.fileName.isNullOrEmpty()){

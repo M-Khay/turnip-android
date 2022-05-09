@@ -2,13 +2,27 @@ package gg.turnip.chat.ui.util
 
 import android.content.Context
 import android.graphics.drawable.Drawable
-import android.webkit.MimeTypeMap
 import gg.turnip.chat.ui.R
 import java.text.CharacterIterator
 import java.text.StringCharacterIterator
 
 object FileUtil {
 
+    fun convertDurationToHumanReadableFormat(milliSeconds : Long):String{
+        val sec=  milliSeconds/1000
+        val seconds = sec % 60
+        var minutes = sec / 60
+        if (minutes >= 60) {
+            val hours = minutes / 60
+            minutes %= 60
+            if (hours >= 24) {
+                val days = hours / 24
+                return String.format("%d days %02d:%02d:%02d", days, hours % 24, minutes, seconds)
+            }
+            return String.format("%02d:%02d:%02d", hours, minutes, seconds)
+        }
+        return String.format("%02d:%02d", minutes, seconds)
+    }
     fun humanReadableByteCountBin(bytes: Long): String? {
         val absB = if (bytes == Long.MIN_VALUE) Long.MAX_VALUE else Math.abs(bytes)
         if (absB < 1024) {
@@ -85,8 +99,8 @@ object FileUtil {
 
       return   supportedMimeTypes[mimeTypeMap]?.let { context.resources.getDrawable(it) }
 
-
     }
+
 
 //    fun fileIcon(mimeTypeMap: String):Int{
 //        val supportedMimeTypes = mapOf(

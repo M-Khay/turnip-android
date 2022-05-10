@@ -428,6 +428,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         clubDetailsFragmentList.add(ClubRoomsListFragment.newInstance())
         if (clubDetails?.about?.banners?.isNotEmpty() == true) {
             clubDetailsFragmentList.add(SneakPeakFragment.newInstance())
+            sneakPeakTitle.text = clubDetails?.about?.title
             sneakPeakTitle.visibility = View.VISIBLE
         } else {
             sneakPeakTitle.visibility = View.GONE
@@ -435,6 +436,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         if (clubDetails?.leaderBoard?.boards?.isNotEmpty() == true) {
             clubDetailsFragmentList.add(LeaderboardFragment.newInstance())
             leaderboardTitle.visibility = View.VISIBLE
+            leaderboardTitle.text = clubDetails?.leaderBoard?.title
         } else {
             leaderboardTitle.visibility = View.GONE
         }

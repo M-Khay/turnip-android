@@ -393,6 +393,14 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     }
 
     private fun wireListeners() {
+        header.setOnClickListener {
+            findNavController().apply {
+            navigate(RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToClubDetailsFragment(roomInfo?.club?._id?:""))
+               popBackStack(R.id.roomDetailsContainerFragment, true);
+
+
+                }
+        }
         register.setOnClickListener {
             findNavController().navigate(
                 RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomRegistrationFragment(
@@ -568,6 +576,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             }
             if (!roomInfo?.leaderBoard?.imageUrls.isNullOrEmpty()) {
                 leaderboard.visibility = View.VISIBLE
+                leaderboard_text_header.text = roomInfo?.leaderBoard?.title?: "Leaderboard"
                 roomDetailsFragmentList.add(RoomLeaderboardFragment.newInstance())
             }
 

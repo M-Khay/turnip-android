@@ -48,11 +48,11 @@ data class Details(val description: String?,val coverImageUrl : String?): Parcel
 
 @Keep
 @Parcelize
-data class About(val banners: List<Banners>?) :Parcelable, Serializable
+data class About(val banners: List<Banners>?, val title:String) :Parcelable, Serializable
 
 @Keep
 @Parcelize
-data class LeaderBoard(val boards: List<Boards>?):Parcelable,Serializable
+data class LeaderBoard(val boards: List<Boards>?,val title:String):Parcelable,Serializable
 
 @Keep
 @Parcelize

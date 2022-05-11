@@ -9,6 +9,16 @@
     android:paddingBottom="@dimen/twenty_two_dp">
 
     <ImageView
+        android:id="@+id/cover_image"
+        android:layout_width="match_parent"
+        android:scaleType="fitXY"
+        android:visibility="gone"
+        android:layout_height="120dp"
+        app:layout_constraintTop_toTopOf="parent"
+        />
+
+
+    <ImageView
         android:id="@+id/room_image"
         android:layout_width="@dimen/forty_eight_dp"
         android:layout_height="@dimen/forty_eight_dp"
@@ -16,16 +26,19 @@
         android:layout_marginTop="@dimen/sixteen_dp"
         android:src="@drawable/ic_avatar"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toBottomOf="@id/cover_image"
+         />
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginLeft="@dimen/twelve_dp"
+        app:layout_constraintTop_toBottomOf="@id/cover_image"
+
         android:layout_marginTop="@dimen/sixteen_dp"
         android:id="@+id/title_container"
         app:layout_constraintStart_toEndOf="@id/room_image"
-        app:layout_constraintTop_toTopOf="parent">
+        >
 
 
 
@@ -103,7 +116,7 @@
         android:layout_marginTop="@dimen/sixteen_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/cover_image"
         app:srcCompat="@drawable/ic_room_card_share_icon"  />
 
     <LinearLayout

@@ -154,10 +154,15 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
         }
         try_again_btn.setOnClickListener { fetchRoomsList() }
         create_fab.setOnClickListener {
+            if(AuthUtils.isUserTokenPresent()){
+
             if (create_fab_option.visibility == View.VISIBLE) {
                 dismissFab()
             } else {
                 showFab()
+            }
+            }else{
+                initiateLogin(false)
             }
         }
         create_fab_option.findViewById<ConstraintLayout>(R.id.audio_room).setOnClickListener {
@@ -706,12 +711,19 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
     }
 
     override fun onRoomSelected(roomSelected: RoomSelected?, isNewleyCreatedRoom: Boolean) {
-        if (roomSelected == null) {
+        if (AuthUtils.isUserTokenPresent()) {
+            when {
+                roomSelected == null -> {
+                    initiateLogin(false)
+                }
+                isInAnotherRoom(roomSelected.agoraChannel) -> {
+                    showSwitchChannelDialog(roomSelected, isNewleyCreatedRoom)
+                }
+                else -> launchRoomDetails(roomSelected, isNewleyCreatedRoom)
+            }
+        }else{
             initiateLogin(false)
-        } else if (isInAnotherRoom(roomSelected.agoraChannel)) {
-            showSwitchChannelDialog(roomSelected, isNewleyCreatedRoom)
-        } else
-            launchRoomDetails(roomSelected, isNewleyCreatedRoom)
+        }
     }
 
     fun launchRoomDetails(roomSelected: RoomSelected, isNewleyCreatedRoom: Boolean) {

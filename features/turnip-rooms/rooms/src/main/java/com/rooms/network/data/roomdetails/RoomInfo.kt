@@ -183,7 +183,7 @@ data class Fields(
 
 
 @Keep
-data class RoomLeaderBoard(val  imageUrls: List<String>?): Serializable
+data class RoomLeaderBoard(val  imageUrls: List<String>?,val title:String): Serializable
 
 @Keep
 data class WatchParty(val _id : String,val hostUserId : String, val url : String, val title : String,

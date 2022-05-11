@@ -21,7 +21,7 @@
     <string name="welcome_text_sub_heading">Live streaming and engaging with your community is super easy on Turnip</string>
     <string name="welcome_text_point_1">Run community events inside Clubs and Rooms</string>
     <string name="welcome_text_point_2">Stream 1000+ games on Youtube, Facebook, &amp; Twitch</string>
-    <string name="run_clubs">Run Clubs</string>
+    <string name="run_clubs">Clubs</string>
     <string name="facebook_client_token">4e7dabb4811ccbbb6e6e7c7b0f1559c4</string>
 
 </resources>

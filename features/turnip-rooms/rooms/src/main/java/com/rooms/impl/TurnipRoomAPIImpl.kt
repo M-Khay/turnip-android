@@ -33,6 +33,10 @@ class TurnipRoomAPIImpl : TurnipRoomAPI, RoomsApi {
         return RoomsListFragment.dynamicLinkSuccessListener
     }
 
+    override fun getBranchDynamicLickSuccessListener()=
+        RoomsListFragment.branchDeepLinkSuccessListener
+
+
 
     override fun onLoginStateChanged() {
         UserStateManager.onLoginStateChanged()

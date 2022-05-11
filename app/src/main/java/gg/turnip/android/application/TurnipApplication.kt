@@ -40,6 +40,7 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.Analytics.LOW_MEMORY
 import gg.turnip.streamer.utils.Prefs
 import gg.turnip.tunrip_rooms_api.RoomsApi
+import io.branch.referral.Branch
 
 
 class TurnipApplication : Application() {
@@ -93,6 +94,10 @@ class TurnipApplication : Application() {
         setUpAnalytics()
         loggedInSessionCount()
 
+        //if (BuildConfig.DEBUG)
+        //    Branch.enableTestMode()
+        // Branch object initialization
+        Branch.getAutoInstance(this).enableFacebookAppLinkCheck();
     }
 
     private fun loggedInSessionCount() {

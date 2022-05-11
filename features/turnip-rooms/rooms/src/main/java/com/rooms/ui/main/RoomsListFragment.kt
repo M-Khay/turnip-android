@@ -617,6 +617,11 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
                 handleDeeplinkURL(deepLink.toString())
             }
 
+        val branchDeepLinkSuccessListener = { isClubInvite :Boolean, inviteCode: String ->
+            this.isClubInvite  = isClubInvite
+            this.inviteCode = inviteCode
+        }
+
         private fun handleDeeplinkURL(deepLink: String) {
             if (deepLink.contains("club")) {
                 isClubInvite = true

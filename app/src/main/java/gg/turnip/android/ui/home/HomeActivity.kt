@@ -16,6 +16,9 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.get
 import androidx.lifecycle.Observer
+import com.android.installreferrer.api.InstallReferrerClient
+import com.android.installreferrer.api.InstallReferrerClient.InstallReferrerResponse.*
+import com.android.installreferrer.api.InstallReferrerStateListener
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
@@ -67,6 +70,8 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     private var appUpdateType: UpdateType = UpdateType.APP_STORE
     private var firebaseToken: String? = null
 
+    private lateinit var referrerClient: InstallReferrerClient
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -108,6 +113,34 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                 launchPageFromIntent(intent)
             }, 2000)
         }
+
+        referrerClient = InstallReferrerClient.newBuilder(this).build()
+        referrerClient.startConnection(object : InstallReferrerStateListener {
+
+            override fun onInstallReferrerSetupFinished(responseCode: Int) {
+                when (responseCode) {
+                    OK -> {
+                        val value =referrerClient.installReferrer.installReferrer
+                        Toast.makeText(applicationContext,"Referring params : $value",Toast.LENGTH_LONG).show()
+                       Log.d( "InstallReferreAPi" , referrerClient.installReferrer.installReferrer)
+                        // Connection established.
+                    }
+                    FEATURE_NOT_SUPPORTED -> {
+                        // API not available on the current Play Store app.
+                    }
+                    SERVICE_UNAVAILABLE -> {
+                        // Connection couldn't be established.
+                    }
+                }
+            }
+
+            override fun onInstallReferrerServiceDisconnected() {
+                // Try to restart the connection on the next request to
+                // Google Play by calling the startConnection() method.
+            }
+        })
+
+
     }
 
     private fun syncFirebaseToken() {

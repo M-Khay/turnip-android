@@ -16,7 +16,7 @@ class RealtimeDatabaseManager {
         channelKey?.let {
             Log.d(TAG, "unsubscribeToAudioRoom: $channelKey")
             getRoomChildToObserve(it).removeEventListener(childEventListener)
-            getRoomChildToObserve(it).ref.child(userId).removeEventListener(childEventListener)
+            getRoomChildToObserve(channelKey).ref.equalTo(null,userId).removeEventListener(childEventListener)
         }
     }
 
@@ -27,17 +27,8 @@ class RealtimeDatabaseManager {
         childEventListener: ChildEventListener
     ) {
         channelKey?.let {
+            getRoomChildToObserve(channelKey).ref.equalTo(null,userId).addChildEventListener(childEventListener)
             getRoomChildToObserve(channelKey).ref.limitToFirst(memberCount).addChildEventListener(childEventListener)
-            getRoomChildToObserve(channelKey).ref.child(userId).addValueEventListener(object : ValueEventListener {
-                override fun onDataChange(snapshot: DataSnapshot) {
-                    childEventListener.onChildChanged(snapshot,null)
-                }
-
-                override fun onCancelled(error: DatabaseError) {
-                    //nothing
-                }
-
-            })
             Log.d(TAG, "subscribeToAudioRoom: $channelKey")
         }
     }
@@ -625,6 +616,18 @@ class RealtimeDatabaseManager {
         completionListener: OnCompleteListener<DataSnapshot>
     ) {
         getPollsPathForRoom(roomId,clubId)?.ref?.child(pollId)?.get()?.addOnCompleteListener(completionListener)
+    }
+
+    fun subscribeRoomToMemberCount(channelKey: String?, memberCountListener: ValueEventListener) {
+        channelKey?.let {
+            FirebaseDatabase.getInstance().reference.child("channels").child(it).child("totalUserCount").addValueEventListener(memberCountListener)
+        }
+    }
+
+    fun unSubscribeRoomToMemberCount(channelKey: String?, memberCountListener: ValueEventListener) {
+        channelKey?.let {
+            FirebaseDatabase.getInstance().reference.child("channels").child(it).child("totalUserCount").removeEventListener(memberCountListener)
+        }
     }
 
     companion object {

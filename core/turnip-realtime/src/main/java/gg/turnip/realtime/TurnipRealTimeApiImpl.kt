@@ -473,4 +473,18 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
     ) {
         firebaseDatabaseManager.getPollDetails(pollId, clubId, roomId, completionListener)
     }
+
+    override fun subscribeRoomToMemberCount(
+        channelKey: String?,
+        memberCountListener: ValueEventListener
+    ) {
+        firebaseDatabaseManager.subscribeRoomToMemberCount(channelKey,memberCountListener)
+    }
+
+    override fun unSubscribeRoomToMemberCount(
+        channelKey: String?,
+        memberCountListener: ValueEventListener
+    ) {
+        firebaseDatabaseManager.unSubscribeRoomToMemberCount(channelKey,memberCountListener)
+    }
 }

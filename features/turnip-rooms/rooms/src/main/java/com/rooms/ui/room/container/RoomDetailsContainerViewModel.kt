@@ -109,7 +109,9 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
 
     val roomPollsInfo : MutableLiveData<MutableList<PollInfoData>> = MutableLiveData()
 
-    private val MEMBER_LIMIT = (RoomRemoteConfigHelper.getLong(KEY_ROOM_MEMBER_MAX_ITEMS) ?: DEFAULT_MAX_ROOM_ITEMS).toInt()
+    val roomMemberCountLiveData : MutableLiveData<Int> = MutableLiveData()
+
+    val MEMBER_LIMIT = (RoomRemoteConfigHelper.getLong(KEY_ROOM_MEMBER_MAX_ITEMS) ?: DEFAULT_MAX_ROOM_ITEMS).toInt()
 
     fun onCreate() {
         listenForRoomEvents()
@@ -411,6 +413,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToAudioRoomChild(
             channelKey,MEMBER_LIMIT,RoomPrefsUtil.getUID().toString(),roomChildListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToWatchParty(channelKey,watchPartyListener)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeRoomToMemberCount(channelKey,memberCountListener)
     }
 
     fun subscribeToPolls(channelKey: String?,clubId : String?) {
@@ -425,6 +428,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         Log.d(TAG, "unsubscribeToFirebase: ")
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToAudioRoomChild(channelKey,RoomPrefsUtil.getUID().toString(),roomChildListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToWatchParty(channelKey,watchPartyListener)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unSubscribeRoomToMemberCount(channelKey,memberCountListener)
     }
 
     fun updateWatchPartyPlayerInfo(roomId: String, playerInfo: WatchPartyPlayerInfo) {
@@ -432,10 +436,22 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
             ?.updatePlayerInfo(roomId, playerInfo)
     }
 
-    fun getMembersCount() = publisherList.size + audienceList.size
+    fun getMembersCount() : Int= if (roomMemberCountLiveData.value ?: 0 > MEMBER_LIMIT) roomMemberCountLiveData.value!!  else publisherList.size + audienceList.size
 
     val publisherList : MutableList<RoomMemberInfo> = mutableListOf()
     val audienceList : MutableList<RoomMemberInfo> = mutableListOf()
+
+    private val memberCountListener : ValueEventListener = object : ValueEventListener {
+        override fun onDataChange(snapshot: DataSnapshot) {
+            val data = snapshot.getValue(Int::class.java)
+            roomMemberCountLiveData.postValue(data)
+        }
+
+        override fun onCancelled(error: DatabaseError) {
+            Log.e(TAG, "onCancelled: memberCountListener failed", )
+        }
+
+    }
 
     private val roomChildListener : ChildEventListener = object : ChildEventListener {
         override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {

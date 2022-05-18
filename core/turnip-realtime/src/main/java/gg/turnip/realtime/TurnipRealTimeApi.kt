@@ -223,6 +223,9 @@ interface TurnipRealTimeApi {
     fun getPollResponseForUser(pollId : String,clubId: String,roomID: String, userId: String, completeListener: OnCompleteListener<DataSnapshot>)
 
     fun getPollDetails(pollId: String, clubId: String, roomId: String, completionListener: OnCompleteListener<DataSnapshot>)
+
+    fun subscribeRoomToMemberCount(channelKey: String?, memberCountListener: ValueEventListener)
+    fun unSubscribeRoomToMemberCount(channelKey: String?, memberCountListener: ValueEventListener)
 }
 
 interface TurnipRealTimeEventListener {

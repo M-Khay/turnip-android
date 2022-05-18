@@ -302,7 +302,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     ) {
                         onUserImageTap(user, isMuted, roomInfo?.permissions)
                     }
-                }
+                },
+                roomContainerViewModel.MEMBER_LIMIT
             )
             (binding.membersView.itemAnimator as SimpleItemAnimator).supportsChangeAnimations =
                 false
@@ -434,6 +435,11 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
                 }
             }
+        }
+
+        roomContainerViewModel.roomMemberCountLiveData.observe(viewLifecycleOwner) { value ->
+            onMemberCountUpdated()
+            mRooMembersViewAdapter?.onMemberCountUpdated(value)
         }
     }
 

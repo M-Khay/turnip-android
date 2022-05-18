@@ -23,7 +23,8 @@ class RoomMembersViewAdapter(
     var audioVolumeInfo: Map<Int, Int>?,
     var usersAudioOutputVolumeInfo: Map<Int, Int>?,
     private val selfUID: Int,
-    private val listener: RoomMemberEventListener?
+    private val listener: RoomMemberEventListener?,
+    private val memberLimit: Int
 ) : RecyclerView.Adapter<BaseViewHolder>() {
 
     val mItemSpeakingAnimation = getItemAnimation()
@@ -68,6 +69,13 @@ class RoomMembersViewAdapter(
         if (hasAudience) {
             membersToShow.add(RoomMembersInfoWithViewType(RoomMemberViewType.AUDIENCE_HEADER, null))
 
+            if (getAudienceCount() > memberLimit) {
+//                val selfIndex = audienceMembers.indexOfFirst { it.agoraUid == selfUID }
+//                if (selfIndex > 0) {
+//                    val self = audienceMembers[selfIndex]
+//                    audienceMembers.removeAt(selfIndex)
+//                    audienceMembers.add(0,self)
+//                }
 
                 audienceMembers.forEach { data ->
                     membersToShow.add(
@@ -77,6 +85,17 @@ class RoomMembersViewAdapter(
                         )
                     )
                 }
+                membersToShow.add(RoomMembersInfoWithViewType(RoomMemberViewType.AUDIENCE_COUNTER,null))
+            } else {
+                audienceMembers.forEach { data ->
+                    membersToShow.add(
+                        RoomMembersInfoWithViewType(
+                            RoomMemberViewType.AUDIENCE,
+                            data
+                        )
+                    )
+                }
+            }
         }
 
         muteStatusInfo?.let { membersToShow.updateMuteState(it, null) }
@@ -94,7 +113,10 @@ class RoomMembersViewAdapter(
         return membersToShow.size
     }
     
-    fun getAudienceCount() = audienceMembers.size
+    fun getAudienceCount() :Int {
+        return if (firebaseMemberCount > memberLimit) firebaseMemberCount - getPublishersCount() else audienceMembers.size
+    }
+
     fun getPublishersCount() = publisherMembers.size
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
@@ -259,9 +281,20 @@ class RoomMembersViewAdapter(
         return (getAudienceCount() - audienceShown)
     }
 
-    // total minus (audience banner & collapsed item)
-    private fun shownAudienceMembersCount() = itemCount - publisherMembers.size -2
+    //  total minus (audience banner & collapsed item)
+    private fun shownAudienceMembersCount() : Int {
+        return itemCount - publisherMembers.size - 2
+    }
+
+    fun onMemberCountUpdated(value: Int?) {
+        value?.let {
+            firebaseMemberCount = it
+            onCountUpdatedCollapsedMember()
+        }
+    }
+    var firebaseMemberCount : Int = 0
 }
+
 
 
 @Keep

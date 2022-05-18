@@ -12,13 +12,8 @@ import androidx.annotation.Keep
 import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomMemberInfo
-import com.rooms.util.KEY_ROOM_MEMBER_MAX_ITEMS
-import com.rooms.util.KEY_ROOM_MIN_ITEMS
-import com.rooms.util.RoomRemoteConfigHelper
 
 private const val SOUND_THRESHOLD_FOR_SPEECH_INDICATOR = 20
-private const val DEFAULT_MAX_ROOM_ITEMS = 11
-private const val DEFAULT_MIN_ROOM_ITEMS = 8
 
 class RoomMembersViewAdapter(
     val context: Context,
@@ -30,9 +25,6 @@ class RoomMembersViewAdapter(
     private val selfUID: Int,
     private val listener: RoomMemberEventListener?
 ) : RecyclerView.Adapter<BaseViewHolder>() {
-
-    private  val SHOW_LIMIT = (RoomRemoteConfigHelper.getLong(KEY_ROOM_MEMBER_MAX_ITEMS) ?: DEFAULT_MAX_ROOM_ITEMS).toInt()
-    private  val MIN_SHOW = (RoomRemoteConfigHelper.getLong(KEY_ROOM_MIN_ITEMS) ?: DEFAULT_MIN_ROOM_ITEMS).toInt()
 
     val mItemSpeakingAnimation = getItemAnimation()
     private var hasAudience: Boolean = false
@@ -76,24 +68,7 @@ class RoomMembersViewAdapter(
         if (hasAudience) {
             membersToShow.add(RoomMembersInfoWithViewType(RoomMemberViewType.AUDIENCE_HEADER, null))
 
-            if (getAudienceCount() > SHOW_LIMIT) {
-                val selfIndex = audienceMembers.indexOfFirst { it.agoraUid == selfUID }
-                if (selfIndex > 0) {
-                    val self = audienceMembers[selfIndex]
-                    audienceMembers.removeAt(selfIndex)
-                    audienceMembers.add(0,self)
-                }
 
-                audienceMembers.slice(0 until SHOW_LIMIT).forEach { data ->
-                    membersToShow.add(
-                        RoomMembersInfoWithViewType(
-                            RoomMemberViewType.AUDIENCE,
-                            data
-                        )
-                    )
-                }
-                membersToShow.add(RoomMembersInfoWithViewType(RoomMemberViewType.AUDIENCE_COUNTER,null))
-            } else {
                 audienceMembers.forEach { data ->
                     membersToShow.add(
                         RoomMembersInfoWithViewType(
@@ -102,7 +77,6 @@ class RoomMembersViewAdapter(
                         )
                     )
                 }
-            }
         }
 
         muteStatusInfo?.let { membersToShow.updateMuteState(it, null) }
@@ -212,8 +186,8 @@ class RoomMembersViewAdapter(
     }
 
     fun onMemberJoined(memberInfo: RoomMemberInfo) {
-        Log.d(TAG, "onMemberJoined: ${audienceMembers.size}")
-        if (memberInfo.agoraUid == selfUID || getAudienceCount() == SHOW_LIMIT + 1) {
+        Log.d(TAG, "onMemberJoined: $memberInfo ${audienceMembers.size}")
+        if (memberInfo.agoraUid == selfUID) {
             updateMembersView()
             return
         }
@@ -247,7 +221,7 @@ class RoomMembersViewAdapter(
     fun onMemberLeft(memberInfo: RoomMemberInfo) {
         Log.d(TAG, "onMemberLeft: $memberInfo")
         val index = membersToShow.indexOfFirst { it.data?.agoraUid == memberInfo.agoraUid }
-        if (shownAudienceMembersCount() < MIN_SHOW+1 || getCollapsedItemsCount() == 0) {
+        if (getCollapsedItemsCount() == 0) {
             updateMembersView()
             return
         }

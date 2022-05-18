@@ -103,12 +103,12 @@ android {
         jvmTarget = "1.8"
     }
 
-    lintOptions {
-        abortOnError false
-    }
 
     dataBinding {
         enabled = true
+    }
+    lint {
+        abortOnError false
     }
 }
 

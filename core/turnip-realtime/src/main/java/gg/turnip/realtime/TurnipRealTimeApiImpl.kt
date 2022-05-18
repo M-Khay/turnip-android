@@ -60,10 +60,21 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
 
     override fun subscribeToAudioRoomChild(
         channelKey: String?,
+        memberCount: Int,
+        userId: String,
         childEventListener: ChildEventListener
     ) {
-        firebaseDatabaseManager.subscribeToAudioRoomChild(channelKey, childEventListener)
+        firebaseDatabaseManager.subscribeToAudioRoomChild(channelKey,memberCount, userId,childEventListener)
     }
+
+    override fun unsubscribeToAudioRoomChild(
+        channelKey: String?,
+        userId: String,
+        childEventListener: ChildEventListener
+    ) {
+        firebaseDatabaseManager.unsubscribeToAudioRoomChild(channelKey,userId, childEventListener)
+    }
+
 
     override fun subscribeToAudioRoom(
         channelKey: String?,
@@ -77,13 +88,6 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         valueEventListener: ValueEventListener
     ) {
         firebaseDatabaseManager.unsubscribeToAudioRoom(channelKey, valueEventListener)
-    }
-
-    override fun unsubscribeToAudioRoomChild(
-        channelKey: String?,
-        childEventListener: ChildEventListener
-    ) {
-        firebaseDatabaseManager.unsubscribeToAudioRoomChild(channelKey, childEventListener)
     }
 
     override fun subscribeToWatchParty(key: String?, valueEventListener: ValueEventListener) {

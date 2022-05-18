@@ -51,16 +51,5 @@
         tool:text="My  asd fasdf asdfasdf Rooms"
         />
 
-    <TextView
-        android:id="@+id/clubRoomCount"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        style="@style/SpaceMedium14spGreyMediumNormal"
-        app:layout_constraintTop_toBottomOf="@id/clubName"
-        android:lineSpacingExtra="2.4sp"
-        android:gravity="center_horizontal"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintRight_toRightOf="parent"
-        tool:text="View all"
-        />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -5,6 +5,8 @@ import android.widget.ImageView
 import android.widget.TextView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.FitCenter
+import com.bumptech.glide.load.resource.bitmap.GranularRoundedCorners
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomList.OtherRooms
@@ -14,13 +16,17 @@ import com.rooms.network.data.roomdetails.ItemType.ROOM_ENTRY
 import com.rooms.network.data.roomdetails.RegistrationDetails
 import com.rooms.network.data.roomdetails.RegistrationState
 import com.rooms.ui.bottomSheetDialog.DateTimeUtil
+import kotlinx.android.synthetic.main.fragment_chat_room_with_club_item.view.*
+import kotlinx.android.synthetic.main.fragment_chat_room_without_club_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.event_price_container
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.event_prize_tv
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.event_time_container
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.event_time_tv
+import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.poll_tag
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_without_club_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_without_club_item.view.add_members
+import kotlinx.android.synthetic.main.fragment_room_list_all_room_without_club_item.view.iv_cover_image
 import kotlinx.android.synthetic.main.fragment_room_list_header_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.room_image
@@ -271,6 +277,14 @@ class AudioRoomsWithClubViewHolder(
         }
         itemView.live.visibility = if (data.watchParty == null) View.GONE else View.VISIBLE
         itemView.poll_tag.visibility = if (data.activePollList?.isEmpty() == true) View.GONE else View.VISIBLE
+       if( data.details?.coverImageUrl!=null){
+           itemView.cover_image.visibility = View.VISIBLE
+           Glide.with(itemView.context).load(data.details.coverImageUrl)
+               .transform(FitCenter(), GranularRoundedCorners(48f,48f,2f,2f))
+                .into(itemView.cover_image)
+        }else{
+           itemView.cover_image.visibility = View.GONE
+       }
     }
 }
 
@@ -353,7 +367,19 @@ class AudioRoomsWithoutClubViewHolder(
         itemView.add_members.setOnClickListener {
             shareRoomIconSelectedListener(data.name, data.inviteDynamicLink)
         }
+
+       if( data.details?.coverImageUrl!=null) {
+           itemView.iv_cover_image.visibility = View.VISIBLE
+            Glide.with(itemView.context).load(data.details?.coverImageUrl)
+                .transform(FitCenter(), GranularRoundedCorners(48f,48f,2f,2f))
+                .into(itemView.iv_cover_image)
+        }else{
+
+               itemView.iv_cover_image.visibility = View.GONE
+       }
+
     }
+
 }
 
 
@@ -442,6 +468,15 @@ class ChatRoomsWithClubViewHolder(
         }
         itemView.poll_tag.visibility = if (data.activePollList?.isEmpty() == true) View.GONE else View.VISIBLE
 
+        if(data.details?.coverImageUrl!=null) {
+            itemView.cover_image_chat_room.visibility = View.VISIBLE
+            Glide.with(itemView.context).load(data.details.coverImageUrl)
+                .transform(FitCenter(), GranularRoundedCorners(48f,48f,2f,2f))
+                .into(itemView.cover_image_chat_room)
+        }else{
+            itemView.cover_image_chat_room.visibility = View.GONE
+
+        }
 //        itemView.live.visibility = if (data.watchParty == null) View.GONE else View.VISIBLE
     }
 }
@@ -515,6 +550,16 @@ class ChatRoomsWithoutClubViewHolder(
         }
         itemView.add_members.setOnClickListener {
             shareRoomIconSelectedListener(data.name, data.inviteDynamicLink)
+        }
+
+        if(data.details?.coverImageUrl!=null) {
+            itemView.iv_cover_image_chat_room.visibility = View.VISIBLE
+            Glide.with(itemView.context).load(data.details.coverImageUrl)
+                .transform(FitCenter(), GranularRoundedCorners(48f,48f,2f,2f))
+                .into(itemView.iv_cover_image_chat_room)
+        }else{
+            itemView.iv_cover_image_chat_room.visibility = View.GONE
+
         }
     }
 }

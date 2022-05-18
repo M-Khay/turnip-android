@@ -117,6 +117,7 @@ object AnalyticsApiImpl : AnalyticsApi {
             property.forEach {
                 param(it.key, it.value)
             }
+            param("timestamp",System.currentTimeMillis())
         }
     }
 

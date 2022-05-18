@@ -44,6 +44,7 @@ import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.Analytics
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.RoomCommonUtil
+import com.rooms.util.RoomPrefsUtil
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.realtime.EventType
@@ -89,6 +90,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         clubDetails?.let {
             val properties = listOf<Property>(
                 Property("club_id", it._id ),
+                Property("user_id", RoomPrefsUtil.getUserId())
             )
             AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_OPEN_CLUB, properties)
         }
@@ -428,6 +430,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         clubDetailsFragmentList.add(ClubRoomsListFragment.newInstance())
         if (clubDetails?.about?.banners?.isNotEmpty() == true) {
             clubDetailsFragmentList.add(SneakPeakFragment.newInstance())
+            sneakPeakTitle.text = clubDetails?.about?.title
             sneakPeakTitle.visibility = View.VISIBLE
         } else {
             sneakPeakTitle.visibility = View.GONE
@@ -435,6 +438,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         if (clubDetails?.leaderBoard?.boards?.isNotEmpty() == true) {
             clubDetailsFragmentList.add(LeaderboardFragment.newInstance())
             leaderboardTitle.visibility = View.VISIBLE
+            leaderboardTitle.text = clubDetails?.leaderBoard?.title
         } else {
             leaderboardTitle.visibility = View.GONE
         }

@@ -51,6 +51,7 @@ import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.AudioRoomCommonUtils.clientRole
 import com.rooms.util.AudioRoomCommonUtils.isAdminOrOwner
 import com.rooms.util.RoomPrefsUtil.getUID
+import com.rooms.util.RoomPrefsUtil.getUserId
 import com.skydoves.balloon.Balloon
 import com.skydoves.balloon.balloon
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -898,7 +899,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             val properties = listOf<Property>(
                 Property("club_id", it.club?._id ?: ""),
                 Property("room_id", it._id),
-                Property("current_users", roomContainerViewModel.getMembersCount().toString())
+                Property("current_users", roomContainerViewModel.getMembersCount().toString()),
+                Property("user_id", getUserId())
             )
             AnalyticsApiImpl.trackOnFirebase(
                 requireContext(),

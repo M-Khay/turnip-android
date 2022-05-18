@@ -295,6 +295,11 @@ class RoomInfoFragment : BaseNavFragment(),
     }
 
     fun wireListeners() {
+        club_header_container.setOnClickListener {
+            findNavController().apply {
+                navigate(RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToClubDetailsFragment(roomInfo?.club?._id?:""))
+            }
+        }
         add_edit_details.setOnClickListener {
             RoomInfoContainerDialogFragment.newInstance(roomInfo)
                 .show(childFragmentManager, tag)

@@ -54,6 +54,7 @@ import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.Analytics
 import com.rooms.util.AudioRoomCommonUtils
+import com.rooms.util.RoomPrefsUtil
 import com.turnipstyle.util.RandomUtils
 import com.turnipstyle.util.RandomUtils.isLandscapeMode
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -123,7 +124,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             if(roomInfo?.roomType == RoomType.CHAT.value) {
                 val properties = listOf<Property>(
                     Property("club_id", roomInfo?.club?._id ?: ""),
-                    Property("room_id", roomInfo?._id?:"")
+                    Property("room_id", roomInfo?._id?:""),
+                    Property("user_id", RoomPrefsUtil.getUserId())
                 )
                 AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_LEAVE_CHATROOM, properties)
 
@@ -393,6 +395,14 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     }
 
     private fun wireListeners() {
+        header.setOnClickListener {
+            findNavController().apply {
+            navigate(RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToClubDetailsFragment(roomInfo?.club?._id?:""))
+               popBackStack(R.id.roomDetailsContainerFragment, true);
+
+
+                }
+        }
         register.setOnClickListener {
             findNavController().navigate(
                 RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToRoomRegistrationFragment(
@@ -568,6 +578,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             }
             if (!roomInfo?.leaderBoard?.imageUrls.isNullOrEmpty()) {
                 leaderboard.visibility = View.VISIBLE
+                leaderboard_text_header.text = roomInfo?.leaderBoard?.title?: "Leaderboard"
                 roomDetailsFragmentList.add(RoomLeaderboardFragment.newInstance())
             }
 

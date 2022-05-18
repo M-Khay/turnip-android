@@ -39,6 +39,7 @@ import com.rooms.service.event.*
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.util.Analytics
 import com.rooms.util.AudioRoomCommonUtils.clientRole
+import com.rooms.util.RoomPrefsUtil
 import com.turnip.rooms_api.RoomManager
 import com.turnip.rooms_api.RoomManager.Companion.AGORA_CLIENT_ROLE_AUDIENCE
 import com.turnip.rooms_api.listener.RoomAPIListener
@@ -859,7 +860,8 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             val properties = listOf<Property>(
                 Property("club_id", mClubId),
                 Property("room_id", mRoomId),
-                Property("current_users", getMemberCount().toString())
+                Property("current_users", getMemberCount().toString()),
+                Property("user_id", RoomPrefsUtil.getUserId())
             )
             AnalyticsApiImpl.trackOnFirebase(
                 baseContext,

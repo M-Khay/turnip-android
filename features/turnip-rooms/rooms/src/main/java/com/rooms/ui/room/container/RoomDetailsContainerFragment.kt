@@ -54,6 +54,7 @@ import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.Analytics
 import com.rooms.util.AudioRoomCommonUtils
+import com.rooms.util.RoomPrefsUtil
 import com.turnipstyle.util.RandomUtils
 import com.turnipstyle.util.RandomUtils.isLandscapeMode
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -123,7 +124,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             if(roomInfo?.roomType == RoomType.CHAT.value) {
                 val properties = listOf<Property>(
                     Property("club_id", roomInfo?.club?._id ?: ""),
-                    Property("room_id", roomInfo?._id?:"")
+                    Property("room_id", roomInfo?._id?:""),
+                    Property("user_id", RoomPrefsUtil.getUserId())
                 )
                 AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_LEAVE_CHATROOM, properties)
 

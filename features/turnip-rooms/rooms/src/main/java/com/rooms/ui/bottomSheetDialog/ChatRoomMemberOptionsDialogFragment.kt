@@ -16,10 +16,11 @@ import kotlinx.android.synthetic.main.bottomsheet_chat_room_memeber_option.*
 
 
 class ChatRoomMemberOptionsDialogFragment(
-    val chatMessage: RoomChatMessage,
+    val chatMessage: RoomChatMessage?,
     val permissions: List<String>?
 ) : BottomSheetDialogFragment() {
 
+    constructor(): this(null,null)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.MyBottomSheetDialogTheme)
@@ -43,17 +44,17 @@ class ChatRoomMemberOptionsDialogFragment(
     private fun wireListeners() {
 
         remove_container.setOnClickListener {
-            (parentFragment as? RoomChatFragment)?.kickUser(userId = chatMessage.senderId)
+            (parentFragment as? RoomChatFragment)?.kickUser(userId = chatMessage?.senderId?:"")
             dismiss()
 
         }
         report_container.setOnClickListener {
-            (parentFragment as? RoomChatFragment)?.reportUser(userId = chatMessage.senderId)
+            (parentFragment as? RoomChatFragment)?.reportUser(userId = chatMessage?.senderId?:"")
             dismiss()
         }
 
         ban_container.setOnClickListener {
-            (parentFragment as? RoomChatFragment)?.banUser(userId = chatMessage.senderId)
+            (parentFragment as? RoomChatFragment)?.banUser(userId = chatMessage?.senderId?:"")
             dismiss()
         }
 
@@ -67,7 +68,7 @@ class ChatRoomMemberOptionsDialogFragment(
         }
 
         block_container.setOnClickListener {
-            (parentFragment as? RoomChatFragment)?.blockUser(chatMessage.sender)
+            (parentFragment as? RoomChatFragment)?.blockUser(chatMessage?.sender?:"")
             dismiss()
         }
 
@@ -75,10 +76,10 @@ class ChatRoomMemberOptionsDialogFragment(
     }
 
     private fun setupView() {
-        Glide.with(requireContext()).load(chatMessage.profilePic)
+        Glide.with(requireContext()).load(chatMessage?.profilePic)
             .transform(CenterCrop(), RoundedCorners(40))
             .into(user_image)
-        user_name.text = chatMessage.sender
+        user_name.text = chatMessage?.sender
 //
 //        if (RoomCommonUtils.hasChangeClubRolePermission(permissions ?: emptyList())) {
 //            club_role_container.visibility = View.VISIBLE

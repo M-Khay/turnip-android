@@ -21,9 +21,11 @@ interface RoomSwitchConfirmationListener {
 }
 
 class RoomSwitchConfirmationDialogFragment(
-    private val roomSelected: RoomSelected,
-    private val roomSwitchConfirmationListener: RoomSwitchConfirmationListener
+    private val roomSelected: RoomSelected?,
+    private val roomSwitchConfirmationListener: RoomSwitchConfirmationListener?
 ) : BottomSheetDialogFragment() {
+
+    constructor(): this(null,null)
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -57,7 +59,10 @@ class RoomSwitchConfirmationDialogFragment(
     }
 
     private fun onRoomSwitchConfirmed() {
-        roomSwitchConfirmationListener.onConfirmed(roomSelected)
+        roomSelected?.let {
+
+        roomSwitchConfirmationListener?.onConfirmed(roomSelected)
+        }
 //        (parentFragment as? RoomsListFragment)?.launchRoomDetails(roomSelected)
         dismiss()
     }

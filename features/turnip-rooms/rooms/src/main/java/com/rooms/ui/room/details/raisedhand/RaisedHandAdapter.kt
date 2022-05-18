@@ -14,7 +14,7 @@ import com.rooms.network.data.roomdetails.RoomMemberInfo
 
 class RaisedHandAdapter(val context: Context,
                         val members : List<RoomMemberInfo>,
-                        private val itemClickListener: ItemClickListener) : RecyclerView.Adapter<RaisedHandAdapter.MemberViewHolder>(){
+                        private val itemClickListener: ItemClickListener?) : RecyclerView.Adapter<RaisedHandAdapter.MemberViewHolder>(){
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MemberViewHolder {
         val itemView = LayoutInflater.from(parent.context)
@@ -32,7 +32,7 @@ class RaisedHandAdapter(val context: Context,
     class MemberViewHolder(
         val view: View,
         val context: Context,
-        private val itemClickListener: ItemClickListener
+        private val itemClickListener: ItemClickListener?
     ) : RecyclerView.ViewHolder(view) {
 
         fun onBind(roomMemberInfo: RoomMemberInfo) {
@@ -50,7 +50,7 @@ class RaisedHandAdapter(val context: Context,
                 speakerIcon.setOnClickListener {
                     val nextState = roomMemberInfo.publisher.not()
                     speakerIcon.isSelected = nextState
-                    itemClickListener.makeSpeakerClicked(roomMemberInfo)
+                    itemClickListener?.makeSpeakerClicked(roomMemberInfo)
                     roomMemberInfo.publisher = nextState
                 }
         }

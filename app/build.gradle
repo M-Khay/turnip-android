@@ -156,8 +156,8 @@ dependencies {
     // Import the BoM for the Firebase platform, you dont need to add version number for any firebase library used in this module.
     implementation platform("com.google.firebase:firebase-bom:$rootProject.firebase_version")
 
-
-    // Branch sdk
+    implementation("com.android.installreferrer:installreferrer:2.2")
+    compile 'com.google.android.gms:play-services-analytics:11.8.0'
     implementation 'io.branch.sdk.android:library:5.+'
 
     implementation 'com.google.firebase:firebase-analytics-ktx'

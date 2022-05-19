@@ -90,6 +90,7 @@ import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_room_chat.*
 import kotlinx.android.synthetic.main.room_chat_pinned.*
 import kotlinx.coroutines.async
+import org.intellij.lang.annotations.RegExp
 import java.io.File
 
 class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottomSheetListener {
@@ -605,9 +606,13 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     fun containsLink(input: String): Boolean {
         var result = false
+        var reg =  Regex("([a-zA-Z0-9]+://)?([a-zA-Z0-9_]+:[a-zA-Z0-9_]+@)?([a-zA-Z0-9.-]+\\.[A-Za-z]{2,4})(:[0-9]+)?(/.*)?")
+        if(reg.containsMatchIn(input)){
+            result = true
+        }
         val parts = input.split("\\s+".toRegex()).toTypedArray()
         for (item in parts) {
-            if (Patterns.WEB_URL.matcher(item).matches()) {
+            if (Patterns.WEB_URL.matcher(input).matches()) {
                 result = true
                 break
             }

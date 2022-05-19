@@ -15,8 +15,9 @@ import com.rooms.util.AudioRoomCommonUtils
 import kotlinx.android.synthetic.main.bottomsheet_club_member_options.*
 import kotlinx.android.synthetic.main.item_members_list_view.view.*
 
-class ClubOptionsBottomSheet(private val member: RoomMemberInfo, private val isOwner : Boolean) : BottomSheetDialogFragment() {
+class ClubOptionsBottomSheet(private val member: RoomMemberInfo?, private val isOwner : Boolean?) : BottomSheetDialogFragment() {
 
+    constructor(): this(null, null)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, gg.turnip.streamer.R.style.BottomSheetDialog)
@@ -33,8 +34,8 @@ class ClubOptionsBottomSheet(private val member: RoomMemberInfo, private val isO
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        if (isOwner) {
-            if (AudioRoomCommonUtils.isAdminOrOwner(member.role)) {
+        if (isOwner == true) {
+            if (AudioRoomCommonUtils.isAdminOrOwner(member?.role)) {
                 makeAdmin.visibility = View.GONE
                 removeAdmin.visibility = View.VISIBLE
             } else {
@@ -46,9 +47,9 @@ class ClubOptionsBottomSheet(private val member: RoomMemberInfo, private val isO
             removeAdmin.visibility = View.GONE
         }
 
-        AudioRoomCommonUtils.getRoomDisplayName(requireContext(),member.role,member.firstName,tvUserName)
+        AudioRoomCommonUtils.getRoomDisplayName(requireContext(),member?.role?:"",member?.firstName?:"",tvUserName)
 
-        Glide.with(requireContext()).load(member.profilePicUrl)
+        Glide.with(requireContext()).load(member?.profilePicUrl)
             .error(Glide.with(requireContext()).load(R.drawable.room_member_placeholder)
                 .transform(CenterCrop(), RoundedCorners(48)))
             .transform(CenterCrop(), RoundedCorners(48))
@@ -59,17 +60,17 @@ class ClubOptionsBottomSheet(private val member: RoomMemberInfo, private val isO
 
     private fun wireListeners() {
         makeAdmin.setOnClickListener {
-            (parentFragment as? ClubMembersFragment)?.updateUserRole(member.id, true)
+            (parentFragment as? ClubMembersFragment)?.updateUserRole(member?.id?:"", true)
             dismiss()
         }
 
         removeAdmin.setOnClickListener {
-            (parentFragment as? ClubMembersFragment)?.updateUserRole(member.id, false)
+            (parentFragment as? ClubMembersFragment)?.updateUserRole(member?.id?:"", false)
             dismiss()
         }
 
         removeFromClub.setOnClickListener {
-            (parentFragment as? ClubMembersFragment)?.removeMemberFromRoom(member.id)
+            (parentFragment as? ClubMembersFragment)?.removeMemberFromRoom(member?.id?:"")
             dismiss()
         }
     }

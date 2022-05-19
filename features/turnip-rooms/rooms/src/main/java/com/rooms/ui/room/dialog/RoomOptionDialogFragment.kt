@@ -11,10 +11,11 @@ import com.rooms.util.AudioRoomCommonUtils
 import kotlinx.android.synthetic.main.dialog_room_detials_options.*
 
 class RoomOptionDialogFragment(
-    private val permissionList: List<String>, private val roomType: RoomType,
-    val listener: RoomOptionDialogListener
+    private val permissionList: List<String>?, private val roomType: RoomType?,
+    val listener: RoomOptionDialogListener?
 ) : DialogFragment() {
 
+    constructor():this(null,null,null)
     interface RoomOptionDialogListener {
         fun deleteRoom()
         fun shareRoomInvite()
@@ -51,65 +52,65 @@ class RoomOptionDialogFragment(
         }
 
         delete_room.setOnClickListener {
-            listener.deleteRoom()
+            listener?.deleteRoom()
             dismiss()
         }
 
         share_room.setOnClickListener {
-            listener.shareRoomInvite()
+            listener?.shareRoomInvite()
             dismiss()
         }
 
         room_members.setOnClickListener {
-            listener.showRoomMembersList()
+            listener?.showRoomMembersList()
             dismiss()
         }
 
         edit_room.setOnClickListener {
-            listener.editRoom()
+            listener?.editRoom()
             dismiss()
         }
 
         audio_lobby_settings.setOnClickListener {
-            listener.audioLobbySettingsClicked()
+            listener?.audioLobbySettingsClicked()
             dismiss()
         }
         report_room.setOnClickListener {
-            listener.reportRoom()
+            listener?.reportRoom()
         }
         chat_settings.setOnClickListener {
-            listener.chatSettingsClicked()
+            listener?.chatSettingsClicked()
             dismiss()
         }
         room_audit.setOnClickListener {
-            listener.auditLogClicked()
+            listener?.auditLogClicked()
             dismiss()
         }
         tv_view_files.setOnClickListener {
-            listener.viewAllFilesClicked()
+            listener?.viewAllFilesClicked()
             dismiss()
         }
 
         tv_view_images.setOnClickListener {
-            listener.viewAllImagesClicked()
+            listener?.viewAllImagesClicked()
             dismiss()
         }
 
         viewAllPoll.setOnClickListener {
-            listener.onClickedViewAllPoll()
+            listener?.onClickedViewAllPoll()
             dismiss()
         }
     }
 
     private fun setupView() {
-        if (AudioRoomCommonUtils.hasDeleteRoomPermission(permissionList.toList())) {
+        if (AudioRoomCommonUtils.hasDeleteRoomPermission(permissionList?.toList())) {
             delete_room.visibility = View.VISIBLE
         } else {
             delete_room.visibility = View.GONE
             delete_icon.visibility = View.GONE
 
         }
-        if (AudioRoomCommonUtils.hasFetchMemberPermission(permissionList.toList())) {
+        if (AudioRoomCommonUtils.hasFetchMemberPermission(permissionList?.toList())) {
             room_members.visibility = View.VISIBLE
         } else {
             room_members.visibility = View.GONE

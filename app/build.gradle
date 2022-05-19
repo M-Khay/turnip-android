@@ -166,6 +166,7 @@ dependencies {
     implementation 'com.google.firebase:firebase-analytics-ktx'
     implementation 'com.google.firebase:firebase-messaging'
     implementation 'com.google.android.gms:play-services-tagmanager:18.0.1'
+    implementation 'com.google.android.gms:play-services-analytics:18.0.1'
 
 
     implementation "androidx.viewpager2:viewpager2:1.0.0"

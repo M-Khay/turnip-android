@@ -196,6 +196,15 @@
             </intent-filter>
         </service>
 
+        <service android:name="com.google.android.gms.tagmanager.InstallReferrerService" />
+        <receiver
+            android:name="com.google.android.gms.tagmanager.InstallReferrerReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.android.vending.INSTALL_REFERRER" />
+            </intent-filter>
+        </receiver>
+
         <!-- Branch -->
         <meta-data
             android:name="io.branch.sdk.BranchKey"

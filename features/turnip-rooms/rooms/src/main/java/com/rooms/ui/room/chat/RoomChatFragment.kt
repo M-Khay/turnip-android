@@ -291,7 +291,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
                         val properties = listOf<Property>(
                             Property("club_id", roomInfo?.club?._id ?: ""),
-                            Property("room_id", roomInfo?._id ?: "")
+                            Property("room_id", roomInfo?._id ?: ""),
+                            Property("user_id", RoomPrefsUtil.getUserId())
                         )
                         AnalyticsApiImpl.trackOnFirebase(
                             requireContext(),
@@ -690,7 +691,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         roomInfo?.let {
             val properties = listOf<Property>(
                 Property("club_id", it.club?._id ?: ""),
-                Property("room_id", it._id)
+                Property("room_id", it._id),
+                Property("user_id", RoomPrefsUtil.getUserId())
             )
             if (roomInfo?.roomType == RoomType.CHAT.value) {
                 AnalyticsApiImpl.trackOnFirebase(

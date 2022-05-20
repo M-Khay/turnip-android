@@ -217,7 +217,7 @@ class RoomMembersViewAdapter(
             updateMembersView()
             return
         }
-        if (memberInfo.publisher.not() && getItemViewType(itemCount-1) == RoomMemberViewType.AUDIENCE_COUNTER.value){
+        if (memberInfo.publisher.not() && itemCount > 0 && getItemViewType(itemCount-1) == RoomMemberViewType.AUDIENCE_COUNTER.value){
             onCountUpdatedCollapsedMember()
             return
         }

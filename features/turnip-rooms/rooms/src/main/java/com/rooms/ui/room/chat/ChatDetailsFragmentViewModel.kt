@@ -161,6 +161,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
             Log.d(TAG, "onChildRemoved:  $data")
             messages.find { it.pushKey == data?.pushKey }?.let {
                 messages.remove(it)
+                chatEventListener?.onChatDeleted(it)
             }
         }
 

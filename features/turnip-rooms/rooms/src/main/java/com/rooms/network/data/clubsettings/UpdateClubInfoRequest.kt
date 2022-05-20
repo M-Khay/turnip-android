@@ -6,4 +6,4 @@ import androidx.annotation.Keep
 data class UpdateClubInfoRequest(val data : UpdateClubRequestBody)
 
 @Keep
-data class UpdateClubRequestBody(val type : String, val name : String, val thumbnailUrl : String)
+data class UpdateClubRequestBody(val type : String, val name : String, val thumbnailUrl : String?)

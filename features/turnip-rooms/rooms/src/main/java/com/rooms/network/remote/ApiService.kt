@@ -29,6 +29,7 @@ import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.remote.data.*
 import com.rooms.network.reportUser.ReportUserRequest
+import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
@@ -230,13 +231,36 @@ interface ApiService {
     ): Response<Any>
 
     @GET(ApiConstant.GET_UPLOAD_URL)
-    suspend fun getUploadUrl(
+    suspend fun getChatFileUploadUrl(
         @Query("mimeType") mimeType : String,
         @Query("size") size : Long,
         @Query("reason") reason : String,
         @Query("roomId") roomId : String,
         @Query("clubId") clubId : String)
     : Response<ChatImageUploadUrlResponse>
+
+    @GET(gg.turnip.streamer.network.remote.ApiConstant.GET_UPLOAD_URL)
+    suspend fun getUploadUrl(
+        @Query("mimeType") mimeType : String,
+        @Query("size") size : Long,
+        @Query("reason") reason : String): Response<GetOverlayUrlResponse>
+
+    @GET(gg.turnip.streamer.network.remote.ApiConstant.GET_UPLOAD_URL)
+    suspend fun getUploadUrlForClubImage(
+        @Query("mimeType") mimeType : String,
+        @Query("size") size : Long,
+        @Query("reason") reason : String,
+        @Query("clubId") clubId : String
+
+    ): Response<GetOverlayUrlResponse>
+
+    @GET(gg.turnip.streamer.network.remote.ApiConstant.GET_UPLOAD_URL)
+    suspend fun getUploadUrlForRoomImage(
+        @Query("mimeType") mimeType : String,
+        @Query("size") size : Long,
+        @Query("reason") reason : String,
+        @Query("roomId") roomId : String
+    ): Response<GetOverlayUrlResponse>
 
     @PUT
     suspend fun uploadImageChat(

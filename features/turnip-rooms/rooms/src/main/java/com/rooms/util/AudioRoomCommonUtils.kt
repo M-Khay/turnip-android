@@ -185,7 +185,7 @@ object AudioRoomCommonUtils {
 
     fun clientRole(roomInfo : RoomInfo?): Int {
         roomInfo?.let {
-            if (isAdminOrOwner(it.role) || it.hasAudience.not() || roomInfo.publisher == true) {
+            if (isAdminOrOwner(it.role) || it.hasAudience.not() || roomInfo.publisher) {
                 return RoomManager.AGORA_CLIENT_ROLE_BROADCASTER
             }
             if (it.hasAudience)

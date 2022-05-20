@@ -6,18 +6,19 @@ import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.clubsettings.UpdateClubRequestBody
 import com.rooms.network.data.roomdetails.RoomMembersResponse
-import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
-import com.rooms.network.data.roomsettings.UpdateRoomRequestBody
 import com.rooms.network.remote.ApiClient
-import com.rooms.service.event.RoomEvent
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
+import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
 import gg.turnip.streamer.network.remote.ApiConstant
+import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.utils.Log
@@ -25,6 +26,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import java.io.File
 import kotlin.coroutines.CoroutineContext
 
 class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context) {
@@ -153,32 +155,7 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
         }
     }
 
-    fun updateClubDetails(clubId: String,context: Context, roomName : String, thumbnail : String) {
-        scope.launch(ApiConstant.context) {
-            try {
-                val data =
-                    StatefulResponseHandler(_clubDetailsUpdateResponse) {
-                        repository.updateClubDetails(
-                            clubId,
-                            UpdateClubInfoRequest(
-                                UpdateClubRequestBody(
-                                    "Club",
-                                    roomName,
-                                    thumbnail
-                                )
-                            )
-                        )
-                    }.handleResponse(
-                        context
-                    )
-                Log.d("updateRoomDetails", data.toString())
-            } catch (e: Exception) {
-                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
-                    ?.logExceptionWithMessage(e, "API : /api/v1/clubs/{clubId}")
 
-            }
-        }
-    }
 
     fun updateRole(clubId: String, userId: String, request: UpdateClubDetailsRequest) {
         scope.launch(ApiConstant.context) {
@@ -197,4 +174,5 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
             }
         }
     }
+
 }

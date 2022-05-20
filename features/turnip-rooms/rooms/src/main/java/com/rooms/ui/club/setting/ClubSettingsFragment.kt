@@ -1,15 +1,22 @@
 package com.rooms.ui.club.setting
 
+import android.Manifest
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.engine.DiskCacheStrategy
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
+import com.esafirm.imagepicker.features.*
+import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
@@ -18,19 +25,40 @@ import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.club.ClubDetailsViewModel
 import com.rooms.ui.settings.RoomSettingsFragment
+import com.rooms.util.RoomCommonUtil
+import com.rooms.util.RoomMediaUtil
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
+import gg.turnip.streamer.utils.ImageUtil
+import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.fragment_club_settings.*
 import kotlinx.android.synthetic.main.fragment_club_settings.back_icon
 import kotlinx.android.synthetic.main.fragment_club_settings.profile_icon
+import java.io.File
 
 class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.CreateNewRoomListener {
 
     private val viewModel: ClubDetailsViewModel by viewModels(ownerProducer = {requireActivity()})
+    private val clubSettingViewModel: ClubSettingsViewModel by viewModels()
     private var clubDetails : ClubDetails? = null
+    private var imagePickerLauncher: ImagePickerLauncher? = null
+    private var newClubImageUrl :String?= null
 
+    var selectedImage: Image? = null
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        imagePickerLauncher = registerImagePicker {
+            val firstImage = it.firstOrNull() ?: return@registerImagePicker
+            selectedImage = firstImage
+            RoomCommonUtil.getRequestBodyForClubImageUpload(requireContext(), selectedImage?.uri,"clubThumbnail", clubDetails?._id)?.let {
+                clubSettingViewModel.getClubImageUploadUrl(it)
+            }
+
+        }
+    }
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -52,32 +80,89 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun initListeners() {
-        back_icon.setOnClickListener { findNavController().popBackStack() }
+        back_icon.setOnClickListener {
+            updateClubDetailsAndGoBack()
+        }
 
-        profile_icon.setOnClickListener {
-            onProfileIconClicked()
+        club_image.setOnClickListener {
+            onClubIconClicked()
         }
-        club_name.setOnFocusChangeListener { v, hasFocus ->
-            if (!hasFocus) {
-                updateClubName(club_name.text)
-            }
-        }
+//        club_name.setOnFocusChangeListener { v, hasFocus ->
+//            if (!hasFocus) {
+//                updateClubDetailsAndGoBack()
+//            }
+//        }
     }
 
-    private fun updateClubName(text: CharSequence?) {
-        text?.let { name ->
+    private fun updateClubDetailsAndGoBack() {
+       val clubName =  club_name.text
+        clubName?.let { clubName ->
             clubDetails?.let {
-                viewModel.updateClubDetails(it._id, requireContext(), name.toString(), it.thumbnailUrl)
+                clubSettingViewModel.updateClubDetails(it._id, requireContext(), clubName.toString(), newClubImageUrl?.split("?")?.get(0))
             }
         }
     }
 
-    private fun onProfileIconClicked() {
+    private fun onClubIconClicked() {
+        if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
+                requireContext(),
+                listOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            )
+        ) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                PermissionHelper.requestPermissions(
+                    requireParentFragment().requireParentFragment(),
+                    listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
+                    PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
+                ) {
+                    PermissionConfirmationDialog.getInstance(
+                        "Require Read External Storage permission to let you select thumbnail image from your phone",
+                        it
+                    ).show(
+                        requireParentFragment().requireParentFragment().childFragmentManager,
+                        "Permission Dialog"
+                    )
+                }
+            }
+        } else {
+            imagePickerLauncher?.launch(
+                ImagePickerConfig {
+                    theme = gg.turnip.streamer.R.style.ImageSelectorTheme
+                    mode = ImagePickerMode.SINGLE
+                    returnMode =
+                        ReturnMode.NONE // set whether pick action or camera action should return immediate result or not. Only works in single mode for image picker
+                    isFolderMode = true // set folder mode (false by default)
+                    folderTitle = "Folder" // folder selection title
+                    imageTitle = "Tap to select" // image selection title
+                    doneButtonText = "DONE"
+                    isShowCamera = false
+                    isIncludeAnimation = true
 
+                    // done button text
+                }
+            )
+        }
     }
 
     private fun wireObservers() {
 
+        clubSettingViewModel.uploadImageUrl.observe(viewLifecycleOwner) {
+            val selectedProfilePic =  File(selectedImage?.path)
+            clubSettingViewModel.uploadClubImage(it.data?.uploadUrl,selectedProfilePic)
+
+        }
+
+        clubSettingViewModel.imageUploadResult.observe(viewLifecycleOwner){
+            if(it){
+                newClubImageUrl= clubSettingViewModel.uploadImageUrl.value?.data?.uploadUrl
+                Glide.with(requireContext()).load(newClubImageUrl?.split("?")?.get(0))
+                    .fitCenter()
+                    .error(gg.turnip.streamer.R.drawable.ic_turnip_icon_rounded)
+                    .transform(CenterCrop(), RoundedCorners(72))
+                    .placeholder(gg.turnip.streamer.R.drawable.ic_turnip_icon_rounded)
+                    .into(club_image as ImageView)
+            }
+        }
         viewModel.clubDetails.observe(
             viewLifecycleOwner,
             Observer<StatefulResult<ClubDetailsResponse>> { state ->
@@ -95,12 +180,14 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 }
             })
 
-        viewModel.clubDetailsUpdateResponse.observe(
+        clubSettingViewModel.clubDetailsUpdateResponse.observe(
             viewLifecycleOwner,
             Observer<StatefulResult<Any>> { state ->
                 when (state) {
                     is Success<Any> -> {
-                        viewModel.getClubDetails(clubDetails!!._id)
+//                        viewModel.getClubDetails(clubDetails!!._id)
+                        findNavController().popBackStack()
+
                     }
                     is Loading -> {
                         Log.d(RoomSettingsFragment.TAG, "club delete Loading ")
@@ -117,7 +204,7 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             clubDetails?.let {
                 club_name.text = it.name
                 Glide.with(this).load(it.thumbnailUrl)
-                    .transform(RoundedCorners(32))
+                    .transform(CenterCrop(), RoundedCorners(48))
                     .into(club_image)
             }
     }

@@ -28,16 +28,16 @@
 
         <ImageView
             android:id="@+id/club_image"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_width="@dimen/eighty_dp"
+            android:layout_height="@dimen/eighty_dp"
             app:srcCompat="@drawable/room_image_background"/>
 
         <ImageView
             android:layout_width="@dimen/twenty_four_dp"
             android:layout_height="@dimen/twenty_four_dp"
             android:src="@drawable/ic_edit_black_radius"
-            android:layout_gravity="end"
-            android:visibility="gone"/>
+            android:layout_gravity="end|bottom"
+            />
 
     </FrameLayout>
 

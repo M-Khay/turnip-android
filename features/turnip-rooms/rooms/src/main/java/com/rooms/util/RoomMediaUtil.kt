@@ -30,31 +30,34 @@ object RoomMediaUtil {
         return duration?.toLongOrNull()
     }
 
-    fun getVideoResolution(context: Context, source: Uri): Pair<Int,Int>? {
+    fun getVideoResolution(context: Context, source: Uri): Pair<Int, Int>? {
         val retriever = MediaMetadataRetriever()
         retriever.setDataSource(context, source)
         val width: Int =
             Integer.valueOf(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH))
         val height: Int =
             Integer.valueOf(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT))
-        return Pair(width,height)
+        return Pair(width, height)
     }
+
     fun getRequestBodyForChatImageUpload(
         context: Context,
-        imageUri: Uri,
+        imageUri: Uri?,
         reason: String,
         roomId: String,
         clubId: String
     ): ChatImageUploadRequest? {
         try {
-            val mimeType = context.contentResolver.getType(imageUri)
-            val size = context.contentResolver.query(imageUri, null, null, null, null)
-                ?.use { cursor ->
-                    val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
-                    cursor.moveToFirst()
-                    cursor.getLong(sizeIndex)
-                }
-            return ChatImageUploadRequest(mimeType ?: "", size ?: 1000, reason, roomId, clubId)
+            imageUri?.let {
+                val mimeType = context.contentResolver.getType(imageUri)
+                val size = context.contentResolver.query(imageUri, null, null, null, null)
+                    ?.use { cursor ->
+                        val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
+                        cursor.moveToFirst()
+                        cursor.getLong(sizeIndex)
+                    }
+                return ChatImageUploadRequest(mimeType ?: "", size ?: 1000, reason, roomId, clubId)
+            }
         } catch (e: Exception) {
             Log.e("ImageUtil", "getRequestBodyForUpload: ${e.localizedMessage}", e)
         }
@@ -97,7 +100,7 @@ object RoomMediaUtil {
             val bitmap = BitmapFactory.decodeFile(filePath, options)
             val imageHeight: Int = options.outHeight
             val imageWidth: Int = options.outWidth
-            return Pair(imageWidth?: 0, imageHeight?: 0)
+            return Pair(imageWidth ?: 0, imageHeight ?: 0)
 
         } catch (e: Exception) {
 

@@ -48,7 +48,6 @@ object ApiConstant {
     const val UPDATE_ROOM_REACTION = "/api/v1/rooms/{roomId}/interaction"
     const val CREATE_WATCH_PARTY = "/api/v1/rooms/{roomId}/watchParty"
     const val GET_UPLOAD_URL = "/api/v1/uploadUrl"
-
     const val GET_AUDIT_LOGS_ROOM = "/api/v1/rooms/{roomId}/activityLog"
     const val GET_AUDIT_LOGS_CLUB = "/api/v1/clubs/{clubId}/activityLog"
 

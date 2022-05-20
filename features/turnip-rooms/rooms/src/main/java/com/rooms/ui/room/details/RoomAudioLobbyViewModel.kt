@@ -55,11 +55,6 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
         MutableLiveData()
     val memberRoleChangeResponse: LiveData<StatefulResult<ResponseBody>> get() = _memberRoleChangeResponse
 
-    //update room info
-    private val _roomDetailsUpdateResponse: MutableLiveData<StatefulResult<Any>> =
-        MutableLiveData()
-    val roomDetailsUpdateResponse: LiveData<StatefulResult<Any>> get() = _roomDetailsUpdateResponse
-
     //raise Hand
     private val _memberRaiseHandResponse: MutableLiveData<StatefulResult<Any>> =
         MutableLiveData()
@@ -182,24 +177,6 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
         }
     }
 
-    fun updateRoomDetails(roomId: String,context: Context, roomName : String, thumbnail : String, privilegedChat :Boolean) {
-        scope.launch(ApiConstant.context) {
-            try{
-            val data =
-                StatefulResponseHandler(_roomDetailsUpdateResponse) {
-                    repository.updateRoomDetails(roomId,UpdateRoomInfoRequest(UpdateRoomRequestBody("Room", roomName,thumbnail,privilegedChat)))
-                }.handleResponse(
-                    context
-                )
-            Log.d(TAG, data.toString())
-            } catch (e: Exception) {
-                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
-                    ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}")
-
-            }
-
-        }
-    }
 
     fun raiseHandForRoom(enable : Boolean,roomId: String, context: Context) {
         scope.launch(ApiConstant.context) {

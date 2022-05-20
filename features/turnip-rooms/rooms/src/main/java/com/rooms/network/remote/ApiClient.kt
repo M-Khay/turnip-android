@@ -5,16 +5,15 @@ import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
+import com.rooms.network.data.clubsettings.ClubImageUploadUrlRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
-import com.rooms.network.data.clubsettings.UpdateClubRequestBody
 import com.rooms.network.data.donation.SendDonationRequest
 import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
 import com.rooms.network.data.editroom.EditChatSettingsRequest
 import com.rooms.network.data.editroom.EditRoomInfoRequest
 import com.rooms.network.data.editroom.UpdateHostNote
 import com.rooms.network.data.poll.AddPollData
-import com.rooms.network.data.poll.AddPollRequest
 import com.rooms.network.data.poll.SubmitPollResponseRequest
 import com.rooms.network.data.registration.CreateRoomRegistrationRequest
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
@@ -22,6 +21,7 @@ import com.rooms.network.data.registration.EndRegistrationRequest
 import com.rooms.network.data.registration.UpdateItemPriceRequest
 import com.rooms.network.data.roomChat.ChatImageUploadRequest
 import com.rooms.network.data.roomdetails.RaiseHandRequestBody
+import com.rooms.network.data.roomsettings.RoomImageUploadUrlRequest
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.remote.data.CreateNewClubRequest
@@ -45,7 +45,7 @@ class ApiClient(context: Context) {
 
     // private var testUrl = "https://7998ad8b-adbf-479c-a259-bd951a33c8bf.mock.pstmn.io/"
     private var baseUrl =
-        if (gg.turnip.streamer.BuildConfig.DEBUG) "https://fortnite.turnip.gg/" else "https://asphalt.turnip.gg"
+        if (gg.turnip.streamer.BuildConfig.DEBUG) "https://asphalt.turnip.gg/" else "https://asphalt.turnip.gg"
 
 
     init {
@@ -217,7 +217,10 @@ class ApiClient(context: Context) {
 
     suspend fun deleteWatchParty(roomId: String) = apiService.deleteWatchParty(roomId)
 
-    suspend fun getUploadUrl(data : ChatImageUploadRequest) = apiService.getUploadUrl(data.mimeType,data.size,data.reason,data.roomId, data.clubId)
+    suspend fun getChatFileUploadUrl(data : ChatImageUploadRequest) = apiService.getChatFileUploadUrl(data.mimeType,data.size,data.reason,data.roomId, data.clubId)
+    suspend fun getUploadUrl(data : GetOverlayUrlRequestBody) = apiService.getUploadUrl(data.mimeType,data.size,data.reason)
+    suspend fun getUploadUrlForClubImage(data : ClubImageUploadUrlRequest) = apiService.getUploadUrlForClubImage(data.mimeType,data.size,data.reason,data.clubId)
+    suspend fun getUploadUrlForRoomImage(data : RoomImageUploadUrlRequest) = apiService.getUploadUrlForRoomImage(data.mimeType,data.size,data.reason,data.roomId)
 
     suspend fun uploadImageChat(url: String, file: File): Response<ResponseBody> {
         val requestFile = RequestBody.create(MediaType.parse("application/octet-stream"), file);

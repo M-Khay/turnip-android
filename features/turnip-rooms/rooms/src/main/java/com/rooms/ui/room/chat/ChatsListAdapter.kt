@@ -177,8 +177,10 @@ class ChatsListAdapter :
 
     public fun onChatRemoved(message: RoomChatMessage) {
         val index = messageList.indexOfFirst { it.pushKey == message.pushKey }
-        messageList.removeAt(index)
-        notifyItemRemoved(index)
+        if (index > -1) {
+            messageList.removeAt(index)
+            notifyItemRemoved(index)
+        }
     }
 
     public fun onChatUpdated(message: RoomChatMessage) {
@@ -245,9 +247,11 @@ class ChatsListAdapter :
 
     fun onChatFileStatusUpdated(chatFileSaved: ChatFilesSaved) {
         val index = messageList.indexOfLast { chatFileSaved.pushKey == it.pushKey }
-        val message = messageList[index]
-        message.download = Download(chatFileSaved.downloadState, chatFileSaved.localUri)
-        notifyItemChanged(index)
+        if (index > -1) {
+            val message = messageList[index]
+            message.download = Download(chatFileSaved.downloadState, chatFileSaved.localUri)
+            notifyItemChanged(index)
+        }
     }
 
     fun onOlderMessagesFetched(list: List<RoomChatMessage>) {

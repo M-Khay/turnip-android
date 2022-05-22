@@ -27,8 +27,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlin.coroutines.CoroutineContext
 
-const val CHAT_LMQ_COUNT = 50
-const val RMQ_FETCH_SIZE = 20
+const val CHAT_LMQ_COUNT = 500
+const val RMQ_FETCH_SIZE = 50
 
 class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(context) {
 

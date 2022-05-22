@@ -1263,6 +1263,17 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (chatsListAdapter?.itemCount ?: 0  > 0) {
+            chatsRV.visibility = View.VISIBLE
+            empty_chat_state?.visibility = View.GONE
+        } else {
+            chatsRV.visibility = View.GONE
+            empty_chat_state?.visibility = View.VISIBLE
+        }
+    }
+
 
     override fun onStop() {
         super.onStop()

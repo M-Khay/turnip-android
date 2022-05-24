@@ -504,7 +504,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             memberInfo.handRaised?.let {
                 handRaised = it
             }
-            updateView()
+            updateSettingsView()
     }
 
     private fun onMemberCountUpdated() {
@@ -607,7 +607,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun onRaisedHandClicked() {
-        RaisedHandBottomSheet.newInstance(roomContainerViewModel.audienceList,
+        RaisedHandBottomSheet.newInstance(args!!.channelKey,
             object : RaisedHandAdapter.ItemClickListener {
                 override fun makeSpeakerClicked(roomMemberInfo: RoomMemberInfo) {
                     changeUserRole(

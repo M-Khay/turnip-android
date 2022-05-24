@@ -630,6 +630,11 @@ class RealtimeDatabaseManager {
         }
     }
 
+    fun getRaisedHandMembers(roomId: String, listener: OnCompleteListener<DataSnapshot>) {
+        FirebaseDatabase.getInstance().reference.child("channels").child(roomId).child("members")
+            .orderByChild("handRaised").equalTo("true").ref.get().addOnCompleteListener(listener)
+    }
+
     companion object {
         const val TAG = "RealtimeDatabaseManager"
     }

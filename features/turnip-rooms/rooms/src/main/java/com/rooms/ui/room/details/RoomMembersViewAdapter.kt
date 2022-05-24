@@ -70,12 +70,12 @@ class RoomMembersViewAdapter(
             membersToShow.add(RoomMembersInfoWithViewType(RoomMemberViewType.AUDIENCE_HEADER, null))
 
             if (getAudienceCount() > memberLimit) {
-//                val selfIndex = audienceMembers.indexOfFirst { it.agoraUid == selfUID }
-//                if (selfIndex > 0) {
-//                    val self = audienceMembers[selfIndex]
-//                    audienceMembers.removeAt(selfIndex)
-//                    audienceMembers.add(0,self)
-//                }
+                val selfIndex = audienceMembers.indexOfFirst { it.agoraUid == selfUID }
+                if (selfIndex > 0) {
+                    val self = audienceMembers[selfIndex]
+                    audienceMembers.removeAt(selfIndex)
+                    audienceMembers.add(0,self)
+                }
 
                 audienceMembers.forEach { data ->
                     membersToShow.add(

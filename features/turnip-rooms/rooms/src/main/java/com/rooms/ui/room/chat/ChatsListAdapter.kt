@@ -179,7 +179,7 @@ class ChatsListAdapter :
         val index = messageList.indexOfFirst { it.pushKey == message.pushKey }
         if (index > -1) {
             messageList.removeAt(index)
-            notifyItemRemoved(index)
+            notifyDataSetChanged()
         }
     }
 
@@ -188,6 +188,9 @@ class ChatsListAdapter :
         if (index > -1) {
             messageList[index] = message
             notifyItemChanged(index)
+        } else {
+            messageList.add(message)
+            notifyItemInserted(messageList.size )
         }
     }
 

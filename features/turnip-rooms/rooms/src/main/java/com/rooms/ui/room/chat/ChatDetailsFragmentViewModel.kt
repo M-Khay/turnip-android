@@ -133,6 +133,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         override fun onChildChanged(snapshot: DataSnapshot, previousChildName: String?) {
             val data = snapshot.getValue(RoomChatMessage::class.java)
             data?.let { message ->
+                Log.d(TAG, "onChildChanged: $message")
                 if (data.status == "success" || data.status.isNullOrEmpty() || data.senderId == Prefs.getString(
                         Constants.USER_ID
                     )
@@ -161,7 +162,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
             Log.d(TAG, "onChildRemoved:  $data")
             messages.find { it.pushKey == data?.pushKey }?.let {
                 messages.remove(it)
-                chatEventListener?.onChatDeleted(it)
+                //chatEventListener?.onChatDeleted(it)
             }
         }
 

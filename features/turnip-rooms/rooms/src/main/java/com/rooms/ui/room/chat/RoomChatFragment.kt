@@ -1063,8 +1063,11 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
 
     private fun onItemAdded() {
+        if (chatsRV == null) {
+            return
+        }
         chatsListAdapter?.let {
-            val rvLayoutManager = chatsRV.layoutManager as LinearLayoutManager
+            val rvLayoutManager = chatsRV?.layoutManager as LinearLayoutManager
             val size = it.itemCount
             val lastVisibleItem = rvLayoutManager.findLastVisibleItemPosition()
             Log.d(TAG, "onItemAdded: lastVisibleItem $lastVisibleItem size $size" )

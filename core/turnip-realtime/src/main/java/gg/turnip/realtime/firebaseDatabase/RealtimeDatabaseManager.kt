@@ -424,7 +424,6 @@ class RealtimeDatabaseManager {
                     .setValue(true)
             }
         }
-
     }
 
     fun updateImageMessageData(
@@ -436,7 +435,8 @@ class RealtimeDatabaseManager {
         roomImageChatMessageData: ImageChatMessageData
     ) {
         if (roomID != null && clubId != null) {
-            getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).removeValue()
+            deleteChatMessageNode(roomID,clubId,pushKey,null)
+            //getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).removeValue()
             getRoomImageChatDataToObserve(roomID, clubId).ref.child(objectKey).removeValue()
             sendImageMessage(roomID, clubId, roomChatMesage, roomImageChatMessageData)
         }
@@ -452,7 +452,8 @@ class RealtimeDatabaseManager {
         fileChatMessageData: FileChatMessageData
     ) {
         if (roomID != null && clubId != null) {
-            getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).removeValue()
+            deleteChatMessageNode(roomID,clubId,pushKey,null)
+            //getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).removeValue()
             getRoomFileChatDataToObserve(roomID, clubId).ref.child(objectKey).removeValue()
             sendFileMessage(roomID, clubId, roomChatMesage, fileChatMessageData)
         }
@@ -468,7 +469,8 @@ class RealtimeDatabaseManager {
         videoChatMessageData: VideoChatMessageData
     ) {
         if (roomID != null && clubId != null) {
-            getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).removeValue()
+            deleteChatMessageNode(roomID,clubId,pushKey,null)
+            //getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).removeValue()
             getRoomVideoChatDataToObserve(roomID, clubId).ref.child(objectKey).removeValue()
             sendVideoFileMessage(roomID, clubId, roomChatMessage, videoChatMessageData)
         }

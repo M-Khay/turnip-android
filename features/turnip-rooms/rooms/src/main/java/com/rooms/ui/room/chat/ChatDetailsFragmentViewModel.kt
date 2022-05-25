@@ -152,7 +152,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                     val index = messages.indexOfFirst { it.pushKey == message.pushKey }
                     if (index != -1)
                         messages.removeAt(index)
-                    chatEventListener?.onChatDeleted(message)
+                      chatEventListener?.onChatDeleted(message)
                 }
             }
         }
@@ -162,7 +162,10 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
             Log.d(TAG, "onChildRemoved:  $data")
             messages.find { it.pushKey == data?.pushKey }?.let {
                 messages.remove(it)
-                //chatEventListener?.onChatDeleted(it)
+
+//                if (data?.type == ChatMessageType.IMAGE.value) {
+//                    chatEventListener?.onChatDeleted(it)
+//                }
             }
         }
 
@@ -265,6 +268,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         imageChatMessageData: ImageChatMessageData,
         selectedImage: Uri?
     ) {
+        Log.d(TAG, "sendImageMessage: $roomChatMessage $selectedImage $imageChatMessageData")
         selectedImage?.let {
             roomChatMessage.roomId = roomID
             roomChatMessage.clubId = clubId
@@ -428,7 +432,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 clubId,
                 selectedImage,
                 roomChatMessage,
-                roomChatMessage.pushKey!!,
+                roomChatMessage.pushKey,
                 roomChatMessage.objectKey!!,
                 null,
                 ChatFileUploadService.Action.RETRY_UPLOAD_SINGLE_IMAGE
@@ -491,7 +495,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 clubId,
                 selectedImage,
                 roomChatMessage,
-                roomChatMessage.pushKey!!,
+                roomChatMessage.pushKey,
                 roomChatMessage.objectKey!!,
                 filePath,
                 ChatFileUploadService.Action.RETRY_UPLOAD_VIDEO_FILE

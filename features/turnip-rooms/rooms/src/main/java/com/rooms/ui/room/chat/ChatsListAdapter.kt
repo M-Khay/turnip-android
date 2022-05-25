@@ -1,5 +1,6 @@
 package com.rooms.ui.room.chat
 
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -149,7 +150,7 @@ class ChatsListAdapter :
     }
 
     override fun getItemCount(): Int {
-        return messageList?.size ?: 0
+        return messageList.size
     }
 
     interface ChatAdapterListener {
@@ -161,21 +162,21 @@ class ChatsListAdapter :
     }
 
     override fun getItems(): MutableList<RoomChatMessage> {
-        return if (messageList != null) Collections.unmodifiableList(messageList) else emptyList<RoomChatMessage>().toMutableList()
+        return Collections.unmodifiableList(messageList)
     }
 
-    public fun setItems(chatMessageList: List<RoomChatMessage>) {
-        messageList.clear()
-        messageList.addAll(chatMessageList)
-            notifyDataSetChanged()
+
+    fun onChatAdded(message: RoomChatMessage) {
+        Log.d(TAG, "onChatAdded: $message ")
+        if (messageList.isEmpty() || messageList[0].serverTimestamp < message.serverTimestamp
+        ) {
+            messageList.add(message)
+            notifyItemInserted(messageList.size)
+        }
     }
 
-    public fun onChatAdded(message: RoomChatMessage) {
-        messageList.add(message)
-        notifyItemInserted(messageList.size-1)
-    }
-
-    public fun onChatRemoved(message: RoomChatMessage) {
+    fun onChatRemoved(message: RoomChatMessage) {
+        Log.d(TAG, "onChatRemoved: $message")
         val index = messageList.indexOfFirst { it.pushKey == message.pushKey }
         if (index > -1) {
             messageList.removeAt(index)
@@ -183,14 +184,15 @@ class ChatsListAdapter :
         }
     }
 
-    public fun onChatUpdated(message: RoomChatMessage) {
+    fun onChatUpdated(message: RoomChatMessage) {
         val index = messageList.indexOfFirst { it.pushKey == message.pushKey }
         if (index > -1) {
             messageList[index] = message
             notifyItemChanged(index)
+            Log.d(TAG, "onChatUpdated: $message -1")
         } else {
-            messageList.add(message)
-            notifyItemInserted(messageList.size )
+            Log.d(TAG, "onChatUpdated: $message added")
+            onChatAdded(message)
         }
     }
 
@@ -260,6 +262,10 @@ class ChatsListAdapter :
     fun onOlderMessagesFetched(list: List<RoomChatMessage>) {
         messageList.addAll(0,list)
         notifyItemRangeInserted(0,list.size)
+    }
+
+    companion object {
+        const val TAG = "ChatsListAdapter"
     }
 
 }

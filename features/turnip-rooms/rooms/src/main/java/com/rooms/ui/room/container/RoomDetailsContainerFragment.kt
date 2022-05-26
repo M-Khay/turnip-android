@@ -753,8 +753,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     fun showChatBadge() {
         badgeCounter++
-        chat_badge.text = "$badgeCounter"
-        chat_badge.visibility = View.VISIBLE
+        chat_badge?.text = "$badgeCounter"
+        chat_badge?.visibility = View.VISIBLE
     }
 
     fun resetAndHideChatBadge() {

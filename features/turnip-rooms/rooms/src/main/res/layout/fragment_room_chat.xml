@@ -24,7 +24,8 @@
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:layout_marginBottom="@dimen/twelve_dp"
         app:layout_constraintBottom_toTopOf="@id/reply_in_chat"
-        app:layout_constraintTop_toBottomOf="@id/pin_chat" />
+        app:layout_constraintTop_toBottomOf="@id/pin_chat"
+        android:visibility="gone"/>
 
     <include
         android:id="@+id/empty_chat_state"

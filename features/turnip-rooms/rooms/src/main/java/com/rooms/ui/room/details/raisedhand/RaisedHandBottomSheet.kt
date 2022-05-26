@@ -14,8 +14,10 @@ import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 
 class RaisedHandBottomSheet(private val channelKey : String,
-    private val itemClickListener: RaisedHandAdapter.ItemClickListener
+    private val itemClickListener: RaisedHandAdapter.ItemClickListener?
     ) : BottomSheetDialogFragment() {
+
+    constructor():this("",null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

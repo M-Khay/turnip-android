@@ -34,6 +34,7 @@ interface TurnipRealTimeApi {
     fun subscribeToRoomChat(
         channelKey: String?,
         clubKey: String?,
+        itemCount: Int,
         childEventListener: ChildEventListener
     )
 
@@ -228,6 +229,14 @@ interface TurnipRealTimeApi {
     fun unSubscribeRoomToMemberCount(channelKey: String?, memberCountListener: ValueEventListener)
 
     fun getRaisedHandMembers(roomId: String,listener : OnCompleteListener<DataSnapshot>)
+
+    fun fetchMessagesBeforePushKey(
+        channelKey: String,
+        clubKey: String,
+        loadSize: Int,
+        pushKey: String?,
+        completionListener: ValueEventListener
+    )
 }
 
 interface TurnipRealTimeEventListener {

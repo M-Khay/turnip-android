@@ -1,11 +1,14 @@
 package com.rooms.ui.room.chat
 
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.rooms.database.ChatFilesSaved
 import gg.turnip.chat.ui.ClickableViewIdentifier
 import gg.turnip.chat.ui.adapter.BaseMessageAdapter
+import gg.turnip.chat.ui.data.Download
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
@@ -147,7 +150,7 @@ class ChatsListAdapter :
     }
 
     override fun getItemCount(): Int {
-        return messageList?.size ?: 0
+        return messageList.size
     }
 
     interface ChatAdapterListener {
@@ -159,14 +162,41 @@ class ChatsListAdapter :
     }
 
     override fun getItems(): MutableList<RoomChatMessage> {
-        return if (messageList != null) Collections.unmodifiableList(messageList) else emptyList<RoomChatMessage>().toMutableList()
+        return Collections.unmodifiableList(messageList)
     }
 
-    public fun setItems(chatMessageList: List<RoomChatMessage>) {
-        messageList.clear()
-        messageList.addAll(chatMessageList)
-            notifyDataSetChanged()
+
+    fun onChatAdded(message: RoomChatMessage) {
+        Log.d(TAG, "onChatAdded: $message ")
+        if (messageList.isEmpty() || messageList[0].serverTimestamp < message.serverTimestamp
+        ) {
+            messageList.add(message)
+            notifyItemInserted(messageList.size)
+        }
     }
+
+    fun onChatRemoved(message: RoomChatMessage) {
+        Log.d(TAG, "onChatRemoved: $message")
+        val index = messageList.indexOfFirst { it.pushKey == message.pushKey }
+        if (index > -1) {
+            messageList.removeAt(index)
+            notifyDataSetChanged()
+        }
+    }
+
+    fun onChatUpdated(message: RoomChatMessage) {
+        val index = messageList.indexOfFirst { it.pushKey == message.pushKey }
+        if (index > -1) {
+            messageList[index] = message
+            notifyItemChanged(index)
+            Log.d(TAG, "onChatUpdated: $message -1")
+        } else {
+            Log.d(TAG, "onChatUpdated: $message added")
+            onChatAdded(message)
+        }
+    }
+
+
 
 //    override fun getItemId(position: Int): Long {
 //        val item: RoomChatMessage = getItem(position)
@@ -218,6 +248,24 @@ class ChatsListAdapter :
     override fun getItemViewType(position: Int): Int {
         val message: RoomChatMessage = getItem(position)
         return MessageViewHolderFactory.getViewType(message)
+    }
+
+    fun onChatFileStatusUpdated(chatFileSaved: ChatFilesSaved) {
+        val index = messageList.indexOfLast { chatFileSaved.pushKey == it.pushKey }
+        if (index > -1) {
+            val message = messageList[index]
+            message.download = Download(chatFileSaved.downloadState, chatFileSaved.localUri)
+            notifyItemChanged(index)
+        }
+    }
+
+    fun onOlderMessagesFetched(list: List<RoomChatMessage>) {
+        messageList.addAll(0,list)
+        notifyItemRangeInserted(0,list.size)
+    }
+
+    companion object {
+        const val TAG = "ChatsListAdapter"
     }
 
 }

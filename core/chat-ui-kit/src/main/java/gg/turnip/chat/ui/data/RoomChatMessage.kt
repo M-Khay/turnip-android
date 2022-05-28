@@ -24,7 +24,9 @@ data class RoomChatMessage(
     var objectProperties: ObjectProperties? = null,
     var download: Download? = null,
     val role:String ="",
-    var isPreviousMine : Boolean = false
+    var isPreviousMine : Boolean = false,
+    val reactions: HashMap<String,Int>? = null,
+    var userReaction : HashMap<String,UserReactionValue>? = null
 ) : Serializable
 
 
@@ -43,6 +45,21 @@ data class FileChatMessageData(
     var pushKey: String?= "",
     var download: Download? = null
     ) : Serializable
+
+
+@Keep
+data class AllUserReaction (val allUserReaction : HashMap<String, AllUserReactionValue>)
+
+@Keep
+data class AllUserReactionValue( val userReaction : HashMap<String,UserReaction>? )
+
+
+
+@Keep
+data class UserReaction(val userReaction:HashMap<String, UserReactionValue>)
+
+@Keep
+data class UserReactionValue(val reactionId:String="", val userName: String="", val userProfilePic: String="" )
 
 @Keep
 data class Download(val downloadState: String, val fileSavedUri: String) : Serializable

@@ -210,6 +210,7 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         firebaseDatabaseManager.sendMessage(roomID, clubId, roomChatMessage)
     }
 
+
     override fun sendImageMessage(
         roomID: String?,
         clubId: String?,
@@ -251,6 +252,27 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
             videoChatMessageData
         )
 
+    }
+
+    override fun sendUserReaction(
+        roomID: String?,
+        clubId: String?,
+        pushKey: String,
+        userId: String,
+        userReaction: UserReaction
+    ) {
+
+        firebaseDatabaseManager.sendUserReaction(roomID, clubId,pushKey,userId, userReaction = userReaction)
+
+    }
+
+    override fun unsendUserReaction(
+        roomID: String?,
+        clubId: String?,
+        pushKey: String,
+        userId: String
+    ) {
+        firebaseDatabaseManager.unsendUserReaction(roomID, clubId,pushKey,userId)
     }
 
     override fun updateImageMessageData(
@@ -468,5 +490,14 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         completionListener: OnCompleteListener<DataSnapshot>
     ) {
         firebaseDatabaseManager.getPollDetails(pollId, clubId, roomId, completionListener)
+    }
+
+    override fun getAllReactionsOnMessage(roomID: String?, clubId: String?, pushKey: String ,completionListener: OnCompleteListener<DataSnapshot>) {
+        firebaseDatabaseManager.getAllReactionsOnMessage(roomID,clubId,pushKey,completionListener)
+
+    }
+
+    override fun getUserReactionOnMessage(roomID: String?, clubId: String?, pushKey: String,userId: String,  completionListener: OnCompleteListener<DataSnapshot>) {
+        firebaseDatabaseManager.getUserReactionOnMessage(roomID,clubId,pushKey,userId,completionListener)
     }
 }

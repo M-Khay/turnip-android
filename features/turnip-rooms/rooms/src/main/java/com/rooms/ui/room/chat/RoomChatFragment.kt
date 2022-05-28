@@ -17,10 +17,7 @@ import android.text.TextUtils
 import android.text.style.ClickableSpan
 import android.util.Log
 import android.util.Patterns
-import android.view.LayoutInflater
-import android.view.MotionEvent
-import android.view.View
-import android.view.ViewGroup
+import android.view.*
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.Toast
@@ -145,6 +142,9 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     var path = ArrayList<Uri>()
 
     private var selectedImage: Image? = null
+
+    val tapDetector =  GestureDetector(context,  GestureDetector.SimpleOnGestureListener())
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         activityResultLauncher = registerForActivityResult(
@@ -322,6 +322,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         chatsListAdapter?.setOnItemClickListener { view, position, data ->
             when (data.type) {
                 ChatMessageType.CHAT.value -> {
+                    roomChatVieModel.sendChatReactionLike(roomInfo?._id,roomInfo?.club?._id,data)
                     getUrl(
                         (view as MaterialTextView)?.text,
                         view
@@ -1447,6 +1448,16 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
 
+    override fun onReactionLikeClicked(message: RoomChatMessage?) {
+        // check the roomChatMessage object, here the value for userReaction for this reaction ID is not null send reaction
+        // otherwise unsendReaction.
+        if(true) {
+            roomChatVieModel.sendChatReactionLike(roomInfo?._id, roomInfo?.club?._id, message)
+        }else {
+            roomChatVieModel.unsendChatReactionLike(roomInfo?._id, roomInfo?.club?._id, message)
+        }
+
+    }
     fun kickUser(userId: String) {
         roomInfo?.let {
             roomContainerViewModel.removeMember(it._id, userId, requireContext())

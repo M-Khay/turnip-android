@@ -1,8 +1,8 @@
 package com.rooms.ui.room.chat
 
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.view.*
+import android.view.GestureDetector.OnDoubleTapListener
+import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.chat.ui.ClickableViewIdentifier
 import gg.turnip.chat.ui.adapter.BaseMessageAdapter
@@ -23,6 +23,7 @@ class ChatsListAdapter :
     private var downloadClickListener: OnItemClickListener<RoomChatMessage>? = null
     private var listener: OnItemClickListener<RoomChatMessage>? = null
     private var longClickListener: OnItemLongClickListener<RoomChatMessage>? = null
+    private var onItemDoubleTapListener: OnItemClickListener<RoomChatMessage>? = null
 
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MessageViewHolder {
@@ -38,12 +39,32 @@ class ChatsListAdapter :
             MessageType.from(viewType),
         )
 
+        var doubleTap = false
         val views = viewHolder.clickableViewMap
         if (views != null) {
             for ((identifier, value) in views) {
+//                value.setOnTouchListener(object : View.OnTouchListener {
+//                    val gestureDetector =
+//                        GestureDetector(object : GestureDetector.SimpleOnGestureListener() {
+//                            override fun onDoubleTap(e: MotionEvent?): Boolean {
+//                                //do something here
+////                            onItemDoubleTapListener.
+////                            return super.onDoubleTap(e)
+//                                doubleTap = true
+//                                return false
+//                            }
+//                        })
+//
+//                    override fun onTouch(v: View?, event: MotionEvent?): Boolean {
+////                        Toast.makeText(value.context,"onTouchEvent ",Toast.LENGTH_SHORT).show()
+//                        return gestureDetector.onTouchEvent(event)
+//                    }
+//
+//                })
                 value.setOnClickListener { v: View? ->
-                    val messagePosition = viewHolder.adapterPosition
-                    if (messagePosition != RecyclerView.NO_POSITION) {
+                    if (doubleTap.not()) {
+                        val messagePosition = viewHolder.adapterPosition
+                        if (messagePosition != RecyclerView.NO_POSITION) {
 //                        if (listItemClickListener != null) {
 //                            listItemClickListener.onIdentifiableItemClick(
 //                                v,
@@ -53,31 +74,31 @@ class ChatsListAdapter :
 //                            )
 //                        }
 
-                        if (listener != null && (identifier == ClickableViewIdentifier.Chat.name|| identifier == ClickableViewIdentifier.Image.name)) {
-                            listener?.onItemClick(v, messagePosition, getItem(messagePosition))
-                        }
-                        if (profileClickListener != null && identifier == ClickableViewIdentifier.Profile.name) {
-                            profileClickListener?.onItemClick(
-                                v,
-                                messagePosition,
-                                getItem(messagePosition)
-                            )
-                        }
-                        if (retryClickListener != null && identifier == ClickableViewIdentifier.Retry.name) {
-                            retryClickListener?.onItemClick(
-                                v,
-                                messagePosition,
-                                getItem(messagePosition)
-                            )
-                        }
+                            if (listener != null && (identifier == ClickableViewIdentifier.Chat.name || identifier == ClickableViewIdentifier.Image.name)) {
+                                listener?.onItemClick(v, messagePosition, getItem(messagePosition))
+                            }
+                            if (profileClickListener != null && identifier == ClickableViewIdentifier.Profile.name) {
+                                profileClickListener?.onItemClick(
+                                    v,
+                                    messagePosition,
+                                    getItem(messagePosition)
+                                )
+                            }
+                            if (retryClickListener != null && identifier == ClickableViewIdentifier.Retry.name) {
+                                retryClickListener?.onItemClick(
+                                    v,
+                                    messagePosition,
+                                    getItem(messagePosition)
+                                )
+                            }
 
-                        if (downloadClickListener != null && identifier == ClickableViewIdentifier.Download.name) {
-                            downloadClickListener?.onItemClick(
-                                v,
-                                messagePosition,
-                                getItem(messagePosition)
-                            )
-                        }
+                            if (downloadClickListener != null && identifier == ClickableViewIdentifier.Download.name) {
+                                downloadClickListener?.onItemClick(
+                                    v,
+                                    messagePosition,
+                                    getItem(messagePosition)
+                                )
+                            }
 
 
 //                        listener?.onItemClick(v, messagePosition, getItem(messagePosition))
@@ -88,11 +109,11 @@ class ChatsListAdapter :
 //                                getItem(messagePosition)
 //                            )
 //                        }
+                        }
                     }
-                }
-                value.setOnLongClickListener { v: View? ->
-                    val messagePosition = viewHolder.adapterPosition
-                    if (messagePosition != RecyclerView.NO_POSITION) {
+                    value.setOnLongClickListener { v: View? ->
+                        val messagePosition = viewHolder.adapterPosition
+                        if (messagePosition != RecyclerView.NO_POSITION) {
 //                        if (listItemLongClickListener != null) {
 //                            listItemLongClickListener.onIdentifiableItemLongClick(
 //                                v,
@@ -102,15 +123,16 @@ class ChatsListAdapter :
 //                            )
 //                        }
 
-                        // for backward compatibilities
-                        longClickListener?.onItemLongClick(
-                            v,
-                            messagePosition,
-                            getItem(messagePosition)
-                        )
-                        return@setOnLongClickListener true
+                            // for backward compatibilities
+                            longClickListener?.onItemLongClick(
+                                v,
+                                messagePosition,
+                                getItem(messagePosition)
+                            )
+                            return@setOnLongClickListener true
+                        }
+                        false
                     }
-                    false
                 }
             }
         }
@@ -214,10 +236,18 @@ class ChatsListAdapter :
         longClickListener = listener
     }
 
+    fun setOnItemDoubleTapListener(listener: OnItemClickListener<RoomChatMessage>?) {
+        onItemDoubleTapListener = listener
+    }
+
 
     override fun getItemViewType(position: Int): Int {
         val message: RoomChatMessage = getItem(position)
         return MessageViewHolderFactory.getViewType(message)
     }
+
+//    interface OnItemDoubleTapListener{
+//        fun onDoubleTap
+//    }
 
 }

@@ -3,7 +3,9 @@ package com.rooms.ui.room.chat
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import androidx.annotation.RequiresApi
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import com.google.firebase.database.ChildEventListener
@@ -13,6 +15,7 @@ import com.google.firebase.database.ValueEventListener
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.ChatFileUploadService
 import com.rooms.util.RoomMediaUtil
+import gg.turnip.chat.ui.data.AllUserReaction
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
@@ -54,44 +57,15 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     private var chatInputViewState: RoomChatFragment.ChatInputState =
         RoomChatFragment.ChatInputState.INITIALIZED
 
-//    private val slowModeValueListener: ValueEventListener = object : ValueEventListener {
-//        override fun onDataChange(snapshot: DataSnapshot) {
-//            val value = snapshot.getValue(Int::class.java)
-//            chatSlowModeValue.value = value?.equals(0)?.not() ?: false
-//            Log.d(TAG, "Event Listener onChildChanged:  ${snapshot}")
-//        }
-//
-//        override fun onCancelled(error: DatabaseError) {
-//            Log.e(TAG, "Event Listener  Can't listen to query $error", error.toException())
-//        }
-//
-//    }
-//
-//    private val privilegedChatValueListener: ValueEventListener = object : ValueEventListener {
-//        override fun onDataChange(snapshot: DataSnapshot) {
-//            val value = snapshot.getValue(Boolean::class.java)
-//            privilegedChatModeValue.value = value
-//            Log.d(TAG, "PrivilegedChatValue Event Listener onChildChanged:  ${snapshot}")
-//        }
-//
-//        override fun onCancelled(error: DatabaseError) {
-//            Log.e(
-//                TAG,
-//                "PrivilegedChatValue  Event Listener  Can't listen to query $error",
-//                error.toException()
-//            )
-//        }
-//
-//    }
-
     private val chatSettingsListener: ValueEventListener = object : ValueEventListener {
         override fun onDataChange(snapshot: DataSnapshot) {
 
             val value = snapshot.getValue(RoomChatSettings::class.java)
             chatSettingsValue.value = value
-            chatSlowModeValue.value = chatSettingsValue.value?.slowModeChatInterval?.equals(0)?.not() ?: false
-            privilegedChatModeValue.value = chatSettingsValue.value?.privilegedChat?:false
-            postingLinksAllowed.value = chatSettingsValue.value?.linksAllowed?:true
+            chatSlowModeValue.value =
+                chatSettingsValue.value?.slowModeChatInterval?.equals(0)?.not() ?: false
+            privilegedChatModeValue.value = chatSettingsValue.value?.privilegedChat ?: false
+            postingLinksAllowed.value = chatSettingsValue.value?.linksAllowed ?: true
 
             Log.d(TAG, "ChatModerationForLink Event Listener onChildChanged:  $snapshot")
         }
@@ -107,7 +81,6 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     }
 
     private val roomChatChildListener: ChildEventListener = object : ChildEventListener {
-
         override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
             val data = snapshot.getValue(RoomChatMessage::class.java)
             if (data != null && messages.find { it.pushKey == data.pushKey } == null)
@@ -121,6 +94,9 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                     roomChatFirebaseData.postValue(messages)
                     Log.d(TAG, "onChildAdded:  $data")
                 }
+            if (data?.reactions != null) {
+                fetchUserReactions(data)
+            }
         }
 
         override fun onChildChanged(snapshot: DataSnapshot, previousChildName: String?) {
@@ -167,13 +143,45 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         }
     }
 
+    private fun fetchUserReactions(data: RoomChatMessage) {
+        val userId = Prefs.getString(Constants.USER_ID, "") ?: ""
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.getUserReactionOnMessage(roomId, clubId, data.pushKey, userId) { task ->
+                val userReactions =
+                    task.result?.getValue(gg.turnip.chat.ui.data.UserReaction::class.java)
+
+                Log.d(TAG, "USerReaction$userReactions")
+                val message = messages.first { it.pushKey == data.pushKey }
+                message.userReaction = userReactions?.userReaction
+                // debug and check if this object was updated as required inside messages list. Otherwise update it in messages list and publish updates
+                // 2nd options to update that message object
+                val index = messages.indexOfFirst { it.pushKey == message.pushKey }
+                if (index != -1) {
+                    messages[index] = message
+                }
+            }
+        roomChatFirebaseData.postValue(messages)
+
+//            message.userReaction.
+        // enter it into the message and publish the update for the list view
+    }
+
+    private fun getAllUserReactionsForMessage(data: RoomChatMessage) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.getAllReactionsOnMessage(roomId, clubId, data.pushKey) { task ->
+                val allUserReaction = task.result?.getValue(AllUserReaction::class.java)
+                Log.d(TAG, "AllUserReaction $allUserReaction")
+
+//            message.userReaction.
+                // enter it into the message and publish the update for the list view
+            }
+
+
+    }
+
     fun subscribeToFirebaseDB(channelKey: String?, clubId: String?) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.subscribeToRoomChat(channelKey, clubId, roomChatChildListener)
-//        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-//            ?.subscribeToChatSlowMode(channelKey, clubId, slowModeValueListener)
-//        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-//            ?.subscribeToPrivilegedChatMode(channelKey, clubId, privilegedChatValueListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.subscribeToChatSettings(channelKey, clubId, chatSettingsListener)
 
@@ -185,10 +193,6 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     fun unSubscribeToFirebaseDB(channelKey: String?, clubId: String?) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.unsubscribeToRoomChat(channelKey, clubId, roomChatChildListener)
-//        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-//            ?.unsubscribeToChatSlowMode(channelKey, clubId, slowModeValueListener)
-//        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-//            ?.unsubscribeToPrivilegedChatMode(channelKey, clubId, privilegedChatValueListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.unsubscribeToChatSettings(channelKey, clubId, chatSettingsListener)
     }
@@ -547,6 +551,41 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.deleteChatMessageNode(roomID, clubId, pushKey, objectKey)
     }
+
+    // TODO pass reaction Id in this method and it will be generalized for all reactions.
+    fun sendChatReactionLike(roomID: String?, clubId: String?, roomChatMessage: RoomChatMessage?) {
+        roomChatMessage?.let {
+            val userId = Prefs.getString(Constants.USER_ID, "") ?: ""
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+                ?.sendUserReaction(
+                    roomID, clubId, roomChatMessage?.pushKey, userId, UserReaction(
+                        hashMapOf<String, UserReactionValue>(
+                            "U+2764" to UserReactionValue(
+                                "U+2764",
+                                "Kush",
+                                "user image"
+                            )
+                        )
+                    )
+                )
+        }
+    }
+
+    // TODO pass reaction Id in this method and it will be generalized for all reactions.
+    fun unsendChatReactionLike(
+        roomID: String?,
+        clubId: String?,
+        roomChatMessage: RoomChatMessage?
+    ) {
+        roomChatMessage?.let {
+
+            val userId = Prefs.getString(Constants.USER_ID, "") ?: ""
+
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+                ?.unsendUserReaction(roomID, clubId, roomChatMessage?.pushKey, userId)
+        }
+    }
+
 
     fun getPushKeyForItem(pos: Int): String? {
         if (messages.size > pos && pos >= 0) {

@@ -51,11 +51,12 @@ class RealtimeDatabaseManager {
     fun subscribeToRoomChat(
         channelKey: String?,
         clubKey: String?,
+        itemCount: Int,
         childEventListener: ChildEventListener
     ) {
         if (channelKey != null && clubKey != null) {
             Log.d(TAG, "subscribeToRoomChat: $channelKey $clubKey")
-            getRoomChatToObserve(channelKey, clubKey).ref.child("message").limitToLast(500)
+            getRoomChatToObserve(channelKey, clubKey).ref.child("message").limitToLast(itemCount)
                 .addChildEventListener(childEventListener)
         }
     }
@@ -468,7 +469,6 @@ class RealtimeDatabaseManager {
                     .setValue(true)
             }
         }
-
     }
 
     fun updateImageMessageData(
@@ -480,7 +480,8 @@ class RealtimeDatabaseManager {
         roomImageChatMessageData: ImageChatMessageData
     ) {
         if (roomID != null && clubId != null) {
-            getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).removeValue()
+            deleteChatMessageNode(roomID,clubId,pushKey,null)
+            //getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).removeValue()
             getRoomImageChatDataToObserve(roomID, clubId).ref.child(objectKey).removeValue()
             sendImageMessage(roomID, clubId, roomChatMesage, roomImageChatMessageData)
         }
@@ -496,7 +497,8 @@ class RealtimeDatabaseManager {
         fileChatMessageData: FileChatMessageData
     ) {
         if (roomID != null && clubId != null) {
-            getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).removeValue()
+            deleteChatMessageNode(roomID,clubId,pushKey,null)
+            //getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).removeValue()
             getRoomFileChatDataToObserve(roomID, clubId).ref.child(objectKey).removeValue()
             sendFileMessage(roomID, clubId, roomChatMesage, fileChatMessageData)
         }
@@ -512,7 +514,8 @@ class RealtimeDatabaseManager {
         videoChatMessageData: VideoChatMessageData
     ) {
         if (roomID != null && clubId != null) {
-            getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).removeValue()
+            deleteChatMessageNode(roomID,clubId,pushKey,null)
+            //getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).removeValue()
             getRoomVideoChatDataToObserve(roomID, clubId).ref.child(objectKey).removeValue()
             sendVideoFileMessage(roomID, clubId, roomChatMessage, videoChatMessageData)
         }
@@ -671,6 +674,17 @@ class RealtimeDatabaseManager {
         if(roomID!=null && clubId!=null) {
             getUserReactionToObserver(roomID, clubId).ref.child(pushKey).child(userId).get().addOnCompleteListener(completionListener)
         }
+    }
+
+    fun fetchMessagesBeforePushKey(
+        channelKey: String,
+        clubKey: String,
+        loadSize: Int,
+        pushKey: String?,
+        completionListener: ValueEventListener
+    ) {
+        FirebaseDatabase.getInstance().reference.child("room-chat").child(clubKey)
+            .child(channelKey).ref.child("message").endBefore(null,pushKey).limitToLast(loadSize).addValueEventListener(completionListener)
     }
 
     companion object {

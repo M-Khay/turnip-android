@@ -59,7 +59,7 @@ object AudioRoomCommonUtils {
         return permissions.firstOrNull { it == "edit_club" } != null
     }
 
-    fun isAdminOrOwner(role: String): Boolean {
+    fun isAdminOrOwner(role: String?): Boolean {
         return isAdmin(role) || isOwner(role)
     }
 
@@ -71,11 +71,11 @@ object AudioRoomCommonUtils {
         return permissions?.firstOrNull { it == "privilegedChat_room" } != null
     }
 
-    fun isAdmin(role: String): Boolean {
+    fun isAdmin(role: String?): Boolean {
         return role == "admin"
     }
 
-    fun isOwner(role: String): Boolean {
+    fun isOwner(role: String?): Boolean {
         return role == "owner"
     }
 
@@ -114,15 +114,15 @@ object AudioRoomCommonUtils {
         return permissions.firstOrNull { it == "removeMember_room" } != null
     }
 
-    fun hasCreateRoomPermissions(permissions: List<String>): Boolean {
+    fun hasCreateRoomPermissions(permissions: List<String>?): Boolean {
         if (permissions.isNullOrEmpty()) return false
         return permissions.firstOrNull { it == "create_room" } != null    }
 
-    fun hasEditRoomPermissions(permissions: List<String>): Boolean {
+    fun hasEditRoomPermissions(permissions: List<String>?): Boolean {
         if (permissions.isNullOrEmpty()) return false
         return permissions.firstOrNull { it == "edit_room" } != null    }
 
-    fun hasDeleteRoomPermission(permissions: List<String>): Boolean {
+    fun hasDeleteRoomPermission(permissions: List<String>?): Boolean {
         if (permissions.isNullOrEmpty()) return false
         return permissions.firstOrNull { it == "delete_room" } != null    }
 
@@ -147,19 +147,19 @@ object AudioRoomCommonUtils {
         return permissions.firstOrNull { it == "bypassSameChatTimeout_room" } != null
     }
 
-    fun hasFetchMemberPermission(permissions: List<String>): Boolean {
+    fun hasFetchMemberPermission(permissions: List<String>?): Boolean {
         if (permissions.isNullOrEmpty()) return false
         return permissions.firstOrNull { it == "fetchMember_room" } != null    }
 
 
-    fun hasBanMemeberPermission(permissions : List<String>) : Boolean {
-        return permissions.firstOrNull { it == "banMember_room" } != null
+    fun hasBanMemeberPermission(permissions : List<String>?) : Boolean {
+        return permissions?.firstOrNull { it == "banMember_room" } != null
     }
 
-    fun hasUpdatePublisherRoomPermission(permissions: List<String>):Boolean{
-        return permissions.firstOrNull{ it == "updatePublisher_room"}!=null
+    fun hasUpdatePublisherRoomPermission(permissions: List<String>?):Boolean{
+        return permissions?.firstOrNull{ it == "updatePublisher_room"}!=null
     }
-    fun hasChangeRoleClubPermission(permissions: List<String>): Boolean {
+    fun hasChangeRoleClubPermission(permissions: List<String>?): Boolean {
         if (permissions.isNullOrEmpty()) return false
         return permissions.firstOrNull { it == "changeRole_club" } != null    }
 

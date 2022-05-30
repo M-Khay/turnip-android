@@ -7,6 +7,10 @@ import android.os.Bundle
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import com.google.firebase.database.*
+import com.google.firebase.database.ChildEventListener
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.ValueEventListener
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.ChatFileUploadService
 import com.rooms.util.RoomMediaUtil
@@ -24,13 +28,18 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlin.coroutines.CoroutineContext
 
+const val CHAT_LMQ_COUNT = 500
+const val RMQ_FETCH_SIZE = 50
+
 class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(context) {
 
     private val repository = ApiClient(context)
     private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
 
-    val roomChatFirebaseData: MutableLiveData<MutableList<RoomChatMessage>> = MutableLiveData()
+    //LMQ
+    val roomChatFirebaseData: MutableList<RoomChatMessage> = mutableListOf()
+
     val chatSlowModeValue: MutableLiveData<Boolean> = MutableLiveData()
     val privilegedChatModeValue: MutableLiveData<Boolean> = MutableLiveData()
     val postingLinksAllowed: MutableLiveData<Boolean> = MutableLiveData()
@@ -87,8 +96,8 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                     data.roomId = roomId
                     data.clubId = clubId
                     messages.add(data)
-                    roomChatFirebaseData.postValue(messages)
                     Log.d(TAG, "onChildAdded:  $data")
+                    chatEventListener?.onChatAdded(data)
                 }
             if (data?.reactions != null) {
                 fetchUserReactions(data)
@@ -98,6 +107,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         override fun onChildChanged(snapshot: DataSnapshot, previousChildName: String?) {
             val data = snapshot.getValue(RoomChatMessage::class.java)
             data?.let { message ->
+                Log.d(TAG, "onChildChanged: $message")
                 if (data.status == "success" || data.status.isNullOrEmpty() || data.senderId == Prefs.getString(
                         Constants.USER_ID
                     )
@@ -113,23 +123,27 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                     if (data?.reactions != null) {
                         fetchUserReactions(data)
                     }
+                    chatEventListener?.onChatUpdated(message)
                 }
                 if (data.deleted) {
                     val index = messages.indexOfFirst { it.pushKey == message.pushKey }
                     if (index != -1)
                         messages.removeAt(index)
+                      chatEventListener?.onChatDeleted(message)
                 }
-
             }
-            roomChatFirebaseData.postValue(messages)
         }
 
         override fun onChildRemoved(snapshot: DataSnapshot) {
             val data = snapshot.getValue(RoomChatMessage::class.java)
             Log.d(TAG, "onChildRemoved:  $data")
-            val deletedMessage = messages.find { it.pushKey == data?.pushKey }
-            messages.remove(deletedMessage)
-            roomChatFirebaseData.postValue(messages)
+            messages.find { it.pushKey == data?.pushKey }?.let {
+                messages.remove(it)
+
+//                if (data?.type == ChatMessageType.IMAGE.value) {
+//                    chatEventListener?.onChatDeleted(it)
+//                }
+            }
         }
 
         override fun onChildMoved(snapshot: DataSnapshot, previousChildName: String?) {
@@ -141,6 +155,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
             Log.e(TAG, "Can't listen to query $error", error.toException())
         }
     }
+    var chatEventListener : RoomChatFragment.RoomChatListener? = null
 
     private fun fetchUserReactions(data: RoomChatMessage) {
         val userId = Prefs.getString(Constants.USER_ID, "") ?: ""
@@ -158,8 +173,9 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 if (index != -1) {
                     messages[index] = message
                 }
+        chatEventListener?.onChatUpdated(message)
             }
-        roomChatFirebaseData.postValue(messages)
+//        roomChatFirebaseData.(messages)
 
 //            message.userReaction.
         // enter it into the message and publish the update for the list view
@@ -214,9 +230,15 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
 
     }
 
-    fun subscribeToFirebaseDB(channelKey: String?, clubId: String?) {
+
+    fun subscribeToFirebaseDB(
+        channelKey: String?,
+        clubId: String?,
+        chatListener: RoomChatFragment.RoomChatListener
+    ) {
+        chatEventListener = chatListener
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-            ?.subscribeToRoomChat(channelKey, clubId, roomChatChildListener)
+            ?.subscribeToRoomChat(channelKey, clubId, CHAT_LMQ_COUNT,roomChatChildListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.subscribeToChatSettings(channelKey, clubId, chatSettingsListener)
 
@@ -293,6 +315,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         imageChatMessageData: ImageChatMessageData,
         selectedImage: Uri?
     ) {
+        Log.d(TAG, "sendImageMessage: $roomChatMessage $selectedImage $imageChatMessageData")
         selectedImage?.let {
             roomChatMessage.roomId = roomID
             roomChatMessage.clubId = clubId
@@ -456,7 +479,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 clubId,
                 selectedImage,
                 roomChatMessage,
-                roomChatMessage.pushKey!!,
+                roomChatMessage.pushKey,
                 roomChatMessage.objectKey!!,
                 null,
                 ChatFileUploadService.Action.RETRY_UPLOAD_SINGLE_IMAGE
@@ -519,7 +542,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 clubId,
                 selectedImage,
                 roomChatMessage,
-                roomChatMessage.pushKey!!,
+                roomChatMessage.pushKey,
                 roomChatMessage.objectKey!!,
                 filePath,
                 ChatFileUploadService.Action.RETRY_UPLOAD_VIDEO_FILE
@@ -568,7 +591,6 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 ) {
                     if (it.isSuccessful) {
                         it.result?.getValue(Int::class.java)?.let { count ->
-                            Log.d(TAG, "onMessagesCount : $count")
                             TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
                                 ?.setReadOffsetForRoom(
                                     userId,
@@ -638,6 +660,33 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     }
 
     fun isSlowModeTimeOver() = isSlowModeTimeOver
+
+
+    fun fetchOlderMessages(pushKey: String) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.fetchMessagesBeforePushKey(roomId!!,clubId!!,
+            RMQ_FETCH_SIZE,pushKey, object : ValueEventListener {
+                override fun onDataChange(snapshot: DataSnapshot) {
+                        if (snapshot.exists()) {
+                            val list: MutableList<RoomChatMessage> = mutableListOf()
+                            snapshot.children.forEach { child ->
+                                child.getValue(RoomChatMessage::class.java)?.let {
+                                    list.add(it)
+                                }
+                            }
+                            if (list.size > 0) {
+                                Log.d(TAG, "onDataChange: ${list}")
+                                chatEventListener?.onOlderMessagesFetched(list)
+                            }
+                        }
+                    }
+
+                override fun onCancelled(error: DatabaseError) {
+                }
+
+            }
+        )
+
+    }
 
 
     companion object {

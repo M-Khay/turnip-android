@@ -70,8 +70,6 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     private var appUpdateType: UpdateType = UpdateType.APP_STORE
     private var firebaseToken: String? = null
 
-    private lateinit var referrerClient: InstallReferrerClient
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)

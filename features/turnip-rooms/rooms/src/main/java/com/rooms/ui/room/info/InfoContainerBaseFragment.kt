@@ -8,4 +8,5 @@ interface ContainerFragmentListener {
 
 open class InfoContainerBaseFragment(containerFragmentListener: ContainerFragmentListener?) : Fragment() {
     val mContainerFragmentListener = containerFragmentListener
+    constructor():this(null)
 }

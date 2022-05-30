@@ -105,9 +105,10 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
     override fun subscribeToRoomChat(
         channelKey: String?,
         clubKey: String?,
+        itemCount: Int,
         childEventListener: ChildEventListener
     ) {
-        firebaseDatabaseManager.subscribeToRoomChat(channelKey, clubKey, childEventListener)
+        firebaseDatabaseManager.subscribeToRoomChat(channelKey, clubKey,itemCount, childEventListener)
     }
 
     override fun subscribeToRoomFiles(
@@ -498,6 +499,21 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
     }
 
     override fun getUserReactionOnMessage(roomID: String?, clubId: String?, pushKey: String,userId: String,  completionListener: OnCompleteListener<DataSnapshot>) {
-        firebaseDatabaseManager.getUserReactionOnMessage(roomID,clubId,pushKey,userId,completionListener)
+        firebaseDatabaseManager.getUserReactionOnMessage(
+            roomID,
+            clubId,
+            pushKey,
+            userId,
+            completionListener
+        )
+    }
+    override fun fetchMessagesBeforePushKey(
+        channelKey: String,
+        clubKey: String,
+        loadSize: Int,
+        pushKey: String?,
+        completionListener: ValueEventListener
+    ) {
+        firebaseDatabaseManager.fetchMessagesBeforePushKey(channelKey, clubKey, loadSize, pushKey, completionListener)
     }
 }

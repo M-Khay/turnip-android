@@ -47,6 +47,7 @@ import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
 import com.google.android.material.textview.MaterialTextView
+import com.rooms.database.ChatFilesSaved
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
@@ -86,6 +87,7 @@ import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_room_chat.*
 import kotlinx.android.synthetic.main.room_chat_pinned.*
 import kotlinx.coroutines.async
+import org.intellij.lang.annotations.RegExp
 import java.io.File
 
 class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottomSheetListener {
@@ -135,8 +137,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     private var chatOffset = 0
 
-    private var chatsList: MutableList<RoomChatMessage> =
-        emptyList<RoomChatMessage>().toMutableList()
     private var imagePickerLauncher: ImagePickerLauncher? = null
     var activityResultLauncher: ActivityResultLauncher<Intent>? = null
     var path = ArrayList<Uri>()
@@ -147,6 +147,9 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        args = arguments?.getParcelable(ROOM_DETAILS_ARGS)
+
         activityResultLauncher = registerForActivityResult(
             StartActivityForResult()
         ) { result ->
@@ -219,27 +222,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             }
         }
 
-//        startForResult =
-//            registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result: ActivityResult ->
-//                // Handle the returned Uri
-//
-//                roomChatVieModel.sendImageMessage(
-//                    args!!.roomID, roomInfo?.club?._id ?: "",
-//                    RoomChatMessage(
-//                        message = "",
-//                        sender = userName,
-//                        System.currentTimeMillis(),
-//                        System.currentTimeMillis(),
-//                        profilePic,
-//                        deleted = false,
-//                        senderId = Prefs.getString(Constants.USER_ID),
-//                        status = MessageStatus.SENDING.value
-//                    ),
-//                    ImageChatMessageData("", "", ""),
-//                    result.data?.data
-//                )
-//
-//            }
         imagePickerLauncher = registerImagePicker {
             val firstImage = it.firstOrNull() ?: return@registerImagePicker
             selectedImage = firstImage
@@ -267,6 +249,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             )
 
         }
+        setUpAdapter()
+        subscribeToFirebaseForChat()
     }
 
 
@@ -304,13 +288,27 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 }
             }
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
-        chatsListAdapter =
-            ChatsListAdapter()
 
         val layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         layoutManager.stackFromEnd = true
         chatsRV.layoutManager = layoutManager
+        chatsRV.recycledViewPool.setMaxRecycledViews(
+            MessageType.VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER.value,
+            0
+        );
+        chatsRV.recycledViewPool.setMaxRecycledViews(
+            MessageType.VIEW_TYPE_FILE_MESSAGE_OTHER.value,
+            0
+        );
+        chatsRV.adapter = chatsListAdapter
+        setupListenerPostListScroll()
+        wireObserver()
+        wireListener()
+    }
+
+    private fun setUpAdapter() {
+        chatsListAdapter = ChatsListAdapter()
         chatsListAdapter?.setOnItemLongClickListener { view, position, data ->
             val showDelete =
                 AudioRoomCommonUtils.hasDeleteRoomChatPermission(roomInfo?.permissions) || isMyMessage(
@@ -322,19 +320,19 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         chatsListAdapter?.setOnItemClickListener { view, position, data ->
             when (data.type) {
                 ChatMessageType.CHAT.value -> {
-//                    if(data.userReaction.isNullOrEmpty()){
-//
-//                    roomChatVieModel.sendChatReactionLike(roomInfo?._id,roomInfo?.club?._id,data)
-//                    }else{
-//
-//                    roomChatVieModel.unsendChatReactionLike(roomInfo?._id,roomInfo?.club?._id,data)
-//                    }
+                    if(data.userReaction.isNullOrEmpty()){
+
+                    roomChatVieModel.sendChatReactionLike(roomInfo?._id,roomInfo?.club?._id,data)
+                    }else{
+
+                    roomChatVieModel.unsendChatReactionLike(roomInfo?._id,roomInfo?.club?._id,data)
+                    }
 //                    getUrl(
 //                        (view as MaterialTextView)?.text,
 //                        view
 //                    )
 
-                    roomChatVieModel.getAllUserReactionsForMessage(data)
+//                    roomChatVieModel.getAllUserReactionsForMessage(data)
                 }
                 ChatMessageType.FILE.value -> {
                     try {
@@ -574,59 +572,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     )
                 }
             }
-
-
         }
-        chatsRV.recycledViewPool.setMaxRecycledViews(
-            MessageType.VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER.value,
-            0
-        );
-        chatsRV.recycledViewPool.setMaxRecycledViews(
-            MessageType.VIEW_TYPE_FILE_MESSAGE_OTHER.value,
-            0
-        );
-        chatsRV.adapter = chatsListAdapter
-        setupListenerPostListScroll()
-        wireObserver()
-        wireListener()
-//        val result = TurnipRoomDatabaseClient.instance.chatFilesSavedDao().getAllFile(args?.roomID ?: "")
-
-
-//        storageHelper = SimpleStorageHelper(this, savedInstanceState)
-//        storageHelper.onFileSelected = { requestCode, files ->
-//
-//            MediaScannerConnection.scanFile(requireContext(),
-//                arrayOf(files.getAbsolutePath(requireContext())),
-//                null,
-//                OnScanCompletedListener { path: String?, uri: Uri ->
-//                    Log.i(
-//                        TAG,
-//                        uri.toString()
-//                    )
-//                    roomChatVieModel.sendImageMessage(
-//                        args!!.roomID, roomInfo?.club?._id ?: "",
-//                        RoomChatMessage(
-//                            message = "",
-//                            sender = userName,
-//                            System.currentTimeMillis(),
-//                            System.currentTimeMillis(),
-//                            profilePic,
-//                            deleted = false,
-//                            senderId = Prefs.getString(Constants.USER_ID),
-//                            status = MessageStatus.SENDING.value
-//                        ),
-//                        ImageChatMessageData("", "", ""),
-//                        uri
-//                    )
-//
-//                })
-//
-//            Toast.makeText(
-//                requireContext(),
-//                "File selected: ${files.getAbsolutePath(requireContext())}",
-//                Toast.LENGTH_SHORT
-//            ).show()
-//        }
     }
 
     private fun onBackPressed() {
@@ -668,9 +614,13 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     fun containsLink(input: String): Boolean {
         var result = false
+        var reg =  Regex("([a-zA-Z0-9]+://)?([a-zA-Z0-9_]+:[a-zA-Z0-9_]+@)?([a-zA-Z0-9.-]+\\.[A-Za-z]{2,4})(:[0-9]+)?(/.*)?")
+        if(reg.containsMatchIn(input)){
+            result = true
+        }
         val parts = input.split("\\s+".toRegex()).toTypedArray()
         for (item in parts) {
-            if (Patterns.WEB_URL.matcher(item).matches()) {
+            if (Patterns.WEB_URL.matcher(input).matches()) {
                 result = true
                 break
             }
@@ -815,7 +765,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     private fun wireListener() {
 
         scroll_to_bottom_container.setOnClickListener {
-            chatsRV.smoothScrollToPosition(chatsList?.size - 1)
+            chatsRV.smoothScrollToPosition(chatsListAdapter!!.itemCount - 1)
             Handler(Looper.getMainLooper()).postDelayed({
                 resetPollsViewPosition()
             }, 1000)
@@ -1120,76 +1070,118 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
 
-    private fun updateChatList(list: List<RoomChatMessage>) {
-        empty_chat_state.visibility = View.GONE
-        chatsRV.visibility = View.VISIBLE
-        chatsListAdapter?.setItems(list)
-        val rvLayoutManager = chatsRV.layoutManager as LinearLayoutManager
-        if (rvLayoutManager.findLastVisibleItemPosition() == -1 || rvLayoutManager.findLastVisibleItemPosition() >= list.size - 2) {
-            chatsRV.scrollToPosition(list?.size - 1)
+    private fun onItemAdded() {
+        if (chatsRV == null) {
+            return
         }
-        if (rvLayoutManager.findLastVisibleItemPosition() == -1 || rvLayoutManager.findLastVisibleItemPosition() <= chatsList.size - 2) {
-            showNewChatCount()
+        chatsListAdapter?.let {
+            val rvLayoutManager = chatsRV?.layoutManager as LinearLayoutManager
+            val size = it.itemCount
+            val lastVisibleItem = rvLayoutManager.findLastVisibleItemPosition()
+            Log.d(TAG, "onItemAdded: lastVisibleItem $lastVisibleItem size $size" )
+            when {
+                lastVisibleItem == -1 -> {
+                    chatsRV.scrollToPosition(size - 1)
+                    showNewChatCount()
+                }
+                lastVisibleItem >= size - 2 -> {
+                    chatsRV.scrollToPosition(size - 1)
+                }
+                lastVisibleItem <= size - 2 -> {
+                    showNewChatCount()
+                }
+            }
         }
-
 
     }
 
+    private fun subscribeToFirebaseForChat() {
+        roomChatVieModel.subscribeToFirebaseDB(args!!.roomID, args!!.clubId, object : RoomChatListener {
+
+            override fun onChatAdded(message: RoomChatMessage) {
+                chatSavedFiles?.firstOrNull{message.pushKey == it.pushKey}?.let {
+                    message.download = Download(it.downloadState, it.localUri)
+                }
+                if (isVisible.not()) {
+                    (parentFragment as RoomDetailsContainerFragment).showChatBadge()
+                } else {
+                    (parentFragment as RoomDetailsContainerFragment).resetAndHideChatBadge()
+                }
+                chatsListAdapter?.onChatAdded(message)
+                onItemAdded()
+
+                empty_chat_state?.visibility = View.GONE
+                chatsRV?.visibility = View.VISIBLE
+            }
+
+            override fun onChatDeleted(message: RoomChatMessage) {
+                chatsListAdapter?.onChatRemoved(message)
+            }
+
+            override fun onChatUpdated(message: RoomChatMessage) {
+                chatSavedFiles?.firstOrNull{message.pushKey == it.pushKey}?.let {
+                    message.download = Download(it.downloadState, it.localUri)
+                }
+                chatsListAdapter?.onChatUpdated(message)
+
+            }
+
+            override fun onOlderMessagesFetched(list: List<RoomChatMessage>) {
+                chatsListAdapter?.onOlderMessagesFetched(list)
+            }
+
+        })
+    }
+
+    var chatSavedFiles : List<ChatFilesSaved>? = null
+
     private fun wireObserver() {
-        args = arguments?.getParcelable(ROOM_DETAILS_ARGS)
         TurnipRoomDatabaseClient.instance.chatFilesSavedDao()
             .getAllFilesObserver(args?.roomID ?: "")
             .observe(viewLifecycleOwner) {
+                chatSavedFiles= it
                 it.forEach { chatFileSaved ->
-                    synchronized(chatsList) {
-                        val item = chatsList.find { chatFileSaved.pushKey == it.pushKey }
-                        item?.download =
-                            Download(chatFileSaved.downloadState, chatFileSaved.localUri)
-                        updateChatList(chatsList)
-                    }
+                    chatsListAdapter?.onChatFileStatusUpdated(chatFileSaved)
                 }
             }
 
 
-        roomChatVieModel.roomChatFirebaseData.observe(
-            viewLifecycleOwner
-        ) { list ->
-            synchronized(chatsList) {
-                if (list.isNullOrEmpty().not()) {
-                    if (chatsList.size == 0) {
-                        val result = viewLifecycleOwner.lifecycleScope.async {
-                            val result = TurnipRoomDatabaseClient.instance.chatFilesSavedDao()
-                                .getAllFile(args?.roomID ?: "")
-                            result.forEach { chatFileSaved ->
-                                val item = list.find { chatFileSaved.pushKey == it.pushKey }
-                                item?.download =
-                                    Download(chatFileSaved.downloadState, chatFileSaved.localUri)
-                            }
-
-                            requireActivity().runOnUiThread {
-                                chatsList.addAll(list)
-                                updateChatList(chatsList)
-                            }
-
-                        }
-
-
-                    } else {
-                        shouldUpdateBadgeCount = list.size - chatsList.size > 0
-                        chatsList.clear()
-                        chatsList.addAll(list)
-                        updateChatList(chatsList)
-                        if (isVisible.not() && shouldUpdateBadgeCount) {
-                            (parentFragment as RoomDetailsContainerFragment).showChatBadge()
-                        }
-                    }
-                } else {
-                    empty_chat_state.visibility = View.VISIBLE
-                    chatsRV.visibility = View.GONE
-                }
-            }
-            shouldUpdateBadgeCount = true
-        }
+//        roomChatVieModel.roomChatFirebaseData.observe(
+//            viewLifecycleOwner
+//        ) { list ->
+//            synchronized(chatsList) {
+//                if (list.isNullOrEmpty().not()) {
+//                    if (chatsList.size == 0) {
+//                        val result = viewLifecycleOwner.lifecycleScope.async {
+//                            val result = TurnipRoomDatabaseClient.instance.chatFilesSavedDao()
+//                                .getAllFile(args?.roomID ?: "")
+//                            result.forEach { chatFileSaved ->
+//                                val item = list.find { chatFileSaved.pushKey == it.pushKey }
+//                                item?.download =
+//                                    Download(chatFileSaved.downloadState, chatFileSaved.localUri)
+//                            }
+//
+//                            requireActivity().runOnUiThread {
+//                                chatsList.addAll(list)
+//                                updateChatList(chatsList)
+//                            }
+//                        }
+//                    } else {
+//                        shouldUpdateBadgeCount = list.size - chatsList.size > 0
+//                        chatsList.clear()
+//                        chatsList.addAll(list)
+//                        updateChatList(chatsList)
+//                        if (isVisible.not() && shouldUpdateBadgeCount) {
+//                            (parentFragment as RoomDetailsContainerFragment).showChatBadge()
+//                        }
+//                    }
+//                } else {
+//                    empty_chat_state.visibility = View.VISIBLE
+//                    chatsRV.visibility = View.GONE
+//                }
+//            }
+//            shouldUpdateBadgeCount = true
+//        }
 
 
 
@@ -1199,7 +1191,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             when (state) {
                 is Success<RoomDetailsResponse> -> {
                     roomInfo = state.data.data
-                    subscribeToFirebaseForChat()
                     setupView()
                     subscribeToPusher()
                 }
@@ -1272,10 +1263,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     }
 
-    private fun subscribeToFirebaseForChat() {
-        roomChatVieModel.subscribeToFirebaseDB(args!!.roomID, roomInfo?.club?._id)
-    }
-
     private fun unSubscribeToFirebaseForChat() {
         roomChatVieModel.unSubscribeToFirebaseDB(args!!.roomID, roomInfo?.club?._id)
     }
@@ -1284,6 +1271,17 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     fun addTextNoteFromHost(text: String) {
         roomInfo?._id?.let {
             roomContainerViewModel.updateNoteFromHost(requireContext(), text, it)
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (chatsListAdapter?.itemCount ?: 0  > 0) {
+            chatsRV.visibility = View.VISIBLE
+            empty_chat_state?.visibility = View.GONE
+        } else {
+            chatsRV.visibility = View.GONE
+            empty_chat_state?.visibility = View.VISIBLE
         }
     }
 
@@ -1308,9 +1306,12 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
                     if (newState == SCROLL_STATE_IDLE) {
                         val pos =
-                            (chatsRV.layoutManager as? LinearLayoutManager)?.findLastVisibleItemPosition()
+                            (chatsRV.layoutManager as? LinearLayoutManager)?.findFirstVisibleItemPosition()
                         pos?.let {
-                            //setReadOffset(roomChatVieModel.getPushKeyForItem(pos))
+                            //TODO directional fetch true/false
+                            if (it == 0) {
+                                roomChatVieModel.fetchOlderMessages(chatsListAdapter!!.getItem(pos).pushKey)
+                            }
                         }
                     }
 
@@ -1319,7 +1320,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                     super.onScrolled(recyclerView, dx, dy)
                     val rvLayoutManager = chatsRV.layoutManager as LinearLayoutManager
-                    if (rvLayoutManager.findLastVisibleItemPosition() == -1 || rvLayoutManager.findLastVisibleItemPosition() <= chatsList.size - 2) {
+                    if (rvLayoutManager.findLastVisibleItemPosition() == -1 || rvLayoutManager.findLastVisibleItemPosition() <= chatsListAdapter!!.itemCount - 2) {
                         changePollsViewPosition()
                         scroll_to_bottom_container.visibility = View.VISIBLE
                     } else {
@@ -1819,7 +1820,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
 
-    fun showNewChatCount() {
+    private fun showNewChatCount() {
         newMessageCounter++
         if (newMessageCounter > 9) {
             tv_new_message_count.text = "9+"
@@ -1827,11 +1828,19 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             tv_new_message_count.text = "$newMessageCounter"
         }
         tv_new_message_count.visibility = View.VISIBLE
+        scroll_to_bottom_container.visibility = View.VISIBLE
     }
 
     fun resetAndHideNewChatCount() {
         newMessageCounter = 0
         tv_new_message_count.visibility = View.GONE
+    }
+
+    interface RoomChatListener {
+        fun onChatAdded(message: RoomChatMessage)
+        fun onChatDeleted(message: RoomChatMessage)
+        fun onChatUpdated(message: RoomChatMessage)
+        fun onOlderMessagesFetched(list: List<RoomChatMessage>)
     }
 
 }

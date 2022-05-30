@@ -5,12 +5,6 @@ import androidx.annotation.Keep
 import kotlinx.android.parcel.Parcelize
 import java.io.Serializable
 
-//abstract open class BaseChatMessage(var reactions:MessageReaction?)
-
-data class MessageReaction(val reactionId2: String, var count : Int)
-
-data class MessageReactionCount(var count: Int)
-
 // This is the Object that is pushed onto firebase DB.
 @Keep
 data class ChatMessage(
@@ -80,16 +74,11 @@ data class FileChatMessageData(
     )
 
 
-
-//@Keep
-//data class UserReactionData(val data:List<UserReaction>)
+@Keep
+data class UserReaction(val userReaction:HashMap<String,UserReactionValue>?=null)
 
 @Keep
-data class UserReaction(val userReaction:HashMap<String,UserReactionValue>)
-
-@Keep
-data class UserReactionValue( val reactionId: String = "reactionId", val userName: String, val userProfilePic: String )
-
+data class UserReactionValue( val reactionId: String = "reactionId", val userName: String?=null, val userProfilePic: String?=null )
 
 
 @Keep

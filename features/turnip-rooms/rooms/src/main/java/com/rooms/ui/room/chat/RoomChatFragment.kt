@@ -322,11 +322,19 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         chatsListAdapter?.setOnItemClickListener { view, position, data ->
             when (data.type) {
                 ChatMessageType.CHAT.value -> {
-                    roomChatVieModel.sendChatReactionLike(roomInfo?._id,roomInfo?.club?._id,data)
-                    getUrl(
-                        (view as MaterialTextView)?.text,
-                        view
-                    )
+//                    if(data.userReaction.isNullOrEmpty()){
+//
+//                    roomChatVieModel.sendChatReactionLike(roomInfo?._id,roomInfo?.club?._id,data)
+//                    }else{
+//
+//                    roomChatVieModel.unsendChatReactionLike(roomInfo?._id,roomInfo?.club?._id,data)
+//                    }
+//                    getUrl(
+//                        (view as MaterialTextView)?.text,
+//                        view
+//                    )
+
+                    roomChatVieModel.getAllUserReactionsForMessage(data)
                 }
                 ChatMessageType.FILE.value -> {
                     try {

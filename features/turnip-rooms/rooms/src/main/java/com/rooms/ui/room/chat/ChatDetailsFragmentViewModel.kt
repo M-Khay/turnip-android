@@ -3,20 +3,16 @@ package com.rooms.ui.room.chat
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
-import androidx.annotation.RequiresApi
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
-import com.google.firebase.database.ChildEventListener
-import com.google.firebase.database.DataSnapshot
-import com.google.firebase.database.DatabaseError
-import com.google.firebase.database.ValueEventListener
+import com.google.firebase.database.*
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.ChatFileUploadService
 import com.rooms.util.RoomMediaUtil
-import gg.turnip.chat.ui.data.AllUserReaction
 import gg.turnip.chat.ui.data.RoomChatMessage
+import gg.turnip.chat.ui.data.UserReaction
+import gg.turnip.chat.ui.data.UserReactionValue
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.*
@@ -114,6 +110,9 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                     } else {
                         messages[index] = message
                     }
+                    if (data?.reactions != null) {
+                        fetchUserReactions(data)
+                    }
                 }
                 if (data.deleted) {
                     val index = messages.indexOfFirst { it.pushKey == message.pushKey }
@@ -166,11 +165,47 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         // enter it into the message and publish the update for the list view
     }
 
-    private fun getAllUserReactionsForMessage(data: RoomChatMessage) {
+     fun getAllUserReactionsForMessage(data: RoomChatMessage) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.getAllReactionsOnMessage(roomId, clubId, data.pushKey) { task ->
-                val allUserReaction = task.result?.getValue(AllUserReaction::class.java)
-                Log.d(TAG, "AllUserReaction $allUserReaction")
+//                val allUserReaction = task.result?.getValue(AllUserReaction::class.java)
+//                Log.d(TAG, "AllUserReaction $allUserReaction")
+                val typeIndicator: GenericTypeIndicator<HashMap<String, UserReaction>> =
+                    object : GenericTypeIndicator<HashMap<String, UserReaction>>() {}
+//                val typeIndicator : GenericTypeIndicator<HashMap<String, UserReaction>>
+                val allUserReaction  = task.result?.getValue(typeIndicator)
+
+//                val allUserReaction : List<AllUserReaction>?= null
+//                var result : Any? = null
+//                (task.result?.value as HashMap<,*>).values.forEach {
+////                    PusherEventListener.gson.fromJson<DonationEntity>(data, DonationEntity::class.java)
+//                    Gson().fromJson<UserReaction>(it.toString(),UserReaction::class.java)
+//                    result = it
+//                }
+//                result
+
+                Log.d("JustTesting","$allUserReaction")
+
+//                val data  = task.result?.value as HashMap<String, UserReationTopLevel>
+//                Log.d("JustTesting","${data.values}")
+//
+                var result : UserReactionValue?= null
+                allUserReaction?.values?.forEach {
+                    it.userReaction?.values?.forEach {
+                        result = it
+                    }
+                }
+
+                result
+
+//                val result = mutableListOf<UserReaction>()
+//                var result2 : UserReaction?= null
+//                data.values.forEach {
+////                    it.userReaction?.forEach {
+//                        Log.d("JustTesting",it.toString())
+////                    }
+//                }
+
 
 //            message.userReaction.
                 // enter it into the message and publish the update for the list view
@@ -559,8 +594,8 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
             TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
                 ?.sendUserReaction(
                     roomID, clubId, roomChatMessage?.pushKey, userId, UserReaction(
-                        hashMapOf<String, UserReactionValue>(
-                            "U+2764" to UserReactionValue(
+                        hashMapOf(
+                            "U+2764" to gg.turnip.realtime.firebaseDatabase.data.UserReactionValue(
                                 "U+2764",
                                 "Kush",
                                 "user image"

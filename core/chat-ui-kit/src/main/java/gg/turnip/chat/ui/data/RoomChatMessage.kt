@@ -48,15 +48,13 @@ data class FileChatMessageData(
 
 
 @Keep
-data class AllUserReaction (val allUserReaction : HashMap<String, AllUserReactionValue>)
+data class AllUserReaction (val allUserReaction : List<UserReaction>?= null)
 
 @Keep
-data class AllUserReactionValue( val userReaction : HashMap<String,UserReaction>? )
-
-
+data class AllUserReactionValue( val userReaction : HashMap<String,UserReaction>?=null )
 
 @Keep
-data class UserReaction(val userReaction:HashMap<String, UserReactionValue>)
+data class UserReaction(val userReaction:HashMap<String, UserReactionValue>?=null )
 
 @Keep
 data class UserReactionValue(val reactionId:String="", val userName: String="", val userProfilePic: String="" )

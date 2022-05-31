@@ -457,6 +457,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
             val data = snapshot.getValue(RoomMemberInfo::class.java)
             if (data != null) {
+                Log.d(TAG, "onChildAdded: $data")
                 if (data.publisher) {
                     if (publisherList.indexOfFirst { it.agoraUid == data.agoraUid } == -1) {
                         publisherList.add(data)
@@ -473,26 +474,25 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         override fun onChildChanged(snapshot: DataSnapshot, previousChildName: String?) {
             val data = snapshot.getValue(RoomMemberInfo::class.java)
             data?.let { info ->
+                Log.d(TAG, "onChildChanged: $info")
                 val indexP = publisherList.indexOfFirst { info.agoraUid == it.agoraUid }
                 val indexA = audienceList.indexOfFirst { info.agoraUid == it.agoraUid }
                 if (indexP > -1) {
                     if (data.publisher) {
                         publisherList[indexP] = info
-                        membersEventListener?.onMemberUpdated(info)
                     } else {
                         publisherList.removeAt(indexP)
                         audienceList.add(info)
-                        membersEventListener?.onMemberJoined(info)
                     }
+                    membersEventListener?.onMemberUpdated(info)
                 } else if (indexA > -1) {
                     if (data.publisher) {
                         audienceList.removeAt(indexA)
                         publisherList.add(info)
-                        membersEventListener?.onMemberJoined(info)
                     } else {
                         audienceList[indexA] = info
-                        membersEventListener?.onMemberUpdated(info)
                     }
+                    membersEventListener?.onMemberUpdated(info)
                 } else if (data.publisher) {
                     publisherList.add(info)
                     membersEventListener?.onMemberJoined(info)
@@ -507,6 +507,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         override fun onChildRemoved(snapshot: DataSnapshot) {
             val data = snapshot.getValue(RoomMemberInfo::class.java)
             data?.let { info ->
+                Log.d(TAG, "onChildRemoved: $info")
                 if (info.publisher) {
                     val index = publisherList.indexOfFirst { info.agoraUid == it.agoraUid }
                     if (index > -1) {

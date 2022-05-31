@@ -8,7 +8,6 @@ import android.media.ThumbnailUtils
 import android.net.Uri
 import android.provider.MediaStore
 import android.util.Log
-import androidx.core.net.toUri
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -624,7 +623,7 @@ class ChatFileUploadService : LifecycleService() {
             scope.launch {
                 try {
                     val response = ResponseHandler(
-                        repository.getUploadUrl(chatImageUploadRequest)
+                        repository.getChatFileUploadUrl(chatImageUploadRequest)
                     ).handleResponse(context)
                     if (response != null) {
                         response?.data?.requestId = reqeustId
@@ -671,7 +670,7 @@ class ChatFileUploadService : LifecycleService() {
             scope.launch {
                 try {
                     val response = ResponseHandler(
-                        repository.getUploadUrl(chatImageUploadRequest)
+                        repository.getChatFileUploadUrl(chatImageUploadRequest)
                     ).handleResponse(context)
                     if (response != null) {
                         response?.data?.requestId = reqeustId
@@ -717,7 +716,7 @@ class ChatFileUploadService : LifecycleService() {
             scope.launch {
                 try {
                     val response = ResponseHandler(
-                        repository.getUploadUrl(chatImageUploadRequest)
+                        repository.getChatFileUploadUrl(chatImageUploadRequest)
                     ).handleResponse(context)
                     if (response != null) {
                         response?.data?.requestId = reqeustId

@@ -34,12 +34,19 @@ class StreamSelectLanguageDialog : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        setUpAdapter()
+    }
+
+    private fun setUpAdapter() {
+        if (this::languagesList.isInitialized.not()) {
+            return
+        }
         rvLanguages.layoutManager = LinearLayoutManager(
             requireContext()
         )
         rvLanguages.itemAnimator = null
 
-        var positionToSelect = sharedViewModel.getSelectedLanguage()?.let {
+        val positionToSelect = sharedViewModel.getSelectedLanguage()?.let {
             languagesList.indexOf(it)
         } ?: 0
 
@@ -49,7 +56,6 @@ class StreamSelectLanguageDialog : BottomSheetDialogFragment() {
                 dismiss()
             }
         rvLanguages.adapter = languageAdapter
-
     }
 
     companion object {

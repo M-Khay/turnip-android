@@ -12,15 +12,18 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.ui.room.details.RoomAudioLobbyFragment
 import com.rooms.util.AudioRoomCommonUtils
+import com.turnipstyle.data.AnnouncementType
 import kotlinx.android.synthetic.main.bottomsheet_audio_room_member_option.*
 
 class AudioLobbyMemberOptionDialogFragment(
-    val user: RoomMemberInfo,
-    val hasAudience: Boolean,
-    val isMuted: Boolean,
+    val user: RoomMemberInfo?,
+    val hasAudience: Boolean?,
+    val isMuted: Boolean?,
     val permissions: List<String>?
 ) : BottomSheetDialogFragment() {
 
+
+    constructor():this(null,null,null,null)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.MyBottomSheetDialogTheme)
@@ -43,9 +46,9 @@ class AudioLobbyMemberOptionDialogFragment(
 
     private fun wireListeners() {
         mute_action_container.setOnClickListener {
-            if (isMuted.not()) {
+            if (isMuted?.not()==true) {
                 (parentFragment as? RoomAudioLobbyFragment)?.muteUser(
-                    userId = user.id
+                    userId = user?.id?:""
                 )
             }
             dismiss()
@@ -54,46 +57,46 @@ class AudioLobbyMemberOptionDialogFragment(
 
         audio_looby_role_container.setOnClickListener {
             (parentFragment as? RoomAudioLobbyFragment)?.changeUserRole(
-                userId = user.id,
-                isPublisher = user.publisher.not()
+                userId = user?.id?:"",
+                isPublisher = user?.publisher?.not()?:false
             )
             dismiss()
         }
 
         remove_container.setOnClickListener {
-            (parentFragment as? RoomAudioLobbyFragment)?.kickUser(userId = user.id)
+            (parentFragment as? RoomAudioLobbyFragment)?.kickUser(userId = user?.id?:"")
             dismiss()
 
         }
         report_container.setOnClickListener {
-            (parentFragment as? RoomAudioLobbyFragment)?.reportUser(userId = user.id)
+            (parentFragment as? RoomAudioLobbyFragment)?.reportUser(userId = user?.id?:"")
             dismiss()
         }
 
         ban_container.setOnClickListener {
-            (parentFragment as? RoomAudioLobbyFragment)?.banUser(userId = user.id)
+            (parentFragment as? RoomAudioLobbyFragment)?.banUser(userId = user?.id?:"")
             dismiss()
         }
 
         club_role_container.setOnClickListener {
-            AudioRoomCommonUtils.isAdmin(user.role)
+            AudioRoomCommonUtils.isAdmin(user?.role)
             (parentFragment as? RoomAudioLobbyFragment)?.updateUserClubLevelRole(
-                userId = user.id,
-                makeAdmin = AudioRoomCommonUtils.isAdmin(user.role).not()
+                userId =  user?.id?:"",
+                makeAdmin = AudioRoomCommonUtils.isAdmin(user?.role).not()
             )
             dismiss()
         }
 
         userVolumeSlider.addOnChangeListener { slider, value, fromUser ->
             (parentFragment as? RoomAudioLobbyFragment)?.changeOtherMemberAudioVolume(
-                user.id,
-                user.agoraUid,
+                user?.id?:"",
+                user?.agoraUid?:-999,
                 slider.value.toInt()
             )
         }
 
         block_container.setOnClickListener {
-            (parentFragment as? RoomAudioLobbyFragment)?.blockUser(user.firstName)
+            (parentFragment as? RoomAudioLobbyFragment)?.blockUser(user?.firstName)
             dismiss()
         }
 
@@ -101,16 +104,16 @@ class AudioLobbyMemberOptionDialogFragment(
     }
 
     private fun setupView() {
-        Glide.with(requireContext()).load(user.profilePicUrl)
+        Glide.with(requireContext()).load(user?.profilePicUrl)
             .transform(CenterCrop(), RoundedCorners(40))
             .into(user_image)
-        user_name.text = user.firstName
+        user_name.text = user?.firstName
 
 
-        if (hasAudience) {
+        if (hasAudience==true) {
             if (AudioRoomCommonUtils.hasUpdatePublisherRoomPermission(permissions ?: emptyList())) {
                 audio_looby_role_container.visibility = View.VISIBLE
-                if (user.publisher) {
+                if (user?.publisher==true) {
                     mute_action_container.visibility = View.VISIBLE
                     role_text.text = resources.getString(R.string.move_audience_text)
                 } else {
@@ -134,7 +137,7 @@ class AudioLobbyMemberOptionDialogFragment(
         }
         if (AudioRoomCommonUtils.hasBanMemeberPermission(
                 permissions ?: emptyList()
-            ) && AudioRoomCommonUtils.isOwner(user.role).not()
+            ) && AudioRoomCommonUtils.isOwner(user?.role).not()
         ) {
             ban_container.visibility = View.VISIBLE
         } else {
@@ -142,7 +145,7 @@ class AudioLobbyMemberOptionDialogFragment(
         }
 
 
-        if (AudioRoomCommonUtils.isAdmin(user.role)) {
+        if (AudioRoomCommonUtils.isAdmin(user?.role)) {
             Glide.with(requireContext()).load(R.drawable.ic_admin_remove)
                 .into(room_role_iv)
             room_role_tv.text = resources.getString(R.string.remove_club_admin)
@@ -152,14 +155,14 @@ class AudioLobbyMemberOptionDialogFragment(
                 .into(room_role_iv)
         }
 
-        if (AudioRoomCommonUtils.hasMuteUserPermission(permissions) && AudioRoomCommonUtils.isOwner(user.role).not() && !isMuted
+        if (AudioRoomCommonUtils.hasMuteUserPermission(permissions) && AudioRoomCommonUtils.isOwner(user?.role).not() && isMuted?.not()== true
         ) {
             mute_action_container.visibility = View.VISIBLE
         } else {
             mute_action_container.visibility = View.GONE
         }
 
-        if (AudioRoomCommonUtils.hasRemoveUserPermission(permissions) && AudioRoomCommonUtils.isOwner(user.role)
+        if (AudioRoomCommonUtils.hasRemoveUserPermission(permissions) && AudioRoomCommonUtils.isOwner(user?.role)
                 .not()
         ) {
             remove_container.visibility = View.VISIBLE
@@ -167,10 +170,10 @@ class AudioLobbyMemberOptionDialogFragment(
             remove_container.visibility = View.GONE
         }
 
-        if (user.publisher) {
+        if (user?.publisher==true) {
             user_volume_container.visibility = View.VISIBLE
             userVolumeSlider.setLabelFormatter { value -> "${value.toInt()}%" }
-            userVolumeSlider.value = user.audioOutputVolumeInfo?.toFloat() ?: 100.0F
+            userVolumeSlider.value = user?.audioOutputVolumeInfo?.toFloat() ?: 100.0F
         } else {
             user_volume_container.visibility = View.GONE
         }

@@ -12,9 +12,11 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 
 class RaisedHandBottomSheet(
-    private val audienceList: MutableList<RoomMemberInfo>,
-    private val itemClickListener: RaisedHandAdapter.ItemClickListener
+    private val audienceList: MutableList<RoomMemberInfo>?,
+    private val itemClickListener: RaisedHandAdapter.ItemClickListener?
     ) : BottomSheetDialogFragment() {
+
+    constructor():this(null,null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,12 +34,15 @@ class RaisedHandBottomSheet(
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val members = audienceList.filter { it.handRaised == true }
+        val members = audienceList?.filter { it.handRaised == true }
+        members?.let {
         val adapter = RaisedHandAdapter(requireContext(), members,itemClickListener)
         val recyclerView = view.findViewById<RecyclerView>(R.id.raised_hand_members)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
         recyclerView.adapter = adapter
-        view.findViewById<TextView>(R.id.text).text = getString(R.string.raised_hand_count,members.size.toString())
+        }
+
+        view.findViewById<TextView>(R.id.text).text = getString(R.string.raised_hand_count,members?.size.toString())
     }
 
     companion object {

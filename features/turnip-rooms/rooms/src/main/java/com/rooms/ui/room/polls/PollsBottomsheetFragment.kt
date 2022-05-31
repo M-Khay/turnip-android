@@ -29,8 +29,9 @@ import kotlinx.android.synthetic.main.item_members_list_view.view.*
 import kotlinx.android.synthetic.main.item_poll_view.view.*
 
 
-class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList<PollInfoData>>, private val isAdmin : Boolean) : BottomSheetDialogFragment() {
+class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList<PollInfoData>>?, private val isAdmin : Boolean?) : BottomSheetDialogFragment() {
 
+    constructor(): this(null,null)
     private var mPollsAdapter : PollsAdapter? = null
     val viewModel : PollBottomsheetViewModel by viewModels()
 
@@ -74,7 +75,7 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
     private fun initView() {
         Log.d(TAG, "initView: ")
 
-        mPollsAdapter = PollsAdapter(requireContext(), mutableListOf(), isAdmin,
+        mPollsAdapter = PollsAdapter(requireContext(), mutableListOf(), isAdmin?:false,
             object : PollSelectionListener {
                 override fun onOptionSelection(pollId: String, optionId: String) {
                     viewModel.submitPollResponse(requireContext(),pollId,optionId)
@@ -100,7 +101,7 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
 
         polls_view.adapter = mPollsAdapter
 
-        liveData.observe(viewLifecycleOwner, {
+        liveData?.observe(viewLifecycleOwner, {
             if (it.isNullOrEmpty().not()) {
                 populatePolls(it)
             } else {
@@ -115,7 +116,7 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
     }
 
     private fun launchPollResponseFragment(pollId: String) {
-        findNavController().navigate(RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToPollsResponseFragment(pollId,isAdmin))
+        findNavController().navigate(RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToPollsResponseFragment(pollId,isAdmin?:false))
     }
 
     private fun populatePolls(mutableList: MutableList<PollInfoData>) {

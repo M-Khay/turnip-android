@@ -3,7 +3,7 @@
 ext {
     //Build
     minSdk = 21
-    compileSdk = 30
+    compileSdk = 31
     targetSdk = 30
     androidGradlePlugin = "3.5.1"
     kotlinVersion = "1.4.30"

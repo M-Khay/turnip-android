@@ -26,6 +26,7 @@ interface TurnipRealTimeApi {
     fun subscribeToRoomChat(
         channelKey: String?,
         clubKey: String?,
+        itemCount: Int,
         childEventListener: ChildEventListener
     )
 
@@ -215,6 +216,14 @@ interface TurnipRealTimeApi {
     fun getPollResponseForUser(pollId : String,clubId: String,roomID: String, userId: String, completeListener: OnCompleteListener<DataSnapshot>)
 
     fun getPollDetails(pollId: String, clubId: String, roomId: String, completionListener: OnCompleteListener<DataSnapshot>)
+
+    fun fetchMessagesBeforePushKey(
+        channelKey: String,
+        clubKey: String,
+        loadSize: Int,
+        pushKey: String?,
+        completionListener: ValueEventListener
+    )
 }
 
 interface TurnipRealTimeEventListener {

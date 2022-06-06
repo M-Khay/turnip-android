@@ -9,7 +9,7 @@ import java.io.Serializable
 @Keep
 data class RoomChatMessage(
     var message: String = "",
-    val sender: String = "",
+    var sender: String = "",
     val serverTimestamp: Long = 0,
     val clientTimestamp: Long = 0,
     val profilePic: String = "",

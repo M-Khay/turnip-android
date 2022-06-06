@@ -302,7 +302,8 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     ) {
                         onUserImageTap(user, isMuted, roomInfo?.permissions)
                     }
-                }
+                },
+                roomInfo?.roleIconMap
             )
             (binding.membersView.itemAnimator as SimpleItemAnimator).supportsChangeAnimations =
                 false

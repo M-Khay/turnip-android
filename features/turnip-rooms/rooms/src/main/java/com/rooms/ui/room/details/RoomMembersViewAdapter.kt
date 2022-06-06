@@ -28,7 +28,8 @@ class RoomMembersViewAdapter(
     var audioVolumeInfo: Map<Int, Int>?,
     var usersAudioOutputVolumeInfo: Map<Int, Int>?,
     private val selfUID: Int,
-    private val listener: RoomMemberEventListener?
+    private val listener: RoomMemberEventListener?,
+    private val roleIconMap: Map<String, String>?
 ) : RecyclerView.Adapter<BaseViewHolder>() {
 
     private  val SHOW_LIMIT = (RoomRemoteConfigHelper.getLong(KEY_ROOM_MEMBER_MAX_ITEMS) ?: DEFAULT_MAX_ROOM_ITEMS).toInt()
@@ -130,7 +131,8 @@ class RoomMembersViewAdapter(
                 holder = PublisherViewHolder(
                     LayoutInflater.from(parent.context).inflate(
                         R.layout.item_audio_lobby_publisher_view, parent, false
-                    ), this, context, ::onUserProfileClicked
+                    ), this, context, ::onUserProfileClicked,
+                    roleIconMap
                 )
             }
 
@@ -146,7 +148,7 @@ class RoomMembersViewAdapter(
                 holder = AudienceViewHolder(
                     LayoutInflater.from(parent.context).inflate(
                         R.layout.item_audio_lobby_audience_view, parent, false
-                    ), this, context, ::onUserProfileClicked
+                    ), this, context, ::onUserProfileClicked, roleIconMap
                 )
             }
             RoomMemberViewType.AUDIENCE_COUNTER.value -> {
@@ -160,7 +162,7 @@ class RoomMembersViewAdapter(
                 holder = PublisherViewHolder(
                     LayoutInflater.from(parent.context).inflate(
                         R.layout.item_audio_lobby_publisher_view, parent, false
-                    ), this, context, ::onUserProfileClicked
+                    ), this, context, ::onUserProfileClicked, roleIconMap
                 )
             }
         }

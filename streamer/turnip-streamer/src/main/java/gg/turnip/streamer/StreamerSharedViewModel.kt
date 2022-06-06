@@ -581,6 +581,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         storeUserDataToPreference(UserInfo.getUserInfo(data.data))
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.loginWithFirebaseApp(data.data.firebaseToken)
         setUpOverlayInfo(data)
+        Prefs.putString(Constants.STREAMING_ACCOUNTS,Gson().toJson(data.data.streamingAccounts))
         meDataResponse.postValue(data)
     }
 
@@ -649,6 +650,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
                     storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
                     storeUserDataToPreference(UserInfo.getUserInfo(data.data))
+                    Prefs.putString(Constants.STREAMING_ACCOUNTS,Gson().toJson(data.data.streamingAccounts))
                     setUpOverlayInfo(data)
                     meDataSaved.postValue(true)
                 }
@@ -781,6 +783,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 fbAuthResponse.postValue(data)
                 if (data != null) {
                     storeUserDataToPreference(UserInfo.getUserInfo(data.data))
+                    Prefs.putString(Constants.STREAMING_ACCOUNTS,Gson().toJson(data.data.streamingAccounts))
                     Log.e(TAG, data.toString())
                 }
             } catch (e: Exception) {

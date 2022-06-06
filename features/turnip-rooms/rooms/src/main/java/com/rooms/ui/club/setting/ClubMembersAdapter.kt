@@ -59,7 +59,13 @@ class ClubMembersAdapter(
 
                 view.speaker_state.visibility = View.GONE
 
-                AudioRoomCommonUtils.getRoomDisplayName(context, data.role, data.firstName,view.tvUserName)
+                AudioRoomCommonUtils.setRoomDisplayName(
+                    context,
+                    data.role,
+                    data.firstName,
+                    view.tvUserName,
+                    null
+                )
                 if (AudioRoomCommonUtils.isOwner(data.role) || (!isOwner && AudioRoomCommonUtils.isAdmin(data.role))) {
                     view.remove.visibility = View.GONE
                 } else {

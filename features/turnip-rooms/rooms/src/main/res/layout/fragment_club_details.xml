@@ -193,6 +193,40 @@
 
             </LinearLayout>
 
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/link_youtube_action"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:layout_constraintTop_toBottomOf="@id/member_count_container"
+                android:background="@drawable/button_grey_bg_rounded_16"
+                android:layout_marginTop="@dimen/twenty_dp"
+                android:padding="@dimen/sixteen_dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/textView10"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    style="@style/Space14spWhiteBold"
+                    android:lines="2"
+                    android:text="Link YouTube to access your Membership Perks"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    android:lineHeight="@dimen/twenty_sp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    android:layout_marginEnd="@dimen/sixteen_dp"
+                    app:layout_constraintEnd_toStartOf="@id/link_button"/>
+
+                <ImageView
+                    android:id="@+id/link_button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:src="@drawable/ic_youtube_link"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
 
             <HorizontalScrollView
                 android:id="@+id/view_pager_header"
@@ -200,7 +234,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/thirty_two_dp"
                 android:scrollbars="none"
-                app:layout_constraintTop_toBottomOf="@id/member_count_container">
+                app:layout_constraintTop_toBottomOf="@id/link_youtube_action">
 
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"

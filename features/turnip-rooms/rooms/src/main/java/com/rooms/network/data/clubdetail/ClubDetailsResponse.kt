@@ -32,14 +32,9 @@ data class ClubDetails(
     var permissions: List<String>,
     var about:  About,
     var leaderBoard: LeaderBoard,
-    val totalViews: Int
-) : Parcelable,Serializable {
-
-    fun isModerator() : Boolean{
-        return permissions.isNotEmpty()
-    }
-
-}
+    val totalViews: Int,
+    val youtubeTierIntegration : Boolean? = true
+) : Parcelable,Serializable
 
 
 @Keep

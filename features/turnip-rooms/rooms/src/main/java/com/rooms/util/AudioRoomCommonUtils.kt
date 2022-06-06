@@ -2,16 +2,21 @@ package com.rooms.util
 
 import android.content.Context
 import android.content.Intent
-import android.content.res.Resources
 import android.util.Log
 import android.util.TypedValue
 import android.widget.TextView
 import com.example.rooms_ui.R
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomdetails.RoomInfo
+import com.rooms.network.remote.data.StreamingAccount
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.turnip.rooms_api.RoomManager
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
+import java.lang.reflect.Type
 
 object AudioRoomCommonUtils {
 
@@ -87,7 +92,48 @@ object AudioRoomCommonUtils {
     }
 
     //to set display name for a user in room/club
-    fun getRoomDisplayName(context: Context, role : String, firstName : String, textView: TextView)  {
+    fun setRoomDisplayName(
+        context: Context,
+        role: String,
+        firstName: String,
+        textView: TextView,
+        roleIconMap: Map<String, String>?
+    )  {
+         textView.text = if (roleIconMap?.get(role) != null) {
+            getMemberNameForIconMap(role,firstName,roleIconMap)
+        } else {
+            getMemberNameNoIconMap(context,role,firstName)
+        }
+        //textView.setCompoundDrawablesWithIntrinsicBounds(0,0, if(role == "admin") R.drawable.ic_room_admin else 0,0)
+    }
+
+    fun getRoomDisplayName(
+        context: Context,
+        role: String,
+        firstName: String,
+        roleIconMap: Map<String, String>?
+    ) : String {
+        return if (roleIconMap?.get(role) != null) {
+            getMemberNameForIconMap(role,firstName,roleIconMap)
+        } else {
+            getMemberNameNoIconMap(context,role,firstName)
+        }
+    }
+
+    private fun getMemberNameForIconMap(
+        role: String,
+        firstName: String,
+        roleIconMap: Map<String, String>
+    ) : String {
+        val nameSuffix = roleIconMap.get(role)
+        return firstName + nameSuffix
+    }
+
+    fun getMemberNameNoIconMap(
+        context: Context,
+        role: String,
+        firstName: String
+    ) : String {
         val text =  when (role) {
             "owner" -> context.resources.getString(
                 R.string.room_details_host_name,
@@ -99,9 +145,7 @@ object AudioRoomCommonUtils {
             )
             else -> firstName
         }
-        textView.text = text
-        textView.setCompoundDrawablesWithIntrinsicBounds(0,0, if(role == "admin") R.drawable.ic_room_admin else 0,0)
-
+        return text
     }
 
     fun hasMuteUserPermission(permissions: List<String>?): Boolean {
@@ -192,6 +236,22 @@ object AudioRoomCommonUtils {
                 return RoomManager.AGORA_CLIENT_ROLE_AUDIENCE
         }
         return RoomManager.AGORA_CLIENT_ROLE_BROADCASTER
+    }
+
+    fun isYoutubeLinked() : Boolean{
+        try {
+            val data = Prefs.getString(Constants.STREAMING_ACCOUNTS)
+            val listType: Type = object : TypeToken<List<StreamingAccount?>?>() {}.type
+            val accounts: List<StreamingAccount> = Gson().fromJson(data, listType)
+            accounts.forEach { account ->
+                if (account.platform == "youtube") {
+                    return true
+                }
+            }
+        } catch (e : Exception) {
+            Log.e(TAG, "isYoutubeLinked:  catched ${e.localizedMessage}")
+        }
+        return false
     }
 
 }

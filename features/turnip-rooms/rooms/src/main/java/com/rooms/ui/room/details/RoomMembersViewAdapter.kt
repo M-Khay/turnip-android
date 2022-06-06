@@ -24,7 +24,8 @@ class RoomMembersViewAdapter(
     var usersAudioOutputVolumeInfo: Map<Int, Int>?,
     private val selfUID: Int,
     private val listener: RoomMemberEventListener?,
-    private val memberLimit: Int
+    private val memberLimit: Int,
+    private val roleIconMap: Map<String, String>?
 ) : RecyclerView.Adapter<BaseViewHolder>() {
 
     val mItemSpeakingAnimation = getItemAnimation()
@@ -126,7 +127,8 @@ class RoomMembersViewAdapter(
                 holder = PublisherViewHolder(
                     LayoutInflater.from(parent.context).inflate(
                         R.layout.item_audio_lobby_publisher_view, parent, false
-                    ), this, context, ::onUserProfileClicked
+                    ), this, context, ::onUserProfileClicked,
+                    roleIconMap
                 )
             }
 
@@ -142,7 +144,7 @@ class RoomMembersViewAdapter(
                 holder = AudienceViewHolder(
                     LayoutInflater.from(parent.context).inflate(
                         R.layout.item_audio_lobby_audience_view, parent, false
-                    ), this, context, ::onUserProfileClicked
+                    ), this, context, ::onUserProfileClicked, roleIconMap
                 )
             }
             RoomMemberViewType.AUDIENCE_COUNTER.value -> {
@@ -156,7 +158,7 @@ class RoomMembersViewAdapter(
                 holder = PublisherViewHolder(
                     LayoutInflater.from(parent.context).inflate(
                         R.layout.item_audio_lobby_publisher_view, parent, false
-                    ), this, context, ::onUserProfileClicked
+                    ), this, context, ::onUserProfileClicked, roleIconMap
                 )
             }
         }

@@ -184,6 +184,9 @@ object UiUtil {
     }
 
     fun getShortDateFormatToShow(createdAt: String) : String {
+        if (createdAt.isEmpty()) {
+            return "dd MMM hh:mm a"
+        }
         val originalFormat: DateFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.ENGLISH)
         originalFormat.timeZone = TimeZone.getTimeZone("UTC")
         val isToday : Boolean = originalFormat.parse(createdAt)?.time?.let {

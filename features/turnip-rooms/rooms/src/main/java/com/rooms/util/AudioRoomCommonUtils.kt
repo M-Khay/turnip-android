@@ -16,6 +16,7 @@ import com.rooms.service.event.RoomRxBus
 import com.turnip.rooms_api.RoomManager
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
+import gg.turnip.streamer.utils.RandomUtils.getStreamingAccounts
 import java.lang.reflect.Type
 
 object AudioRoomCommonUtils {
@@ -238,20 +239,15 @@ object AudioRoomCommonUtils {
         return RoomManager.AGORA_CLIENT_ROLE_BROADCASTER
     }
 
-    fun isYoutubeLinked() : Boolean{
-        try {
-            val data = Prefs.getString(Constants.STREAMING_ACCOUNTS)
-            val listType: Type = object : TypeToken<List<StreamingAccount?>?>() {}.type
-            val accounts: List<StreamingAccount> = Gson().fromJson(data, listType)
-            accounts.forEach { account ->
-                if (account.platform == "youtube") {
-                    return true
-                }
+    fun isYoutubeLinked() : Boolean {
+        val accounts = getStreamingAccounts()
+        accounts.forEach { account ->
+            if (account.platform == "youtube") {
+                return true
             }
-        } catch (e : Exception) {
-            Log.e(TAG, "isYoutubeLinked:  catched ${e.localizedMessage}")
         }
         return false
+
     }
 
 }

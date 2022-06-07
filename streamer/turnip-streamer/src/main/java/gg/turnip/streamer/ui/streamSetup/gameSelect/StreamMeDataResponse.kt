@@ -84,7 +84,8 @@ data class StreamingAccount(
     val updatedAt: String?,
     val userId: String?,
     val rtmpUrl: String?,
-    val streamkey: String?
+    val streamkey: String?,
+    val scope: String?
 )
 
 data class Statistics(

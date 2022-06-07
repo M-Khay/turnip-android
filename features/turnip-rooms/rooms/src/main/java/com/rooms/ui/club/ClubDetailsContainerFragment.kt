@@ -116,9 +116,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     override fun onStart() {
         super.onStart()
         if (linkYoutubeInitiated) {
+            linkingProgressBar.visibility = View.VISIBLE
             Handler(Looper.getMainLooper()).postDelayed({
                 checkYoutubeLinking()
-            }, 3000)
+            }, 6000)
         }
     }
 
@@ -209,19 +210,26 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun checkYoutubeLinking() {
-        Log.d(TAG, "checkYoutubeLinking: ")
-        if (clubDetails?.youtubeTierIntegration == true && AudioRoomCommonUtils.isYoutubeLinked().not()) {
-            link_button.setOnClickListener {
-                linkYoutubeInitiated = true
-                linkYoutube()
+        if (isAdded && isResumed) {
+            Log.d(TAG, "checkYoutubeLinking: ")
+            if (clubDetails?.youtubeTierIntegration == true && AudioRoomCommonUtils.isYoutubeLinked()
+                    .not()
+            ) {
+                link_button.setOnClickListener {
+                    linkYoutubeInitiated = true
+                    linkYoutube()
+                }
+                link_youtube_action.visibility = View.VISIBLE
+            } else if (linkYoutubeInitiated && youtubeLinkNotificationShown.not()) {
+                showYoutubeLinkedNotification()
+                linkingProgressBar.visibility = View.GONE
+                link_youtube_action.visibility = View.GONE
+            } else {
+                linkingProgressBar.visibility = View.GONE
+                link_youtube_action.visibility = View.GONE
             }
-            link_youtube_action.visibility = View.VISIBLE
-        } else if (linkYoutubeInitiated && youtubeLinkNotificationShown.not()) {
-            showYoutubeLinkedNotification()
-            link_youtube_action.visibility = View.GONE
-        } else {
-            link_youtube_action.visibility = View.GONE
         }
+
     }
 
     private var linkYoutubeInitiated = false

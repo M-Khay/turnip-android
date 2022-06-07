@@ -519,8 +519,14 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     }
 
     fun processStreamingAccounts(streamingAccounts: List<StreamingAccount>) {
+        val platformsWithScope = mutableListOf<StreamingAccount>()
+        streamingAccounts.forEach { account ->
+            if (account.platform != StreamingPlatform.YOUTUBE.name || account.scope.isNullOrEmpty() || account.scope.contains("https://www.googleapis.com/auth/youtube.readonly").not()) {
+                platformsWithScope.add(account)
+            }
+        }
         this.streamingAccounts.clear()
-        val map = streamingAccounts.groupBy { it.platform }
+        val map = platformsWithScope.groupBy { it.platform }
         map.keys.forEach {
             it?.let { this.streamingAccounts[getPlatform(it)] = map[it] as List<StreamingAccount> }
         }

@@ -203,6 +203,17 @@
                 android:padding="@dimen/sixteen_dp"
                 android:visibility="gone">
 
+                <ProgressBar
+                    android:id="@+id/linkingProgressBar"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    android:visibility="gone"
+                    android:elevation="@dimen/two_dp"/>
+
                 <TextView
                     android:id="@+id/textView10"
                     android:layout_width="0dp"

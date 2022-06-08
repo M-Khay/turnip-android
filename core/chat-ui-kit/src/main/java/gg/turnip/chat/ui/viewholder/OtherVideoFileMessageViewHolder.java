@@ -9,13 +9,21 @@ import java.util.Map;
 
 import gg.turnip.chat.ui.BR;
 import gg.turnip.chat.ui.ClickableViewIdentifier;
+import gg.turnip.chat.ui.data.Reactions;
 import gg.turnip.chat.ui.data.RoomChatMessage;
+import gg.turnip.chat.ui.interfaces.OnItemClickListener;
+import gg.turnip.chat.ui.interfaces.OnItemLongClickListener;
+import gg.turnip.chat.ui.widgets.EmojiReactionListView;
+import gg.turnip.chat.ui.widgets.OtherUserMessageView;
 import gg.turnip.chat.ui.widgets.OtherVideoFileMessageView;
 
 public final class OtherVideoFileMessageViewHolder extends GroupChannelMessageViewHolder {
+    private final EmojiReactionListView emojiReactionListView;
+
 
     OtherVideoFileMessageViewHolder(@NonNull ViewDataBinding binding) {
         super(binding);
+        emojiReactionListView = ((OtherVideoFileMessageView) binding.getRoot()).getBinding().rvEmojiReactionList;
         final OtherVideoFileMessageView root = ((OtherVideoFileMessageView) binding.getRoot());
         clickableViewMap.put(ClickableViewIdentifier.Profile.name(), root.getBinding().userImage);
 //        clickableViewMap.put(ClickableViewIdentifier.Download.name(), root.getBinding().ic_download_file);
@@ -24,6 +32,17 @@ public final class OtherVideoFileMessageViewHolder extends GroupChannelMessageVi
         clickableViewMap.put(ClickableViewIdentifier.Retry.name(), root.getBinding().tvRetry);
 //
 //        clickableViewMap.put(ClickableViewIdentifier.QuoteReply.name(), root.getBinding().quoteReplyPanel);
+    }
+
+    @Override
+    public void setEmojiReaction(List<Reactions> reactionList,
+                                 OnItemClickListener<String> emojiReactionClickListener,
+                                 OnItemLongClickListener<String> emojiReactionLongClickListener
+    ) {
+        emojiReactionListView.setReactionList(reactionList);
+        emojiReactionListView.setEmojiReactionClickListener(emojiReactionClickListener);
+        emojiReactionListView.setEmojiReactionLongClickListener(emojiReactionLongClickListener);
+//        emojiReactionListView.setMoreButtonClickListener(moreButtonClickListener);
     }
 
     @Override

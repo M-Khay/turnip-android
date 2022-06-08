@@ -21,7 +21,7 @@ class ChatItemLongClickBottomSheet : BottomSheetDialogFragment(), View.OnClickLi
         fun onDeleteClicked(pushKey: String?,message: RoomChatMessage?)
         fun onCopyClicked(message: String?)
         fun onDownloadClicked(message: RoomChatMessage?)
-        fun onReactionLikeClicked(message: RoomChatMessage?)
+        fun onReactionLikeToggledClicked(message: RoomChatMessage?)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,19 +40,19 @@ class ChatItemLongClickBottomSheet : BottomSheetDialogFragment(), View.OnClickLi
         super.onViewCreated(view, savedInstanceState)
         setupView()
         ic_reaction_like.setOnClickListener {
-            listener?.onReactionLikeClicked(message)
+            listener?.onReactionLikeToggledClicked(message)
             dismiss()
         }
         tv_reaction_like.setOnClickListener {
-            listener?.onReactionLikeClicked(message)
+            listener?.onReactionLikeToggledClicked(message)
             dismiss()
         }
         ic_copy.setOnClickListener {
-            listener?.onReactionLikeClicked(message)
+            listener?.onReactionLikeToggledClicked(message)
             dismiss()
         }
         tv_copy.setOnClickListener {
-            listener?.onReactionLikeClicked(message)
+            listener?.onReactionLikeToggledClicked(message)
             dismiss()
         }
         ic_delete.setOnClickListener {
@@ -90,6 +90,12 @@ class ChatItemLongClickBottomSheet : BottomSheetDialogFragment(), View.OnClickLi
         if(showDelete == true){
             ic_delete.visibility = View.VISIBLE
             tv_delete.visibility = View.VISIBLE
+        }
+
+        if(message?.userReaction!=null){
+            ic_reaction_like.setImageResource(R.drawable.ic_emoji_like)
+            tv_reaction_like.text = "Unlike"
+
         }
     }
 

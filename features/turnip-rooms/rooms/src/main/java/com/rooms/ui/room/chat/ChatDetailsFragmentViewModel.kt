@@ -7,10 +7,6 @@ import android.os.Bundle
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import com.google.firebase.database.*
-import com.google.firebase.database.ChildEventListener
-import com.google.firebase.database.DataSnapshot
-import com.google.firebase.database.DatabaseError
-import com.google.firebase.database.ValueEventListener
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.ChatFileUploadService
 import com.rooms.util.RoomMediaUtil
@@ -45,7 +41,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     val postingLinksAllowed: MutableLiveData<Boolean> = MutableLiveData()
 
     val chatSettingsValue: MutableLiveData<RoomChatSettings> = MutableLiveData()
-
+    val allUsersReactions = MutableLiveData<MutableList<UserReactionValue>>()
 
     private var lastSentMessage: RoomChatMessage? = null
 
@@ -88,7 +84,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     private val roomChatChildListener: ChildEventListener = object : ChildEventListener {
         override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
             val data = snapshot.getValue(RoomChatMessage::class.java)
-            if (data != null && messages.find { it.pushKey == data.pushKey } == null)
+            if (data != null && messages.find { it.pushKey == data.pushKey } == null) {
                 if ((data.status == "success" || data.status.isNullOrEmpty() || data.senderId == Prefs.getString(
                         Constants.USER_ID
                     )) && !data.deleted
@@ -97,10 +93,12 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                     data.clubId = clubId
                     messages.add(data)
                     Log.d(TAG, "onChildAdded:  $data")
+
                     chatEventListener?.onChatAdded(data)
+                    if (data?.reactions != null) {
+                        fetchUserReactions(data)
+                    }
                 }
-            if (data?.reactions != null) {
-                fetchUserReactions(data)
             }
         }
 
@@ -120,7 +118,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                     } else {
                         messages[index] = message
                     }
-                    if (data?.reactions != null) {
+                    if (data?.reactions != null && data.deleted.not()) {
                         fetchUserReactions(data)
                     }
                     chatEventListener?.onChatUpdated(message)
@@ -129,7 +127,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                     val index = messages.indexOfFirst { it.pushKey == message.pushKey }
                     if (index != -1)
                         messages.removeAt(index)
-                      chatEventListener?.onChatDeleted(message)
+                    chatEventListener?.onChatDeleted(message)
                 }
             }
         }
@@ -155,7 +153,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
             Log.e(TAG, "Can't listen to query $error", error.toException())
         }
     }
-    var chatEventListener : RoomChatFragment.RoomChatListener? = null
+    var chatEventListener: RoomChatFragment.RoomChatListener? = null
 
     private fun fetchUserReactions(data: RoomChatMessage) {
         val userId = Prefs.getString(Constants.USER_ID, "") ?: ""
@@ -173,60 +171,27 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 if (index != -1) {
                     messages[index] = message
                 }
-        chatEventListener?.onChatUpdated(message)
+                chatEventListener?.onChatUpdated(message)
             }
-//        roomChatFirebaseData.(messages)
-
-//            message.userReaction.
-        // enter it into the message and publish the update for the list view
     }
 
-     fun getAllUserReactionsForMessage(data: RoomChatMessage) {
+    fun getAllUserReactionsForMessage(data: RoomChatMessage) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.getAllReactionsOnMessage(roomId, clubId, data.pushKey) { task ->
-//                val allUserReaction = task.result?.getValue(AllUserReaction::class.java)
-//                Log.d(TAG, "AllUserReaction $allUserReaction")
                 val typeIndicator: GenericTypeIndicator<HashMap<String, UserReaction>> =
                     object : GenericTypeIndicator<HashMap<String, UserReaction>>() {}
-//                val typeIndicator : GenericTypeIndicator<HashMap<String, UserReaction>>
-                val allUserReaction  = task.result?.getValue(typeIndicator)
+                val allUserReaction = task.result?.getValue(typeIndicator)
 
-//                val allUserReaction : List<AllUserReaction>?= null
-//                var result : Any? = null
-//                (task.result?.value as HashMap<,*>).values.forEach {
-////                    PusherEventListener.gson.fromJson<DonationEntity>(data, DonationEntity::class.java)
-//                    Gson().fromJson<UserReaction>(it.toString(),UserReaction::class.java)
-//                    result = it
-//                }
-//                result
-
-                Log.d("JustTesting","$allUserReaction")
-
-//                val data  = task.result?.value as HashMap<String, UserReationTopLevel>
-//                Log.d("JustTesting","${data.values}")
-//
-                var result : UserReactionValue?= null
-                allUserReaction?.values?.forEach {
-                    it.userReaction?.values?.forEach {
-                        result = it
+                Log.d(TAG, "$allUserReaction")
+                var result = mutableListOf<UserReactionValue>()
+                allUserReaction?.values?.forEach { userReaction ->
+                    userReaction.userReaction?.values?.forEach {
+                        result.add(it)
                     }
                 }
-
                 result
-
-//                val result = mutableListOf<UserReaction>()
-//                var result2 : UserReaction?= null
-//                data.values.forEach {
-////                    it.userReaction?.forEach {
-//                        Log.d("JustTesting",it.toString())
-////                    }
-//                }
-
-
-//            message.userReaction.
-                // enter it into the message and publish the update for the list view
+                allUsersReactions.postValue(result)
             }
-
 
     }
 
@@ -238,7 +203,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     ) {
         chatEventListener = chatListener
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-            ?.subscribeToRoomChat(channelKey, clubId, CHAT_LMQ_COUNT,roomChatChildListener)
+            ?.subscribeToRoomChat(channelKey, clubId, CHAT_LMQ_COUNT, roomChatChildListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.subscribeToChatSettings(channelKey, clubId, chatSettingsListener)
 
@@ -420,7 +385,6 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         selectedImage?.let {
             roomChatMessage.roomId = roomID
             roomChatMessage.clubId = clubId
-//            val resolution = ImageUtil.getImageResolution(selectedImage, context)
             roomChatMessage.objectProperties =
                 ObjectProperties(200, 100, filePath)
 
@@ -497,12 +461,8 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         filePath: String?
     ) {
         selectedImage?.let {
-
             roomChatMessage.roomId = roomID
             roomChatMessage.clubId = clubId
-//            val resolution = ImageUtil.getImageResolution(selectedImage, context)
-//            roomChatMessage.objectProperties =
-//                ObjectProperties(resolution.first, resolution.second, selectedImage.toString())
             roomChatMessage.objectProperties =
                 ObjectProperties(200, 100, filePath)
             startChatFileUploadService(
@@ -532,9 +492,6 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
 
             roomChatMessage.roomId = roomID
             roomChatMessage.clubId = clubId
-//            val resolution = ImageUtil.getImageResolution(selectedImage, context)
-//            roomChatMessage.objectProperties =
-//                ObjectProperties(resolution.first, resolution.second, selectedImage.toString())
             roomChatMessage.objectProperties =
                 ObjectProperties(200, 100, filePath)
             startChatFileUploadService(
@@ -613,14 +570,16 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     fun sendChatReactionLike(roomID: String?, clubId: String?, roomChatMessage: RoomChatMessage?) {
         roomChatMessage?.let {
             val userId = Prefs.getString(Constants.USER_ID, "") ?: ""
+            val userName = Prefs.getString(Constants.USER_NAME, "")
+            val profile = Prefs.getString(Constants.PROFILE_PIC, "")
             TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
                 ?.sendUserReaction(
-                    roomID, clubId, roomChatMessage?.pushKey, userId, UserReaction(
+                    roomID, clubId, roomChatMessage?.pushKey ?: "", userId, UserReaction(
                         hashMapOf(
-                            "U+2764" to gg.turnip.realtime.firebaseDatabase.data.UserReactionValue(
-                                "U+2764",
-                                "Kush",
-                                "user image"
+                            "U+1F49C" to gg.turnip.realtime.firebaseDatabase.data.UserReactionValue(
+                                "U+1F49C",
+                                userName,
+                                profile
                             )
                         )
                     )
@@ -635,11 +594,11 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         roomChatMessage: RoomChatMessage?
     ) {
         roomChatMessage?.let {
-
             val userId = Prefs.getString(Constants.USER_ID, "") ?: ""
-
+            val userName = Prefs.getString(Constants.USER_NAME, "")
+            val profile = Prefs.getString(Constants.PROFILE_PIC, "")
             TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-                ?.unsendUserReaction(roomID, clubId, roomChatMessage?.pushKey, userId)
+                ?.unsendUserReaction(roomID, clubId, roomChatMessage?.pushKey ?: "", userId)
         }
     }
 
@@ -663,9 +622,10 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
 
 
     fun fetchOlderMessages(pushKey: String) {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.fetchMessagesBeforePushKey(roomId!!,clubId!!,
-            RMQ_FETCH_SIZE,pushKey, object : ValueEventListener {
-                override fun onDataChange(snapshot: DataSnapshot) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.fetchMessagesBeforePushKey(roomId!!, clubId!!,
+                RMQ_FETCH_SIZE, pushKey, object : ValueEventListener {
+                    override fun onDataChange(snapshot: DataSnapshot) {
                         if (snapshot.exists()) {
                             val list: MutableList<RoomChatMessage> = mutableListOf()
                             snapshot.children.forEach { child ->
@@ -680,12 +640,10 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                         }
                     }
 
-                override fun onCancelled(error: DatabaseError) {
+                    override fun onCancelled(error: DatabaseError) {
+                    }
                 }
-
-            }
-        )
-
+            )
     }
 
 

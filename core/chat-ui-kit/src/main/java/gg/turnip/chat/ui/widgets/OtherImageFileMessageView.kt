@@ -170,6 +170,8 @@ class OtherImageFileMessageView @JvmOverloads constructor(
             binding!!.ivSentImage.visibility = View.INVISIBLE
         }
         binding!!.timeStamp.text = DateTimeUtil.getChatMessageTimeStamp(message.clientTimestamp)
+        binding!!.rvEmojiReactionList.visibility = if(message?.reactions != null ) View.VISIBLE else View.GONE
+
 
     }
 

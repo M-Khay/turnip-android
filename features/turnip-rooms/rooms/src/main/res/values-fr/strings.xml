@@ -30,8 +30,8 @@
     <string name="login_with_gmail">Connexion avec Gmail</string>
     <string name="signup_with_gmail">S\'inscrire avec Gmail</string>
     <string name="signup_to_claim_your_audio_room">Inscris-toi pour créer ton salon audio</string>
-    <string name="signup_to_claim_club">S\'inscrire pour créer un club</string>
-    <string name="login_to_claim_club">Se connecter pour voir les clubs</string>
+    <string name="signup_to_continue">S\'inscrire pour créer un club</string>
+    <string name="login_to_conitnue">Se connecter pour voir les clubs</string>
     <string name="signup_to_claim_club_sub_heading">Tu dois d\'abord t\'inscrire pour accéder à ton club</string>
     <string name="login_to_claim_club_sub_heading">Tu dois d\'abord te connecter pour voir tes clubs</string>
     <string name="signup_now">Inscris-toi maintenant</string>

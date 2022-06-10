@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/backgrond_gradient_start_grey_darkest_end_grey_darkest">
+
+    <TextView
+        style="@style/Rubik14spWhiteNormal"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:text="@string/room_page_signup_subtitle"
+        app:layout_constraintBottom_toBottomOf="@id/tvSignupButton"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/guideline7"
+        app:layout_constraintTop_toTopOf="@id/tvSignupButton" />
+
+    <TextView
+        android:id="@+id/tvSignupButton"
+        style="@style/SpaceBold14spWhiteNormal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="@dimen/seventy_eight_dp"
+        android:background="@drawable/background_rounded_corner_white_16dp"
+        android:gravity="center"
+        android:paddingStart="@dimen/thirty_six_dp"
+        android:paddingTop="@dimen/twelve_dp"
+        android:paddingEnd="@dimen/thirty_six_dp"
+        android:paddingBottom="@dimen/twelve_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:text="Sign up"
+        android:textColor="@color/turnipGreyDarkest"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="1"
+        app:layout_constraintStart_toStartOf="@id/guideline7"
+        app:layout_constraintTop_toTopOf="parent" />
+
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideline7"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.62" />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

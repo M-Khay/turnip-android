@@ -86,7 +86,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
-            android:text="@string/signup_to_claim_club"
+            android:text="@string/signup_to_continue"
             android:textColor="@color/turnip_white"
             android:textSize="@dimen/twenty_two_sp"
             android:textStyle="bold"

@@ -2,8 +2,6 @@ package com.rooms.ui.main
 
 import android.content.Intent
 import android.content.res.ColorStateList
-import android.graphics.LinearGradient
-import android.graphics.Shader
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -14,7 +12,6 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
@@ -74,7 +71,7 @@ import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.error_tryagain_state_rooms.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.*
 import kotlinx.android.synthetic.main.rooms_login_signpu_view.*
-import java.lang.IllegalStateException
+import kotlinx.android.synthetic.main.rooms_login_signup_footer_view.*
 
 class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedListener,
     ClubListAdapter.ClubListItemSelectedListener,
@@ -146,6 +143,10 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
     }
 
     private fun initListeners() {
+
+        tvSignupButton.setOnClickListener {
+            initiateLogin(false)
+        }
         ivProfile.setOnClickListener {
             TurnipPlatformApiImpl
             if (findNavController().currentDestination?.id == roomsListFragment)
@@ -154,14 +155,13 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
         }
         try_again_btn.setOnClickListener { fetchRoomsList() }
         create_fab.setOnClickListener {
-            if(AuthUtils.isUserTokenPresent()){
-
-            if (create_fab_option.visibility == View.VISIBLE) {
-                dismissFab()
+            if (AuthUtils.isUserTokenPresent()) {
+                if (create_fab_option.visibility == View.VISIBLE) {
+                    dismissFab()
+                } else {
+                    showFab()
+                }
             } else {
-                showFab()
-            }
-            }else{
                 initiateLogin(false)
             }
         }
@@ -236,12 +236,21 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
 
 
         announcement?.let {
-            if (announcementType == AnnouncementType.UPDATE_PLAYSTORE.name || announcementType == AnnouncementType.UPDATE_IN_APP.name ) {
-                showAnnouncementBottomSheet(it, announcementTitle,announcementType)
+            if (announcementType == AnnouncementType.UPDATE_PLAYSTORE.name || announcementType == AnnouncementType.UPDATE_IN_APP.name) {
+                showAnnouncementBottomSheet(it, announcementTitle, announcementType)
             } else if (announcementType == AnnouncementType.UPDATE_PLAYSTORE_SOFT.name) {
-                if (RandomUtils.showAppUpdateAnnouncement(Prefs.getLong(RandomUtils.APP_UPDATE_CHECK_TIMESTAMP,0))) {
-                    Prefs.putLong(RandomUtils.APP_UPDATE_CHECK_TIMESTAMP,System.currentTimeMillis())
-                    showAnnouncementBottomSheet(it, announcementTitle,announcementType)
+                if (RandomUtils.showAppUpdateAnnouncement(
+                        Prefs.getLong(
+                            RandomUtils.APP_UPDATE_CHECK_TIMESTAMP,
+                            0
+                        )
+                    )
+                ) {
+                    Prefs.putLong(
+                        RandomUtils.APP_UPDATE_CHECK_TIMESTAMP,
+                        System.currentTimeMillis()
+                    )
+                    showAnnouncementBottomSheet(it, announcementTitle, announcementType)
                 }
             } else if (it.isNotEmpty()) {
                 room_announcement.visibility = View.VISIBLE
@@ -261,7 +270,7 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
                 )
                 if (Prefs.getString(ROOM_ANNOUNCEMENT) != it) {
                     Prefs.putString(ROOM_ANNOUNCEMENT, it)
-                    showAnnouncementBottomSheet(it, announcementTitle,announcementType)
+                    showAnnouncementBottomSheet(it, announcementTitle, announcementType)
                 }
             }
         }
@@ -292,7 +301,11 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
     ) {
         if (isResumed) {
             val dialog =
-                AnnouncementBottomSheet.newInstance(announcement, announcementTitle, announcementType)
+                AnnouncementBottomSheet.newInstance(
+                    announcement,
+                    announcementTitle,
+                    announcementType
+                )
             if (announcementType == AnnouncementType.UPDATE_IN_APP.name || announcementType == AnnouncementType.UPDATE_PLAYSTORE.name) {
                 dialog.isCancelable = false
             }
@@ -469,96 +482,86 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
         val currentJoinedChannel = getCurrentlyJoinedChannel()
 
         allRoomsList.let {
-            if (it.isEmpty()) {
-                showGetStartedWithClubsView(roomListWithType)
-            } else {
-                login_signup_view.visibility = View.GONE
-                ivProfile.visibility = View.VISIBLE
-                Glide.with(requireContext()).load(Prefs.getString(Constants.PROFILE_PIC))
-                    .fitCenter()
-                    .error(R.drawable.ic_profile_placeholder)
-                    .transform(CenterCrop(), RoundedCorners(40))
-                    .placeholder(gg.turnip.streamer.R.drawable.ic_profile_placeholder)
-                    .into(ivProfile as ImageView)
+//            if (it.isEmpty()) {
+//                showGetStartedWithClubsView(roomListWithType)
+//            } else {
+            login_signup_view.visibility = View.GONE
+            ivProfile.visibility = View.VISIBLE
+            Glide.with(requireContext()).load(Prefs.getString(Constants.PROFILE_PIC))
+                .fitCenter()
+                .error(R.drawable.ic_profile_placeholder)
+                .transform(CenterCrop(), RoundedCorners(40))
+                .placeholder(gg.turnip.streamer.R.drawable.ic_profile_placeholder)
+                .into(ivProfile as ImageView)
 
-                what_are_clubs.visibility = View.VISIBLE
-                create_fab.visibility = View.VISIBLE
+            what_are_clubs.visibility = View.VISIBLE
+            if (AuthUtils.isUserTokenPresent()) {
                 roomListWithType.add(
                     RoomsListWithType(
                         RoomType.ALL_ROOMS_HEADER,
-                        "All rooms"
+                        "All Rooms"
                     )
                 )
-                repeat(it.size) { count ->
-                    allRoomsList[count].joined =
-                        currentJoinedChannel == allRoomsList[count].agoraChannel
-                    if (it[count].club == null) {
-                        if (!personalRoomList.contains(it[count]))
-                            personalRoomList.add(it[count])
-                        if(it[count].roomType == com.rooms.network.data.roomdetails.RoomType.CHAT.value){
-                            roomListWithType.add(
-                                RoomsListWithType(
-                                    RoomType.CHAT_ROOMS_WITHOUT_CLUB,
-                                    allRoomsList[count]
-                                )
+            }else{
+                roomListWithType.add(
+                    RoomsListWithType(
+                        RoomType.ALL_ROOMS_HEADER,
+                        "Explore Rooms"
+                    )
+                )
+            }
+            repeat(it.size) { count ->
+                allRoomsList[count].joined =
+                    currentJoinedChannel == allRoomsList[count].agoraChannel
+                if (it[count].club == null) {
+                    if (!personalRoomList.contains(it[count]))
+                        personalRoomList.add(it[count])
+                    if (it[count].roomType == com.rooms.network.data.roomdetails.RoomType.CHAT.value) {
+                        roomListWithType.add(
+                            RoomsListWithType(
+                                RoomType.CHAT_ROOMS_WITHOUT_CLUB,
+                                allRoomsList[count]
                             )
-                        }else {
-                            roomListWithType.add(
-                                RoomsListWithType(
-                                    RoomType.AUDIO_ROOMS_WITHOUT_CLUB,
-                                    allRoomsList[count]
-                                )
-                            )
-                        }
-
+                        )
                     } else {
-                        if(it[count].roomType == com.rooms.network.data.roomdetails.RoomType.CHAT.value) {
-                            roomListWithType.add(
-                                RoomsListWithType(
-                                    RoomType.CHAT_ROOMS_WITH_CLUB,
-                                    allRoomsList[count]
-                                )
+                        roomListWithType.add(
+                            RoomsListWithType(
+                                RoomType.AUDIO_ROOMS_WITHOUT_CLUB,
+                                allRoomsList[count]
                             )
-                        }else {
-                            roomListWithType.add(
-                                RoomsListWithType(
-                                    RoomType.AUDIO_ROOMS_WITH_CLUB,
-                                    allRoomsList[count]
-                                )
-                            )
-                        }
+                        )
                     }
 
+                } else {
+                    if (it[count].roomType == com.rooms.network.data.roomdetails.RoomType.CHAT.value) {
+                        roomListWithType.add(
+                            RoomsListWithType(
+                                RoomType.CHAT_ROOMS_WITH_CLUB,
+                                allRoomsList[count]
+                            )
+                        )
+                    } else {
+                        roomListWithType.add(
+                            RoomsListWithType(
+                                RoomType.AUDIO_ROOMS_WITH_CLUB,
+                                allRoomsList[count]
+                            )
+                        )
+                    }
                 }
 
             }
+            if (AuthUtils.isUserTokenPresent().not()) {
+                login_signup_bottom_view.visibility = View.VISIBLE
+                create_fab.visibility = View.GONE
+
+            } else {
+                login_signup_bottom_view.visibility = View.GONE
+                create_fab.visibility = View.VISIBLE
+            }
+
             setRoomListAdapter(roomListWithType)
         }
-
-    }
-
-    private fun showGetStartedWithClubsView(roomListWithType: MutableList<RoomsListWithType>) {
-        login_signup_view.visibility = View.VISIBLE
-        what_are_clubs.visibility = View.GONE
-//        ivProfile.visibility = View.GONE
-        create_fab.visibility = View.GONE
-
-        val width = get_started_heading_tv.paint.measureText("Get Started with clubs");
-        get_started_heading_tv.paint.shader = LinearGradient(
-            0f, 0f, width, get_started_heading_tv.textSize,
-            intArrayOf(
-                ContextCompat.getColor(
-                    requireContext(),
-                    gg.turnip.streamer.R.color.title_gradient_start_lightyello
-                ),
-                ContextCompat.getColor(
-                    requireContext(),
-                    gg.turnip.streamer.R.color.title_gradient_end_lightgreen
-                )
-            ),
-            null,
-            Shader.TileMode.CLAMP
-        )
 
     }
 
@@ -594,7 +597,7 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
                         )
                     userUpdatedRoomList.sortByDescending { it.score }
                 } catch (e: Exception) {
-                    Log.e(TAG, "onPusherRoomEvent: ${e.localizedMessage}",e )
+                    Log.e(TAG, "onPusherRoomEvent: ${e.localizedMessage}", e)
                 }
                 populateRoomList()
             }
@@ -622,8 +625,8 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
                 handleDeeplinkURL(deepLink.toString())
             }
 
-        val branchDeepLinkSuccessListener = { isClubInvite :Boolean, inviteCode: String ->
-            this.isClubInvite  = isClubInvite
+        val branchDeepLinkSuccessListener = { isClubInvite: Boolean, inviteCode: String ->
+            this.isClubInvite = isClubInvite
             this.inviteCode = inviteCode
         }
 
@@ -631,7 +634,7 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
             if (deepLink.contains("club")) {
                 isClubInvite = true
                 inviteCode = deepLink.replace("https://clubs.turnip.gg/", "")
-            } else if (deepLink.contains("rooms")){
+            } else if (deepLink.contains("rooms")) {
                 isClubInvite = false
                 inviteCode = deepLink.replace("https://rooms.turnip.gg/", "")
             }
@@ -647,7 +650,7 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
         fetchRoomsList()
         try {
             setupInAppHeaderNotification()
-        }catch (ise:IllegalStateException){
+        } catch (ise: IllegalStateException) {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                 ?.logExceptionWithMessage(ise, "RoomListFragment OnResume()")
 
@@ -700,14 +703,16 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
 
     private fun gotoInvitedRoom(data: JoinRoomResponse) {
 
-        findNavController().navigate(RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsContainerFragment(
-            data.data._id,
-            data.data.name,
-            data.data.agoraChannel,
-            data.data.thumbnailUrl,
-            false,
-            data.data.club?._id ?: ""
-        ))
+        findNavController().navigate(
+            RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsContainerFragment(
+                data.data._id,
+                data.data.name,
+                data.data.agoraChannel,
+                data.data.thumbnailUrl,
+                false,
+                data.data.club?._id ?: ""
+            )
+        )
     }
 
     override fun onRoomSelected(roomSelected: RoomSelected?, isNewleyCreatedRoom: Boolean) {
@@ -721,7 +726,7 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
                 }
                 else -> launchRoomDetails(roomSelected, isNewleyCreatedRoom)
             }
-        }else{
+        } else {
             initiateLogin(false)
         }
     }
@@ -739,7 +744,7 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
                 )
             findNavController().navigate(action)
 
-            AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.FA_ENTER_ROOM,null)
+            AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.FA_ENTER_ROOM, null)
             AnalyticsApiImpl.trackOnFacebook(requireContext(), Analytics.FA_ENTER_ROOM)
         }
     }
@@ -853,7 +858,8 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
     }
 
     private fun showFab() {
-        create_fab.backgroundTintList = ColorStateList.valueOf(resources.getColor(R.color.turnipGreyBlack))
+        create_fab.backgroundTintList =
+            ColorStateList.valueOf(resources.getColor(R.color.turnipGreyBlack))
         create_fab.setImageResource(R.drawable.ic_fab_close)
         create_fab_option.visibility = View.VISIBLE
         fab_overlay.visibility = View.VISIBLE
@@ -881,11 +887,12 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
                 room.name,
                 room.thumbnailUrl,
                 room.club?._id
-            ), true,
+            ),
+            true,
         )
     }
 
-    fun onNewIntent(intent : Intent?) {
+    fun onNewIntent(intent: Intent?) {
         intent?.let {
             val data = intent.dataString
             handleDeeplinkURL(data.toString())

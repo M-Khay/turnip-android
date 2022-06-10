@@ -30,8 +30,8 @@
     <string name="login_with_gmail">Gmail ile giriş yap</string>
     <string name="signup_with_gmail">Gmail ile kaydol</string>
     <string name="signup_to_claim_your_audio_room">Ses odanı kurmak için kaydol</string>
-    <string name="signup_to_claim_club">Kulüp kurmak için kaydol</string>
-    <string name="login_to_claim_club">Kulüpleri görmek için giriş yap</string>
+    <string name="signup_to_continue">Kulüp kurmak için kaydol</string>
+    <string name="login_to_conitnue">Kulüpleri görmek için giriş yap</string>
     <string name="signup_to_claim_club_sub_heading">Kulübüne erişmek için kaydol</string>
     <string name="login_to_claim_club_sub_heading">Kulüplerini görmek için giriş yap</string>
     <string name="signup_now">Şimdi kaydol</string>

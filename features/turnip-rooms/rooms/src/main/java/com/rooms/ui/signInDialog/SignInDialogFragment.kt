@@ -61,7 +61,7 @@ open class SignInDialogFragment : BottomSheetDialogFragment() {
     private fun showSignInView() {
         fb_sign_in_tv.text = resources.getString(R.string.login_with_facebook)
         google_sign_in_tv.text = resources.getString(R.string.login_with_gmail)
-        textView4.text = resources.getString(R.string.login_to_claim_club)
+        textView4.text = resources.getString(R.string.login_to_conitnue)
         textView5.text = resources.getString(R.string.login_to_claim_club_sub_heading)
         show_signup.visibility = View.VISIBLE
         show_login.visibility = View.GONE
@@ -70,7 +70,7 @@ open class SignInDialogFragment : BottomSheetDialogFragment() {
     private fun showSignupView() {
         fb_sign_in_tv.text = resources.getString(R.string.signup_with_facebook)
         google_sign_in_tv.text = resources.getString(R.string.signup_with_gmail)
-        textView4.text = resources.getString(R.string.signup_to_claim_club)
+        textView4.text = resources.getString(R.string.signup_to_continue)
         textView5.text = resources.getString(R.string.signup_to_claim_club_sub_heading)
         show_signup.visibility = View.GONE
         show_login.visibility = View.VISIBLE

@@ -11,10 +11,14 @@ import java.util.Map;
 
 import gg.turnip.chat.ui.BR;
 import gg.turnip.chat.ui.ClickableViewIdentifier;
+import gg.turnip.chat.ui.data.Reactions;
 import gg.turnip.chat.ui.data.RoomChatMessage;
+import gg.turnip.chat.ui.interfaces.OnItemClickListener;
+import gg.turnip.chat.ui.interfaces.OnItemLongClickListener;
 import gg.turnip.chat.ui.widgets.MyVideoFileMessageView;
 
 public final class MyVideoFileMessageViewHolder extends GroupChannelMessageViewHolder {
+
 
     MyVideoFileMessageViewHolder(@NonNull ViewDataBinding binding) {
         super(binding);
@@ -29,6 +33,17 @@ public final class MyVideoFileMessageViewHolder extends GroupChannelMessageViewH
 //        binding.setVariable(BR.channel, channel);
         binding.setVariable(BR.message, message);
 //        binding.setVariable(BR.messageGroupType, messageGroupType);
+    }
+
+    @Override
+    public void setEmojiReaction(List<Reactions> reactionList,
+                                 OnItemClickListener<String> emojiReactionClickListener,
+                                 OnItemLongClickListener<String> emojiReactionLongClickListener
+    ) {
+//        emojiReactionListView.setReactionList(reactionList);
+//        emojiReactionListView.setEmojiReactionClickListener(emojiReactionClickListener);
+//        emojiReactionListView.setEmojiReactionLongClickListener(emojiReactionLongClickListener);
+//        emojiReactionListView.setMoreButtonClickListener(moreButtonClickListener);
     }
 
 

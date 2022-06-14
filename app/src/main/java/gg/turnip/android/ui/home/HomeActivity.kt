@@ -113,7 +113,6 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             }, 2000)
         }
 
-
     }
 
     private fun syncFirebaseToken() {

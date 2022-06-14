@@ -35,4 +35,5 @@
     <color name="ondark_04">#1effffff</color>
     <color name="information">#adc9ff</color>
     <color name="highlight">#fff2b6</color>
+    <color name="reaction_color_backgorund">#e8e6ff</color>
 </resources>

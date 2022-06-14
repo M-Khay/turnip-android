@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/turnip_grey_darkest"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:paddingTop="@dimen/eight_dp"
+    android:paddingBottom="@dimen/eight_dp">
+
+
+    <ImageView
+        android:id="@+id/display_pic"
+        android:layout_width="@dimen/thirty_six_dp"
+        android:layout_height="@dimen/thirty_six_dp"
+        android:layout_marginBottom="@dimen/forty_dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:srcCompat="@tools:sample/avatars" />
+
+    <TextView
+        android:id="@+id/tvUserName"
+        style="@style/Space16spWhiteBold"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:gravity="center_vertical"
+        app:layout_constraintBottom_toBottomOf="@+id/display_pic"
+        app:layout_constraintStart_toEndOf="@+id/display_pic"
+        app:layout_constraintTop_toTopOf="@+id/display_pic"
+        tools:text="User"/>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

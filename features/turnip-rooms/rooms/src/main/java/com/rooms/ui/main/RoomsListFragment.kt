@@ -50,7 +50,10 @@ import com.rooms.util.Analytics.DRAW_ANNOUNCEMENT
 import com.rooms.util.Analytics.OPEN_ANNOUNCEMENT
 import com.rooms.util.Analytics.RUN_CLUBS_OPEN_ANNOUNCEMENT
 import com.rooms.util.Coachmark.COACHMARK_1_ROOM_ONBOARDING
+import com.rooms.util.Constants.INVITE_LINK_CODE
+import com.rooms.util.Constants.IS_CLUB_INVITE
 import com.rooms.util.Constants.ROOM_ANNOUNCEMENT
+import com.rooms.util.Constants.SILENTLY_JOIN_INVITE_LINK
 import com.skydoves.balloon.balloon
 import com.turnipstyle.bottomsheet.AnnouncementBottomSheet
 import com.turnipstyle.data.AnnouncementType
@@ -126,11 +129,20 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
             if (AuthUtils.isUserTokenPresent()) {
                 openInviteCode(it)
             } else {
+                Prefs.putBoolean(SILENTLY_JOIN_INVITE_LINK, true)
+                Prefs.putBoolean(IS_CLUB_INVITE, isClubInvite)
+                Prefs.putString(INVITE_LINK_CODE, it)
                 if (isClubInvite) {
                     initiateLogin(false)
                 } else {
                     viewModel.getInvitedRoomDetails(it)
                 }
+            }
+        }
+        if (Prefs.getBoolean(SILENTLY_JOIN_INVITE_LINK, false)) {
+            if (AuthUtils.isUserTokenPresent()) {
+                Prefs.putBoolean(SILENTLY_JOIN_INVITE_LINK, false)
+                joinFirstInvitedLinkSilently()
             }
         }
     }
@@ -141,7 +153,22 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
         } else {
             viewModel.joinInvitedRoom(it)
         }
+
+        Prefs.putBoolean(SILENTLY_JOIN_INVITE_LINK, false)
         inviteCode = null
+    }
+
+
+    private fun joinFirstInvitedLinkSilently() {
+        val isClubInvite = Prefs.getBoolean(IS_CLUB_INVITE, false)
+        val inviteCode = Prefs.getString(INVITE_LINK_CODE, "")
+        if (isClubInvite) {
+            viewModel.joinInvitedClubSilently(inviteCode?:"")
+        } else {
+            viewModel.joinInvitedRoomSilently(inviteCode?:"")
+
+        }
+
     }
 
     private fun initListeners() {
@@ -317,6 +344,12 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
 
 
     private fun wireObservers() {
+
+        viewModel.linkSilentlyJoinSuccess.observe(viewLifecycleOwner){
+            if(it){
+                fetchRoomsList()
+            }
+        }
         viewModel.joinRoomDetails.observe(
             viewLifecycleOwner,
             Observer<StatefulResult<JoinRoomResponse>> { state ->
@@ -816,6 +849,14 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
         inviteCode?.let {
             openInviteCode(it)
         }
+
+        if (Prefs.getBoolean(SILENTLY_JOIN_INVITE_LINK, false)) {
+            if (AuthUtils.isUserTokenPresent()) {
+                Prefs.putBoolean(SILENTLY_JOIN_INVITE_LINK, false)
+                joinFirstInvitedLinkSilently()
+            }
+        }
+
     }
 
     private fun showRoomClaimedFloatingNotification() {

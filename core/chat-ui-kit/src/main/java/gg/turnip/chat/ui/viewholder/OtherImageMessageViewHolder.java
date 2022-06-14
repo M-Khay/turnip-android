@@ -9,15 +9,19 @@ import java.util.Map;
 
 import gg.turnip.chat.ui.BR;
 import gg.turnip.chat.ui.ClickableViewIdentifier;
+import gg.turnip.chat.ui.data.Reactions;
 import gg.turnip.chat.ui.data.RoomChatMessage;
+import gg.turnip.chat.ui.interfaces.OnItemClickListener;
+import gg.turnip.chat.ui.interfaces.OnItemLongClickListener;
+import gg.turnip.chat.ui.widgets.EmojiReactionListView;
 import gg.turnip.chat.ui.widgets.OtherImageFileMessageView;
 
 public final class OtherImageMessageViewHolder extends GroupChannelMessageViewHolder {
-//    private final EmojiReactionListView emojiReactionListView;
+    private final EmojiReactionListView emojiReactionListView;
 
     OtherImageMessageViewHolder(@NonNull ViewDataBinding binding) {
         super(binding);
-//        emojiReactionListView = ((OtherImageFileMessageView) binding.getRoot()).getBinding().rvEmojiReactionList;
+        emojiReactionListView = ((OtherImageFileMessageView) binding.getRoot()).getBinding().rvEmojiReactionList;
         final OtherImageFileMessageView root = (OtherImageFileMessageView) binding.getRoot();
         clickableViewMap.put(ClickableViewIdentifier.Image.name(), root.getBinding().ivSentImage);
         clickableViewMap.put(ClickableViewIdentifier.Profile.name(), root.getBinding().userImage);
@@ -32,16 +36,16 @@ public final class OtherImageMessageViewHolder extends GroupChannelMessageViewHo
 //        binding.setVariable(BR.messageGroupType, messageGroupType);
     }
 //
-//    @Override
-//    public void setEmojiReaction(List<Reaction> reactionList,
-//                                 OnItemClickListener<String> emojiReactionClickListener,
-//                                 OnItemLongClickListener<String> emojiReactionLongClickListener,
-//                                 View.OnClickListener moreButtonClickListener) {
-//        emojiReactionListView.setReactionList(reactionList);
-//        emojiReactionListView.setEmojiReactionClickListener(emojiReactionClickListener);
-//        emojiReactionListView.setEmojiReactionLongClickListener(emojiReactionLongClickListener);
+@Override
+public void setEmojiReaction(List<Reactions> reactionList,
+                             OnItemClickListener<String> emojiReactionClickListener,
+                             OnItemLongClickListener<String> emojiReactionLongClickListener
+) {
+    emojiReactionListView.setReactionList(reactionList);
+    emojiReactionListView.setEmojiReactionClickListener(emojiReactionClickListener);
+    emojiReactionListView.setEmojiReactionLongClickListener(emojiReactionLongClickListener);
 //        emojiReactionListView.setMoreButtonClickListener(moreButtonClickListener);
-//    }
+}
 
     @Override
     public Map<String, View> getClickableViewMap() {

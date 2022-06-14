@@ -60,7 +60,7 @@ data class UserReaction(val userReaction:HashMap<String, UserReactionValue>?=nul
 
 @Parcelize
 @Keep
-data class  UserReactionValue(val reactionId:String="", val userName: String="", val userProfilePic: String="" ):Parcelable
+data class  UserReactionValue(var userId: String="", val reactionId:String="", val userName: String="", val userProfilePic: String="" ):Parcelable
 
 @Keep
 data class Download(val downloadState: String, val fileSavedUri: String) : Serializable

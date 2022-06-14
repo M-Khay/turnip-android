@@ -633,9 +633,9 @@ class RealtimeDatabaseManager {
         }
     }
 
-    fun getRaisedHandMembers(roomId: String, listener: OnCompleteListener<DataSnapshot>) {
+    fun getRaisedHandMembers(roomId: String, limit: Int, listener: OnCompleteListener<DataSnapshot>) {
         FirebaseDatabase.getInstance().reference.child("channels").child(roomId).child("members")
-            .orderByChild("handRaised").equalTo("true").ref.get().addOnCompleteListener(listener)
+            .orderByChild("handRaised").equalTo("true").limitToLast(limit).ref.get().addOnCompleteListener(listener)
     }
 
     fun fetchMessagesBeforePushKey(

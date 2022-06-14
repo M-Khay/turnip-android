@@ -489,8 +489,8 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         firebaseDatabaseManager.unSubscribeRoomToMemberCount(channelKey,memberCountListener)
     }
 
-    override fun getRaisedHandMembers(roomId: String, listener: OnCompleteListener<DataSnapshot>) {
-        firebaseDatabaseManager.getRaisedHandMembers(roomId,listener)
+    override fun getRaisedHandMembers(roomId: String,limit : Int, listener: OnCompleteListener<DataSnapshot>) {
+        firebaseDatabaseManager.getRaisedHandMembers(roomId,limit,listener)
     }
 
     override fun fetchMessagesBeforePushKey(

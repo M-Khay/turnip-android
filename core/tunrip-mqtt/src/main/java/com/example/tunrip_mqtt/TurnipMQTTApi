@@ -1,0 +1,7 @@
+package com.example.tunrip_mqtt
+
+interface TurnipMqttAPI {
+
+fun subscribeForRoomReacts()
+    
+}

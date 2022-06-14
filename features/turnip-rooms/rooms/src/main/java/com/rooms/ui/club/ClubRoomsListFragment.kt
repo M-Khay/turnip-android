@@ -187,6 +187,7 @@ class ClubRoomsListFragment : Fragment(),
     }
 
     override fun onRoomSelected(roomSelected: RoomSelected?, isNewleCreatedRoom: Boolean) {
+
         roomSelected?.let {
             if (AudioRoomCommonUtils.isInAnotherRoom(roomSelected.agoraChannel)) {
                 showSwitchChannelDialog(roomSelected, isNewleCreatedRoom)

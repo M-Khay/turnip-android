@@ -20,22 +20,21 @@
         app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginBottom="@dimen/twenty_four_dp" />
 
-    <TextView
-        android:id="@+id/tv_reaction"
+    <ImageView
+        android:id="@+id/iv_reaction"
         android:layout_width="@dimen/twenty_four_dp"
         android:layout_height="@dimen/twenty_four_dp"
         app:layout_constraintTop_toBottomOf="@+id/handle"
+        android:background="@drawable/ic_turnip_heart"
         app:layout_constraintStart_toStartOf="parent"
         android:layout_marginTop="@dimen/twenty_four_dp"
-        android:fontFamily="@font/space_semibold"
-        tools:text="❤️"
-        android:textSize="@dimen/twenty_sp" />
+        />
 
     <TextView
         android:id="@+id/tv_recation_count"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:layout_constraintStart_toEndOf="@id/tv_reaction"
+        app:layout_constraintStart_toEndOf="@id/iv_reaction"
         app:layout_constraintTop_toBottomOf="@+id/handle"
         style="@style/SpaceBold20spWhiteBold"
         android:layout_marginStart="@dimen/eight_dp"
@@ -45,7 +44,7 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rv_all_reactions"
         android:layout_width="match_parent"
-        app:layout_constraintTop_toBottomOf="@id/tv_reaction"
+        app:layout_constraintTop_toBottomOf="@id/iv_reaction"
         android:layout_marginTop="@dimen/eight_dp"
         android:layout_height="wrap_content"/>
 

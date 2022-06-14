@@ -41,7 +41,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     val postingLinksAllowed: MutableLiveData<Boolean> = MutableLiveData()
 
     val chatSettingsValue: MutableLiveData<RoomChatSettings> = MutableLiveData()
-    val allUsersReactions = MutableLiveData<MutableList<UserReactionValue>>()
+    val allUsersReactions = MutableLiveData<Pair<String,MutableList<UserReactionValue>>>()
 
     private var lastSentMessage: RoomChatMessage? = null
 
@@ -184,13 +184,22 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
 
                 Log.d(TAG, "$allUserReaction")
                 var result = mutableListOf<UserReactionValue>()
-                allUserReaction?.values?.forEach { userReaction ->
-                    userReaction.userReaction?.values?.forEach {
+                allUserReaction?.keys?.forEach {
+                    val  userId = it
+                    allUserReaction[it]?.userReaction?.values?.forEach {
+                        it.userId = userId
                         result.add(it)
                     }
                 }
-                result
-                allUsersReactions.postValue(result)
+
+//                result
+//                allUserReaction?.values?.forEach { userReaction ->
+//                    userReaction.userReaction?.values?.forEach {
+//                        result.add(it)
+//                    }
+//                }
+
+                allUsersReactions.postValue(Pair(data.pushKey,result))
             }
 
     }
@@ -567,14 +576,14 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     }
 
     // TODO pass reaction Id in this method and it will be generalized for all reactions.
-    fun sendChatReactionLike(roomID: String?, clubId: String?, roomChatMessage: RoomChatMessage?) {
-        roomChatMessage?.let {
+    fun sendChatReactionLike(roomID: String?, clubId: String?, pushKey: String?) {
+
             val userId = Prefs.getString(Constants.USER_ID, "") ?: ""
             val userName = Prefs.getString(Constants.USER_NAME, "")
             val profile = Prefs.getString(Constants.PROFILE_PIC, "")
             TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
                 ?.sendUserReaction(
-                    roomID, clubId, roomChatMessage?.pushKey ?: "", userId, UserReaction(
+                    roomID, clubId, pushKey ?: "", userId, UserReaction(
                         hashMapOf(
                             "U+1F49C" to gg.turnip.realtime.firebaseDatabase.data.UserReactionValue(
                                 "U+1F49C",
@@ -584,22 +593,19 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                         )
                     )
                 )
-        }
     }
 
     // TODO pass reaction Id in this method and it will be generalized for all reactions.
     fun unsendChatReactionLike(
         roomID: String?,
         clubId: String?,
-        roomChatMessage: RoomChatMessage?
+        pushKey: String?
     ) {
-        roomChatMessage?.let {
             val userId = Prefs.getString(Constants.USER_ID, "") ?: ""
             val userName = Prefs.getString(Constants.USER_NAME, "")
             val profile = Prefs.getString(Constants.PROFILE_PIC, "")
             TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-                ?.unsendUserReaction(roomID, clubId, roomChatMessage?.pushKey ?: "", userId)
-        }
+                ?.unsendUserReaction(roomID, clubId, pushKey ?: "", userId)
     }
 
 

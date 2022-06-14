@@ -142,7 +142,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     private var selectedImage: Image? = null
 
-    val tapDetector =  GestureDetector(context,  GestureDetector.SimpleOnGestureListener())
+    val tapDetector = GestureDetector(context, GestureDetector.SimpleOnGestureListener())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -155,11 +155,13 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             if (result.resultCode == Activity.RESULT_OK) {
                 val data = result.data
                 val file = ScopeStoreUtils.copyFileIntoFilesDir(requireContext(), data?.data!!)
-                val mimeTypes = listOf( "video/mp4",
-                    "video/quicktime" ,
-                    "video/x-msvideo" ,
-                    "video/x-ms-wmv" )
-                if(mimeTypes.contains(file?.mimeType)){
+                val mimeTypes = listOf(
+                    "video/mp4",
+                    "video/quicktime",
+                    "video/x-msvideo",
+                    "video/x-ms-wmv"
+                )
+                if (mimeTypes.contains(file?.mimeType)) {
                     roomChatVieModel.sendVideoFileMessage(
                         args!!.roomID, roomInfo?.club?._id ?: "",
                         RoomChatMessage(
@@ -316,30 +318,30 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             ChatItemLongClickBottomSheet.newInstance(this, data?.pushKey, data, showDelete)
                 .show(childFragmentManager, tag)
         }
-        var timeOfLastTouch : Long = 0
-        var doubleTapDetected : Boolean = false
-        var tapDetected : Boolean = false
+        var timeOfLastTouch: Long = 0
+        var doubleTapDetected: Boolean = false
+        var tapDetected: Boolean = false
 
         chatsListAdapter?.setOnItemClickListener { view, _, data ->
-                val currentTime = System.currentTimeMillis()
-                if (timeOfLastTouch + 300 < currentTime) {
-                    timeOfLastTouch = System.currentTimeMillis()
-                }else{
-                    doubleTapDetected = true
-                    onReactionLikeClicked(data)
+            val currentTime = System.currentTimeMillis()
+            if (timeOfLastTouch + 300 < currentTime) {
+                timeOfLastTouch = System.currentTimeMillis()
+            } else {
+                doubleTapDetected = true
+                onReactionLikeClicked(data)
+            }
+            var handler: Handler? = Looper.myLooper()?.let { Handler(it) }
+            var runnable: Runnable = Runnable {
+                if (doubleTapDetected.not()) {
+                    onChatItemSingleClicked(view, data)
                 }
-                var handler: Handler? = Looper.myLooper()?.let { Handler(it) }
-                var runnable: Runnable = Runnable {
-                    if (doubleTapDetected.not()) {
-                        onChatItemSingleClicked(view,data)
-                    }
-                    doubleTapDetected = false
-                    tapDetected = false
-                }
-            if(tapDetected.not()) {
+                doubleTapDetected = false
+                tapDetected = false
+            }
+            if (tapDetected.not()) {
                 tapDetected = true
                 handler?.postDelayed(runnable, 300)
-            }else{
+            } else {
                 tapDetected = false
             }
         }
@@ -365,11 +367,13 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     "gg.turnip.android.fileprovider",
                     file
                 )
-                val mimeTypes = listOf( "video/mp4",
-                    "video/quicktime" ,
-                    "video/x-msvideo" ,
-                    "video/x-ms-wmv" )
-                if(mimeTypes.contains(file.mimeType)){
+                val mimeTypes = listOf(
+                    "video/mp4",
+                    "video/quicktime",
+                    "video/x-msvideo",
+                    "video/x-ms-wmv"
+                )
+                if (mimeTypes.contains(file.mimeType)) {
                     childFragmentManager.beginTransaction().add(
                         VideoPlayerFragment.newInstance(
                             data
@@ -438,16 +442,16 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 }
             }
         }
-        chatsListAdapter?.setOnEmojiReactionLongClickListener{view,position,message, reactionKey->
+        chatsListAdapter?.setOnEmojiReactionLongClickListener { view, position, message, reactionKey ->
             roomChatVieModel.getAllUserReactionsForMessage(message)
         }
 
-        chatsListAdapter?.setOnEmojiReactionClickListener{view,position,message, reactionKey->
+        chatsListAdapter?.setOnEmojiReactionClickListener { view, position, message, reactionKey ->
             onReactionLikeToggledClicked(message)
         }
     }
 
-    private fun onChatItemSingleClicked(view : View, data: RoomChatMessage) {
+    private fun onChatItemSingleClicked(view: View, data: RoomChatMessage) {
 
         when (data.type) {
             ChatMessageType.CHAT.value -> {
@@ -467,11 +471,13 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                             file
                         )
 
-                        val mimeTypes = listOf( "video/mp4",
-                            "video/quicktime" ,
-                            "video/x-msvideo" ,
-                            "video/x-ms-wmv" )
-                        if(mimeTypes.contains(file.mimeType)){
+                        val mimeTypes = listOf(
+                            "video/mp4",
+                            "video/quicktime",
+                            "video/x-msvideo",
+                            "video/x-ms-wmv"
+                        )
+                        if (mimeTypes.contains(file.mimeType)) {
                             childFragmentManager.beginTransaction().add(
                                 VideoPlayerFragment.newInstance(
                                     data
@@ -492,11 +498,13 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                                 "gg.turnip.android.fileprovider",
                                 file
                             )
-                            val mimeTypes = listOf( "video/mp4",
-                                "video/quicktime" ,
-                                "video/x-msvideo" ,
-                                "video/x-ms-wmv" )
-                            if(mimeTypes.contains(file.mimeType)){
+                            val mimeTypes = listOf(
+                                "video/mp4",
+                                "video/quicktime",
+                                "video/x-msvideo",
+                                "video/x-ms-wmv"
+                            )
+                            if (mimeTypes.contains(file.mimeType)) {
                                 childFragmentManager.beginTransaction().add(
                                     VideoPlayerFragment.newInstance(
                                         data
@@ -536,11 +544,13 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                             file
                         )
 
-                        val mimeTypes = listOf( "video/mp4",
-                            "video/quicktime" ,
-                            "video/x-msvideo" ,
-                            "video/x-ms-wmv" )
-                        if(mimeTypes.contains(file.mimeType)){
+                        val mimeTypes = listOf(
+                            "video/mp4",
+                            "video/quicktime",
+                            "video/x-msvideo",
+                            "video/x-ms-wmv"
+                        )
+                        if (mimeTypes.contains(file.mimeType)) {
                             childFragmentManager.beginTransaction().add(
                                 VideoPlayerFragment.newInstance(
                                     data
@@ -561,11 +571,13 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                                 "gg.turnip.android.fileprovider",
                                 file
                             )
-                            val mimeTypes = listOf( "video/mp4",
-                                "video/quicktime" ,
-                                "video/x-msvideo" ,
-                                "video/x-ms-wmv" )
-                            if(mimeTypes.contains(file.mimeType)){
+                            val mimeTypes = listOf(
+                                "video/mp4",
+                                "video/quicktime",
+                                "video/x-msvideo",
+                                "video/x-ms-wmv"
+                            )
+                            if (mimeTypes.contains(file.mimeType)) {
                                 childFragmentManager.beginTransaction().add(
                                     VideoPlayerFragment.newInstance(
                                         data
@@ -640,8 +652,9 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     fun containsLink(input: String): Boolean {
         var result = false
-        var reg =  Regex("([a-zA-Z0-9]+://)?([a-zA-Z0-9_]+:[a-zA-Z0-9_]+@)?([a-zA-Z0-9.-]+\\.[A-Za-z]{2,4})(:[0-9]+)?(/.*)?")
-        if(reg.containsMatchIn(input)){
+        var reg =
+            Regex("([a-zA-Z0-9]+://)?([a-zA-Z0-9_]+:[a-zA-Z0-9_]+@)?([a-zA-Z0-9.-]+\\.[A-Za-z]{2,4})(:[0-9]+)?(/.*)?")
+        if (reg.containsMatchIn(input)) {
             result = true
         }
         val parts = input.split("\\s+".toRegex()).toTypedArray()
@@ -667,8 +680,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 //    }
 //        return false
 //    }
-
-
 
 
     private fun logEnterChatRoomEvent() {
@@ -933,19 +944,22 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     }
                 }
 
-                if(roomChatVieModel.postingLinksAllowed.value == false) {
-                    if (AudioRoomCommonUtils.hasBypassChatModerationPermission(roomInfo?.permissions).not()
-                        && containsLink(payments_text.text.toString())) {
+                if (roomChatVieModel.postingLinksAllowed.value == false) {
+                    if (AudioRoomCommonUtils.hasBypassChatModerationPermission(roomInfo?.permissions)
+                            .not()
+                        && containsLink(payments_text.text.toString())
+                    ) {
                         setChatInputViewState(
                             ChatInputState.ERROR_CONTAINS_LINK,
                             InputStateMetaData(
                                 null,
                                 null,
                                 resources.getString(
-                                    R.string.chat_link_sending_disable)
+                                    R.string.chat_link_sending_disable
+                                )
                             )
                         )
-                    return@setOnClickListener
+                        return@setOnClickListener
                     }
                 }
                 // otherwise send message.
@@ -1104,7 +1118,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             val rvLayoutManager = chatsRV?.layoutManager as LinearLayoutManager
             val size = it.itemCount
             val lastVisibleItem = rvLayoutManager.findLastVisibleItemPosition()
-            Log.d(TAG, "onItemAdded: lastVisibleItem $lastVisibleItem size $size" )
+            Log.d(TAG, "onItemAdded: lastVisibleItem $lastVisibleItem size $size")
             when {
                 lastVisibleItem == -1 -> {
                     chatsRV.scrollToPosition(size - 1)
@@ -1122,64 +1136,72 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
     private fun subscribeToFirebaseForChat() {
-        roomChatVieModel.subscribeToFirebaseDB(args!!.roomID, args!!.clubId, object : RoomChatListener {
+        roomChatVieModel.subscribeToFirebaseDB(
+            args!!.roomID,
+            args!!.clubId,
+            object : RoomChatListener {
 
-            override fun onChatAdded(message: RoomChatMessage) {
-                chatSavedFiles?.firstOrNull{message.pushKey == it.pushKey}?.let {
-                    message.download = Download(it.downloadState, it.localUri)
+                override fun onChatAdded(message: RoomChatMessage) {
+                    chatSavedFiles?.firstOrNull { message.pushKey == it.pushKey }?.let {
+                        message.download = Download(it.downloadState, it.localUri)
+                    }
+                    if (isVisible.not()) {
+                        (parentFragment as RoomDetailsContainerFragment).showChatBadge()
+                    } else {
+                        (parentFragment as RoomDetailsContainerFragment).resetAndHideChatBadge()
+                    }
+                    chatsListAdapter?.onChatAdded(message)
+                    onItemAdded()
+
+                    empty_chat_state?.visibility = View.GONE
+                    chatsRV?.visibility = View.VISIBLE
                 }
-                if (isVisible.not()) {
-                    (parentFragment as RoomDetailsContainerFragment?)?.showChatBadge()
-                } else {
-                    (parentFragment as RoomDetailsContainerFragment?)?.resetAndHideChatBadge()
+
+                override fun onChatDeleted(message: RoomChatMessage) {
+                    chatsListAdapter?.onChatRemoved(message)
                 }
-                chatsListAdapter?.onChatAdded(message)
-                onItemAdded()
 
-                empty_chat_state?.visibility = View.GONE
-                chatsRV?.visibility = View.VISIBLE
-            }
+                override fun onChatUpdated(message: RoomChatMessage) {
+                    chatSavedFiles?.firstOrNull { message.pushKey == it.pushKey }?.let {
+                        message.download = Download(it.downloadState, it.localUri)
+                    }
+                    chatsListAdapter?.onChatUpdated(message)
 
-            override fun onChatDeleted(message: RoomChatMessage) {
-                chatsListAdapter?.onChatRemoved(message)
-            }
-
-            override fun onChatUpdated(message: RoomChatMessage) {
-                chatSavedFiles?.firstOrNull{message.pushKey == it.pushKey}?.let {
-                    message.download = Download(it.downloadState, it.localUri)
                 }
-                chatsListAdapter?.onChatUpdated(message)
 
-            }
+                override fun onOlderMessagesFetched(list: List<RoomChatMessage>) {
+                    chatsListAdapter?.onOlderMessagesFetched(list)
+                }
 
-            override fun onOlderMessagesFetched(list: List<RoomChatMessage>) {
-                chatsListAdapter?.onOlderMessagesFetched(list)
-            }
-
-        })
+            })
     }
 
-    var chatSavedFiles : List<ChatFilesSaved>? = null
+    var chatSavedFiles: List<ChatFilesSaved>? = null
 
     private fun wireObserver() {
         TurnipRoomDatabaseClient.instance.chatFilesSavedDao()
             .getAllFilesObserver(args?.roomID ?: "")
             .observe(viewLifecycleOwner) {
-                chatSavedFiles= it
+                chatSavedFiles = it
                 it.forEach { chatFileSaved ->
                     chatsListAdapter?.onChatFileStatusUpdated(chatFileSaved)
                 }
             }
 
-        roomChatVieModel.allUsersReactions.observe(viewLifecycleOwner){
-
-            val allUserReactions = ArrayList(it)
-            ViewAllReactionsBottomSheet.newInstance(allUserReactions,object :
-                ViewAllReactionAdapter.ItemClickListener{
-                override fun removeReactionClicked() {
-//                    onReactionLikeClicked()
-                }
-            }).show(childFragmentManager,tag)
+        roomChatVieModel.allUsersReactions.observe(viewLifecycleOwner) {
+            it?.let {
+                val allUserReactions = ArrayList(it.second)
+                ViewAllReactionsBottomSheet.newInstance(allUserReactions, object :
+                    ViewAllReactionAdapter.ItemClickListener {
+                    override fun removeReactionClicked(
+                        pushKey: String?,
+                        userReactionValue: gg.turnip.chat.ui.data.UserReactionValue
+                    ) {
+                        onReactionUnLikeClicked(pushKey)
+                    }
+                }, it.first).show(childFragmentManager, tag)
+            }
+            roomChatVieModel.allUsersReactions.postValue(null)
         }
 
 //        roomChatVieModel.roomChatFirebaseData.observe(
@@ -1218,7 +1240,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 //            }
 //            shouldUpdateBadgeCount = true
 //        }
-
 
 
         roomContainerViewModel.roomDetails.observe(
@@ -1312,7 +1333,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     override fun onStart() {
         super.onStart()
-        if (chatsListAdapter?.itemCount ?: 0  > 0) {
+        if (chatsListAdapter?.itemCount ?: 0 > 0) {
             chatsRV.visibility = View.VISIBLE
             empty_chat_state?.visibility = View.GONE
         } else {
@@ -1370,8 +1391,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     private fun resetPollsViewPosition() {
         parentFragment?.let {
-        if (parentFragment is RoomDetailsContainerFragment)
-            (parentFragment as RoomDetailsContainerFragment).resetPollsViewPosition()
+            if (parentFragment is RoomDetailsContainerFragment)
+                (parentFragment as RoomDetailsContainerFragment).resetPollsViewPosition()
         }
     }
 
@@ -1494,20 +1515,35 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
 
     override fun onReactionLikeToggledClicked(message: RoomChatMessage?) {
-        if(message?.userReaction.isNullOrEmpty()){
-            roomChatVieModel.sendChatReactionLike(roomInfo?._id,roomInfo?.club?._id,message)
-        }else{
-            roomChatVieModel.unsendChatReactionLike(roomInfo?._id,roomInfo?.club?._id,message)
+        if (message?.userReaction.isNullOrEmpty()) {
+            roomChatVieModel.sendChatReactionLike(
+                roomInfo?._id,
+                roomInfo?.club?._id,
+                message?.pushKey
+            )
+        } else {
+            roomChatVieModel.unsendChatReactionLike(
+                roomInfo?._id,
+                roomInfo?.club?._id,
+                message?.pushKey
+            )
+        }
+    }
+
+    fun onReactionLikeClicked(message: RoomChatMessage?) {
+        if (message?.userReaction.isNullOrEmpty()) {
+            roomChatVieModel.sendChatReactionLike(
+                roomInfo?._id,
+                roomInfo?.club?._id,
+                message?.pushKey
+            )
         }
 
     }
-     fun onReactionLikeClicked(message: RoomChatMessage?) {
-        if(message?.userReaction.isNullOrEmpty()){
-            roomChatVieModel.sendChatReactionLike(roomInfo?._id,roomInfo?.club?._id,message)
-        }
 
+    fun onReactionUnLikeClicked(pushKey: String?) {
+        roomChatVieModel.unsendChatReactionLike(roomInfo?._id, roomInfo?.club?._id, pushKey)
     }
-
 
 
     fun kickUser(userId: String) {
@@ -1674,7 +1710,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     showChatInputError(true, inputStateMetaData?.errorMessage ?: "")
                 }
 
-                ChatInputState.ERROR_MSG_TIMEOUT-> {
+                ChatInputState.ERROR_MSG_TIMEOUT -> {
                     if (AudioRoomCommonUtils.hasBypassSameChatTimeoutPermission(roomInfo?.permissions)
                             .not()
                     ) {

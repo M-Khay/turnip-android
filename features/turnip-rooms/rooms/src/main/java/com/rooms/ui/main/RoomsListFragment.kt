@@ -98,6 +98,8 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
     ): View? {
         // Inflate the layout for this fragment
         return inflater.inflate(R.layout.fragment_rooms_list, container, false)
+
+
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -554,10 +556,12 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
             if (AuthUtils.isUserTokenPresent().not()) {
                 login_signup_bottom_view.visibility = View.VISIBLE
                 create_fab.visibility = View.GONE
+                clubList.visibility  = View.GONE
 
             } else {
                 login_signup_bottom_view.visibility = View.GONE
                 create_fab.visibility = View.VISIBLE
+                clubList.visibility  = View.VISIBLE
             }
 
             setRoomListAdapter(roomListWithType)
@@ -568,9 +572,11 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
     private fun setRoomListAdapter(roomListWithType: MutableList<RoomsListWithType>) {
         if (roomList.adapter == null) {
             roomList.adapter = RoomListAdapter(
-                requireContext(),
+               context!!,
                 roomListWithType,
-                this
+                this,
+                findNavController().currentDestination?.id
+
             )
         } else {
             (roomList.adapter as RoomListAdapter).updateRoomListData(roomListWithType)
@@ -821,6 +827,7 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
     }
 
     private fun fetchRoomsList() {
+
         viewModel.getRoomsHomeList(requireActivity())
     }
 

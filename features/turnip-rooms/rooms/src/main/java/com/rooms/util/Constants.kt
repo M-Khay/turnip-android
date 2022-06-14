@@ -41,6 +41,25 @@ object Analytics {
     const val TA_VIEW_FILE_CHATROOM = "view_file_chatroom"
     const val TA_RAISE_HAND_EVENT = "raise_hand"
     const val TA_LOWER_HAND_EVENT = "lower_hand"
+
+    const val TA_VIEW_AUDIO_ROOM_CARD_HOME = "view_audio_room_card_home"
+    const val TA_VIEW_AUDIO_ROOM_CARD_CLUB = "view_audio_room_card_club"
+    const val TA_VIEW_CHAT_ROOM_CARD_HOME = "view_chat_room_card_home"
+    const val TA_VIEW_CHAT_ROOM_CARD_CLUB = "view_chat_room_card_club"
+
+    const val TA_CLICK_AUDIO_ROOM_CARD_HOME = "click_audio_room_card_home"
+    const val TA_CLICK_AUDIO_ROOM_CARD_CLUB = "click_audio_room_card_club"
+    const val TA_CLICK_CHAT_ROOM_CARD_HOME = "click_chat_room_card_home"
+    const val TA_CLICK_CHAT_ROOM_CARD_CLUB = "click_chat_room_card_club"
+
+    const val TA_SHARE_AUDIO_ROOM_CARD_HOME = "share_audio_room_card_home"
+    const val TA_SHARE_AUDIO_ROOM_CARD_CLUB = "share_audio_room_card_club"
+    const val TA_SHARE_CHAT_ROOM_CARD_HOME = "share_chat_room_card_home"
+    const val TA_SHARE_CHAT_ROOM_CARD_CLUB = "share_chat_room_card_club"
+
+    const val TA_CLICK_CLUB_ICON_HOME = "click_club_icon_home"
+    const val TA_VIEW_CLUB_ICON_HOME = "view_club_icon_home"
+
 }
 
 

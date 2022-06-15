@@ -5,10 +5,6 @@ import android.util.Log
 import com.facebook.appevents.AppEventsLogger
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.analytics.ktx.logEvent
-import com.segment.analytics.Analytics
-import com.segment.analytics.AnalyticsContext
-import com.segment.analytics.Properties
-import com.segment.analytics.Traits
 import java.util.*
 
 object AnalyticsApiImpl : AnalyticsApi {
@@ -18,22 +14,22 @@ object AnalyticsApiImpl : AnalyticsApi {
 
     override fun register(context: Context) {
         // Create an analytics client with the given context and Segment write key.
-        val analytics: Analytics = Analytics.Builder(
-            context,
-            "rXSpqJIX58Z43YFF8ITL7C9U9qMiuTsG"
-        ) // Enable this to record certain application events automatically!
-            .trackApplicationLifecycleEvents()
-            //  .recordScreenViews()
-            .build()
-        // Set the initialized instance as a globally accessible instance.
-        Analytics.setSingletonInstance(analytics)
-        Log.e("AnalyticsApiImpl", "Initialize")
+//        val analytics: Analytics = Analytics.Builder(
+//            context,
+//            "rXSpqJIX58Z43YFF8ITL7C9U9qMiuTsG"
+//        ) // Enable this to record certain application events automatically!
+//            .trackApplicationLifecycleEvents()
+//            //  .recordScreenViews()
+//            .build()
+//        // Set the initialized instance as a globally accessible instance.
+//            //Analytics.setSingletonInstance(analytics)
+//        Log.e("AnalyticsApiImpl", "Initialize")
 
     }
 
     override fun setScreen(context: Context, category: String, name: String) {
         Log.e("AnalyticsApiImpl screen", category + " " + name)
-        Analytics.with(context).screen(category, name, null, null)
+        //Analytics.with(context).screen(category, name, null, null)
     }
 
     override fun setScreen(context: Context, category: String, name: String, property: Property?) {
@@ -42,8 +38,8 @@ object AnalyticsApiImpl : AnalyticsApi {
             category + " " + name + " Prop- " + property!!.key + " " + property!!.value
         )
 
-        Analytics.with(context)
-            .screen(category, name, Properties().putValue(property!!.key, property.value), null)
+//        Analytics.with(context)
+//            .screen(category, name, Properties().putValue(property!!.key, property.value), null)
     }
 
     override fun setAlias(context: Context, newId: String) {
@@ -51,8 +47,8 @@ object AnalyticsApiImpl : AnalyticsApi {
             "AnalyticsApiImpl alias",
             newId
         )
-        Analytics.with(context).alias(newId)
-        Analytics.with(context).flush()
+//        Analytics.with(context).alias(newId)
+//        Analytics.with(context).flush()
     }
 
     override fun setIdentify(context: Context, newId: String) {
@@ -60,7 +56,7 @@ object AnalyticsApiImpl : AnalyticsApi {
             "AnalyticsApiImpl", " identify " +
                     newId
         )
-        Analytics.with(context).identify(newId)
+//        Analytics.with(context).identify(newId)
     }
 
     override fun setIdentify(context: Context, newId: String, traits: List<Trait>) {
@@ -69,13 +65,13 @@ object AnalyticsApiImpl : AnalyticsApi {
                     newId + " " + traits.toString()
         )
 
-        val _traits = Traits()
-        for (trait in traits) _traits.putValue(trait.key, trait.value)
-        Analytics.with(context).identify(
-            newId,
-            _traits,
-            null
-        )
+//        val _traits = Traits()
+//        for (trait in traits) _traits.putValue(trait.key, trait.value)
+//        Analytics.with(context).identify(
+//            newId,
+//            _traits,
+//            null
+//        )
     }
 
 
@@ -85,7 +81,7 @@ object AnalyticsApiImpl : AnalyticsApi {
                     name
         )
         try {
-            Analytics.with(context).track(name)
+            //Analytics.with(context).track(name)
             trackOnFirebase(context, name)
         } catch (e: Exception) {
             Log.e("AnalyticsApiImpl", "Analytics track exception " + e.printStackTrace())
@@ -98,7 +94,7 @@ object AnalyticsApiImpl : AnalyticsApi {
             "AnalyticsApiImpl ", "track - " +
                     name + "  " + property.toString()
         )
-        Analytics.with(context).track(name, Properties().putValue(property!!.key, property.value))
+        //Analytics.with(context).track(name, Properties().putValue(property!!.key, property.value))
         trackOnFirebase(context, name, property)
     }
 
@@ -139,15 +135,16 @@ object AnalyticsApiImpl : AnalyticsApi {
                     name + "  " + properties.toString()
 
         )
-        val _properties = Properties()
-        for (property in properties)
-            _properties.putValue(property.key, property.value)
 
-        Analytics.with(context).track(
-            name,
-            _properties,
-            null
-        )
+//        val _properties = Properties()
+//        for (property in properties)
+//            _properties.putValue(property.key, property.value)
+//
+//        Analytics.with(context).track(
+//            name,
+//            _properties,
+//            null
+//        )
     }
 
     override fun trackInstallAttribute(
@@ -161,23 +158,23 @@ object AnalyticsApiImpl : AnalyticsApi {
 
         Log.e("AnalyticsApiImpl ", "track - $name")
 
-        val _properties = Properties()
-        val CAMPAIGN = "campaign"
-        val campaign = AnalyticsContext.Campaign()
-        campaign.putName(utm_campaign)
-        campaign.putSource(utm_source)
-        campaign.putMedium(utm_medium)
-
-        _properties[CAMPAIGN] = campaign
-
-        for (property in properties)
-            _properties.putValue(property.key, property.value)
-
-        Analytics.with(context).track(
-            name,
-            _properties,
-            null
-        )
+//        val _properties = Properties()
+//        val CAMPAIGN = "campaign"
+//        val campaign = AnalyticsContext.Campaign()
+//        campaign.putName(utm_campaign)
+//        campaign.putSource(utm_source)
+//        campaign.putMedium(utm_medium)
+//
+//        _properties[CAMPAIGN] = campaign
+//
+//        for (property in properties)
+//            _properties.putValue(property.key, property.value)
+//
+//        Analytics.with(context).track(
+//            name,
+//            _properties,
+//            null
+//        )
     }
 
 
@@ -185,7 +182,7 @@ object AnalyticsApiImpl : AnalyticsApi {
         Log.e(
             "AnalyticsApiImpl ", "reset"
         )
-        Analytics.with(context).reset()
+        //Analytics.with(context).reset()
     }
 
     fun getFBEventsLogger(context: Context): AppEventsLogger {

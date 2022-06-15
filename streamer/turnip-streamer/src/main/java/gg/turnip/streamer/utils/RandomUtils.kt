@@ -4,7 +4,12 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Resources
 import android.net.Uri
+import android.util.Log
 import android.util.TypedValue
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
+import java.lang.reflect.Type
 import kotlin.math.max
 
 
@@ -51,5 +56,17 @@ fun dpToSp(dp: Float, context: Context): Int =
 
     fun getScreenHeight(): Int {
         return Resources.getSystem().displayMetrics.heightPixels
+    }
+
+    fun getStreamingAccounts() : List<StreamingAccount> {
+        try {
+
+            val data = Prefs.getString(Constants.STREAMING_ACCOUNTS)
+            val listType: Type = object : TypeToken<List<StreamingAccount?>?>() {}.type
+            return Gson().fromJson(data, listType)
+        } catch (e: Exception) {
+            Log.e("RandomUtils", "getStreamingAccounts:  ${e.localizedMessage}")
+        }
+        return emptyList()
     }
 }

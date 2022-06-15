@@ -374,7 +374,7 @@ class CustomUIController(
     ) {
         Log.d(TAG, "play: start $startWith")
         currentVideo = videoId
-        youTubePlayer?.loadOrCueVideo(lifecycle, videoId, startWith.toFloat())
+        youTubePlayer?.loadOrCueVideo(lifecycle, videoId, 0f)
     }
 
     private fun updateToState(playerInfo: WatchPartyPlayerInfo) {

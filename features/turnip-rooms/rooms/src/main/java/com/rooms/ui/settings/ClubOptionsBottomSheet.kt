@@ -47,7 +47,13 @@ class ClubOptionsBottomSheet(private val member: RoomMemberInfo?, private val is
             removeAdmin.visibility = View.GONE
         }
 
-        AudioRoomCommonUtils.getRoomDisplayName(requireContext(),member?.role?:"",member?.firstName?:"",tvUserName)
+        AudioRoomCommonUtils.setRoomDisplayName(
+            requireContext(),
+            member?.role?:"",
+            member?.firstName?:"",
+            tvUserName,
+            null
+        )
 
         Glide.with(requireContext()).load(member?.profilePicUrl)
             .error(Glide.with(requireContext()).load(R.drawable.room_member_placeholder)

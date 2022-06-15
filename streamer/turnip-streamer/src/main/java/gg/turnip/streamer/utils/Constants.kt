@@ -18,6 +18,7 @@ object Constants {
     const val LAST_NAME = "last_name"
     const val USER_NAME = "user_name"
     const val PROFILE_PIC = "profile_pic_url"
+    const val STREAMING_ACCOUNTS = "streaming_accounts"
     const val EMAILID = "email"
     const val FB_AUTH_TOKEN = "fb_auth_token"
     const val YOUTUBE_AUTH_TOKEN = "youtube_auth_token"

@@ -12,13 +12,8 @@ import androidx.annotation.Keep
 import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomMemberInfo
-import com.rooms.util.KEY_ROOM_MEMBER_MAX_ITEMS
-import com.rooms.util.KEY_ROOM_MIN_ITEMS
-import com.rooms.util.RoomRemoteConfigHelper
 
 private const val SOUND_THRESHOLD_FOR_SPEECH_INDICATOR = 20
-private const val DEFAULT_MAX_ROOM_ITEMS = 11
-private const val DEFAULT_MIN_ROOM_ITEMS = 8
 
 class RoomMembersViewAdapter(
     val context: Context,
@@ -28,11 +23,10 @@ class RoomMembersViewAdapter(
     var audioVolumeInfo: Map<Int, Int>?,
     var usersAudioOutputVolumeInfo: Map<Int, Int>?,
     private val selfUID: Int,
-    private val listener: RoomMemberEventListener?
+    private val listener: RoomMemberEventListener?,
+    private val memberLimit: Int,
+    private val roleIconMap: Map<String, String>?
 ) : RecyclerView.Adapter<BaseViewHolder>() {
-
-    private  val SHOW_LIMIT = (RoomRemoteConfigHelper.getLong(KEY_ROOM_MEMBER_MAX_ITEMS) ?: DEFAULT_MAX_ROOM_ITEMS).toInt()
-    private  val MIN_SHOW = (RoomRemoteConfigHelper.getLong(KEY_ROOM_MIN_ITEMS) ?: DEFAULT_MIN_ROOM_ITEMS).toInt()
 
     val mItemSpeakingAnimation = getItemAnimation()
     private var hasAudience: Boolean = false
@@ -76,7 +70,7 @@ class RoomMembersViewAdapter(
         if (hasAudience) {
             membersToShow.add(RoomMembersInfoWithViewType(RoomMemberViewType.AUDIENCE_HEADER, null))
 
-            if (getAudienceCount() > SHOW_LIMIT) {
+            if (getAudienceCount() > memberLimit) {
                 val selfIndex = audienceMembers.indexOfFirst { it.agoraUid == selfUID }
                 if (selfIndex > 0) {
                     val self = audienceMembers[selfIndex]
@@ -84,7 +78,7 @@ class RoomMembersViewAdapter(
                     audienceMembers.add(0,self)
                 }
 
-                audienceMembers.slice(0 until SHOW_LIMIT).forEach { data ->
+                audienceMembers.forEach { data ->
                     membersToShow.add(
                         RoomMembersInfoWithViewType(
                             RoomMemberViewType.AUDIENCE,
@@ -120,7 +114,10 @@ class RoomMembersViewAdapter(
         return membersToShow.size
     }
     
-    fun getAudienceCount() = audienceMembers.size
+    fun getAudienceCount() :Int {
+        return if (firebaseMemberCount > memberLimit) firebaseMemberCount - getPublishersCount() else audienceMembers.size
+    }
+
     fun getPublishersCount() = publisherMembers.size
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
@@ -130,7 +127,8 @@ class RoomMembersViewAdapter(
                 holder = PublisherViewHolder(
                     LayoutInflater.from(parent.context).inflate(
                         R.layout.item_audio_lobby_publisher_view, parent, false
-                    ), this, context, ::onUserProfileClicked
+                    ), this, context, ::onUserProfileClicked,
+                    roleIconMap
                 )
             }
 
@@ -146,7 +144,7 @@ class RoomMembersViewAdapter(
                 holder = AudienceViewHolder(
                     LayoutInflater.from(parent.context).inflate(
                         R.layout.item_audio_lobby_audience_view, parent, false
-                    ), this, context, ::onUserProfileClicked
+                    ), this, context, ::onUserProfileClicked, roleIconMap
                 )
             }
             RoomMemberViewType.AUDIENCE_COUNTER.value -> {
@@ -160,7 +158,7 @@ class RoomMembersViewAdapter(
                 holder = PublisherViewHolder(
                     LayoutInflater.from(parent.context).inflate(
                         R.layout.item_audio_lobby_publisher_view, parent, false
-                    ), this, context, ::onUserProfileClicked
+                    ), this, context, ::onUserProfileClicked, roleIconMap
                 )
             }
         }
@@ -212,8 +210,8 @@ class RoomMembersViewAdapter(
     }
 
     fun onMemberJoined(memberInfo: RoomMemberInfo) {
-        Log.d(TAG, "onMemberJoined: ${audienceMembers.size}")
-        if (memberInfo.agoraUid == selfUID || getAudienceCount() == SHOW_LIMIT + 1) {
+        Log.d(TAG, "onMemberJoined: $memberInfo ${audienceMembers.size}")
+        if (memberInfo.agoraUid == selfUID) {
             updateMembersView()
             return
         }
@@ -247,7 +245,7 @@ class RoomMembersViewAdapter(
     fun onMemberLeft(memberInfo: RoomMemberInfo) {
         Log.d(TAG, "onMemberLeft: $memberInfo")
         val index = membersToShow.indexOfFirst { it.data?.agoraUid == memberInfo.agoraUid }
-        if (shownAudienceMembersCount() < MIN_SHOW+1 || getCollapsedItemsCount() == 0) {
+        if (getCollapsedItemsCount() == 0) {
             updateMembersView()
             return
         }
@@ -285,9 +283,20 @@ class RoomMembersViewAdapter(
         return (getAudienceCount() - audienceShown)
     }
 
-    // total minus (audience banner & collapsed item)
-    private fun shownAudienceMembersCount() = itemCount - publisherMembers.size -2
+    //  total minus (audience banner & collapsed item)
+    private fun shownAudienceMembersCount() : Int {
+        return itemCount - publisherMembers.size - 2
+    }
+
+    fun onMemberCountUpdated(value: Int?) {
+        value?.let {
+            firebaseMemberCount = it
+            onCountUpdatedCollapsedMember()
+        }
+    }
+    var firebaseMemberCount : Int = 0
 }
+
 
 
 @Keep

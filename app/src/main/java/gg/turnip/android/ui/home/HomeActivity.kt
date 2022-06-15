@@ -243,6 +243,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         storeUserDataToPreference(meResponse.data)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.loginWithFirebaseApp(meResponse.data.firebaseToken)
+        Prefs.putString(Constants.STREAMING_ACCOUNTS,Gson().toJson(meResponse.data.streamingAccounts))
     }
 
     //TODO move to central Prefs Util

@@ -10,13 +10,16 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RoomMemberInfo
+import com.rooms.util.HAND_RAISED_MAX_COUNT
+import com.rooms.util.RoomRemoteConfigHelper
+import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.realtime.TurnipRealTimeApi
 
-class RaisedHandBottomSheet(
-    private val audienceList: MutableList<RoomMemberInfo>?,
+class RaisedHandBottomSheet(private val channelKey : String,
     private val itemClickListener: RaisedHandAdapter.ItemClickListener?
     ) : BottomSheetDialogFragment() {
 
-    constructor():this(null,null)
+    constructor():this("",null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,22 +36,41 @@ class RaisedHandBottomSheet(
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        fetchMembersWithRaisedHand()
+    }
 
-        val members = audienceList?.filter { it.handRaised == true }
-        members?.let {
-        val adapter = RaisedHandAdapter(requireContext(), members,itemClickListener)
+    private fun fetchMembersWithRaisedHand() {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.getRaisedHandMembers(channelKey,
+            RoomRemoteConfigHelper.getDouble(HAND_RAISED_MAX_COUNT)?.toInt() ?: 500) {
+            if (it.isSuccessful) {
+                val members = mutableListOf<RoomMemberInfo>()
+                it.result?.let {
+                    it.children.forEach { item ->
+                        item.getValue(RoomMemberInfo::class.java)?.let { info ->
+                            if (info.handRaised == true) {
+                                members.add(info)
+                            }
+                        }
+                    }
+                }
+                view?.let { fragmentView -> onMembersFetched(fragmentView,members) }
+            }
+        }
+    }
+
+    private fun onMembersFetched(view: View, members: MutableList<RoomMemberInfo>) {
+        val adapter = RaisedHandAdapter(requireContext(), members, itemClickListener)
         val recyclerView = view.findViewById<RecyclerView>(R.id.raised_hand_members)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
         recyclerView.adapter = adapter
-        }
-
-        view.findViewById<TextView>(R.id.text).text = getString(R.string.raised_hand_count,members?.size.toString())
+        view.findViewById<TextView>(R.id.text).text =
+            getString(R.string.raised_hand_count, members.size.toString())
     }
 
     companion object {
-        fun newInstance(audienceList: MutableList<RoomMemberInfo>,
+        fun newInstance( channelKey : String,
                         itemClickListener: RaisedHandAdapter.ItemClickListener): RaisedHandBottomSheet {
-            return RaisedHandBottomSheet(audienceList,itemClickListener)
+            return RaisedHandBottomSheet(channelKey,itemClickListener)
         }
     }
 }

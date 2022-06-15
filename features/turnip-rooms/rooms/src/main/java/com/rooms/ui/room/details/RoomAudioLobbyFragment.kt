@@ -86,7 +86,7 @@ const val ROOM_DETAILS_ARGS = "ROOM_DETIALS_ARGS"
 
 class RoomAudioLobbyFragment : BaseNavFragment() {
 
-    private val viewModel: RoomAudioLobbyViewModel by viewModels(ownerProducer = { requireParentFragment() })
+    private val viewModel: RoomAudioLobbyViewModel by viewModels(ownerProducer = { requireActivity() })
     private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
 
@@ -302,7 +302,9 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     ) {
                         onUserImageTap(user, isMuted, roomInfo?.permissions)
                     }
-                }
+                },
+                roomContainerViewModel.MEMBER_LIMIT,
+                    roomInfo?.roleIconMap
             )
             (binding.membersView.itemAnimator as SimpleItemAnimator).supportsChangeAnimations =
                 false
@@ -435,6 +437,11 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 }
             }
         }
+
+        roomContainerViewModel.roomMemberCountLiveData.observe(viewLifecycleOwner) { value ->
+            onMemberCountUpdated()
+            mRooMembersViewAdapter?.onMemberCountUpdated(value)
+        }
     }
 
     private fun toggleAudienceHand() {
@@ -498,7 +505,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             memberInfo.handRaised?.let {
                 handRaised = it
             }
-            updateView()
+            updateSettingsView()
     }
 
     private fun onMemberCountUpdated() {
@@ -601,7 +608,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun onRaisedHandClicked() {
-        RaisedHandBottomSheet.newInstance(roomContainerViewModel.audienceList,
+        RaisedHandBottomSheet.newInstance(args!!.channelKey,
             object : RaisedHandAdapter.ItemClickListener {
                 override fun makeSpeakerClicked(roomMemberInfo: RoomMemberInfo) {
                     changeUserRole(

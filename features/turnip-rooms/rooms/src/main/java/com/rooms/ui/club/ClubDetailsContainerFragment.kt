@@ -3,6 +3,7 @@ package com.rooms.ui.club
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
+import android.os.Looper
 import android.text.TextUtils
 import android.util.Log
 import android.view.LayoutInflater
@@ -34,6 +35,8 @@ import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
 import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.club.dialog.ClubOptionsDialog
 import com.rooms.ui.club.setting.ClubAdminDialogFragment
+import com.rooms.ui.inAppNotification.LoginSuccessFloatingNotificationView
+import com.rooms.ui.inAppNotification.SuccessFloatingNotificationView
 import com.rooms.ui.main.RoomSelected
 import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.room.container.ContainerFragmentPagerAdapter
@@ -44,14 +47,19 @@ import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.Analytics
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.RoomCommonUtil
+import com.rooms.util.RoomCommonUtil.getScopeURLYoutube
 import com.rooms.util.RoomPrefsUtil
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
+import gg.turnip.auth.helper.YoutubeBrandSignInHelper
+import gg.turnip.in_app_notification.InAppNotificationApi
+import gg.turnip.platform.App
 import gg.turnip.realtime.EventType
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Constants
 import kotlinx.android.synthetic.main.empty_club_view_with_button.*
 import kotlinx.android.synthetic.main.fragment_club_details.*
 import kotlinx.android.synthetic.main.fragment_club_details.create_fab_option
@@ -76,6 +84,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private val headerList = mutableListOf<TextView>()
 
     private var updatedRoomList: MutableList<Room>? = null
+
+    private val youtubeBrandSignInHelper = YoutubeBrandSignInHelper.instance
 
 
     override fun onCreateView(
@@ -103,6 +113,16 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         initListeners()
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (linkYoutubeInitiated) {
+            linkingProgressBar.visibility = View.VISIBLE
+            Handler(Looper.getMainLooper()).postDelayed({
+                checkYoutubeLinking()
+            }, 6000)
+        }
+    }
+
     private fun initListeners() {
         back_icon.setOnClickListener {
             onBackPressed()
@@ -127,16 +147,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 } else {
                     showFab()
                 }
-//            CreateNewRoomDialogFragment.newInstance(
-//                true,
-//                args.roomId,
-//                emptyList<Club>(),
-//                this,
-//                RoomType.AUDIO
-//            ).show(
-//                childFragmentManager, tag
-//            )
-//            logCreateRoom()
+
         }
         fab_overlay.setOnClickListener {
             dismissFab()
@@ -192,8 +203,52 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             shareClubLink()
         }
 
-        room_list_swipe_container.setOnRefreshListener { scheduleFetchClubDetails() }
+        room_list_swipe_container.setOnRefreshListener {
+            scheduleFetchClubDetails()
+        }
 
+    }
+
+    private fun checkYoutubeLinking() {
+        if (isAdded && isResumed) {
+            Log.d(TAG, "checkYoutubeLinking: ")
+            if (clubDetails?.youtubeTierIntegration == true && AudioRoomCommonUtils.isYoutubeLinked()
+                    .not()
+            ) {
+                link_button.setOnClickListener {
+                    linkYoutubeInitiated = true
+                    linkYoutube()
+                }
+                link_youtube_action.visibility = View.VISIBLE
+            } else if (linkYoutubeInitiated && youtubeLinkNotificationShown.not()) {
+                showYoutubeLinkedNotification()
+                linkingProgressBar.visibility = View.GONE
+                link_youtube_action.visibility = View.GONE
+            } else {
+                linkingProgressBar.visibility = View.GONE
+                link_youtube_action.visibility = View.GONE
+            }
+        }
+
+    }
+
+    private var linkYoutubeInitiated = false
+    var youtubeLinkNotificationShown = false
+
+    private fun showYoutubeLinkedNotification() {
+        val floatingNotificationView =
+            SuccessFloatingNotificationView(requireContext(),getString(R.string.youtube_linked))
+        val view = floatingNotificationView.getView()
+        App.getAPI(InAppNotificationApi::class.java)?.setupInAppFloatingNotification(view)
+        App.getAPI(InAppNotificationApi::class.java)?.showInAppFloatingNotification(5000)
+        youtubeLinkNotificationShown = true
+    }
+
+    private fun linkYoutube() {
+        youtubeBrandSignInHelper.initialize(
+            requireParentFragment().requireParentFragment(),
+            getScopeURLYoutube()
+        )
     }
 
     private fun logCreateRoom() {
@@ -371,8 +426,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 initClubDetailsView()
                 updatedRoomList = clubDetails?.rooms as MutableList<Room>?
                 trackOpebClubEvent()
-
-//                populateRoomList()
+                checkYoutubeLinking()
             }
             is Loading -> {
                 loading_view.visibility = View.VISIBLE

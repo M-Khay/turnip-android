@@ -154,8 +154,7 @@ class ChatRoomMemberListAdapter(
                 } else {
                     view.speaker_state.visibility = View.GONE
                 }
-
-                AudioRoomCommonUtils.getRoomDisplayName(context, data.role, data.firstName,view.tvUserName)
+                view.tvUserName.text = data.firstName
 
                 Glide.with(context).load(data.profilePicUrl)
                     .error(Glide.with(context).load(R.drawable.room_member_placeholder)

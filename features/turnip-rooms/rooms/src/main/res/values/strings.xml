@@ -299,7 +299,7 @@
     <string name="club_coachmark_text2">Access all your created and joined club rooms from here</string>
     <string name="already_a_member">Already a member?</string>
     <string name="login_text">Login</string>
-    <string name="room_page_signup_subtitle">Sign up to personalise feed, attend events, and more  🎉</string>
+    <string name="room_page_signup_subtitle">Sign up to attend events, join clubs and personalise feed</string>
     <string name="incoming_payments_notify_text">All incoming payments in this room will go to the club owner’s bank account.</string>
     <string name="minium_payment_hint">Minimum amount ₹2 </string>
 

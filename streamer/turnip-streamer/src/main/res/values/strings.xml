@@ -12,7 +12,7 @@
     <string name="stream_already_live_fragment_label">Start Ongoing Fragment</string>
 
     <string name="profile_fragment_label">Profile Fragment</string>
-    <string name="profile_login_sub_title">Sign up to run Clubs, attend live events, Livestream and more  🎉</string>
+    <string name="profile_login_sub_title">Sign up to run clubs, attend events, livestream and record videos 🎉</string>
     <string name="stream_title_label">Stream Title</string>
     <string name="stream_desc_label">Stream Description</string>
     <string name="prefilled_last_used_text">Prefill last used</string>

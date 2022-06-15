@@ -1149,9 +1149,9 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         message.download = Download(it.downloadState, it.localUri)
                     }
                     if (isVisible.not()) {
-                        (parentFragment as RoomDetailsContainerFragment).showChatBadge()
+                        (parentFragment as RoomDetailsContainerFragment?)?.showChatBadge()
                     } else {
-                        (parentFragment as RoomDetailsContainerFragment).resetAndHideChatBadge()
+                        (parentFragment as RoomDetailsContainerFragment?)?.resetAndHideChatBadge()
                     }
                     chatsListAdapter?.onChatAdded(message)
                     onItemAdded()

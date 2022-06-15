@@ -167,8 +167,7 @@ class ChatsListAdapter :
                     allReactions.add(Reactions(it, current.reactions?.get(it) ?: 0))
             }
 
-            groupChannelHolder.setEmojiReaction(
-                allReactions,
+            groupChannelHolder.setEmojiReaction(allReactions,
                 { view, reactionPosition, reactionKey ->
                     val messagePosition = holder.getAdapterPosition()
                     if (messagePosition != RecyclerView.NO_POSITION && emojiReactionClickListener != null) {

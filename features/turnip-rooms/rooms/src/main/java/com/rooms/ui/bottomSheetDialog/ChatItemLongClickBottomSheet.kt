@@ -48,11 +48,11 @@ class ChatItemLongClickBottomSheet : BottomSheetDialogFragment(), View.OnClickLi
             dismiss()
         }
         ic_copy.setOnClickListener {
-            listener?.onReactionLikeToggledClicked(message)
+            listener?.onCopyClicked(message?.message)
             dismiss()
         }
         tv_copy.setOnClickListener {
-            listener?.onReactionLikeToggledClicked(message)
+            listener?.onCopyClicked(message?.message)
             dismiss()
         }
         ic_delete.setOnClickListener {

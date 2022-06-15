@@ -67,6 +67,8 @@ import com.rooms.ui.room.hostnote.RemoveHostNoteBottomSheet
 import com.rooms.ui.room.hostnote.RoomHostNoteBottomSheet
 import com.rooms.ui.room.report.ReportUserDialogFragment
 import com.rooms.ui.room.video.VideoPlayerFragment
+import com.rooms.ui.views.TurnipDoubleClickListener
+import com.rooms.ui.views.TurnipEmojiClickListener
 import com.rooms.util.*
 import com.rooms.worker.FileDownloadWorker
 import com.rooms.worker.FileDownloadWorker.Companion.ARG_FILE_TYPE
@@ -318,33 +320,24 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             ChatItemLongClickBottomSheet.newInstance(this, data?.pushKey, data, showDelete)
                 .show(childFragmentManager, tag)
         }
-        var timeOfLastTouch: Long = 0
-        var doubleTapDetected: Boolean = false
-        var tapDetected: Boolean = false
 
-        chatsListAdapter?.setOnItemClickListener { view, _, data ->
-            val currentTime = System.currentTimeMillis()
-            if (timeOfLastTouch + 300 < currentTime) {
-                timeOfLastTouch = System.currentTimeMillis()
-            } else {
-                doubleTapDetected = true
+        chatsListAdapter?.setOnItemClickListener(object :
+            TurnipDoubleClickListener<RoomChatMessage>(){
+            override fun onSingleClickListener(
+                view: View,
+                position: Int,
+                data: RoomChatMessage
+            ) {
+                onChatItemSingleClicked(view, data)
+
+            }
+
+            override fun onDoubleClickListener(view: View, position: Int, data: RoomChatMessage) {
                 onReactionLikeClicked(data)
+
             }
-            var handler: Handler? = Looper.myLooper()?.let { Handler(it) }
-            var runnable: Runnable = Runnable {
-                if (doubleTapDetected.not()) {
-                    onChatItemSingleClicked(view, data)
-                }
-                doubleTapDetected = false
-                tapDetected = false
-            }
-            if (tapDetected.not()) {
-                tapDetected = true
-                handler?.postDelayed(runnable, 300)
-            } else {
-                tapDetected = false
-            }
-        }
+        })
+
         chatsListAdapter?.setOnProfileClickListener { view, position, data ->
             if (isSelf(data).not()) {
                 ChatRoomMemberOptionsDialogFragment(
@@ -446,9 +439,20 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             roomChatVieModel.getAllUserReactionsForMessage(message)
         }
 
-        chatsListAdapter?.setOnEmojiReactionClickListener { view, position, message, reactionKey ->
-            onReactionLikeToggledClicked(message)
-        }
+//        chatsListAdapter?.setOnEmojiReactionClickListener { view, position, message, reactionKey ->
+//        }
+
+        chatsListAdapter?.setOnEmojiReactionClickListener (object : TurnipEmojiClickListener(500){
+            override fun performEmojiClick(
+                view: View?,
+                position: Int,
+                message: RoomChatMessage?,
+                reactionKey: String?
+            ) {
+                onReactionLikeToggledClicked(message)
+            }
+
+        })
     }
 
     private fun onChatItemSingleClicked(view: View, data: RoomChatMessage) {

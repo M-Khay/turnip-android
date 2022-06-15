@@ -170,15 +170,17 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                     task.result?.getValue(gg.turnip.chat.ui.data.UserReaction::class.java)
 
                 Log.d(TAG, "USerReaction$userReactions")
-                val message = messages.first { it.pushKey == data.pushKey }
-                message.userReaction = userReactions?.userReaction
-                // debug and check if this object was updated as required inside messages list. Otherwise update it in messages list and publish updates
-                // 2nd options to update that message object
-                val index = messages.indexOfFirst { it.pushKey == message.pushKey }
-                if (index != -1) {
-                    messages[index] = message
+                val message = messages.firstOrNull { it.pushKey == data.pushKey }
+                message?.let {
+                    message.userReaction = userReactions?.userReaction
+                    // debug and check if this object was updated as required inside messages list. Otherwise update it in messages list and publish updates
+                    // 2nd options to update that message object
+                    val index = messages.indexOfFirst { it.pushKey == message.pushKey }
+                    if (index != -1) {
+                        messages[index] = message
+                    }
+                    chatEventListener?.onChatUpdated(message)
                 }
-                chatEventListener?.onChatUpdated(message)
             }
     }
 

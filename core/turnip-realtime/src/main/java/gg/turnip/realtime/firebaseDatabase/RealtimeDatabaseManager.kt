@@ -10,13 +10,14 @@ class RealtimeDatabaseManager {
 
     fun unsubscribeToAudioRoomChild(
         channelKey: String?,
+        memberCount: Int,
         userId: String,
         childEventListener: ChildEventListener
     ) {
         channelKey?.let {
             Log.d(TAG, "unsubscribeToAudioRoom: $channelKey")
-            getRoomChildToObserve(it).removeEventListener(childEventListener)
-            getRoomChildToObserve(channelKey).ref.equalTo(null,userId).removeEventListener(childEventListener)
+            getRoomChildToObserve(it).ref.limitToFirst(memberCount).removeEventListener(childEventListener)
+            getRoomChildToObserve(it).ref.equalTo(null,userId).removeEventListener(childEventListener)
         }
     }
 

@@ -16,7 +16,7 @@ class RealtimeDatabaseManager {
     ) {
         channelKey?.let {
             Log.d(TAG, "unsubscribeToAudioRoom: $channelKey")
-            getRoomChildToObserve(it).ref.limitToFirst(memberCount).removeEventListener(childEventListener)
+            getRoomChildToObserve(it).ref.limitToLast(memberCount).removeEventListener(childEventListener)
             getRoomChildToObserve(it).ref.equalTo(null,userId).removeEventListener(childEventListener)
         }
     }
@@ -29,7 +29,7 @@ class RealtimeDatabaseManager {
     ) {
         channelKey?.let {
             getRoomChildToObserve(channelKey).ref.equalTo(null,userId).addChildEventListener(childEventListener)
-            getRoomChildToObserve(channelKey).ref.limitToFirst(memberCount).addChildEventListener(childEventListener)
+            getRoomChildToObserve(channelKey).ref.limitToLast(memberCount).addChildEventListener(childEventListener)
             Log.d(TAG, "subscribeToAudioRoom: $channelKey")
         }
     }
@@ -705,8 +705,8 @@ class RealtimeDatabaseManager {
     }
 
     fun getRaisedHandMembers(roomId: String, limit: Int, listener: OnCompleteListener<DataSnapshot>) {
-        FirebaseDatabase.getInstance().reference.child("channels").child(roomId).child("members").ref
-            .orderByChild("handRaised").equalTo("true").ref.limitToLast(limit).get().addOnCompleteListener(listener)
+        FirebaseDatabase.getInstance().reference.child("channels").child(roomId).child("members")
+            .orderByChild("handRaised").equalTo("true").ref.get().addOnCompleteListener(listener)
     }
 
     fun fetchMessagesBeforePushKey(

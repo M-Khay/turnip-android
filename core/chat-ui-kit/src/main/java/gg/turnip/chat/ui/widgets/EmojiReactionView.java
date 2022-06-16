@@ -89,28 +89,9 @@ public class EmojiReactionView extends FrameLayout {
 
     public void setEmojiUrl(String emojiUrl) {
         if (binding != null) {
-
-//            binding.ivEmoji.setBackgroundResource(R.drawable.ic_turnip_heart);
-
-//            int codepoint=Integer.parseInt("U+1F49C".substring(2),16);
-//            char[] ch=Character.toChars(codepoint);
-////            binding.ivEmoji.setText(new String(Character.toChars( Integer.parseInt( "U+1F49C".replace("U+","0x"),16))));
-////            binding.ivEmoji.setText(new String(ch));
-//
-
             int emojiDrawable = EmojiConstant.INSTANCE.getEmojiDrawable(emojiUrl);
             binding.ivEmoji.setBackgroundResource(emojiDrawable);
 
-
-//            binding.ivEmoji.setText(new String(Character.toChars(0x1F389)));
-//            Glide.with(binding.ivEmoji)
-//                    .load(emojiUrl)
-//                    .override(overrideSize, overrideSize)
-//                    .centerCrop()
-//                    .diskCacheStrategy(DiskCacheStrategy.ALL)
-//                    .error(DrawableUtils.setTintList(getContext(), emojiFailedDrawableRes, emojiFailedDrawableResTint))
-//                    .placeholder(DrawableUtils.setTintList(getContext(), emojiFailedDrawableRes, emojiFailedDrawableResTint))
-//                    .into(binding.ivEmoji);
         }
     }
 
@@ -124,11 +105,7 @@ public class EmojiReactionView extends FrameLayout {
     }
 
     public void drawReaction(Reactions reaction) {
-//        if (reaction == null || reaction.getUserIds() == null) {
-//            return;
-//        }
         setCount(reaction.getCount());
-
         setEmojiUrl(reaction.getItem());
     }
 

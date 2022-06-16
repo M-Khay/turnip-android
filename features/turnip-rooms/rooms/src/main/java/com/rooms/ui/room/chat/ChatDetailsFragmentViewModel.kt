@@ -173,8 +173,6 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 val message = messages.firstOrNull { it.pushKey == data.pushKey }
                 message?.let {
                     message.userReaction = userReactions?.userReaction
-                    // debug and check if this object was updated as required inside messages list. Otherwise update it in messages list and publish updates
-                    // 2nd options to update that message object
                     val index = messages.indexOfFirst { it.pushKey == message.pushKey }
                     if (index != -1) {
                         messages[index] = message
@@ -192,7 +190,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 val allUserReaction = task.result?.getValue(typeIndicator)
 
                 Log.d(TAG, "$allUserReaction")
-                var result = mutableListOf<UserReactionValue>()
+                val result = mutableListOf<UserReactionValue>()
                 allUserReaction?.keys?.forEach {
                     val  userId = it
                     allUserReaction[it]?.userReaction?.values?.forEach {
@@ -200,13 +198,6 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                         result.add(it)
                     }
                 }
-
-//                result
-//                allUserReaction?.values?.forEach { userReaction ->
-//                    userReaction.userReaction?.values?.forEach {
-//                        result.add(it)
-//                    }
-//                }
 
                 allUsersReactions.postValue(Pair(data.pushKey,result))
             }
@@ -598,8 +589,8 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 ?.sendUserReaction(
                     roomID, clubId, pushKey ?: "", userId, UserReaction(
                         hashMapOf(
-                            "U+1F49C" to gg.turnip.realtime.firebaseDatabase.data.UserReactionValue(
-                                "U+1F49C",
+                            ":turnip_heart:" to gg.turnip.realtime.firebaseDatabase.data.UserReactionValue(
+                                ":turnip_heart:",
                                 userName,
                                 profile
                             )

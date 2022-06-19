@@ -20,6 +20,7 @@ interface TurnipRealTimeApi {
         childEventListener: ChildEventListener
     )
     fun unsubscribeToAudioRoomChild(channelKey: String?,
+                                    memberCount: Int,
                                     userId: String,
                                     childEventListener: ChildEventListener)
 

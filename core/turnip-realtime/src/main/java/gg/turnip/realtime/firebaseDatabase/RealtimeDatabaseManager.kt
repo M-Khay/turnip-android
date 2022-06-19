@@ -10,13 +10,14 @@ class RealtimeDatabaseManager {
 
     fun unsubscribeToAudioRoomChild(
         channelKey: String?,
+        memberCount: Int,
         userId: String,
         childEventListener: ChildEventListener
     ) {
         channelKey?.let {
             Log.d(TAG, "unsubscribeToAudioRoom: $channelKey")
-            getRoomChildToObserve(it).removeEventListener(childEventListener)
-            getRoomChildToObserve(channelKey).ref.equalTo(null,userId).removeEventListener(childEventListener)
+            getRoomChildToObserve(it).ref.limitToLast(memberCount).removeEventListener(childEventListener)
+            getRoomChildToObserve(it).ref.equalTo(null,userId).removeEventListener(childEventListener)
         }
     }
 
@@ -28,7 +29,7 @@ class RealtimeDatabaseManager {
     ) {
         channelKey?.let {
             getRoomChildToObserve(channelKey).ref.equalTo(null,userId).addChildEventListener(childEventListener)
-            getRoomChildToObserve(channelKey).ref.limitToFirst(memberCount).addChildEventListener(childEventListener)
+            getRoomChildToObserve(channelKey).ref.limitToLast(memberCount).addChildEventListener(childEventListener)
             Log.d(TAG, "subscribeToAudioRoom: $channelKey")
         }
     }
@@ -87,6 +88,7 @@ class RealtimeDatabaseManager {
                 .addChildEventListener(childEventListener)
         }
     }
+
     fun subscribeToRoomImages(
         roomKey: String?,
         clubKey: String?,

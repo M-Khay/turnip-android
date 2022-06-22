@@ -36,10 +36,13 @@ import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.event.*
+import com.rooms.ui.room.container.DEFAULT_MAX_ROOM_ITEMS
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.util.Analytics
 import com.rooms.util.AudioRoomCommonUtils.clientRole
+import com.rooms.util.KEY_ROOM_MEMBER_MAX_ITEMS
 import com.rooms.util.RoomPrefsUtil
+import com.rooms.util.RoomRemoteConfigHelper
 import com.turnip.rooms_api.RoomManager
 import com.turnip.rooms_api.RoomManager.Companion.AGORA_CLIENT_ROLE_AUDIENCE
 import com.turnip.rooms_api.listener.RoomAPIListener
@@ -129,6 +132,8 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         SEND_MESSAGE
     }
 
+    private val MEMBER_LIMIT = (RoomRemoteConfigHelper.getLong(KEY_ROOM_MEMBER_MAX_ITEMS) ?: DEFAULT_MAX_ROOM_ITEMS).toInt()
+
     override fun onCreate() {
         super.onCreate()
         Log.d(TAG, "onCreate: ")
@@ -141,11 +146,11 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
         repository = ApiClient(baseContext)
 
-        _roomDetails.observe(this, {
+        _roomDetails.observe(this) {
             if (it is Success<RoomDetailsResponse>) {
                 onRoomDetailsFetched(it)
             }
-        })
+        }
     }
 
 
@@ -615,7 +620,12 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     private fun subscribeToChannelPusher() {
         PusherEventListener.subscribeToRoomEvent(mChannelKey)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-            ?.subscribeToAudioRoomChild(mChannelKey, roomChildListener)
+            ?.subscribeToAudioRoomChild(
+                mChannelKey,
+                MEMBER_LIMIT,
+                RoomPrefsUtil.getUID().toString(),
+                roomChildListener
+            )
     }
 
     private fun setUpRawPlaybackAudio() {
@@ -638,7 +648,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         }
         if (this::mChannelKey.isInitialized) {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-                ?.unsubscribeToAudioRoomChild(mChannelKey, roomChildListener)
+                ?.unsubscribeToAudioRoomChild(mChannelKey,MEMBER_LIMIT, RoomPrefsUtil.getUID().toString(),roomChildListener)
             unSubscribeToChannelPusher()
             clearRoomInfo()
         }

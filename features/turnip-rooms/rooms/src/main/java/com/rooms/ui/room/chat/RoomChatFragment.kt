@@ -251,7 +251,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
         }
         setUpAdapter()
-        subscribeToFirebaseForChat()
     }
 
 
@@ -1250,6 +1249,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     roomInfo = state.data.data
                     setupView()
                     subscribeToPusher()
+                    roomChatVieModel.addIconMap(roomInfo!!.roleIconMap)
+                    subscribeToFirebaseForChat()
                 }
             }
         }

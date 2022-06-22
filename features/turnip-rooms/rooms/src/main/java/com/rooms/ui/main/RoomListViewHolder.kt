@@ -334,7 +334,7 @@ class AudioRoomsWithoutClubViewHolder(
         var roomEntryDetails: RegistrationDetails? =
             data.registrationDetails?.firstOrNull { it.type == ROOM_ENTRY.value }
         if (roomEntryDetails == null) {
-            itemView.event_registration_container.visibility = View.GONE
+            itemView.event_registration_container_without_club.visibility = View.GONE
         } else {
             roomEntryDetails.let {
                 if (it.limitedInventory) {
@@ -343,7 +343,7 @@ class AudioRoomsWithoutClubViewHolder(
                 }
                 if (it.price > 0) {
                     itemView.event_registration_container.visibility = View.VISIBLE
-                    itemView.registration_fee_tv.text =
+                    itemView.registration_fee_tv_without_club.text =
                         itemView.context.resources.getString(
                             (R.string.entry_amount_text),
                             it.price.toInt()

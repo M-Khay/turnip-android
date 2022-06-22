@@ -342,5 +342,6 @@
     <string name="all_polls">All Polls</string>
     <string name="poll_ended_successfully">Poll ended successfully.</string>
     <string name="type_a_message_hint">Message… </string>
+    <string name="youtube_linked">YouTube account linked successfully</string>
 
 </resources>

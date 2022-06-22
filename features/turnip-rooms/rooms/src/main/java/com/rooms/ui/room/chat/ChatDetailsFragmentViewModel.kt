@@ -7,8 +7,13 @@ import android.os.Bundle
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import com.google.firebase.database.*
+import com.google.firebase.database.ChildEventListener
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.ValueEventListener
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.ChatFileUploadService
+import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.RoomMediaUtil
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.ui.data.UserReaction
@@ -91,6 +96,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 ) {
                     data.roomId = roomId
                     data.clubId = clubId
+                    data.sender = getSenderNameForRole(data.sender,data.role)
                     messages.add(data)
                     Log.d(TAG, "onChildAdded:  $data")
 
@@ -112,6 +118,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 ) {
                     message.roomId = roomId
                     message.clubId = clubId
+                    data.sender = getSenderNameForRole(data.sender,data.role)
                     val index = messages.indexOfFirst { it.pushKey == message.pushKey }
                     if (index == -1) {
                         messages.add(data)
@@ -202,6 +209,11 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 allUsersReactions.postValue(Pair(data.pushKey,result))
             }
 
+    }
+
+
+    private fun getSenderNameForRole(sender: String, role: String): String {
+        return AudioRoomCommonUtils.getRoomDisplayName(context,role,sender,roleIconMap)
     }
 
 
@@ -650,6 +662,12 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                     }
                 }
             )
+    }
+
+    var roleIconMap : Map<String,String>? = null
+
+    fun addIconMap(iconMap: Map<String, String>?) {
+        roleIconMap = iconMap
     }
 
 

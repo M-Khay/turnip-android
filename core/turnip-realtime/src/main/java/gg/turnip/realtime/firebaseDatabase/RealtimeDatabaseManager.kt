@@ -8,16 +8,30 @@ import gg.turnip.realtime.firebaseDatabase.data.*
 
 class RealtimeDatabaseManager {
 
-    fun unsubscribeToAudioRoomChild(channelKey: String?, childEventListener: ChildEventListener) {
+    fun unsubscribeToAudioRoomChild(
+        channelKey: String?,
+        memberCount: Int,
+        userId: String,
+        childEventListener: ChildEventListener
+    ) {
         channelKey?.let {
             Log.d(TAG, "unsubscribeToAudioRoom: $channelKey")
-            getRoomChildToObserve(it).removeEventListener(childEventListener)
+            getRoomChildToObserve(it).limitToFirst(memberCount).removeEventListener(childEventListener)
+            FirebaseDatabase.getInstance().reference.child("channels").child(channelKey)
+                .child("members").equalTo(null,userId).removeEventListener(childEventListener)
         }
     }
 
-    fun subscribeToAudioRoomChild(channelKey: String?, childEventListener: ChildEventListener) {
+    fun subscribeToAudioRoomChild(
+        channelKey: String?,
+        memberCount: Int,
+        userId: String,
+        childEventListener: ChildEventListener
+    ) {
         channelKey?.let {
-            getRoomChildToObserve(channelKey).addChildEventListener(childEventListener)
+            getRoomChildToObserve(channelKey).limitToFirst(memberCount).addChildEventListener(childEventListener)
+            FirebaseDatabase.getInstance().reference.child("channels").child(channelKey)
+                .child("members").equalTo(null,userId).addChildEventListener(childEventListener)
             Log.d(TAG, "subscribeToAudioRoom: $channelKey")
         }
     }
@@ -29,7 +43,10 @@ class RealtimeDatabaseManager {
         }
     }
 
-    fun subscribeToAudioRoom(channelKey: String?, valueEventListener: ValueEventListener) {
+    fun subscribeToAudioRoom(
+        channelKey: String?,
+        valueEventListener: ValueEventListener
+    ) {
         channelKey?.let {
             getRoomToObserve(channelKey).addValueEventListener(valueEventListener)
             Log.d(TAG, "subscribeToAudioRoom: $channelKey")
@@ -60,6 +77,7 @@ class RealtimeDatabaseManager {
                 .addChildEventListener(childEventListener)
         }
     }
+
 
     fun subscribeToRoomFiles(
         roomKey: String?,
@@ -674,6 +692,25 @@ class RealtimeDatabaseManager {
         if(roomID!=null && clubId!=null) {
             getUserReactionToObserver(roomID, clubId).ref.child(pushKey).child(userId).get().addOnCompleteListener(completionListener)
         }
+    }
+
+    fun subscribeRoomToMemberCount(channelKey: String?, memberCountListener: ValueEventListener) {
+        channelKey?.let {
+            FirebaseDatabase.getInstance().reference.child("channels").child(it).child("totalUserCount").addValueEventListener(memberCountListener)
+        }
+    }
+
+    fun unSubscribeRoomToMemberCount(channelKey: String?, memberCountListener: ValueEventListener) {
+        channelKey?.let {
+            FirebaseDatabase.getInstance().reference.child("channels").child(it).child("totalUserCount").removeEventListener(memberCountListener)
+        }
+    }
+
+    fun getRaisedHandMembers(roomId: String, listener: OnCompleteListener<DataSnapshot>) {
+        FirebaseDatabase.getInstance().reference.child("channels").child(roomId)
+            .child("members")
+            .orderByChild("handRaised").
+            ref.get().addOnCompleteListener(listener)
     }
 
     fun fetchMessagesBeforePushKey(

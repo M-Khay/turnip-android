@@ -38,10 +38,6 @@ class YoutubeBrandSignInHelper {
         }
     }
 
-    fun getLatestSignedInUser(context: Context) {
-        val account: GoogleSignInAccount? = GoogleSignIn.getLastSignedInAccount(context)
-    }
-
 
     companion object {
         private const val TAG = "YoutubeBrandSignInHelper"

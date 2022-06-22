@@ -519,8 +519,14 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     }
 
     fun processStreamingAccounts(streamingAccounts: List<StreamingAccount>) {
+        val platformsWithScope = mutableListOf<StreamingAccount>()
+        streamingAccounts.forEach { account ->
+            if (account.platform != StreamingPlatform.YOUTUBE.name || account.scope.isNullOrEmpty() || account.scope.contains("https://www.googleapis.com/auth/youtube.readonly").not()) {
+                platformsWithScope.add(account)
+            }
+        }
         this.streamingAccounts.clear()
-        val map = streamingAccounts.groupBy { it.platform }
+        val map = platformsWithScope.groupBy { it.platform }
         map.keys.forEach {
             it?.let { this.streamingAccounts[getPlatform(it)] = map[it] as List<StreamingAccount> }
         }
@@ -581,6 +587,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         storeUserDataToPreference(UserInfo.getUserInfo(data.data))
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.loginWithFirebaseApp(data.data.firebaseToken)
         setUpOverlayInfo(data)
+        Prefs.putString(Constants.STREAMING_ACCOUNTS,Gson().toJson(data.data.streamingAccounts))
         meDataResponse.postValue(data)
     }
 
@@ -649,6 +656,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
                     storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
                     storeUserDataToPreference(UserInfo.getUserInfo(data.data))
+                    Prefs.putString(Constants.STREAMING_ACCOUNTS,Gson().toJson(data.data.streamingAccounts))
                     setUpOverlayInfo(data)
                     meDataSaved.postValue(true)
                 }
@@ -781,6 +789,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 fbAuthResponse.postValue(data)
                 if (data != null) {
                     storeUserDataToPreference(UserInfo.getUserInfo(data.data))
+                    Prefs.putString(Constants.STREAMING_ACCOUNTS,Gson().toJson(data.data.streamingAccounts))
                     Log.e(TAG, data.toString())
                 }
             } catch (e: Exception) {

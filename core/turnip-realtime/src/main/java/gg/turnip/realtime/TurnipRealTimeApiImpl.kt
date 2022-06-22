@@ -60,10 +60,22 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
 
     override fun subscribeToAudioRoomChild(
         channelKey: String?,
+        memberCount: Int,
+        userId: String,
         childEventListener: ChildEventListener
     ) {
-        firebaseDatabaseManager.subscribeToAudioRoomChild(channelKey, childEventListener)
+        firebaseDatabaseManager.subscribeToAudioRoomChild(channelKey,memberCount, userId,childEventListener)
     }
+
+    override fun unsubscribeToAudioRoomChild(
+        channelKey: String?,
+        memberCount: Int,
+        userId: String,
+        childEventListener: ChildEventListener
+    ) {
+        firebaseDatabaseManager.unsubscribeToAudioRoomChild(channelKey,memberCount, userId, childEventListener)
+    }
+
 
     override fun subscribeToAudioRoom(
         channelKey: String?,
@@ -77,13 +89,6 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         valueEventListener: ValueEventListener
     ) {
         firebaseDatabaseManager.unsubscribeToAudioRoom(channelKey, valueEventListener)
-    }
-
-    override fun unsubscribeToAudioRoomChild(
-        channelKey: String?,
-        childEventListener: ChildEventListener
-    ) {
-        firebaseDatabaseManager.unsubscribeToAudioRoomChild(channelKey, childEventListener)
     }
 
     override fun subscribeToWatchParty(key: String?, valueEventListener: ValueEventListener) {
@@ -507,6 +512,24 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
             completionListener
         )
     }
+    override fun subscribeRoomToMemberCount(
+        channelKey: String?,
+        memberCountListener: ValueEventListener
+    ) {
+        firebaseDatabaseManager.subscribeRoomToMemberCount(channelKey,memberCountListener)
+    }
+
+    override fun unSubscribeRoomToMemberCount(
+        channelKey: String?,
+        memberCountListener: ValueEventListener
+    ) {
+        firebaseDatabaseManager.unSubscribeRoomToMemberCount(channelKey,memberCountListener)
+    }
+
+    override fun getRaisedHandMembers(roomId: String, listener: OnCompleteListener<DataSnapshot>) {
+        firebaseDatabaseManager.getRaisedHandMembers(roomId,listener)
+    }
+
     override fun fetchMessagesBeforePushKey(
         channelKey: String,
         clubKey: String,

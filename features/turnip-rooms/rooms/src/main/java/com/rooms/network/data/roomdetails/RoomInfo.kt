@@ -44,7 +44,8 @@ data class RoomInfo(
     var slowModeChatInterval: Int,
     val privilegedChat:Boolean,
     val chatModeration: ChatModeration,
-    val showActivePollsView: Boolean = true
+    val showActivePollsView: Boolean = true,
+    val roleIconMap: Map<String,String>?
     ) : Serializable {
 
     fun updateData(payload: RoomEventMetadata?) {

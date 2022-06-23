@@ -41,6 +41,26 @@ object Analytics {
     const val TA_VIEW_FILE_CHATROOM = "view_file_chatroom"
     const val TA_RAISE_HAND_EVENT = "raise_hand"
     const val TA_LOWER_HAND_EVENT = "lower_hand"
+
+
+    const val TRACK_POLL_CARD_HOME = "view_poll_card_home"
+    const val TRACK_POLL_CARD_VOTE = "vote_poll_card_home"
+    const val TRACK_POLL_CARD_CLICK = "click_poll_card_home"
+    const val TRACK_POLL_CARD_SHARE = "click_share_poll_card_home"
+
+
+    //attrs
+    const val PROPERTY_CLUB_ID =  "club_id"
+    const val PROPERTY_ROOM_ID =  "room_id"
+    const val PROPERTY_STATE = "state"
+    const val PROPERTY_POLL_ID = "poll_id"
+    const val PROPERTY_VOTED_STATUS = "voted_status"
+    const val PROPERTY_INDEX = "index"
+
+    const val PROPERTY_VALUE_SIGNED_IN = "signed_in"
+    const val PROPERTY_VALUE_SIGNED_OUT = "signed_out"
+    const val PROPERTY_VALUE_VOTED = "voted"
+    const val PROPERTY_VALUE_NOT_VOTED = "not_voted"
 }
 
 

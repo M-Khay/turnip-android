@@ -22,9 +22,25 @@ import com.rooms.network.data.roomdetails.RegistrationDetails
 import com.rooms.network.data.roomhome.RoomsActivity
 import com.rooms.ui.bottomSheetDialog.DateTimeUtil
 import com.rooms.ui.room.polls.PollSelectionListener
-import com.rooms.util.AudioRoomCommonUtils
+import com.rooms.util.Analytics.PROPERTY_CLUB_ID
+import com.rooms.util.Analytics.PROPERTY_INDEX
+import com.rooms.util.Analytics.PROPERTY_POLL_ID
+import com.rooms.util.Analytics.PROPERTY_ROOM_ID
+import com.rooms.util.Analytics.PROPERTY_STATE
+import com.rooms.util.Analytics.PROPERTY_VALUE_NOT_VOTED
+import com.rooms.util.Analytics.PROPERTY_VALUE_SIGNED_IN
+import com.rooms.util.Analytics.PROPERTY_VALUE_SIGNED_OUT
+import com.rooms.util.Analytics.PROPERTY_VALUE_VOTED
+import com.rooms.util.Analytics.PROPERTY_VOTED_STATUS
+import com.rooms.util.Analytics.TRACK_POLL_CARD_CLICK
+import com.rooms.util.Analytics.TRACK_POLL_CARD_HOME
+import com.rooms.util.Analytics.TRACK_POLL_CARD_SHARE
+import com.rooms.util.Analytics.TRACK_POLL_CARD_VOTE
 import com.rooms.util.AudioRoomCommonUtils.dpToPixel
+import com.rooms.util.RoomPrefsUtil
 import com.turnipstyle.UiUtil
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.chat.ui.widgets.PollSummaryMessageView
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
@@ -522,15 +538,24 @@ class RoomPollItemViewHolder(
             }
 
             itemView.share_room.setOnClickListener {
-                shareRoomIconSelectedListener(data.name!!, data.inviteDynamicLink!!)
+                shareRoomIconSelectedListener(data.room!!.name!!, data.room!!.inviteDynamicLink!!)
+
+                pollInfoData?.let {
+                    AnalyticsApiImpl.trackOnFirebase(context, TRACK_POLL_CARD_SHARE, listOf(
+                        Property(PROPERTY_CLUB_ID, it.club),
+                        Property(PROPERTY_ROOM_ID, it.room),
+                        Property(PROPERTY_STATE,if (RoomPrefsUtil.getUserId().isEmpty()) PROPERTY_VALUE_SIGNED_OUT else PROPERTY_VALUE_SIGNED_IN),
+                        Property(PROPERTY_POLL_ID,it._id),
+                        Property(PROPERTY_VOTED_STATUS, if (response?.option == "") PROPERTY_VALUE_NOT_VOTED else PROPERTY_VALUE_VOTED)
+                        )
+                    )
+                }
+
             }
-            itemView.vote_ended_et.visibility = View.GONE
 
             itemView.live.visibility = if (data.watchParty == null) View.GONE else View.VISIBLE
-            itemView.poll_tag.visibility =
-                if (data.activePollList?.isEmpty() == true) View.GONE else View.VISIBLE
 
-            Glide.with(itemView.context).load(data.thumbnailUrl)
+            Glide.with(itemView.context).load(data.room?.thumbnailUrl)
                 .transform(CenterCrop(), RoundedCorners(48))
                 .error(
                     Glide.with(itemView.context).load(R.drawable.ic_placeholder_room_club)
@@ -558,6 +583,16 @@ class RoomPollItemViewHolder(
                             it.thumbnailUrl!!,
                             data.club?._id
                         )
+                    )
+                }
+                pollInfoData?.let {
+                    AnalyticsApiImpl.trackOnFirebase(context, TRACK_POLL_CARD_CLICK, listOf(
+                        Property(PROPERTY_CLUB_ID, it.club),
+                        Property(PROPERTY_ROOM_ID, it.room),
+                        Property(PROPERTY_STATE,if (RoomPrefsUtil.getUserId().isEmpty()) PROPERTY_VALUE_SIGNED_OUT else PROPERTY_VALUE_SIGNED_IN),
+                        Property(PROPERTY_POLL_ID,it._id),
+                        Property(PROPERTY_VOTED_STATUS, if (response?.option == "") PROPERTY_VALUE_NOT_VOTED else PROPERTY_VALUE_VOTED)
+                    )
                     )
                 }
             }
@@ -598,7 +633,10 @@ class RoomPollItemViewHolder(
         }
     }
 
+    var analytics_events_timestamp : Long = 0
+
     private fun drawUI(data: PollInfoData) {
+
         itemView.creator_name.text = data.createdBy?.name
         Glide.with(context).load(data.createdBy?.thumbnailUrl).circleCrop()
             .into(itemView.creator_avi)
@@ -648,6 +686,31 @@ class RoomPollItemViewHolder(
         } else {
             showViewForAlreadyVoted(data)
         }
+
+        trackImpression(data)
+    }
+
+    private fun trackImpression(data: PollInfoData) {
+        if (System.currentTimeMillis() - analytics_events_timestamp < 100) return
+        analytics_events_timestamp = System.currentTimeMillis()
+        AnalyticsApiImpl.trackOnFirebase(
+            context, TRACK_POLL_CARD_HOME, listOf(
+                Property(
+                    PROPERTY_CLUB_ID, data.club
+                ), Property(PROPERTY_ROOM_ID, data.room),
+                Property(
+                    PROPERTY_STATE,
+                    if (RoomPrefsUtil.getUserId()
+                            .isEmpty()
+                    ) PROPERTY_VALUE_SIGNED_OUT else PROPERTY_VALUE_SIGNED_IN
+                ),
+                Property(
+                    PROPERTY_VOTED_STATUS,
+                    if (response?.option == "") PROPERTY_VALUE_NOT_VOTED else PROPERTY_VALUE_VOTED
+                ),
+                Property(PROPERTY_POLL_ID, data._id)
+            )
+        )
     }
 
     private fun showViewForToBeVoted(data: PollInfoData) {
@@ -662,7 +725,7 @@ class RoomPollItemViewHolder(
 
         val optionsListSorted = data.options?.toSortedMap(compareBy { it })
 
-        optionsListSorted?.forEach {
+        optionsListSorted?.onEachIndexed { index, it ->
             val option = LinearLayout.inflate(
                 context,
                 R.layout.item_option_poll,
@@ -670,8 +733,8 @@ class RoomPollItemViewHolder(
             ) as LinearLayout
             option.layoutParams = params
             option.findViewById<TextView>(R.id.option_text).text = it.value.text
-            option.setOnClickListener { view ->
-                onPollOptionSelected(data._id, it.value._id)
+            option.setOnClickListener { _ ->
+                onPollOptionSelected(data, it.value._id,index + 1)
             }
             itemView.optionsContainer.addView(option)
             itemView.vote_ended_et.visibility = View.GONE
@@ -688,12 +751,12 @@ class RoomPollItemViewHolder(
             setMargins(0, 8, 0, 8)
         }
         val screenWidth =
-            if (itemView.layoutParams.width > 0) itemView.layoutParams.width else (UiUtil.getScreenWidth() - 2 * AudioRoomCommonUtils.dpToPixel(
-                16,
+            if (itemView.layoutParams.width > 0) itemView.layoutParams.width else (UiUtil.getScreenWidth() - 2 * dpToPixel(
+                32,
                 context
             ))
 
-        val maxFillViewWidth: Int = screenWidth - 2 * AudioRoomCommonUtils.dpToPixel(16, context)
+        val maxFillViewWidth: Int = screenWidth - 2 * dpToPixel(16, context)
 
         itemView.optionsContainer.removeAllViews()
 
@@ -731,8 +794,16 @@ class RoomPollItemViewHolder(
         }
     }
 
-    private fun onPollOptionSelected(pollId: String, optionId: String) {
-        pollListener.onOptionSelection(pollId, optionId)
+    private fun onPollOptionSelected(data: PollInfoData, optionId: String, index: Int) {
+        pollListener.onOptionSelection(data._id, optionId)
+
+        AnalyticsApiImpl.trackOnFirebase(context, TRACK_POLL_CARD_VOTE, listOf(Property(
+            PROPERTY_CLUB_ID, data.club
+        ), Property(PROPERTY_ROOM_ID, data.room),
+            Property(PROPERTY_STATE,if (RoomPrefsUtil.getUserId().isEmpty()) PROPERTY_VALUE_SIGNED_OUT else PROPERTY_VALUE_SIGNED_IN),
+            Property(PROPERTY_POLL_ID,data._id),
+            Property(PROPERTY_INDEX,index.toString())
+        ) )
     }
 
 }

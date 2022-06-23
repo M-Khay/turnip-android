@@ -21,11 +21,19 @@ object Constants {
 
     const val TRACK_COMPLETE_ON_BOARDING = "Complete Onboarding"
 
+    const val TRACK_PN_RECEIVED = "receive_pn"
+    const val TRACK_PN_CLICK = "click_pn"
+
     const val ROOM_DEEP_LINK_HOST = "rooms.turnip.gg"
     const val CLUB_DEEP_LINK_HOST = "clubs.turnip.gg"
     const val ATTRIBUTION_DEEP_LINK_HOST = "turnip.gg"
 
     const val FCM_TOKEN= "FCM_TOKEN"
+
+    const val INITIATED_AT = "initiated_at"
+
+    //analytics events metadata
+    const val ATTRIBUTION_ROOM_LINK = "roomlink"
 
 
 }

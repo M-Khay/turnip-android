@@ -32,11 +32,16 @@ import com.rooms.service.RoomService
 import com.rooms.ui.navcontainer.RoomContainerFragment
 import com.rooms.util.AudioRoomCommonUtils
 import com.skydoves.balloon.balloon
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.android.R
 import gg.turnip.android.`attribution-partner`.AttributionApi
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
+import gg.turnip.android.util.Constants.ATTRIBUTION_ROOM_LINK
 import gg.turnip.android.util.Constants.FCM_TOKEN
+import gg.turnip.android.util.Constants.INITIATED_AT
+import gg.turnip.android.util.Constants.TRACK_PN_CLICK
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.DownloadState
 import gg.turnip.app.update.UpdateType
@@ -301,6 +306,11 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                     viewPager.currentItem = 0
                     bottomNavigationMenu.selectedItemId = R.id.navigation_room
                     App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
+                    if (intent.getStringExtra(INITIATED_AT) == "PN") {
+                        AnalyticsApiImpl.trackOnFirebase(applicationContext, TRACK_PN_CLICK, listOf(
+                            Property(ATTRIBUTION_ROOM_LINK,intent.dataString ?: "")
+                        ))
+                    }
                     supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)?.run {
                         this as RoomContainerFragment
                         onNewIntent(intent)

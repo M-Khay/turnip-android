@@ -61,7 +61,7 @@
         tools:layout="@layout/fragment_personal_room_list">
         <argument
             android:name="personalRoomList"
-            app:argType="com.rooms.network.data.roomList.Room[]" />
+            app:argType="com.rooms.network.data.roomhome.RoomsActivity[]" />
         <argument
             android:name="ownedClubList"
             app:argType="com.rooms.network.data.roomhome.Club[]" />

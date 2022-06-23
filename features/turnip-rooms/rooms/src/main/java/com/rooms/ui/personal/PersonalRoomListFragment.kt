@@ -21,6 +21,7 @@ import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
 import com.rooms.ui.main.*
 import com.rooms.ui.inAppNotification.InsideRoomHeaderNotificationView
+import com.rooms.ui.room.polls.PollSelectionListener
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.AudioRoomCommonUtils.isInAnotherRoom
 import gg.turnip.in_app_notification.InAppNotificationApi
@@ -89,9 +90,10 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
                 room = it
             }
         }
+        //todo
         if (currentlyJoinedRoomInfo != null) {
             val insideRoomNotificationView =
-                InsideRoomHeaderNotificationView(requireContext(), room, findNavController())
+                InsideRoomHeaderNotificationView(requireContext(), null, findNavController())
             val view = insideRoomNotificationView.getView(currentlyJoinedRoomInfo)
             room?.let {
                 App.getAPI(InAppNotificationApi::class.java)?.setupInAppHeaderNotification(view)
@@ -165,14 +167,14 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
                     if (it[count].club == null) {
                         roomListWithType.add(
                             RoomsListWithType(
-                                RoomType.AUDIO_ROOMS_WITHOUT_CLUB,
+                                ContentType.AUDIO_ROOMS_WITHOUT_CLUB,
                                 it[count]
                             )
                         )
                     } else {
                         roomListWithType.add(
                             RoomsListWithType(
-                                RoomType.AUDIO_ROOMS_WITH_CLUB,
+                                ContentType.AUDIO_ROOMS_WITH_CLUB,
                                 it[count]
                             )
                         )
@@ -183,7 +185,7 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
                 create_personal_room_layout.visibility = View.GONE
                 roomListWithType.add(
                     RoomsListWithType(
-                        RoomType.MY_ROOMS,
+                        ContentType.MY_ROOMS,
                         null
                     )
                 )
@@ -198,7 +200,25 @@ class PersonalRoomListFragment : BaseNavFragment(), RoomListAdapter.RoomListItem
             roomList.adapter = RoomListAdapter(
                 requireContext(),
                 roomListWithType,
-                this
+                this,
+                object : PollSelectionListener {
+                    override fun onOptionSelection(pollId: String, optionId: String) {
+                        TODO("Not yet implemented")
+                    }
+
+                    override fun deletePoll(pollId: String) {
+                        TODO("Not yet implemented")
+                    }
+
+                    override fun endPoll(pollId: String) {
+                        TODO("Not yet implemented")
+                    }
+
+                    override fun seeResponses(pollId: String) {
+                        TODO("Not yet implemented")
+                    }
+
+                }
             )
         } else {
             (roomList.adapter as RoomListAdapter).updateRoomListData(roomListWithType)

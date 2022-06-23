@@ -36,7 +36,9 @@ import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
 import com.rooms.network.data.roomList.Room
+import com.rooms.network.data.roomhome.ActivityType
 import com.rooms.network.data.roomhome.Club
+import com.rooms.network.data.roomhome.RoomsActivity
 import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.service.RoomService
 import com.rooms.service.event.RoomEvent
@@ -47,6 +49,8 @@ import com.rooms.ui.coachmark.ClubOnboardingCoachmark
 import com.rooms.ui.coachmark.RoomOnboardingCoachMark
 import com.rooms.ui.inAppNotification.InsideRoomHeaderNotificationView
 import com.rooms.ui.inAppNotification.LoginSuccessFloatingNotificationView
+import com.rooms.ui.room.polls.PollBottomsheetViewModel
+import com.rooms.ui.room.polls.PollSelectionListener
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import com.rooms.util.*
 import com.rooms.util.Analytics.DRAW_ANNOUNCEMENT
@@ -81,13 +85,15 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
     AppEventListener, CreateNewRoomDialogFragment.CreateNewRoomListener {
 
     private val viewModel: RoomsListViewModel by viewModels()
+    val pollsViewModel : PollBottomsheetViewModel by viewModels()
+
     private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
     private val TAG = RoomsListFragment::javaClass.name
 
     private var ownedClubList = mutableListOf<Club>()
-    private var personalRoomList = arrayListOf<Room>()
+    private var personalRoomList = arrayListOf<RoomsActivity>()
 
-    private var userUpdatedRoomList = mutableListOf<Room>()
+    private var userUpdatedRoomList = mutableListOf<RoomsActivity>()
     private var updatedClubsList = mutableListOf<Club>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -344,7 +350,7 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
 
         viewModel.roomsHomeList.observe(
             viewLifecycleOwner,
-            Observer<StatefulResult<RoomsHomeResponse>> { state ->
+            Observer { state ->
                 when (state) {
                     is Success<RoomsHomeResponse> -> {
                         room_list_swipe_container.isRefreshing = false
@@ -353,7 +359,7 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
                         error_view.visibility = View.GONE
                         roomList.visibility = View.VISIBLE
                         userUpdatedRoomList.clear()
-                        userUpdatedRoomList.addAll(state.data.data.rooms)
+                        userUpdatedRoomList.addAll(state.data.data.activities)
                         populateRoomList()
 
                         updatedClubsList = state.data.data.clubs.toMutableList()
@@ -403,6 +409,11 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
         sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
             onPusherRoomEvent(it.getContentIfNotHandled())
         })
+        pollsViewModel.submitPollResponse.observe(viewLifecycleOwner) {
+            if (it is Success<Any>) {
+                roomList.adapter?.notifyDataSetChanged()
+            }
+        }
     }
 
     private fun showOnboardingCoachmark() {
@@ -442,7 +453,7 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
         val clubsList = mutableListOf<Club>()
         ownedClubList.clear()
         updatedClubsList.forEach {
-            if (it.owner) {
+            if (it.owner == true) {
                 ownedClubList.add(it)
             }
         }
@@ -485,50 +496,59 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
                 create_fab.visibility = View.VISIBLE
                 roomListWithType.add(
                     RoomsListWithType(
-                        RoomType.ALL_ROOMS_HEADER,
+                        ContentType.ALL_ROOMS_HEADER,
                         "All rooms"
                     )
                 )
                 repeat(it.size) { count ->
-                    allRoomsList[count].joined =
-                        currentJoinedChannel == allRoomsList[count].agoraChannel
-                    if (it[count].club == null) {
-                        if (!personalRoomList.contains(it[count]))
-                            personalRoomList.add(it[count])
-                        if(it[count].roomType == com.rooms.network.data.roomdetails.RoomType.CHAT.value){
-                            roomListWithType.add(
-                                RoomsListWithType(
-                                    RoomType.CHAT_ROOMS_WITHOUT_CLUB,
-                                    allRoomsList[count]
-                                )
-                            )
-                        }else {
-                            roomListWithType.add(
-                                RoomsListWithType(
-                                    RoomType.AUDIO_ROOMS_WITHOUT_CLUB,
-                                    allRoomsList[count]
-                                )
-                            )
-                        }
+                    val roomActivity = allRoomsList[count]
+                    roomActivity.room?.joined =
+                        currentJoinedChannel == roomActivity.agoraChannel
 
-                    } else {
-                        if(it[count].roomType == com.rooms.network.data.roomdetails.RoomType.CHAT.value) {
-                            roomListWithType.add(
-                                RoomsListWithType(
-                                    RoomType.CHAT_ROOMS_WITH_CLUB,
-                                    allRoomsList[count]
+                    when(roomActivity.actitivityType) {
+                        ActivityType.AUDIO_ROOM.type -> {
+                            if (roomActivity.club == null) {
+                                roomListWithType.add(
+                                    RoomsListWithType(
+                                        ContentType.AUDIO_ROOMS_WITHOUT_CLUB,
+                                        roomActivity
+                                    )
                                 )
-                            )
-                        }else {
+                            } else {
+                                roomListWithType.add(
+                                    RoomsListWithType(
+                                        ContentType.AUDIO_ROOMS_WITH_CLUB,
+                                        roomActivity
+                                    )
+                                )
+                            }
+                        }
+                        ActivityType.CHAT_ROOM.type -> {
+                            if (roomActivity.club == null) {
+                                roomListWithType.add(
+                                    RoomsListWithType(
+                                        ContentType.CHAT_ROOMS_WITHOUT_CLUB,
+                                        roomActivity
+                                    )
+                                )
+                            } else {
+                                roomListWithType.add(
+                                    RoomsListWithType(
+                                        ContentType.CHAT_ROOMS_WITH_CLUB,
+                                        roomActivity
+                                    )
+                                )
+                            }
+                        }
+                        ActivityType.POLL.type -> {
                             roomListWithType.add(
                                 RoomsListWithType(
-                                    RoomType.AUDIO_ROOMS_WITH_CLUB,
-                                    allRoomsList[count]
+                                    ContentType.POLL_ITEM,
+                                    roomActivity
                                 )
                             )
                         }
                     }
-
                 }
 
             }
@@ -567,7 +587,25 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
             roomList.adapter = RoomListAdapter(
                 requireContext(),
                 roomListWithType,
-                this
+                this,
+                object : PollSelectionListener {
+                    override fun onOptionSelection(pollId: String, optionId: String) {
+                        pollsViewModel.submitPollResponse(requireContext(),pollId, responseId = optionId )
+                    }
+
+                    override fun deletePoll(pollId: String) {
+                        TODO("Not yet implemented")
+                    }
+
+                    override fun endPoll(pollId: String) {
+                        TODO("Not yet implemented")
+                    }
+
+                    override fun seeResponses(pollId: String) {
+                        TODO("Not yet implemented")
+                    }
+
+                }
             )
         } else {
             (roomList.adapter as RoomListAdapter).updateRoomListData(roomListWithType)
@@ -577,7 +615,7 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {
         event?.payload?.let { eventMetadata ->
             var itemIndex = -1
-            var roomInfo: Room? = null
+            var roomInfo: RoomsActivity? = null
             userUpdatedRoomList.forEachIndexed { index, room ->
                 if (eventMetadata._id == room._id) {
                     itemIndex = index
@@ -589,7 +627,6 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
                     userUpdatedRoomList[itemIndex] =
                         roomInfo!!.copy(
                             memberCount = eventMetadata.memberCount,
-                            members = eventMetadata.members,
                             score = eventMetadata.score
                         )
                     userUpdatedRoomList.sortByDescending { it.score }
@@ -658,7 +695,7 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
     private fun setupInAppHeaderNotification() {
         val currentlyJoinedRoomInfo = getCurrentJoinedRoomInfo()
         val currentJoinedChannel = getCurrentlyJoinedChannel()
-        var room: Room? = null
+        var room: RoomsActivity? = null
         userUpdatedRoomList.forEach {
             if (currentJoinedChannel == it.agoraChannel) {
                 room = it

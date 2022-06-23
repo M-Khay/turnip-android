@@ -1,6 +1,8 @@
 package com.rooms.firebaseDatabase.data
 
+import android.os.Parcelable
 import androidx.annotation.Keep
+import kotlinx.android.parcel.Parcelize
 
 @Keep
 data class PollInfoData(val _id : String = "", val club : String = "", val createdAt : String = "",
@@ -12,7 +14,8 @@ data class PollInfoData(val _id : String = "", val club : String = "", val creat
 data class CreatorInfo(val id : String = "", val name : String ="", val thumbnailUrl : String = "")
 
 @Keep
-data class PollOptionInfo(val _id : String = "", val count : Int = 0, val text : String = "")
+@Parcelize
+data class PollOptionInfo(val _id : String = "", val count : Int = 0, val text : String = "") : Parcelable
 
 @Keep
 data class UserOption(val option : String = "")

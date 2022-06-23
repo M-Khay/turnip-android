@@ -1,11 +1,13 @@
 package com.rooms.network.data.roomdetails
 
+import android.os.Parcelable
 import androidx.annotation.Keep
 import com.google.gson.annotations.SerializedName
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.pusher.RoomEventMetadata
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import gg.turnip.streamer.utils.Log
+import kotlinx.android.parcel.Parcelize
 import java.io.Serializable
 import java.lang.Exception
 
@@ -40,7 +42,6 @@ data class RoomInfo(
     var watchParty : WatchParty?,
     val token: String,
     val roomType: String,
-    val unReadChatCount : Int,
     var slowModeChatInterval: Int,
     val privilegedChat:Boolean,
     val chatModeration: ChatModeration,
@@ -187,9 +188,10 @@ data class Fields(
 data class RoomLeaderBoard(val  imageUrls: List<String>?,val title:String): Serializable
 
 @Keep
+@Parcelize
 data class WatchParty(val _id : String,val hostUserId : String, val url : String, val title : String,
                       val platform : String, val thumbnailUrl : String, val type : String,
-                      val active : Boolean, val startTime : String) : Serializable
+                      val active : Boolean, val startTime : String) : Serializable, Parcelable
 
 @Keep
 data class ChatModeration(val linksAllowed: Boolean):Serializable

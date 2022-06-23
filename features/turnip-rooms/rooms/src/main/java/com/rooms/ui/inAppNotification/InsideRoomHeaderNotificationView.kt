@@ -8,16 +8,17 @@ import android.widget.TextView
 import androidx.navigation.NavController
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomList.Room
+import com.rooms.network.data.roomhome.RoomsActivity
 import com.rooms.service.RoomService
 import com.rooms.service.event.RoomEvent
 
 class InsideRoomHeaderNotificationView(
     val context: Context,
-    mRoom: Room?,
+    mRoom: RoomsActivity?,
     val navController: NavController
 ) {
     var mView: View? = null
-    var room: Room? = mRoom
+    var room: RoomsActivity? = mRoom
 
     fun getView(roomEvent: RoomEvent): View? {
         mView = View.inflate(context, R.layout.inside_room_header_notification_view, null)

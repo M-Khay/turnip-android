@@ -45,7 +45,7 @@ data class Room(
     var joined: Boolean,
     val club : Club?,
     val roomType: String,
-    val score : Int?,
+    val score : Double?,
     val details: RoomDetails?,
     @SerializedName("items")
     val registrationDetails: MutableList<RegistrationDetails>?,

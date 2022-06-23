@@ -20,6 +20,7 @@ import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
 import com.rooms.ui.inAppNotification.InsideRoomHeaderNotificationView
 import com.rooms.ui.main.*
+import com.rooms.ui.room.polls.PollSelectionListener
 import com.rooms.util.AudioRoomCommonUtils
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
@@ -64,8 +65,9 @@ class ClubRoomsListFragment : Fragment(),
             }
         }
         if (currentlyJoinedRoomInfo != null) {
+            //TODO change to activity
             val insideRoomNotificationView =
-                InsideRoomHeaderNotificationView(requireContext(), room, findNavController())
+                InsideRoomHeaderNotificationView(requireContext(), null, findNavController())
             val view = insideRoomNotificationView.getView(currentlyJoinedRoomInfo)
             room?.let {
                 App.getAPI(InAppNotificationApi::class.java)?.setupInAppHeaderNotification(view)
@@ -90,7 +92,25 @@ class ClubRoomsListFragment : Fragment(),
             clubRoomList.adapter = RoomListAdapter(
                 requireContext(),
                 roomListWithType,
-                this
+                this,
+                object :PollSelectionListener {
+                    override fun onOptionSelection(pollId: String, optionId: String) {
+                        TODO("Not yet implemented")
+                    }
+
+                    override fun deletePoll(pollId: String) {
+                        TODO("Not yet implemented")
+                    }
+
+                    override fun endPoll(pollId: String) {
+                        TODO("Not yet implemented")
+                    }
+
+                    override fun seeResponses(pollId: String) {
+                        TODO("Not yet implemented")
+                    }
+
+                }
             )
         } else {
             (clubRoomList.adapter as RoomListAdapter).updateRoomListData(roomListWithType)
@@ -110,14 +130,14 @@ class ClubRoomsListFragment : Fragment(),
                         if (it[count].roomType == com.rooms.network.data.roomdetails.RoomType.CHAT.value) {
                             roomListWithType.add(
                                 RoomsListWithType(
-                                    RoomType.CHAT_ROOMS_WITHOUT_CLUB,
+                                    ContentType.CHAT_ROOMS_WITHOUT_CLUB,
                                     allRoomsList[count]
                                 )
                             )
                         } else {
                             roomListWithType.add(
                                 RoomsListWithType(
-                                    RoomType.AUDIO_ROOMS_WITHOUT_CLUB,
+                                    ContentType.AUDIO_ROOMS_WITHOUT_CLUB,
                                     allRoomsList[count]
                                 )
                             )

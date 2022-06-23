@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/background_rounded_corner_grey_darkest_with_border_grey_black"
+    android:padding="@dimen/sixteen_dp"
+    android:layout_marginStart="@dimen/four_dp"
+    android:layout_marginEnd="@dimen/four_dp"
+    android:layout_marginBottom="@dimen/sixteen_dp">
+
+    <include
+        android:id="@+id/poll_view"
+        layout="@layout/item_all_poll_view"/>
+
+
+    <ImageView
+        android:id="@+id/room_image"
+        android:layout_width="@dimen/twenty_four_dp"
+        android:layout_height="@dimen/twenty_four_dp"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:src="@drawable/ic_avatar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/poll_view"
+        />
+
+
+    <ImageView
+        android:id="@+id/share_room"
+        android:layout_width="@dimen/twenty_four_dp"
+        android:layout_height="@dimen/twenty_four_dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/room_image"
+        app:srcCompat="@drawable/ic_room_card_share_icon"  />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/twelve_dp"
+        android:id="@+id/title_container"
+        app:layout_constraintStart_toEndOf="@id/room_image"
+        app:layout_constraintTop_toTopOf="@id/room_image"
+        app:layout_constraintEnd_toStartOf="@id/share_room">
+
+        <TextView
+            android:id="@+id/club_name"
+            style="@style/SpaceMedium14spGreyMediumNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:letterSpacing="0.02"
+            android:lineSpacingExtra="5.6sp"
+            android:maxWidth="@dimen/one_hundred_sixty_dp"
+            android:maxLines="1"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="Dance club Dance clu bDance club" />
+
+        <TextView
+            android:id="@+id/room_name"
+            style="@style/SpaceSemiBold14spWhiteNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:letterSpacing="0.02"
+            android:layout_marginTop="@dimen/four_dp"
+            android:lineSpacingExtra="7sp"
+            android:maxWidth="@dimen/two_hundred_sixteen_dp"
+            android:maxLines="3"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/club_name"
+            tools:text="Talk to Teammates on Stream • 👨‍💼 🍻 Android 9/11 Mic Issue solved " />
+
+        <ImageView
+            android:id="@+id/live"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            app:srcCompat="@drawable/ic_watch_party_tag"
+            android:textColor="@color/colorTimerText"
+            android:translationY="@dimen/four_dp"
+            android:visibility="visible"
+            app:layout_constraintStart_toEndOf="@id/club_name"
+            app:layout_constraintTop_toTopOf="@id/club_name"
+            android:layout_marginStart="@dimen/eight_dp"
+            />
+
+        <ImageView
+            android:id="@+id/poll_tag"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            app:srcCompat="@drawable/ic_poll_tag"
+            android:textColor="@color/colorTimerText"
+            android:translationY="@dimen/four_dp"
+            android:visibility="visible"
+            app:layout_constraintStart_toEndOf="@id/live"
+            app:layout_constraintTop_toTopOf="@id/club_name"
+            android:layout_marginStart="@dimen/eight_dp"
+            />
+
+        <ImageView
+            android:id="@+id/room_joined_indicator"
+            android:layout_width="@dimen/eight_dp"
+            android:layout_height="@dimen/eight_dp"
+            android:layout_marginLeft="@dimen/eight_dp"
+            android:layout_marginTop="@dimen/eight_dp"
+            android:background="@drawable/green_round_indicator_icon_8dp"
+            app:layout_constraintStart_toEndOf="@id/room_name"
+            app:layout_constraintTop_toBottomOf="@id/club_name" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -8,13 +8,34 @@
     android:paddingEnd="@dimen/sixteen_dp"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
+
     <ImageView
-        android:id="@+id/ic_copy"
+        android:id="@+id/ic_reaction_like"
         android:layout_width="@dimen/eighteen_dp"
         android:layout_height="@dimen/eighteen_dp"
         app:layout_constraintStart_toStartOf="parent"
         android:layout_marginTop="@dimen/twenty_two_dp"
         app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_reaction_like"/>
+
+    <TextView
+        android:id="@+id/tv_reaction_like"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        style="@style/SpaceBold16spWhiteNormal"
+        android:layout_marginTop="@dimen/twenty_two_dp"
+        android:text="@string/reaction_like_chat"
+        app:layout_constraintStart_toEndOf="@id/ic_reaction_like"
+        android:layout_marginStart="@dimen/twelve_dp"
+        app:layout_constraintTop_toTopOf="parent"/>
+
+    <ImageView
+        android:id="@+id/ic_copy"
+        android:layout_width="@dimen/eighteen_dp"
+        android:layout_height="@dimen/eighteen_dp"
+        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginTop="@dimen/twenty_eight_dp"
+        app:layout_constraintTop_toBottomOf="@id/ic_reaction_like"
         app:srcCompat="@drawable/ic_copy_chat"/>
 
     <TextView
@@ -22,11 +43,12 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         style="@style/SpaceBold16spWhiteNormal"
-        android:layout_marginTop="@dimen/twenty_two_dp"
+        android:layout_marginTop="@dimen/twenty_eight_dp"
         android:text="@string/copy_chat"
         app:layout_constraintStart_toEndOf="@id/ic_copy"
         android:layout_marginStart="@dimen/twelve_dp"
-        app:layout_constraintTop_toTopOf="parent"/>
+        app:layout_constraintTop_toBottomOf="@id/ic_reaction_like"
+        />
 
 
     <ImageView

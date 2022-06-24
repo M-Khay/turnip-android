@@ -37,7 +37,10 @@ class OtherUserMessageView @JvmOverloads constructor(
             this,
             true
         )
-        //            int timeAppearance = a.getResourceId(R.styleable.MessageView_User_sb_message_time_text_appearance, R.style.SendbirdCaption4OnLight03);
+
+    //        int timeAppearance = a.getResourceId(R.styleable.MessageView_User_sb_message_time_text_appearance, R.style.SendbirdCaption4OnLight03);
+
+
 //            int nicknameAppearance = a.getResourceId(R.styleable.MessageView_User_sb_message_sender_name_text_appearance, R.style.SendbirdCaption1OnLight02);
 //            int messageAppearance = a.getResourceId(R.styleable.MessageView_User_sb_message_other_text_appearance, R.style.SendbirdBody3OnLight01);
 //            int messageBackground = a.getResourceId(R.styleable.MessageView_User_sb_message_other_background, R.drawable.sb_shape_chat_bubble);
@@ -128,7 +131,6 @@ class OtherUserMessageView @JvmOverloads constructor(
         } else {
             binding!!.message.text = message.message
         }
-//        binding!!.userName.text = message.sender
         MessageCommonUtil.getUserDisplayName(context,message.role,message.sender,binding?.userName!!)
 
         Glide.with(binding!!.userImage.context).load(message.profilePic)
@@ -139,6 +141,8 @@ class OtherUserMessageView @JvmOverloads constructor(
             )
             .into(binding!!.userImage)
         binding!!.timeStamp.text = getChatMessageTimeStamp(message.clientTimestamp)
+
+            binding!!.rvEmojiReactionList.visibility = if(message?.reactions != null ) View.VISIBLE else View.GONE
 
     }
 

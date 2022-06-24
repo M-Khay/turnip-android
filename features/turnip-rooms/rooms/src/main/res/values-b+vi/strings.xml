@@ -30,8 +30,8 @@
     <string name="login_with_gmail">Đăng nhập bằng Gmail</string>
     <string name="signup_with_gmail">Đăng ký bằng Gmail</string>
     <string name="signup_to_claim_your_audio_room">Đăng ký để xác nhận room âm thanh của bạn</string>
-    <string name="signup_to_claim_club">Đăng ký để nhận Club</string>
-    <string name="login_to_claim_club">Đăng nhập để xem các Club</string>
+    <string name="signup_to_continue">Đăng ký để nhận Club</string>
+    <string name="login_to_conitnue">Đăng nhập để xem các Club</string>
     <string name="signup_to_claim_club_sub_heading">Trước tiên, bạn cần đăng ký để truy cập club của mình</string>
     <string name="login_to_claim_club_sub_heading">Trước tiên bạn cần đăng nhập để xem các club của mình</string>
     <string name="signup_now">Đăng ký ngay</string>

@@ -12,20 +12,20 @@ class ClubListAdapter(
     val context: Context,
     private var clubList: MutableList<Club>,
     private val clubListItemSelectedListener: ClubListItemSelectedListener
-) : RecyclerView.Adapter<BaseViewHolder>() {
+) : RecyclerView.Adapter<ClubListBaseViewHolder>() {
     interface ClubListItemSelectedListener {
         fun onClubSelected(clubSelected: ClubSelected?)
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ClubListBaseViewHolder {
         return ClubListItemViewHolder(
             LayoutInflater.from(context).inflate(R.layout.fragment_room_list_club_item_view, parent, false)) {
             clubListItemSelectedListener.onClubSelected(it)
         }
     }
 
-    override fun onBindViewHolder(holder: BaseViewHolder, position: Int) {
-        holder.bind(clubList[position])
+    override fun onBindViewHolder(holder: ClubListBaseViewHolder, position: Int) {
+        holder.bind(clubList[position],position)
     }
 
     override fun getItemCount(): Int {

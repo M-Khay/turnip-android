@@ -37,6 +37,7 @@
             app:layout_constraintStart_toEndOf="@+id/display_pic"
             app:layout_constraintTop_toTopOf="@+id/display_pic" />
 
+
         <include
             android:id="@+id/close_button"
             layout="@layout/bottomsheet_handle"

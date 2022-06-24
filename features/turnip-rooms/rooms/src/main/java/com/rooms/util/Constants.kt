@@ -7,6 +7,10 @@ object Constants {
     const val ROOM_SUBSCRIBE_CHANNEL = "room_subscribe_channel"
     const val ROOM_ANNOUNCEMENT = "room_announcement"
     const val DONATION_NEW_BADGE = "donation_new_badge"
+    const val SILENTLY_JOIN_INVITE_LINK = "silently_join_invite_link"
+    const val INVITE_LINK_CODE = "invite_code_link"
+    const val IS_CLUB_INVITE = "is_club_invite"
+
 }
 
 object Analytics {
@@ -42,11 +46,44 @@ object Analytics {
     const val TA_RAISE_HAND_EVENT = "raise_hand"
     const val TA_LOWER_HAND_EVENT = "lower_hand"
 
+    const val TA_ADD_CHAT_REACTION_AUDIO_ROOM = "add_chat_reaction_audioroom"
+    const val TA_ADD_CHAT_REACTION_CHAT_ROOM = "add_chat_reaction_chatroom"
+    const val TA_VIEW_CHAT_REACTION_AUDIO_ROOM = "view_chat_reaction_audioroom"
+    const val TA_VIEW_CHAT_REACTION_CHAT_ROOM = "view_chat_reaction_chatroom"
+
+    const val TA_VIEW_AUDIO_ROOM_CARD_HOME = "view_audio_room_card_home"
+    const val TA_VIEW_AUDIO_ROOM_CARD_CLUB = "view_audio_room_card_club"
+    const val TA_VIEW_CHAT_ROOM_CARD_HOME = "view_chat_room_card_home"
+    const val TA_VIEW_CHAT_ROOM_CARD_CLUB = "view_chat_room_card_club"
+
+    const val TA_CLICK_AUDIO_ROOM_CARD_HOME = "click_audio_room_card_home"
+    const val TA_CLICK_AUDIO_ROOM_CARD_CLUB = "click_audio_room_card_club"
+    const val TA_CLICK_CHAT_ROOM_CARD_HOME = "click_chat_room_card_home"
+    const val TA_CLICK_CHAT_ROOM_CARD_CLUB = "click_chat_room_card_club"
+
+    const val TA_SHARE_AUDIO_ROOM_CARD_HOME = "share_audio_room_card_home"
+    const val TA_SHARE_AUDIO_ROOM_CARD_CLUB = "share_audio_room_card_club"
+    const val TA_SHARE_CHAT_ROOM_CARD_HOME = "share_chat_room_card_home"
+    const val TA_SHARE_CHAT_ROOM_CARD_CLUB = "share_chat_room_card_club"
+
+    const val TA_CLICK_CLUB_ICON_HOME = "click_club_icon_home"
+    const val TA_VIEW_CLUB_ICON_HOME = "view_club_icon_home"
 
     const val TRACK_POLL_CARD_HOME = "view_poll_card_home"
     const val TRACK_POLL_CARD_VOTE = "vote_poll_card_home"
     const val TRACK_POLL_CARD_CLICK = "click_poll_card_home"
     const val TRACK_POLL_CARD_SHARE = "click_share_poll_card_home"
+
+}
+
+object AnalyticsProperties {
+    const val TA_PROPERTY_REACTION_DOUBLE_TAP = "double_tap"
+    const val TA_PROPERTY_REACTION_EMOJI_CLICK = "emoji_click"
+    const val TA_PROPERTY_REACTION_REACT_BUTTON = "react_button"
+
+
+
+
 
 
     //attrs

@@ -46,6 +46,11 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
     val joinRoomDetails: LiveData<StatefulResult<JoinRoomResponse>>
         get() = _joinRoomDetails
 
+
+    private val _linkSilentlyJoinSuccess = MutableLiveData<Boolean>()
+    val linkSilentlyJoinSuccess: LiveData<Boolean>
+        get() = _linkSilentlyJoinSuccess
+
     private val _joinClubDetails = MutableLiveData<StatefulResult<ClubDetailsResponse>>()
     val joinClubDetails: LiveData<StatefulResult<ClubDetailsResponse>>
         get() = _joinClubDetails
@@ -96,9 +101,30 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
         }
     }
 
+    fun joinInvitedClubSilently(inviteCode: String) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                ResponseHandler(repository.joinInvitedClub(inviteCode)).handleResponse(context)
+            data?.let {
+                _linkSilentlyJoinSuccess.postValue(true)
+            }
+        }
+    }
+
+    fun joinInvitedRoomSilently(inviteCode: String) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                ResponseHandler(repository.joinInvitedRoom(inviteCode)).handleResponse(context)
+            data?.let {
+                _linkSilentlyJoinSuccess.postValue(true)
+            }
+        }
+    }
+
+
     //TODO
-    // Refactor code
-    // build live data pattern to get live data value only once.
+// Refactor code
+// build live data pattern to get live data value only once.
     fun clearLastInvitedClubDetails() {
         _joinClubDetails.postValue(Failed(null, null, false))
     }

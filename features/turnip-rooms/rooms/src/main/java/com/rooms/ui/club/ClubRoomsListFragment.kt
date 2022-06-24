@@ -16,6 +16,7 @@ import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomList.Room
+import com.rooms.network.data.roomhome.RoomShortInfo
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
 import com.rooms.ui.inAppNotification.InsideRoomHeaderNotificationView
@@ -64,10 +65,12 @@ class ClubRoomsListFragment : Fragment(),
                 room = it
             }
         }
-        if (currentlyJoinedRoomInfo != null) {
-            //TODO change to activity
+        if (currentlyJoinedRoomInfo != null && room != null) {
             val insideRoomNotificationView =
-                InsideRoomHeaderNotificationView(requireContext(), null, findNavController())
+                InsideRoomHeaderNotificationView(requireContext(), RoomShortInfo(_id = room!!._id,
+                    name = room!!.name,inviteDynamicLink = room!!.inviteDynamicLink,
+                thumbnailUrl = room!!.thumbnailUrl, agoraChannel = room!!.agoraChannel,
+                joined = true), room!!.club?._id ?: "",findNavController())
             val view = insideRoomNotificationView.getView(currentlyJoinedRoomInfo)
             room?.let {
                 App.getAPI(InAppNotificationApi::class.java)?.setupInAppHeaderNotification(view)
@@ -93,24 +96,8 @@ class ClubRoomsListFragment : Fragment(),
                 requireContext(),
                 roomListWithType,
                 this,
-                object :PollSelectionListener {
-                    override fun onOptionSelection(pollId: String, optionId: String) {
-                        TODO("Not yet implemented")
-                    }
-
-                    override fun deletePoll(pollId: String) {
-                        TODO("Not yet implemented")
-                    }
-
-                    override fun endPoll(pollId: String) {
-                        TODO("Not yet implemented")
-                    }
-
-                    override fun seeResponses(pollId: String) {
-                        TODO("Not yet implemented")
-                    }
-
-                }
+                findNavController().currentDestination?.id,
+                null
             )
         } else {
             (clubRoomList.adapter as RoomListAdapter).updateRoomListData(roomListWithType)
@@ -206,6 +193,7 @@ class ClubRoomsListFragment : Fragment(),
     }
 
     override fun onRoomSelected(roomSelected: RoomSelected?, isNewleCreatedRoom: Boolean) {
+
         roomSelected?.let {
             if (AudioRoomCommonUtils.isInAnotherRoom(roomSelected.agoraChannel)) {
                 showSwitchChannelDialog(roomSelected, isNewleCreatedRoom)

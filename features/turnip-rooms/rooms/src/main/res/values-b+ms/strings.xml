@@ -30,8 +30,8 @@
     <string name="login_with_gmail">Log masuk dengan Gmail</string>
     <string name="signup_with_gmail">Daftar dengan Gmail</string>
     <string name="signup_to_claim_your_audio_room">Daftar untuk menuntut room audio anda</string>
-    <string name="signup_to_claim_club">Daftar untuk menuntut Club</string>
-    <string name="login_to_claim_club">Log masuk untuk lihat Club</string>
+    <string name="signup_to_continue">Daftar untuk menuntut Club</string>
+    <string name="login_to_conitnue">Log masuk untuk lihat Club</string>
     <string name="signup_to_claim_club_sub_heading">Anda perlu mendaftar dahulu untuk mengakses club anda</string>
     <string name="login_to_claim_club_sub_heading">Anda perlu log masuk dahulu untuk melihat club anda</string>
     <string name="signup_now">Daftar sekarang</string>

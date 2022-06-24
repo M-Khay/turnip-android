@@ -179,6 +179,7 @@
 # Show unobfuscated logs on Firebase.
 -keepattributes SourceFile,LineNumberTable        # Keep file names and line numbers.
 -keep public class * extends java.lang.Exception  # Optional: Keep custom exceptions.
+-keepclassmembers class com.google.firebase.database.GenericTypeIndicator { *; }
 
 # Razor pay
 -keepclassmembers class * {

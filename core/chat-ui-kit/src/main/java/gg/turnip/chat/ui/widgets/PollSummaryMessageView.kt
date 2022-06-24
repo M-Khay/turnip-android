@@ -142,6 +142,9 @@ class PollSummaryMessageView  @JvmOverloads constructor(
             }
             binding?.optionsContainer?.addView(option)
         }
+
+        binding!!.rvEmojiReactionList.visibility = if(message?.reactions != null ) View.VISIBLE else View.GONE
+
     }
 
     init {

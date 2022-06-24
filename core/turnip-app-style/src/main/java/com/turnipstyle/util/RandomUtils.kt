@@ -44,8 +44,8 @@ object RandomUtils {
         }
     }
 
-    fun showAppUpdateAnnouncement(timestamp: Long): Boolean {
-        return System.currentTimeMillis() - 24 * 60 * 60 * 1000 > timestamp
+    fun showAppUpdateAnnouncement(timestamp: Long, intervalInMinutes : Int): Boolean {
+        return System.currentTimeMillis() - intervalInMinutes * 60 * 1000 > timestamp
     }
 
     fun getMinutesFromSeconds(time: Float): String {

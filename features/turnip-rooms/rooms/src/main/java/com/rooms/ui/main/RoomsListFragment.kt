@@ -273,7 +273,8 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
                         Prefs.getLong(
                             RandomUtils.APP_UPDATE_CHECK_TIMESTAMP,
                             0
-                        )
+                        ),
+                        RoomRemoteConfigHelper.getLong(SOFT_UPDATE_COOLDOWN)?.toInt() ?: 120
                     )
                 ) {
                     Prefs.putLong(

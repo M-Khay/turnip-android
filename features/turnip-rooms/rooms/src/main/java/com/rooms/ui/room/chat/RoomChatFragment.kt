@@ -178,7 +178,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                             System.currentTimeMillis(),
                             profilePic,
                             deleted = false,
-                            senderId = Prefs.getString(Constants.USER_ID),
+                            senderId = userId,
                             status = MessageStatus.SENDING.value,
                             role = roomInfo?.role ?: ""
                         ),
@@ -201,7 +201,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         System.currentTimeMillis(),
                         profilePic,
                         deleted = false,
-                        senderId = Prefs.getString(Constants.USER_ID),
+                        senderId = userId,
                         status = MessageStatus.SENDING.value,
                         role = roomInfo?.role ?: ""
                     ),
@@ -248,7 +248,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     System.currentTimeMillis(),
                     profilePic,
                     deleted = false,
-                    senderId = Prefs.getString(Constants.USER_ID),
+                    senderId = userId,
                     status = MessageStatus.SENDING.value,
                     role = roomInfo?.role ?: ""
                 ),
@@ -280,7 +280,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 override fun handleOnBackPressed() {
                     if (roomInfo?.roomType == RoomType.CHAT.value) {
 
-                        val properties = listOf<Property>(
+                        val properties = listOf(
                             Property("club_id", roomInfo?.club?._id ?: ""),
                             Property("room_id", roomInfo?._id ?: ""),
                             Property("user_id", RoomPrefsUtil.getUserId())
@@ -484,7 +484,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             }
             ChatMessageType.FILE.value -> {
                 try {
-                    if (data.senderId == Prefs.getString(Constants.USER_ID)) {
+                    if (data.senderId == userId) {
                         val i = Intent(Intent.ACTION_VIEW)
                         val file = File(data.objectProperties?.localUri)
                         val uri = FileProvider.getUriForFile(
@@ -557,7 +557,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             }
             ChatMessageType.VIDEO.value -> {
                 try {
-                    if (data.senderId == Prefs.getString(Constants.USER_ID)) {
+                    if (data.senderId == userId) {
                         val i = Intent(Intent.ACTION_VIEW)
                         val file = File(data.objectProperties?.localUri)
                         val uri = FileProvider.getUriForFile(
@@ -644,7 +644,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
     private fun isMyMessage(message: RoomChatMessage?): Boolean {
-        return message?.senderId == Prefs.getString(Constants.USER_ID)
+        return message?.senderId == userId
     }
 
     private fun isSelf(data: RoomChatMessage): Boolean {
@@ -710,7 +710,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             val properties = listOf<Property>(
                 Property("club_id", it.club?._id ?: ""),
                 Property("room_id", it._id),
-                Property("user_id", RoomPrefsUtil.getUserId())
+                Property("user_id", userId)
             )
             if (roomInfo?.roomType == RoomType.CHAT.value) {
                 AnalyticsApiImpl.trackOnFirebase(

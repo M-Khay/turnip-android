@@ -7,6 +7,10 @@ object Constants {
     const val ROOM_SUBSCRIBE_CHANNEL = "room_subscribe_channel"
     const val ROOM_ANNOUNCEMENT = "room_announcement"
     const val DONATION_NEW_BADGE = "donation_new_badge"
+    const val SILENTLY_JOIN_INVITE_LINK = "silently_join_invite_link"
+    const val INVITE_LINK_CODE = "invite_code_link"
+    const val IS_CLUB_INVITE = "is_club_invite"
+
 }
 
 object Analytics {

@@ -26,10 +26,8 @@ open class PublisherViewHolder(
     val view: View,
     private val roomMembersViewAdapter: RoomMembersViewAdapter,
     val context: Context,
-    val onItemClick: (
-        user: RoomMemberInfo,
-        isMuted: Boolean
-    ) -> Unit
+    val onItemClick: (user: RoomMemberInfo, isMuted: Boolean) -> Unit,
+    val roleIconMap: Map<String, String>?
 ) : BaseViewHolder(view) {
     override fun bind(data: Any?) {
         val roomMemberInfo = data as RoomMemberInfo
@@ -48,11 +46,12 @@ open class PublisherViewHolder(
     ) {
         if (view.tag != member.agoraUid.toString().plus(member.role)) {
             view.tag = member.agoraUid.toString().plus(member.role)
-            AudioRoomCommonUtils.getRoomDisplayName(
+            AudioRoomCommonUtils.setRoomDisplayName(
                 context,
                 member.role,
                 member.firstName,
-                view.name
+                view.name,
+                roleIconMap
             )
 
             Glide.with(context).load(member.profilePicUrl)
@@ -93,7 +92,7 @@ open class PublisherViewHolder(
 class AudienceCounterViewHolder(
     private val view: View,
     private val context: Context,
-    val adapter: RoomMembersViewAdapter,
+    val adapter: RoomMembersViewAdapter
     ) : BaseViewHolder(view) {
 
     override fun bind(data: Any?) {
@@ -107,10 +106,8 @@ class AudienceViewHolder(
     private val view: View,
     private val roomMembersViewAdapter: RoomMembersViewAdapter,
     private val context: Context,
-    private val onItemClick: (
-        user: RoomMemberInfo,
-        isMuted: Boolean
-    ) -> Unit
+    private val onItemClick: (user: RoomMemberInfo, isMuted: Boolean) -> Unit,
+    private val roleIconMap: Map<String, String>?
 ) : BaseViewHolder(view) {
     override fun bind(data: Any?) {
         val roomMemberInfo = data as RoomMemberInfo
@@ -129,11 +126,12 @@ class AudienceViewHolder(
     ) {
         if (view.tag != member.agoraUid.toString().plus(member.role)) {
             view.tag = member.agoraUid.toString().plus(member.role)
-            AudioRoomCommonUtils.getRoomDisplayName(
+            AudioRoomCommonUtils.setRoomDisplayName(
                 context,
                 member.role,
                 member.firstName,
-                view.name_audience
+                view.name_audience,
+                roleIconMap
             )
 
             Glide.with(context).load(member.profilePicUrl)

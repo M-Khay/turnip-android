@@ -125,7 +125,17 @@
                 android:layout_height="wrap_content"
                 app:barrierDirection="end" />
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
+        <gg.turnip.chat.ui.widgets.EmojiReactionListView
+            android:id="@+id/rvEmojiReactionList"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintHorizontal_bias="0"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 <!--    </androidx.constraintlayout.widget.ConstraintLayout>-->
 </layout>

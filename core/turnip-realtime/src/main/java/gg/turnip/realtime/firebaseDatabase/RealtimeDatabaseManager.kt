@@ -8,16 +8,30 @@ import gg.turnip.realtime.firebaseDatabase.data.*
 
 class RealtimeDatabaseManager {
 
-    fun unsubscribeToAudioRoomChild(channelKey: String?, childEventListener: ChildEventListener) {
+    fun unsubscribeToAudioRoomChild(
+        channelKey: String?,
+        memberCount: Int,
+        userId: String,
+        childEventListener: ChildEventListener
+    ) {
         channelKey?.let {
             Log.d(TAG, "unsubscribeToAudioRoom: $channelKey")
-            getRoomChildToObserve(it).removeEventListener(childEventListener)
+            getRoomChildToObserve(it).limitToFirst(memberCount).removeEventListener(childEventListener)
+            FirebaseDatabase.getInstance().reference.child("channels").child(channelKey)
+                .child("members").equalTo(null,userId).removeEventListener(childEventListener)
         }
     }
 
-    fun subscribeToAudioRoomChild(channelKey: String?, childEventListener: ChildEventListener) {
+    fun subscribeToAudioRoomChild(
+        channelKey: String?,
+        memberCount: Int,
+        userId: String,
+        childEventListener: ChildEventListener
+    ) {
         channelKey?.let {
-            getRoomChildToObserve(channelKey).addChildEventListener(childEventListener)
+            getRoomChildToObserve(channelKey).limitToFirst(memberCount).addChildEventListener(childEventListener)
+            FirebaseDatabase.getInstance().reference.child("channels").child(channelKey)
+                .child("members").equalTo(null,userId).addChildEventListener(childEventListener)
             Log.d(TAG, "subscribeToAudioRoom: $channelKey")
         }
     }
@@ -29,7 +43,10 @@ class RealtimeDatabaseManager {
         }
     }
 
-    fun subscribeToAudioRoom(channelKey: String?, valueEventListener: ValueEventListener) {
+    fun subscribeToAudioRoom(
+        channelKey: String?,
+        valueEventListener: ValueEventListener
+    ) {
         channelKey?.let {
             getRoomToObserve(channelKey).addValueEventListener(valueEventListener)
             Log.d(TAG, "subscribeToAudioRoom: $channelKey")
@@ -61,6 +78,7 @@ class RealtimeDatabaseManager {
         }
     }
 
+
     fun subscribeToRoomFiles(
         roomKey: String?,
         clubKey: String?,
@@ -72,6 +90,7 @@ class RealtimeDatabaseManager {
                 .addChildEventListener(childEventListener)
         }
     }
+
     fun subscribeToRoomImages(
         roomKey: String?,
         clubKey: String?,
@@ -213,6 +232,7 @@ class RealtimeDatabaseManager {
         return FirebaseDatabase.getInstance().reference.child("room-chat-meta").child(clubId)
             .child(roomID).child("privilegedChat")
     }
+
     private fun getChatSettingsObserver(clubId: String, roomID: String): Query {
         return FirebaseDatabase.getInstance().reference.child("room-chat-meta").child(clubId)
             .child(roomID).child("settings")
@@ -245,6 +265,7 @@ class RealtimeDatabaseManager {
         return FirebaseDatabase.getInstance().reference.child("room-chat-data").child("images")
             .child(clubKey).child(roomID)
     }
+
     private fun getRoomVideoChatDataToObserve(roomID: String, clubKey: String): Query {
         return FirebaseDatabase.getInstance().reference.child("room-chat-data").child("images")
             .child(clubKey).child(roomID)
@@ -254,6 +275,13 @@ class RealtimeDatabaseManager {
         return FirebaseDatabase.getInstance().reference.child("room-chat-data").child("files")
             .child(clubKey).child(roomID)
     }
+
+
+    private fun getUserReactionToObserver(roomID: String,clubId: String):Query{
+        return FirebaseDatabase.getInstance().reference.child("room-chat-data").child("reaction")
+            .child(clubId).child(roomID)
+    }
+
 
     fun sendMessage(
         roomID: String?,
@@ -354,6 +382,41 @@ class RealtimeDatabaseManager {
         return null
     }
 
+
+    // TODO : start sending reactionID and it will become generic
+    //  for all reactions in future. Replace "U+2764" with actual reaction id pass
+    fun sendUserReaction(
+        roomID: String?,
+        clubId: String?, pushKey: String,
+        userId: String,
+        userReaction: UserReaction
+    ) {
+
+        if (roomID != null && clubId != null) {
+
+            getUserReactionToObserver(roomID,clubId).ref.child(pushKey).child(userId).setValue(userReaction){error,reference->
+                Log.d(TAG, "SentReaction: $reference $error ")
+            }
+            getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).child("reactions").child("U+1F49C").setValue(ServerValue.increment(1))
+        }
+    }
+
+    // TODO : start sending reactionID and it will become generic
+    //  for all reactions in future. Replace "U+2764" with actual reaction id pass
+    fun unsendUserReaction(
+        roomID: String?,
+        clubId: String?, pushKey: String,
+        userId: String,
+    ) {
+
+        if (roomID != null && clubId != null) {
+            getUserReactionToObserver(roomID,clubId).ref.child(pushKey).child(userId).child("userReaction").child("U+1F49C").removeValue{error,reference->
+                Log.d(TAG, "SentReaction: $reference $error ")
+            }
+            getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).child("reactions").child("U+1F49C").setValue(ServerValue.increment(-1))
+        }
+    }
+
     fun getImageMessageData(
         roomID: String?,
         clubId: String?,
@@ -361,9 +424,9 @@ class RealtimeDatabaseManager {
         valueEventListener: ValueEventListener
     ) {
         if (roomID != null && clubId != null && objectKey != null) {
-                FirebaseDatabase.getInstance().reference.child("room-chat-data").child("images")
-                    .child(clubId).child(roomID).child(objectKey)
-                    .addValueEventListener(valueEventListener)
+            FirebaseDatabase.getInstance().reference.child("room-chat-data").child("images")
+                .child(clubId).child(roomID).child(objectKey)
+                .addValueEventListener(valueEventListener)
         }
     }
 
@@ -374,9 +437,9 @@ class RealtimeDatabaseManager {
         valueEventListener: ValueEventListener
     ) {
         if (roomID != null && clubId != null && objectKey != null) {
-                FirebaseDatabase.getInstance().reference.child("room-chat-data").child("files")
-                    .child(clubId).child(roomID).child(objectKey)
-                    .addValueEventListener(valueEventListener)
+            FirebaseDatabase.getInstance().reference.child("room-chat-data").child("files")
+                .child(clubId).child(roomID).child(objectKey)
+                .addValueEventListener(valueEventListener)
         }
     }
 
@@ -570,7 +633,8 @@ class RealtimeDatabaseManager {
     }
 
     fun subscribeToPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener) {
-        getPollsPathForRoom(roomID, clubId)?.orderByChild("state")?.equalTo("Created")?.addChildEventListener(pollsListener)
+        getPollsPathForRoom(roomID, clubId)?.orderByChild("state")?.equalTo("Created")
+            ?.addChildEventListener(pollsListener)
     }
 
     fun subscribeToAllPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener) {
@@ -578,23 +642,31 @@ class RealtimeDatabaseManager {
     }
 
     fun unSubscribeToPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener) {
-        getPollsPathForRoom(roomID,clubId)?.removeEventListener(pollsListener)
+        getPollsPathForRoom(roomID, clubId)?.removeEventListener(pollsListener)
     }
 
     fun unSubscribeToAllPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener) {
-        getPollsPathForRoom(roomID,clubId)?.limitToLast(10)?.removeEventListener(pollsListener)
+        getPollsPathForRoom(roomID, clubId)?.limitToLast(10)?.removeEventListener(pollsListener)
     }
 
-    private fun getPollsPathForRoom(roomID: String?, clubId: String?) : Query? {
+    private fun getPollsPathForRoom(roomID: String?, clubId: String?): Query? {
         if (roomID != null && clubId != null) {
-            return FirebaseDatabase.getInstance().reference.child("room-chat-data").child("polls").child("club").child(clubId).child(roomID)
+            return FirebaseDatabase.getInstance().reference.child("room-chat-data").child("polls")
+                .child("club").child(clubId).child(roomID)
         }
         return null
     }
 
-    fun getPollResponseForUser(pollId : String,clubId: String,roomID: String, userId: String, completeListener: OnCompleteListener<DataSnapshot>) {
+    fun getPollResponseForUser(
+        pollId: String,
+        clubId: String,
+        roomID: String,
+        userId: String,
+        completeListener: OnCompleteListener<DataSnapshot>
+    ) {
         FirebaseDatabase.getInstance().reference.child("room-chat-data").child("polls")
-            .child("user").child(userId).child(clubId).child(roomID).child(pollId).get().addOnCompleteListener(completeListener)
+            .child("user").child(userId).child(clubId).child(roomID).child(pollId).get()
+            .addOnCompleteListener(completeListener)
     }
 
     fun getPollDetails(
@@ -603,7 +675,42 @@ class RealtimeDatabaseManager {
         roomId: String,
         completionListener: OnCompleteListener<DataSnapshot>
     ) {
-        getPollsPathForRoom(roomId,clubId)?.ref?.child(pollId)?.get()?.addOnCompleteListener(completionListener)
+        getPollsPathForRoom(roomId, clubId)?.ref?.child(pollId)?.get()
+            ?.addOnCompleteListener(completionListener)
+    }
+
+    fun getAllReactionsOnMessage(roomID: String?, clubId: String?, pushKey: String, completionListener: OnCompleteListener<DataSnapshot>) {
+
+        if(roomID!=null && clubId!=null){
+
+        getUserReactionToObserver(roomID,clubId).ref.child(pushKey).get().addOnCompleteListener(completionListener)
+        }
+    }
+
+    fun getUserReactionOnMessage(roomID: String?, clubId: String?, pushKey: String, userId: String, completionListener: OnCompleteListener<DataSnapshot>) {
+
+        if(roomID!=null && clubId!=null) {
+            getUserReactionToObserver(roomID, clubId).ref.child(pushKey).child(userId).get().addOnCompleteListener(completionListener)
+        }
+    }
+
+    fun subscribeRoomToMemberCount(channelKey: String?, memberCountListener: ValueEventListener) {
+        channelKey?.let {
+            FirebaseDatabase.getInstance().reference.child("channels").child(it).child("totalUserCount").addValueEventListener(memberCountListener)
+        }
+    }
+
+    fun unSubscribeRoomToMemberCount(channelKey: String?, memberCountListener: ValueEventListener) {
+        channelKey?.let {
+            FirebaseDatabase.getInstance().reference.child("channels").child(it).child("totalUserCount").removeEventListener(memberCountListener)
+        }
+    }
+
+    fun getRaisedHandMembers(roomId: String, listener: OnCompleteListener<DataSnapshot>) {
+        FirebaseDatabase.getInstance().reference.child("channels").child(roomId)
+            .child("members")
+            .orderByChild("handRaised").
+            ref.get().addOnCompleteListener(listener)
     }
 
     fun fetchMessagesBeforePushKey(

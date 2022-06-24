@@ -19,7 +19,6 @@ import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.facebook.AccessToken
 import com.facebook.GraphResponse
-import com.facebook.appevents.AppEventsConstants
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.FbConnectHelper
@@ -904,24 +903,6 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         super.onActivityResult(requestCode, resultCode, data)
         fbConnectHelper.onActivityResult(requestCode, resultCode, data)
     }
-
-    /*   override fun OnGSignSuccess(googleSignInAccount: GoogleSignInAccount?) {
-           googleSignInAccount?.serverAuthCode.toString().run {
-               sharedViewModel.googleAuth(StreamerGoogleAuthParam(this), requireActivity())
-               sharedViewModel.googleAuthToken.postValue(this)
-               sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
-           }
-       }*/
-
-    /* override fun OnGSignError(errorMessage: Exception?) {
-         sharedViewModel.isYtSelected.postValue(false)
-         switchYoutube.isChecked = false
-         sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.YOUTUBE)
-         Config.showErrorBottomSheet(
-             ErrorParam("Youtube Error", errorMessage.toString(), "OK"),
-             requireActivity()
-         )
-     }*/
 
     private fun enableYoutubeView(visible: Boolean) {
         if (visible) {

@@ -13,8 +13,17 @@ interface TurnipRealTimeApi {
     fun connectIfNotConnected()
 
     //firebase database
-    fun subscribeToAudioRoomChild(channelKey: String?, childEventListener: ChildEventListener)
-    fun unsubscribeToAudioRoomChild(channelKey: String?, childEventListener: ChildEventListener)
+    fun subscribeToAudioRoomChild(
+        channelKey: String?,
+        memberCount: Int,
+        userId: String,
+        childEventListener: ChildEventListener
+    )
+    fun unsubscribeToAudioRoomChild(channelKey: String?,
+                                    memberCount: Int,
+                                    userId: String,
+                                    childEventListener: ChildEventListener)
+
     fun subscribeToAudioRoom(channelKey: String?, valueEventListener: ValueEventListener)
     fun unsubscribeToAudioRoom(channelKey: String?, valueEventListener: ValueEventListener)
 
@@ -205,6 +214,11 @@ interface TurnipRealTimeApi {
 
     fun deleteChatMessageNode(roomID: String?, clubId: String?, pushKey: String, objectKey: String?)
 
+    fun sendUserReaction(roomID: String?, clubId: String?, pushKey: String,userId: String, userReaction: UserReaction)
+    fun unsendUserReaction(roomID: String?, clubId: String?, pushKey: String,userId: String)
+    fun getUserReactionOnMessage(roomID: String?, clubId: String?, pushKey: String,userId: String, completionListener: OnCompleteListener<DataSnapshot>)
+    fun getAllReactionsOnMessage(roomID: String?, clubId: String?, pushKey: String, completionListener: OnCompleteListener<DataSnapshot>)
+
     fun getCurrentChatCount(channelKey: String?, clubId: String?, onCompleteListener: OnCompleteListener<DataSnapshot?>)
 
     fun subscribeToPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener)
@@ -216,6 +230,11 @@ interface TurnipRealTimeApi {
     fun getPollResponseForUser(pollId : String,clubId: String,roomID: String, userId: String, completeListener: OnCompleteListener<DataSnapshot>)
 
     fun getPollDetails(pollId: String, clubId: String, roomId: String, completionListener: OnCompleteListener<DataSnapshot>)
+
+    fun subscribeRoomToMemberCount(channelKey: String?, memberCountListener: ValueEventListener)
+    fun unSubscribeRoomToMemberCount(channelKey: String?, memberCountListener: ValueEventListener)
+
+    fun getRaisedHandMembers(roomId: String,listener : OnCompleteListener<DataSnapshot>)
 
     fun fetchMessagesBeforePushKey(
         channelKey: String,

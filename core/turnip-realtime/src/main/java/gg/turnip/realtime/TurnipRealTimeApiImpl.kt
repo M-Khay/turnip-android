@@ -60,10 +60,22 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
 
     override fun subscribeToAudioRoomChild(
         channelKey: String?,
+        memberCount: Int,
+        userId: String,
         childEventListener: ChildEventListener
     ) {
-        firebaseDatabaseManager.subscribeToAudioRoomChild(channelKey, childEventListener)
+        firebaseDatabaseManager.subscribeToAudioRoomChild(channelKey,memberCount, userId,childEventListener)
     }
+
+    override fun unsubscribeToAudioRoomChild(
+        channelKey: String?,
+        memberCount: Int,
+        userId: String,
+        childEventListener: ChildEventListener
+    ) {
+        firebaseDatabaseManager.unsubscribeToAudioRoomChild(channelKey,memberCount, userId, childEventListener)
+    }
+
 
     override fun subscribeToAudioRoom(
         channelKey: String?,
@@ -77,13 +89,6 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         valueEventListener: ValueEventListener
     ) {
         firebaseDatabaseManager.unsubscribeToAudioRoom(channelKey, valueEventListener)
-    }
-
-    override fun unsubscribeToAudioRoomChild(
-        channelKey: String?,
-        childEventListener: ChildEventListener
-    ) {
-        firebaseDatabaseManager.unsubscribeToAudioRoomChild(channelKey, childEventListener)
     }
 
     override fun subscribeToWatchParty(key: String?, valueEventListener: ValueEventListener) {
@@ -211,6 +216,7 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         firebaseDatabaseManager.sendMessage(roomID, clubId, roomChatMessage)
     }
 
+
     override fun sendImageMessage(
         roomID: String?,
         clubId: String?,
@@ -252,6 +258,27 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
             videoChatMessageData
         )
 
+    }
+
+    override fun sendUserReaction(
+        roomID: String?,
+        clubId: String?,
+        pushKey: String,
+        userId: String,
+        userReaction: UserReaction
+    ) {
+
+        firebaseDatabaseManager.sendUserReaction(roomID, clubId,pushKey,userId, userReaction = userReaction)
+
+    }
+
+    override fun unsendUserReaction(
+        roomID: String?,
+        clubId: String?,
+        pushKey: String,
+        userId: String
+    ) {
+        firebaseDatabaseManager.unsendUserReaction(roomID, clubId,pushKey,userId)
     }
 
     override fun updateImageMessageData(
@@ -469,6 +496,38 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         completionListener: OnCompleteListener<DataSnapshot>
     ) {
         firebaseDatabaseManager.getPollDetails(pollId, clubId, roomId, completionListener)
+    }
+
+    override fun getAllReactionsOnMessage(roomID: String?, clubId: String?, pushKey: String ,completionListener: OnCompleteListener<DataSnapshot>) {
+        firebaseDatabaseManager.getAllReactionsOnMessage(roomID,clubId,pushKey,completionListener)
+
+    }
+
+    override fun getUserReactionOnMessage(roomID: String?, clubId: String?, pushKey: String,userId: String,  completionListener: OnCompleteListener<DataSnapshot>) {
+        firebaseDatabaseManager.getUserReactionOnMessage(
+            roomID,
+            clubId,
+            pushKey,
+            userId,
+            completionListener
+        )
+    }
+    override fun subscribeRoomToMemberCount(
+        channelKey: String?,
+        memberCountListener: ValueEventListener
+    ) {
+        firebaseDatabaseManager.subscribeRoomToMemberCount(channelKey,memberCountListener)
+    }
+
+    override fun unSubscribeRoomToMemberCount(
+        channelKey: String?,
+        memberCountListener: ValueEventListener
+    ) {
+        firebaseDatabaseManager.unSubscribeRoomToMemberCount(channelKey,memberCountListener)
+    }
+
+    override fun getRaisedHandMembers(roomId: String, listener: OnCompleteListener<DataSnapshot>) {
+        firebaseDatabaseManager.getRaisedHandMembers(roomId,listener)
     }
 
     override fun fetchMessagesBeforePushKey(

@@ -5,7 +5,6 @@ import androidx.annotation.Keep
 import kotlinx.android.parcel.Parcelize
 import java.io.Serializable
 
-
 // This is the Object that is pushed onto firebase DB.
 @Keep
 data class ChatMessage(
@@ -21,7 +20,8 @@ data class ChatMessage(
     var objectKey: String? = null,
     var status: String? = null,
     var objectProperties: ObjectProperties? = null,
-    val role:String=""
+    val role:String="",
+    val reactions: HashMap<String,Int>? = null,
 )
 
 @Parcelize
@@ -72,6 +72,14 @@ data class FileChatMessageData(
     val serverTimestamp: Long = 0,
     var pushKey: String?= ""
     )
+
+
+@Keep
+data class UserReaction(val userReaction:HashMap<String,UserReactionValue>?=null)
+
+@Keep
+data class UserReactionValue( val reactionId: String = "reactionId", val userName: String?=null, val userProfilePic: String?=null )
+
 
 @Keep
 enum class ChatMessageType(val value: String) {

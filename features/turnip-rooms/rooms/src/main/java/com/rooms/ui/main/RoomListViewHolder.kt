@@ -11,10 +11,8 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomList.OtherRooms
 import com.rooms.network.data.roomList.Room
-import com.rooms.network.data.roomdetails.ItemType
 import com.rooms.network.data.roomdetails.ItemType.ROOM_ENTRY
 import com.rooms.network.data.roomdetails.RegistrationDetails
-import com.rooms.network.data.roomdetails.RegistrationState
 import com.rooms.ui.bottomSheetDialog.DateTimeUtil
 import kotlinx.android.synthetic.main.fragment_chat_room_with_club_item.view.*
 import kotlinx.android.synthetic.main.fragment_chat_room_without_club_item.view.*
@@ -26,7 +24,6 @@ import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.even
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.poll_tag
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_without_club_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_without_club_item.view.add_members
-import kotlinx.android.synthetic.main.fragment_room_list_all_room_without_club_item.view.iv_cover_image
 import kotlinx.android.synthetic.main.fragment_room_list_header_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.room_image
@@ -34,8 +31,6 @@ import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.room_
 import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.room_member_count
 import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.room_name
 import java.util.*
-import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.registration_fee_tv as registration_fee_tv1
-import kotlinx.android.synthetic.main.fragment_room_list_all_room_without_club_item.view.event_registration_container as event_registration_container1
 
 
 data class RoomSelected(
@@ -276,15 +271,16 @@ class AudioRoomsWithClubViewHolder(
             shareRoomIconSelectedListener(data.name, data.inviteDynamicLink)
         }
         itemView.live.visibility = if (data.watchParty == null) View.GONE else View.VISIBLE
-        itemView.poll_tag.visibility = if (data.activePollList?.isEmpty() == true) View.GONE else View.VISIBLE
-       if( data.details?.coverImageUrl!=null){
-           itemView.cover_image.visibility = View.VISIBLE
-           Glide.with(itemView.context).load(data.details.coverImageUrl)
-               .transform(FitCenter(), GranularRoundedCorners(48f,48f,2f,2f))
+        itemView.poll_tag.visibility =
+            if (data.activePollList?.isEmpty() == true) View.GONE else View.VISIBLE
+        if (data.details?.coverImageUrl != null) {
+            itemView.cover_image.visibility = View.VISIBLE
+            Glide.with(itemView.context).load(data.details.coverImageUrl)
+                .transform(FitCenter(), GranularRoundedCorners(48f, 48f, 2f, 2f))
                 .into(itemView.cover_image)
-        }else{
-           itemView.cover_image.visibility = View.GONE
-       }
+        } else {
+            itemView.cover_image.visibility = View.GONE
+        }
     }
 }
 
@@ -335,18 +331,23 @@ class AudioRoomsWithoutClubViewHolder(
             itemView.event_time_container.visibility = View.GONE
         }
 
-        var roomEntryDetails : RegistrationDetails? = data.registrationDetails?.firstOrNull { it.type == ROOM_ENTRY.value }
+        var roomEntryDetails: RegistrationDetails? =
+            data.registrationDetails?.firstOrNull { it.type == ROOM_ENTRY.value }
         if (roomEntryDetails == null) {
-            itemView.event_registration_container.visibility = View.GONE
+            itemView.event_registration_container_without_club.visibility = View.GONE
         } else {
             roomEntryDetails.let {
                 if (it.limitedInventory) {
-                    itemView.room_member_count.text = "${it.totalInventory - it.inventoryBought}/${it.totalInventory} slots left"
+                    itemView.room_member_count.text =
+                        "${it.totalInventory - it.inventoryBought}/${it.totalInventory} slots left"
                 }
                 if (it.price > 0) {
                     itemView.event_registration_container.visibility = View.VISIBLE
-                    itemView.registration_fee_tv.text =
-                        itemView.context.resources.getString((R.string.entry_amount_text), it.price.toInt())
+                    itemView.registration_fee_tv_without_club.text =
+                        itemView.context.resources.getString(
+                            (R.string.entry_amount_text),
+                            it.price.toInt()
+                        )
                 }
             }
         }
@@ -368,20 +369,19 @@ class AudioRoomsWithoutClubViewHolder(
             shareRoomIconSelectedListener(data.name, data.inviteDynamicLink)
         }
 
-       if( data.details?.coverImageUrl!=null) {
-           itemView.iv_cover_image.visibility = View.VISIBLE
+        if (data.details?.coverImageUrl != null) {
+            itemView.iv_cover_image.visibility = View.VISIBLE
             Glide.with(itemView.context).load(data.details?.coverImageUrl)
-                .transform(FitCenter(), GranularRoundedCorners(48f,48f,2f,2f))
+                .transform(FitCenter(), GranularRoundedCorners(48f, 48f, 2f, 2f))
                 .into(itemView.iv_cover_image)
-        }else{
+        } else {
 
-               itemView.iv_cover_image.visibility = View.GONE
-       }
+            itemView.iv_cover_image.visibility = View.GONE
+        }
 
     }
 
 }
-
 
 
 class ChatRoomsWithClubViewHolder(
@@ -412,7 +412,8 @@ class ChatRoomsWithClubViewHolder(
 //                .into(itemView.findViewById<ImageView>(R.id.club_image))
         }
 
-        itemView.room_member_count.text = if (data.unReadChatCount ?: 0 > 0) "${data.unReadChatCount} unread messages" else null
+        itemView.room_member_count.text =
+            if (data.unReadChatCount ?: 0 > 0) "${data.unReadChatCount} unread messages" else null
 
 
 //        if (data.details?.prizeMoney != null) {
@@ -466,21 +467,21 @@ class ChatRoomsWithClubViewHolder(
         itemView.add_members.setOnClickListener {
             shareRoomIconSelectedListener(data.name, data.inviteDynamicLink)
         }
-        itemView.poll_tag.visibility = if (data.activePollList?.isEmpty() == true) View.GONE else View.VISIBLE
+        itemView.poll_tag.visibility =
+            if (data.activePollList?.isEmpty() == true) View.GONE else View.VISIBLE
 
-        if(data.details?.coverImageUrl!=null) {
+        if (data.details?.coverImageUrl != null) {
             itemView.cover_image_chat_room.visibility = View.VISIBLE
             Glide.with(itemView.context).load(data.details.coverImageUrl)
-                .transform(FitCenter(), GranularRoundedCorners(48f,48f,2f,2f))
+                .transform(FitCenter(), GranularRoundedCorners(48f, 48f, 2f, 2f))
                 .into(itemView.cover_image_chat_room)
-        }else{
+        } else {
             itemView.cover_image_chat_room.visibility = View.GONE
 
         }
 //        itemView.live.visibility = if (data.watchParty == null) View.GONE else View.VISIBLE
     }
 }
-
 
 
 class ChatRoomsWithoutClubViewHolder(
@@ -504,7 +505,8 @@ class ChatRoomsWithoutClubViewHolder(
 
         itemView.room_name.text = roomName
 
-        itemView.room_member_count.text = if (data.unReadChatCount ?: 0 > 0)  "${data.unReadChatCount} unread messages" else null
+        itemView.room_member_count.text =
+            if (data.unReadChatCount ?: 0 > 0) "${data.unReadChatCount} unread messages" else null
 
 //        if (data.details?.prizeMoney != null) {
 //            itemView.event_prize_tv.text = data.details.prizeMoney.toString()
@@ -552,12 +554,12 @@ class ChatRoomsWithoutClubViewHolder(
             shareRoomIconSelectedListener(data.name, data.inviteDynamicLink)
         }
 
-        if(data.details?.coverImageUrl!=null) {
+        if (data.details?.coverImageUrl != null) {
             itemView.iv_cover_image_chat_room.visibility = View.VISIBLE
             Glide.with(itemView.context).load(data.details.coverImageUrl)
-                .transform(FitCenter(), GranularRoundedCorners(48f,48f,2f,2f))
+                .transform(FitCenter(), GranularRoundedCorners(48f, 48f, 2f, 2f))
                 .into(itemView.iv_cover_image_chat_room)
-        }else{
+        } else {
             itemView.iv_cover_image_chat_room.visibility = View.GONE
 
         }
@@ -573,7 +575,6 @@ class RoomsHeadViewHolder(
         itemView.userRegisteredStatetitle.text = data
     }
 }
-
 
 
 class GetStartHeaderViewHolder(

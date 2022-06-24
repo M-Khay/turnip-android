@@ -135,7 +135,7 @@
 
 
     <LinearLayout
-        android:id="@+id/event_registration_container"
+        android:id="@+id/event_registration_container_without_club"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/sixteen_dp"
@@ -154,7 +154,7 @@
             app:layout_constraintTop_toBottomOf="@id/room_image" />
 
         <TextView
-            android:id="@+id/registration_fee_tv"
+            android:id="@+id/registration_fee_tv_without_club"
             style="@style/SpaceMedium14spTurnipWhite"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -174,7 +174,7 @@
         android:layout_marginTop="@dimen/twenty_four_dp"
         android:lineSpacingExtra="4.8sp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/event_registration_container"
+        app:layout_constraintTop_toBottomOf="@id/event_registration_container_without_club"
         tool:text="You and 16 other inside." />
 
 

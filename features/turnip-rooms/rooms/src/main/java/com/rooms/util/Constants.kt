@@ -56,6 +56,8 @@ object Analytics {
     const val PROPERTY_POLL_ID = "poll_id"
     const val PROPERTY_VOTED_STATUS = "voted_status"
     const val PROPERTY_INDEX = "index"
+    const val PROPERTY_POSITION = "position"
+
 
     const val PROPERTY_VALUE_SIGNED_IN = "signed_in"
     const val PROPERTY_VALUE_SIGNED_OUT = "signed_out"

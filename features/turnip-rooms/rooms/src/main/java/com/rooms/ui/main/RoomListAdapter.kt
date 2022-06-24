@@ -35,7 +35,10 @@ class RoomListAdapter(
         return super.getItemId(position)
     }
     override fun onBindViewHolder(holder: BaseViewHolder, position: Int) {
-            holder.bind(roomList[position].data)
+        if (holder is RoomPollItemViewHolder) {
+            holder.setIndex(position.toString())
+        }
+        holder.bind(roomList[position].data)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {

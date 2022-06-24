@@ -25,6 +25,7 @@ import com.rooms.ui.room.polls.PollSelectionListener
 import com.rooms.util.Analytics.PROPERTY_CLUB_ID
 import com.rooms.util.Analytics.PROPERTY_INDEX
 import com.rooms.util.Analytics.PROPERTY_POLL_ID
+import com.rooms.util.Analytics.PROPERTY_POSITION
 import com.rooms.util.Analytics.PROPERTY_ROOM_ID
 import com.rooms.util.Analytics.PROPERTY_STATE
 import com.rooms.util.Analytics.PROPERTY_VALUE_NOT_VOTED
@@ -524,6 +525,11 @@ class RoomPollItemViewHolder(
 
     private var response: UserOption? = null
     private var pollInfoData: PollInfoData? = null
+    private var position : String = "0"
+
+    fun setIndex(dataIndex : String) {
+        position = dataIndex
+    }
 
     override fun bind(data: Any?) {
         response = null
@@ -538,7 +544,7 @@ class RoomPollItemViewHolder(
             }
 
             itemView.share_room.setOnClickListener {
-                shareRoomIconSelectedListener(data.room!!.name!!, data.room!!.inviteDynamicLink!!)
+                shareRoomIconSelectedListener(data.room!!.name!!, data.room.inviteDynamicLink!!)
 
                 pollInfoData?.let {
                     AnalyticsApiImpl.trackOnFirebase(context, TRACK_POLL_CARD_SHARE, listOf(
@@ -546,7 +552,8 @@ class RoomPollItemViewHolder(
                         Property(PROPERTY_ROOM_ID, it.room),
                         Property(PROPERTY_STATE,if (RoomPrefsUtil.getUserId().isEmpty()) PROPERTY_VALUE_SIGNED_OUT else PROPERTY_VALUE_SIGNED_IN),
                         Property(PROPERTY_POLL_ID,it._id),
-                        Property(PROPERTY_VOTED_STATUS, if (response?.option == "") PROPERTY_VALUE_NOT_VOTED else PROPERTY_VALUE_VOTED)
+                        Property(PROPERTY_VOTED_STATUS, if (response?.option == "") PROPERTY_VALUE_NOT_VOTED else PROPERTY_VALUE_VOTED),
+                        Property(PROPERTY_POSITION,position)
                         )
                     )
                 }
@@ -591,7 +598,8 @@ class RoomPollItemViewHolder(
                         Property(PROPERTY_ROOM_ID, it.room),
                         Property(PROPERTY_STATE,if (RoomPrefsUtil.getUserId().isEmpty()) PROPERTY_VALUE_SIGNED_OUT else PROPERTY_VALUE_SIGNED_IN),
                         Property(PROPERTY_POLL_ID,it._id),
-                        Property(PROPERTY_VOTED_STATUS, if (response?.option == "") PROPERTY_VALUE_NOT_VOTED else PROPERTY_VALUE_VOTED)
+                        Property(PROPERTY_VOTED_STATUS, if (response?.option == "") PROPERTY_VALUE_NOT_VOTED else PROPERTY_VALUE_VOTED),
+                        Property(PROPERTY_POSITION,position)
                     )
                     )
                 }
@@ -708,7 +716,9 @@ class RoomPollItemViewHolder(
                     PROPERTY_VOTED_STATUS,
                     if (response?.option == "") PROPERTY_VALUE_NOT_VOTED else PROPERTY_VALUE_VOTED
                 ),
-                Property(PROPERTY_POLL_ID, data._id)
+                Property(PROPERTY_POLL_ID, data._id),
+                Property(PROPERTY_INDEX,position)
+
             )
         )
     }
@@ -802,7 +812,8 @@ class RoomPollItemViewHolder(
         ), Property(PROPERTY_ROOM_ID, data.room),
             Property(PROPERTY_STATE,if (RoomPrefsUtil.getUserId().isEmpty()) PROPERTY_VALUE_SIGNED_OUT else PROPERTY_VALUE_SIGNED_IN),
             Property(PROPERTY_POLL_ID,data._id),
-            Property(PROPERTY_INDEX,index.toString())
+            Property(PROPERTY_INDEX,index.toString()),
+            Property(PROPERTY_POSITION,position)
         ) )
     }
 

@@ -30,8 +30,8 @@
     <string name="login_with_gmail">Login with Gmail</string>
     <string name="signup_with_gmail">Signup with Gmail</string>
     <string name="signup_to_claim_your_audio_room">Signup to claim your audio room</string>
-    <string name="signup_to_claim_club">Signup to claim Club</string>
-    <string name="login_to_claim_club">Login to see Clubs</string>
+    <string name="signup_to_continue">Signup to continue</string>
+    <string name="login_to_conitnue">Login to continue</string>
     <string name="signup_to_claim_club_sub_heading">You need to signup first to access your club</string>
     <string name="terms_and_condition_text">By signing up, you agree to the <a href="https://turnip.gg/terms">Terms  &amp; Conditions </a> and <a href="https://turnip.gg/privacy"> Privacy Policy</a></string>
     <string name="login_to_claim_club_sub_heading">You need to login first to see your clubs</string>
@@ -299,6 +299,7 @@
     <string name="club_coachmark_text2">Access all your created and joined club rooms from here</string>
     <string name="already_a_member">Already a member?</string>
     <string name="login_text">Login</string>
+    <string name="room_page_signup_subtitle">Sign up to attend events, join clubs and personalise feed</string>
     <string name="incoming_payments_notify_text">All incoming payments in this room will go to the club owner’s bank account.</string>
     <string name="minium_payment_hint">Minimum amount ₹2 </string>
 

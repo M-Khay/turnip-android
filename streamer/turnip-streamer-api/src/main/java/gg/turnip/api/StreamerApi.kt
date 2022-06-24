@@ -7,4 +7,6 @@ interface StreamerApi {
     fun launch(activity: Activity)
     fun isStreamRunning() : Boolean
     fun isStreamerFlow(intent: Intent) : Boolean
+    fun onLoginStateChanged()
+
 }

@@ -90,7 +90,8 @@ class ClubRoomsListFragment : Fragment(),
             clubRoomList.adapter = RoomListAdapter(
                 requireContext(),
                 roomListWithType,
-                this
+                this,
+                findNavController().currentDestination?.id
             )
         } else {
             (clubRoomList.adapter as RoomListAdapter).updateRoomListData(roomListWithType)

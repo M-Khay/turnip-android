@@ -53,14 +53,11 @@ data class FileChatMessageData(
 data class Reactions (val item : String, val count : Int)
 
 @Keep
-data class AllUserReactionValue( val userReaction : HashMap<String,UserReaction>?=null )
-
-@Keep
 data class UserReaction(val userReaction:HashMap<String, UserReactionValue>?=null )
 
 @Parcelize
 @Keep
-data class  UserReactionValue(var userId: String="", val reactionId:String="", val userName: String="", val userProfilePic: String="" ):Parcelable
+data class UserReactionValue(var userId: String="", val reactionId:String="", val userName: String="", val userProfilePic: String="" ):Parcelable
 
 @Keep
 data class Download(val downloadState: String, val fileSavedUri: String) : Serializable

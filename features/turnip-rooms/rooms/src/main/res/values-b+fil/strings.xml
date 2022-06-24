@@ -30,8 +30,8 @@
     <string name="login_with_gmail">Mag-login gamit ang Gmail</string>
     <string name="signup_with_gmail">Mag-signup gamit ang Gmail</string>
     <string name="signup_to_claim_your_audio_room">Mag-signup para i-claim ang audio room mo</string>
-    <string name="signup_to_claim_club">Mag-signup para i-claim ang Club</string>
-    <string name="login_to_claim_club">Mag-login para makita ang Clubs</string>
+    <string name="signup_to_continue">Mag-signup para i-claim ang Club</string>
+    <string name="login_to_conitnue">Mag-login para makita ang Clubs</string>
     <string name="signup_to_claim_club_sub_heading">Kailangan mong mag-signup muna para ma-access ang club mo</string>
     <string name="login_to_claim_club_sub_heading">Kailangan mong mag-login muna para makita ang mga club mo</string>
     <string name="signup_now">Mag-signup ngayon</string>

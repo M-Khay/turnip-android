@@ -37,6 +37,7 @@ import gg.turnip.android.`attribution-partner`.AttributionApi
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
 import gg.turnip.android.util.Constants.FCM_TOKEN
+import gg.turnip.api.StreamerApi
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.DownloadState
 import gg.turnip.app.update.UpdateType
@@ -230,6 +231,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                 hideShowLoader(false)
                 saveMeResponse(it.data)
                 App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
+                App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
             }
             is Failed -> {
                 hideShowLoader(false)

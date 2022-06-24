@@ -30,8 +30,8 @@
     <string name="login_with_gmail">Войти с Gmail</string>
     <string name="signup_with_gmail">Регистрация с Gmail</string>
     <string name="signup_to_claim_your_audio_room">Для получения аудиокомнаты требуется регистрация</string>
-    <string name="signup_to_claim_club">Требуется регистрация</string>
-    <string name="login_to_claim_club">Войдите в аккаунт</string>
+    <string name="signup_to_continue">Требуется регистрация</string>
+    <string name="login_to_conitnue">Войдите в аккаунт</string>
     <string name="signup_to_claim_club_sub_heading">Для получения доступа к Клубу требуется регистрация</string>
     <string name="login_to_claim_club_sub_heading">Чтобы видеть Клубы, войдите в аккаунт</string>
     <string name="signup_now">Зарегистрироваться</string>

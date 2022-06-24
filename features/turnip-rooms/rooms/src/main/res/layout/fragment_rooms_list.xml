@@ -100,6 +100,16 @@
             app:layout_constraintTop_toBottomOf="@id/clubList" />
 
         <include
+            android:id="@+id/login_signup_bottom_view"
+            layout="@layout/rooms_login_signup_footer_view"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginBottom="@dimen/sixteen_dp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+           />
+
+        <include
             android:id="@+id/error_view"
             layout="@layout/error_tryagain_state_rooms"
             android:layout_width="match_parent"
@@ -131,6 +141,7 @@
             android:background="@color/turnipBlackOpacity70"
             android:visibility="gone" />
 
+
     <include
         android:id="@+id/create_fab_option"
         layout="@layout/fab_option_view_on_home"
@@ -152,5 +163,6 @@
         app:layout_constraintTop_toBottomOf="@id/ivProfile"
         app:layout_constraintBottom_toBottomOf="parent"
         android:layout_marginTop="@dimen/thirty_two_dp" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

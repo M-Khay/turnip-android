@@ -30,8 +30,8 @@
     <string name="login_with_gmail">เข้าสู่ระบบด้วย Gmail</string>
     <string name="signup_with_gmail">สมัครใช้งานด้วย Gmail</string>
     <string name="signup_to_claim_your_audio_room">สมัครใช้งานเพื่อรับห้องสนทนาเสียงของคุณ</string>
-    <string name="signup_to_claim_club">สมัครเพื่อรับคลับ</string>
-    <string name="login_to_claim_club">เข้าสู่ระบบเพื่อดูคลับ</string>
+    <string name="signup_to_continue">สมัครเพื่อรับคลับ</string>
+    <string name="login_to_conitnue">เข้าสู่ระบบเพื่อดูคลับ</string>
     <string name="signup_to_claim_club_sub_heading">คุณจำเป็นต้องสมัครใช้งานก่อนจึงจะสามารถเข้าถึงคลับของคุณได้</string>
     <string name="login_to_claim_club_sub_heading">คุณจำเป็นต้องเข้าสู่ระบบก่อนจึงจะสามารถมองเห็นคลับของคุณได้</string>
     <string name="signup_now">สมัครเลย</string>

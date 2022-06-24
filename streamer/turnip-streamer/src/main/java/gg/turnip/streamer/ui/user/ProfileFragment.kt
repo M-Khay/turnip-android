@@ -35,12 +35,15 @@ import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.FbConnectHelper
 import gg.turnip.auth.helper.TwitchBrandSignInHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
+import gg.turnip.auth.helper.bottomsheet.SignInDialogFragment
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerNavHostFragment
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.appState.AppEventListener
+import gg.turnip.streamer.appState.UserStateManager
 import gg.turnip.streamer.network.data.kyc.EarningsResponse
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -67,6 +70,11 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
 
     private val streamerSharedViewModel: StreamerSharedViewModel by activityViewModels()
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        UserStateManager.registerAppStateListener(appEventListener)
+
+    }
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -95,6 +103,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
             showLogoutButton()
         }
 
+        tvSignupButton.setOnClickListener(this)
         btnLogout.setOnClickListener(this)
         tvWriteToUs.setOnClickListener(this)
         tvFeedback.setOnClickListener(this)
@@ -112,6 +121,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
     }
 
     private fun wireClickListeners(view: View) {
+
         view.findViewById<AppCompatButton>(R.id.btnGotoRecordings).setOnClickListener {
             openRecordingsFolder()
         }
@@ -161,7 +171,20 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
             .into(ivProfilePic as ImageView)
 
         tvUserName.text = Prefs.getString(Constants.USER_NAME, "Turnip")
-        tvEditName.visibility = if (AuthUtils.isUserTokenPresent()) View.VISIBLE else View.GONE
+
+        if (AuthUtils.isUserTokenPresent()){
+            tvEditName.visibility = View.VISIBLE
+            tvUserName.visibility = View.VISIBLE
+            tvSignupHeading.visibility = View.GONE
+            tvSignupButton.visibility = View.GONE
+
+        }else{
+            tvEditName.visibility = View.GONE
+            tvUserName.visibility = View.GONE
+            tvSignupHeading.visibility = View.VISIBLE
+            tvSignupButton.visibility = View.VISIBLE
+
+        }
     }
 
     override fun onStart() {
@@ -452,11 +475,19 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
         profile_tab_switcher.adapter?.notifyDataSetChanged()
     }
 
+
     override fun onResume() {
         super.onResume()
         showLoggedInView()
         App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
     }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        UserStateManager.removeAppStateListener(appEventListener)
+
+    }
+
 
     private fun configureYTLayout(activity: FragmentActivity, view: View) {
         view.yt.apply {
@@ -743,14 +774,31 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
             R.id.ivBack -> findNavController().popBackStack()
 
             R.id.tvEditName -> findNavController().navigate(R.id.editProfileFragment)
+
+            R.id.tvSignupButton -> initiateLogin(false)
         }
     }
+
+    private fun initiateLogin(isLoggingIn: Boolean) {
+        val loginDialog = SignInDialogFragment.newInstance(isLoggingIn)
+        loginDialog.show(childFragmentManager, "login_fragment")
+    }
+
 
     private fun isStreamModule() =
         requireParentFragment().requireParentFragment() is StreamerNavHostFragment
 
     private fun showLogoutButton() {
         btnLogout.visibility = if (AuthUtils.isUserTokenPresent()) View.VISIBLE else View.GONE
+    }
+
+    val appEventListener = object : AppEventListener {
+        override fun onLoginStateChanged() {
+            if (AuthUtils.isUserTokenPresent()) {
+                sharedViewModel.meData(AuthUtils.getAccessToken())
+            }
+        }
+
     }
 
 }

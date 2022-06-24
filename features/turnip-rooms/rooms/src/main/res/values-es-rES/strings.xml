@@ -30,8 +30,8 @@
     <string name="login_with_gmail">Iniciar sesión con Gmail</string>
     <string name="signup_with_gmail">Regístrate con Gmail</string>
     <string name="signup_to_claim_your_audio_room">Regístrate para reclamar tu audio room</string>
-    <string name="signup_to_claim_club">Regístrate para reclamar Club</string>
-    <string name="login_to_claim_club">Inicia sesión para ver Clubs</string>
+    <string name="signup_to_continue">Regístrate para reclamar Club</string>
+    <string name="login_to_conitnue">Inicia sesión para ver Clubs</string>
     <string name="signup_to_claim_club_sub_heading">Necesitas registrarte para acceder a tu club</string>
     <string name="login_to_claim_club_sub_heading">Necesitas iniciar sesión para ver tus clubs</string>
     <string name="signup_now">Regístrate ahora</string>

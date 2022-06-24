@@ -90,7 +90,6 @@ class RealtimeDatabaseManager {
                 .addChildEventListener(childEventListener)
         }
     }
-
     fun subscribeToRoomImages(
         roomKey: String?,
         clubKey: String?,
@@ -397,7 +396,7 @@ class RealtimeDatabaseManager {
             getUserReactionToObserver(roomID,clubId).ref.child(pushKey).child(userId).setValue(userReaction){error,reference->
                 Log.d(TAG, "SentReaction: $reference $error ")
             }
-            getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).child("reactions").child("U+1F49C").setValue(ServerValue.increment(1))
+            getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).child("reactions").child(":turnip_heart:").setValue(ServerValue.increment(1))
         }
     }
 
@@ -410,10 +409,10 @@ class RealtimeDatabaseManager {
     ) {
 
         if (roomID != null && clubId != null) {
-            getUserReactionToObserver(roomID,clubId).ref.child(pushKey).child(userId).child("userReaction").child("U+1F49C").removeValue{error,reference->
+            getUserReactionToObserver(roomID,clubId).ref.child(pushKey).child(userId).child("userReaction").child(":turnip_heart:").removeValue{error,reference->
                 Log.d(TAG, "SentReaction: $reference $error ")
             }
-            getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).child("reactions").child("U+1F49C").setValue(ServerValue.increment(-1))
+            getRoomChatToObserve(roomID, clubId).ref.child("message").child(pushKey).child("reactions").child(":turnip_heart:").setValue(ServerValue.increment(-1))
         }
     }
 

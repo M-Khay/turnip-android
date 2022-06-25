@@ -554,6 +554,9 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
             }
             repeat(it.size) { count ->
                 val roomActivity = allRoomsList[count]
+                if (roomActivity.room == null) {
+                    roomActivity.room = RoomShortInfo(roomActivity._id,roomActivity.name,roomActivity.inviteDynamicLink,roomActivity.thumbnailUrl,roomActivity.agoraChannel,false)
+                }
                 roomActivity.room?.joined =
                     currentJoinedChannel == roomActivity.agoraChannel
 
@@ -625,7 +628,24 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
                 roomListWithType,
                 this,
                 findNavController().currentDestination?.id,
-                null
+                object : PollSelectionListener {
+                    override fun onOptionSelection(pollId: String, optionId: String) {
+                        pollsViewModel.submitPollResponse(requireContext(),pollId, responseId = optionId )
+                    }
+
+                    override fun deletePoll(pollId: String) {
+                        TODO("Not yet implemented")
+                    }
+
+                    override fun endPoll(pollId: String) {
+                        TODO("Not yet implemented")
+                    }
+
+                    override fun seeResponses(pollId: String) {
+                        TODO("Not yet implemented")
+                    }
+
+                }
             )
         } else {
             (roomList.adapter as RoomListAdapter).updateRoomListData(roomListWithType)
@@ -722,7 +742,7 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
             }
         }
 
-        if (currentlyJoinedRoomInfo != null) {
+        if (currentlyJoinedRoomInfo != null && room != null) {
             val insideRoomNotificationView =
                 InsideRoomHeaderNotificationView(requireContext(), RoomShortInfo(_id = room!!._id,
                     name = room!!.name,inviteDynamicLink = room!!.inviteDynamicLink,

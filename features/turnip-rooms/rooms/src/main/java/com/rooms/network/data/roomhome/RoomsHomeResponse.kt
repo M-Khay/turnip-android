@@ -49,7 +49,7 @@ data class RoomsActivity(
     val responseCount: Int?,
     val description : String?,
     val options : List<PollOptionInfo>?,
-    val room : RoomShortInfo?,
+    var room : RoomShortInfo?,
     val title : String?,
     val userName : String?,
     val profilePic : String?,

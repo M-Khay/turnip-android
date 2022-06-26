@@ -10,21 +10,35 @@
     android:layout_marginEnd="@dimen/four_dp"
     android:layout_marginBottom="@dimen/sixteen_dp">
 
-    <include
-        android:id="@+id/poll_view"
-        layout="@layout/item_home_poll_view"
+
+
+
+
+    <com.facebook.shimmer.ShimmerFrameLayout
+        android:id="@+id/shimmer_view_container"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_width="match_parent"/>
+        app:shimmer_duration="1000"
+        app:shimmer_auto_start="true"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <include
+            android:id="@+id/poll_view"
+            layout="@layout/item_home_poll_view"
+            android:layout_height="wrap_content"
+            android:layout_width="match_parent"/>
+    </com.facebook.shimmer.ShimmerFrameLayout>
 
     <ImageView
         android:id="@+id/room_image"
         android:layout_width="@dimen/twenty_four_dp"
         android:layout_height="@dimen/twenty_four_dp"
-        android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/sixteen_dp"
         android:src="@drawable/ic_avatar"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/poll_view"
+        app:layout_constraintTop_toBottomOf="@id/shimmer_view_container"
         />
 
 
@@ -39,7 +53,7 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="@dimen/twelve_dp"
+        android:layout_marginLeft="@dimen/eight_dp"
         android:id="@+id/title_container"
         app:layout_constraintStart_toEndOf="@id/room_image"
         app:layout_constraintTop_toTopOf="@id/room_image"

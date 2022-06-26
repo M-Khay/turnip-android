@@ -77,7 +77,7 @@ import kotlinx.android.synthetic.main.fragment_rooms_list.*
 import kotlinx.android.synthetic.main.rooms_login_signpu_view.*
 import kotlinx.android.synthetic.main.rooms_login_signup_footer_view.*
 
-class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedListener,
+class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListener,
     ClubListAdapter.ClubListItemSelectedListener,
     AppEventListener, CreateNewRoomDialogFragment.CreateNewRoomListener {
 
@@ -652,6 +652,7 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
             )
             roomList.adapter = roomListAdapter
         } else {
+            roomList.adapter = roomListAdapter
             roomListAdapter?.updateRoomListData(roomListWithType)
         }
     }

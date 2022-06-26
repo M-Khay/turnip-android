@@ -9,7 +9,6 @@ import androidx.core.content.res.ResourcesCompat
 import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import com.rooms.firebaseDatabase.data.PollInfoData
-import com.rooms.firebaseDatabase.data.UserOption
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomhome.RoomShortInfo
 import com.rooms.network.data.roomhome.RoomsActivity
@@ -38,7 +37,15 @@ import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.live
 import kotlinx.android.synthetic.main.fragment_room_list_header_item.view.*
 import kotlinx.android.synthetic.main.item_home_poll_item.view.*
-import kotlinx.android.synthetic.main.item_poll_view.view.*
+import kotlinx.android.synthetic.main.item_home_poll_view.view.*
+import kotlinx.android.synthetic.main.item_poll_view.view.creator_avi
+import kotlinx.android.synthetic.main.item_poll_view.view.creator_name
+import kotlinx.android.synthetic.main.item_poll_view.view.optionsContainer
+import kotlinx.android.synthetic.main.item_poll_view.view.question
+import kotlinx.android.synthetic.main.item_poll_view.view.time
+import kotlinx.android.synthetic.main.item_poll_view.view.vote_count
+import kotlinx.android.synthetic.main.item_poll_view.view.vote_ended_et
+import kotlinx.android.synthetic.main.item_poll_view.view.vote_separator
 import java.util.*
 
 const val TAG = "RoomListViewHolder"
@@ -188,11 +195,11 @@ override fun bind(data: Any?, cardPosition: Int, currentDestinationId: Int?) {
 
             itemView.live.visibility = if (data.watchParty == null) View.GONE else View.VISIBLE
 
-            loadThumbnail(data.thumbnailUrl)
+            loadThumbnail(data.room?.thumbnailUrl)
             updateRoomName(data.room?.name)
             updateClubName(data.club?.name)
 
-            itemView.setOnClickListener {
+            itemView.title_container.setOnClickListener {
                 data.room?.let {
                     itemSelectedListener(
                         RoomSelected(
@@ -221,6 +228,11 @@ override fun bind(data: Any?, cardPosition: Int, currentDestinationId: Int?) {
 
             if (data.pollDetails != null) {
                 drawUI(data.pollDetails!!,cardPosition)
+                itemView.card_content.visibility = View.VISIBLE
+                itemView.shimmer_view_container.hideShimmer()
+            } else {
+                itemView.card_content.visibility = View.INVISIBLE
+                itemView.shimmer_view_container.showShimmer(true)
             }
         }
     }

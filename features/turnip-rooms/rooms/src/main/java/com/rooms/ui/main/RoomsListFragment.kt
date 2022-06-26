@@ -93,6 +93,8 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
     private var userUpdatedRoomList = mutableListOf<RoomsActivity>()
     private var updatedClubsList = mutableListOf<Club>()
 
+    private var roomListAdapter : RoomListAdapter? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         subscribeToPusherChannels()
@@ -455,7 +457,7 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
         })
         pollsViewModel.submitPollResponse.observe(viewLifecycleOwner) {
             if (it is Success<Any>) {
-                roomList.adapter?.notifyDataSetChanged()
+                roomListAdapter?.notifyDataSetChanged()
             }
         }
     }
@@ -622,14 +624,15 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
     }
 
     private fun setRoomListAdapter(roomListWithType: MutableList<RoomsListWithType>) {
-        if (roomList.adapter == null) {
-            roomList.adapter = RoomListAdapter(
+        if (roomListAdapter == null) {
+            roomListAdapter = RoomListAdapter(
                context!!,
                 roomListWithType,
                 this,
                 findNavController().currentDestination?.id,
                 object : PollSelectionListener {
                     override fun onOptionSelection(pollId: String, optionId: String) {
+                        roomListAdapter?.onPollResponseSubmitted(pollId)
                         pollsViewModel.submitPollResponse(requireContext(),pollId, responseId = optionId )
                     }
 
@@ -647,8 +650,9 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
 
                 }
             )
+            roomList.adapter = roomListAdapter
         } else {
-            (roomList.adapter as RoomListAdapter).updateRoomListData(roomListWithType)
+            roomListAdapter?.updateRoomListData(roomListWithType)
         }
     }
 

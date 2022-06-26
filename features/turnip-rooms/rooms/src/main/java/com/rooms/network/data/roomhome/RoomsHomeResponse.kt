@@ -2,6 +2,7 @@ package com.rooms.network.data.roomhome
 
 import android.os.Parcelable
 import androidx.annotation.Keep
+import com.rooms.firebaseDatabase.data.PollInfoData
 import com.rooms.firebaseDatabase.data.PollOptionInfo
 import com.rooms.network.data.roomdetails.RegistrationDetails
 import com.rooms.network.data.roomdetails.RoomDetails
@@ -56,7 +57,8 @@ data class RoomsActivity(
     val startTimestamp : String?,
     var registrationDetails: MutableList<RegistrationDetails>?,
     val unReadChatCount : Int?,
-    val state : String?
+    val state : String?,
+    var pollDetails : PollInfoData?
     ) : Parcelable
 
 @Keep

@@ -49,6 +49,7 @@ import com.rooms.util.*
 import com.rooms.util.Analytics.DRAW_ANNOUNCEMENT
 import com.rooms.util.Analytics.OPEN_ANNOUNCEMENT
 import com.rooms.util.Analytics.RUN_CLUBS_OPEN_ANNOUNCEMENT
+import com.rooms.util.Coachmark
 import com.rooms.util.Coachmark.COACHMARK_1_ROOM_ONBOARDING
 import com.rooms.util.Constants.INVITE_LINK_CODE
 import com.rooms.util.Constants.IS_CLUB_INVITE
@@ -67,10 +68,9 @@ import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.utils.AuthUtils
+import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.Prefs
+import gg.turnip.streamer.utils.LiveEvent
 import kotlinx.android.synthetic.main.error_tryagain_state_rooms.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.*
 import kotlinx.android.synthetic.main.rooms_login_signpu_view.*
@@ -163,9 +163,9 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
         val isClubInvite = Prefs.getBoolean(IS_CLUB_INVITE, false)
         val inviteCode = Prefs.getString(INVITE_LINK_CODE, "")
         if (isClubInvite) {
-            viewModel.joinInvitedClubSilently(inviteCode?:"")
+            viewModel.joinInvitedClubSilently(inviteCode ?: "")
         } else {
-            viewModel.joinInvitedRoomSilently(inviteCode?:"")
+            viewModel.joinInvitedRoomSilently(inviteCode ?: "")
 
         }
 
@@ -345,8 +345,8 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
 
     private fun wireObservers() {
 
-        viewModel.linkSilentlyJoinSuccess.observe(viewLifecycleOwner){
-            if(it){
+        viewModel.linkSilentlyJoinSuccess.observe(viewLifecycleOwner) {
+            if (it) {
                 fetchRoomsList()
             }
         }
@@ -392,24 +392,30 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
 
         viewModel.roomsHomeList.observe(
             viewLifecycleOwner,
-            Observer<StatefulResult<RoomsHomeResponse>> { state ->
+            Observer<StatefulResult<gg.turnip.streamer.utils.LiveEvent<RoomsHomeResponse>>> { state ->
                 when (state) {
-                    is Success<RoomsHomeResponse> -> {
+                    is Success<LiveEvent<RoomsHomeResponse>> -> {
                         room_list_swipe_container.isRefreshing = false
                         Log.d("joinInvitedClub response", state.data.toString())
                         loading_view.visibility = View.GONE
                         error_view.visibility = View.GONE
                         roomList.visibility = View.VISIBLE
                         userUpdatedRoomList.clear()
-                        userUpdatedRoomList.addAll(state.data.data.rooms)
-                        populateRoomList()
+                        val roomsHomeData = state.data.getContentIfNotHandled()
 
-                        updatedClubsList = state.data.data.clubs.toMutableList()
-                        populateClubList()
+                       roomsHomeData?.data?.rooms?.let {
+                            userUpdatedRoomList.addAll(it)
+                            populateRoomList()
+                        }
 
-                        val clubOptions = state.data.data.clubOptions
+                        roomsHomeData?.data?.clubs?.toMutableList()?.let {
+                            updatedClubsList = it
+                            populateClubList()
+                        }
+
+                        val clubOptions = roomsHomeData?.data?.clubOptions
                         val clubIconsList = mutableListOf<ClubIcons>()
-                        clubOptions.iconUrls.forEach {
+                        clubOptions?.iconUrls?.forEach {
                             clubIconsList.add(
                                 ClubIcons(
                                     0,
@@ -418,11 +424,14 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
                                 )
                             )
                         }
-                        viewModel.saveClubIconsListInDB(clubIconsList)
+                        clubIconsList?.let {
 
-                        val roomOptions = state.data.data.roomOptions
+                            viewModel.saveClubIconsListInDB(clubIconsList)
+                        }
+
+                        val roomOptions = roomsHomeData?.data?.roomOptions
                         val roomIconsList = mutableListOf<RoomIcons>()
-                        roomOptions.iconUrls.forEach {
+                        roomOptions?.iconUrls?.forEach {
                             roomIconsList.add(
                                 RoomIcons(
                                     0,
@@ -431,7 +440,9 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
                                 )
                             )
                         }
-                        viewModel.saveRoomIconsListInDB(roomIconsList)
+                        roomIconsList?.let {
+                            viewModel.saveRoomIconsListInDB(roomIconsList)
+                        }
                         setupInAppHeaderNotification()
 
                         if (updatedClubsList.size > 0) {
@@ -448,7 +459,8 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
                     }
                 }
             })
-        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
+        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer
+        {
             onPusherRoomEvent(it.getContentIfNotHandled())
         })
     }
@@ -537,7 +549,7 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
                         "All Rooms"
                     )
                 )
-            }else{
+            } else {
                 roomListWithType.add(
                     RoomsListWithType(
                         RoomType.ALL_ROOMS_HEADER,
@@ -589,12 +601,12 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
             if (AuthUtils.isUserTokenPresent().not()) {
                 login_signup_bottom_view.visibility = View.VISIBLE
                 create_fab.visibility = View.GONE
-                clubList.visibility  = View.GONE
+                clubList.visibility = View.GONE
 
             } else {
                 login_signup_bottom_view.visibility = View.GONE
                 create_fab.visibility = View.VISIBLE
-                clubList.visibility  = View.VISIBLE
+                clubList.visibility = View.VISIBLE
             }
 
             setRoomListAdapter(roomListWithType)
@@ -605,7 +617,7 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
     private fun setRoomListAdapter(roomListWithType: MutableList<RoomsListWithType>) {
         if (roomList.adapter == null) {
             roomList.adapter = RoomListAdapter(
-               context!!,
+                context!!,
                 roomListWithType,
                 this,
                 findNavController().currentDestination?.id
@@ -846,6 +858,7 @@ class RoomsListFragment() : Fragment(), RoomListAdapter.RoomListItemSelectedList
             subscribeToPusherChannels()
             fetchRoomsList()
         }
+
         inviteCode?.let {
             openInviteCode(it)
         }

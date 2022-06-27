@@ -18,6 +18,7 @@ import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.LiveEvent
 import kotlinx.android.synthetic.main.fragment_sneak_peak.*
 
 class SneakPeakFragment : Fragment() {
@@ -54,10 +55,10 @@ class SneakPeakFragment : Fragment() {
 
     }
 
-    private val clubDetailsObserver = Observer<StatefulResult<ClubDetailsResponse>> { state ->
+    private val clubDetailsObserver = Observer<StatefulResult<LiveEvent<ClubDetailsResponse>>> { state ->
         when (state) {
-            is Success<ClubDetailsResponse> -> {
-                clubDetails = state.data.data
+            is Success<LiveEvent<ClubDetailsResponse>> -> {
+                clubDetails = state.data.peekContent().data
                 showSneakPeakInfo()
             }
             is Loading -> {

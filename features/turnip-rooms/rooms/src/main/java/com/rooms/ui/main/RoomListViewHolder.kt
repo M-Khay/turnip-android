@@ -150,7 +150,7 @@ class AudioRoomsWithClubViewHolder(
         if (data.details?.coverImageUrl != null) {
             itemView.cover_image.visibility = View.VISIBLE
             Glide.with(itemView.context).load(data.details.coverImageUrl)
-                .transform(FitCenter(), GranularRoundedCorners(48f, 48f, 2f, 2f))
+                .transform(CenterCrop(), GranularRoundedCorners(48f, 48f, 2f, 2f))
                 .into(itemView.cover_image)
         } else {
             itemView.cover_image.visibility = View.GONE
@@ -251,7 +251,7 @@ class AudioRoomsWithoutClubViewHolder(
         if (data.details?.coverImageUrl != null) {
             itemView.iv_cover_image.visibility = View.VISIBLE
             Glide.with(itemView.context).load(data.details?.coverImageUrl)
-                .transform(FitCenter(), GranularRoundedCorners(48f, 48f, 2f, 2f))
+                .transform(CenterCrop(), GranularRoundedCorners(48f, 48f, 2f, 2f))
                 .into(itemView.iv_cover_image)
         } else {
 
@@ -322,7 +322,7 @@ class ChatRoomsWithClubViewHolder(
         if (data.details?.coverImageUrl != null) {
             itemView.cover_image_chat_room.visibility = View.VISIBLE
             Glide.with(itemView.context).load(data.details.coverImageUrl)
-                .transform(FitCenter(), GranularRoundedCorners(48f, 48f, 2f, 2f))
+                .transform(CenterCrop(), GranularRoundedCorners(48f, 48f, 2f, 2f))
                 .into(itemView.cover_image_chat_room)
         } else {
             itemView.cover_image_chat_room.visibility = View.GONE
@@ -413,7 +413,7 @@ class ChatRoomsWithoutClubViewHolder(
         if (data.details?.coverImageUrl != null) {
             itemView.iv_cover_image_chat_room.visibility = View.VISIBLE
             Glide.with(itemView.context).load(data.details.coverImageUrl)
-                .transform(FitCenter(), GranularRoundedCorners(48f, 48f, 2f, 2f))
+                .transform(CenterCrop(), GranularRoundedCorners(48f, 48f, 2f, 2f))
                 .into(itemView.iv_cover_image_chat_room)
         } else {
             itemView.iv_cover_image_chat_room.visibility = View.GONE

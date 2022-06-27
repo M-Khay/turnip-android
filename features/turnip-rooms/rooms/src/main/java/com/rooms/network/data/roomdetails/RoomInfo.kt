@@ -24,7 +24,7 @@ data class RoomInfo(
     var inviteDynamicLink: String,
     var club: ClubDetails?,
     var rtmToken: String,
-        var details: RoomDetails,
+    var details: RoomDetails?,
     var hasRegistration: Boolean,
     var hasDonation: Boolean,
     @SerializedName("items")

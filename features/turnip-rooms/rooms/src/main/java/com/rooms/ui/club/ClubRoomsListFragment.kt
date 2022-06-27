@@ -27,6 +27,7 @@ import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.LiveEvent
 import kotlinx.android.synthetic.main.fragment_club_rooms_list.*
 
 class ClubRoomsListFragment : Fragment(),
@@ -130,18 +131,20 @@ class ClubRoomsListFragment : Fragment(),
         }
     }
 
-    private val clubDetailsObserver = Observer<StatefulResult<ClubDetailsResponse>> { state ->
+    private val clubDetailsObserver = Observer<StatefulResult<LiveEvent<ClubDetailsResponse>>> { state ->
         when (state) {
-            is Success<ClubDetailsResponse> -> {
+            is Success<LiveEvent<ClubDetailsResponse>> -> {
 //                room_list_swipe_container.isRefreshing = false
-                clubDetails = state.data.data
+                clubDetails = state.data.peekContent().data
 //                nitClubDetailsView()
                 updatedRoomList = clubDetails?.rooms as MutableList<Room>?
                 populateRoomList()
             }
             is Loading -> {
+
             }
             is Failed -> {
+
             }
         }
     }

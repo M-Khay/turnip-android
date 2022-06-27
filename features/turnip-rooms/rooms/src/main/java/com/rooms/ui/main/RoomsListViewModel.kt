@@ -17,6 +17,7 @@ import com.rooms.network.remote.ApiClient
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.*
+import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -34,8 +35,8 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
 
     var userOwnedClubList = mutableListOf<Club>()
 
-    val _roomsHomeList = MutableLiveData<StatefulResult<RoomsHomeResponse>>()
-    val roomsHomeList: LiveData<StatefulResult<RoomsHomeResponse>>
+    val _roomsHomeList = MutableLiveData<StatefulResult<LiveEvent<RoomsHomeResponse>>>()
+    val roomsHomeList: LiveData<StatefulResult<LiveEvent<RoomsHomeResponse>>>
         get() = _roomsHomeList
 
     val _invitedRoomDetails = MutableLiveData<StatefulResult<RoomInviteResponse>>()
@@ -59,7 +60,7 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
         scope.launch(ApiConstant.context) {
             try {
                 val data =
-                    StatefulResponseHandler(_roomsHomeList) { repository.getRoomsHomeList() }.handleResponse(
+                    StatefulResponseHandlerWithLiveEvent(_roomsHomeList) { repository.getRoomsHomeList() }.handleResponse(
                         activity
                     )
                 Log.d("RoomsListResponse", data.toString())

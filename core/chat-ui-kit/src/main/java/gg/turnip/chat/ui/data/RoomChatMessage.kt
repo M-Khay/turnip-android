@@ -1,8 +1,10 @@
 package gg.turnip.chat.ui.data
 
 import android.net.Uri
+import android.os.Parcelable
 import androidx.annotation.Keep
 import gg.turnip.realtime.firebaseDatabase.data.ObjectProperties
+import kotlinx.android.parcel.Parcelize
 import java.io.Serializable
 
 // This is the object used to populate client chat list.
@@ -24,7 +26,9 @@ data class RoomChatMessage(
     var objectProperties: ObjectProperties? = null,
     var download: Download? = null,
     val role:String ="",
-    var isPreviousMine : Boolean = false
+    var isPreviousMine : Boolean = false,
+    val reactions: HashMap<String,Int>? = null,
+    var userReaction : HashMap<String,UserReactionValue>? = null
 ) : Serializable
 
 
@@ -43,6 +47,17 @@ data class FileChatMessageData(
     var pushKey: String?= "",
     var download: Download? = null
     ) : Serializable
+
+
+@Keep
+data class Reactions (val item : String, val count : Int)
+
+@Keep
+data class UserReaction(val userReaction:HashMap<String, UserReactionValue>?=null )
+
+@Parcelize
+@Keep
+data class UserReactionValue(var userId: String="", val reactionId:String="", val userName: String="", val userProfilePic: String="" ):Parcelable
 
 @Keep
 data class Download(val downloadState: String, val fileSavedUri: String) : Serializable

@@ -1,5 +1,6 @@
 package com.rooms.ui.main
 
+import android.content.Context
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
@@ -11,11 +12,14 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomList.OtherRooms
 import com.rooms.network.data.roomList.Room
-import com.rooms.network.data.roomdetails.ItemType
 import com.rooms.network.data.roomdetails.ItemType.ROOM_ENTRY
 import com.rooms.network.data.roomdetails.RegistrationDetails
-import com.rooms.network.data.roomdetails.RegistrationState
 import com.rooms.ui.bottomSheetDialog.DateTimeUtil
+import com.rooms.util.Analytics
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
+import gg.turnip.streamer.utils.AuthUtils
+import gg.turnip.streamer.utils.Constants
 import kotlinx.android.synthetic.main.fragment_chat_room_with_club_item.view.*
 import kotlinx.android.synthetic.main.fragment_chat_room_without_club_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.*
@@ -26,7 +30,6 @@ import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.even
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.poll_tag
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_without_club_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_without_club_item.view.add_members
-import kotlinx.android.synthetic.main.fragment_room_list_all_room_without_club_item.view.iv_cover_image
 import kotlinx.android.synthetic.main.fragment_room_list_header_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.room_image
@@ -34,8 +37,6 @@ import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.room_
 import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.room_member_count
 import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.room_name
 import java.util.*
-import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.registration_fee_tv as registration_fee_tv1
-import kotlinx.android.synthetic.main.fragment_room_list_all_room_without_club_item.view.event_registration_container as event_registration_container1
 
 
 data class RoomSelected(
@@ -46,152 +47,16 @@ data class RoomSelected(
     val clubId: String?
 )
 
-class MyRoomsViewHolder(
-    itemView: View,
-    val itemSelectedListener: (roomSelected: RoomSelected?) -> Unit
-) : BaseViewHolder(itemView) {
-    override fun bind(data: Any?) {
-        data?.let { data ->
-            val data = data as Room
-            Glide.with(itemView.context).load(data.thumbnailUrl)
-                .transform(CenterCrop(), RoundedCorners(48))
-                .into(itemView.room_image)
-            val roomName =
-                data.name.substring(0, 1).toUpperCase(Locale.ROOT) + data.name.substring(1)
-                    .toLowerCase(
-                        Locale.ROOT
-                    )
-            itemView.room_name.text = roomName
-
-            if (data.memberCount > 0) {
-                itemView.room_member_count.text =
-                    when (data.memberCount) {
-                        1 -> if (data.joined) "You are inside " else "1 person inside"
-                        2 -> if (data.joined) "You and ${data.memberCount - 1} other inside" else "${data.memberCount} people inside"
-                        else -> if (data.joined) "You and ${data.memberCount - 1} others inside" else "${data.memberCount} people inside"
-                    }
-                itemView.run {
-                    room_members_placeholder.visibility = View.GONE
-                    room_members_thumbnail.visibility = View.VISIBLE
-                }
-                data.members?.let {
-                    repeat(if (data.members.size < 4) data.members.size else 4) {
-                        when (it) {
-                            0 -> {
-                                itemView.room_members_thumbnail.findViewById<ImageView>(R.id.group_member_thumbnail_1).visibility =
-                                    View.VISIBLE
-                                Glide.with(itemView.context).load(data.members[it].profilePicUrl)
-                                    .transform(CenterCrop(), RoundedCorners(48))
-                                    .into(itemView.room_members_thumbnail.findViewById(R.id.group_member_thumbnail_1))
-                            }
-                            1 -> {
-                                itemView.room_members_thumbnail.findViewById<ImageView>(R.id.group_member_thumbnail_2).visibility =
-                                    View.VISIBLE
-                                Glide.with(itemView.context).load(data.members[it].profilePicUrl)
-                                    .transform(CenterCrop(), RoundedCorners(48))
-                                    .into(itemView.room_members_thumbnail.findViewById(R.id.group_member_thumbnail_2))
-                            }
-                            2 -> {
-                                itemView.room_members_thumbnail.findViewById<ImageView>(R.id.group_member_thumbnail_3).visibility =
-                                    View.VISIBLE
-                                Glide.with(itemView.context).load(data.members[it].profilePicUrl)
-                                    .transform(CenterCrop(), RoundedCorners(48))
-                                    .into(itemView.room_members_thumbnail.findViewById(R.id.group_member_thumbnail_3))
-                            }
-                            3 -> {
-                                itemView.room_members_thumbnail.findViewById<ImageView>(R.id.group_member_thumbnail_4).visibility =
-                                    View.VISIBLE
-                                Glide.with(itemView.context).load(data.members[it].profilePicUrl)
-                                    .transform(CenterCrop(), RoundedCorners(48))
-                                    .into(itemView.room_members_thumbnail.findViewById(R.id.group_member_thumbnail_4))
-                            }
-                        }
-                    }
-                }
-            } else {
-                itemView.room_members_placeholder.setImageResource(R.drawable.ic_empty_room)
-                itemView.room_member_count.text = "No one's inside"
-            }
-            itemView.enter_button_text.text =
-                itemView.context.resources.getString(R.string.enter_button_text)
-
-            itemView.room_joined_indicator.visibility =
-                if (data.joined) View.VISIBLE else View.GONE
-
-
-        }
-
-        itemView.setOnClickListener {
-            if (data == null) {
-                itemSelectedListener(null)
-            } else {
-                val roomData = data as Room
-                itemSelectedListener(
-                    RoomSelected(
-                        roomData._id,
-                        roomData.agoraChannel,
-                        roomData.name,
-                        roomData.thumbnailUrl,
-                        roomData.club?._id
-                    )
-                )
-            }
-
-        }
-    }
-}
-
-class OtherRoomsViewHolder(
-    itemView: View,
-    val itemSelectedListener: (roomSelected: RoomSelected) -> Unit
-) : BaseViewHolder(itemView) {
-    override fun bind(data: Any?) {
-        val data = data as OtherRooms
-
-        Glide.with(itemView.context).load(data.thumbnailUrl)
-            .transform(CenterCrop(), RoundedCorners(48))
-            .into(itemView.room_image)
-        itemView.room_name.text = data.name
-
-        if (data.memberCount > 0) {
-            itemView.room_member_count.text =
-                when (data.memberCount) {
-                    1 -> if (data.joined) "You are inside " else "1 person inside"
-                    2 -> if (data.joined) "You and ${data.memberCount - 1} other inside" else "${data.memberCount} people inside"
-                    else -> if (data.joined) "You and ${data.memberCount - 1} others inside" else "${data.memberCount} people inside"
-                }
-        } else {
-            itemView.room_member_count.text = "No one's inside"
-        }
-
-        if (data.joined) itemView.room_joined_indicator.visibility =
-            View.VISIBLE else itemView.room_joined_indicator.visibility = View.GONE
-
-        itemView.setOnClickListener {
-            data?.let {
-                val roomData = data as OtherRooms
-                itemSelectedListener(
-                    RoomSelected(
-                        roomData._id,
-                        roomData.agoraChannel,
-                        roomData.name,
-                        roomData.thumbnailUrl,
-                        ""
-                    )
-                )
-            }
-        }
-    }
-}
-
 
 class AudioRoomsWithClubViewHolder(
     itemView: View,
     val itemSelectedListener: (roomSelected: RoomSelected) -> Unit,
     val shareRoomIconSelectedListener: (roomName: String, inviteDynamicLink: String) -> Unit
-) : BaseViewHolder(itemView) {
-    override fun bind(data: Any?) {
+) : RoomListBaseViewHolder(itemView) {
+    override fun bind(data: Any?,position: Int,currentDestinationId: Int?) {
+
         val data = data as Room
+        sendAudioRoomCardImpressionEvent(itemView.context,data,position,currentDestinationId)
 
         Glide.with(itemView.context).load(data.thumbnailUrl)
             .transform(CenterCrop(), RoundedCorners(48))
@@ -261,6 +126,8 @@ class AudioRoomsWithClubViewHolder(
         itemView.setOnClickListener {
             data?.let {
                 val roomData = data as Room
+                sendAudioRoomCardClickEvent(itemView.context,roomData,position,currentDestinationId)
+
                 itemSelectedListener(
                     RoomSelected(
                         roomData._id,
@@ -273,18 +140,21 @@ class AudioRoomsWithClubViewHolder(
             }
         }
         itemView.add_members.setOnClickListener {
+            sendShareAudioRoomEvent(itemView.context,data,position,currentDestinationId)
+
             shareRoomIconSelectedListener(data.name, data.inviteDynamicLink)
         }
         itemView.live.visibility = if (data.watchParty == null) View.GONE else View.VISIBLE
-        itemView.poll_tag.visibility = if (data.activePollList?.isEmpty() == true) View.GONE else View.VISIBLE
-       if( data.details?.coverImageUrl!=null){
-           itemView.cover_image.visibility = View.VISIBLE
-           Glide.with(itemView.context).load(data.details.coverImageUrl)
-               .transform(FitCenter(), GranularRoundedCorners(48f,48f,2f,2f))
+        itemView.poll_tag.visibility =
+            if (data.activePollList?.isEmpty() == true) View.GONE else View.VISIBLE
+        if (data.details?.coverImageUrl != null) {
+            itemView.cover_image.visibility = View.VISIBLE
+            Glide.with(itemView.context).load(data.details.coverImageUrl)
+                .transform(FitCenter(), GranularRoundedCorners(48f, 48f, 2f, 2f))
                 .into(itemView.cover_image)
-        }else{
-           itemView.cover_image.visibility = View.GONE
-       }
+        } else {
+            itemView.cover_image.visibility = View.GONE
+        }
     }
 }
 
@@ -293,9 +163,10 @@ class AudioRoomsWithoutClubViewHolder(
     itemView: View,
     val itemSelectedListener: (roomSelected: RoomSelected) -> Unit,
     val shareRoomIconSelectedListener: (roomName: String, inviteDynamicLink: String) -> Unit
-) : BaseViewHolder(itemView) {
-    override fun bind(data: Any?) {
+) : RoomListBaseViewHolder(itemView) {
+    override fun bind(data: Any?,position: Int,currentDestinationId: Int?) {
         val data = data as Room
+        sendAudioRoomCardImpressionEvent(itemView.context,data,position,currentDestinationId)
 
         Glide.with(itemView.context).load(data.thumbnailUrl)
             .transform(CenterCrop(), RoundedCorners(48))
@@ -335,23 +206,30 @@ class AudioRoomsWithoutClubViewHolder(
             itemView.event_time_container.visibility = View.GONE
         }
 
-        var roomEntryDetails : RegistrationDetails? = data.registrationDetails?.firstOrNull { it.type == ROOM_ENTRY.value }
+        var roomEntryDetails: RegistrationDetails? =
+            data.registrationDetails?.firstOrNull { it.type == ROOM_ENTRY.value }
         if (roomEntryDetails == null) {
-            itemView.event_registration_container.visibility = View.GONE
+            itemView.event_registration_container_without_club.visibility = View.GONE
         } else {
             roomEntryDetails.let {
                 if (it.limitedInventory) {
-                    itemView.room_member_count.text = "${it.totalInventory - it.inventoryBought}/${it.totalInventory} slots left"
+                    itemView.room_member_count.text =
+                        "${it.totalInventory - it.inventoryBought}/${it.totalInventory} slots left"
                 }
                 if (it.price > 0) {
-                    itemView.event_registration_container.visibility = View.VISIBLE
-                    itemView.registration_fee_tv.text =
-                        itemView.context.resources.getString((R.string.entry_amount_text), it.price.toInt())
+                    itemView.event_registration_container_without_club.visibility = View.VISIBLE
+                    itemView.registration_fee_tv_without_club.text =
+                        itemView.context.resources.getString(
+                            (R.string.entry_amount_text),
+                            it.price.toInt()
+                        )
                 }
             }
         }
 
         itemView.setOnClickListener {
+            sendAudioRoomCardClickEvent(itemView.context,data,position,currentDestinationId)
+
             data?.let {
                 itemSelectedListener(
                     RoomSelected(
@@ -365,32 +243,35 @@ class AudioRoomsWithoutClubViewHolder(
             }
         }
         itemView.add_members.setOnClickListener {
+            sendShareAudioRoomEvent(itemView.context,data,position,currentDestinationId)
+
             shareRoomIconSelectedListener(data.name, data.inviteDynamicLink)
         }
 
-       if( data.details?.coverImageUrl!=null) {
-           itemView.iv_cover_image.visibility = View.VISIBLE
+        if (data.details?.coverImageUrl != null) {
+            itemView.iv_cover_image.visibility = View.VISIBLE
             Glide.with(itemView.context).load(data.details?.coverImageUrl)
-                .transform(FitCenter(), GranularRoundedCorners(48f,48f,2f,2f))
+                .transform(FitCenter(), GranularRoundedCorners(48f, 48f, 2f, 2f))
                 .into(itemView.iv_cover_image)
-        }else{
+        } else {
 
-               itemView.iv_cover_image.visibility = View.GONE
-       }
+            itemView.iv_cover_image.visibility = View.GONE
+        }
 
     }
 
 }
 
 
-
 class ChatRoomsWithClubViewHolder(
     itemView: View,
     val itemSelectedListener: (roomSelected: RoomSelected) -> Unit,
     val shareRoomIconSelectedListener: (roomName: String, inviteDynamicLink: String) -> Unit
-) : BaseViewHolder(itemView) {
-    override fun bind(data: Any?) {
+) : RoomListBaseViewHolder(itemView) {
+    override fun bind(data: Any?,position: Int,currentDestinationId: Int?) {
         val data = data as Room
+
+        sendChatRoomCardImpressionEvent(itemView.context,data,position,currentDestinationId)
 
         Glide.with(itemView.context).load(data.thumbnailUrl)
             .transform(CenterCrop(), RoundedCorners(48))
@@ -412,44 +293,12 @@ class ChatRoomsWithClubViewHolder(
 //                .into(itemView.findViewById<ImageView>(R.id.club_image))
         }
 
-        itemView.room_member_count.text = if (data.unReadChatCount ?: 0 > 0) "${data.unReadChatCount} unread messages" else null
+        itemView.room_member_count.text =
+            if (data.unReadChatCount ?: 0 > 0) "${data.unReadChatCount} unread messages" else null
 
-
-//        if (data.details?.prizeMoney != null) {
-//            itemView.event_prize_tv.text = data.details.prizeMoney.toString()
-//            itemView.event_price_container.visibility = View.VISIBLE
-//        } else {
-//            itemView.event_price_container.visibility = View.GONE
-//        }
-//        if (data.details?.eventTime != null) {
-//            itemView.event_time_tv.text = DateTimeUtil.getFormattedDateTime(data.details.eventTime)
-//            itemView.event_time_container.visibility = View.VISIBLE
-//        } else {
-//            itemView.event_time_container.visibility = View.GONE
-//        }
-
-
-//        var roomEntryDetails: RegistrationDetails? =
-//            data.registrationDetails?.firstOrNull { it.type == ROOM_ENTRY.value }
-//        if (roomEntryDetails == null) {
-//            itemView.event_registration_container.visibility = View.GONE
-//        } else {
-//            roomEntryDetails.let {
-//                if (it.limitedInventory) {
-//                    itemView.room_member_count.text =
-//                        "${it.totalInventory - it.inventoryBought}/${it.totalInventory} slots left"
-//                }
-//                if (it.price > 0) {
-//                    itemView.event_registration_container.visibility = View.VISIBLE
-//                    itemView.registration_fee_tv.text =
-//                        itemView.context.resources.getString(
-//                            (R.string.entry_amount_text),
-//                            it.price.toInt()
-//                        )
-//                }
-//            }
-//        }
         itemView.setOnClickListener {
+            sendChatRoomCardClickEvent(itemView.context,data,position,currentDestinationId)
+
             data?.let {
                 val roomData = data as Room
                 itemSelectedListener(
@@ -464,16 +313,18 @@ class ChatRoomsWithClubViewHolder(
             }
         }
         itemView.add_members.setOnClickListener {
+            sendShareChatRoomEvent(itemView.context,data,position,currentDestinationId)
             shareRoomIconSelectedListener(data.name, data.inviteDynamicLink)
         }
-        itemView.poll_tag.visibility = if (data.activePollList?.isEmpty() == true) View.GONE else View.VISIBLE
+        itemView.poll_tag.visibility =
+            if (data.activePollList?.isEmpty() == true) View.GONE else View.VISIBLE
 
-        if(data.details?.coverImageUrl!=null) {
+        if (data.details?.coverImageUrl != null) {
             itemView.cover_image_chat_room.visibility = View.VISIBLE
             Glide.with(itemView.context).load(data.details.coverImageUrl)
-                .transform(FitCenter(), GranularRoundedCorners(48f,48f,2f,2f))
+                .transform(FitCenter(), GranularRoundedCorners(48f, 48f, 2f, 2f))
                 .into(itemView.cover_image_chat_room)
-        }else{
+        } else {
             itemView.cover_image_chat_room.visibility = View.GONE
 
         }
@@ -482,14 +333,15 @@ class ChatRoomsWithClubViewHolder(
 }
 
 
-
 class ChatRoomsWithoutClubViewHolder(
     itemView: View,
     val itemSelectedListener: (roomSelected: RoomSelected) -> Unit,
     val shareRoomIconSelectedListener: (roomName: String, inviteDynamicLink: String) -> Unit
-) : BaseViewHolder(itemView) {
-    override fun bind(data: Any?) {
+) : RoomListBaseViewHolder(itemView) {
+    override fun bind(data: Any?,position: Int,currentDestinationId: Int?) {
         val data = data as Room
+        sendChatRoomCardImpressionEvent(itemView.context,data,position,currentDestinationId)
+
 
         Glide.with(itemView.context).load(data.thumbnailUrl)
             .transform(CenterCrop(), RoundedCorners(48))
@@ -504,7 +356,8 @@ class ChatRoomsWithoutClubViewHolder(
 
         itemView.room_name.text = roomName
 
-        itemView.room_member_count.text = if (data.unReadChatCount ?: 0 > 0)  "${data.unReadChatCount} unread messages" else null
+        itemView.room_member_count.text =
+            if (data.unReadChatCount ?: 0 > 0) "${data.unReadChatCount} unread messages" else null
 
 //        if (data.details?.prizeMoney != null) {
 //            itemView.event_prize_tv.text = data.details.prizeMoney.toString()
@@ -536,6 +389,9 @@ class ChatRoomsWithoutClubViewHolder(
 //        }
 
         itemView.setOnClickListener {
+
+            sendChatRoomCardClickEvent(itemView.context,data,position,currentDestinationId)
+
             data?.let {
                 itemSelectedListener(
                     RoomSelected(
@@ -549,26 +405,30 @@ class ChatRoomsWithoutClubViewHolder(
             }
         }
         itemView.add_members.setOnClickListener {
+            sendShareChatRoomEvent(itemView.context,data,position,currentDestinationId)
+
             shareRoomIconSelectedListener(data.name, data.inviteDynamicLink)
         }
 
-        if(data.details?.coverImageUrl!=null) {
+        if (data.details?.coverImageUrl != null) {
             itemView.iv_cover_image_chat_room.visibility = View.VISIBLE
             Glide.with(itemView.context).load(data.details.coverImageUrl)
-                .transform(FitCenter(), GranularRoundedCorners(48f,48f,2f,2f))
+                .transform(FitCenter(), GranularRoundedCorners(48f, 48f, 2f, 2f))
                 .into(itemView.iv_cover_image_chat_room)
-        }else{
+        } else {
             itemView.iv_cover_image_chat_room.visibility = View.GONE
 
         }
+
     }
+
 }
 
 
 class RoomsHeadViewHolder(
     itemView: View
-) : BaseViewHolder(itemView) {
-    override fun bind(data: Any?) {
+) : RoomListBaseViewHolder(itemView) {
+    override fun bind(data: Any?,position: Int,currentDestinationId: Int?) {
         val data = data as String
         itemView.userRegisteredStatetitle.text = data
     }
@@ -576,18 +436,156 @@ class RoomsHeadViewHolder(
 
 
 
-class GetStartHeaderViewHolder(
-    itemView: View
-) : BaseViewHolder(itemView) {
-    override fun bind(data: Any?) {
+fun sendAudioRoomCardClickEvent(context: Context, data: Room?, position: Int, currentDestinationId: Int?){
+    when(currentDestinationId){
+        R.id.roomsListFragment->{
+            val properties = listOf<Property>(
+                Property("club_id", data?.club?._id ?: ""),
+                Property("room_id", data?._id?:""),
+                Property("position", position.toString()?:"0"),
+                Property("state", if( AuthUtils.isUserTokenPresent()) "signed_in" else "signed_out")
+                )
+            AnalyticsApiImpl.trackOnFirebase(context, Analytics.TA_CLICK_AUDIO_ROOM_CARD_HOME, properties)
+        }
 
+    R.id.clubDetailsFragment->{
+        val properties = listOf<Property>(
+            Property("club_id", data?.club?._id ?: ""),
+            Property("room_id", data?._id?:""),
+            Property("position", position.toString()?:"0"),
+            Property("state", if( AuthUtils.isUserTokenPresent()) "signed_in" else "signed_out")
+        )
+        AnalyticsApiImpl.trackOnFirebase(context, Analytics.TA_CLICK_AUDIO_ROOM_CARD_CLUB, properties)
+    }
     }
 }
 
 
-class RoomsFooterViewHolder(
-    itemView: View
-) : BaseViewHolder(itemView) {
-    override fun bind(data: Any?) {
+fun sendAudioRoomCardImpressionEvent(context: Context, data: Room?,position: Int, currentDestinationId: Int?){
+    when(currentDestinationId){
+        R.id.roomsListFragment->{
+            val properties = listOf<Property>(
+                Property("club_id", data?.club?._id ?: ""),
+                Property("room_id", data?._id?:""),
+                Property("position", position.toString()?:"0"),
+                Property("state", if( AuthUtils.isUserTokenPresent()) "signed_in" else "signed_out")
+            )
+            AnalyticsApiImpl.trackOnFirebase(context, Analytics.TA_VIEW_AUDIO_ROOM_CARD_HOME, properties)
+        }
+
+        R.id.clubDetailsFragment->{
+            val properties = listOf<Property>(
+                Property("club_id", data?.club?._id ?: ""),
+                Property("room_id", data?._id?:""),
+                Property("position", position.toString()?:"0"),
+                Property("state", if( AuthUtils.isUserTokenPresent()) "signed_in" else "signed_out")
+            )
+            AnalyticsApiImpl.trackOnFirebase(context, Analytics.TA_VIEW_AUDIO_ROOM_CARD_CLUB, properties)
+        }
+
     }
 }
+
+fun sendShareAudioRoomEvent(context: Context, data: Room?,position: Int, currentDestinationId: Int?){
+    when(currentDestinationId){
+        R.id.roomsListFragment->{
+            val properties = listOf<Property>(
+                Property("club_id", data?.club?._id ?: ""),
+                Property("room_id", data?._id?:""),
+                Property("position", position.toString()?:"0"),
+                Property("state", if( AuthUtils.isUserTokenPresent()) "signed_in" else "signed_out")
+            )
+            AnalyticsApiImpl.trackOnFirebase(context, Analytics.TA_SHARE_AUDIO_ROOM_CARD_HOME, properties)
+        }
+
+        R.id.clubDetailsFragment->{
+            val properties = listOf<Property>(
+                Property("club_id", data?.club?._id ?: ""),
+                Property("room_id", data?._id?:""),
+                Property("position", position.toString()?:"0"),
+                Property("state", if( AuthUtils.isUserTokenPresent()) "signed_in" else "signed_out")
+            )
+            AnalyticsApiImpl.trackOnFirebase(context, Analytics.TA_SHARE_AUDIO_ROOM_CARD_CLUB, properties)
+        }
+
+    }
+}
+
+fun sendChatRoomCardClickEvent(context: Context, data: Room?,position: Int, currentDestinationId: Int?){
+    when(currentDestinationId){
+        R.id.roomsListFragment->{
+            val properties = listOf<Property>(
+                Property("club_id", data?.club?._id ?: ""),
+                Property("room_id", data?._id?:""),
+                Property("position", position.toString()?:"0"),
+                Property("state", if( AuthUtils.isUserTokenPresent()) "signed_in" else "signed_out")
+            )
+            AnalyticsApiImpl.trackOnFirebase(context, Analytics.TA_CLICK_CHAT_ROOM_CARD_HOME, properties)
+        }
+
+        R.id.clubDetailsFragment->{
+            val properties = listOf<Property>(
+                Property("club_id", data?.club?._id ?: ""),
+                Property("room_id", data?._id?:""),
+                Property("position", position.toString()?:"0"),
+                Property("state", if( AuthUtils.isUserTokenPresent()) "signed_in" else "signed_out")
+            )
+            AnalyticsApiImpl.trackOnFirebase(context, Analytics.TA_CLICK_CHAT_ROOM_CARD_CLUB, properties)
+        }
+
+    }
+}
+
+fun sendChatRoomCardImpressionEvent(context: Context, data: Room?,position: Int, currentDestinationId: Int?){
+    when(currentDestinationId){
+        R.id.roomsListFragment->{
+            val properties = listOf<Property>(
+                Property("club_id", data?.club?._id ?: ""),
+                Property("room_id", data?._id?:""),
+                Property("position", position.toString()?:"0"),
+                Property("state", if( AuthUtils.isUserTokenPresent()) "signed_in" else "signed_out")
+            )
+            AnalyticsApiImpl.trackOnFirebase(context, Analytics.TA_VIEW_CHAT_ROOM_CARD_HOME, properties)
+        }
+
+        R.id.clubDetailsFragment->{
+            val properties = listOf<Property>(
+                Property("club_id", data?.club?._id ?: ""),
+                Property("room_id", data?._id?:""),
+                Property("position", position.toString()?:"0"),
+                Property("state", if( AuthUtils.isUserTokenPresent()) "signed_in" else "signed_out")
+            )
+            AnalyticsApiImpl.trackOnFirebase(context, Analytics.TA_VIEW_CHAT_ROOM_CARD_CLUB, properties)
+        }
+
+    }
+
+}
+
+fun sendShareChatRoomEvent(context: Context, data: Room?,position: Int, currentDestinationId: Int?){
+    when(currentDestinationId){
+        R.id.roomsListFragment->{
+            val properties = listOf<Property>(
+                Property("club_id", data?.club?._id ?: ""),
+                Property("room_id", data?._id?:""),
+                Property("position", position.toString()?:"0"),
+                Property("state", if( AuthUtils.isUserTokenPresent()) "signed_in" else "signed_out")
+            )
+            AnalyticsApiImpl.trackOnFirebase(context, Analytics.TA_SHARE_CHAT_ROOM_CARD_HOME, properties)
+        }
+
+        R.id.clubDetailsFragment->{
+            val properties = listOf<Property>(
+                Property("club_id", data?.club?._id ?: ""),
+                Property("room_id", data?._id?:""),
+                Property("position", position.toString()?:"0"),
+                Property("state", if( AuthUtils.isUserTokenPresent()) "signed_in" else "signed_out")
+            )
+            AnalyticsApiImpl.trackOnFirebase(context, Analytics.TA_SHARE_CHAT_ROOM_CARD_CLUB, properties)
+        }
+
+    }
+
+}
+
+

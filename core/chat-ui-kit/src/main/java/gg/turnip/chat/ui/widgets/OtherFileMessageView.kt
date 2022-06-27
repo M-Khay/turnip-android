@@ -188,6 +188,8 @@ class OtherFileMessageView @JvmOverloads constructor(
             binding!!.message.visibility = View.GONE
             binding!!.fileViewContainer.visibility = View.VISIBLE
         }
+        binding!!.rvEmojiReactionList.visibility = if(message?.reactions != null ) View.VISIBLE else View.GONE
+
     }
 
     private val fileDataValueEventListener: ValueEventListener = object : ValueEventListener {

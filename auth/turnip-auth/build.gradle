@@ -28,7 +28,11 @@ android {
 }
 
 dependencies {
+
     implementation fileTree(dir: 'libs', include: ['*.jar'])
+
+    implementation project(':core:turnip-app-style')
+
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
     implementation 'androidx.appcompat:appcompat:1.1.0'
     implementation 'androidx.core:core-ktx:1.2.0'
@@ -38,6 +42,7 @@ dependencies {
     implementation 'androidx.browser:browser:1.0.0'
 
     implementation project(':core:turnip-analytics')
+    implementation 'com.google.android.material:material:1.6.0'
 
 
     testImplementation 'junit:junit:4.12'

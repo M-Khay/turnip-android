@@ -90,7 +90,8 @@ class ClubRoomsListFragment : Fragment(),
             clubRoomList.adapter = RoomListAdapter(
                 requireContext(),
                 roomListWithType,
-                this
+                this,
+                findNavController().currentDestination?.id
             )
         } else {
             (clubRoomList.adapter as RoomListAdapter).updateRoomListData(roomListWithType)
@@ -186,6 +187,7 @@ class ClubRoomsListFragment : Fragment(),
     }
 
     override fun onRoomSelected(roomSelected: RoomSelected?, isNewleCreatedRoom: Boolean) {
+
         roomSelected?.let {
             if (AudioRoomCommonUtils.isInAnotherRoom(roomSelected.agoraChannel)) {
                 showSwitchChannelDialog(roomSelected, isNewleCreatedRoom)

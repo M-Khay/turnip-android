@@ -7,6 +7,10 @@ import androidx.databinding.ViewDataBinding;
 
 import java.util.List;
 
+import gg.turnip.chat.ui.data.Reactions;
+import gg.turnip.chat.ui.interfaces.OnItemClickListener;
+import gg.turnip.chat.ui.interfaces.OnItemLongClickListener;
+
 /**
  * A ViewHolder describes an item view and Message about its place within the RecyclerView.
  */
@@ -18,19 +22,17 @@ public abstract class GroupChannelMessageViewHolder extends MessageViewHolder {
     GroupChannelMessageViewHolder(@NonNull ViewDataBinding binding) {
         super(binding);
     }
-//
-//    /**
-//     * Sets message reaction data.
-//     *
-//     * @param reactionList List of reactions which the message has.
-//     * @param emojiReactionClickListener The callback to be invoked when the emoji reaction is clicked and held.
-//     * @param emojiReactionLongClickListener The callback to be invoked when the emoji reaction is long clicked and held.
-//     * @param moreButtonClickListener The callback to be invoked when the emoji reaction more button is clicked and held.
-//     * @since 1.1.0
-//     */
-//    abstract public void setEmojiReaction(List<Reaction> reactionList,
-//                                          OnItemClickListener<String> emojiReactionClickListener,
-//                                          OnItemLongClickListener<String> emojiReactionLongClickListener,
-//                                          View.OnClickListener moreButtonClickListener);
+
+    /**
+     * Sets message reaction data.
+     *
+     * @param reactionList List of reactions which the message has.
+     * @param emojiReactionClickListener The callback to be invoked when the emoji reaction is clicked and held.
+     * @param emojiReactionLongClickListener The callback to be invoked when the emoji reaction is long clicked and held.
+     * @since 1.1.0
+     */
+    abstract public void setEmojiReaction(List<Reactions> reactionList,
+                                          OnItemClickListener<String> emojiReactionClickListener,
+                                          OnItemLongClickListener<String> emojiReactionLongClickListener);
 }
 

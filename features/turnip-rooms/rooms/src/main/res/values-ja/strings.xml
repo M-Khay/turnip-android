@@ -30,8 +30,8 @@
     <string name="login_with_gmail">Gmailでログイン</string>
     <string name="signup_with_gmail">Gmailで登録</string>
     <string name="signup_to_claim_your_audio_room">登録してオーディオルームの所有者になる</string>
-    <string name="signup_to_claim_club">登録してクラブの所有者になる</string>
-    <string name="login_to_claim_club">ログインしてクラブを見る</string>
+    <string name="signup_to_continue">登録してクラブの所有者になる</string>
+    <string name="login_to_conitnue">ログインしてクラブを見る</string>
     <string name="signup_to_claim_club_sub_heading">クラブにアクセスするには登録が必要です</string>
     <string name="login_to_claim_club_sub_heading">クラブを見るにはログインが必要です</string>
     <string name="signup_now">今すぐ登録</string>

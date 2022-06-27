@@ -4,15 +4,22 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.annotation.Keep
+import androidx.appcompat.app.AppCompatActivity
+import androidx.navigation.findNavController
+import androidx.navigation.fragment.NavHostFragment.findNavController
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 
 class RoomListAdapter(
     val context: Context,
     private var roomList: List<RoomsListWithType>,
-    private val roomListItemSelectedListener: RoomListItemSelectedListener
+    private val roomListItemSelectedListener: RoomListItemSelectedListener,
+    private  val currentDestinationId : Int?
 ) :
-    RecyclerView.Adapter<BaseViewHolder>() {
+    RecyclerView.Adapter<RoomListBaseViewHolder>() {
     interface RoomListItemSelectedListener {
         fun onRoomSelected(roomSelected: RoomSelected?,isNewleyCreatedRoom: Boolean)
         fun onShareButtonClicked(roomName: String, inviteDynamicLink: String)
@@ -31,35 +38,13 @@ class RoomListAdapter(
     override fun getItemId(position: Int): Long {
         return super.getItemId(position)
     }
-    override fun onBindViewHolder(holder: BaseViewHolder, position: Int) {
-            holder.bind(roomList[position].data)
+    override fun onBindViewHolder(holder: RoomListBaseViewHolder, position: Int) {
+            holder.bind(roomList[position].data,position,currentDestinationId)
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
-
-        var holder: BaseViewHolder? = null
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RoomListBaseViewHolder {
+        var holder: RoomListBaseViewHolder? = null
         when (viewType) {
-            RoomType.MY_ROOMS.value -> holder = MyRoomsViewHolder(
-                LayoutInflater.from(context)
-                    .inflate(R.layout.fragment_room_list_my_room_item, parent, false)
-            ) {
-                roomListItemSelectedListener.onRoomSelected(it,false)
-            }
-            RoomType.MY_CLUB.value -> holder = MyRoomsViewHolder(
-                LayoutInflater.from(context)
-                    .inflate(R.layout.fragment_room_list_claim_my_club_item, parent, false)
-            ) {
-                roomListItemSelectedListener.onRoomSelected(it,false)
-            }
-            RoomType.OTHER_ROOMS.value -> holder = OtherRoomsViewHolder(
-                LayoutInflater.from(context).inflate(
-                    R.layout.fragment_room_list_other_room_item,
-                    parent,
-                    false
-                )
-            ) {
-                roomListItemSelectedListener.onRoomSelected(it,false)
-            }
             RoomType.ALL_ROOMS_HEADER.value -> holder = RoomsHeadViewHolder(
                 LayoutInflater.from(context).inflate(
                     R.layout.fragment_room_list_header_item,
@@ -67,52 +52,50 @@ class RoomListAdapter(
                     false
                 )
             )
-            RoomType.GET_START_HEADER.value -> holder = GetStartHeaderViewHolder(
-                LayoutInflater.from(context).inflate(
-                    R.layout.fragment_room_list_get_started_hearder_item,
-                    parent,
-                    false
-                )
-            )
-            RoomType.FOOTER.value -> holder = RoomsFooterViewHolder(
-                LayoutInflater.from(context).inflate(
-                    R.layout.fragment_room_list_footer_item,
-                    parent,
-                    false
-                )
-            )
-            RoomType.AUDIO_ROOMS_WITH_CLUB.value -> holder = AudioRoomsWithClubViewHolder(
-                LayoutInflater.from(context)
-                    .inflate(R.layout.fragment_room_list_all_room_item, parent, false),
-                {
-                    roomListItemSelectedListener.onRoomSelected(it,false)
-                }, { name, inviteDynamicLink ->
-                    roomListItemSelectedListener.onShareButtonClicked(name, inviteDynamicLink)
-                })
-            RoomType.AUDIO_ROOMS_WITHOUT_CLUB.value -> holder = AudioRoomsWithoutClubViewHolder(
-                LayoutInflater.from(context)
-                    .inflate(R.layout.fragment_room_list_all_room_without_club_item, parent, false),
-                {
-                    roomListItemSelectedListener.onRoomSelected(it,false)
-                }, { name, inviteDynamicLink ->
-                    roomListItemSelectedListener.onShareButtonClicked(name, inviteDynamicLink)
-                })
-            RoomType.CHAT_ROOMS_WITHOUT_CLUB.value -> holder = ChatRoomsWithoutClubViewHolder(
-                LayoutInflater.from(context)
-                    .inflate(R.layout.fragment_chat_room_without_club_item, parent, false),
-                {
-                    roomListItemSelectedListener.onRoomSelected(it,false)
-                }, { name, inviteDynamicLink ->
-                    roomListItemSelectedListener.onShareButtonClicked(name, inviteDynamicLink)
-                })
-            RoomType.CHAT_ROOMS_WITH_CLUB.value -> holder = ChatRoomsWithClubViewHolder(
-                LayoutInflater.from(context)
-                    .inflate(R.layout.fragment_chat_room_with_club_item, parent, false),
-                {
-                    roomListItemSelectedListener.onRoomSelected(it,false)
-                }, { name, inviteDynamicLink ->
-                    roomListItemSelectedListener.onShareButtonClicked(name, inviteDynamicLink)
-                })
+            RoomType.AUDIO_ROOMS_WITH_CLUB.value -> {
+                holder = AudioRoomsWithClubViewHolder(
+                    LayoutInflater.from(context)
+                        .inflate(R.layout.fragment_room_list_all_room_item, parent, false),
+                    {
+                        roomListItemSelectedListener.onRoomSelected(it, false)
+                    }, { name, inviteDynamicLink ->
+                        roomListItemSelectedListener.onShareButtonClicked(name, inviteDynamicLink)
+                    })
+            }
+            RoomType.AUDIO_ROOMS_WITHOUT_CLUB.value -> {
+                holder = AudioRoomsWithoutClubViewHolder(
+                    LayoutInflater.from(context)
+                        .inflate(
+                            R.layout.fragment_room_list_all_room_without_club_item,
+                            parent,
+                            false
+                        ),
+                    {
+                        roomListItemSelectedListener.onRoomSelected(it, false)
+                    }, { name, inviteDynamicLink ->
+                        roomListItemSelectedListener.onShareButtonClicked(name, inviteDynamicLink)
+                    })
+            }
+            RoomType.CHAT_ROOMS_WITHOUT_CLUB.value -> {
+                holder = ChatRoomsWithoutClubViewHolder(
+                    LayoutInflater.from(context)
+                        .inflate(R.layout.fragment_chat_room_without_club_item, parent, false),
+                    {
+                        roomListItemSelectedListener.onRoomSelected(it, false)
+                    }, { name, inviteDynamicLink ->
+                        roomListItemSelectedListener.onShareButtonClicked(name, inviteDynamicLink)
+                    })
+            }
+            RoomType.CHAT_ROOMS_WITH_CLUB.value -> {
+                holder = ChatRoomsWithClubViewHolder(
+                    LayoutInflater.from(context)
+                        .inflate(R.layout.fragment_chat_room_with_club_item, parent, false),
+                    {
+                        roomListItemSelectedListener.onRoomSelected(it, false)
+                    }, { name, inviteDynamicLink ->
+                        roomListItemSelectedListener.onShareButtonClicked(name, inviteDynamicLink)
+                    })
+            }
 
         }
         return holder!!
@@ -124,6 +107,7 @@ class RoomListAdapter(
     }
 
 
+
 }
 
 @Keep
@@ -131,14 +115,10 @@ data class RoomsListWithType(val roomType: RoomType, val data: Any?)
 
 @Keep
 enum class RoomType(val value: Int) {
-    MY_ROOMS(0),
-    MY_CLUB(1),
-    OTHER_ROOMS(2),
     ALL_ROOMS_HEADER(3),
-    GET_START_HEADER(4),
-    FOOTER(5),
     AUDIO_ROOMS_WITH_CLUB(6),
     AUDIO_ROOMS_WITHOUT_CLUB(7),
     CHAT_ROOMS_WITHOUT_CLUB(8),
     CHAT_ROOMS_WITH_CLUB(9)
 }
+

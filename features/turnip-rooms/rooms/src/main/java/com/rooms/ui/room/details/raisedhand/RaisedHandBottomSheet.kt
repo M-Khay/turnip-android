@@ -10,6 +10,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RoomMemberInfo
+import com.rooms.util.HAND_RAISED_MAX_COUNT
+import com.rooms.util.RoomRemoteConfigHelper
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 
@@ -38,7 +40,8 @@ class RaisedHandBottomSheet(private val channelKey : String,
     }
 
     private fun fetchMembersWithRaisedHand() {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.getRaisedHandMembers(channelKey) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.getRaisedHandMembers(channelKey,
+            RoomRemoteConfigHelper.getDouble(HAND_RAISED_MAX_COUNT)?.toInt() ?: 500) {
             if (it.isSuccessful) {
                 val members = mutableListOf<RoomMemberInfo>()
                 it.result?.let {

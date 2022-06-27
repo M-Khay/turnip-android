@@ -20,6 +20,7 @@ interface TurnipRealTimeApi {
         childEventListener: ChildEventListener
     )
     fun unsubscribeToAudioRoomChild(channelKey: String?,
+                                    memberCount: Int,
                                     userId: String,
                                     childEventListener: ChildEventListener)
 
@@ -213,6 +214,11 @@ interface TurnipRealTimeApi {
 
     fun deleteChatMessageNode(roomID: String?, clubId: String?, pushKey: String, objectKey: String?)
 
+    fun sendUserReaction(roomID: String?, clubId: String?, pushKey: String,userId: String, userReaction: UserReaction)
+    fun unsendUserReaction(roomID: String?, clubId: String?, pushKey: String,userId: String)
+    fun getUserReactionOnMessage(roomID: String?, clubId: String?, pushKey: String,userId: String, completionListener: OnCompleteListener<DataSnapshot>)
+    fun getAllReactionsOnMessage(roomID: String?, clubId: String?, pushKey: String, completionListener: OnCompleteListener<DataSnapshot>)
+
     fun getCurrentChatCount(channelKey: String?, clubId: String?, onCompleteListener: OnCompleteListener<DataSnapshot?>)
 
     fun subscribeToPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener)
@@ -228,7 +234,7 @@ interface TurnipRealTimeApi {
     fun subscribeRoomToMemberCount(channelKey: String?, memberCountListener: ValueEventListener)
     fun unSubscribeRoomToMemberCount(channelKey: String?, memberCountListener: ValueEventListener)
 
-    fun getRaisedHandMembers(roomId: String,listener : OnCompleteListener<DataSnapshot>)
+    fun getRaisedHandMembers(roomId: String, limit : Int, listener : OnCompleteListener<DataSnapshot>)
 
     fun fetchMessagesBeforePushKey(
         channelKey: String,

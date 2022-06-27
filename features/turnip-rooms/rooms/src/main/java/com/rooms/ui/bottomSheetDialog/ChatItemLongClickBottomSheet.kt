@@ -21,7 +21,7 @@ class ChatItemLongClickBottomSheet : BottomSheetDialogFragment(), View.OnClickLi
         fun onDeleteClicked(pushKey: String?,message: RoomChatMessage?)
         fun onCopyClicked(message: String?)
         fun onDownloadClicked(message: RoomChatMessage?)
-        fun onReactionLikeToggledClicked(message: RoomChatMessage?)
+        fun onReactionLikeBottomsheetClicked(message: RoomChatMessage?)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,11 +40,11 @@ class ChatItemLongClickBottomSheet : BottomSheetDialogFragment(), View.OnClickLi
         super.onViewCreated(view, savedInstanceState)
         setupView()
         ic_reaction_like.setOnClickListener {
-            listener?.onReactionLikeToggledClicked(message)
+            listener?.onReactionLikeBottomsheetClicked(message)
             dismiss()
         }
         tv_reaction_like.setOnClickListener {
-            listener?.onReactionLikeToggledClicked(message)
+            listener?.onReactionLikeBottomsheetClicked(message)
             dismiss()
         }
         ic_copy.setOnClickListener {

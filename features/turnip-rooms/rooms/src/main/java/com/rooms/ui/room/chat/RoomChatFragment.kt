@@ -70,6 +70,11 @@ import com.rooms.ui.room.video.VideoPlayerFragment
 import com.rooms.ui.views.TurnipDoubleClickListener
 import com.rooms.ui.views.TurnipEmojiClickListener
 import com.rooms.util.*
+import com.rooms.util.Analytics.TA_VIEW_CHAT_REACTION_AUDIO_ROOM
+import com.rooms.util.Analytics.TA_VIEW_CHAT_REACTION_CHAT_ROOM
+import com.rooms.util.AnalyticsProperties.TA_PROPERTY_REACTION_DOUBLE_TAP
+import com.rooms.util.AnalyticsProperties.TA_PROPERTY_REACTION_EMOJI_CLICK
+import com.rooms.util.AnalyticsProperties.TA_PROPERTY_REACTION_REACT_BUTTON
 import com.rooms.worker.FileDownloadWorker
 import com.rooms.worker.FileDownloadWorker.Companion.ARG_FILE_TYPE
 import com.rooms.worker.FileDownloadWorker.Companion.ARG_PROGRESS
@@ -448,6 +453,20 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 message: RoomChatMessage?,
                 reactionKey: String?
             ) {
+                if (message?.userReaction.isNullOrEmpty()) {
+                    if (roomInfo?.roomType == RoomType.CHAT.value) {
+                        trackSendReactionEvent(
+                            Analytics.TA_ADD_CHAT_REACTION_CHAT_ROOM,
+                            TA_PROPERTY_REACTION_EMOJI_CLICK, message?.pushKey
+                        )
+                    } else if (roomInfo?.roomType == RoomType.AUDIO.value) {
+                        trackSendReactionEvent(
+                            Analytics.TA_ADD_CHAT_REACTION_AUDIO_ROOM,
+                            TA_PROPERTY_REACTION_EMOJI_CLICK,
+                            message?.pushKey
+                        )
+                    }
+                }
                 onReactionLikeToggledClicked(message)
             }
 
@@ -1203,6 +1222,13 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         onReactionUnLikeClicked(pushKey)
                     }
                 }, it.first).show(childFragmentManager, tag)
+                if (roomInfo?.roomType == RoomType.CHAT.value) {
+                    trackViewReactionEvent(TA_VIEW_CHAT_REACTION_CHAT_ROOM,allUserReactions.count().toString(),it.first)
+
+                } else if (roomInfo?.roomType == RoomType.AUDIO.value) {
+                    trackViewReactionEvent(TA_VIEW_CHAT_REACTION_AUDIO_ROOM,allUserReactions.count().toString(),it.first)
+
+                }
             }
             roomChatVieModel.allUsersReactions.postValue(null)
         }
@@ -1519,8 +1545,27 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
 
-    override fun onReactionLikeToggledClicked(message: RoomChatMessage?) {
+    override fun onReactionLikeBottomsheetClicked(message: RoomChatMessage?) {
         if (message?.userReaction.isNullOrEmpty()) {
+            if (roomInfo?.roomType == RoomType.CHAT.value) {
+                trackSendReactionEvent(
+                    Analytics.TA_ADD_CHAT_REACTION_CHAT_ROOM,
+                    TA_PROPERTY_REACTION_REACT_BUTTON, message?.pushKey
+                )
+            } else if (roomInfo?.roomType == RoomType.AUDIO.value) {
+                trackSendReactionEvent(
+                    Analytics.TA_ADD_CHAT_REACTION_AUDIO_ROOM,
+                    TA_PROPERTY_REACTION_REACT_BUTTON,
+                    message?.pushKey
+                )
+            }
+        }
+       onReactionLikeToggledClicked(message)
+    }
+
+     fun onReactionLikeToggledClicked(message: RoomChatMessage?) {
+        if (message?.userReaction.isNullOrEmpty()) {
+
             roomChatVieModel.sendChatReactionLike(
                 roomInfo?._id,
                 roomInfo?.club?._id,
@@ -1536,7 +1581,13 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
     fun onReactionLikeClicked(message: RoomChatMessage?) {
+
         if (message?.userReaction.isNullOrEmpty()) {
+            if (roomInfo?.roomType == RoomType.CHAT.value) {
+                trackSendReactionEvent(Analytics.TA_ADD_CHAT_REACTION_CHAT_ROOM,TA_PROPERTY_REACTION_DOUBLE_TAP,message?.pushKey)
+            } else if (roomInfo?.roomType == RoomType.AUDIO.value) {
+                trackSendReactionEvent(Analytics.TA_ADD_CHAT_REACTION_AUDIO_ROOM,TA_PROPERTY_REACTION_DOUBLE_TAP,message?.pushKey)
+            }
             roomChatVieModel.sendChatReactionLike(
                 roomInfo?._id,
                 roomInfo?.club?._id,
@@ -1834,6 +1885,37 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 Property("user_role", roomInfo?.role ?: "")
 
             )
+            AnalyticsApiImpl.trackOnFirebase(requireContext(), eventName, properties)
+        }
+
+    }
+
+
+
+    fun trackSendReactionEvent(eventName: String,reactionUx: String, pushKey:String?) {
+        roomInfo?.let {
+            val properties = listOf<Property>(
+                Property("club_id", it.club?._id ?: ""),
+                Property("room_id", it._id),
+                Property("chat_id", pushKey?:""),
+                Property("reaction_ux", reactionUx),
+
+                )
+            AnalyticsApiImpl.trackOnFirebase(requireContext(), eventName, properties)
+        }
+
+    }
+
+
+    fun trackViewReactionEvent(eventName: String, reactionCount: String,pushKey:String?) {
+        roomInfo?.let {
+            val properties = listOf<Property>(
+                Property("club_id", it.club?._id ?: ""),
+                Property("room_id", it._id),
+                Property("reaction_count", reactionCount),
+                Property("chat_id", pushKey?:""),
+
+                )
             AnalyticsApiImpl.trackOnFirebase(requireContext(), eventName, properties)
         }
 

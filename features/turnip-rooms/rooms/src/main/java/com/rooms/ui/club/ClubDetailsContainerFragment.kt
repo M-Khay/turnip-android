@@ -35,6 +35,7 @@ import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
 import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.club.dialog.ClubOptionsDialog
 import com.rooms.ui.club.setting.ClubAdminDialogFragment
+import com.rooms.ui.customView.TurnipBannerView
 import com.rooms.ui.inAppNotification.LoginSuccessFloatingNotificationView
 import com.rooms.ui.inAppNotification.SuccessFloatingNotificationView
 import com.rooms.ui.main.RoomSelected
@@ -60,12 +61,16 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.LiveEvent
 import kotlinx.android.synthetic.main.empty_club_view_with_button.*
 import kotlinx.android.synthetic.main.fragment_club_details.*
+import kotlinx.android.synthetic.main.fragment_club_details.back_icon
 import kotlinx.android.synthetic.main.fragment_club_details.create_fab_option
 import kotlinx.android.synthetic.main.fragment_club_details.fab_overlay
 import kotlinx.android.synthetic.main.fragment_club_details.loading_view
 import kotlinx.android.synthetic.main.fragment_club_details.room_list_swipe_container
+import kotlinx.android.synthetic.main.fragment_room_info.*
+import kotlinx.android.synthetic.main.fragment_room_settings.*
 
 val TAG = ClubDetailsFragment::class.java.name
 
@@ -111,6 +116,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         scheduleFetchClubDetails()
         wireObservers()
         initListeners()
+        iv_club_cover.initialize(this)
+
     }
 
     override fun onStart() {
@@ -124,6 +131,9 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun initListeners() {
+        clubImage.setOnClickListener {
+
+        }
         back_icon.setOnClickListener {
             onBackPressed()
         }
@@ -355,7 +365,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun onPusherRoomEvent(event: RoomPusherEvent?) {
         event?.payload?.let { eventMetadata ->
-
             if (event.eventType == EventType.CLUB_ROLE_CHANGE.eventName) {
                 if (eventMetadata._id == clubDetails?._id) {
                     if (eventMetadata.role == "admin") {
@@ -368,32 +377,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                     //do nothing , as changed role for other club
                 }
             }
-//            else {
-//
-//                clubDetails?.let { clubDetails ->
-//                    var itemIndex = -1
-//                    var roomInfo: Room? = null
-//                    clubDetails.rooms.forEachIndexed { index, room ->
-//                        if (eventMetadata._id == room._id) {
-//                            itemIndex = index
-//                            roomInfo = room
-//                        }
-//                    }
-//                    if (itemIndex > -1 && updatedRoomList != null && roomInfo != null) {
-//                        updatedRoomList!![itemIndex] =
-//                            roomInfo!!.copy(
-//                                members = eventMetadata.members,
-//                                memberCount = eventMetadata.memberCount,
-//                                score = eventMetadata.score
-//                            )
-//                        updatedRoomList?.sortByDescending { it.score }
-//                        populateRoomList()
-//                    }
-//
-//                }
-//
-//            }
-
         }
 
     }
@@ -417,16 +400,16 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
     }
 
-    private val clubDetailsObserver = Observer<StatefulResult<ClubDetailsResponse>> { state ->
+    private val clubDetailsObserver = Observer<StatefulResult<LiveEvent<ClubDetailsResponse>>> { state ->
         when (state) {
-            is Success<ClubDetailsResponse> -> {
+            is Success<LiveEvent<ClubDetailsResponse>> -> {
                 room_list_swipe_container.isRefreshing = false
-                loading_view.visibility = View.GONE
-                clubDetails = state.data.data
+                clubDetails = state.data.getContentIfNotHandled()?.data
                 initClubDetailsView()
                 updatedRoomList = clubDetails?.rooms as MutableList<Room>?
                 trackOpebClubEvent()
                 checkYoutubeLinking()
+                loading_view.visibility = View.GONE
             }
             is Loading -> {
                 loading_view.visibility = View.VISIBLE
@@ -461,21 +444,37 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             if (it.details?.coverImageUrl != null) {
                 clubCoverIv.visibility = View.VISIBLE
                 Glide.with(requireContext()).load(it.details.coverImageUrl)
+                    .placeholder(R.drawable.club_cover_image_background)
+                    .transform(CenterCrop())
                     .into(clubCoverIv as ImageView)
             } else {
                 clubCoverIv.visibility = View.GONE
             }
+
             if (it.details?.description != null) {
                 clubDescriptionTv.visibility = View.VISIBLE
                 clubDescriptionTv.text = it.details.description
-                clubDescriptionTv.setShowingLine(2);
-                clubDescriptionTv.addShowMoreText(" more");
-                clubDescriptionTv.addShowLessText(" less");
-                clubDescriptionTv.setShowMoreColor(resources.getColor(R.color.colorAccent));
-                clubDescriptionTv.setShowLessTextColor(resources.getColor(R.color.colorAccent));
+                clubDescriptionTv.setShowingLine(2)
+                clubDescriptionTv.addShowMoreText(" more")
+                clubDescriptionTv.addShowLessText(" less")
+                clubDescriptionTv.setShowMoreColor(resources.getColor(R.color.colorAccent))
+                clubDescriptionTv.setShowLessTextColor(resources.getColor(R.color.colorAccent))
             } else {
                 clubDescriptionTv.visibility = View.GONE
             }
+
+            iv_club_cover.visibility = if(AudioRoomCommonUtils.hasEditClubPermissions(it.permissions)) View.VISIBLE else View.GONE
+            iv_club_cover.setDataAndListener(
+                    TurnipBannerView.BannerViewData(clubDetails?.details?.coverImageUrl),
+                    TurnipBannerView.UploadBannerRequestData(
+                        "image/jpeg",
+                        5000,
+                        "roomCover",
+                        null,
+                        clubDetails?._id
+                    ), turnipBannerViewCallback
+                )
+
         }
     }
 
@@ -689,5 +688,27 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
     }
 
+
+    private val turnipBannerViewCallback = object : TurnipBannerView.TurnipBannerViewCallback{
+        override fun onUploadSuccessful() {
+            loading_view_2.visibility = View.GONE
+            viewModel.getClubDetails(args.roomId)
+        }
+
+        override fun onRemoveSuccessful() {
+            loading_view_2.visibility = View.GONE
+        }
+
+        override fun onUploadFailed() {
+            loading_view_2.visibility = View.GONE
+
+        }
+
+        override fun onUploadingStarted() {
+            loading_view_2.visibility = View.VISIBLE
+
+        }
+
+    }
 
 }

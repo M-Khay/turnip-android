@@ -1,0 +1,187 @@
+package gg.turnip.streamer.network.remote
+
+import android.content.Context
+import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.MutableLiveData
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
+import gg.turnip.streamer.utils.AuthUtils
+import gg.turnip.streamer.utils.Config
+import gg.turnip.streamer.utils.LiveEvent
+import retrofit2.Response
+
+
+class StatefulResponseHandlerWithLiveEvent<out T >(private val taskStatefulResult : MutableLiveData<StatefulResult<LiveEvent<T>>>, private val task : suspend () -> Response<T>) {
+
+     suspend fun handleResponse(context: Context) {
+        taskStatefulResult.postValue(Loading(true))
+        val response = task.invoke()
+        when (response.code()) {
+            200 -> {
+               response.body()?.let {
+                taskStatefulResult.postValue( Success(LiveEvent(it),false))
+               }
+
+            }
+            201 -> {
+                response.body()?.let {
+                    taskStatefulResult.postValue( Success(LiveEvent(it),false))
+                }
+
+            }
+            401 -> {
+                try {
+                    AuthUtils.clearAccessToken()
+                    val errorResponse: ErrorResponse = Gson().fromJson(
+                            response.errorBody()?.string(),
+                            object : TypeToken<ErrorResponse>() {}.type
+                    )
+                    taskStatefulResult.postValue(Failed(null, errorResponse.toString(),false))
+
+                    Config.showToast(
+                            errorResponse.errors[0].title + " - " + errorResponse.errors[0].detail,
+                            context
+                    )
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+            }
+            400 -> {
+                try {
+                    val errorResponse: ErrorResponse = Gson().fromJson(
+                            response.errorBody()?.string(),
+                            object : TypeToken<ErrorResponse>() {}.type
+                    )
+                    taskStatefulResult.postValue(Failed(null, errorResponse.toString(),false))
+
+                    Config.showToast(
+                            errorResponse.errors[0].title + " - " + errorResponse.errors[0].detail,
+                            context
+                    )
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                    taskStatefulResult.postValue(Failed(e, null,false))
+                }
+            }
+            /*        500 -> {
+                        return null
+                    }
+                    404 -> {
+                        return null
+                    }
+                    502 -> {
+                        return null
+                    }*/
+            else -> {
+                try {
+                    val errorResponse: ErrorResponse = Gson().fromJson(
+                            response.errorBody()?.string(),
+                            object : TypeToken<ErrorResponse>() {}.type
+                    )
+                    taskStatefulResult.postValue(Failed(null, errorResponse.toString(),false))
+                    Config.showToast(
+                            errorResponse.errors[0].title + " - " + errorResponse.errors[0].detail,
+                            context
+                    )
+                } catch (e: Exception) {
+                    taskStatefulResult.postValue(Failed(e, null,false))
+                    e.printStackTrace()
+                }
+            }
+        }
+    }
+
+   suspend fun handleResponse(activity: FragmentActivity) {
+        taskStatefulResult.postValue( Loading(true))
+        val response = task.invoke()
+        when (response.code()) {
+            200 -> {
+                    response.body()?.let {
+                        taskStatefulResult.postValue( Success(LiveEvent(it),false))
+                    }
+            }
+            201 -> {
+                    response.body()?.let {
+                        taskStatefulResult.postValue( Success(LiveEvent(it),false))
+                    }
+            }
+
+            401 -> {
+                try {
+                    AuthUtils.clearAccessToken()
+
+                    val errorResponse: ErrorResponse = Gson().fromJson(
+                            response.errorBody()?.string(),
+                            object : TypeToken<ErrorResponse>() {}.type
+                    )
+                    taskStatefulResult.postValue(Failed(null, errorResponse.toString(),false))
+                    Config.showErrorBottomSheet(
+                            ErrorParam(
+                                    errorResponse.errors[0].title,
+                                    errorResponse.errors[0].detail,
+                                    "OK",
+                                errorResponse.errors[0].ctas
+                            ),
+                            activity
+                    )
+                } catch (e: Exception) {
+                    taskStatefulResult.postValue(Failed(e, null,false))
+                    e.printStackTrace()
+                }
+            }
+            400 -> {
+                try {
+                    val errorResponse: ErrorResponse = Gson().fromJson(
+                            response.errorBody()?.string(),
+                            object : TypeToken<ErrorResponse>() {}.type
+                    )
+                    taskStatefulResult.postValue( Failed(null, errorResponse.toString(),false))
+                    Config.showErrorBottomSheet(
+                            ErrorParam(
+                                    errorResponse.errors[0].title,
+                                    errorResponse.errors[0].detail,
+                                    "OK",
+                                errorResponse.errors[0].ctas
+
+                            ),
+                            activity
+                    )
+                } catch (e: Exception) {
+                    taskStatefulResult.postValue(Failed(e, null,false))
+                    e.printStackTrace()
+                }
+            }
+            /*        500 -> {
+                        return null
+                    }
+                    404 -> {
+                        return null
+                    }
+                    502 -> {
+                        return null
+                    }*/
+            else -> {
+                try {
+                    val errorResponse: ErrorResponse = Gson().fromJson(
+                            response.errorBody()?.string(),
+                            object : TypeToken<ErrorResponse>() {}.type
+                    )
+                    taskStatefulResult.postValue(Failed(null, errorResponse.toString(),false))
+                    Config.showErrorBottomSheet(
+                            ErrorParam(
+                                    errorResponse.errors[0].title,
+                                    errorResponse.errors[0].detail,
+                                    "OK",
+                                    errorResponse.errors[0].ctas
+                            ),
+                            activity
+                    )
+                } catch (e: Exception) {
+                    taskStatefulResult.postValue(Failed(e, null,false))
+                    e.printStackTrace()
+                }
+            }
+        }
+    }
+}

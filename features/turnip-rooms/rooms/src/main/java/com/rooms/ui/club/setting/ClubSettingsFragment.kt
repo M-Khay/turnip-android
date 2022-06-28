@@ -24,6 +24,7 @@ import com.rooms.network.data.roomList.Room
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.club.ClubDetailsViewModel
+import com.rooms.ui.customView.TurnipBannerView
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.RoomCommonUtil
 import com.rooms.util.RoomMediaUtil
@@ -33,10 +34,9 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.ImageUtil
+import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.fragment_club_settings.*
-import kotlinx.android.synthetic.main.fragment_club_settings.back_icon
-import kotlinx.android.synthetic.main.fragment_club_settings.profile_icon
 import java.io.File
 
 class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.CreateNewRoomListener {
@@ -70,13 +70,25 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val data : StatefulResult<ClubDetailsResponse>? = viewModel.clubDetails.value
+        val data : StatefulResult<LiveEvent<ClubDetailsResponse>>? = viewModel.clubDetails.value
         if (data is Success) {
-            clubDetails = data.data.data
+            clubDetails = data.data.peekContent().data
             onClubDataUpdated()
         }
+        initView()
         wireObservers()
         initListeners()
+        val turnipBannerView =  iv_club_cover
+        turnipBannerView.initialize(this)
+        turnipBannerView.setDataAndListener(TurnipBannerView.BannerViewData(clubDetails?.details?.coverImageUrl),
+            TurnipBannerView.UploadBannerRequestData("image/jpeg",5000,"clubCover",null,clubDetails?._id),turnipBannerViewCallback)
+    }
+
+    private fun initView() {
+            if(clubDetails?.details?.coverImageUrl == null){
+                tvEditBanner.visibility = View.GONE
+                remove_banner.visibility = View.GONE
+            }
     }
 
     private fun initListeners() {
@@ -87,7 +99,16 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         club_image.setOnClickListener {
             onClubIconClicked()
         }
-//        club_name.setOnFocusChangeListener { v, hasFocus ->
+
+        remove_banner.setOnClickListener{
+            iv_club_cover.removeBanner()
+        }
+
+        tvEditBanner.setOnClickListener {
+            iv_club_cover.onBannerImageClicked()
+        }
+//
+//      club_name.setOnFocusChangeListener { v, hasFocus ->
 //            if (!hasFocus) {
 //                updateClubDetailsAndGoBack()
 //            }
@@ -165,10 +186,10 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
         viewModel.clubDetails.observe(
             viewLifecycleOwner,
-            Observer<StatefulResult<ClubDetailsResponse>> { state ->
-                when (state) {
-                    is Success<ClubDetailsResponse> -> {
-                        clubDetails = state.data.data
+            Observer<StatefulResult<LiveEvent<ClubDetailsResponse>>> { state ->
+            when (state) {
+                is Success<LiveEvent<ClubDetailsResponse>> -> {
+                        clubDetails = state.data.peekContent().data
                         onClubDataUpdated()
                     }
                     is Loading -> {
@@ -200,6 +221,30 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     }
 
+    private val turnipBannerViewCallback = object : TurnipBannerView.TurnipBannerViewCallback{
+        override fun onUploadSuccessful() {
+            loading_view.visibility = View.GONE
+            tvEditBanner.visibility = View.VISIBLE
+            remove_banner.visibility = View.VISIBLE
+        }
+
+        override fun onRemoveSuccessful() {
+            tvEditBanner.visibility = View.GONE
+            remove_banner.visibility = View.GONE
+            loading_view.visibility = View.GONE
+        }
+
+        override fun onUploadFailed() {
+            loading_view.visibility = View.GONE
+
+        }
+
+        override fun onUploadingStarted() {
+            loading_view.visibility = View.VISIBLE
+        }
+
+    }
+
     private fun onClubDataUpdated() {
             clubDetails?.let {
                 club_name.text = it.name
@@ -210,7 +255,7 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     override fun onNewRoomCreated(room: Room) {
-        //@Mukesh : Probably you don't have to do anything to handle this,
+        //  you don't have to do anything to handle this,
         // in case you need to listen to callback, use this interface method.
 
     }

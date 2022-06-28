@@ -902,7 +902,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                     it.inviteDynamicLink,
                     it.permissions.toTypedArray(),
                     AudioRoomCommonUtils.isOwner(it.role),
-                    it.privilegedChat
+                    it.privilegedChat,
+                    it
                 )
             )
         }

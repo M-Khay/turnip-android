@@ -6,7 +6,6 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
-import com.bumptech.glide.load.resource.bitmap.FitCenter
 import com.bumptech.glide.load.resource.bitmap.GranularRoundedCorners
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
@@ -95,7 +94,7 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
         if (details?.coverImageUrl != null) {
             itemView.cover_image.visibility = View.VISIBLE
             Glide.with(itemView.context).load(details.coverImageUrl)
-                .transform(FitCenter(), GranularRoundedCorners(48f, 48f, 2f, 2f))
+                .transform(CenterCrop(), GranularRoundedCorners(48f, 48f, 2f, 2f))
                 .into(itemView.cover_image)
         } else {
             itemView.cover_image.visibility = View.GONE

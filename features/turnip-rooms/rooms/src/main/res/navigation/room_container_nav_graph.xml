@@ -103,6 +103,9 @@
         <argument
             android:name="privilegedMode"
             app:argType="boolean" />
+        <argument
+            android:name="roomInfo"
+            app:argType="com.rooms.network.data.roomdetails.RoomInfo" />
     </fragment>
 
     <fragment

@@ -614,6 +614,11 @@
         <item name="android:fontFamily">@font/rubik_semibold</item>
     </style>
 
+    <style name="RubikSemiBold14spWhiteNormal" parent="RubikSemiBold14spGreyMediumNormal">
+        <item name="android:textColor">@color/turnipWhite</item>
+        <item name="android:lineHeight">@dimen/twenty_sp</item>
+    </style>
+
     <style name="Space12spWhiteBold" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipWhite</item>
         <item name="android:layout_height">wrap_content</item>

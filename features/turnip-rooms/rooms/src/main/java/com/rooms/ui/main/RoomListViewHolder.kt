@@ -34,6 +34,8 @@ import com.turnipstyle.UiUtil
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.streamer.utils.Log
+import gg.turnip.streamer.utils.RandomUtils
+import gg.turnip.streamer.utils.RandomUtils.dpToPx
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.live
 import kotlinx.android.synthetic.main.fragment_room_list_header_item.view.*
 import kotlinx.android.synthetic.main.item_home_poll_item.view.*
@@ -294,7 +296,7 @@ override fun bind(data: Any?, cardPosition: Int, currentDestinationId: Int?) {
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply {
-            setMargins(0, 8, 0, 8)
+            setMargins(0, dpToPx(4f,context), 0, dpToPx(4f,context))
         }
 
         val optionsListSorted = data.options?.toSortedMap(compareBy { it })
@@ -322,7 +324,7 @@ override fun bind(data: Any?, cardPosition: Int, currentDestinationId: Int?) {
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply {
-            setMargins(0, 8, 0, 8)
+            setMargins(0, dpToPx(4f,context), 0, dpToPx(4f,context))
         }
         val screenWidth =
             if (itemView.layoutParams.width > 0) itemView.layoutParams.width else (UiUtil.getScreenWidth() - 2 * dpToPixel(

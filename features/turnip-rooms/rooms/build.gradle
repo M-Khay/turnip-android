@@ -65,8 +65,13 @@ dependencies {
     implementation project(':core:turnip-payments')
     implementation project(':core:in-app-notification')
     implementation project(':core:chat-ui-kit')
+    implementation project(':core:tunrip-mqtt')
+
+    implementation 'org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.4'
+    implementation 'org.eclipse.paho:org.eclipse.paho.android.service:1.1.1'
 
     implementation "com.github.skydoves:balloon:1.2.4"
+
 
 
 

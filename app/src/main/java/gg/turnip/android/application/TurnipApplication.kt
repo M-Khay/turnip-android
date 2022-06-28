@@ -4,6 +4,8 @@ import android.app.Application
 import android.content.ContextWrapper
 import com.example.remote_configs.impl.TurnipRemoteConfigsApi
 import com.example.remote_configs.impl.TurnipRemoteConfigsImpl
+import com.example.tunrip_mqtt.TurnipMQTTApiImpl
+import com.example.tunrip_mqtt.TurnipMqttAPI
 import com.example.turnip_audio.TurnipAudioApi
 import com.example.turnip_audio.TurnipAudioImpl
 import com.facebook.stetho.Stetho
@@ -75,6 +77,7 @@ class TurnipApplication : Application() {
             setUpModuleAPI(TurnipPaymentsApi::class.java, TurnipPaymentsImpl())
             setUpModuleAPI(InAppNotificationApi::class.java, InAppNotificationApiImpl())
             setUpModuleAPI(ScreenRecorderApi::class.java, ScreenRecorderApiImpl(applicationContext))
+            setUpModuleAPI(TurnipMqttAPI::class.java,TurnipMQTTApiImpl())
         }
 
         if (BuildConfig.DEBUG) Stetho.initializeWithDefaults(this)

@@ -10,6 +10,7 @@
         android:id="@+id/iv_club_cover"
         android:layout_width="match_parent"
         android:layout_height="120dp"
+        android:visibility="gone"
         app:layout_constraintTop_toTopOf="parent"
         tools:visibility="visible" />
 
@@ -156,7 +157,7 @@
                     android:layout_gravity="center"
                     android:drawableStart="@drawable/ic_people_with_purple_yello_gradient"
                     android:drawablePadding="@dimen/four_dp"
-                    android:text="2K" />
+                    tools:text="2K" />
 
                 <TextView
                     style="@style/SpaceSemiBold12spGreyMediumNormal"
@@ -187,7 +188,7 @@
                     android:layout_gravity="center"
                     android:drawableStart="@drawable/ic_eyes"
                     android:drawablePadding="@dimen/four_dp"
-                    android:text="2K" />
+                    tools:text="2K" />
 
                 <TextView
                     style="@style/SpaceSemiBold12spGreyMediumNormal"

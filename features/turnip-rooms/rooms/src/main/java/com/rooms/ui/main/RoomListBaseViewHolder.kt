@@ -19,14 +19,15 @@ import com.rooms.util.Analytics
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.streamer.utils.AuthUtils
+import kotlinx.android.synthetic.main.fragment_chat_room_with_club_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.add_members
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.event_price_container
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.event_prize_tv
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.event_time_container
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.event_time_tv
+import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.poll_tag
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_without_club_item.view.*
-import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.room_image
 import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.room_joined_indicator
 import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.room_member_count
@@ -69,7 +70,7 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
         itemView.room_joined_indicator.visibility = if (joined == true) View.VISIBLE else View.GONE
     }
 
-    fun updateMemberCountText(unReadChatCount : Int?) {
+    fun updateMemberCountText(unReadChatCount: Int?) {
         itemView.room_member_count.text =
             if (unReadChatCount ?: 0 > 0) "$unReadChatCount unread messages" else null
     }
@@ -91,13 +92,30 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
             itemView.event_time_container.visibility = View.GONE
         }
 
-        if (details?.coverImageUrl != null) {
+    }
+
+    fun updateRoomCoverImageAudioRoom(coverImageUrl: String?) {
+
+        if (coverImageUrl != null) {
             itemView.cover_image.visibility = View.VISIBLE
-            Glide.with(itemView.context).load(details.coverImageUrl)
+            Glide.with(itemView.context).load(coverImageUrl)
                 .transform(CenterCrop(), GranularRoundedCorners(48f, 48f, 2f, 2f))
                 .into(itemView.cover_image)
         } else {
             itemView.cover_image.visibility = View.GONE
+        }
+
+    }
+
+    fun updateRoomCoverImageChatRoom(coverImageUrl: String?) {
+
+        if (coverImageUrl != null) {
+            itemView.cover_image_chat_room.visibility = View.VISIBLE
+            Glide.with(itemView.context).load(coverImageUrl)
+                .transform(CenterCrop(), GranularRoundedCorners(48f, 48f, 2f, 2f))
+                .into(itemView.cover_image_chat_room)
+        } else {
+            itemView.cover_image_chat_room.visibility = View.GONE
         }
 
     }
@@ -156,7 +174,13 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
         shareRoomIconSelectedListener: (roomName: String, inviteDynamicLink: String) -> Unit
     ) {
         itemView.setOnClickListener {
-            sendAudioRoomCardClickEvent(itemView.context, roomShortInfo, position, currentDestinationId,clubId)
+            sendAudioRoomCardClickEvent(
+                itemView.context,
+                roomShortInfo,
+                position,
+                currentDestinationId,
+                clubId
+            )
             itemSelectedListener(
                 RoomSelected(
                     roomShortInfo._id,
@@ -168,7 +192,13 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
             )
         }
         itemView.add_members.setOnClickListener {
-            sendShareAudioRoomEvent(itemView.context, roomShortInfo, position, currentDestinationId,clubId)
+            sendShareAudioRoomEvent(
+                itemView.context,
+                roomShortInfo,
+                position,
+                currentDestinationId,
+                clubId
+            )
             shareRoomIconSelectedListener(roomShortInfo.name!!, roomShortInfo.inviteDynamicLink!!)
         }
     }
@@ -182,7 +212,13 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
     ) {
 
         itemView.setOnClickListener {
-            sendChatRoomCardClickEvent(itemView.context, roomShortInfo, position, currentDestinationId,clubId)
+            sendChatRoomCardClickEvent(
+                itemView.context,
+                roomShortInfo,
+                position,
+                currentDestinationId,
+                clubId
+            )
             itemSelectedListener(
                 RoomSelected(
                     roomShortInfo._id,
@@ -194,14 +230,21 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
             )
         }
         itemView.add_members.setOnClickListener {
-            sendShareChatRoomEvent(itemView.context, roomShortInfo, position, currentDestinationId,clubId)
+            sendShareChatRoomEvent(
+                itemView.context,
+                roomShortInfo,
+                position,
+                currentDestinationId,
+                clubId
+            )
             shareRoomIconSelectedListener(roomShortInfo.name!!, roomShortInfo.inviteDynamicLink!!)
         }
     }
 
     fun updateCardTags(watchParty: WatchParty?, activePollList: List<String>?) {
         itemView.live.visibility = if (watchParty == null) View.GONE else View.VISIBLE
-        itemView.poll_tag.visibility = if (activePollList?.isEmpty() == true) View.GONE else View.VISIBLE
+        itemView.poll_tag.visibility =
+            if (activePollList?.isEmpty() == true) View.GONE else View.VISIBLE
     }
 
     fun sendAudioRoomCardClickEvent(
@@ -352,7 +395,8 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
                     Property("club_id", clubId ?: ""),
                     Property("room_id", data._id),
                     Property("position", position.toString()),
-                    Property("state", if (AuthUtils.isUserTokenPresent()) "signed_in" else "signed_out"
+                    Property(
+                        "state", if (AuthUtils.isUserTokenPresent()) "signed_in" else "signed_out"
                     )
                 )
                 AnalyticsApiImpl.trackOnFirebase(

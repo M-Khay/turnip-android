@@ -10,10 +10,9 @@
             android:layout_width="0dp"
             android:layout_height="120dp"
             android:scaleType="fitXY"
-            app:layout_constraintStart_toStartOf="@+id/back_icon"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tv_club_cover_image"
-            android:src="@drawable/club_cover_image_background" />
+            app:layout_constraintTop_toTopOf="parent"
+            />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
 

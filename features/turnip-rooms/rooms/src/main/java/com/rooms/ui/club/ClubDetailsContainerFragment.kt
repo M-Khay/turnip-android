@@ -444,7 +444,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             if (it.details?.coverImageUrl != null) {
                 clubCoverIv.visibility = View.VISIBLE
                 Glide.with(requireContext()).load(it.details.coverImageUrl)
-                    .placeholder(R.drawable.club_cover_image_background)
                     .transform(CenterCrop())
                     .into(clubCoverIv as ImageView)
             } else {

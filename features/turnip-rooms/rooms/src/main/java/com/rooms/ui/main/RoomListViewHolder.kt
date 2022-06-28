@@ -34,7 +34,6 @@ import com.turnipstyle.UiUtil
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.RandomUtils
 import gg.turnip.streamer.utils.RandomUtils.dpToPx
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.live
 import kotlinx.android.synthetic.main.fragment_room_list_header_item.view.*
@@ -76,6 +75,7 @@ class AudioRoomsWithClubViewHolder(
             updateClubName(data.club?.name)
             updateMemberJoinedText(data.memberCount,data.room?.joined)
             updateEventDetailsView(data.details)
+            updateRoomCoverImageAudioRoom(data.details?.coverImageUrl)
             updateRegistrationDetails(data.registrationDetails)
             setUpOnClickListener(itemSelectedListener,shortInfo!!, data.club?._id, currentDestinationId, shareRoomIconSelectedListener)
             updateCardTags(data.watchParty,data.activePollList)
@@ -86,6 +86,7 @@ class AudioRoomsWithClubViewHolder(
             updateRoomName(data.name)
             updateClubName(data.club?.name)
             updateMemberJoinedText(data.publisherCount + data.audienceCount,data.joined)
+            updateRoomCoverImageAudioRoom(data.details?.coverImageUrl)
             updateEventDetailsView(data.details)
             updateRegistrationDetails(data.registrationDetails)
             setUpOnClickListener(itemSelectedListener,shortInfo, data.club?._id, currentDestinationId, shareRoomIconSelectedListener)
@@ -109,6 +110,7 @@ class AudioRoomsWithoutClubViewHolder(
             updateRoomName(data.name)
             updateMemberJoinedText(data.memberCount,data.room?.joined)
             updateEventDetailsView(data.details)
+            updateRoomCoverImageAudioRoom(data.details?.coverImageUrl)
             updateRegistrationDetailsWithoutClub(data.registrationDetails)
             setUpOnClickListener(itemSelectedListener,shortInfo!!, data.club?._id, currentDestinationId, shareRoomIconSelectedListener)
             updateCardTags(data.watchParty,data.activePollList)
@@ -119,6 +121,7 @@ class AudioRoomsWithoutClubViewHolder(
             updateRoomName(data.name)
             updateMemberJoinedText(data.publisherCount + data.audienceCount,data.joined)
             updateEventDetailsView(data.details)
+            updateRoomCoverImageAudioRoom(data.details?.coverImageUrl)
             updateRegistrationDetailsWithoutClub(data.registrationDetails)
             setUpOnClickListener(itemSelectedListener,shortInfo, data.club?._id, currentDestinationId, shareRoomIconSelectedListener)
             updateCardTags(data.watchParty,data.activePollList)
@@ -142,6 +145,7 @@ class ChatRoomsWithClubViewHolder(
             updateRoomName(data.name)
             updateClubName(data.club?.name)
             updateMemberCountText(data.unReadChatCount)
+            updateRoomCoverImageChatRoom(data.details?.coverImageUrl)
             //updateEventDetailsView(data.details,data.registrationDetails)
             setUpOnClickListenerChat(itemSelectedListener,shortInfo!!, data.club?._id, currentDestinationId, shareRoomIconSelectedListener)
             //updateCardTags(data.watchParty,data.activePollList)
@@ -152,6 +156,7 @@ class ChatRoomsWithClubViewHolder(
             updateRoomName(data.name)
             updateClubName(data.club?.name)
             updateMemberCountText(data.unReadChatCount)
+            updateRoomCoverImageChatRoom(data.details?.coverImageUrl)
             //updateEventDetailsView(data.details,data.registrationDetails)
             setUpOnClickListenerChat(itemSelectedListener,shortInfo, data.club?._id, currentDestinationId, shareRoomIconSelectedListener)
             //updateCardTags(data.watchParty,data.activePollList)
@@ -403,7 +408,7 @@ class ChatRoomsWithoutClubViewHolder(
             loadThumbnail(data.thumbnailUrl)
             updateRoomName(data.name)
             updateMemberCountText(data.unReadChatCount)
-            //updateEventDetailsView(data.details)
+            updateRoomCoverImageChatRoom(data.details?.coverImageUrl)
             //updateRegistrationDetailsWithoutClub(data.registrationDetails)
             setUpOnClickListenerChat(itemSelectedListener,shortInfo!!, data.club?._id, currentDestinationId, shareRoomIconSelectedListener)
             //updateCardTags(data.watchParty,data.activePollList)
@@ -413,7 +418,7 @@ class ChatRoomsWithoutClubViewHolder(
             loadThumbnail(data.thumbnailUrl)
             updateRoomName(data.name)
             updateMemberCountText(data.unReadChatCount)
-            //updateEventDetailsView(data.details)
+            updateRoomCoverImageChatRoom(data.details?.coverImageUrl)
             //updateRegistrationDetailsWithoutClub(data.registrationDetails)
             setUpOnClickListenerChat(itemSelectedListener,shortInfo, data.club?._id, currentDestinationId, shareRoomIconSelectedListener)
             //updateCardTags(data.watchParty,data.activePollList)

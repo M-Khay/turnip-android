@@ -162,6 +162,14 @@ class TurnipBannerView : LinearLayout {
             }
 
         }
+        uploadBannerRequestData?.roomId?.let {
+            coverImageView?.setBackgroundResource(R.drawable.room_cover_image_background)
+        }
+        uploadBannerRequestData?.clubId.let {
+            coverImageView?.setBackgroundResource(R.drawable.club_cover_image_background)
+
+        }
+
         wireObserver()
     }
 
@@ -266,7 +274,7 @@ class TurnipBannerView : LinearLayout {
         viewModel?.removeRoomBannerResponse?.observe(findViewTreeLifecycleOwner()!!) {
             when (it) {
                 is Success<Any> -> {
-                    coverImageView?.setImageResource(R.drawable.club_cover_image_background)
+                    coverImageView?.setImageResource(R.drawable.room_cover_image_background)
                     selectedImage = null
                     bannerViewData?.coverImageUrl = null
                     turnipBannerViewCallback?.onRemoveSuccessful()

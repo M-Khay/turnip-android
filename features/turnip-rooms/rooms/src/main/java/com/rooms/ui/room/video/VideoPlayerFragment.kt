@@ -2,21 +2,37 @@ package com.rooms.ui.room.video
 
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Looper
+import android.util.Log
 import android.view.*
 import android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.navigation.fragment.navArgs
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.DataSource
+import com.bumptech.glide.load.engine.DiskCacheStrategy
+import com.bumptech.glide.load.engine.GlideException
+import com.bumptech.glide.request.RequestListener
+import com.bumptech.glide.request.target.Target
 import com.example.rooms_ui.R
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.source.MediaSource
 import com.google.android.exoplayer2.source.ProgressiveMediaSource
 import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.ValueEventListener
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.util.DateTimeUtil
+import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.realtime.TurnipRealTimeApi
+import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
+import gg.turnip.realtime.firebaseDatabase.data.VideoChatMessageData
 import kotlinx.android.synthetic.main.fragment_full_screen_image_preview.view.*
 import kotlinx.android.synthetic.main.fragment_video_player.*
 
@@ -64,6 +80,35 @@ class VideoPlayerFragment : DialogFragment() {
         super.onViewCreated(view, savedInstanceState)
         (activity as AppCompatActivity?)?.supportActionBar?.hide()
         initializePlayer()
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.getVideoFileMessageData(
+                roomChatMessage?.roomId,
+                roomChatMessage?.clubId,
+                roomChatMessage?.objectKey,
+                imageDataValueEventListener
+            )
+    }
+
+    private val imageDataValueEventListener: ValueEventListener = object : ValueEventListener {
+        override fun onDataChange(snapshot: DataSnapshot) {
+            try {
+                val data: VideoChatMessageData? =
+                    snapshot.getValue(VideoChatMessageData::class.java)
+
+                if(data?.caption?.isNullOrEmpty()==false) {
+                    mView?.message?.text = data?.caption
+                    mView?.message?.visibility = View.VISIBLE
+
+                }
+
+
+            } catch (e: Exception) {
+
+            }
+        }
+
+        override fun onCancelled(error: DatabaseError) {
+        }
     }
 
     private fun initializePlayer() {
@@ -80,7 +125,6 @@ class VideoPlayerFragment : DialogFragment() {
         if (fileUri == null) {
             fileUri = roomChatMessage?.objectProperties?.localUri
         }
-
         val dataSourceFactory = DefaultDataSourceFactory(requireContext(), "turnip")
         video_player_view.setControllerVisibilityListener {
             header.visibility = it

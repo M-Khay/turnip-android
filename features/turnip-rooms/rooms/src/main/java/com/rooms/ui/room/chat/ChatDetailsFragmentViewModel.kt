@@ -324,6 +324,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                         imageChatMessageData
                     )
             startChatFileUploadService(
+                imageChatMessageData.caption,
                 roomID,
                 clubId,
                 selectedImage,
@@ -348,7 +349,6 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         selectedImage?.let {
             roomChatMessage.roomId = roomID
             roomChatMessage.clubId = clubId
-//            val resolution = ImageUtil.getImageResolution(selectedImage, context)
             roomChatMessage.objectProperties =
                 ObjectProperties(200, 100, filePath)
 
@@ -375,6 +375,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                         fileChatMessageData
                     )
             startChatFileUploadService(
+                null,
                 roomID,
                 clubId,
                 selectedImage,
@@ -424,6 +425,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                         videoChatMessageData
                     )
             startChatFileUploadService(
+                videoChatMessageData.caption,
                 roomID,
                 clubId,
                 selectedImage,
@@ -445,13 +447,13 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         selectedImage: Uri?
     ) {
         selectedImage?.let {
-
             roomChatMessage.roomId = roomID
             roomChatMessage.clubId = clubId
             val resolution = RoomMediaUtil.getImageResolution(selectedImage, context)
             roomChatMessage.objectProperties =
                 ObjectProperties(resolution.first, resolution.second, selectedImage.toString())
             startChatFileUploadService(
+                imageChatMessageData.caption,
                 roomID,
                 clubId,
                 selectedImage,
@@ -479,6 +481,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
             roomChatMessage.objectProperties =
                 ObjectProperties(200, 100, filePath)
             startChatFileUploadService(
+                null,
                 roomID,
                 clubId,
                 selectedImage,
@@ -508,6 +511,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
             roomChatMessage.objectProperties =
                 ObjectProperties(200, 100, filePath)
             startChatFileUploadService(
+                videoChatMessageData.caption,
                 roomID,
                 clubId,
                 selectedImage,
@@ -522,6 +526,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     }
 
     private fun startChatFileUploadService(
+        caption:String?,
         roomId: String?,
         clubId: String?,
         selectedImage: Uri,
@@ -539,6 +544,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         uploadImageData.putString(ChatFileUploadService.CLUB_ID, clubId ?: "")
         uploadImageData.putString(ChatFileUploadService.ROOM_ID, roomId ?: "")
         uploadImageData.putSerializable(ChatFileUploadService.ROOM_CHAT_MESSAGE, roomChatMessage)
+        uploadImageData.putSerializable(ChatFileUploadService.CAPTION, caption)
 
         context.startService(Intent(context, ChatFileUploadService::class.java).apply {
             this.action = action.name

@@ -27,14 +27,9 @@ import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
 import kotlinx.android.synthetic.main.fragment_full_screen_image_preview.view.*
 import kotlinx.android.synthetic.main.fragment_full_screen_image_preview.view.ivSentImage
 
-class FullScreenImagePreviewFragment : DialogFragment() {
+class ViewImageFullScreenFragment : DialogFragment() {
 
-//    val args :FullScreenImagePreviewFragmentArgs by navArgs()
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-    }
+//   val args :FullScreenImagePreviewFragmentArgs by navArgs()
 
     override fun onStart() {
         super.onStart()
@@ -78,6 +73,12 @@ class FullScreenImagePreviewFragment : DialogFragment() {
                 val data: ImageChatMessageData? =
                     snapshot.getValue(ImageChatMessageData::class.java)
 
+                if(data?.caption?.isNullOrEmpty()==false) {
+                    mView?.message?.text = data?.caption
+                    mView?.message?.visibility = View.VISIBLE
+
+                }
+
                 mView?.sender_name?.text = data?.sender
                 mView?.timestamp?.text = DateTimeUtil.getChatMessageTimeStamp(data?.serverTimestamp?:0L)
 
@@ -106,7 +107,6 @@ class FullScreenImagePreviewFragment : DialogFragment() {
                                     dataSource: DataSource?,
                                     isFirstResource: Boolean
                                 ): Boolean {
-
                                     it.ivSentImage.setImageDrawable(resource)
                                     return false
                                 }
@@ -137,7 +137,7 @@ class FullScreenImagePreviewFragment : DialogFragment() {
 
         @JvmStatic
         fun newInstance(objectKey: String, roomId:String,clubId: String) =
-            FullScreenImagePreviewFragment().apply {
+            ViewImageFullScreenFragment().apply {
                 arguments = Bundle().apply {
                     putString(ROOM_ID,roomId)
                     putString(CLUB_ID,clubId)

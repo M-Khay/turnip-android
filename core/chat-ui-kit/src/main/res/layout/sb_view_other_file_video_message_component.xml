@@ -43,157 +43,173 @@
             app:layout_constraintStart_toEndOf="@id/userName"
             app:layout_constraintTop_toTopOf="@id/userName" />
 
-        <TextView
-            android:id="@+id/message"
-            style="@style/SpaceMedium16spWhiteNormal"
+<!--        <TextView-->
+<!--            android:id="@+id/message"-->
+<!--            style="@style/SpaceMedium16spWhiteNormal"-->
+<!--            android:layout_width="wrap_content"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            android:layout_marginStart="@dimen/twelve_dp"-->
+<!--            android:autoLink="web"-->
+<!--            android:background="@drawable/chat_bubble_background_grey_black"-->
+<!--            android:lineSpacingExtra="4dp"-->
+<!--            android:linksClickable="false"-->
+<!--            android:paddingStart="@dimen/eight_dp"-->
+<!--            android:paddingTop="@dimen/six_dp"-->
+<!--            android:paddingEnd="@dimen/eight_dp"-->
+<!--            android:paddingBottom="@dimen/six_dp"-->
+<!--            app:layout_constrainedWidth="true"-->
+<!--            app:layout_constraintEnd_toEndOf="parent"-->
+<!--            app:layout_constraintHorizontal_bias="0"-->
+<!--            app:layout_constraintStart_toEndOf="@id/guideline5"-->
+<!--            app:layout_constraintTop_toBottomOf="@id/userName"-->
+<!--            tools:text="012678 " />-->
+
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/videoView"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/twelve_dp"
-            android:autoLink="web"
-            android:background="@drawable/chat_bubble_background_grey_black"
-            android:lineSpacingExtra="4dp"
-            android:linksClickable="false"
+            android:layout_marginStart="@dimen/eight_dp"
+            android:layout_marginTop="@dimen/four_dp"
+            android:adjustViewBounds="true"
+            android:background="@drawable/chat_bubble_background_grey_darkest"
+            android:padding="@dimen/twelve_dp"
             android:paddingStart="@dimen/eight_dp"
-            android:paddingTop="@dimen/six_dp"
             android:paddingEnd="@dimen/eight_dp"
-            android:paddingBottom="@dimen/six_dp"
-            android:visibility="gone"
             app:layout_constrainedWidth="true"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0"
             app:layout_constraintStart_toEndOf="@id/guideline5"
-            app:layout_constraintTop_toBottomOf="@id/userName"
-            tools:text="012678 " />
+            app:layout_constraintTop_toBottomOf="@id/userName">
 
-
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/videoView"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/ivThumbnailIcon"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
                 android:adjustViewBounds="true"
-                android:background="@drawable/chat_bubble_background_grey_darkest"
-                android:padding="@dimen/twelve_dp"
-                android:layout_marginStart="@dimen/eight_dp"
-                android:layout_marginTop="@dimen/four_dp"
-                android:paddingStart="@dimen/eight_dp"
-                android:paddingTop="@dimen/eight_dp"
-                android:paddingEnd="@dimen/eight_dp"
+                android:background="@color/turnipWhite"
+                android:scaleType="fitXY"
+                app:layout_constrainedHeight="true"
                 app:layout_constrainedWidth="true"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintHorizontal_bias="0"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <ProgressBar
+                android:id="@+id/pbFileLoading"
+                android:layout_width="wrap_content"
+                android:layout_height="0dp"
+                android:background="@drawable/selector_file_message_bubble"
+                app:layout_constrainedHeight="true"
+                app:layout_constraintBottom_toBottomOf="@id/ivThumbnailIcon"
+                app:layout_constraintEnd_toEndOf="@id/ivThumbnailIcon"
+                app:layout_constraintStart_toStartOf="@id/ivThumbnailIcon"
+                app:layout_constraintTop_toTopOf="@id/ivThumbnailIcon" />
+
+            <TextView
+                android:id="@+id/icDownloadFile"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/background_rounded_corner_grey_darkest_opacity70_16dp"
+                android:drawableLeft="@drawable/ic_download_file_without_background"
+                android:drawablePadding="@dimen/eight_dp"
+                android:paddingLeft="16dp"
+                android:paddingTop="8dp"
+                android:paddingRight="16dp"
+                android:paddingBottom="8dp"
+                app:layout_constrainedHeight="true"
+                app:layout_constraintBottom_toBottomOf="@id/ivThumbnailIcon"
+                app:layout_constraintEnd_toEndOf="@id/ivThumbnailIcon"
+                app:layout_constraintStart_toStartOf="@id/ivThumbnailIcon"
+                app:layout_constraintTop_toTopOf="@id/ivThumbnailIcon" />
+
+            <TextView
+                android:id="@+id/tvDuration"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/eight_dp"
+                android:layout_marginBottom="@dimen/eight_dp"
+                android:background="@drawable/background_rounded_corner_grey_darkest_opacity70_16dp"
+                android:paddingLeft="16dp"
+                android:paddingTop="8dp"
+                android:paddingRight="16dp"
+                android:paddingBottom="8dp"
+                app:layout_constrainedHeight="true"
+                app:layout_constraintBottom_toBottomOf="@id/ivThumbnailIcon"
+                app:layout_constraintStart_toStartOf="@id/ivThumbnailIcon" />
+
+
+            <!--  <ImageView
+                  android:id="@+id/icDownloadFile"
+                  android:layout_width="@dimen/twenty_four_dp"
+                  android:layout_height="@dimen/twenty_four_dp"
+                  android:src="@drawable/ic_download_file_icon"
+                  app:layout_constrainedHeight="true"
+                  app:layout_constraintBottom_toBottomOf="@id/ivThumbnailIcon"
+                  app:layout_constraintEnd_toEndOf="@id/ivThumbnailIcon"
+                  app:layout_constraintStart_toStartOf="@id/ivThumbnailIcon"
+                  app:layout_constraintTop_toTopOf="@id/ivThumbnailIcon"/>
+             -->
+
+            <TextView
+                android:id="@+id/message"
+                style="@style/SpaceMedium16spWhiteNormal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:autoLink="web"
+                android:lineSpacingExtra="4dp"
+                android:linksClickable="false"
+                android:paddingTop="@dimen/six_dp"
+                android:paddingEnd="@dimen/eight_dp"
+                android:visibility="gone"
+                android:layout_marginTop="@dimen/four_dp"
+                tools:text=" sdf asdf 012678"
+                app:layout_constrainedWidth="true"
+                app:layout_constraintStart_toStartOf="@id/ivThumbnailIcon"
+                app:layout_constraintHorizontal_bias="0"
                 app:layout_constraintStart_toEndOf="@id/guideline5"
-                app:layout_constraintTop_toBottomOf="@id/userName">
-
-                <androidx.appcompat.widget.AppCompatImageView
-                    android:id="@+id/ivThumbnailIcon"
-                    android:layout_width="0dp"
-                    android:layout_height="0dp"
-                    android:adjustViewBounds="true"
-                    android:scaleType="fitXY"
-                    app:layout_constrainedHeight="true"
-                    app:layout_constrainedWidth="true"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintHorizontal_bias="0"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"  />
-
-                <ProgressBar
-                    android:id="@+id/pbFileLoading"
-                    android:layout_width="wrap_content"
-                    android:layout_height="0dp"
-                    android:background="@drawable/selector_file_message_bubble"
-                    app:layout_constrainedHeight="true"
-                    app:layout_constraintBottom_toBottomOf="@id/ivThumbnailIcon"
-                    app:layout_constraintEnd_toEndOf="@id/ivThumbnailIcon"
-                    app:layout_constraintStart_toStartOf="@id/ivThumbnailIcon"
-                    app:layout_constraintTop_toTopOf="@id/ivThumbnailIcon" />
-
-                <TextView
-                    android:id="@+id/icDownloadFile"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:drawableLeft="@drawable/ic_download_file_without_background"
-                    android:drawablePadding="@dimen/eight_dp"
-                    android:paddingLeft="16dp"
-                    android:paddingRight="16dp"
-                    android:paddingTop="8dp"
-                    android:paddingBottom="8dp"
-                    android:background="@drawable/background_rounded_corner_grey_darkest_opacity70_16dp"
-                    app:layout_constrainedHeight="true"
-                    app:layout_constraintBottom_toBottomOf="@id/ivThumbnailIcon"
-                    app:layout_constraintEnd_toEndOf="@id/ivThumbnailIcon"
-                    app:layout_constraintStart_toStartOf="@id/ivThumbnailIcon"
-                    app:layout_constraintTop_toTopOf="@id/ivThumbnailIcon"
-                    />
-
-                <TextView
-                    android:id="@+id/tvDuration"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingLeft="16dp"
-                    android:paddingRight="16dp"
-                    android:paddingTop="8dp"
-                    android:paddingBottom="8dp"
-                    android:background="@drawable/background_rounded_corner_grey_darkest_opacity70_16dp"
-                    app:layout_constrainedHeight="true"
-                    app:layout_constraintBottom_toBottomOf="@id/ivThumbnailIcon"
-                    android:layout_marginBottom="@dimen/eight_dp"
-                    app:layout_constraintStart_toStartOf="@id/ivThumbnailIcon"
-                    android:layout_marginStart="@dimen/eight_dp"
-                    />
+                app:layout_constraintTop_toBottomOf="@id/ivThumbnailIcon" />
 
 
-                <!--  <ImageView
-                      android:id="@+id/icDownloadFile"
-                      android:layout_width="@dimen/twenty_four_dp"
-                      android:layout_height="@dimen/twenty_four_dp"
-                      android:src="@drawable/ic_download_file_icon"
-                      app:layout_constrainedHeight="true"
-                      app:layout_constraintBottom_toBottomOf="@id/ivThumbnailIcon"
-                      app:layout_constraintEnd_toEndOf="@id/ivThumbnailIcon"
-                      app:layout_constraintStart_toStartOf="@id/ivThumbnailIcon"
-                      app:layout_constraintTop_toTopOf="@id/ivThumbnailIcon"/>
-                 -->
-                <ImageView
-                    android:id="@+id/icPlayFile"
-                    android:layout_width="@dimen/thirty_six_dp"
-                    android:layout_height="@dimen/thirty_six_dp"
-                    android:src="@drawable/ic_play_video"
-                    app:layout_constrainedHeight="true"
-                    android:visibility="gone"
-                    app:layout_constraintBottom_toBottomOf="@id/ivThumbnailIcon"
-                    app:layout_constraintEnd_toEndOf="@id/ivThumbnailIcon"
-                    app:layout_constraintStart_toStartOf="@id/ivThumbnailIcon"
-                    app:layout_constraintTop_toTopOf="@id/ivThumbnailIcon"/>
+            <ImageView
+                android:id="@+id/icPlayFile"
+                android:layout_width="@dimen/thirty_six_dp"
+                android:layout_height="@dimen/thirty_six_dp"
+                android:src="@drawable/ic_play_video"
+                android:visibility="gone"
+                app:layout_constrainedHeight="true"
+                app:layout_constraintBottom_toBottomOf="@id/ivThumbnailIcon"
+                app:layout_constraintEnd_toEndOf="@id/ivThumbnailIcon"
+                app:layout_constraintStart_toStartOf="@id/ivThumbnailIcon"
+                app:layout_constraintTop_toTopOf="@id/ivThumbnailIcon" />
 
-                <TextView
-                    android:id="@+id/tvRetry"
-                    style="@style/SpaceBold16spWhiteNormal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/eight_dp"
-                    android:layout_marginTop="2dp"
-                    android:background="@drawable/background_round_corner_accent_18dp"
-                    android:padding="@dimen/twelve_dp"
-                    android:text="Retry"
-                    android:visibility="gone"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_goneMarginStart="@dimen/twelve_dp" />
+            <TextView
+                android:id="@+id/tvRetry"
+                style="@style/SpaceBold16spWhiteNormal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/eight_dp"
+                android:layout_marginTop="2dp"
+                android:background="@drawable/background_round_corner_accent_18dp"
+                android:padding="@dimen/twelve_dp"
+                android:text="Retry"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_goneMarginStart="@dimen/twelve_dp" />
 
-
-            </androidx.constraintlayout.widget.ConstraintLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
         <gg.turnip.chat.ui.widgets.EmojiReactionListView
             android:id="@+id/rvEmojiReactionList"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/eight_dp"
-            app:layout_constraintHorizontal_bias="0"
             android:translationY="-2dp"
+            app:layout_constraintHorizontal_bias="0"
             app:layout_constraintStart_toStartOf="@id/videoView"
             app:layout_constraintTop_toBottomOf="@id/videoView" />
 

@@ -42,6 +42,7 @@ data class ImageChatMessageData(
 @Parcelize
 @Keep
 data class VideoChatMessageData(
+    val caption: String? = "",
     val fileName: String? = "",
     val fileSize: String = "",
     val mimeType: String = "",

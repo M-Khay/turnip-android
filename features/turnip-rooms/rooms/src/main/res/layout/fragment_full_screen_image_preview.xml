@@ -2,7 +2,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/turnipBlackOpacity70"
+    android:background="@color/turnipGreyDarkest"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     tools:context="com.rooms.ui.room.donation.SendDonationFragment">
 
@@ -48,8 +48,6 @@
 <!--            app:layout_constraintEnd_toEndOf="parent"-->
 <!--            app:layout_constraintTop_toTopOf="parent" />-->
 
-
-
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <ImageView
@@ -62,7 +60,23 @@
         app:layout_constraintBottom_toBottomOf="parent"
         />
 
-
+    <TextView
+        android:id="@+id/message"
+        style="@style/Rubik14spWhiteNormal"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:autoLink="web"
+        android:lineSpacingExtra="4dp"
+        android:linksClickable="false"
+        android:layout_margin="@dimen/twelve_dp"
+        android:paddingStart="@dimen/eight_dp"
+        android:elevation="10dp"
+        android:visibility="gone"
+        app:layout_constrainedWidth="true"
+        app:layout_constraintBottom_toBottomOf="parent"
+        tools:text="123456 123456 12345 12 1234 123 12345 012678 " />
 
     <include
         android:id="@+id/loading_view"

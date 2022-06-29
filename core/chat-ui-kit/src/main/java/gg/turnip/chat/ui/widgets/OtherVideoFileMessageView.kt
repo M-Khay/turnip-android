@@ -102,6 +102,7 @@ class OtherVideoFileMessageView @JvmOverloads constructor(
         binding!!.ivThumbnailIcon.layoutParams.width = screenWidthDp
         binding!!.ivThumbnailIcon.layoutParams.height = scaledHeight.toInt() + 40
 
+
 //        } else {
 //            binding!!.ivThumbnailIcon.layoutParams.width = imageWidth
 //            binding!!.ivThumbnailIcon.layoutParams.height = imageHeight
@@ -141,6 +142,8 @@ class OtherVideoFileMessageView @JvmOverloads constructor(
             )
             .into(binding!!.userImage)
 
+
+
         MessageCommonUtil.getUserDisplayName(
             context,
             message.role,
@@ -172,6 +175,7 @@ class OtherVideoFileMessageView @JvmOverloads constructor(
                 binding?.pbFileLoading?.visibility = View.VISIBLE
             }
             MessageStatus.SUCCESS.value -> {
+//                binding!!.message.text = message.message
                 binding?.pbFileLoading?.visibility = View.GONE
             }
             MessageStatus.FAILED.value -> {
@@ -198,6 +202,7 @@ class OtherVideoFileMessageView @JvmOverloads constructor(
 
                 }
                 else -> {
+//                    binding!!.message.text = message.message
                     binding?.pbFileLoading?.visibility = View.GONE
                 }
             }
@@ -208,7 +213,7 @@ class OtherVideoFileMessageView @JvmOverloads constructor(
             binding!!.message.visibility = View.VISIBLE
             binding!!.videoView.visibility = View.GONE
         } else {
-            binding!!.message.visibility = View.GONE
+//            binding!!.message.visibility = View.GONE
             binding!!.videoView.visibility = View.VISIBLE
         }
         binding!!.rvEmojiReactionList.visibility = if(message?.reactions != null ) View.VISIBLE else View.GONE
@@ -221,6 +226,10 @@ class OtherVideoFileMessageView @JvmOverloads constructor(
                 val data: VideoChatMessageData? =
                     snapshot.getValue(VideoChatMessageData::class.java)
 
+                if(data?.caption?.isNullOrEmpty()==false){
+                    binding!!.message.visibility = View.VISIBLE
+                    binding!!.message.text = data.caption
+                }
                 Glide.with(context).load(data?.highResThumbnailUrl?.split("?")?.get(0))
                     .into(binding!!.ivThumbnailIcon)
 

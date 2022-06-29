@@ -45,7 +45,7 @@ data class RoomsActivity(
     val audienceCount: Int?,
     val publisherCount: Int?,
     val score : Double?,
-    val actitivityType : String,
+    val activityType : String,
     val watchParty : WatchParty?,
     val responseCount: Int?,
     val description : String?,
@@ -58,7 +58,7 @@ data class RoomsActivity(
     var registrationDetails: MutableList<RegistrationDetails>?,
     val unReadChatCount : Int?,
     val state : String?,
-    var pollDetails : PollInfoData?
+    var pollDetails : PollInfoData?,
     ) : Parcelable
 
 @Keep

@@ -574,7 +574,7 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
                 roomActivity.room?.joined =
                     currentJoinedChannel == roomActivity.agoraChannel
 
-                when(roomActivity.actitivityType) {
+                when(roomActivity.activityType) {
                     ActivityType.AUDIO_ROOM.type -> {
                         if (roomActivity.club == null) {
                             roomListWithType.add(

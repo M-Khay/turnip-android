@@ -57,7 +57,7 @@
         android:layout_width="@dimen/thirty_two_dp"
         android:layout_height="@dimen/thirty_two_dp"
         android:layout_marginStart="@dimen/twelve_dp"
-        android:src="@drawable/ic_emoji_hand_down"
+        android:src="@drawable/ic_emoji_up_hand"
         app:layout_constraintStart_toEndOf="@id/laugh"
         app:layout_constraintTop_toTopOf="parent" />
 

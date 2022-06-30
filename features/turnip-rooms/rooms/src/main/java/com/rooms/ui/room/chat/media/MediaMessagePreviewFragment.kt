@@ -21,9 +21,10 @@ import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.source.MediaSource
 import com.google.android.exoplayer2.source.ProgressiveMediaSource
 import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
+import com.rooms.network.data.roomdetails.RoomType
 import com.rooms.ui.room.chat.ChatDetailsFragmentViewModel
 import com.rooms.ui.room.chat.RoomChatFragment
-import com.rooms.util.AudioRoomCommonUtils
+import com.rooms.util.*
 import gg.turnip.chat.ui.data.RoomChatMessage
 import kotlinx.android.synthetic.main.fragment_media_message_preview.*
 import kotlinx.android.synthetic.main.fragment_media_message_preview.character_count
@@ -40,6 +41,7 @@ class MediaMessagePreviewFragment : DialogFragment() {
 
     var mView: View? = null
     var selectedMediaUri: String? = null
+    var roomType: String? = null
     var roomChatMessage: RoomChatMessage? = null
     var mediaMessagePreviewCallback: MediaMessagePreviewCallback? = null
     var previewMessageType: PreviewMessageType? = null
@@ -174,6 +176,26 @@ class MediaMessagePreviewFragment : DialogFragment() {
             }
             else -> {
 
+            }
+        }
+
+        when (roomType) {
+            RoomType.CHAT.value -> {
+                CHAT_TEXT_MAX_COUNT =
+                    RoomRemoteConfigHelper.getDouble(KEY_CHAT_ROOM_CAPTION_TEXT_MAX_COUNT)?.toInt()
+                        ?: 500
+            }
+            RoomType.AUDIO.value -> {
+                CHAT_TEXT_MAX_COUNT =
+                    RoomRemoteConfigHelper.getDouble(KEY_AUDIO_ROOM_CAPTION_TEXT_MAX_COUNT)
+                        ?.toInt()
+                        ?: 500
+            }
+            else -> {
+                CHAT_TEXT_MAX_COUNT =
+                    RoomRemoteConfigHelper.getDouble(KEY_CHAT_ROOM_CAPTION_TEXT_MAX_COUNT)
+                        ?.toInt()
+                        ?: 500
             }
         }
         if (AudioRoomCommonUtils.hasBypassMaxCharPermission(permissions).not())
@@ -377,7 +399,8 @@ class MediaMessagePreviewFragment : DialogFragment() {
             chatMessage: RoomChatMessage,
             previewMessageType: PreviewMessageType,
             mediaMessagePreviewCallback: MediaMessagePreviewCallback?,
-            permissions: List<String>?
+            permissions: List<String>?,
+            roomType: String
         ) =
             MediaMessagePreviewFragment().apply {
                 selectedMediaUri = mediaUri
@@ -385,6 +408,7 @@ class MediaMessagePreviewFragment : DialogFragment() {
                 this.mediaMessagePreviewCallback = mediaMessagePreviewCallback
                 this.previewMessageType = previewMessageType
                 this.permissions = permissions
+                this.roomType = roomType
             }
     }
 

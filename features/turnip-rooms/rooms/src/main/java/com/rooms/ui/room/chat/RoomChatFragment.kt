@@ -262,7 +262,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     ),
                     previewMessageType,
                     this,
-                    roomInfo?.permissions
+                    roomInfo?.permissions,
+                    roomInfo?.roomType
                 ), tag
             ).commitAllowingStateLoss()
             return@registerImagePicker

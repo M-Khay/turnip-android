@@ -12,6 +12,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import androidx.activity.OnBackPressedCallback
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
@@ -25,6 +26,8 @@ import com.rooms.network.data.roomdetails.RoomType
 import com.rooms.ui.room.chat.ChatDetailsFragmentViewModel
 import com.rooms.ui.room.chat.RoomChatFragment
 import com.rooms.util.*
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
 import gg.turnip.chat.ui.data.RoomChatMessage
 import kotlinx.android.synthetic.main.fragment_media_message_preview.*
 import kotlinx.android.synthetic.main.fragment_media_message_preview.character_count
@@ -61,6 +64,11 @@ class MediaMessagePreviewFragment : DialogFragment() {
 
     }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setStyle(DialogFragment.STYLE_NO_FRAME, R.style.DialogTheme);
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -74,7 +82,20 @@ class MediaMessagePreviewFragment : DialogFragment() {
         super.onViewCreated(view, savedInstanceState)
         setupView()
         wireListener()
+        val callback: OnBackPressedCallback =
+            object : OnBackPressedCallback(true /* enabled by default */) {
+                override fun handleOnBackPressed() {
+                    onBackPressed()
+                }
+            }
+        requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
+
     }
+
+    fun onBackPressed(){
+
+    }
+
 
     private fun wireListener() {
         mView?.back_icon?.setOnClickListener {
@@ -400,7 +421,7 @@ class MediaMessagePreviewFragment : DialogFragment() {
             previewMessageType: PreviewMessageType,
             mediaMessagePreviewCallback: MediaMessagePreviewCallback?,
             permissions: List<String>?,
-            roomType: String
+            roomType: String?
         ) =
             MediaMessagePreviewFragment().apply {
                 selectedMediaUri = mediaUri

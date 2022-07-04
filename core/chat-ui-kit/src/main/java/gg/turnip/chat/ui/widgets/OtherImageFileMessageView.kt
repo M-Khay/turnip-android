@@ -131,6 +131,10 @@ class OtherImageFileMessageView @JvmOverloads constructor(
             )
             .into(binding!!.userImage)
 
+        if(message.message.isNotEmpty()){
+            binding!!.message.visibility = View.VISIBLE
+            binding!!.message.text = message.message
+        }
 
 
         when (message.status) {
@@ -185,10 +189,7 @@ class OtherImageFileMessageView @JvmOverloads constructor(
                 val data: ImageChatMessageData? =
                     snapshot.getValue(ImageChatMessageData::class.java)
 
-                if(data?.caption?.isNullOrEmpty()==false){
-                    binding!!.message.visibility = View.VISIBLE
-                    binding!!.message.text = data.caption
-                }
+
                 if(isValidContextForGlide(context)){
                     Glide.with(context).load(data?.thumbnailUrl?.split("?")?.get(0))
                         .into(binding!!.ivThumbnailIcon)

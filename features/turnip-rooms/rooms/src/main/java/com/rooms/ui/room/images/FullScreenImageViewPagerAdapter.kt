@@ -21,13 +21,13 @@ import kotlinx.android.synthetic.main.layout_fullscreen_image.view.*
 import java.util.*
 
 
-class FullScreenImageViewPagerAdapter : PagerAdapter {
-    var context: Context? = null
+class FullScreenImageViewPagerAdapter(context: Context, images: List<ImageChatMessageData>) :
+    PagerAdapter() {
+    var context: Context? = context
     var images: List<ImageChatMessageData>? = null
     var mLayoutInflater: LayoutInflater? = null
 
-    constructor(context: Context, images: List<ImageChatMessageData>) {
-        this.context = context
+    init {
         mLayoutInflater =
             context.getSystemService(Context.LAYOUT_INFLATER_SERVICE) as LayoutInflater?
     }

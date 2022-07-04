@@ -186,7 +186,7 @@ interface TurnipRealTimeApi {
     fun getChatMessage(
         roomID: String?,
         clubId: String?,
-        objectKey: String?,
+        pushKey: String?,
         onCompleteListener: OnCompleteListener<DataSnapshot?>
     )
 

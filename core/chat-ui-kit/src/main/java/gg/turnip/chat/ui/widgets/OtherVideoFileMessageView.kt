@@ -170,6 +170,11 @@ class OtherVideoFileMessageView @JvmOverloads constructor(
 
         }
 
+
+        if(message.message.isNotEmpty()){
+            binding!!.message.visibility = View.VISIBLE
+            binding!!.message.text = message.message
+        }
         when (message.status) {
             MessageStatus.SENDING.value -> {
                 binding?.pbFileLoading?.visibility = View.VISIBLE
@@ -226,10 +231,6 @@ class OtherVideoFileMessageView @JvmOverloads constructor(
                 val data: VideoChatMessageData? =
                     snapshot.getValue(VideoChatMessageData::class.java)
 
-                if(data?.caption?.isNullOrEmpty()==false){
-                    binding!!.message.visibility = View.VISIBLE
-                    binding!!.message.text = data.caption
-                }
                 Glide.with(context).load(data?.highResThumbnailUrl?.split("?")?.get(0))
                     .into(binding!!.ivThumbnailIcon)
 

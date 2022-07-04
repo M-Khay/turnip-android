@@ -412,7 +412,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         roomChatVieModel.retrySendingImageMessage(
                             args!!.roomID, roomInfo?.club?._id ?: "",
                             data,
-                            ImageChatMessageData("", "", ""),
+                            ImageChatMessageData(),
                             Uri.parse(data.objectProperties?.localUri)
                         )
                     }
@@ -439,7 +439,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         args!!.roomID, roomInfo?.club?._id ?: "",
                         data,
                         VideoChatMessageData(
-                            "",
                             file?.name,
                             file?.length().toString(),
                             file?.mimeType ?: "unknown",
@@ -1475,7 +1474,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             ViewImageFullScreenFragment.newInstance(
                 data?.objectKey ?: "",
                 roomInfo?._id ?: "",
-                roomInfo?.club?._id ?: ""
+                roomInfo?.club?._id ?: "",
+                data?.pushKey?:""
             ), tag
         ).commitAllowingStateLoss()
 //        findNavController().navigate(RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToFullScreenImagePreviewFragment(data?.objectKey?:"",roomInfo?._id?:"",roomInfo?.club?._id?:""))
@@ -2028,7 +2028,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         fun onOlderMessagesFetched(list: List<RoomChatMessage>)
     }
 
-    override fun sendImageMessage(selectedMediaUri: String?, roomChatMessage: RoomChatMessage?,caption:String) {
+    override fun sendImageMessage(selectedMediaUri: String?, roomChatMessage: RoomChatMessage?) {
         trackSendImageEvent()
         roomChatVieModel.sendImageMessage(
             args!!.roomID, roomInfo?.club?._id ?: "",
@@ -2043,12 +2043,12 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 status = MessageStatus.SENDING.value,
                 role = roomInfo?.role ?: ""
             ),
-            ImageChatMessageData(caption, "", ""),
+            ImageChatMessageData(),
             selectedMedia?.uri
         )
     }
 
-    override fun sendVideoMessage(selectedMediaUri: String?, roomChatMessage: RoomChatMessage?,caption:String) {
+    override fun sendVideoMessage(selectedMediaUri: String?, roomChatMessage: RoomChatMessage?) {
         val file = ScopeStoreUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
             val mimeTypes = listOf(
                 "video/mp4",
@@ -2071,7 +2071,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         role = roomInfo?.role ?: ""
                     ),
                     VideoChatMessageData(
-                        caption = caption,
                         file?.name,
                         file?.length().toString(),
                         file?.mimeType ?: "unknown"

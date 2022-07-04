@@ -5,9 +5,7 @@ import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.text.InputFilter
-import android.text.TextUtils
 import android.util.Patterns
-import android.view.DragAndDropPermissions
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -25,19 +23,13 @@ import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
 import com.rooms.network.data.roomdetails.RoomType
 import com.rooms.ui.room.chat.ChatDetailsFragmentViewModel
 import com.rooms.ui.room.chat.RoomChatFragment
-import com.rooms.util.*
-import gg.turnip.analytics.AnalyticsApiImpl
-import gg.turnip.analytics.Property
+import com.rooms.util.AudioRoomCommonUtils
+import com.rooms.util.KEY_AUDIO_ROOM_CAPTION_TEXT_MAX_COUNT
+import com.rooms.util.KEY_CHAT_ROOM_CAPTION_TEXT_MAX_COUNT
+import com.rooms.util.RoomRemoteConfigHelper
 import gg.turnip.chat.ui.data.RoomChatMessage
 import kotlinx.android.synthetic.main.fragment_media_message_preview.*
-import kotlinx.android.synthetic.main.fragment_media_message_preview.character_count
-import kotlinx.android.synthetic.main.fragment_media_message_preview.chat_Input_error_container
-import kotlinx.android.synthetic.main.fragment_media_message_preview.chat_text_container
-import kotlinx.android.synthetic.main.fragment_media_message_preview.payments_text
-import kotlinx.android.synthetic.main.fragment_media_message_preview.submit_btn
-import kotlinx.android.synthetic.main.fragment_media_message_preview.tv_chat_error
 import kotlinx.android.synthetic.main.fragment_media_message_preview.view.*
-import kotlinx.android.synthetic.main.fragment_room_chat.*
 
 class MediaMessagePreviewFragment : DialogFragment() {
     private var CHAT_TEXT_MAX_COUNT: Int = 500
@@ -92,7 +84,7 @@ class MediaMessagePreviewFragment : DialogFragment() {
 
     }
 
-    fun onBackPressed(){
+    fun onBackPressed() {
 
     }
 
@@ -103,47 +95,45 @@ class MediaMessagePreviewFragment : DialogFragment() {
         }
         mView?.submit_btn?.setOnClickListener {
 //            if (!TextUtils.isEmpty(payments_text.text)) {
-                if (roomChatVieModel.postingLinksAllowed.value == false) {
-                    if (AudioRoomCommonUtils.hasBypassChatModerationPermission(permissions)
-                            .not()
-                        && containsLink(payments_text.text.toString())
-                    ) {
-                        setChatInputViewState(
-                            RoomChatFragment.ChatInputState.ERROR_CONTAINS_LINK,
-                            RoomChatFragment.InputStateMetaData(
-                                null,
-                                null,
-                                resources.getString(
-                                    R.string.chat_link_sending_disable
-                                )
+            if (roomChatVieModel.postingLinksAllowed.value == false) {
+                if (AudioRoomCommonUtils.hasBypassChatModerationPermission(permissions)
+                        .not()
+                    && containsLink(payments_text.text.toString())
+                ) {
+                    setChatInputViewState(
+                        RoomChatFragment.ChatInputState.ERROR_CONTAINS_LINK,
+                        RoomChatFragment.InputStateMetaData(
+                            null,
+                            null,
+                            resources.getString(
+                                R.string.chat_link_sending_disable
                             )
                         )
-                        return@setOnClickListener
-                    }
+                    )
+                    return@setOnClickListener
                 }
+            }
 
-                when (previewMessageType) {
-                    PreviewMessageType.VIDEO -> {
-                        val caption = payments_text.text.toString()
-                        mediaMessagePreviewCallback?.sendVideoMessage(
-                            selectedMediaUri,
-                            roomChatMessage,
-                            caption
-                        )
-                        dismiss()
-                    }
-                    PreviewMessageType.IMAGE -> {
-                        val caption = payments_text.text.toString()
-                        mediaMessagePreviewCallback?.sendImageMessage(
-                            selectedMediaUri,
-                            roomChatMessage,
-                            caption
-                        )
-                        dismiss()
-                    }
-                    else -> {
-                    }
+            // enter caption into roomChatMessage object.
+            roomChatMessage?.message = payments_text.text.toString()
+            when (previewMessageType) {
+                PreviewMessageType.VIDEO -> {
+                    mediaMessagePreviewCallback?.sendVideoMessage(
+                        selectedMediaUri,
+                        roomChatMessage
+                    )
+                    dismiss()
                 }
+                PreviewMessageType.IMAGE -> {
+                    mediaMessagePreviewCallback?.sendImageMessage(
+                        selectedMediaUri,
+                        roomChatMessage
+                    )
+                    dismiss()
+                }
+                else -> {
+                }
+            }
 //            }
         }
         payments_text.addTextChangedListener {
@@ -260,8 +250,6 @@ class MediaMessagePreviewFragment : DialogFragment() {
     }
 
 
-
-
     private fun setChatInputViewState(
         chatInputViewState: RoomChatFragment.ChatInputState,
         inputStateMetaData: RoomChatFragment.InputStateMetaData?
@@ -303,10 +291,10 @@ class MediaMessagePreviewFragment : DialogFragment() {
                 RoomChatFragment.ChatInputState.TYPING_INITIALIZED -> {
 //                    if (roomChatVieModel.isSlowModeTimeOver()) {
 //                        character_count.text = "0/$CHAT_TEXT_MAX_COUNT"
-                        character_count.visibility = View.VISIBLE
+                    character_count.visibility = View.VISIBLE
 //                        timer_count.visibility = View.GONE
-                         showSendChatView()
-                        showChatInputError(false, null)
+                    showSendChatView()
+                    showChatInputError(false, null)
 //                    }
                 }
 
@@ -374,7 +362,6 @@ class MediaMessagePreviewFragment : DialogFragment() {
     }
 
 
-
     private fun showEnterChatView() {
         submit_btn?.setImageResource(R.drawable.ic_send_chat_disable)
 //        if (AudioRoomCommonUtils.hasEditRoomPermissions(permissions ?: emptyList())) {
@@ -382,6 +369,7 @@ class MediaMessagePreviewFragment : DialogFragment() {
 //            create_poll.visibility = View.VISIBLE
 //        }
     }
+
     private fun showChatInputError(show: Boolean, errorMessage: String?) {
 //        if (RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "").not())
         if (show) {
@@ -412,6 +400,7 @@ class MediaMessagePreviewFragment : DialogFragment() {
         }
         return result
     }
+
     companion object {
 
         @JvmStatic
@@ -434,8 +423,8 @@ class MediaMessagePreviewFragment : DialogFragment() {
     }
 
     interface MediaMessagePreviewCallback {
-        fun sendImageMessage(selectedMediaUri: String?, roomChatMessage: RoomChatMessage?,caption:String)
-        fun sendVideoMessage(selectedMediaUri: String?, roomChatMessage: RoomChatMessage?,caption: String)
+        fun sendImageMessage(selectedMediaUri: String?, roomChatMessage: RoomChatMessage?)
+        fun sendVideoMessage(selectedMediaUri: String?, roomChatMessage: RoomChatMessage?)
     }
 
 }

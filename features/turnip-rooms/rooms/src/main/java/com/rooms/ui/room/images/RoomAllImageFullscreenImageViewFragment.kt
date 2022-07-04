@@ -88,10 +88,7 @@ class RoomAllImageFullscreenImageViewFragment  : DialogFragment() {
 
 
     companion object {
-        //        val SENDER = "sender"
-//        val TIMESTAMP = "timestamp"
         val IMAGE_URL = "image_url"
-//
 
         @JvmStatic
         fun newInstance(imageList: List<ImageChatMessageData>, startPosition: Int) =

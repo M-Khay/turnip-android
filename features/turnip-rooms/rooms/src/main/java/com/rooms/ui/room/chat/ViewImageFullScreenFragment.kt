@@ -17,15 +17,16 @@ import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
 import com.example.rooms_ui.R
+import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.ValueEventListener
+import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.util.DateTimeUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
 import kotlinx.android.synthetic.main.fragment_full_screen_image_preview.view.*
-import kotlinx.android.synthetic.main.fragment_full_screen_image_preview.view.ivSentImage
 
 class ViewImageFullScreenFragment : DialogFragment() {
 
@@ -40,13 +41,14 @@ class ViewImageFullScreenFragment : DialogFragment() {
         dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.BLACK));
 
     }
+
     var mView: View? = null
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        mView =  inflater.inflate(R.layout.fragment_full_screen_image_preview, container, false)
+        mView = inflater.inflate(R.layout.fragment_full_screen_image_preview, container, false)
         mView?.back_icon?.setOnClickListener {
             dismiss()
         }
@@ -58,6 +60,7 @@ class ViewImageFullScreenFragment : DialogFragment() {
         val roomId = arguments?.getString(ROOM_ID)
         val clubId = arguments?.getString(CLUB_ID)
         val objectKey = arguments?.getString(OBJECT_KEY)
+        val pushKey = arguments?.getString(PUSH_KEY)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.getImageMessageData(
                 roomId,
@@ -65,7 +68,36 @@ class ViewImageFullScreenFragment : DialogFragment() {
                 objectKey,
                 imageDataValueEventListener
             )
+
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.getChatMessage(
+                roomId,
+                clubId,
+                pushKey,
+                imageMessageValueEventListener
+            )
     }
+
+
+    private val imageMessageValueEventListener =
+        OnCompleteListener<DataSnapshot?> { snapshot ->
+            try {
+                val data: RoomChatMessage? = snapshot.result?.getValue(RoomChatMessage::class.java)
+
+                if (data?.message?.isNotEmpty() == true) {
+                    mView?.message?.text = data?.message
+                    mView?.message?.visibility = View.VISIBLE
+
+                }
+                mView?.sender_name?.text = data?.sender
+
+
+            } catch (e: Exception) {
+
+            }
+        }
+
+
 
     private val imageDataValueEventListener: ValueEventListener = object : ValueEventListener {
         override fun onDataChange(snapshot: DataSnapshot) {
@@ -73,14 +105,10 @@ class ViewImageFullScreenFragment : DialogFragment() {
                 val data: ImageChatMessageData? =
                     snapshot.getValue(ImageChatMessageData::class.java)
 
-                if(data?.caption?.isNullOrEmpty()==false) {
-                    mView?.message?.text = data?.caption
-                    mView?.message?.visibility = View.VISIBLE
 
-                }
 
-                mView?.sender_name?.text = data?.sender
-                mView?.timestamp?.text = DateTimeUtil.getChatMessageTimeStamp(data?.serverTimestamp?:0L)
+                mView?.timestamp?.text =
+                    DateTimeUtil.getChatMessageTimeStamp(data?.serverTimestamp ?: 0L)
 
                 mView?.let {
                     Glide.with(requireContext()).load(data?.thumbnailUrl?.split("?")?.get(0))
@@ -133,15 +161,16 @@ class ViewImageFullScreenFragment : DialogFragment() {
         val ROOM_ID = "room_id"
         val CLUB_ID = "club_id"
         val OBJECT_KEY = "object_key"
-
+        val PUSH_KEY = "push_key"
 
         @JvmStatic
-        fun newInstance(objectKey: String, roomId:String,clubId: String) =
+        fun newInstance(objectKey: String, roomId: String, clubId: String, pushKey: String) =
             ViewImageFullScreenFragment().apply {
                 arguments = Bundle().apply {
-                    putString(ROOM_ID,roomId)
-                    putString(CLUB_ID,clubId)
-                    putString(OBJECT_KEY,objectKey)
+                    putString(ROOM_ID, roomId)
+                    putString(CLUB_ID, clubId)
+                    putString(OBJECT_KEY, objectKey)
+                    putString(PUSH_KEY, pushKey)
                 }
 
             }

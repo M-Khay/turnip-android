@@ -45,9 +45,7 @@ class ChatFileUploadService : LifecycleService() {
         val filePath: String? = null,
         val roomChatMessage: RoomChatMessage?,
         var chatImageUploadUrlResponse: ChatImageUploadUrlResponse?,
-        val uploadFileType: UploadFileType,
-        val caption:String?
-    )
+        val uploadFileType: UploadFileType)
 
     private val requestMap = mutableMapOf<Int, FileUploadObject>()
     private val job = Job()
@@ -91,7 +89,6 @@ class ChatFileUploadService : LifecycleService() {
         const val ROOM_ID = "room_id"
         const val CLUB_ID = "club_id"
         const val ROOM_CHAT_MESSAGE = "room_chat_message"
-        const val CAPTION = "caption"
 
     }
 
@@ -122,7 +119,6 @@ class ChatFileUploadService : LifecycleService() {
                 var pushKey: String? = null
                 var clubId: String? = null
                 var roomId: String? = null
-                var caption: String? = null
                 var selectedImage: Uri? = null
                 var roomChatMessage: RoomChatMessage? = null
                 var thumbnailBitmap: Bitmap? = null
@@ -132,7 +128,6 @@ class ChatFileUploadService : LifecycleService() {
                 selectedImage = intent.getParcelableExtra(SELECTED_IMAGE_URI)
                 clubId = intent.getStringExtra(CLUB_ID)
                 roomId = intent.getStringExtra(ROOM_ID)
-                caption = intent.getStringExtra(CAPTION)
                 roomChatMessage = intent.getSerializableExtra(ROOM_CHAT_MESSAGE) as RoomChatMessage
 
                 requestMap[startId] = FileUploadObject(
@@ -144,9 +139,7 @@ class ChatFileUploadService : LifecycleService() {
                     null,
                     roomChatMessage,
                     null,
-                    UploadFileType.IMAGE,
-                    caption
-                )
+                    UploadFileType.IMAGE)
 
                 val requestObject = requestMap[startId]
                 updateImageMessageStatus(
@@ -171,7 +164,6 @@ class ChatFileUploadService : LifecycleService() {
                 var pushKey: String? = null
                 var clubId: String? = null
                 var roomId: String? = null
-                var caption: String? = null
                 var selectedImage: Uri? = null
                 var roomChatMessage: RoomChatMessage? = null
                 var thumbnailBitmap: Bitmap? = null
@@ -182,7 +174,6 @@ class ChatFileUploadService : LifecycleService() {
                 clubId = intent.getStringExtra(CLUB_ID)
                 roomId = intent.getStringExtra(ROOM_ID)
                 roomChatMessage = intent.getSerializableExtra(ROOM_CHAT_MESSAGE) as RoomChatMessage
-                caption = intent.getStringExtra(CAPTION)
 
                 requestMap[startId] = FileUploadObject(
                     objectKey,
@@ -193,8 +184,7 @@ class ChatFileUploadService : LifecycleService() {
                     null,
                     roomChatMessage,
                     null,
-                    UploadFileType.IMAGE,
-                    caption
+                    UploadFileType.IMAGE
                 )
 
                 getImageUploadUrl(
@@ -213,7 +203,6 @@ class ChatFileUploadService : LifecycleService() {
                 var pushKey: String? = null
                 var clubId: String? = null
                 var roomId: String? = null
-                var caption: String? = null
                 var selectedImage: Uri? = null
                 var roomChatMessage: RoomChatMessage? = null
                 var filePath: String? = null
@@ -224,7 +213,6 @@ class ChatFileUploadService : LifecycleService() {
                 selectedImage = intent.getParcelableExtra(SELECTED_IMAGE_URI)
                 clubId = intent.getStringExtra(CLUB_ID)
                 roomId = intent.getStringExtra(ROOM_ID)
-                caption = intent.getStringExtra(CAPTION)
 
                 roomChatMessage = intent.getSerializableExtra(ROOM_CHAT_MESSAGE) as RoomChatMessage
                 filePath = intent.getStringExtra(SELECTED_FILE_PATH)
@@ -238,8 +226,7 @@ class ChatFileUploadService : LifecycleService() {
                     filePath,
                     roomChatMessage,
                     null,
-                    UploadFileType.FILE,
-                    caption
+                    UploadFileType.FILE
                 )
 
                 getUploadUrl(
@@ -258,7 +245,6 @@ class ChatFileUploadService : LifecycleService() {
                 var pushKey: String? = null
                 var clubId: String? = null
                 var roomId: String? = null
-                var caption: String? = null
                 var selectedImage: Uri? = null
                 var roomChatMessage: RoomChatMessage? = null
                 var filePath: String? = null
@@ -269,7 +255,6 @@ class ChatFileUploadService : LifecycleService() {
                 selectedImage = intent.getParcelableExtra(SELECTED_IMAGE_URI)
                 clubId = intent.getStringExtra(CLUB_ID)
                 roomId = intent.getStringExtra(ROOM_ID)
-                caption = intent.getStringExtra(CAPTION)
 
                 roomChatMessage = intent.getSerializableExtra(ROOM_CHAT_MESSAGE) as RoomChatMessage
                 filePath = intent.getStringExtra(SELECTED_FILE_PATH)
@@ -283,8 +268,7 @@ class ChatFileUploadService : LifecycleService() {
                     filePath,
                     roomChatMessage,
                     null,
-                    UploadFileType.FILE,
-                    caption
+                    UploadFileType.FILE
                 )
 
                 val requestObject = requestMap[startId]
@@ -314,7 +298,6 @@ class ChatFileUploadService : LifecycleService() {
                 var pushKey: String? = null
                 var clubId: String? = null
                 var roomId: String? = null
-                var caption: String? = null
                 var selectedImage: Uri? = null
                 var roomChatMessage: RoomChatMessage? = null
                 var filePath: String? = null
@@ -325,7 +308,6 @@ class ChatFileUploadService : LifecycleService() {
                 selectedImage = intent.getParcelableExtra(SELECTED_IMAGE_URI)
                 clubId = intent.getStringExtra(CLUB_ID)
                 roomId = intent.getStringExtra(ROOM_ID)
-                caption = intent.getStringExtra(CAPTION)
                 roomChatMessage = intent.getSerializableExtra(ROOM_CHAT_MESSAGE) as RoomChatMessage
                 filePath = intent.getStringExtra(SELECTED_FILE_PATH)
 
@@ -338,8 +320,7 @@ class ChatFileUploadService : LifecycleService() {
                     filePath,
                     roomChatMessage,
                     null,
-                    UploadFileType.VIDEO_FILE,
-                    caption
+                    UploadFileType.VIDEO_FILE
                 )
 
                 getUploadUrl(
@@ -359,7 +340,6 @@ class ChatFileUploadService : LifecycleService() {
                 var pushKey: String? = null
                 var clubId: String? = null
                 var roomId: String? = null
-                var caption: String? = null
                 var selectedImage: Uri? = null
                 var roomChatMessage: RoomChatMessage? = null
                 var filePath: String? = null
@@ -370,7 +350,6 @@ class ChatFileUploadService : LifecycleService() {
                 selectedImage = intent.getParcelableExtra(SELECTED_IMAGE_URI)
                 clubId = intent.getStringExtra(CLUB_ID)
                 roomId = intent.getStringExtra(ROOM_ID)
-                caption = intent.getStringExtra(CAPTION)
 
                 roomChatMessage = intent.getSerializableExtra(ROOM_CHAT_MESSAGE) as RoomChatMessage
                 filePath = intent.getStringExtra(SELECTED_FILE_PATH)
@@ -384,8 +363,7 @@ class ChatFileUploadService : LifecycleService() {
                     filePath,
                     roomChatMessage,
                     null,
-                    UploadFileType.VIDEO_FILE,
-                    caption
+                    UploadFileType.VIDEO_FILE
                 )
                 val requestObject = requestMap[startId]
                 updateVideoFileMessageStatus(
@@ -556,7 +534,6 @@ class ChatFileUploadService : LifecycleService() {
                 requestObject?.roomID, requestObject?.clubId ?: "",
                 requestObject?.roomChatMessage!!,
                 ImageChatMessageData(
-                    requestObject.caption,
                     requestObject?.chatImageUploadUrlResponse?.data?.uploadUrl?.split("?")?.get(0)
                         ?: "",
                     requestObject?.chatImageUploadUrlResponse?.data?.uploadUrlThumbnail?.split("?")
@@ -612,7 +589,6 @@ class ChatFileUploadService : LifecycleService() {
                 requestObject?.roomID, requestObject?.clubId ?: "",
                 requestObject?.roomChatMessage!!,
                 VideoChatMessageData(
-                    requestObject.caption,
                     uploadedFile.name,
                     uploadedFile.length().toString(),
                     uploadedFile.mimeType ?: "",
@@ -660,7 +636,6 @@ class ChatFileUploadService : LifecycleService() {
                             requestObject?.roomChatMessage!!,
                             ImageChatMessageData(
                                 "",
-                                "",
                                 ""
                             )
                         )
@@ -674,7 +649,6 @@ class ChatFileUploadService : LifecycleService() {
                         ImageChatMessageData(
                             "",
                             "",
-                            ""
                         )
                     )
                     Log.d("Exclusive", "${e.message}")
@@ -708,7 +682,6 @@ class ChatFileUploadService : LifecycleService() {
                             ImageChatMessageData(
                                 "",
                                 "",
-                                ""
                             )
                         )
                     }
@@ -721,7 +694,6 @@ class ChatFileUploadService : LifecycleService() {
                         ImageChatMessageData(
                             "",
                             "",
-                            ""
                         )
                     )
                     Log.d("Exclusive", "${e.message}")
@@ -802,7 +774,6 @@ class ChatFileUploadService : LifecycleService() {
                         ImageChatMessageData(
                             "",
                             "",
-                            ""
                         )
                     )
 
@@ -817,7 +788,6 @@ class ChatFileUploadService : LifecycleService() {
                     ImageChatMessageData(
                         "",
                         "",
-                        ""
                     )
                 )
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)

@@ -27,7 +27,6 @@ data class ChatMessage(
 @Parcelize
 @Keep
 data class ImageChatMessageData(
-    val caption: String? = "",
     val imageUrl: String? = "",
     val thumbnailUrl: String? = "",
     val deleted: Boolean = false,
@@ -42,7 +41,6 @@ data class ImageChatMessageData(
 @Parcelize
 @Keep
 data class VideoChatMessageData(
-    val caption: String? = "",
     val fileName: String? = "",
     val fileSize: String = "",
     val mimeType: String = "",

@@ -213,9 +213,17 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             shareClubLink()
         }
 
+        notification_iv.setOnClickListener {
+            openNotificationsBottomSheet()
+        }
+
         room_list_swipe_container.setOnRefreshListener {
             scheduleFetchClubDetails()
         }
+
+    }
+
+    private fun openNotificationsBottomSheet() {
 
     }
 

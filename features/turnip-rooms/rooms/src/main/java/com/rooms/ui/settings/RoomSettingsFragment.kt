@@ -24,6 +24,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
+import com.rooms.ui.customView.TurnipBannerView
 import com.rooms.ui.room.details.RoomAudioLobbyViewModel
 import com.rooms.util.RoomCommonUtil
 import gg.turnip.streamer.network.remote.Failed
@@ -34,10 +35,17 @@ import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.ImageUtil
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.bottomsheet_create_new_room.*
+import kotlinx.android.synthetic.main.fragment_club_settings.*
+import kotlinx.android.synthetic.main.fragment_room_info.*
 import kotlinx.android.synthetic.main.fragment_room_settings.*
 import kotlinx.android.synthetic.main.fragment_room_settings.back_icon
+import kotlinx.android.synthetic.main.fragment_room_settings.iv_room_cover
+import kotlinx.android.synthetic.main.fragment_room_settings.loading_view
 import kotlinx.android.synthetic.main.fragment_room_settings.privilegedChatNote
 import kotlinx.android.synthetic.main.fragment_room_settings.privilegedChatSwitch
+import kotlinx.android.synthetic.main.fragment_room_settings.remove_banner
+import kotlinx.android.synthetic.main.fragment_room_settings.room_name
+import kotlinx.android.synthetic.main.fragment_room_settings.tvEditBanner
 import java.io.File
 
 class RoomSettingsFragment : Fragment() {
@@ -89,17 +97,20 @@ class RoomSettingsFragment : Fragment() {
                 }
             }
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
-//        setupView()
+
+        iv_room_cover.initialize(this)
+        iv_room_cover.setDataAndListener(TurnipBannerView.BannerViewData(args.roomInfo.details?.coverImageUrl),
+            TurnipBannerView.UploadBannerRequestData("image/jpeg",5000,"roomCover",   args.roomId,null),turnipBannerViewCallback)
+        initViews()
     }
 
-//    private fun setupView() {
-//        if (RoomCommonUtils.hasDeleteRoomPermission(args.permissionList?.toList() ?: arrayListOf() )) {
-//            delete_room.visibility = View.VISIBLE
-//        }
-//        if (RoomCommonUtils.hasFetchMemberPermission(args.permissionList?.toList() ?: arrayListOf() )) {
-//            members.visibility = View.VISIBLE
-//        }
-//    }
+    private fun initViews() {
+        if(args.roomInfo?.details?.coverImageUrl == null){
+            tvEditBanner.visibility = View.GONE
+            remove_banner.visibility = View.GONE
+        }
+    }
+
 
     private fun initListeners() {
         back_icon.setOnClickListener {
@@ -115,28 +126,13 @@ class RoomSettingsFragment : Fragment() {
             onRoomIconClicked()
         }
 
-//        delete_room.setOnClickListener {
-//            val dialog = DeleteConfirmBottomSheet.newInstance(isDeleteRoom = true)
-//            dialog.show(childFragmentManager, "delete_room_bottom_sheet")
-//        }
-//        share_room.setOnClickListener {
-//            inviteUsingLink()
-//        }
-//
-//        members.setOnClickListener {
-//            findNavController().navigate(
-//                RoomSettingsFragmentDirections.actionRoomSettingsFragmentToRoomMembersFragment(
-//                    args.roomId,
-//                    args.isOwner
-//                )
-//            )
-//        }
+        remove_banner.setOnClickListener{
+            iv_room_cover.removeBanner()
+        }
 
-//        room_name.setOnFocusChangeListener { v, hasFocus ->
-//            if (!hasFocus) {
-//                roomName = room_name.text.toString()
-//            }
-//        }
+        tvEditBanner.setOnClickListener {
+            iv_room_cover.onBannerImageClicked()
+        }
 
 
         privilegedChatSwitch.setOnCheckedChangeListener { _, isChecked ->
@@ -196,7 +192,8 @@ class RoomSettingsFragment : Fragment() {
                 requireContext(),
                roomName?:"",
                 newRoomImageUrl?.split("?")?.get(0),
-                privilegedChatDisable?.not()?:false
+                privilegedChatDisable?.not()?:false,
+
             )
     }
 
@@ -245,18 +242,6 @@ class RoomSettingsFragment : Fragment() {
 
     }
 
-//    private fun inviteUsingLink() {
-//        if (!TextUtils.isEmpty(args.inviteLink)) {
-//            val shareRoomInviteLink = Intent(Intent.ACTION_SEND)
-//            shareRoomInviteLink.type = "text/*"
-//            shareRoomInviteLink.putExtra(
-//                Intent.EXTRA_TEXT,
-//                "Join ${args.roomName} @ ${args.inviteLink}"
-//            )
-//            val intent = Intent.createChooser(shareRoomInviteLink, "Invite Friends to your room")
-//            startActivity(intent)
-//        }
-//    }
 
     private fun populateRoomData() {
         room_name.text = args.roomName
@@ -275,8 +260,29 @@ class RoomSettingsFragment : Fragment() {
         const val TAG = "RoomSettingsFragment"
     }
 
+    private val turnipBannerViewCallback = object : TurnipBannerView.TurnipBannerViewCallback{
+        override fun onUploadSuccessful() {
+            full_screen_loading_view.visibility = View.GONE
+            tvEditBanner.visibility = View.VISIBLE
+            remove_banner.visibility = View.VISIBLE
 
+        }
+        override fun onUploadFailed() {
+            full_screen_loading_view.visibility = View.GONE
 
+        }
+        override fun onUploadingStarted() {
+            full_screen_loading_view.visibility = View.VISIBLE
+        }
+
+        override fun onRemoveSuccessful() {
+            full_screen_loading_view.visibility = View.GONE
+
+            tvEditBanner.visibility = View.GONE
+            remove_banner.visibility = View.GONE
+        }
+
+    }
     private val textWatcher = object : TextWatcher {
         override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
         }

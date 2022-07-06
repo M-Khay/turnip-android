@@ -287,7 +287,8 @@ class StreamGameStartFragment() : BaseNavFragment() {
             if (announcementType == AnnouncementType.UPDATE_PLAYSTORE.name || announcementType == AnnouncementType.UPDATE_IN_APP.name ) {
                 showAnnouncementBottomSheet(it, announcementTitle,announcementType)
             } else if (announcementType == AnnouncementType.UPDATE_PLAYSTORE_SOFT.name) {
-                if (RandomUtils.showAppUpdateAnnouncement(Prefs.getLong(RandomUtils.APP_UPDATE_CHECK_TIMESTAMP,0))) {
+                if (RandomUtils.showAppUpdateAnnouncement(Prefs.getLong(RandomUtils.APP_UPDATE_CHECK_TIMESTAMP,0),
+                        StreamerRemoteConfig.getLong(SOFT_UPDATE_COOLDOWN)?.toInt() ?: 120)) {
                     Prefs.putLong(RandomUtils.APP_UPDATE_CHECK_TIMESTAMP,System.currentTimeMillis())
                     showAnnouncementBottomSheet(it, announcementTitle,announcementType)
                 }

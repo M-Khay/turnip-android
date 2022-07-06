@@ -50,4 +50,8 @@
         <key>hand_raised_sheet_max_count</key>
         <value>500</value>
     </entry>
+    <entry>
+        <key>soft_update_cooldown_min</key>
+        <value>6000</value>
+    </entry>
 </defaultsMap>

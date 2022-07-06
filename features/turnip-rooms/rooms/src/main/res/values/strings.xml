@@ -98,6 +98,9 @@
     <string name="create_personal_room_text">Create a personal room</string>
     <string name="create_a_new_room">Create a New Room</string>
     <string name="club_name">Club Name</string>
+    <string name="club_cover">Club Cover</string>
+    <string name="room_cover">Room Cover</string>
+    <string name="club_cover_subtitle">Dimensions: 1080x360px | Size: 5mb max </string>
     <string name="share_club_invite">Share Club Invite</string>
     <string name="report_club">Report Club</string>
     <string name="report_room">Report Room</string>

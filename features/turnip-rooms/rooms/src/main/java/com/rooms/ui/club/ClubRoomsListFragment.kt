@@ -16,10 +16,12 @@ import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomList.Room
+import com.rooms.network.data.roomhome.RoomShortInfo
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
 import com.rooms.ui.inAppNotification.InsideRoomHeaderNotificationView
 import com.rooms.ui.main.*
+import com.rooms.ui.room.polls.PollSelectionListener
 import com.rooms.util.AudioRoomCommonUtils
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
@@ -27,6 +29,7 @@ import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.LiveEvent
 import kotlinx.android.synthetic.main.fragment_club_rooms_list.*
 
 class ClubRoomsListFragment : Fragment(),
@@ -63,9 +66,12 @@ class ClubRoomsListFragment : Fragment(),
                 room = it
             }
         }
-        if (currentlyJoinedRoomInfo != null) {
+        if (currentlyJoinedRoomInfo != null && room != null) {
             val insideRoomNotificationView =
-                InsideRoomHeaderNotificationView(requireContext(), room, findNavController())
+                InsideRoomHeaderNotificationView(requireContext(), RoomShortInfo(_id = room!!._id,
+                    name = room!!.name,inviteDynamicLink = room!!.inviteDynamicLink,
+                thumbnailUrl = room!!.thumbnailUrl, agoraChannel = room!!.agoraChannel,
+                joined = true), room!!.club?._id ?: "",findNavController())
             val view = insideRoomNotificationView.getView(currentlyJoinedRoomInfo)
             room?.let {
                 App.getAPI(InAppNotificationApi::class.java)?.setupInAppHeaderNotification(view)
@@ -91,7 +97,8 @@ class ClubRoomsListFragment : Fragment(),
                 requireContext(),
                 roomListWithType,
                 this,
-                findNavController().currentDestination?.id
+                findNavController().currentDestination?.id,
+                null
             )
         } else {
             (clubRoomList.adapter as RoomListAdapter).updateRoomListData(roomListWithType)
@@ -111,14 +118,14 @@ class ClubRoomsListFragment : Fragment(),
                         if (it[count].roomType == com.rooms.network.data.roomdetails.RoomType.CHAT.value) {
                             roomListWithType.add(
                                 RoomsListWithType(
-                                    RoomType.CHAT_ROOMS_WITHOUT_CLUB,
+                                    ContentType.CHAT_ROOMS_WITH_CLUB,
                                     allRoomsList[count]
                                 )
                             )
                         } else {
                             roomListWithType.add(
                                 RoomsListWithType(
-                                    RoomType.AUDIO_ROOMS_WITHOUT_CLUB,
+                                    ContentType.AUDIO_ROOMS_WITH_CLUB,
                                     allRoomsList[count]
                                 )
                             )
@@ -130,18 +137,20 @@ class ClubRoomsListFragment : Fragment(),
         }
     }
 
-    private val clubDetailsObserver = Observer<StatefulResult<ClubDetailsResponse>> { state ->
+    private val clubDetailsObserver = Observer<StatefulResult<LiveEvent<ClubDetailsResponse>>> { state ->
         when (state) {
-            is Success<ClubDetailsResponse> -> {
+            is Success<LiveEvent<ClubDetailsResponse>> -> {
 //                room_list_swipe_container.isRefreshing = false
-                clubDetails = state.data.data
+                clubDetails = state.data.peekContent().data
 //                nitClubDetailsView()
                 updatedRoomList = clubDetails?.rooms as MutableList<Room>?
                 populateRoomList()
             }
             is Loading -> {
+
             }
             is Failed -> {
+
             }
         }
     }

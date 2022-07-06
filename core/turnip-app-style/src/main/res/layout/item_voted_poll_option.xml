@@ -12,6 +12,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:layout_constraintBottom_toBottomOf="parent"
+        android:lineHeight="@dimen/sixteen_dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         tools:text="60%" />
@@ -23,10 +24,12 @@
         android:layout_height="match_parent"
         android:paddingStart="@dimen/sixteen_dp"
         android:paddingTop="@dimen/eight_dp"
+        android:lineHeight="@dimen/sixteen_dp"
         android:paddingBottom="@dimen/eight_dp"
         app:layout_constraintEnd_toStartOf="@id/vote_percent"
         app:layout_constraintStart_toStartOf="parent"
-        tools:text="Yep, totally" />
+        tools:text="Yep, totally"
+        android:letterSpacing="0.04"/>
 
     <View
         android:id="@+id/fill_background"

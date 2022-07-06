@@ -17,10 +17,8 @@ import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
-import gg.turnip.streamer.network.remote.ApiConstant
-import gg.turnip.streamer.network.remote.ResponseHandler
-import gg.turnip.streamer.network.remote.StatefulResponseHandler
-import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.*
+import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -35,9 +33,9 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
     private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
 
-    private val _clubDetails: MutableLiveData<StatefulResult<ClubDetailsResponse>> =
+    private val _clubDetails: MutableLiveData<StatefulResult<LiveEvent<ClubDetailsResponse>>> =
         MutableLiveData()
-    val clubDetails: LiveData<StatefulResult<ClubDetailsResponse>> get() = _clubDetails
+    val clubDetails: LiveData<StatefulResult<LiveEvent<ClubDetailsResponse>>> get() = _clubDetails
 
 
     private val _clubMembers: MutableLiveData<StatefulResult<RoomMembersResponse>> =
@@ -69,7 +67,7 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
             try{
 
             val data =
-                StatefulResponseHandler(_clubDetails) {
+                StatefulResponseHandlerWithLiveEvent(_clubDetails) {
                     repository.getClubDetails(clubId)
                 }.handleResponse(
                     context

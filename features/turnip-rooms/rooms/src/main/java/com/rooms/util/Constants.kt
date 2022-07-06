@@ -69,6 +69,11 @@ object Analytics {
     const val TA_CLICK_CLUB_ICON_HOME = "click_club_icon_home"
     const val TA_VIEW_CLUB_ICON_HOME = "view_club_icon_home"
 
+    const val TRACK_POLL_CARD_HOME = "view_poll_card_home"
+    const val TRACK_POLL_CARD_VOTE = "vote_poll_card_home"
+    const val TRACK_POLL_CARD_CLICK = "click_poll_card_home"
+    const val TRACK_POLL_CARD_SHARE = "click_share_poll_card_home"
+
 }
 
 object AnalyticsProperties {
@@ -76,6 +81,25 @@ object AnalyticsProperties {
     const val TA_PROPERTY_REACTION_EMOJI_CLICK = "emoji_click"
     const val TA_PROPERTY_REACTION_REACT_BUTTON = "react_button"
 
+
+
+
+
+
+    //attrs
+    const val PROPERTY_CLUB_ID =  "club_id"
+    const val PROPERTY_ROOM_ID =  "room_id"
+    const val PROPERTY_STATE = "state"
+    const val PROPERTY_POLL_ID = "poll_id"
+    const val PROPERTY_VOTED_STATUS = "voted_status"
+    const val PROPERTY_INDEX = "index"
+    const val PROPERTY_POSITION = "position"
+
+
+    const val PROPERTY_VALUE_SIGNED_IN = "signed_in"
+    const val PROPERTY_VALUE_SIGNED_OUT = "signed_out"
+    const val PROPERTY_VALUE_VOTED = "voted"
+    const val PROPERTY_VALUE_NOT_VOTED = "not_voted"
 }
 
 

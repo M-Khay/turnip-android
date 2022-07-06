@@ -4,15 +4,13 @@ import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.audit.AuditDataResponse
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.clubsettings.UpdateClubBannerRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.createroom.CreateRoomResponse
 import com.rooms.network.data.donation.GetDonationResponse
 import com.rooms.network.data.donation.SendDonationRequest
-import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
-import com.rooms.network.data.editroom.EditRoomInfoRequest
-import com.rooms.network.data.editroom.EditChatSettingsRequest
-import com.rooms.network.data.editroom.UpdateHostNote
+import com.rooms.network.data.editroom.*
 import com.rooms.network.data.poll.AddPollData
 import com.rooms.network.data.poll.PollSummaryResponse
 import com.rooms.network.data.poll.SubmitPollResponseRequest
@@ -131,6 +129,9 @@ interface ApiService {
     @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
     suspend fun updateRoomDetails( @Path("roomId") roomId : String, @Body updateRoomInfoRequest: UpdateRoomInfoRequest): Response<Any>
 
+ @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
+    suspend fun updateRoomBanner( @Path("roomId") roomId : String, @Body updateRoomInfoRequest: UpdateRoomBannerRequest): Response<Any>
+
     @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
     suspend fun addOrEditRoomInfo( @Path("roomId") roomId : String, @Body editRoomInfoRequest: EditRoomInfoRequest): Response<RoomDetailsResponse>
 
@@ -142,6 +143,9 @@ interface ApiService {
 
     @PATCH(ApiConstant.UPDATE_CLUB_DETAILS)
     suspend fun updateClubDetails( @Path("clubId") roomId : String, @Body updateClubInfoRequest: UpdateClubInfoRequest): Response<Any>
+
+    @PATCH(ApiConstant.UPDATE_CLUB_DETAILS)
+    suspend fun updateClubBanner( @Path("clubId") roomId : String, @Body updateClubInfoRequest: UpdateClubBannerRequest): Response<Any>
 
     @POST(ApiConstant.LEAVE_CLUB)
     suspend fun leaveClub( @Path("clubId") clubId: String): Response<Any>

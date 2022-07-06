@@ -1,8 +1,8 @@
 package com.rooms.ui.room.chat.media
 
 import android.graphics.Color
+import android.graphics.Rect
 import android.graphics.drawable.ColorDrawable
-import android.net.Uri
 import android.os.Bundle
 import android.text.InputFilter
 import android.util.Patterns
@@ -17,9 +17,6 @@ import androidx.fragment.app.viewModels
 import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import com.google.android.exoplayer2.SimpleExoPlayer
-import com.google.android.exoplayer2.source.MediaSource
-import com.google.android.exoplayer2.source.ProgressiveMediaSource
-import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
 import com.rooms.network.data.roomdetails.RoomType
 import com.rooms.ui.room.chat.ChatDetailsFragmentViewModel
 import com.rooms.ui.room.chat.RoomChatFragment
@@ -29,17 +26,22 @@ import com.rooms.util.KEY_CHAT_ROOM_CAPTION_TEXT_MAX_COUNT
 import com.rooms.util.RoomRemoteConfigHelper
 import gg.turnip.chat.ui.data.RoomChatMessage
 import kotlinx.android.synthetic.main.fragment_media_message_preview.*
+import kotlinx.android.synthetic.main.fragment_media_message_preview.character_count
+import kotlinx.android.synthetic.main.fragment_media_message_preview.chat_Input_error_container
+import kotlinx.android.synthetic.main.fragment_media_message_preview.chat_text_container
+import kotlinx.android.synthetic.main.fragment_media_message_preview.payments_text
+import kotlinx.android.synthetic.main.fragment_media_message_preview.submit_btn
+import kotlinx.android.synthetic.main.fragment_media_message_preview.tv_chat_error
 import kotlinx.android.synthetic.main.fragment_media_message_preview.view.*
 
-class MediaMessagePreviewFragment : DialogFragment() {
+class ImageMessagePreviewFragment : DialogFragment() {
     private var CHAT_TEXT_MAX_COUNT: Int = 500
 
     var mView: View? = null
     var selectedMediaUri: String? = null
     var roomType: String? = null
     var roomChatMessage: RoomChatMessage? = null
-    var mediaMessagePreviewCallback: MediaMessagePreviewCallback? = null
-    var previewMessageType: PreviewMessageType? = null
+    var mediaMessagePreviewCallback: ImageMessagePreviewCallback? = null
     var permissions: List<String>? = null
     private val roomChatVieModel: ChatDetailsFragmentViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
 
@@ -90,6 +92,21 @@ class MediaMessagePreviewFragment : DialogFragment() {
 
 
     private fun wireListener() {
+        activity?.window?.decorView?.viewTreeObserver?.addOnGlobalLayoutListener {
+            val r = Rect()
+            // only perform any action when fragment is visible.
+            if (isVisible) {
+                activity?.let {
+                    it.window.decorView.getWindowVisibleDisplayFrame(r)
+                    val height = it.window.decorView.height
+                    if (height - r.bottom > height * 0.1399) {
+                        showOverLay()
+                    } else {
+                        hideOverlay()
+                    }
+                }
+            }
+        }
         mView?.back_icon?.setOnClickListener {
             dismiss()
         }
@@ -116,26 +133,26 @@ class MediaMessagePreviewFragment : DialogFragment() {
 
             // enter caption into roomChatMessage object.
             roomChatMessage?.message = payments_text.text.toString()
-            when (previewMessageType) {
-                PreviewMessageType.VIDEO -> {
-                    mediaMessagePreviewCallback?.sendVideoMessage(
-                        selectedMediaUri,
-                        roomChatMessage
-                    )
-                    dismiss()
-                }
-                PreviewMessageType.IMAGE -> {
+//            when (previewMessageType) {
+//                PreviewMessageType.VIDEO -> {
                     mediaMessagePreviewCallback?.sendImageMessage(
                         selectedMediaUri,
                         roomChatMessage
                     )
                     dismiss()
-                }
-                else -> {
-                }
+//                }
+//                PreviewMessageType.IMAGE -> {
+//                    mediaMessagePreviewCallback?.sendImageMessage(
+//                        selectedMediaUri,
+//                        roomChatMessage
+//                    )
+//                    dismiss()
+//                }
+//                else -> {
+//                }
             }
 //            }
-        }
+//        }
         payments_text.addTextChangedListener {
             when (it?.length) {
                 0, null -> {
@@ -172,23 +189,23 @@ class MediaMessagePreviewFragment : DialogFragment() {
     }
 
     private fun setupView() {
-        when (previewMessageType) {
-            PreviewMessageType.VIDEO -> {
-                videoPlayer = SimpleExoPlayer.Builder(requireContext()).build()
-                video_player_view?.player = videoPlayer
-                buildMediaSource()?.let {
-                    videoPlayer?.prepare(it)
-                }
-                ivSentImage.visibility = View.GONE
-            }
-            PreviewMessageType.IMAGE -> {
-                video_player_view?.visibility = View.GONE
+//        when (previewMessageType) {
+//            PreviewMessageType.VIDEO -> {
+//                videoPlayer = SimpleExoPlayer.Builder(requireContext()).build()
+//                video_player_view?.player = videoPlayer
+//                buildMediaSource()?.let {
+//                    videoPlayer?.prepare(it)
+//                }
+//                ivSentImage.visibility = View.GONE
+//            }
+//            PreviewMessageType.IMAGE -> {
+//                video_player_view?.visibility = View.GONE
                 mView?.context?.let { Glide.with(it).load(selectedMediaUri).into(ivSentImage) }
-            }
-            else -> {
-
-            }
-        }
+//            }
+//            else -> {
+//
+//            }
+//        }
 
         when (roomType) {
             RoomType.CHAT.value -> {
@@ -220,34 +237,7 @@ class MediaMessagePreviewFragment : DialogFragment() {
         this.filters = arrayOf<InputFilter>(InputFilter.LengthFilter(max))
     }
 
-    private fun buildMediaSource(): MediaSource? {
 
-        var fileUri = selectedMediaUri
-        if (fileUri == null) {
-            fileUri = roomChatMessage?.objectProperties?.localUri
-        }
-
-        val dataSourceFactory = DefaultDataSourceFactory(requireContext(), "turnip")
-        video_player_view.setControllerVisibilityListener {
-//            if(it==0){
-//                showSystemUi()
-//            }else{
-//            hideSystemUi()
-//            }
-        }
-        return ProgressiveMediaSource.Factory(dataSourceFactory)
-            .createMediaSource(Uri.parse(fileUri))
-    }
-
-    override fun onResume() {
-        super.onResume()
-        videoPlayer?.playWhenReady = false
-    }
-
-    enum class PreviewMessageType {
-        VIDEO,
-        IMAGE
-    }
 
 
     private fun setChatInputViewState(
@@ -401,30 +391,35 @@ class MediaMessagePreviewFragment : DialogFragment() {
         return result
     }
 
+    private fun hideOverlay() {
+
+        ivSentImageOVerlay.visibility  = View.GONE
+    }
+
+    private fun showOverLay() {
+        ivSentImageOVerlay.visibility  = View.VISIBLE
+    }
     companion object {
 
         @JvmStatic
         fun newInstance(
             mediaUri: String,
             chatMessage: RoomChatMessage,
-            previewMessageType: PreviewMessageType,
-            mediaMessagePreviewCallback: MediaMessagePreviewCallback?,
+            mediaMessagePreviewCallback: ImageMessagePreviewCallback?,
             permissions: List<String>?,
             roomType: String?
         ) =
-            MediaMessagePreviewFragment().apply {
+            ImageMessagePreviewFragment().apply {
                 selectedMediaUri = mediaUri
                 roomChatMessage = chatMessage
                 this.mediaMessagePreviewCallback = mediaMessagePreviewCallback
-                this.previewMessageType = previewMessageType
                 this.permissions = permissions
                 this.roomType = roomType
             }
     }
 
-    interface MediaMessagePreviewCallback {
+    interface ImageMessagePreviewCallback {
         fun sendImageMessage(selectedMediaUri: String?, roomChatMessage: RoomChatMessage?)
-        fun sendVideoMessage(selectedMediaUri: String?, roomChatMessage: RoomChatMessage?)
     }
 
 }

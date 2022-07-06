@@ -98,7 +98,7 @@ class RoomAllImageListFragment : BaseNavFragment() , OnItemClickListener<ImageCh
 
     override fun onItemClick(view: View?, position: Int, data: ImageChatMessageData?) {
 
-        childFragmentManager.beginTransaction().add( RoomAllImageFullscreenImageViewFragment.newInstance(imageList,position),tag).commitAllowingStateLoss()
+        childFragmentManager.beginTransaction().add( RoomAllImageFullscreenImageViewFragment.newInstance(imageList,args.clubId,args.roomId,position),tag).commitAllowingStateLoss()
 
     }
 }

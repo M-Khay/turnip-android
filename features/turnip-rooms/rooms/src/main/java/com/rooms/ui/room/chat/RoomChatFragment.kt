@@ -56,7 +56,8 @@ import com.rooms.ui.bottomSheetDialog.BlockUserBottomSheet
 import com.rooms.ui.bottomSheetDialog.ChatItemLongClickBottomSheet
 import com.rooms.ui.bottomSheetDialog.ChatRoomMemberOptionsDialogFragment
 import com.rooms.ui.main.RoomSharedViewModel
-import com.rooms.ui.room.chat.media.MediaMessagePreviewFragment
+import com.rooms.ui.room.chat.media.ImageMessagePreviewFragment
+import com.rooms.ui.room.chat.media.VideoMessagePreviewFragment
 import com.rooms.ui.room.chat.reactions.ViewAllReactionAdapter
 import com.rooms.ui.room.chat.reactions.ViewAllReactionsBottomSheet
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
@@ -99,7 +100,7 @@ import kotlinx.android.synthetic.main.room_chat_pinned.*
 import java.io.File
 
 class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottomSheetListener,
-    MediaMessagePreviewFragment.MediaMessagePreviewCallback {
+    ImageMessagePreviewFragment.ImageMessagePreviewCallback , VideoMessagePreviewFragment.VideoMessagePreviewCallback{
 
     companion object {
         const val TAG = "RoomChatFragment"
@@ -233,7 +234,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         imagePickerLauncher = registerImagePicker {
             val firstImage = it.firstOrNull() ?: return@registerImagePicker
             selectedMedia = firstImage
-            var previewMessageType: MediaMessagePreviewFragment.PreviewMessageType? =null
             val file = ScopeStoreUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
             val mimeTypes = listOf(
                 "video/mp4",
@@ -241,32 +241,50 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 "video/x-msvideo",
                 "video/x-ms-wmv"
             )
-            if (mimeTypes.contains(file?.mimeType)) {
-                previewMessageType = MediaMessagePreviewFragment.PreviewMessageType.VIDEO
-            }else{
-                previewMessageType = MediaMessagePreviewFragment.PreviewMessageType.IMAGE
+            if(mimeTypes.contains(file?.mimeType)){
+                childFragmentManager.beginTransaction().add(
+                    VideoMessagePreviewFragment.newInstance(
+                        selectedMedia?.uri.toString() ?: "",
+                        RoomChatMessage(
+                            message = "",
+                            sender = userName,
+                            System.currentTimeMillis(),
+                            System.currentTimeMillis(),
+                            profilePic,
+                            deleted = false,
+                            senderId = Prefs.getString(Constants.USER_ID),
+                            status = MessageStatus.SENDING.value,
+                            role = roomInfo?.role ?: ""
+                        ),
+                        this,
+                        roomInfo?.permissions,
+                        roomInfo?.roomType
+                    ), tag
+                ).commitAllowingStateLoss()
+                return@registerImagePicker
+            }else {
+
+                childFragmentManager.beginTransaction().add(
+                    ImageMessagePreviewFragment.newInstance(
+                        selectedMedia?.uri.toString() ?: "",
+                        RoomChatMessage(
+                            message = "",
+                            sender = userName,
+                            System.currentTimeMillis(),
+                            System.currentTimeMillis(),
+                            profilePic,
+                            deleted = false,
+                            senderId = Prefs.getString(Constants.USER_ID),
+                            status = MessageStatus.SENDING.value,
+                            role = roomInfo?.role ?: ""
+                        ),
+                        this,
+                        roomInfo?.permissions,
+                        roomInfo?.roomType
+                    ), tag
+                ).commitAllowingStateLoss()
+                return@registerImagePicker
             }
-            childFragmentManager.beginTransaction().add(
-                MediaMessagePreviewFragment.newInstance(
-                    selectedMedia?.uri.toString() ?: "",
-                    RoomChatMessage(
-                        message = "",
-                        sender = userName,
-                        System.currentTimeMillis(),
-                        System.currentTimeMillis(),
-                        profilePic,
-                        deleted = false,
-                        senderId = Prefs.getString(Constants.USER_ID),
-                        status = MessageStatus.SENDING.value,
-                        role = roomInfo?.role ?: ""
-                    ),
-                    previewMessageType,
-                    this,
-                    roomInfo?.permissions,
-                    roomInfo?.roomType
-                ), tag
-            ).commitAllowingStateLoss()
-            return@registerImagePicker
 
         }
         setUpAdapter()

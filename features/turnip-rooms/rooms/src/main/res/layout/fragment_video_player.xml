@@ -19,18 +19,21 @@
         style="@style/Rubik14spWhiteNormal"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginBottom="@dimen/fifty_six_dp"
         android:autoLink="web"
+        android:background="@drawable/background_gradient_grey_darkest_bottom_to_top"
         android:elevation="10dp"
         android:lineSpacingExtra="4dp"
         android:linksClickable="false"
-        android:layout_margin="@dimen/twelve_dp"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
         android:paddingStart="@dimen/eight_dp"
+        android:paddingBottom="@dimen/twelve_dp"
+        tools:text="123456 123456 12345 12 1234 12 asdf asdf asdf asdf asfas fas asdf asf saf asdf sdf asdf asdf asdfasdf asdfsad f asdfsd a3 12345 012678 "
         app:layout_constrainedWidth="true"
-        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
-        tools:text="123456 123456 12345 12 1234 123 12345 012678 " />
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
 
     <androidx.constraintlayout.widget.ConstraintLayout

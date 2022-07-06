@@ -76,7 +76,7 @@ class VideoPlayerFragment : DialogFragment() {
             ?.getChatMessage(
                 roomChatMessage?.roomId,
                 roomChatMessage?.clubId,
-                roomChatMessage?.objectKey,
+                roomChatMessage?.pushKey,
                 videoChatMessageData
             )
     }
@@ -105,6 +105,7 @@ class VideoPlayerFragment : DialogFragment() {
         buildMediaSource()?.let {
             videoPlayer?.prepare(it)
         }
+
     }
 
 
@@ -114,8 +115,11 @@ class VideoPlayerFragment : DialogFragment() {
             fileUri = roomChatMessage?.objectProperties?.localUri
         }
         val dataSourceFactory = DefaultDataSourceFactory(requireContext(), "turnip")
+
         video_player_view.setControllerVisibilityListener {
             header.visibility = it
+            message.visibility = it
+
 //            if(it==0){
 //                showSystemUi()
 //            }else{

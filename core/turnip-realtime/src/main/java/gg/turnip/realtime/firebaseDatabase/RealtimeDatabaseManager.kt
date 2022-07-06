@@ -316,7 +316,18 @@ class RealtimeDatabaseManager {
             ref.setValue(imageChatMessageData) { error, reference ->
                 Log.d(TAG, "chat onComplete: $reference $error ")
             }
-            return sendMessage(roomID, clubId, message)
+
+            val messageRef = getRoomChatToObserve(roomID, clubId).ref
+            val ref2 = messageRef.child("message").ref.push()
+            message.pushKey = ref2.key
+            Log.d(TAG, "sendMessage: $roomID $clubId $message")
+            ref2.setValue(message) { error, reference ->
+                Log.d(TAG, "chat onComplete: $reference $error ")
+            }
+            val imageMessageDataRef = getRoomImageChatDataToObserve(roomID, clubId).ref
+            imageMessageDataRef.child(message.objectKey!!).child("pushKey").setValue(message.pushKey)
+
+            return Pair(message.pushKey, message.objectKey)
         }
         return null
     }

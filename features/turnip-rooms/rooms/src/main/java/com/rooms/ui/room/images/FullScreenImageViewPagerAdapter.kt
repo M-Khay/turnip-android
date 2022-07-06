@@ -16,6 +16,11 @@ import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
 import com.example.rooms_ui.R
+import com.google.android.gms.tasks.OnCompleteListener
+import com.google.firebase.database.DataSnapshot
+import gg.turnip.chat.ui.data.RoomChatMessage
+import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
 import kotlinx.android.synthetic.main.layout_fullscreen_image.view.*
 import java.util.*
@@ -25,7 +30,10 @@ class FullScreenImageViewPagerAdapter(context: Context, images: List<ImageChatMe
     PagerAdapter() {
     var context: Context? = context
     var images: List<ImageChatMessageData>? = null
+    var clubId: String? = null
+    var roomId: String? = null
     var mLayoutInflater: LayoutInflater? = null
+    var mView: View? = null
 
     init {
         mLayoutInflater =
@@ -43,11 +51,11 @@ class FullScreenImageViewPagerAdapter(context: Context, images: List<ImageChatMe
 
     override fun instantiateItem(container: ViewGroup, position: Int): Any {
         // inflating the item.xml
-        val mView: View =
+        mView =
             mLayoutInflater!!.inflate(R.layout.layout_fullscreen_image, container, false)
 
         try {
-            mView.let {
+            mView?.let {mView->
                 android.os.Handler(Looper.getMainLooper()).post {
                     Glide.with(mView.context)
                         .load(images?.get(position)?.imageUrl?.split("?")?.get(0))
@@ -70,14 +78,32 @@ class FullScreenImageViewPagerAdapter(context: Context, images: List<ImageChatMe
                                 dataSource: DataSource?,
                                 isFirstResource: Boolean
                             ): Boolean {
-                                it.ivSentImage.setImageDrawable(resource)
+
+                                mView.ivSentImage.setImageDrawable(resource)
                                 return false
                             }
                         })
                         .diskCacheStrategy(DiskCacheStrategy.ALL)
-                        .into(it.ivSentImage).getSize { width, height ->
+                        .into(mView.ivSentImage).getSize { width, height ->
                             Log.d("OriginalSize image", "$width $height")
                         }
+
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+                    ?.getChatMessage(
+                        roomId,
+                        clubId,
+                        images?.get(position)?.pushKey,
+                    ) {
+                        val data: RoomChatMessage? =
+                            it.result?.getValue(RoomChatMessage::class.java)
+
+                        if (data?.message?.isNotEmpty() == true) {
+                            mView?.message?.text = data?.message
+                            mView?.message?.visibility = View.VISIBLE
+
+                        }
+
+                    }
                 }
 
             }
@@ -87,7 +113,7 @@ class FullScreenImageViewPagerAdapter(context: Context, images: List<ImageChatMe
         }
         // Adding the View
         Objects.requireNonNull(container)?.addView(mView)
-        return mView
+        return mView!!
     }
 
 
@@ -95,7 +121,9 @@ class FullScreenImageViewPagerAdapter(context: Context, images: List<ImageChatMe
         container.removeView(`object` as ConstraintLayout?)
     }
 
-    fun setImageList(imageList: List<ImageChatMessageData>) {
+    fun setImageList(imageList: List<ImageChatMessageData>, clubId: String?, roomId: String?) {
+        this.clubId = clubId
+        this.roomId = roomId
         this.images = imageList
 
     }

@@ -59,9 +59,15 @@ class RoomAllImageFullscreenImageViewFragment  : DialogFragment() {
         val adapter = FullScreenImageViewPagerAdapter(requireContext(), imageList!!)
         view.imageViewPager.adapter = adapter
         val listOfImage = arguments?.getParcelableArrayList<ImageChatMessageData>(IMAGE_URL)
-        adapter.setImageList(listOfImage!!)
+        adapter.setImageList(listOfImage!!, clubId = arguments?.getString(CLUB_ID,""),arguments?.getString(
+            ROOM_ID,""))
         adapter.notifyDataSetChanged()
         view.imageViewPager.currentItem = startPosition
+
+        mView?.sender_name?.text = imageList?.get(startPosition)?.sender
+        mView?.timestamp?.text = imageList?.get(startPosition)?.serverTimestamp
+            ?.let { com.rooms.ui.bottomSheetDialog.DateTimeUtil.getFormattedDateTime(it.toString()) }
+
 
         view.imageViewPager.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
             override fun onPageScrolled(
@@ -89,18 +95,20 @@ class RoomAllImageFullscreenImageViewFragment  : DialogFragment() {
 
     companion object {
         val IMAGE_URL = "image_url"
+        val CLUB_ID = "club_id"
+        val ROOM_ID = "room_id"
 
         @JvmStatic
-        fun newInstance(imageList: List<ImageChatMessageData>, startPosition: Int) =
+        fun newInstance(imageList: List<ImageChatMessageData>, clubId: String, roomId:String, startPosition: Int) =
             RoomAllImageFullscreenImageViewFragment().apply {
                 this.imageList = imageList
                 this.startPosition = startPosition
                 arguments = Bundle().apply {
-//                    putString(SENDER,sender)
+                    putString(CLUB_ID,clubId)
+                    putString(ROOM_ID,roomId)
                     val imageArrayList = arrayListOf<ImageChatMessageData>()
                     imageArrayList.addAll(imageList)
                     putParcelableArrayList(IMAGE_URL, imageArrayList)
-//                    putLong(TIMESTAMP,timeStamp?:0L)
 //                }
 
                 }

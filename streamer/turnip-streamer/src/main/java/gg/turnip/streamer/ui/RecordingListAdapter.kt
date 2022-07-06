@@ -1,11 +1,13 @@
 package gg.turnip.streamer.ui
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import gg.turnip.streamer.R
@@ -40,9 +42,13 @@ class RecordingListAdapter(private val recordingList: List<RecordingListFragment
             .into( holder.ivThumbnail );
 
         holder.itemView.setOnClickListener {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(data.path))
-            intent.setDataAndType(Uri.parse(data.path), "video/mp4")
-            context.startActivity(intent)
+            try {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(data.path))
+                intent.setDataAndType(Uri.parse(data.path), "video/mp4")
+                context.startActivity(intent)
+            } catch (exception : ActivityNotFoundException) {
+                Toast.makeText(context,"No Video Player Application installed",Toast.LENGTH_LONG).show()
+            }
         }
     }
 

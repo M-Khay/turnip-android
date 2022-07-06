@@ -34,10 +34,10 @@
         android:lineSpacingExtra="4dp"
         android:linksClickable="false"
         android:layout_margin="@dimen/twelve_dp"
-
         android:paddingStart="@dimen/eight_dp"
         android:elevation="10dp"
         android:visibility="gone"
+        android:paddingBottom="@dimen/twelve_dp"
         app:layout_constrainedWidth="true"
         app:layout_constraintBottom_toBottomOf="parent"
         tools:text="123456 123456 12345 12 1234 123  asdf asdf asdfas dfasd asdf asdf asdf asf  asdfasdf12345 012678 " />

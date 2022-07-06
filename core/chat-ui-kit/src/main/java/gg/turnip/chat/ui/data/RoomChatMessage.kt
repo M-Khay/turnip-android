@@ -40,8 +40,6 @@ data class FileChatMessageData(
     val fileUrl: String? = "",
     val thumbnailUrl: String? = "",
     val deleted: Boolean = false,
-    val profilePic: String="",
-    val sender: String = "",
     val senderId: String = "",
     val serverTimestamp: Long = 0,
     var pushKey: String?= "",

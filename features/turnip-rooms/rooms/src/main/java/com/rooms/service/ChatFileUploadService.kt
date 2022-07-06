@@ -539,8 +539,6 @@ class ChatFileUploadService : LifecycleService() {
                     requestObject?.chatImageUploadUrlResponse?.data?.uploadUrlThumbnail?.split("?")
                         ?.get(0) ?: "",
                     requestObject.roomChatMessage.deleted,
-                    requestObject.roomChatMessage.profilePic,
-                    requestObject.roomChatMessage.sender,
                     requestObject.roomChatMessage.senderId,
                     requestObject.roomChatMessage.serverTimestamp
                 )
@@ -568,8 +566,6 @@ class ChatFileUploadService : LifecycleService() {
                     requestObject?.chatImageUploadUrlResponse?.data?.uploadUrlThumbnail?.split("?")
                         ?.get(0) ?: "",
                     requestObject.roomChatMessage.deleted,
-                    requestObject.roomChatMessage.profilePic,
-                    requestObject.roomChatMessage.sender,
                     requestObject.roomChatMessage.senderId,
                     requestObject.roomChatMessage.serverTimestamp
                 )
@@ -600,8 +596,6 @@ class ChatFileUploadService : LifecycleService() {
                     requestObject?.chatImageUploadUrlResponse?.data?.uploadUrlThumbnailHighRes?.split("?")
                         ?.get(0) ?: "",
                     requestObject.roomChatMessage.deleted,
-                    requestObject.roomChatMessage.profilePic,
-                    requestObject.roomChatMessage.sender,
                     requestObject.roomChatMessage.senderId,
                     requestObject.roomChatMessage.serverTimestamp
 

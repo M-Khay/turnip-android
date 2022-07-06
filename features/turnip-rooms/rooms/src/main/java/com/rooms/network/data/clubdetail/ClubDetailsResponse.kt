@@ -51,7 +51,7 @@ data class LeaderBoard(val boards: List<Boards>?,val title:String):Parcelable,Se
 
 @Keep
 @Parcelize
-data class Banners(val imageUrl :String, val imageCTA: String):Parcelable, Serializable
+data class Banners(val imageUrl :String, val imageCTA: String?):Parcelable, Serializable
 
 
 @Keep

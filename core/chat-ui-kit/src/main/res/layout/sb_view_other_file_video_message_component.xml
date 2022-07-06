@@ -84,8 +84,8 @@
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/ivThumbnailIcon"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:adjustViewBounds="true"
                 android:background="@color/turnipWhite"
                 android:scaleType="fitXY"
@@ -168,6 +168,7 @@
                 app:layout_constrainedWidth="true"
                 app:layout_constraintStart_toStartOf="@id/ivThumbnailIcon"
                 app:layout_constraintHorizontal_bias="0"
+                app:layout_constraintEnd_toEndOf="@id/ivThumbnailIcon"
                 app:layout_constraintStart_toEndOf="@id/guideline5"
                 app:layout_constraintTop_toBottomOf="@id/ivThumbnailIcon" />
 

@@ -101,6 +101,7 @@ class OtherVideoFileMessageView @JvmOverloads constructor(
         val scaledHeight = (imageHeight.toFloat() / factor.toFloat()).toFloat()
         binding!!.ivThumbnailIcon.layoutParams.width = screenWidthDp
         binding!!.ivThumbnailIcon.layoutParams.height = scaledHeight.toInt() + 40
+        binding!!.videoView.layoutParams.width = screenWidthDp
 
 
 //        } else {
@@ -171,9 +172,12 @@ class OtherVideoFileMessageView @JvmOverloads constructor(
         }
 
 
-        if(message.message.isNotEmpty()){
+        if (message.message.isNotEmpty()) {
             binding!!.message.visibility = View.VISIBLE
             binding!!.message.text = message.message
+        }else{
+            binding!!.message.visibility = View.GONE
+
         }
         when (message.status) {
             MessageStatus.SENDING.value -> {
@@ -221,7 +225,8 @@ class OtherVideoFileMessageView @JvmOverloads constructor(
 //            binding!!.message.visibility = View.GONE
             binding!!.videoView.visibility = View.VISIBLE
         }
-        binding!!.rvEmojiReactionList.visibility = if(message?.reactions != null ) View.VISIBLE else View.GONE
+        binding!!.rvEmojiReactionList.visibility =
+            if (message?.reactions != null) View.VISIBLE else View.GONE
 
     }
 

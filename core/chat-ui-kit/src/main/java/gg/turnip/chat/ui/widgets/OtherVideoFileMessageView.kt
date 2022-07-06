@@ -101,6 +101,8 @@ class OtherVideoFileMessageView @JvmOverloads constructor(
         val scaledHeight = (imageHeight.toFloat() / factor.toFloat()).toFloat()
         binding!!.ivThumbnailIcon.layoutParams.width = screenWidthDp
         binding!!.ivThumbnailIcon.layoutParams.height = scaledHeight.toInt() + 40
+        binding!!.videoView.layoutParams.width = screenWidthDp
+
 
 //        } else {
 //            binding!!.ivThumbnailIcon.layoutParams.width = imageWidth
@@ -141,6 +143,8 @@ class OtherVideoFileMessageView @JvmOverloads constructor(
             )
             .into(binding!!.userImage)
 
+
+
         MessageCommonUtil.getUserDisplayName(
             context,
             message.role,
@@ -167,11 +171,20 @@ class OtherVideoFileMessageView @JvmOverloads constructor(
 
         }
 
+
+        if (message.message.isNotEmpty()) {
+            binding!!.message.visibility = View.VISIBLE
+            binding!!.message.text = message.message
+        }else{
+            binding!!.message.visibility = View.GONE
+
+        }
         when (message.status) {
             MessageStatus.SENDING.value -> {
                 binding?.pbFileLoading?.visibility = View.VISIBLE
             }
             MessageStatus.SUCCESS.value -> {
+//                binding!!.message.text = message.message
                 binding?.pbFileLoading?.visibility = View.GONE
             }
             MessageStatus.FAILED.value -> {
@@ -198,6 +211,7 @@ class OtherVideoFileMessageView @JvmOverloads constructor(
 
                 }
                 else -> {
+//                    binding!!.message.text = message.message
                     binding?.pbFileLoading?.visibility = View.GONE
                 }
             }
@@ -208,10 +222,11 @@ class OtherVideoFileMessageView @JvmOverloads constructor(
             binding!!.message.visibility = View.VISIBLE
             binding!!.videoView.visibility = View.GONE
         } else {
-            binding!!.message.visibility = View.GONE
+//            binding!!.message.visibility = View.GONE
             binding!!.videoView.visibility = View.VISIBLE
         }
-        binding!!.rvEmojiReactionList.visibility = if(message?.reactions != null ) View.VISIBLE else View.GONE
+        binding!!.rvEmojiReactionList.visibility =
+            if (message?.reactions != null) View.VISIBLE else View.GONE
 
     }
 

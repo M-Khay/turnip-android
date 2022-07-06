@@ -3,10 +3,12 @@ package com.rooms.ui.room.video
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
-import android.view.*
+import android.view.LayoutInflater
+import android.view.View
 import android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+import android.view.ViewGroup
+import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.navigation.fragment.navArgs
@@ -15,8 +17,14 @@ import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.source.MediaSource
 import com.google.android.exoplayer2.source.ProgressiveMediaSource
 import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
+import com.google.android.gms.tasks.OnCompleteListener
+import com.google.android.gms.tasks.Task
+import com.google.firebase.database.DataSnapshot
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.util.DateTimeUtil
+import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.realtime.TurnipRealTimeApi
+import gg.turnip.realtime.firebaseDatabase.data.VideoChatMessageData
 import kotlinx.android.synthetic.main.fragment_full_screen_image_preview.view.*
 import kotlinx.android.synthetic.main.fragment_video_player.*
 
@@ -64,7 +72,32 @@ class VideoPlayerFragment : DialogFragment() {
         super.onViewCreated(view, savedInstanceState)
         (activity as AppCompatActivity?)?.supportActionBar?.hide()
         initializePlayer()
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.getChatMessage(
+                roomChatMessage?.roomId,
+                roomChatMessage?.clubId,
+                roomChatMessage?.pushKey,
+                videoChatMessageData
+            )
     }
+
+    private val videoChatMessageData: OnCompleteListener<DataSnapshot?> =
+        OnCompleteListener<DataSnapshot?> { snapshot ->
+            try {
+                val data: RoomChatMessage? =
+                    snapshot.result?.getValue(RoomChatMessage::class.java)
+
+                                if(data?.message?.isNullOrEmpty()==false) {
+                                    mView?.message?.text = data?.message
+                                    mView?.message?.visibility = View.VISIBLE
+
+                                }
+
+
+            } catch (e: Exception) {
+
+            }
+        }
 
     private fun initializePlayer() {
         videoPlayer = SimpleExoPlayer.Builder(requireContext()).build()
@@ -72,6 +105,7 @@ class VideoPlayerFragment : DialogFragment() {
         buildMediaSource()?.let {
             videoPlayer?.prepare(it)
         }
+
     }
 
 
@@ -80,10 +114,12 @@ class VideoPlayerFragment : DialogFragment() {
         if (fileUri == null) {
             fileUri = roomChatMessage?.objectProperties?.localUri
         }
-
         val dataSourceFactory = DefaultDataSourceFactory(requireContext(), "turnip")
+
         video_player_view.setControllerVisibilityListener {
             header.visibility = it
+            message.visibility = it
+
 //            if(it==0){
 //                showSystemUi()
 //            }else{

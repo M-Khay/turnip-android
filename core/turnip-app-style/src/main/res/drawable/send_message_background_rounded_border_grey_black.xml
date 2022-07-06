@@ -2,6 +2,7 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
+            <solid android:color="@color/turnipGreyDarkest"/>
             <stroke android:width="@dimen/one_dp" android:color="@color/turnipGreyBlack" />
             <corners android:bottomRightRadius="@dimen/sixteen_dp"
             android:topRightRadius="@dimen/sixteen_dp"

@@ -347,7 +347,7 @@
     </fragment>
     <fragment
         android:id="@+id/fullScreenImagePreviewFragment"
-        android:name="com.rooms.ui.room.chat.FullScreenImagePreviewFragment"
+        android:name="com.rooms.ui.room.chat.ViewImageFullScreenFragment"
         android:label="FullScreenImagePreviewFragment" >
         <argument
             android:name="objectKey"

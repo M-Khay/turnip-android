@@ -1,5 +1,15 @@
-<?xml version="1.0" encoding="utf-8"?>
-<selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_activated="true" android:drawable="@drawable/ic_emoji_icon_selected"/>
-    <item android:state_activated="false" android:drawable="@drawable/ic_emoji_icon"/>
-</selector>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+  <path
+      android:pathData="M18,0L22,0A18,18 0,0 1,40 18L40,22A18,18 0,0 1,22 40L18,40A18,18 0,0 1,0 22L0,18A18,18 0,0 1,18 0z"
+      android:fillColor="#27323D"/>
+  <path
+      android:pathData="M27,26m-6,0a6,6 0,1 1,12 0a6,6 0,1 1,-12 0"
+      android:fillColor="#27323D"/>
+  <path
+      android:pathData="M30.5,26a1,1 0,0 0,-1 -1H28v-1.5a1,1 0,1 0,-2 0V25h-1.5a1,1 0,1 0,0 2H26v1.5a1,1 0,1 0,2 0V27h1.5a1,1 0,0 0,1 -1z"
+      android:fillColor="#fff"/>
+</vector>

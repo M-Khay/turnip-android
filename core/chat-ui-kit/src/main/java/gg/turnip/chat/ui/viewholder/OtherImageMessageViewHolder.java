@@ -24,6 +24,7 @@ public final class OtherImageMessageViewHolder extends GroupChannelMessageViewHo
         emojiReactionListView = ((OtherImageFileMessageView) binding.getRoot()).getBinding().rvEmojiReactionList;
         final OtherImageFileMessageView root = (OtherImageFileMessageView) binding.getRoot();
         clickableViewMap.put(ClickableViewIdentifier.Image.name(), root.getBinding().ivSentImage);
+        clickableViewMap.put(ClickableViewIdentifier.Chat.name(), root.getBinding().message);
         clickableViewMap.put(ClickableViewIdentifier.Profile.name(), root.getBinding().userImage);
         clickableViewMap.put(ClickableViewIdentifier.Retry.name(), root.getBinding().tvRetry);
 //        clickableViewMap.put(ClickableViewIdentifier.QuoteReply.name(), root.getBinding().quoteReplyPanel);

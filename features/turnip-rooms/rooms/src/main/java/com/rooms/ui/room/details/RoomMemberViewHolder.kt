@@ -10,6 +10,7 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomMemberInfo
+import com.rooms.ui.room.roomreactions.RoomReactions
 import com.rooms.ui.room.roomreactions.getInteractionDrawable
 import com.rooms.util.AudioRoomCommonUtils
 import kotlinx.android.synthetic.main.item_audio_lobby_audience_view.view.*
@@ -77,7 +78,7 @@ open class PublisherViewHolder(
     }
 
     private fun setUpReaction(interaction: String?) {
-        if (interaction.isNullOrEmpty()) {
+        if (interaction.isNullOrEmpty() || interaction == RoomReactions.NONE.reaction) {
             view.reaction_publisher.visibility = View.GONE
         } else if (view.reaction_publisher.tag != interaction){
             view.reaction_publisher.tag = interaction
@@ -158,7 +159,7 @@ class AudienceViewHolder(
     }
 
     private fun setUpReaction(interaction: String?) {
-        if (interaction.isNullOrEmpty()) {
+        if (interaction.isNullOrEmpty() || interaction == RoomReactions.NONE.reaction) {
             view.reaction_audience.visibility = View.GONE
         } else if (view.reaction_audience.tag != interaction){
             view.reaction_audience.tag = interaction

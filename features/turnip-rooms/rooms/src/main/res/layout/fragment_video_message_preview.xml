@@ -26,6 +26,8 @@
                 android:id="@+id/video_player_view"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
+                app:show_timeout="0"
+                app:hide_on_touch="false"
                 android:background="@color/turnipGreyBlack"
                 app:controller_layout_id="@layout/fragment_media_message_preview_exo_player_controller_view"
                 app:layout_constraintBottom_toBottomOf="parent"

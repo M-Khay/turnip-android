@@ -87,7 +87,6 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:adjustViewBounds="true"
-                android:background="@color/turnipWhite"
                 android:scaleType="fitXY"
                 app:layout_constrainedHeight="true"
                 app:layout_constrainedWidth="true"

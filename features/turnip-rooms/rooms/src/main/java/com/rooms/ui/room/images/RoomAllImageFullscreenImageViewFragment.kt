@@ -95,8 +95,8 @@ class RoomAllImageFullscreenImageViewFragment  : DialogFragment() {
 
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
                     ?.getChatMessage(
-                        arguments?.getString(CLUB_ID,""),
                         arguments?.getString(ROOM_ID,""),
+                        arguments?.getString(CLUB_ID,""),
                         imageList?.get(position)?.pushKey,
                         imageMessageValueEventListener
                     )

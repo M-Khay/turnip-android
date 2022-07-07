@@ -31,7 +31,7 @@ public fun getInteractionDrawable(reaction : String) : Int{
             R.drawable.ic_emoji_100
         }
         RoomReactions.HAND_DOWN.reaction -> {
-            R.drawable.ic_emoji_hand_down
+            R.drawable.ic_emoji_up_hand
         }
         RoomReactions.NONE.reaction -> {
             0

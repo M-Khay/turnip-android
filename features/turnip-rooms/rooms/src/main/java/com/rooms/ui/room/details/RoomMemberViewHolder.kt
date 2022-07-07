@@ -80,6 +80,7 @@ open class PublisherViewHolder(
     private fun setUpReaction(interaction: String?) {
         if (interaction.isNullOrEmpty() || interaction == RoomReactions.NONE.reaction) {
             view.reaction_publisher.visibility = View.GONE
+            view.reaction_publisher.tag = RoomReactions.NONE.reaction
         } else if (view.reaction_publisher.tag != interaction){
             view.reaction_publisher.tag = interaction
             view.reaction_publisher.visibility = View.VISIBLE
@@ -161,6 +162,7 @@ class AudienceViewHolder(
     private fun setUpReaction(interaction: String?) {
         if (interaction.isNullOrEmpty() || interaction == RoomReactions.NONE.reaction) {
             view.reaction_audience.visibility = View.GONE
+            view.reaction_audience.tag = RoomReactions.NONE.reaction
         } else if (view.reaction_audience.tag != interaction){
             view.reaction_audience.tag = interaction
             view.reaction_audience.visibility = View.VISIBLE

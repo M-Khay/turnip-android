@@ -243,7 +243,7 @@
 
             <EditText
                 android:id="@+id/payments_text"
-                style="@style/SpaceSemiBold16spWhiteNormal"
+                style="@style/Rubik16spWhiteNormal"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:background="@null"

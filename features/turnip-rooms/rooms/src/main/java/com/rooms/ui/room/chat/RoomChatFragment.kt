@@ -1704,6 +1704,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
     private fun showSendChatView() {
+        submit_btn.visibility = View.VISIBLE
         submit_btn?.setImageResource(R.drawable.ic_send_chat_enable)
         if (AudioRoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: emptyList())) {
             pin_place.visibility = View.GONE

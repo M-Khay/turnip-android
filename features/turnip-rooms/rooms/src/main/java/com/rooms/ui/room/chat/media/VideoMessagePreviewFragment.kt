@@ -73,7 +73,6 @@ class VideoMessagePreviewFragment : DialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        setupView()
         wireListener()
         val callback: OnBackPressedCallback =
             object : OnBackPressedCallback(true /* enabled by default */) {
@@ -267,10 +266,20 @@ class VideoMessagePreviewFragment : DialogFragment() {
 
     override fun onResume() {
         super.onResume()
+        setupView()
         videoPlayer?.playWhenReady = false
     }
 
 
+    override fun onStop() {
+        super.onStop()
+        videoPlayer?.playWhenReady = false
+        releasePlayer()
+    }
+
+    private fun releasePlayer() {
+        videoPlayer?.release()
+    }
 
     private fun setChatInputViewState(
         chatInputViewState: RoomChatFragment.ChatInputState,

@@ -10,7 +10,7 @@ enum class RoomReactions(val reaction : String) {
     HUNDRED("HUNDRED"),
     CLAPS("CLAPS"),
     HAND_DOWN("HAND_DOWN"),
-    NONE("")
+    NONE("CLOSE")
 }
 
 public fun getInteractionDrawable(reaction : String) : Int{

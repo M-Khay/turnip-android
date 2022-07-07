@@ -50,13 +50,10 @@ class MQTTClient() {
         context: Context
     ) {
         try {
-
-            if (!isConnected) {
                 connect(userName,token,callback, object : IMqttActionListener {
                     override fun onSuccess(asyncActionToken: IMqttToken?) {
                         isConnected = true
                         subscribeOnConnected(topic)
-
                     }
 
                     override fun onFailure(asyncActionToken: IMqttToken?, exception: Throwable?) {
@@ -64,10 +61,6 @@ class MQTTClient() {
                         Log.e(TAG, "onFailure: ${exception?.localizedMessage}",exception )
                     }
                 }, context)
-            } else {
-                subscribeOnConnected(topic)
-            }
-
         } catch (e: MqttException) {
             e.printStackTrace()
         }

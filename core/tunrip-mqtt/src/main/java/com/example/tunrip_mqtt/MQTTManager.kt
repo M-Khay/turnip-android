@@ -41,7 +41,6 @@ object MQTTManager {
         roomId: String,
         clubId:String,
     ) {
-        if (mqttClient?.isConnected == true) {
 
             val topic = "/comm/$clubId/$roomId/lobby_reaction"
             mqttClient?.unsubscribe(topic, object : IMqttActionListener {
@@ -54,12 +53,11 @@ object MQTTManager {
                 }
 
             })
-        }
     }
 
 
     fun publishReaction(clubId: String, roomId: String,reaction : String, userId: String) {
-        if (mqttClient?.isConnected == true) {
+        if (mqttClient?.isConnected() == true) {
             val topic = "/be/lobby_reaction/$clubId/$roomId/"
             val reactionString : String= Gson().toJson(LobbyReactionData(userId = userId,reaction = reaction))
             mqttClient?.publish(topic,reactionString,1, false,object : IMqttActionListener {

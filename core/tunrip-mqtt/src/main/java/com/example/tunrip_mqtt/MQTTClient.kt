@@ -11,8 +11,6 @@ class MQTTClient() {
 
     private lateinit var client : MqttAndroidClient
 
-    var isConnected = false
-
     fun connect(username:   String,
                 password:   String,
                 cbClient:   MqttCallback,
@@ -37,7 +35,6 @@ class MQTTClient() {
 
             client.connect(options,null,listener)
         } catch (exception: MqttException) {
-            isConnected = false
             Log.e(TAG, "onFailure: ${exception.localizedMessage}",exception )
         }
     }
@@ -52,12 +49,10 @@ class MQTTClient() {
         try {
                 connect(userName,token,callback, object : IMqttActionListener {
                     override fun onSuccess(asyncActionToken: IMqttToken?) {
-                        isConnected = true
                         subscribeOnConnected(topic)
                     }
 
                     override fun onFailure(asyncActionToken: IMqttToken?, exception: Throwable?) {
-                        isConnected = false
                         Log.e(TAG, "onFailure: ${exception?.localizedMessage}",exception )
                     }
                 }, context)
@@ -67,27 +62,30 @@ class MQTTClient() {
     }
 
     private fun subscribeOnConnected(topic: String) {
-        client.subscribe(topic, 1, null, object : IMqttActionListener {
-            override fun onSuccess(asyncActionToken: IMqttToken?) {
-                Log.d(TAG, "subscribeOnConnected onSuccess: $asyncActionToken")
-            }
+        if (isConnected()) {
+            client.subscribe(topic, 1, null, object : IMqttActionListener {
+                override fun onSuccess(asyncActionToken: IMqttToken?) {
+                    Log.d(TAG, "subscribeOnConnected onSuccess: $asyncActionToken")
+                }
 
-            override fun onFailure(asyncActionToken: IMqttToken?, exception: Throwable?) {
-                Log.e(TAG, "onFailure: ${exception?.localizedMessage}",exception)
-            }
-
-
-        })
+                override fun onFailure(asyncActionToken: IMqttToken?, exception: Throwable?) {
+                    Log.e(TAG, "onFailure: ${exception?.localizedMessage}",exception)
+                }
+            })
+        }
     }
 
-    fun unsubscribe(topic:          String,
-                    cbUnsubscribe:  IMqttActionListener) {
+    fun unsubscribe(topic: String, cbUnsubscribe:  IMqttActionListener) {
         try {
-            client.unsubscribe(topic)
+            if (isConnected()) {
+                client.unsubscribe(topic)
+            }
         } catch (e: MqttException) {
             e.printStackTrace()
         }
     }
+
+    fun isConnected() = client.isConnected
 
     fun publish(topic:      String,
                 msg:        String,
@@ -111,7 +109,6 @@ class MQTTClient() {
         } catch (e: MqttException) {
             e.printStackTrace()
         }
-        isConnected = false
     }
 
 

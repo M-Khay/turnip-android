@@ -57,6 +57,8 @@ object ApiConstant {
     const val GET_POLL_SUMMARY = "/api/v1/poll/{pollId}/summary"
     const val DELETE_POLL = "/api/v1/poll/{pollId}"
 
+    const val UPDATE_CLUB_NOTIFICATION  = "/api/v1/clubs/{clubId}/subscribe"
+
 
     const val GOOGLE_AUTH = "api/v1/oauth/callback/google"
     const val FACEBOOK_AUTH = "api/v1/oauth/callback/facebook"

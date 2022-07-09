@@ -347,5 +347,9 @@
     <string name="poll_ended_successfully">Poll ended successfully.</string>
     <string name="type_a_message_hint">Message… </string>
     <string name="youtube_linked">YouTube account linked successfully</string>
+    <string name="press_the_bell_desc">Press the bell icon to change it anytime</string>
+    <string name="all_events">All Events</string>
+    <string name="important_events">Important Events</string>
+    <string name="don_t_notify">Don’t Notify</string>
 
 </resources>

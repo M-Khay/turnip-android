@@ -24,6 +24,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.clubsettings.NotificationType
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomdetails.RoomType
@@ -33,6 +34,7 @@ import com.rooms.ui.bottomSheetDialog.LeaveClubDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
 import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
+import com.rooms.ui.club.bottomsheet.ClubNotificationsBottomSheet
 import com.rooms.ui.club.dialog.ClubOptionsDialog
 import com.rooms.ui.club.setting.ClubAdminDialogFragment
 import com.rooms.ui.customView.TurnipBannerView
@@ -224,7 +226,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun openNotificationsBottomSheet() {
-
+        ClubNotificationsBottomSheet.newInstance(null).show(childFragmentManager, tag)
     }
 
     private fun checkYoutubeLinking() {
@@ -692,6 +694,12 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     fun showAuditLogs() {
         clubDetails?._id?.let {
             findNavController().navigate(ClubDetailsFragmentDirections.actionClubDetailsFragmentToAuditLogFragment(it,true))
+        }
+    }
+
+    fun updateNotificationsSetting(currentSelection: NotificationType) {
+        clubDetails?.let {
+            viewModel.updateClubNotificationSetting(it._id,currentSelection)
         }
     }
 

@@ -6,7 +6,7 @@
     android:background="@color/colorPrimaryDark"
     tools:context="com.rooms.ui.club.ClubDetailsFragment">
 
-    <com.rooms.ui.customView.TurnipBannerView
+    <com.rooms.ui.widget.bannerView.TurnipBannerView
         android:id="@+id/iv_club_cover"
         android:layout_width="match_parent"
         android:layout_height="120dp"

@@ -649,15 +649,15 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
                     }
 
                     override fun deletePoll(pollId: String) {
-                        TODO("Not yet implemented")
+
                     }
 
                     override fun endPoll(pollId: String) {
-                        TODO("Not yet implemented")
+
                     }
 
                     override fun seeResponses(pollId: String) {
-                        TODO("Not yet implemented")
+
                     }
 
                 }

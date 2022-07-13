@@ -24,19 +24,14 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
-import com.rooms.ui.customView.TurnipBannerView
-import com.rooms.ui.room.details.RoomAudioLobbyViewModel
+import com.rooms.ui.widget.bannerView.TurnipBannerView
 import com.rooms.util.RoomCommonUtil
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
-import gg.turnip.streamer.utils.ImageUtil
 import gg.turnip.streamer.utils.PermissionHelper
-import kotlinx.android.synthetic.main.bottomsheet_create_new_room.*
-import kotlinx.android.synthetic.main.fragment_club_settings.*
-import kotlinx.android.synthetic.main.fragment_room_info.*
 import kotlinx.android.synthetic.main.fragment_room_settings.*
 import kotlinx.android.synthetic.main.fragment_room_settings.back_icon
 import kotlinx.android.synthetic.main.fragment_room_settings.iv_room_cover
@@ -99,7 +94,8 @@ class RoomSettingsFragment : Fragment() {
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
 
         iv_room_cover.initialize(this)
-        iv_room_cover.setDataAndListener(TurnipBannerView.BannerViewData(args.roomInfo.details?.coverImageUrl),
+        iv_room_cover.setDataAndListener(
+            TurnipBannerView.BannerViewData(args.roomInfo.details?.coverImageUrl),
             TurnipBannerView.UploadBannerRequestData("image/jpeg",5000,"roomCover",   args.roomId,null),turnipBannerViewCallback)
         initViews()
     }

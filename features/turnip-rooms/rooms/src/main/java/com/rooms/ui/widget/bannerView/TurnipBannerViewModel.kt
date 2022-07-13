@@ -1,4 +1,4 @@
-package com.rooms.ui.customView
+package com.rooms.ui.widget.bannerView
 
 import android.app.Application
 import android.content.Context
@@ -7,12 +7,9 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.rooms.network.data.clubsettings.UpdateClubBannerRequest
-import com.rooms.network.data.clubsettings.UpdateClubBannerRequestBody
 import com.rooms.network.data.editClub.ClubBannerUploadUrlRequest
 import com.rooms.network.data.editroom.RoomBannerUploadUrlRequest
 import com.rooms.network.data.editroom.UpdateRoomBannerRequest
-import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
-import com.rooms.network.data.roomsettings.UpdateRoomRequestBody
 import com.rooms.network.remote.ApiClient
 import com.rooms.ui.room.details.RoomAudioLobbyViewModel
 import gg.turnip.crash_reporting.TurnipCrashReportingApi

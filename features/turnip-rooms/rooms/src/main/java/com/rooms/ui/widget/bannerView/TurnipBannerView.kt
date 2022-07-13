@@ -1,4 +1,4 @@
-package com.rooms.ui.customView
+package com.rooms.ui.widget.bannerView
 
 import android.Manifest
 import android.annotation.TargetApi
@@ -42,17 +42,14 @@ import java.io.File
 class TurnipBannerView : LinearLayout {
     private var coverImageView: ImageView? = null
     var selectedImage: Image? = null
-
     private var uploadBannerRequestData: UploadBannerRequestData? = null
     private var bannerViewData: BannerViewData? = null
     private var turnipBannerViewCallback: TurnipBannerViewCallback? = null
     private var parentFragment: Fragment? = null
-
     private var imagePickerLauncher: ImagePickerLauncher? = null
-
     private var view: View? = null
-
     private var mContext: Context? = null
+
     private val viewModel by lazy {
         findViewTreeViewModelStoreOwner()?.let {
             ViewModelProvider(it).get<TurnipBannerViewModel>()
@@ -98,36 +95,6 @@ class TurnipBannerView : LinearLayout {
         registerActivityResultListener()
     }
 
-    private fun registerActivityResultListener() {
-        imagePickerLauncher = this.parentFragment?.registerImagePicker {
-
-            val firstImage = it.firstOrNull() ?: return@registerImagePicker
-            turnipBannerViewCallback?.onUploadingStarted()
-            selectedImage = firstImage
-            uploadBannerRequestData?.let { uploadBannerRequestData ->
-                uploadBannerRequestData.clubId?.let {
-                    viewModel?.getClubBannerUploadUrl(
-                        ClubBannerUploadUrlRequest(
-                            uploadBannerRequestData.mimeType,
-                            uploadBannerRequestData.size,
-                            "clubCover",
-                            uploadBannerRequestData.clubId
-                        )
-                    )
-                }
-                uploadBannerRequestData.roomId?.let {
-                    viewModel?.getRoomBannerUploadUrl(
-                        RoomBannerUploadUrlRequest(
-                            uploadBannerRequestData.mimeType,
-                            uploadBannerRequestData.size,
-                            "roomCover",
-                            it
-                        )
-                    )
-                }
-            }
-        }
-    }
 
     fun setDataAndListener(
         bannerViewData: BannerViewData?,
@@ -374,6 +341,37 @@ class TurnipBannerView : LinearLayout {
             )
         }
 
+    }
+
+    private fun registerActivityResultListener() {
+        imagePickerLauncher = this.parentFragment?.registerImagePicker {
+
+            val firstImage = it.firstOrNull() ?: return@registerImagePicker
+            turnipBannerViewCallback?.onUploadingStarted()
+            selectedImage = firstImage
+            uploadBannerRequestData?.let { uploadBannerRequestData ->
+                uploadBannerRequestData.clubId?.let {
+                    viewModel?.getClubBannerUploadUrl(
+                        ClubBannerUploadUrlRequest(
+                            uploadBannerRequestData.mimeType,
+                            uploadBannerRequestData.size,
+                            "clubCover",
+                            uploadBannerRequestData.clubId
+                        )
+                    )
+                }
+                uploadBannerRequestData.roomId?.let {
+                    viewModel?.getRoomBannerUploadUrl(
+                        RoomBannerUploadUrlRequest(
+                            uploadBannerRequestData.mimeType,
+                            uploadBannerRequestData.size,
+                            "roomCover",
+                            it
+                        )
+                    )
+                }
+            }
+        }
     }
 
     data class BannerViewData(var coverImageUrl: String?)

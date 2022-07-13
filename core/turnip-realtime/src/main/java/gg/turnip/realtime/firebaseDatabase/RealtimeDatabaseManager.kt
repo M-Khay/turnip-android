@@ -207,18 +207,18 @@ class RealtimeDatabaseManager {
         }
     }
 
-    private fun getRoomChildToObserve(roomID: String): Query {
-        return FirebaseDatabase.getInstance().reference.child("channels").child(roomID)
+    private fun getRoomChildToObserve(channelKey: String): Query {
+        return FirebaseDatabase.getInstance().reference.child("channels").child(channelKey)
             .child("members").orderByChild("score")
     }
 
-    private fun getRoomToObserve(roomID: String): Query {
-        return FirebaseDatabase.getInstance().reference.child("channels").child(roomID)
+    private fun getRoomToObserve(channelKey: String): Query {
+        return FirebaseDatabase.getInstance().reference.child("channels").child(channelKey)
             .orderByChild("score")
     }
 
-    private fun getWatchPartyToObserve(roomID: String): Query {
-        return FirebaseDatabase.getInstance().reference.child("channels").child(roomID)
+    private fun getWatchPartyToObserve(channelKey: String): Query {
+        return FirebaseDatabase.getInstance().reference.child("channels").child(channelKey)
             .child("watchParty")
     }
 

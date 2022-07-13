@@ -12,7 +12,6 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
-import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.esafirm.imagepicker.features.*
@@ -24,16 +23,14 @@ import com.rooms.network.data.roomList.Room
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.club.ClubDetailsViewModel
-import com.rooms.ui.customView.TurnipBannerView
+import com.rooms.ui.widget.bannerView.TurnipBannerView
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.RoomCommonUtil
-import com.rooms.util.RoomMediaUtil
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
-import gg.turnip.streamer.utils.ImageUtil
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.fragment_club_settings.*
@@ -80,7 +77,8 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         initListeners()
         val turnipBannerView =  iv_club_cover
         turnipBannerView.initialize(this)
-        turnipBannerView.setDataAndListener(TurnipBannerView.BannerViewData(clubDetails?.details?.coverImageUrl),
+        turnipBannerView.setDataAndListener(
+            TurnipBannerView.BannerViewData(clubDetails?.details?.coverImageUrl),
             TurnipBannerView.UploadBannerRequestData("image/jpeg",5000,"clubCover",null,clubDetails?._id),turnipBannerViewCallback)
     }
 

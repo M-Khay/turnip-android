@@ -1,7 +1,7 @@
 <vector android:autoMirrored="true" android:height="40dp"
     android:viewportHeight="40" android:viewportWidth="40"
     android:width="40dp" xmlns:android="http://schemas.android.com/apk/res/android">
-    <path android:fillAlpha="0.7" android:fillColor="@color/turnipGreyBlack"
+    <path android:fillColor="@color/turnipGreyBlack"
         android:pathData="M16,0L24,0A16,16 0,0 1,40 16L40,24A16,16 0,0 1,24 40L16,40A16,16 0,0 1,0 24L0,16A16,16 0,0 1,16 0z" android:strokeAlpha="0.7"/>
     <path android:fillColor="#fff" android:pathData="M20,14m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0"/>
     <path android:fillColor="#fff" android:pathData="M20,20m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0"/>

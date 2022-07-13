@@ -6,7 +6,7 @@ import androidx.annotation.Keep
 data class ClubNotificationsRequest(val subscriptionType : String)
 
 enum class NotificationType(subscriptionType : String) {
-    ALWAYS("always"),
-    SOMETIMES("sometimes"),
-    NEVER("never")
+    always("always"),
+    sometimes("sometimes"),
+    never("never")
 }

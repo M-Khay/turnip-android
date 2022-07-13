@@ -26,7 +26,7 @@
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toTopOf="@id/icons_container"
             android:layout_marginBottom="@dimen/twenty_four_dp"
-            tools:text="Notify me for" />
+            android:text="@string/notify_me_for" />
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/icons_container"
@@ -34,7 +34,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/sixteen_dp"
             app:layout_constraintBottom_toTopOf="@id/desc"
-            app:layout_constraintHorizontal_chainStyle="spread">
+            app:layout_constraintHorizontal_chainStyle="spread_inside">
 
             <TextView
                 android:id="@+id/all_events_tv"

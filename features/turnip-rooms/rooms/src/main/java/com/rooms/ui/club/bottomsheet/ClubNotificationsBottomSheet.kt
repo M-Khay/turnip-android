@@ -11,7 +11,7 @@ import com.rooms.network.data.clubsettings.NotificationType
 import com.rooms.ui.club.ClubDetailsFragment
 import kotlinx.android.synthetic.main.bottomsheet_club_notifications.*
 
-class ClubNotificationsBottomSheet(var currentSelection: NotificationType?) : BottomSheetDialogFragment() {
+class ClubNotificationsBottomSheet(var currentSelection: NotificationType) : BottomSheetDialogFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,41 +30,40 @@ class ClubNotificationsBottomSheet(var currentSelection: NotificationType?) : Bo
         super.onViewCreated(view, savedInstanceState)
 
         all_events_tv.setOnClickListener {
-            currentSelection = NotificationType.ALWAYS
+            currentSelection = NotificationType.always
             changeViewForSelection()
         }
 
         some_events_tv.setOnClickListener {
-            currentSelection = NotificationType.SOMETIMES
+            currentSelection = NotificationType.sometimes
             changeViewForSelection()
         }
 
         no_events_tv.setOnClickListener {
-            currentSelection = NotificationType.NEVER
+            currentSelection = NotificationType.never
             changeViewForSelection()
         }
+        changeViewForSelection()
     }
 
     override fun onDismiss(dialog: DialogInterface) {
-        currentSelection?.let {
-            (parentFragment as? ClubDetailsFragment?)?.updateNotificationsSetting(it)
-        }
+        (parentFragment as? ClubDetailsFragment?)?.updateNotificationsSetting(currentSelection)
         super.onDismiss(dialog)
     }
 
     private fun changeViewForSelection() {
         when (currentSelection) {
-             NotificationType.ALWAYS -> {
+             NotificationType.always -> {
                  all_events_tv.isSelected = true
                  some_events_tv.isSelected = false
                  no_events_tv.isSelected = false
              }
-            NotificationType.SOMETIMES -> {
+            NotificationType.sometimes -> {
                 all_events_tv.isSelected = false
                 some_events_tv.isSelected = true
                 no_events_tv.isSelected = false
             }
-            NotificationType.NEVER -> {
+            NotificationType.never -> {
                 all_events_tv.isSelected = false
                 some_events_tv.isSelected = false
                 no_events_tv.isSelected = true
@@ -73,7 +72,7 @@ class ClubNotificationsBottomSheet(var currentSelection: NotificationType?) : Bo
     }
 
     companion object {
-        fun newInstance(currentSelection : NotificationType?): ClubNotificationsBottomSheet {
+        fun newInstance(currentSelection : NotificationType): ClubNotificationsBottomSheet {
             return ClubNotificationsBottomSheet(currentSelection)
         }
     }

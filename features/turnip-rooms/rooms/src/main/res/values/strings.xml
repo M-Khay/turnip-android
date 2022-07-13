@@ -351,5 +351,12 @@
     <string name="all_events">All Events</string>
     <string name="important_events">Important Events</string>
     <string name="don_t_notify">Don’t Notify</string>
+    <string name="notify_me_for">Notify me for</string>
+
+    <string name="notification_changed_to_sometimes">You will be notified for important events in the club ✨</string>
+    <string name="notification_changed_to_always">You will be notified for all events in the club \uD83C\uDF89</string>
+    <string name="notification_changed_to_never">Notifications for the club are turned off</string>
+    <string name="get_notified_for_events">Get notified for events</string>
+    <string name="notification_desc">Notifications for your joined clubs are set to important events by default. \n\nClick the bell 🔔 to change it anytime.</string>
 
 </resources>

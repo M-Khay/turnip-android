@@ -2,6 +2,7 @@ package com.rooms.network.data.clubdetail
 
 import android.os.Parcelable
 import androidx.annotation.Keep
+import com.rooms.network.data.clubsettings.NotificationType
 import com.rooms.network.data.roomList.Room
 import kotlinx.android.parcel.Parcelize
 import java.io.Serializable
@@ -33,7 +34,8 @@ data class ClubDetails(
     var about:  About,
     var leaderBoard: LeaderBoard,
     val totalViews: Int,
-    val youtubeTierIntegration : Boolean? = true
+    val youtubeTierIntegration : Boolean? = true,
+    var notificationSubscriptionType : NotificationType? = null
 ) : Parcelable,Serializable
 
 

@@ -11,6 +11,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -37,8 +38,10 @@ import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.club.bottomsheet.ClubNotificationsBottomSheet
 import com.rooms.ui.club.dialog.ClubOptionsDialog
 import com.rooms.ui.club.setting.ClubAdminDialogFragment
+import com.rooms.ui.coachmark.ClubNotificationOnboardingCoachMark
+import com.rooms.ui.coachmark.ClubOnboardingCoachmark
+import com.rooms.ui.coachmark.RoomOnboardingCoachMark
 import com.rooms.ui.customView.TurnipBannerView
-import com.rooms.ui.inAppNotification.LoginSuccessFloatingNotificationView
 import com.rooms.ui.inAppNotification.SuccessFloatingNotificationView
 import com.rooms.ui.main.RoomSelected
 import com.rooms.ui.main.RoomSharedViewModel
@@ -47,11 +50,9 @@ import com.rooms.ui.room.report.ReportClubOrRoomFragment
 import com.rooms.ui.room.report.ReportRoomOrClubBottomSheet
 import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
-import com.rooms.util.Analytics
-import com.rooms.util.AudioRoomCommonUtils
-import com.rooms.util.RoomCommonUtil
+import com.rooms.util.*
 import com.rooms.util.RoomCommonUtil.getScopeURLYoutube
-import com.rooms.util.RoomPrefsUtil
+import com.skydoves.balloon.balloon
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
@@ -71,15 +72,14 @@ import kotlinx.android.synthetic.main.fragment_club_details.create_fab_option
 import kotlinx.android.synthetic.main.fragment_club_details.fab_overlay
 import kotlinx.android.synthetic.main.fragment_club_details.loading_view
 import kotlinx.android.synthetic.main.fragment_club_details.room_list_swipe_container
-import kotlinx.android.synthetic.main.fragment_room_info.*
-import kotlinx.android.synthetic.main.fragment_room_settings.*
+import kotlinx.android.synthetic.main.fragment_rooms_list.*
 
 val TAG = ClubDetailsFragment::class.java.name
 
 class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.CreateNewRoomListener {
 
     private val args: ClubDetailsFragmentArgs by navArgs()
-    private val viewModel: ClubDetailsViewModel by viewModels(ownerProducer = { requireActivity() })
+    private val viewModel: ClubDetailsViewModel by viewModels()
     private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
 
     private var clubDetails: ClubDetails? = null
@@ -87,7 +87,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private var leaveClub: Boolean = false
     private var deletedClub = false
 
-    val clubDetailsFragmentList = mutableListOf<Fragment>()
+    private val clubDetailsFragmentList = mutableListOf<Fragment>()
     private val headerList = mutableListOf<TextView>()
 
     private var updatedRoomList: MutableList<Room>? = null
@@ -225,9 +225,15 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     }
 
-    private fun openNotificationsBottomSheet() {
-        ClubNotificationsBottomSheet.newInstance(null).show(childFragmentManager, tag)
+    private fun showOnboardingCoachmark() {
+        if (Coachmark.showCoachmark(Coachmark.COACHMARK_CLUB_NOTIFICATIONS) && isVisible) {
+            val clubNotificationCM by balloon(ClubNotificationOnboardingCoachMark::class)
+            view?.findViewById<View>(R.id.notification_iv)?.let {
+                clubNotificationCM?.showAlignBottom(it)
+            }
+        }
     }
+
 
     private fun checkYoutubeLinking() {
         if (isAdded && isResumed) {
@@ -348,6 +354,25 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                     }
                 }
             })
+
+        viewModel.updateClubResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<Any> -> {
+                    clubDetails?.let { club ->
+                    val messageId = when(club.notificationSubscriptionType) {
+                         NotificationType.always  -> R.string.notification_changed_to_always
+                        NotificationType.sometimes -> R.string.notification_changed_to_sometimes
+                        else -> R.string.notification_changed_to_never
+                    }
+                    updateNotificationIcon(club.notificationSubscriptionType)
+                    Toast.makeText(requireContext(),getString(messageId),Toast.LENGTH_SHORT).show()
+                    }
+
+                } else -> {
+
+                }
+            }
+        }
     }
 
     private fun onDeleteClubSuccess() {
@@ -420,6 +445,11 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 trackOpebClubEvent()
                 checkYoutubeLinking()
                 loading_view.visibility = View.GONE
+                if (clubDetails?.owner == true) {
+                    notification_iv.visibility = View.GONE
+                } else {
+                    showOnboardingCoachmark()
+                }
             }
             is Loading -> {
                 loading_view.visibility = View.VISIBLE
@@ -484,6 +514,22 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                     ), turnipBannerViewCallback
                 )
 
+            updateNotificationIcon(it.notificationSubscriptionType)
+
+        }
+    }
+
+    private fun updateNotificationIcon(notificationSubscriptionType: NotificationType?) {
+        when(notificationSubscriptionType) {
+            NotificationType.always -> {
+                notification_iv.setImageResource(R.drawable.ic_notifications_all)
+            }
+            NotificationType.never -> {
+                notification_iv.setImageResource(R.drawable.ic_notifications_off)
+            }
+            else -> {
+                notification_iv.setImageResource(R.drawable.ic_notifications_some)
+            }
         }
     }
 
@@ -697,9 +743,14 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
     }
 
+    private fun openNotificationsBottomSheet() {
+        ClubNotificationsBottomSheet.newInstance(clubDetails?.notificationSubscriptionType ?: NotificationType.sometimes).show(childFragmentManager, tag)
+    }
+
     fun updateNotificationsSetting(currentSelection: NotificationType) {
         clubDetails?.let {
             viewModel.updateClubNotificationSetting(it._id,currentSelection)
+            it.notificationSubscriptionType = currentSelection
         }
     }
 

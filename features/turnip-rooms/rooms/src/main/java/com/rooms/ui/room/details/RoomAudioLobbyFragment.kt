@@ -442,6 +442,10 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             onMemberCountUpdated()
             mRooMembersViewAdapter?.onMemberCountUpdated(value)
         }
+
+        viewModel.audioReactionsData.observe(viewLifecycleOwner) {
+            mRooMembersViewAdapter?.onLobbyReaction(it.userId,it.payload)
+        }
     }
 
     private fun toggleAudienceHand() {
@@ -498,6 +502,11 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     }
                 }
             })
+
+        args?.let {
+            viewModel.subscribeForLobbyReactions(it.clubId,it.roomID)
+
+        }
     }
 
     private fun selfUserUpdate(memberInfo: RoomMemberInfo) {
@@ -640,7 +649,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun updateReaction(reaction: String) {
-        viewModel.addReactionForRoom(args!!.roomID, reaction)
+        viewModel.addReactionForRoom(args!!.clubId,args!!.roomID, reaction)
     }
 
     private fun updateSettingsView() {
@@ -858,7 +867,9 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     override fun onDestroy() {
-        viewModel.onDestroy()
+        args?.let {
+            viewModel.unSubscribeToLobbyReactions(it.clubId,it.roomID)
+        }
         super.onDestroy()
     }
 

@@ -45,8 +45,7 @@ class ChatFileUploadService : LifecycleService() {
         val filePath: String? = null,
         val roomChatMessage: RoomChatMessage?,
         var chatImageUploadUrlResponse: ChatImageUploadUrlResponse?,
-        val uploadFileType: UploadFileType
-    )
+        val uploadFileType: UploadFileType)
 
     private val requestMap = mutableMapOf<Int, FileUploadObject>()
     private val job = Job()
@@ -90,6 +89,7 @@ class ChatFileUploadService : LifecycleService() {
         const val ROOM_ID = "room_id"
         const val CLUB_ID = "club_id"
         const val ROOM_CHAT_MESSAGE = "room_chat_message"
+
     }
 
     enum class Action {
@@ -139,8 +139,7 @@ class ChatFileUploadService : LifecycleService() {
                     null,
                     roomChatMessage,
                     null,
-                    UploadFileType.IMAGE
-                )
+                    UploadFileType.IMAGE)
 
                 val requestObject = requestMap[startId]
                 updateImageMessageStatus(
@@ -214,6 +213,7 @@ class ChatFileUploadService : LifecycleService() {
                 selectedImage = intent.getParcelableExtra(SELECTED_IMAGE_URI)
                 clubId = intent.getStringExtra(CLUB_ID)
                 roomId = intent.getStringExtra(ROOM_ID)
+
                 roomChatMessage = intent.getSerializableExtra(ROOM_CHAT_MESSAGE) as RoomChatMessage
                 filePath = intent.getStringExtra(SELECTED_FILE_PATH)
 
@@ -255,6 +255,7 @@ class ChatFileUploadService : LifecycleService() {
                 selectedImage = intent.getParcelableExtra(SELECTED_IMAGE_URI)
                 clubId = intent.getStringExtra(CLUB_ID)
                 roomId = intent.getStringExtra(ROOM_ID)
+
                 roomChatMessage = intent.getSerializableExtra(ROOM_CHAT_MESSAGE) as RoomChatMessage
                 filePath = intent.getStringExtra(SELECTED_FILE_PATH)
 
@@ -349,6 +350,7 @@ class ChatFileUploadService : LifecycleService() {
                 selectedImage = intent.getParcelableExtra(SELECTED_IMAGE_URI)
                 clubId = intent.getStringExtra(CLUB_ID)
                 roomId = intent.getStringExtra(ROOM_ID)
+
                 roomChatMessage = intent.getSerializableExtra(ROOM_CHAT_MESSAGE) as RoomChatMessage
                 filePath = intent.getStringExtra(SELECTED_FILE_PATH)
 
@@ -532,14 +534,11 @@ class ChatFileUploadService : LifecycleService() {
                 requestObject?.roomID, requestObject?.clubId ?: "",
                 requestObject?.roomChatMessage!!,
                 ImageChatMessageData(
-                    "",
                     requestObject?.chatImageUploadUrlResponse?.data?.uploadUrl?.split("?")?.get(0)
                         ?: "",
                     requestObject?.chatImageUploadUrlResponse?.data?.uploadUrlThumbnail?.split("?")
                         ?.get(0) ?: "",
                     requestObject.roomChatMessage.deleted,
-                    requestObject.roomChatMessage.profilePic,
-                    requestObject.roomChatMessage.sender,
                     requestObject.roomChatMessage.senderId,
                     requestObject.roomChatMessage.serverTimestamp
                 )
@@ -567,8 +566,6 @@ class ChatFileUploadService : LifecycleService() {
                     requestObject?.chatImageUploadUrlResponse?.data?.uploadUrlThumbnail?.split("?")
                         ?.get(0) ?: "",
                     requestObject.roomChatMessage.deleted,
-                    requestObject.roomChatMessage.profilePic,
-                    requestObject.roomChatMessage.sender,
                     requestObject.roomChatMessage.senderId,
                     requestObject.roomChatMessage.serverTimestamp
                 )
@@ -599,8 +596,6 @@ class ChatFileUploadService : LifecycleService() {
                     requestObject?.chatImageUploadUrlResponse?.data?.uploadUrlThumbnailHighRes?.split("?")
                         ?.get(0) ?: "",
                     requestObject.roomChatMessage.deleted,
-                    requestObject.roomChatMessage.profilePic,
-                    requestObject.roomChatMessage.sender,
                     requestObject.roomChatMessage.senderId,
                     requestObject.roomChatMessage.serverTimestamp
 
@@ -635,7 +630,6 @@ class ChatFileUploadService : LifecycleService() {
                             requestObject?.roomChatMessage!!,
                             ImageChatMessageData(
                                 "",
-                                "",
                                 ""
                             )
                         )
@@ -649,7 +643,6 @@ class ChatFileUploadService : LifecycleService() {
                         ImageChatMessageData(
                             "",
                             "",
-                            ""
                         )
                     )
                     Log.d("Exclusive", "${e.message}")
@@ -683,7 +676,6 @@ class ChatFileUploadService : LifecycleService() {
                             ImageChatMessageData(
                                 "",
                                 "",
-                                ""
                             )
                         )
                     }
@@ -696,7 +688,6 @@ class ChatFileUploadService : LifecycleService() {
                         ImageChatMessageData(
                             "",
                             "",
-                            ""
                         )
                     )
                     Log.d("Exclusive", "${e.message}")
@@ -777,7 +768,6 @@ class ChatFileUploadService : LifecycleService() {
                         ImageChatMessageData(
                             "",
                             "",
-                            ""
                         )
                     )
 
@@ -792,7 +782,6 @@ class ChatFileUploadService : LifecycleService() {
                     ImageChatMessageData(
                         "",
                         "",
-                        ""
                     )
                 )
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)

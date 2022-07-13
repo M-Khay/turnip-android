@@ -36,7 +36,7 @@ class SneakPeakAdapter(
 
 
     interface SneakPeakListener {
-        fun onItemClicked(url: String)
+        fun onItemClicked(url: String?)
     }
 
     class ClubMemberViewHolder(

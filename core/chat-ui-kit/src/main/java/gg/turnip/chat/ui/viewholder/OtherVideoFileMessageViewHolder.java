@@ -27,7 +27,8 @@ public final class OtherVideoFileMessageViewHolder extends GroupChannelMessageVi
         final OtherVideoFileMessageView root = ((OtherVideoFileMessageView) binding.getRoot());
         clickableViewMap.put(ClickableViewIdentifier.Profile.name(), root.getBinding().userImage);
 //        clickableViewMap.put(ClickableViewIdentifier.Download.name(), root.getBinding().ic_download_file);
-        clickableViewMap.put(ClickableViewIdentifier.Chat.name(), root.getBinding().videoView);
+        clickableViewMap.put(ClickableViewIdentifier.File.name(), root.getBinding().videoView);
+        clickableViewMap.put(ClickableViewIdentifier.Chat.name(), root.getBinding().message);
         clickableViewMap.put(ClickableViewIdentifier.Download.name(), root.getBinding().icDownloadFile);
         clickableViewMap.put(ClickableViewIdentifier.Retry.name(), root.getBinding().tvRetry);
 //

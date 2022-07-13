@@ -8,18 +8,13 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.room.chat.FullScreenImagePreviewFragment
-import com.rooms.ui.room.files.AllFilesListAdapter
-import gg.turnip.chat.ui.data.FileChatMessageData
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_room_all_image_list.*
 import kotlinx.android.synthetic.main.fragment_room_all_image_list.back_icon
-import kotlinx.android.synthetic.main.fragment_room_files_list.*
 
 class RoomAllImageListFragment : BaseNavFragment() , OnItemClickListener<ImageChatMessageData> {
 
@@ -103,7 +98,7 @@ class RoomAllImageListFragment : BaseNavFragment() , OnItemClickListener<ImageCh
 
     override fun onItemClick(view: View?, position: Int, data: ImageChatMessageData?) {
 
-        childFragmentManager.beginTransaction().add( RoomAllImageFullscreenImageViewFragment.newInstance(imageList,position),tag).commitAllowingStateLoss()
+        childFragmentManager.beginTransaction().add( RoomAllImageFullscreenImageViewFragment.newInstance(imageList,args.clubId,args.roomId,position),tag).commitAllowingStateLoss()
 
     }
 }

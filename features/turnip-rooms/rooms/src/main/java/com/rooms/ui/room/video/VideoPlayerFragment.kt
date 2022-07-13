@@ -3,10 +3,10 @@ package com.rooms.ui.room.video
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
-import android.view.*
-import android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.navigation.fragment.navArgs
@@ -15,10 +15,13 @@ import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.source.MediaSource
 import com.google.android.exoplayer2.source.ProgressiveMediaSource
 import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
+import com.google.android.gms.tasks.OnCompleteListener
+import com.google.firebase.database.DataSnapshot
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.util.DateTimeUtil
-import kotlinx.android.synthetic.main.fragment_full_screen_image_preview.view.*
+import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_video_player.*
+import kotlinx.android.synthetic.main.fragment_video_player.view.*
 
 
 class VideoPlayerFragment : DialogFragment() {
@@ -63,8 +66,30 @@ class VideoPlayerFragment : DialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         (activity as AppCompatActivity?)?.supportActionBar?.hide()
-        initializePlayer()
+        if (roomChatMessage?.message?.isNullOrEmpty() == false) {
+            mView?.message?.text = roomChatMessage?.message
+            mView?.message?.visibility = View.VISIBLE
+
+        }
+
     }
+
+    private val videoChatMessageData: OnCompleteListener<DataSnapshot?> =
+        OnCompleteListener<DataSnapshot?> { snapshot ->
+            try {
+                val data: RoomChatMessage? =
+                    snapshot.result?.getValue(RoomChatMessage::class.java)
+
+                if (data?.message?.isEmpty() == false) {
+                    mView?.message?.text = data.message
+                    mView?.message?.visibility = View.VISIBLE
+
+                }
+
+            } catch (e: Exception) {
+
+            }
+        }
 
     private fun initializePlayer() {
         videoPlayer = SimpleExoPlayer.Builder(requireContext()).build()
@@ -72,6 +97,7 @@ class VideoPlayerFragment : DialogFragment() {
         buildMediaSource()?.let {
             videoPlayer?.prepare(it)
         }
+
     }
 
 
@@ -80,63 +106,27 @@ class VideoPlayerFragment : DialogFragment() {
         if (fileUri == null) {
             fileUri = roomChatMessage?.objectProperties?.localUri
         }
-
         val dataSourceFactory = DefaultDataSourceFactory(requireContext(), "turnip")
         video_player_view.setControllerVisibilityListener {
             header.visibility = it
-//            if(it==0){
-//                showSystemUi()
-//            }else{
-                hideSystemUi()
-//            }
+            message.visibility = it
         }
+
         return ProgressiveMediaSource.Factory(dataSourceFactory)
             .createMediaSource(Uri.parse(fileUri))
     }
 
-    private fun hideSystemUi() {
-
-//        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-//            activity?.window?.setDecorFitsSystemWindows(true)
-//        } else {
-            // hide status bar
-//            activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-//            activity?.window?.decorView?.systemUiVisibility =
-//                View.SYSTEM_UI_FLAG_IMMERSIVE or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-//        }
-
-        // Hide the status bar.
-        activity?.window?.decorView?.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN
-// Remember that you should never show the action bar if the
-// status bar is hidden, so hide that too if necessary.
-        activity?.actionBar?.hide()
-
-
-    }
-
-    private fun showSystemUi() {
-
-//        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-//            activity?.window?.setDecorFitsSystemWindows(false)
-//        } else {
-            // Show status bar
-            activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-            activity?.window?.decorView?.systemUiVisibility = SYSTEM_UI_FLAG_LAYOUT_STABLE
-//        }
-
-    }
 
     override fun onResume() {
         super.onResume()
+        initializePlayer()
         videoPlayer?.playWhenReady = true
     }
 
     override fun onStop() {
         super.onStop()
         videoPlayer?.playWhenReady = false
-        if (requireActivity().isFinishing) {
-            releasePlayer()
-        }
+        releasePlayer()
     }
 
     private fun releasePlayer() {

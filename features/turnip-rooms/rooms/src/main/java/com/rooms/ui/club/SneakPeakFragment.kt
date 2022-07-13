@@ -10,7 +10,6 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
@@ -55,28 +54,31 @@ class SneakPeakFragment : Fragment() {
 
     }
 
-    private val clubDetailsObserver = Observer<StatefulResult<LiveEvent<ClubDetailsResponse>>> { state ->
-        when (state) {
-            is Success<LiveEvent<ClubDetailsResponse>> -> {
-                clubDetails = state.data.peekContent().data
-                showSneakPeakInfo()
-            }
-            is Loading -> {
-            }
-            is Failed -> {
+    private val clubDetailsObserver =
+        Observer<StatefulResult<LiveEvent<ClubDetailsResponse>>> { state ->
+            when (state) {
+                is Success<LiveEvent<ClubDetailsResponse>> -> {
+                    clubDetails = state.data.peekContent().data
+                    showSneakPeakInfo()
+                }
+                is Loading -> {
+                }
+                is Failed -> {
+                }
             }
         }
-    }
 
     private fun showSneakPeakInfo() {
         val adapter = SneakPeakAdapter(
             requireContext(),
             clubDetails?.about,
             object : SneakPeakAdapter.SneakPeakListener {
-                override fun onItemClicked(url: String) {
-                    val openURL = Intent(Intent.ACTION_VIEW)
-                    openURL.data = Uri.parse(url)
-                    startActivity(openURL)
+                override fun onItemClicked(url: String?) {
+                    url?.let {
+                        val openURL = Intent(Intent.ACTION_VIEW)
+                        openURL.data = Uri.parse(url)
+                        startActivity(openURL)
+                    }
                 }
 
             })

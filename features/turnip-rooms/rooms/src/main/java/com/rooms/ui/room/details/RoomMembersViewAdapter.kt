@@ -11,6 +11,7 @@ import android.view.animation.ScaleAnimation
 import androidx.annotation.Keep
 import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
+import com.example.tunrip_mqtt.data.ReactionData
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 
 private const val SOUND_THRESHOLD_FOR_SPEECH_INDICATOR = 20
@@ -318,6 +319,14 @@ class RoomMembersViewAdapter(
 
     private fun getTotalMemberCount() : Int {
         return if (totalMembers >= memberLimit) totalMembers else audienceMembers.size + publisherMembers.size
+    }
+
+    fun onLobbyReaction(userId: String, payload: ReactionData) {
+        val index = membersToShow.indexOfFirst { it.data?.id == userId }
+        if (index > -1) {
+            membersToShow[index].data!!.interaction = payload.reaction
+            notifyItemChanged(index)
+        }
     }
 }
 

@@ -79,7 +79,7 @@ val TAG = ClubDetailsFragment::class.java.name
 class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.CreateNewRoomListener {
 
     private val args: ClubDetailsFragmentArgs by navArgs()
-    private val viewModel: ClubDetailsViewModel by viewModels()
+    private val viewModel: ClubDetailsViewModel by viewModels(ownerProducer = { requireActivity() })
     private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
 
     private var clubDetails: ClubDetails? = null
@@ -226,7 +226,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun showOnboardingCoachmark() {
-        if (Coachmark.showCoachmark(Coachmark.COACHMARK_CLUB_NOTIFICATIONS) && isVisible) {
+        if (clubDetails?.owner == false && Coachmark.showCoachmark(Coachmark.COACHMARK_CLUB_NOTIFICATIONS) && isVisible) {
             val clubNotificationCM by balloon(ClubNotificationOnboardingCoachMark::class)
             view?.findViewById<View>(R.id.notification_iv)?.let {
                 clubNotificationCM?.showAlignBottom(it)
@@ -749,8 +749,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     fun updateNotificationsSetting(currentSelection: NotificationType) {
         clubDetails?.let {
-            viewModel.updateClubNotificationSetting(it._id,currentSelection)
-            it.notificationSubscriptionType = currentSelection
+            if (currentSelection != it.notificationSubscriptionType) {
+                viewModel.updateClubNotificationSetting(it._id,currentSelection)
+                it.notificationSubscriptionType = currentSelection
+            }
         }
     }
 

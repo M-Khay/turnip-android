@@ -27,5 +27,6 @@ class ClubNotificationOnboardingCoachMark  : Balloon.Factory() {
         setDismissWhenShowAgain(true)
         setDismissWhenClicked(true)
         setLifecycleOwner(lifecycle)
+        setOverlayColor(context.resources.getColor(R.color.ef_black_alpha_aa))
     }
 }

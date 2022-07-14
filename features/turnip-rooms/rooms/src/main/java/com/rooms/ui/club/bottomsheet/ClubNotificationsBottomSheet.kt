@@ -2,6 +2,8 @@ package com.rooms.ui.club.bottomsheet
 
 import android.content.DialogInterface
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -32,18 +34,29 @@ class ClubNotificationsBottomSheet(var currentSelection: NotificationType) : Bot
         all_events_tv.setOnClickListener {
             currentSelection = NotificationType.always
             changeViewForSelection()
+            closeSheet()
         }
 
         some_events_tv.setOnClickListener {
             currentSelection = NotificationType.sometimes
             changeViewForSelection()
+            closeSheet()
         }
 
         no_events_tv.setOnClickListener {
             currentSelection = NotificationType.never
             changeViewForSelection()
+            closeSheet()
         }
         changeViewForSelection()
+    }
+
+    private fun closeSheet() {
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (isResumed) {
+                dismiss()
+            }
+        }, 500)
     }
 
     override fun onDismiss(dialog: DialogInterface) {

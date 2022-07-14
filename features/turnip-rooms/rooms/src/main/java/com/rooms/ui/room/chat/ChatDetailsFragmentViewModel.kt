@@ -348,7 +348,6 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         selectedImage?.let {
             roomChatMessage.roomId = roomID
             roomChatMessage.clubId = clubId
-//            val resolution = ImageUtil.getImageResolution(selectedImage, context)
             roomChatMessage.objectProperties =
                 ObjectProperties(200, 100, filePath)
 
@@ -445,7 +444,6 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         selectedImage: Uri?
     ) {
         selectedImage?.let {
-
             roomChatMessage.roomId = roomID
             roomChatMessage.clubId = clubId
             val resolution = RoomMediaUtil.getImageResolution(selectedImage, context)

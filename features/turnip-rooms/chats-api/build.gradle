@@ -38,7 +38,7 @@ dependencies {
     implementation project(path: ':core:turnip-platform')
     implementation project(path: ':core:turnip-crash-reporting')
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.4.1'
-    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.4.1'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.5.2'
 
 
     testImplementation 'junit:junit:4.+'

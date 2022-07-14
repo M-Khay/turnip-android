@@ -5,33 +5,34 @@ import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
+import androidx.lifecycle.viewModelScope
+import com.example.tunrip_mqtt.TurnipMqttAPI
+import com.example.tunrip_mqtt.data.ReactionsDataReceived
+import com.google.gson.Gson
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomdetails.RoomMembersResponse
-import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
-import com.rooms.network.data.roomsettings.UpdateRoomRequestBody
-import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.bottomSheetDialog.AUDIO_SOURCE
 import com.rooms.ui.bottomSheetDialog.AudioSource
+import com.rooms.util.RoomPrefsUtil
+import com.rooms.util.RoomPrefsUtil.getUserId
+import com.rooms.util.RoomPrefsUtil.getUserToken
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.realtime.TurnipRealTimeApi
-import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import okhttp3.ResponseBody
+import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken
+import org.eclipse.paho.client.mqttv3.MqttCallback
+import org.eclipse.paho.client.mqttv3.MqttMessage
 import kotlin.coroutines.CoroutineContext
 
 class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(context) {
@@ -67,6 +68,8 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
 
     val roomStatusEvent: MutableLiveData<RoomEvent> = MutableLiveData()
 
+    val audioReactionsData: MutableLiveData<ReactionsDataReceived> = MutableLiveData()
+
     var audioSource: AudioSource = AudioSource.SPEAKER
 
     init {
@@ -75,10 +78,6 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
 
     fun onCreate() {
         listenForRoomEvents()
-    }
-
-    fun onDestroy() {
-
     }
 
     private fun listenForRoomEvents() {
@@ -172,7 +171,6 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}/members/{memberId}/publisher")
-
             }
         }
     }
@@ -213,22 +211,61 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
         }
     }
 
-    fun addReactionForRoom(roomID: String, reaction: String) {
-        scope.launch(ApiConstant.context) {
-            try{
-                val data =
-                    StatefulResponseHandler(_roomReactionResponse) {
-                        repository.updateRoomReaction(roomID, ChangeRoomReactionRequest(reaction))
-                    }.handleResponse(
-                        context
-                    )
-                Log.d("updateReaction", data.toString())
-            } catch (e: Exception) {
-                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
-                    ?.logExceptionWithMessage(e, "API : api/v1/rooms/$roomID/interaction")
+    fun addReactionForRoom(clubId: String, roomId: String, reaction: String) {
+        publishReaction(clubId,roomId,reaction)
+//        scope.launch(ApiConstant.context) {
+//            try{
+//                val data =
+//                    StatefulResponseHandler(_roomReactionResponse) {
+//                        repository.updateRoomReaction(roomID, ChangeRoomReactionRequest(reaction))
+//                    }.handleResponse(
+//                        context
+//                    )
+//                Log.d("updateReaction", data.toString())
+//            } catch (e: Exception) {
+//                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+//                    ?.logExceptionWithMessage(e, "API : api/v1/rooms/$roomID/interaction")
+//
+//            }
+//        }
+    }
 
+    private val reactionsCallback : MqttCallback = object : MqttCallback {
+        override fun connectionLost(cause: Throwable?) {
+            Log.d(TAG, "connectionLost: mqtt $cause")
+        }
+
+        override fun messageArrived(topic: String?, message: MqttMessage?) {
+
+            try {
+                val messageData = message.toString()
+                val data = Gson().fromJson(messageData, ReactionsDataReceived::class.java)
+                audioReactionsData.postValue(data)
+                Log.d(TAG, "messageArrived: $data")
+            } catch (e : Exception) {
+                Log.e(TAG, "messageArrived: ", e)
             }
         }
+
+        override fun deliveryComplete(token: IMqttDeliveryToken?) {
+            Log.d(TAG, "deliveryComplete: $token")
+        }
+
+    }
+
+    fun subscribeForLobbyReactions(clubId: String, roomID: String) {
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)?.subscribeForRoomReacts(
+                context, RoomPrefsUtil.getUserFirstName(),
+                getUserToken(), roomID, clubId,reactionsCallback)
+    }
+
+    fun unSubscribeToLobbyReactions(clubId: String,roomId: String) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)?.unSubscribeForAudioRoomReactions(roomId, clubId)
+    }
+
+    fun publishReaction(clubId: String,roomId: String,reaction: String) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)?.publishReaction(clubId,roomId,reaction,
+            getUserId())
     }
 
     companion object {

@@ -5,14 +5,13 @@ import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
+import com.rooms.network.data.editClub.ClubBannerUploadUrlRequest
 import com.rooms.network.data.clubsettings.ClubImageUploadUrlRequest
+import com.rooms.network.data.clubsettings.UpdateClubBannerRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.donation.SendDonationRequest
-import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
-import com.rooms.network.data.editroom.EditChatSettingsRequest
-import com.rooms.network.data.editroom.EditRoomInfoRequest
-import com.rooms.network.data.editroom.UpdateHostNote
+import com.rooms.network.data.editroom.*
 import com.rooms.network.data.poll.AddPollData
 import com.rooms.network.data.poll.SubmitPollResponseRequest
 import com.rooms.network.data.registration.CreateRoomRegistrationRequest
@@ -45,7 +44,7 @@ class ApiClient(context: Context) {
 
     // private var testUrl = "https://7998ad8b-adbf-479c-a259-bd951a33c8bf.mock.pstmn.io/"
     private var baseUrl =
-        if (gg.turnip.streamer.BuildConfig.DEBUG) "https://fortnite.turnip.gg/" else "https://asphalt.turnip.gg"
+        if (gg.turnip.streamer.BuildConfig.DEBUG && false) "https://fortnite.turnip.gg/" else "https://asphalt.turnip.gg"
 
 
     init {
@@ -162,8 +161,14 @@ class ApiClient(context: Context) {
     suspend fun updateRoomDetails(roomId: String, updateRoomInfoRequest: UpdateRoomInfoRequest) =
         apiService.updateRoomDetails(roomId, updateRoomInfoRequest)
 
+    suspend fun updateRoomBanner(roomId: String, updateRoomInfoRequest: UpdateRoomBannerRequest) =
+        apiService.updateRoomBanner(roomId, updateRoomInfoRequest)
+
     suspend fun updateClubDetails(clubId: String, updateClubInfoRequest: UpdateClubInfoRequest) =
         apiService.updateClubDetails(clubId, updateClubInfoRequest)
+
+    suspend fun updateClubBanner(clubId: String, updateClubInfoRequest: UpdateClubBannerRequest) =
+        apiService.updateClubBanner(clubId, updateClubInfoRequest)
 
     suspend fun muteUserInRoom(roomId: String, userId: String) =
         apiService.muteUserInRoom(roomId, userId)
@@ -221,6 +226,8 @@ class ApiClient(context: Context) {
     suspend fun getUploadUrl(data : GetOverlayUrlRequestBody) = apiService.getUploadUrl(data.mimeType,data.size,data.reason)
     suspend fun getUploadUrlForClubImage(data : ClubImageUploadUrlRequest) = apiService.getUploadUrlForClubImage(data.mimeType,data.size,data.reason,data.clubId)
     suspend fun getUploadUrlForRoomImage(data : RoomImageUploadUrlRequest) = apiService.getUploadUrlForRoomImage(data.mimeType,data.size,data.reason,data.roomId)
+    suspend fun getUploadUrlForClubBanner(data : ClubBannerUploadUrlRequest) = apiService.getUploadUrlForClubImage(data.mimeType,data.size,data.reason,data.clubId)
+    suspend fun getUploadUrlForRoomBanner(data : RoomBannerUploadUrlRequest) = apiService.getUploadUrlForRoomImage(data.mimeType,data.size,data.reason,data.roomId)
 
     suspend fun uploadImageChat(url: String, file: File): Response<ResponseBody> {
         val requestFile = RequestBody.create(MediaType.parse("application/octet-stream"), file);

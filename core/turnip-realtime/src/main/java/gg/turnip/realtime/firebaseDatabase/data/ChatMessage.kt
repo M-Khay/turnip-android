@@ -1,4 +1,4 @@
-package gg.turnip.realtime.firebaseDatabase.data;
+package gg.turnip.realtime.firebaseDatabase.data
 
 import android.os.Parcelable
 import androidx.annotation.Keep
@@ -27,12 +27,9 @@ data class ChatMessage(
 @Parcelize
 @Keep
 data class ImageChatMessageData(
-    val caption: String? = "",
     val imageUrl: String? = "",
     val thumbnailUrl: String? = "",
     val deleted: Boolean = false,
-    val profilePic: String="",
-    val sender: String = "",
     val senderId: String = "",
     val serverTimestamp: Long = 0,
     var pushKey: String?= "",
@@ -50,8 +47,6 @@ data class VideoChatMessageData(
     val thumbnailUrl: String? = "",
     val highResThumbnailUrl: String? = "",
     val deleted: Boolean = false,
-    val profilePic: String="",
-    val sender: String = "",
     val senderId: String = "",
     val serverTimestamp: Long = 0,
     var pushKey: String?= "",
@@ -66,8 +61,6 @@ data class FileChatMessageData(
     val fileUrl: String? = "",
     val thumbnailUrl: String? = "",
     val deleted: Boolean = false,
-    val profilePic: String="",
-    val sender: String = "",
     val senderId: String = "",
     val serverTimestamp: Long = 0,
     var pushKey: String?= ""

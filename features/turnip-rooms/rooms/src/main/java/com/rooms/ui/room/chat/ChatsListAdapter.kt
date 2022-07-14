@@ -70,9 +70,8 @@ class ChatsListAdapter :
 //
 //                })
                 value.setOnClickListener { v: View? ->
-                    if (doubleTap.not()) {
-                        val messagePosition = viewHolder.adapterPosition
-                        if (messagePosition != RecyclerView.NO_POSITION) {
+                    val messagePosition = viewHolder.adapterPosition
+                    if (messagePosition != RecyclerView.NO_POSITION) {
 //                        if (listItemClickListener != null) {
 //                            listItemClickListener.onIdentifiableItemClick(
 //                                v,
@@ -82,46 +81,38 @@ class ChatsListAdapter :
 //                            )
 //                        }
 
-                            if (listener != null && (identifier == ClickableViewIdentifier.Chat.name || identifier == ClickableViewIdentifier.Image.name)) {
-                                listener?.onItemClick(v, messagePosition, getItem(messagePosition))
-                            }
-                            if (profileClickListener != null && identifier == ClickableViewIdentifier.Profile.name) {
-                                profileClickListener?.onItemClick(
-                                    v,
-                                    messagePosition,
-                                    getItem(messagePosition)
-                                )
-                            }
-                            if (retryClickListener != null && identifier == ClickableViewIdentifier.Retry.name) {
-                                retryClickListener?.onItemClick(
-                                    v,
-                                    messagePosition,
-                                    getItem(messagePosition)
-                                )
-                            }
-
-                            if (downloadClickListener != null && identifier == ClickableViewIdentifier.Download.name) {
-                                downloadClickListener?.onItemClick(
-                                    v,
-                                    messagePosition,
-                                    getItem(messagePosition)
-                                )
-                            }
-
-
-//                        listener?.onItemClick(v, messagePosition, getItem(messagePosition))
-//                        if (profileClickListener != null && identifier == ClickableViewIdentifier.Chat.name()) {
-//                            profileClickListener.onItemClick(
-//                                v,
-//                                messagePosition,
-//                                getItem(messagePosition)
-//                            )
-//                        }
+                        if (listener != null && (identifier == ClickableViewIdentifier.Chat.name || identifier == ClickableViewIdentifier.Image.name || identifier == ClickableViewIdentifier.File.name)) {
+                            listener?.onItemClick(v, messagePosition, getItem(messagePosition))
                         }
+                        if (profileClickListener != null && identifier == ClickableViewIdentifier.Profile.name) {
+                            profileClickListener?.onItemClick(
+                                v,
+                                messagePosition,
+                                getItem(messagePosition)
+                            )
+                        }
+                        if (retryClickListener != null && identifier == ClickableViewIdentifier.Retry.name) {
+                            retryClickListener?.onItemClick(
+                                v,
+                                messagePosition,
+                                getItem(messagePosition)
+                            )
+                        }
+
+                        if (downloadClickListener != null && identifier == ClickableViewIdentifier.Download.name) {
+                            downloadClickListener?.onItemClick(
+                                v,
+                                messagePosition,
+                                getItem(messagePosition)
+                            )
+                        }
+
+
                     }
-                    value.setOnLongClickListener { v: View? ->
-                        val messagePosition = viewHolder.adapterPosition
-                        if (messagePosition != RecyclerView.NO_POSITION) {
+                }
+                value.setOnLongClickListener { v: View? ->
+                    val messagePosition = viewHolder.adapterPosition
+                    if (messagePosition != RecyclerView.NO_POSITION) {
 //                        if (listItemLongClickListener != null) {
 //                            listItemLongClickListener.onIdentifiableItemLongClick(
 //                                v,
@@ -131,16 +122,15 @@ class ChatsListAdapter :
 //                            )
 //                        }
 
-                            // for backward compatibilities
-                            longClickListener?.onItemLongClick(
-                                v,
-                                messagePosition,
-                                getItem(messagePosition)
-                            )
-                            return@setOnLongClickListener true
-                        }
-                        false
+                        // for backward compatibilities
+                        longClickListener?.onItemLongClick(
+                            v,
+                            messagePosition,
+                            getItem(messagePosition)
+                        )
+                        return@setOnLongClickListener true
                     }
+                    false
                 }
             }
         }
@@ -317,11 +307,11 @@ class ChatsListAdapter :
         notifyItemRangeInserted(0, list.size)
     }
 
-    fun setOnEmojiReactionLongClickListener(onEmojiReactionLongClickListener: OnEmojiReactionLongClickListener){
+    fun setOnEmojiReactionLongClickListener(onEmojiReactionLongClickListener: OnEmojiReactionLongClickListener) {
         this.emojiReactionLongClickListener = onEmojiReactionLongClickListener
     }
 
-    fun setOnEmojiReactionClickListener(onEmojiReactionClickListener: OnEmojiReactionClickListener){
+    fun setOnEmojiReactionClickListener(onEmojiReactionClickListener: OnEmojiReactionClickListener) {
         this.emojiReactionClickListener = onEmojiReactionClickListener
     }
 

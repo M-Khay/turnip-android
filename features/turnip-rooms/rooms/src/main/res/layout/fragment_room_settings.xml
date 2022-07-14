@@ -63,13 +63,71 @@
         app:layout_constraintTop_toBottomOf="@+id/tv_room_name" />
 
     <TextView
+        android:id="@+id/tv_club_cover_image"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/thirty_two_dp"
+        android:text="@string/room_cover"
+        android:gravity="center_vertical"
+        style="@style/Space16spGreyLightBold"
+        app:layout_constraintStart_toStartOf="@+id/back_icon"
+        app:layout_constraintTop_toBottomOf="@+id/room_name" />
+
+    <com.rooms.ui.customView.TurnipBannerView
+        android:id="@+id/iv_room_cover"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:adjustViewBounds="true"
+        android:layout_marginTop="@dimen/eight_dp"
+        app:layout_constraintStart_toStartOf="@+id/back_icon"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        app:layout_constraintTop_toBottomOf="@id/tv_club_cover_image"
+        />
+
+    <TextView
+        android:id="@+id/tv_club_cover_image_subtitle"
+        style="@style/Rubik14spGreyMediumNormal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/club_cover_subtitle"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        app:layout_constraintStart_toStartOf="@+id/tv_club_name"
+        app:layout_constraintTop_toBottomOf="@+id/iv_room_cover" />
+
+    <ImageView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:id="@+id/remove_banner"
+        app:layout_constraintTop_toTopOf="@id/iv_room_cover"
+        app:layout_constraintEnd_toEndOf="@id/iv_room_cover"
+        android:layout_marginTop="@dimen/eight_dp"
+        android:layout_marginEnd="@dimen/eight_dp"
+        android:background="@drawable/ic_remove_banner"/>
+
+    <TextView
+        android:id="@+id/tvEditBanner"
+        style="@style/SpaceMedium16spAccentBold"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+
+        android:letterSpacing="0.04"
+        app:layout_constraintTop_toTopOf="@id/tv_club_cover_image"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:text="@string/edit" />
+
+
+    <TextView
         android:id="@+id/tvPrivilegedChat"
         style="@style/SpaceBold16spWhiteNormal"
         android:layout_width="wrap_content"
         android:layout_marginTop="@dimen/thirty_two_dp"
         android:text="@string/anyone_can_post"
         app:layout_constraintStart_toStartOf="@+id/tv_room_name"
-        app:layout_constraintTop_toBottomOf="@id/room_name" />
+        app:layout_constraintTop_toBottomOf="@id/tv_club_cover_image_subtitle" />
 
     <androidx.appcompat.widget.SwitchCompat
         android:id="@+id/privilegedChatSwitch"
@@ -82,7 +140,7 @@
         android:theme="@style/Theme.AppCompat"
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:thumb="@null"
-        app:layout_constraintTop_toBottomOf="@id/room_name"
+        app:layout_constraintTop_toBottomOf="@id/tv_club_cover_image_subtitle"
         app:layout_constraintEnd_toEndOf="@id/room_name"
         app:layout_goneMarginEnd="@dimen/sixteen_dp"
         app:track="@null" />
@@ -112,5 +170,12 @@
         app:layout_constraintEnd_toEndOf="parent"
         />
 
+
+    <include
+        android:id="@+id/full_screen_loading_view"
+        android:visibility="gone"
+        layout="@layout/progress_bar_with_transprent_background"
+        app:layout_constraintTop_toBottomOf="@id/back_icon"
+        />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

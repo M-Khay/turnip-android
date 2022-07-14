@@ -61,7 +61,7 @@
         tools:layout="@layout/fragment_personal_room_list">
         <argument
             android:name="personalRoomList"
-            app:argType="com.rooms.network.data.roomList.Room[]" />
+            app:argType="com.rooms.network.data.roomhome.RoomsActivity[]" />
         <argument
             android:name="ownedClubList"
             app:argType="com.rooms.network.data.roomhome.Club[]" />
@@ -103,6 +103,9 @@
         <argument
             android:name="privilegedMode"
             app:argType="boolean" />
+        <argument
+            android:name="roomInfo"
+            app:argType="com.rooms.network.data.roomdetails.RoomInfo" />
     </fragment>
 
     <fragment
@@ -344,7 +347,7 @@
     </fragment>
     <fragment
         android:id="@+id/fullScreenImagePreviewFragment"
-        android:name="com.rooms.ui.room.chat.FullScreenImagePreviewFragment"
+        android:name="com.rooms.ui.room.chat.ViewImageFullScreenFragment"
         android:label="FullScreenImagePreviewFragment" >
         <argument
             android:name="objectKey"

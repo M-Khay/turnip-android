@@ -28,6 +28,10 @@ import java.lang.Exception
 import android.app.NotificationChannel
 
 import android.os.Build
+import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.Property
+import gg.turnip.android.util.Constants.ATTRIBUTION_ROOM_LINK
+import gg.turnip.android.util.Constants.INITIATED_AT
 
 class TurnipFCMService : FirebaseMessagingService() {
 
@@ -68,12 +72,14 @@ class TurnipFCMService : FirebaseMessagingService() {
 
     private fun sendNotification(message: RemoteMessage) {
         try {
-            val title = message.data.get("title")
-            val body = message.data.get("description")
-            val action = message.data.get("action")
-            val deeplink = message.data.get("deepLink")
+            val title = message.data["title"]
+            val body = message.data["description"]
+            val action = message.data["action"]
+            val deeplink = message.data["deepLink"]
 
-        val intent =  PendingIntent.getActivity(applicationContext, 0,
+            AnalyticsApiImpl.trackOnFirebase(applicationContext,Constants.TRACK_PN_RECEIVED, listOf(Property(ATTRIBUTION_ROOM_LINK,deeplink ?: "")))
+
+            val intent =  PendingIntent.getActivity(applicationContext, 0,
             getIntentForAction(deeplink, action), PendingIntent.FLAG_UPDATE_CURRENT)
 
         val defaultSoundUri: Uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
@@ -115,6 +121,7 @@ class TurnipFCMService : FirebaseMessagingService() {
                 data = Uri.parse(deeplink)
                 setAction(Intent.ACTION_MAIN)
                 addCategory(Intent.CATEGORY_LAUNCHER)
+                putExtra(INITIATED_AT,"PN")
             }
         }
         return intent

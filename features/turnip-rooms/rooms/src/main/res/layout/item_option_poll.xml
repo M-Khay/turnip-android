@@ -3,15 +3,19 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/border_rounded_corner_white_12dp"
-    android:paddingStart="@dimen/sixteen_dp"
+    android:paddingLeft="@dimen/sixteen_dp"
     android:paddingTop="@dimen/eight_dp"
-    android:paddingBottom="@dimen/eight_dp">
+    android:paddingBottom="@dimen/eight_dp"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <TextView
         android:id="@+id/option_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        style="@style/Space12spWhiteBold"
-        android:gravity="center"/>
+        style="@style/Rubik12spWhiteNormal"
+        android:lineHeight="@dimen/sixteen_dp"
+        android:gravity="center"
+        tools:text="Random text"
+        android:letterSpacing="0.04" />
 
 </LinearLayout>

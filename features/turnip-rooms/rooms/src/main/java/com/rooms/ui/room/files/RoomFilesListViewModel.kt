@@ -82,8 +82,6 @@ class RoomFilesListViewModel(val context: Application) : AndroidViewModel(contex
                         data.fileUrl,
                         data.highResThumbnailUrl,
                         data.deleted,
-                        data.profilePic,
-                        data.sender,
                         data.senderId,
                         data.serverTimestamp,
                         data.pushKey
@@ -109,8 +107,6 @@ class RoomFilesListViewModel(val context: Application) : AndroidViewModel(contex
                     data.fileUrl,
                     data.highResThumbnailUrl,
                     data.deleted,
-                    data.profilePic,
-                    data.sender,
                     data.senderId,
                     data.serverTimestamp
                 )
@@ -130,8 +126,6 @@ class RoomFilesListViewModel(val context: Application) : AndroidViewModel(contex
                     data.fileUrl,
                     data.highResThumbnailUrl,
                     data.deleted,
-                    data.profilePic,
-                    data.sender,
                     data.senderId,
                     data.serverTimestamp
                 )

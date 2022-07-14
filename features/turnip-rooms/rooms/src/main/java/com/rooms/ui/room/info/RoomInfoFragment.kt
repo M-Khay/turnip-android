@@ -22,6 +22,7 @@ import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.DateTimeUtil
 import com.rooms.ui.bottomSheetDialog.RoomInfoContainerDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomInfoMoreOptionsDialogFragment
+import com.rooms.ui.customView.TurnipBannerView
 import com.rooms.ui.room.container.RoomDetailsContainerFragmentDirections
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.util.AudioRoomCommonUtils
@@ -30,7 +31,13 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
+import kotlinx.android.synthetic.main.fragment_club_settings.remove_banner
+import kotlinx.android.synthetic.main.fragment_club_settings.tvEditBanner
 import kotlinx.android.synthetic.main.fragment_room_info.*
+import kotlinx.android.synthetic.main.fragment_room_info.club_name
+import kotlinx.android.synthetic.main.fragment_room_info.iv_room_cover
+import kotlinx.android.synthetic.main.fragment_room_info.loading_view
+import kotlinx.android.synthetic.main.fragment_room_info.room_name
 import kotlinx.android.synthetic.main.registration_state_view.*
 import kotlinx.android.synthetic.main.room_info_actions_view.*
 
@@ -47,6 +54,7 @@ class RoomInfoFragment : BaseNavFragment(),
 
     private var roomInfo: RoomInfo? = null
 
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -59,6 +67,8 @@ class RoomInfoFragment : BaseNavFragment(),
         super.onViewCreated(view, savedInstanceState)
         wireObserver()
         wireListeners()
+        iv_room_cover.initialize(this)
+
     }
 
     override fun onResume() {
@@ -68,7 +78,6 @@ class RoomInfoFragment : BaseNavFragment(),
 
 
     private fun wireObserver() {
-
 
         roomContainerViewModel.roomDetails.observe(
             viewLifecycleOwner,
@@ -292,6 +301,16 @@ class RoomInfoFragment : BaseNavFragment(),
                     .into(roomCoverImageIv as ImageView)
             }
         }
+        if(roomInfo?.details?.coverImageUrl==null){
+            roomCoverImageIv.visibility = View.GONE
+
+        }
+
+
+        iv_room_cover.visibility  = if(AudioRoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions)) View.VISIBLE else View.GONE
+        iv_room_cover.setDataAndListener(
+            TurnipBannerView.BannerViewData(roomInfo?.details?.coverImageUrl),
+            TurnipBannerView.UploadBannerRequestData("image/jpeg",5000,"roomCover",   roomInfo?._id,null),turnipBannerViewCallback)
     }
 
     fun wireListeners() {
@@ -347,6 +366,25 @@ class RoomInfoFragment : BaseNavFragment(),
 
     private fun getRegistrationItemDetails() = roomInfo?.registrationDetails?.firstOrNull { it.type == "roomEntry" }
 
+    private val turnipBannerViewCallback = object : TurnipBannerView.TurnipBannerViewCallback{
+        override fun onUploadSuccessful() {
+            loading_view.visibility = View.GONE
+            roomContainerViewModel.getRoomDetails(roomInfo?._id,requireActivity())
+        }
+
+        override fun onUploadFailed() {
+            loading_view.visibility = View.GONE
+        }
+
+        override fun onUploadingStarted() {
+            loading_view.visibility = View.VISIBLE
+
+        }
+        override fun onRemoveSuccessful() {
+
+        }
+
+    }
 
 
 }

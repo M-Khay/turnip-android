@@ -131,6 +131,7 @@ dependencies {
     implementation project(':core:turnip-payments')
     implementation project(':features:turnip-rooms:rooms')
     implementation project(':core:in-app-notification')
+    implementation project(':core:tunrip-mqtt')
 
     implementation "com.github.skydoves:balloon:1.2.4"
 
@@ -167,6 +168,9 @@ dependencies {
     implementation 'com.google.firebase:firebase-messaging'
     implementation 'com.google.android.gms:play-services-tagmanager:18.0.1'
     implementation 'com.google.android.gms:play-services-analytics:18.0.1'
+
+    implementation 'org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.4'
+    implementation 'org.eclipse.paho:org.eclipse.paho.android.service:1.1.1'
 
 
     implementation "androidx.viewpager2:viewpager2:1.0.0"

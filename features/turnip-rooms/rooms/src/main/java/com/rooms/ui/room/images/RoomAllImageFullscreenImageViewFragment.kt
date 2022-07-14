@@ -18,9 +18,18 @@ import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
 import com.example.rooms_ui.R
+import com.google.android.gms.tasks.OnCompleteListener
+import com.google.firebase.database.DataSnapshot
+import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.util.DateTimeUtil
+import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
 import kotlinx.android.synthetic.main.fragment_full_screen_image_preivew_scrollable.view.*
+import kotlinx.android.synthetic.main.fragment_full_screen_image_preivew_scrollable.view.back_icon
+import kotlinx.android.synthetic.main.fragment_full_screen_image_preivew_scrollable.view.sender_name
+import kotlinx.android.synthetic.main.fragment_full_screen_image_preivew_scrollable.view.timestamp
+import kotlinx.android.synthetic.main.fragment_full_screen_image_preview.view.*
 
 class RoomAllImageFullscreenImageViewFragment  : DialogFragment() {
 
@@ -59,9 +68,23 @@ class RoomAllImageFullscreenImageViewFragment  : DialogFragment() {
         val adapter = FullScreenImageViewPagerAdapter(requireContext(), imageList!!)
         view.imageViewPager.adapter = adapter
         val listOfImage = arguments?.getParcelableArrayList<ImageChatMessageData>(IMAGE_URL)
-        adapter.setImageList(listOfImage!!)
+        adapter.setImageList(listOfImage!!, clubId = arguments?.getString(CLUB_ID,""),arguments?.getString(
+            ROOM_ID,""))
         adapter.notifyDataSetChanged()
         view.imageViewPager.currentItem = startPosition
+
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.getChatMessage(
+                arguments?.getString(ROOM_ID,""),
+                arguments?.getString(CLUB_ID,""),
+                imageList?.get(startPosition)?.pushKey,
+                imageMessageValueEventListener
+            )
+
+//        mView?.sender_name?.text = imageList?.get(startPosition)?.sender
+//        mView?.timestamp?.text = imageList?.get(startPosition)?.serverTimestamp
+//            ?.let { com.rooms.ui.bottomSheetDialog.DateTimeUtil.getFormattedDateTime(it.toString()) }
+//
 
         view.imageViewPager.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
             override fun onPageScrolled(
@@ -70,11 +93,13 @@ class RoomAllImageFullscreenImageViewFragment  : DialogFragment() {
                 positionOffsetPixels: Int
             ) {
 
-                mView?.sender_name?.text = imageList?.get(position)?.sender
-                mView?.timestamp?.text = imageList?.get(position)?.serverTimestamp
-                    ?.let { com.rooms.ui.bottomSheetDialog.DateTimeUtil.getFormattedDateTime(it.toString()) }
-
-
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+                    ?.getChatMessage(
+                        arguments?.getString(ROOM_ID,""),
+                        arguments?.getString(CLUB_ID,""),
+                        imageList?.get(position)?.pushKey,
+                        imageMessageValueEventListener
+                    )
             }
 
             override fun onPageSelected(position: Int) {
@@ -86,24 +111,38 @@ class RoomAllImageFullscreenImageViewFragment  : DialogFragment() {
         })
     }
 
+    private val imageMessageValueEventListener =
+        OnCompleteListener<DataSnapshot?> { snapshot ->
+            try {
+                val data: RoomChatMessage? = snapshot.result?.getValue(RoomChatMessage::class.java)
+
+                mView?.sender_name?.text = data?.sender
+                mView?.timestamp?.text =data?.serverTimestamp
+                    ?.let { com.rooms.ui.bottomSheetDialog.DateTimeUtil.getFormattedDateTime(it.toString()) }
+
+
+
+            } catch (e: Exception) {
+
+            }
+        }
 
     companion object {
-        //        val SENDER = "sender"
-//        val TIMESTAMP = "timestamp"
         val IMAGE_URL = "image_url"
-//
+        val CLUB_ID = "club_id"
+        val ROOM_ID = "room_id"
 
         @JvmStatic
-        fun newInstance(imageList: List<ImageChatMessageData>, startPosition: Int) =
+        fun newInstance(imageList: List<ImageChatMessageData>, clubId: String, roomId:String, startPosition: Int) =
             RoomAllImageFullscreenImageViewFragment().apply {
                 this.imageList = imageList
                 this.startPosition = startPosition
                 arguments = Bundle().apply {
-//                    putString(SENDER,sender)
+                    putString(CLUB_ID,clubId)
+                    putString(ROOM_ID,roomId)
                     val imageArrayList = arrayListOf<ImageChatMessageData>()
                     imageArrayList.addAll(imageList)
                     putParcelableArrayList(IMAGE_URL, imageArrayList)
-//                    putLong(TIMESTAMP,timeStamp?:0L)
 //                }
 
                 }

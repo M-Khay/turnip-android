@@ -541,8 +541,10 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         platform: StreamingPlatform,
         streamingAccount: StreamingAccount?
     ) {
-        selectedStreamingAccount[platform] = streamingAccount!!
-        _accountSelected.value = platform
+        streamingAccount?.let {
+            selectedStreamingAccount[platform] = it
+            _accountSelected.value = platform
+        }
     }
 
     override fun setSelectedQuality(quality: StreamQualityModel) {

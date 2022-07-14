@@ -412,7 +412,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
     fun subscribeToFirebaseDB(channelKey: String?,clubId : String?, eventListener: MembersEventListener) {
         membersEventListener = eventListener
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToAudioRoomChild(
-            channelKey,MEMBER_LIMIT,RoomPrefsUtil.getUID().toString(),roomChildListener)
+            channelKey,MEMBER_LIMIT,getUID().toString(),roomChildListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToWatchParty(channelKey,watchPartyListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeRoomToMemberCount(channelKey,memberCountListener)
     }
@@ -427,7 +427,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
 
     fun unsubscribeToFirebase(channelKey: String?, clubId : String?) {
         Log.d(TAG, "unsubscribeToFirebase: ")
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToAudioRoomChild(channelKey,MEMBER_LIMIT,RoomPrefsUtil.getUID().toString(),roomChildListener)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToAudioRoomChild(channelKey,MEMBER_LIMIT,getUID().toString(),roomChildListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToWatchParty(channelKey,watchPartyListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unSubscribeRoomToMemberCount(channelKey,memberCountListener)
     }

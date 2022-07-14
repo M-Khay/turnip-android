@@ -35,6 +35,7 @@ import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
 import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.club.dialog.ClubOptionsDialog
 import com.rooms.ui.club.setting.ClubAdminDialogFragment
+import com.rooms.ui.club.zap.AllZapListFragment
 import com.rooms.ui.widget.bannerView.TurnipBannerView
 import com.rooms.ui.inAppNotification.SuccessFloatingNotificationView
 import com.rooms.ui.main.RoomSelected
@@ -476,6 +477,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private fun setupFragments() {
         clubDetailsFragmentList.clear()
         clubDetailsFragmentList.add(ClubRoomsListFragment.newInstance())
+        clubDetailsFragmentList.add(AllZapListFragment.newInstance())
         if (clubDetails?.about?.banners?.isNotEmpty() == true) {
             clubDetailsFragmentList.add(SneakPeakFragment.newInstance())
             sneakPeakTitle.text = clubDetails?.about?.title

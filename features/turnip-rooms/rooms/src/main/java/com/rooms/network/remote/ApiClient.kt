@@ -3,6 +3,8 @@ package com.rooms.network.remote
 import android.content.Context
 import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
+import com.google.gson.Gson
+import com.google.gson.GsonBuilder
 import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.editClub.ClubBannerUploadUrlRequest
@@ -23,6 +25,8 @@ import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomsettings.RoomImageUploadUrlRequest
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
+import com.rooms.network.data.zap2.ZapDesearializer
+import com.rooms.network.data.zap2.ZapDetails
 import com.rooms.network.remote.data.CreateNewClubRequest
 import com.rooms.network.remote.data.CreateNewRoomRequest
 import com.rooms.network.remote.data.FacebookAuthParam
@@ -102,8 +106,12 @@ class ApiClient(context: Context) {
                 }
 //                addInterceptor(ConnectivityAwareClient(context))
             }
+
+
+          val gson =  GsonBuilder().registerTypeAdapter(ZapDetails::class.java, ZapDesearializer()).create();
+
         return Retrofit.Builder().baseUrl(baseUrl)
-            .addConverterFactory(GsonConverterFactory.create())
+            .addConverterFactory(GsonConverterFactory.create(gson))
             .client(client.build())
             .build()
     }
@@ -122,6 +130,9 @@ class ApiClient(context: Context) {
 
     suspend fun addOrEditRoomInfo(editRoomInfoRequest: EditRoomInfoRequest, roomId: String) =
         apiService.addOrEditRoomInfo(roomId, editRoomInfoRequest)
+
+    suspend fun getAllZapsForClub(clubId: String) =
+        apiService.getAllZapsForClub(clubId)
 
     suspend fun getClubDetails(clubId: String) = apiService.getClubDetails(clubId)
 

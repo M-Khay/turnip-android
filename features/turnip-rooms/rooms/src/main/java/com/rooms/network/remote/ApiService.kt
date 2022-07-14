@@ -25,6 +25,7 @@ import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
+import com.rooms.network.data.zap.ZapListForClubResponse
 import com.rooms.network.remote.data.*
 import com.rooms.network.reportUser.ReportUserRequest
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
@@ -129,7 +130,7 @@ interface ApiService {
     @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
     suspend fun updateRoomDetails( @Path("roomId") roomId : String, @Body updateRoomInfoRequest: UpdateRoomInfoRequest): Response<Any>
 
- @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
+    @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
     suspend fun updateRoomBanner( @Path("roomId") roomId : String, @Body updateRoomInfoRequest: UpdateRoomBannerRequest): Response<Any>
 
     @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
@@ -314,6 +315,12 @@ interface ApiService {
     suspend fun deletePoll(
         @Path("pollId") pollId: String
     ): Response<Any>
+
+    @GET(ApiConstant.GET_ALL_ZAP_FOR_CLUB)
+    suspend fun getAllZapsForClub(
+        @Path("clubId") clubId: String
+    ): Response<ZapListForClubResponse>
+
 
 }
 

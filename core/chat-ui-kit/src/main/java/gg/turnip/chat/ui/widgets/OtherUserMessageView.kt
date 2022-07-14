@@ -38,6 +38,7 @@ class OtherUserMessageView @JvmOverloads constructor(
             true
         )
 
+
     //        int timeAppearance = a.getResourceId(R.styleable.MessageView_User_sb_message_time_text_appearance, R.style.SendbirdCaption4OnLight03);
 
 

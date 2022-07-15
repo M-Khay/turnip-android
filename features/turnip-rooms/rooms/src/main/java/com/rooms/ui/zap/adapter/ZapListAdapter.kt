@@ -32,7 +32,6 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                         )
                     }
                 }
-
             }
 
         }

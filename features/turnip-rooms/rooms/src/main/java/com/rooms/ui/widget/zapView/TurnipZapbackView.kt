@@ -45,7 +45,7 @@ class TurnipZapbackView @JvmOverloads constructor(
     override fun drawZap(zapDetails: ZapDetails){
         val zapBackDetails = zapDetails as ZapBackDetails
         binding.name.text= zapBackDetails.userUsername
-        binding.date.text= DateTimeUtil.getFormattedDateTimeAsDateAndTime(zapBackDetails.updatedAt)
+        binding.date.text= DateTimeUtil.getFormattedDateAndTimeAsHoursAgo(zapBackDetails.timestamp)
         Glide.with(context).load(zapBackDetails.userProfilePic)
             .circleCrop()
             .into(binding.userImage)

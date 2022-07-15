@@ -25,6 +25,7 @@ import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
+import com.rooms.network.data.zap.AllZapBackListResponse
 import com.rooms.network.data.zap.ZapListForClubResponse
 import com.rooms.network.remote.data.*
 import com.rooms.network.reportUser.ReportUserRequest
@@ -328,6 +329,11 @@ interface ApiService {
     suspend fun getAllZapsForClub(
         @Path("clubId") clubId: String
     ): Response<ZapListForClubResponse>
+
+    @GET(ApiConstant.GET_ALL_ZAP_BACK_FOR_ZAP)
+    suspend fun getAllZapBackForZap(
+        @Path("zapId") zapId: String
+    ): Response<AllZapBackListResponse>
 
 
 }

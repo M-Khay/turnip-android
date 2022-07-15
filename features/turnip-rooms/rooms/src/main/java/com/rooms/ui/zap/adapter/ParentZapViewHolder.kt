@@ -3,17 +3,17 @@ package com.rooms.ui.zap.adapter
 import androidx.databinding.ViewDataBinding
 import androidx.databinding.library.baseAdapters.BR
 import com.rooms.network.data.zap2.ZapDetails
-import com.rooms.ui.widget.zapView.TurnipOriginalZapView
-import kotlinx.android.synthetic.main.tp_original_zap_view.view.*
+import com.rooms.ui.widget.zapView.TurnipParentZapView
+import kotlinx.android.synthetic.main.tp_parent_zap_view.view.*
 
-class OriginalZapViewHolder(viewDataBinding: ViewDataBinding) :
+class ParentZapViewHolder(viewDataBinding: ViewDataBinding) :
     ZapBaseViewHolder(viewDataBinding) {
 
     val binding: ViewDataBinding = viewDataBinding
     init {
-        val rootView : TurnipOriginalZapView = binding.root as TurnipOriginalZapView
+        val rootView : TurnipParentZapView = binding.root as TurnipParentZapView
 //        clickableViewMap.
-        clickableViewMap[ZapViewClickableIdentifiers.ZapBack.name] =rootView.postZapBack
+        clickableViewMap[ZapViewClickableIdentifiers.ZapBack.name] =rootView.zap_back
     }
 
 

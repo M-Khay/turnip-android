@@ -16,9 +16,8 @@ public class ZapDesearializer implements JsonDeserializer<ZapDetails> {
             JsonObject obj = json.getAsJsonObject();
             String type = obj.get("type").getAsString();
             ZapDetails data = null;
-
             if (type.equalsIgnoreCase("original")) {
-                data = new Gson().fromJson(json, OriginalZapDetails.class);
+                data = new Gson().fromJson(json, ParentZapDetails.class);
             } else {
                 data = new Gson().fromJson(json, ZapBackDetails.class);
             }

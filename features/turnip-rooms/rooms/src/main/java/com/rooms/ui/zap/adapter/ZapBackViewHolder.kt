@@ -11,9 +11,9 @@ class ZapBackViewHolder(viewDataBinding: ViewDataBinding) :
     ZapBaseViewHolder(viewDataBinding){
 
     val binding: ViewDataBinding = viewDataBinding
+
     init {
         val rootView : TurnipZapbackView= binding.root as TurnipZapbackView
-//        clickableViewMap.
         clickableViewMap[ZapViewClickableIdentifiers.ZapBack.name] =rootView.postZapBack
     }
 

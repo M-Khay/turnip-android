@@ -51,6 +51,9 @@
         <action
             android:id="@+id/action_clubDetailsFragment_to_auditLogFragment"
             app:destination="@id/auditLogFragment" />
+        <action
+            android:id="@+id/action_clubDetailsFragment_to_allZapBackListFragment"
+            app:destination="@id/allZapBackListFragment" />
 
     </fragment>
 
@@ -377,6 +380,14 @@
         <argument
             android:name="roomChatMessage"
             app:argType="gg.turnip.chat.ui.data.RoomChatMessage" />
+    </fragment>
+    <fragment
+        android:id="@+id/allZapBackListFragment"
+        android:name="com.rooms.ui.zap.zapBack.AllZapBackListFragment"
+        android:label="AllZapBackListFragment" >
+        <argument
+            android:name="zapId"
+            app:argType="string" />
     </fragment>
 
 

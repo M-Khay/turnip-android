@@ -135,6 +135,10 @@ class ApiClient(context: Context) {
     suspend fun getAllZapsForClub(clubId: String) =
         apiService.getAllZapsForClub(clubId)
 
+
+    suspend fun getAllZapBackForZap(zapId: String) =
+        apiService.getAllZapBackForZap(zapId)
+
     suspend fun getClubDetails(clubId: String) = apiService.getClubDetails(clubId)
 
     suspend fun getRoomMembers(roomId: String) = apiService.getRoomMembers(roomId)

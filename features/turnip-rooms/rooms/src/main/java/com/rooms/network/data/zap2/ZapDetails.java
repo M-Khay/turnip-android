@@ -13,4 +13,5 @@ public class ZapDetails {
     public String userId;
     public String createdAt;
     public String updatedAt;
+    public Long timestamp;
 }

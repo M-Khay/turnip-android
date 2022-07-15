@@ -101,7 +101,7 @@ object DateTimeUtil {
     }
 
 
-    private fun getFormattedDateAndTimeAsHoursAgo(neededTimeMilis: Long): String {
+     fun getFormattedDateAndTimeAsHoursAgo(neededTimeMilis: Long): String {
         val nowTime = Calendar.getInstance()
         val neededTime = Calendar.getInstance()
         neededTime.timeInMillis = neededTimeMilis

@@ -5,11 +5,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.rooms.network.data.zap2.ZapDetails
 import com.rooms.network.data.zap.ZapListForClubResponse
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.club.ClubDetailsFragmentDirections
 import com.rooms.ui.zap.adapter.OnZapItemClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
 import gg.turnip.streamer.network.remote.Success
@@ -37,6 +39,7 @@ class AllZapListFragment : BaseNavFragment() {
         adapter.setOnZapBackClickListener(zapBackClickListener)
         wireObserver()
         allZapListViewMode.getAllZapList("62b0469c77e3c90006d05b12")
+        findNavController().navigate(ClubDetailsFragmentDirections.actionClubDetailsFragmentToAllZapBackListFragment("62cf232829be5d0007d720ed"))
     }
 
     val zapBackClickListener= object:OnZapItemClickListener<ZapDetails> {
@@ -52,18 +55,6 @@ class AllZapListFragment : BaseNavFragment() {
         allZapListViewMode.allZapList.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ZapListForClubResponse> -> {
-//                    it.data.data.zaps.forEach {
-////                        val allZaps = mutableListOf<ZapDetails>()
-////                        Log.d("Zapss", it.toString())
-////                        if(it.type.equals("zapBack")){
-////                            val zapBackDetails : ZapBackDetails = it
-//////                            Log.d("Zapss", zapBackDetails.toString())
-////                        }else{
-//////                            val originalZapDetails = it as com.rooms.network.data.zap2.OriginalZapDetails
-//////                            Log.d("Zapss", originalZapDetails.toString())
-////                        }
-//
-//                    }
                         (rvZaps.adapter as ZapListAdapter).setZapList(it.data.data.zaps)
                 }
             }

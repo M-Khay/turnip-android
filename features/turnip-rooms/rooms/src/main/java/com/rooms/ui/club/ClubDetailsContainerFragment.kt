@@ -35,7 +35,7 @@ import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
 import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.club.dialog.ClubOptionsDialog
 import com.rooms.ui.club.setting.ClubAdminDialogFragment
-import com.rooms.ui.club.zap.AllZapListFragment
+import com.rooms.ui.zap.AllZapListFragment
 import com.rooms.ui.widget.bannerView.TurnipBannerView
 import com.rooms.ui.inAppNotification.SuccessFloatingNotificationView
 import com.rooms.ui.main.RoomSelected

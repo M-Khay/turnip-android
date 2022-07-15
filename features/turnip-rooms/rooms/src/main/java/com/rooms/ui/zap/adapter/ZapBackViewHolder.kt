@@ -1,8 +1,7 @@
-package com.rooms.ui.club.zap.adapter
+package com.rooms.ui.zap.adapter
 
 import androidx.databinding.ViewDataBinding
 import androidx.databinding.library.baseAdapters.BR
-import androidx.recyclerview.widget.RecyclerView
 import com.rooms.network.data.zap2.ZapDetails
 import com.rooms.ui.widget.zapView.TurnipZapbackView
 import kotlinx.android.synthetic.main.turnip_zap_back_view.view.*

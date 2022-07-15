@@ -1,4 +1,4 @@
-package com.rooms.ui.club.zap
+package com.rooms.ui.zap
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel

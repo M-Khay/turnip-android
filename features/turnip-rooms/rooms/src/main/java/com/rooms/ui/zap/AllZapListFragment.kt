@@ -1,7 +1,6 @@
-package com.rooms.ui.club.zap
+package com.rooms.ui.zap
 
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -11,8 +10,8 @@ import com.example.rooms_ui.R
 import com.rooms.network.data.zap2.ZapDetails
 import com.rooms.network.data.zap.ZapListForClubResponse
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.club.zap.adapter.OnZapItemClickListener
-import com.rooms.ui.club.zap.adapter.ZapListAdapter
+import com.rooms.ui.zap.adapter.OnZapItemClickListener
+import com.rooms.ui.zap.adapter.ZapListAdapter
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_zap.*
 

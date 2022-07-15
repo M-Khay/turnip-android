@@ -1,4 +1,4 @@
-package com.rooms.ui.club.zap.adapter
+package com.rooms.ui.zap.adapter
 
 import androidx.databinding.ViewDataBinding
 import androidx.databinding.library.baseAdapters.BR

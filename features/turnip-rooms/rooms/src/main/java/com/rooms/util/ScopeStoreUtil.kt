@@ -8,7 +8,7 @@ import android.provider.OpenableColumns
 import android.util.Log
 import java.io.*
 
-object ScopeStoreUtils {
+object StorageUtils {
 
     fun copyFileIntoFilesDir(context: Context, fileUri: Uri) : File?{
             // r for read

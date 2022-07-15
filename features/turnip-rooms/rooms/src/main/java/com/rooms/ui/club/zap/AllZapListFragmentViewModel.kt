@@ -4,9 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import com.rooms.network.data.editroom.EditRoomInfoRequest
-import com.rooms.network.data.roomdetails.RoomDetailsResponse
-import com.rooms.network.data.zap.ZapDetails
+import com.rooms.network.data.zap.PostZapBackRequest
 import com.rooms.network.data.zap.ZapListForClubResponse
 import com.rooms.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
@@ -37,6 +35,10 @@ class AllZapListFragmentViewModel (private val context: Application) : AndroidVi
                 context
             )
         }
+
+    }
+
+    fun postZapBackFor(postZapBackRequest: PostZapBackRequest){
 
     }
 

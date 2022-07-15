@@ -14,7 +14,7 @@ import com.rooms.network.data.roomdetails.RegistrationDetails
 import com.rooms.network.data.roomdetails.RoomDetails
 import com.rooms.network.data.roomdetails.WatchParty
 import com.rooms.network.data.roomhome.RoomShortInfo
-import com.rooms.ui.bottomSheetDialog.DateTimeUtil
+import com.rooms.util.DateTimeUtil
 import com.rooms.util.Analytics
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
@@ -86,7 +86,7 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
         }
         if (details?.eventTime != null) {
             itemView.event_time_tv.text =
-                DateTimeUtil.getFormattedDateTime(details.eventTime)
+                DateTimeUtil.getFormattedDateTimeAsDateAndTime(details.eventTime)
             itemView.event_time_container.visibility = View.VISIBLE
         } else {
             itemView.event_time_container.visibility = View.GONE

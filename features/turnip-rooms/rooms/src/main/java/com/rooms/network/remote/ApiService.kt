@@ -267,6 +267,14 @@ interface ApiService {
         @Query("roomId") roomId : String
     ): Response<GetOverlayUrlResponse>
 
+    @GET(gg.turnip.streamer.network.remote.ApiConstant.GET_UPLOAD_URL)
+    suspend fun getUploadUrlForZapBack(
+        @Query("mimeType") mimeType : String,
+        @Query("size") size : Long,
+        @Query("reason") reason : String,
+        @Query("clubId") roomId : String
+    ): Response<GetOverlayUrlResponse>
+
     @PUT
     suspend fun uploadImageChat(
         @Url uploadUrl: String,

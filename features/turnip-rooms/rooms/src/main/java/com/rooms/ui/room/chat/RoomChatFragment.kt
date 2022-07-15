@@ -165,7 +165,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         ) { result ->
             if (result.resultCode == Activity.RESULT_OK) {
                 val data = result.data
-                val file = ScopeStoreUtils.copyFileIntoFilesDir(requireContext(), data?.data!!)
+                val file = StorageUtils.copyFileIntoFilesDir(requireContext(), data?.data!!)
 //                val mimeTypes = listOf(
 //                    "video/mp4",
 //                    "video/quicktime",
@@ -234,7 +234,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         imagePickerLauncher = registerImagePicker {
             val firstImage = it.firstOrNull() ?: return@registerImagePicker
             selectedMedia = firstImage
-            val file = ScopeStoreUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
+            val file = StorageUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
             val mimeTypes = listOf(
                 "video/mp4",
                 "video/quicktime",
@@ -2068,7 +2068,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
     override fun sendVideoMessage(selectedMediaUri: String?, roomChatMessage: RoomChatMessage?) {
-        val file = ScopeStoreUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
+        val file = StorageUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
             val mimeTypes = listOf(
                 "video/mp4",
                 "video/quicktime",

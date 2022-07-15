@@ -11,6 +11,7 @@ import com.example.rooms_ui.R
 import com.rooms.network.data.zap2.ZapDetails
 import com.rooms.network.data.zap.ZapListForClubResponse
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.club.zap.adapter.OnZapItemClickListener
 import com.rooms.ui.club.zap.adapter.ZapListAdapter
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_zap.*
@@ -34,12 +35,20 @@ class AllZapListFragment : BaseNavFragment() {
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         val adapter = ZapListAdapter()
         rvZaps.adapter = adapter
+        adapter.setOnZapBackClickListener(zapBackClickListener)
         wireObserver()
         allZapListViewMode.getAllZapList("62b0469c77e3c90006d05b12")
-
-
     }
 
+    val zapBackClickListener= object:OnZapItemClickListener<ZapDetails> {
+        override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
+            // get upload Urls
+            // after getting uploadUrls upload Images on them
+            // after that create PostZapBackRequest and call method in view model.
+
+        }
+
+    }
     private fun wireObserver() {
         allZapListViewMode.allZapList.observe(viewLifecycleOwner) {
             when (it) {

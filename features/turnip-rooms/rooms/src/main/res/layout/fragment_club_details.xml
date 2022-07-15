@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/colorPrimaryDark"
+    android:background="@color/turnipGreyNewDarkest"
     tools:context="com.rooms.ui.club.ClubDetailsFragment">
 
     <com.rooms.ui.widget.bannerView.TurnipBannerView
@@ -269,16 +269,29 @@
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
 
+
+                    <TextView
+                        android:id="@+id/zapsListTitle"
+                        style="@style/Space16spGreyLightBold"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/twenty_dp"
+                        android:visibility="gone"
+                        android:text="@string/zaps_text"
+                        android:textColor="@drawable/selector_text_color_white_70_opacity_white"
+                        app:layout_constraintStart_toEndOf="@id/roomsListTitle"
+                        app:layout_constraintTop_toTopOf="parent" />
+
                     <TextView
                         android:id="@+id/sneakPeakTitle"
                         style="@style/Space16spGreyLightBold"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/twenty_dp"
-                        android:text="@string/sneak_peak"
                         android:visibility="gone"
+                        android:text="@string/sneak_peak"
                         android:textColor="@drawable/selector_text_color_white_70_opacity_white"
-                        app:layout_constraintStart_toEndOf="@id/roomsListTitle"
+                        app:layout_constraintStart_toEndOf="@id/zapsListTitle"
                         app:layout_constraintTop_toTopOf="parent" />
 
                     <TextView
@@ -288,7 +301,6 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/twenty_dp"
                         android:visibility="gone"
-
                         android:text="@string/leaderboard"
                         android:textColor="@drawable/selector_text_color_white_70_opacity_white"
                         app:layout_constraintStart_toEndOf="@id/sneakPeakTitle"

@@ -3,7 +3,6 @@ package com.rooms.network.remote
 import android.content.Context
 import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
-import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
@@ -25,6 +24,8 @@ import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomsettings.RoomImageUploadUrlRequest
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
+import com.rooms.network.data.zap.PostZapBackRequest
+import com.rooms.network.data.zap.ZapBackUploadUrlRequest
 import com.rooms.network.data.zap2.ZapDesearializer
 import com.rooms.network.data.zap2.ZapDetails
 import com.rooms.network.remote.data.CreateNewClubRequest
@@ -239,6 +240,7 @@ class ApiClient(context: Context) {
     suspend fun getUploadUrlForRoomImage(data : RoomImageUploadUrlRequest) = apiService.getUploadUrlForRoomImage(data.mimeType,data.size,data.reason,data.roomId)
     suspend fun getUploadUrlForClubBanner(data : ClubBannerUploadUrlRequest) = apiService.getUploadUrlForClubImage(data.mimeType,data.size,data.reason,data.clubId)
     suspend fun getUploadUrlForRoomBanner(data : RoomBannerUploadUrlRequest) = apiService.getUploadUrlForRoomImage(data.mimeType,data.size,data.reason,data.roomId)
+    suspend fun getUploadUrlForZapBack(data : ZapBackUploadUrlRequest) = apiService.getUploadUrlForZapBack(data.mimeType,data.size,data.reason,data.clubId)
 
     suspend fun uploadImageChat(url: String, file: File): Response<ResponseBody> {
         val requestFile = RequestBody.create(MediaType.parse("application/octet-stream"), file);

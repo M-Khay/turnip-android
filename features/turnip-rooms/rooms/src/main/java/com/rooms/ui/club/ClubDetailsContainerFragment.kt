@@ -478,6 +478,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         clubDetailsFragmentList.clear()
         clubDetailsFragmentList.add(ClubRoomsListFragment.newInstance())
         clubDetailsFragmentList.add(AllZapListFragment.newInstance())
+        zapsListTitle.visibility = View.VISIBLE
         if (clubDetails?.about?.banners?.isNotEmpty() == true) {
             clubDetailsFragmentList.add(SneakPeakFragment.newInstance())
             sneakPeakTitle.text = clubDetails?.about?.title
@@ -511,6 +512,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                         highlightSelectedPageHeader(2)
                         showSelectedFragmentView(2)
                     }
+                    3 -> {
+                        highlightSelectedPageHeader(3)
+                        showSelectedFragmentView(3)
+                    }
                     }
             }
         })
@@ -529,7 +534,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
 
     fun highlightSelectedPageHeader(selectedPage: Int) {
-        for (i in 0..2) {
+        for (i in 0..3) {
             headerList[i].isSelected = i == selectedPage
         }
     }
@@ -538,16 +543,20 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         roomsListTitle.setOnClickListener {
             clubViewPager.currentItem = 0
         }
-        sneakPeakTitle.setOnClickListener {
+        zapsListTitle.setOnClickListener {
             clubViewPager.currentItem = 1
         }
-        leaderboardTitle.setOnClickListener {
+        sneakPeakTitle.setOnClickListener {
             clubViewPager.currentItem = 2
+        }
+        leaderboardTitle.setOnClickListener {
+            clubViewPager.currentItem = 3
         }
 
         headerList.add(0, roomsListTitle)
-        headerList.add(1, sneakPeakTitle)
-        headerList.add(2, leaderboardTitle)
+        headerList.add(1, zapsListTitle)
+        headerList.add(2, sneakPeakTitle)
+        headerList.add(3, leaderboardTitle)
     }
 
     fun refreshRoomList() {

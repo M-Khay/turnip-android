@@ -118,14 +118,14 @@ class ClubRoomsListFragment : Fragment(),
                         if (it[count].roomType == com.rooms.network.data.roomdetails.RoomType.CHAT.value) {
                             roomListWithType.add(
                                 RoomsListWithType(
-                                    ContentType.CHAT_ROOMS_WITH_CLUB,
+                                    ContentType.CHAT_ROOMS_WITHOUT_CLUB,
                                     allRoomsList[count]
                                 )
                             )
                         } else {
                             roomListWithType.add(
                                 RoomsListWithType(
-                                    ContentType.AUDIO_ROOMS_WITH_CLUB,
+                                    ContentType.AUDIO_ROOMS_WITHOUT_CLUB,
                                     allRoomsList[count]
                                 )
                             )

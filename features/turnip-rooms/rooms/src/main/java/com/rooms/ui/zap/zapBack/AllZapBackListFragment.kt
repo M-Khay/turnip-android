@@ -6,10 +6,15 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
+import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.rooms.network.data.zap.AllZapBackListResponse
-import com.rooms.network.data.zap2.*
+import com.rooms.network.data.zap2.ParentZapDetails
+import com.rooms.network.data.zap2.ZapBackDetails
+import com.rooms.network.data.zap2.ZapDetails
+import com.rooms.network.data.zap2.ZapHeaderDetails
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.adapter.OnZapItemClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
@@ -20,7 +25,7 @@ import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
 class AllZapBackListFragment : BaseNavFragment() {
 
     val allZapBackListViewModel: AllZapBackListViewModel by viewModels({ requireParentFragment() })
-
+    val arguments: AllZapBackListFragmentArgs by navArgs()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
     }
@@ -41,8 +46,17 @@ class AllZapBackListFragment : BaseNavFragment() {
         val adapter = ZapListAdapter()
         rvZaps.adapter = adapter
         adapter.setOnZapBackClickListener(zapBackClickListener)
+        adapter.viewOriginalZapListener(viewOriginalZapClickListener)
         wireObserver()
-        allZapBackListViewModel.getAllZapBackForZap("62d15c6e3d4ecd00076cac44")
+        wireClickListener()
+        val zapBackId = arguments.zapId
+        allZapBackListViewModel.getAllZapBackForZap(zapBackId)
+    }
+
+    private fun wireClickListener() {
+        exit.setOnClickListener {
+            findNavController().popBackStack()
+        }
     }
 
     private fun wireObserver() {
@@ -55,7 +69,7 @@ class AllZapBackListFragment : BaseNavFragment() {
                         allZapBackList.add(it.data.data.zaps.parentZap)
                     } else {
                         val zapBackDetails = it.data.data.zaps.parentZap as ZapBackDetails
-                        val grandParentZap  = zapBackDetails.parentZapId
+                        val grandParentZap = zapBackDetails.parentZapId
                         grandParentZap.type = ZapType.GRAND_PARENT.type
                         allZapBackList.add(grandParentZap)
                         val originalZapDetails =
@@ -105,6 +119,18 @@ class AllZapBackListFragment : BaseNavFragment() {
             // after getting uploadUrls upload Images on them
             // after that create PostZapBackRequest and call method in view model.
 
+        }
+
+    }
+
+
+    val viewOriginalZapClickListener = object : OnZapItemClickListener<ZapDetails> {
+        override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
+            findNavController().navigate(
+                AllZapBackListFragmentDirections.actionAllZapBackListFragmentSelf(
+                    data._id
+                )
+            )
         }
 
     }

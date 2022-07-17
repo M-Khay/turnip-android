@@ -498,6 +498,14 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         firebaseDatabaseManager.getPollDetails(pollId, clubId, roomId, completionListener)
     }
 
+    override fun getZapBackCounts(
+        clubId: String,
+        zapId: String,
+        completionListener: OnCompleteListener<DataSnapshot>
+    ) {
+        firebaseDatabaseManager.getZapBackCount( clubId, zapId, completionListener)
+    }
+
     override fun getAllReactionsOnMessage(roomID: String?, clubId: String?, pushKey: String ,completionListener: OnCompleteListener<DataSnapshot>) {
         firebaseDatabaseManager.getAllReactionsOnMessage(roomID,clubId,pushKey,completionListener)
 

@@ -7,6 +7,7 @@ public class ZapDetails {
     public String clubId;
     public String imageUrl;
     public String imageThumbnailUrl;
+    public Integer zapBackCount;
     public String type;
     public String userProfilePic;
     public String userUsername;

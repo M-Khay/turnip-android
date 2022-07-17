@@ -26,9 +26,7 @@ class AllZapListFragment : BaseNavFragment() {
     ): View? {
         // Inflate the layout for this fragment
         return inflater.inflate(R.layout.fragment_zap, container, false)
-
     }
-
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -38,8 +36,12 @@ class AllZapListFragment : BaseNavFragment() {
         rvZaps.adapter = adapter
         adapter.setOnZapBackClickListener(zapBackClickListener)
         wireObserver()
+        //get all zap list club Id -> 62b0469c77e3c90006d05b12
         allZapListViewMode.getAllZapList("62b0469c77e3c90006d05b12")
-        findNavController().navigate(ClubDetailsFragmentDirections.actionClubDetailsFragmentToAllZapBackListFragment("62cf232829be5d0007d720ed"))
+        // getAllZapBack Kush ->  62cf232829be5d0007d720ed
+        //get all zap back with grand parent zap -> 62d15c6e3d4ecd00076cac44
+
+        findNavController().navigate(ClubDetailsFragmentDirections.actionClubDetailsFragmentToAllZapBackListFragment("62d15c6e3d4ecd00076cac44"))
     }
 
     val zapBackClickListener= object:OnZapItemClickListener<ZapDetails> {
@@ -47,10 +49,9 @@ class AllZapListFragment : BaseNavFragment() {
             // get upload Urls
             // after getting uploadUrls upload Images on them
             // after that create PostZapBackRequest and call method in view model.
-
         }
-
     }
+
     private fun wireObserver() {
         allZapListViewMode.allZapList.observe(viewLifecycleOwner) {
             when (it) {

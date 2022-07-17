@@ -667,6 +667,14 @@ class RealtimeDatabaseManager {
         return null
     }
 
+    private fun getZapPath(clubId: String?, zapId: String?): Query? {
+        if (clubId != null && zapId != null) {
+            return FirebaseDatabase.getInstance().reference.child("zaps")
+                .child(clubId).child(zapId)
+        }
+        return null
+    }
+
     fun getPollResponseForUser(
         pollId: String,
         clubId: String,
@@ -687,6 +695,15 @@ class RealtimeDatabaseManager {
     ) {
         getPollsPathForRoom(roomId, clubId)?.ref?.child(pollId)?.get()
             ?.addOnCompleteListener(completionListener)
+    }
+
+
+    fun getZapBackCount(
+        clubId: String,
+        zapId: String,
+        completionListener: OnCompleteListener<DataSnapshot>
+    ) {
+        getZapPath(clubId, zapId)?.ref?.child("zapBackCount")?.get()?.addOnCompleteListener(completionListener)
     }
 
     fun getAllReactionsOnMessage(roomID: String?, clubId: String?, pushKey: String, completionListener: OnCompleteListener<DataSnapshot>) {

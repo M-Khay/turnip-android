@@ -2,6 +2,7 @@ package com.rooms.ui.main
 
 import android.content.Context
 import android.view.View
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
@@ -95,27 +96,27 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
     }
 
     fun updateRoomCoverImageAudioRoom(coverImageUrl: String?) {
-
+        val imageView = itemView.findViewById<ImageView>(R.id.cover_image)
         if (coverImageUrl != null) {
-            itemView.cover_image.visibility = View.VISIBLE
+            imageView.visibility = View.VISIBLE
             Glide.with(itemView.context).load(coverImageUrl)
                 .transform(CenterCrop(), GranularRoundedCorners(48f, 48f, 2f, 2f))
-                .into(itemView.cover_image)
+                .into(imageView)
         } else {
-            itemView.cover_image.visibility = View.GONE
+            imageView.visibility = View.GONE
         }
 
     }
 
     fun updateRoomCoverImageChatRoom(coverImageUrl: String?) {
-
-        if (coverImageUrl != null) {
-            itemView.cover_image_chat_room.visibility = View.VISIBLE
+        val imageView = itemView.findViewById<ImageView>(R.id.cover_image_chat_room)
+        if (coverImageUrl != null ) {
+            imageView.visibility = View.VISIBLE
             Glide.with(itemView.context).load(coverImageUrl)
                 .transform(CenterCrop(), GranularRoundedCorners(48f, 48f, 2f, 2f))
-                .into(itemView.cover_image_chat_room)
+                .into(imageView)
         } else {
-            itemView.cover_image_chat_room.visibility = View.GONE
+            imageView.visibility = View.GONE
         }
 
     }

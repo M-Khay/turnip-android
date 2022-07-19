@@ -48,6 +48,7 @@ import com.rooms.util.Analytics
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.AudioRoomCommonUtils.clientRole
 import com.rooms.util.AudioRoomCommonUtils.isAdminOrOwner
+import com.rooms.util.RoomCommonUtil
 import com.rooms.util.RoomPrefsUtil.getUID
 import com.rooms.util.RoomPrefsUtil.getUserId
 import com.skydoves.balloon.Balloon
@@ -631,7 +632,11 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun onLeaveClicked() {
-        LeaveRoomDialogFragment().show(childFragmentManager, tag)
+        if (AudioRoomCommonUtils.isAdmin(roomInfo?.role)) {
+            LeaveRoomDialogFragment().show(childFragmentManager, tag)
+        } else {
+            onLeaveChannelClick()
+        }
     }
 
     private fun updateMicStatus() {

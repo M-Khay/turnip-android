@@ -66,6 +66,7 @@ import kotlinx.android.synthetic.main.bottomview_room_details_control.view.*
 import kotlinx.android.synthetic.main.empty_audio_room_ghost_view.*
 import kotlinx.android.synthetic.main.error_tryagain_room_details.*
 import kotlinx.android.synthetic.main.fragment_room_audio_lobby.*
+import kotlinx.android.synthetic.main.view_room_ended.*
 import kotlin.collections.isNullOrEmpty as isNullOrEmpty1
 
 
@@ -215,7 +216,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun updateView() {
         updateMembersView()
         updateSettingsView()
-        entering_room?.visibility = if (isJoined) View.GONE else View.VISIBLE
+        entering_room?.visibility = if (isJoined || roomInfo?.isRoomEnded() == true) View.GONE else View.VISIBLE
     }
 
 
@@ -369,37 +370,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                         newRoomInfo.publisher = roomInfo!!.publisher
                     }
                     roomInfo = newRoomInfo
-                    setUpReactionView()
-                    updateMicStatus()
-                    updateSettingsView()
-                    binding.errorView.visibility = View.GONE
-                    binding.roomDetailsContainer.visibility = View.VISIBLE
-                    if (roomInfo != null) {
-                        if (roomInfo?.roomEntryAllowed == false) {
-                            // if payment or registration is required,
-                            // show locked view
-                            if (roomInfo?.isBanned == true) {
-                                locked_state_view.visibility = View.VISIBLE
-                            } else if (roomInfo?.hasRegistration == true) {
-                                getRegistrationItemDetails()?.run {
-                                    if (registrationRequired || price > 0)
-                                        locked_state_view.visibility = View.VISIBLE
-                                }
-                            }
-
-                            // else if roomEntryAllowed is false due to limited slot entry do nothing.
-                            // we already make a background API call in RoomContainerFragment to buy a slot.
-                            // Updated data will be available if, on that API call back and
-                            // and the below else case will get executed.
-                        } else {
-                            if (roomInfo?.isBanned == true) {
-                                locked_state_view.visibility = View.VISIBLE
-                            } else {
-                                rtmToken = roomInfo?.rtmToken
-                                joinAudioLobby()
-                            }
-                        }
-                    }
+                    onRoomInfoUpdated()
                 }
                 is Loading -> {
                     Log.d(TAG, "room details Loading ")
@@ -445,6 +416,62 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             mRooMembersViewAdapter?.onLobbyReaction(it.userId,it.payload)
         }
     }
+
+    private fun onRoomInfoUpdated() {
+        setUpReactionView()
+        updateMicStatus()
+        updateSettingsView()
+        binding.errorView.visibility = View.GONE
+        binding.roomDetailsContainer.visibility = View.VISIBLE
+        if (roomInfo != null) {
+            if (roomInfo?.isRoomEnded() == true) {
+                showViewForEndedRoom()
+            } else if (roomInfo?.roomEntryAllowed == false) {
+                // if payment or registration is required,
+                // show locked view
+                if (roomInfo?.isBanned == true) {
+                    locked_state_view.visibility = View.VISIBLE
+                } else if (roomInfo?.hasRegistration == true) {
+                    getRegistrationItemDetails()?.run {
+                        if (registrationRequired || price > 0)
+                            locked_state_view.visibility = View.VISIBLE
+                    }
+                }
+
+                // else if roomEntryAllowed is false due to limited slot entry do nothing.
+                // we already make a background API call in RoomContainerFragment to buy a slot.
+                // Updated data will be available if, on that API call back and
+                // and the below else case will get executed.
+            } else {
+                if (roomInfo?.isBanned == true) {
+                    locked_state_view.visibility = View.VISIBLE
+                } else {
+                    rtmToken = roomInfo?.rtmToken
+                    joinAudioLobby()
+                }
+            }
+        }
+    }
+
+    private fun showViewForEndedRoom() {
+        binding.roomDetailsContainer.visibility = View.GONE
+        binding.enteringRoom.visibility = View.GONE
+        room_ended_view.inflate()
+        see_stats_cta.setOnClickListener {
+            showRoomStatsBottomsheet()
+        }
+        see_stats_btn.setOnClickListener {
+            showRoomStatsBottomsheet()
+        }
+
+    }
+
+    private fun showRoomStatsBottomsheet() {
+        roomInfo?.let {
+            RoomStatsBottomsheet.newInstance(it).show(childFragmentManager,RoomStatsBottomsheet::class.java.simpleName)
+        }
+    }
+
 
     private fun toggleAudienceHand() {
         roomInfo?.let {

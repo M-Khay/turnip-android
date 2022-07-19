@@ -19,8 +19,8 @@
             android:id="@+id/image"
             android:layout_width="@dimen/one_hundred_thirty_six"
             android:layout_height="@dimen/one_hundred_forty_five"
+            android:layout_marginTop="132dp"
             android:src="@drawable/ended_room_icon"
-            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -68,6 +68,7 @@
                 android:background="@drawable/background_rounded_corners_gray_black_16dp"
                 android:gravity="center"
                 android:text="@string/see_stats"
+                android:textFontWeight="700"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/desc_text" />
@@ -85,7 +86,7 @@
 
 
                 <TextView
-                    android:id="@+id/see_stats_cta"
+                    android:id="@+id/see_stats_btn"
                     style="@style/SpaceBold14spWhiteNormal"
                     android:layout_width="@dimen/eighty_six_dp"
                     android:layout_height="@dimen/forty_dp"
@@ -99,14 +100,14 @@
                     app:layout_constraintTop_toBottomOf="@id/desc_text" />
 
                 <TextView
+                    style="@style/Rubik14spWhiteNormal"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    style="@style/Rubik14spWhiteNormal"
-                    android:text="The room has ended. Take a look at the stats 👉🏼"
                     android:layout_marginStart="@dimen/twelve_dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toStartOf="@id/see_stats_cta"
-                    android:layout_marginEnd="@dimen/fourteen_dp"/>
+                    android:layout_marginEnd="@dimen/fourteen_dp"
+                    android:text="The room has ended. Take a look at the stats 👉🏼"
+                    app:layout_constraintEnd_toStartOf="@id/see_stats_btn"
+                    app:layout_constraintStart_toStartOf="parent"/>
 
             </androidx.constraintlayout.widget.ConstraintLayout>
 

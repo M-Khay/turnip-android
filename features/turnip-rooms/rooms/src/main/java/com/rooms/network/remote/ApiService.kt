@@ -21,6 +21,7 @@ import com.rooms.network.data.roomList.PersonalRoomListResponse
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomdetails.RoomMembersResponse
+import com.rooms.network.data.roomdetails.RoomStatsResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.remote.data.*
@@ -323,5 +324,10 @@ interface ApiService {
     suspend fun endRoom(
         @Path("roomId") roomId: String
     ): Response<Any>
+
+    @GET(ApiConstant.GET_ROOM_STATS)
+    suspend fun roomStats(
+        @Path("roomId") roomId: String
+    ): Response<RoomStatsResponse>
 }
 

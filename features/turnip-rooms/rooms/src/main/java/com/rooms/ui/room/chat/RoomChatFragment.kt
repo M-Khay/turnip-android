@@ -745,7 +745,11 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     private fun setupView() {
         logEnterChatRoomEvent()
-        if (roomInfo?.roomEntryAllowed == false) {
+        if (roomInfo?.isRoomEnded() == true) {
+            locked_state_view.visibility = View.GONE
+            room_ended_view.visibility = View.VISIBLE
+            reply_in_chat.visibility = View.GONE
+        } else if (roomInfo?.roomEntryAllowed == false) {
             locked_state_view.visibility = View.VISIBLE
         } else {
             if (roomInfo?.isBanned == true) {
@@ -1097,9 +1101,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             return@setOnTouchListener false
         }
 
-        reply_in_chat_disabled.setOnClickListener {
-
-        }
     }
 
     private fun launchCreatePoll() {

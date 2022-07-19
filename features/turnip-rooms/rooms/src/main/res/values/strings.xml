@@ -376,5 +376,6 @@
     <string name="room_stats">Room Stats</string>
     <string name="total_visits">Total Visits</string>
     <string name="most_tuned">Most tuned in at once</string>
+    <string name="room_ended_chats">The room has ended. You can only view.</string>
 
 </resources>

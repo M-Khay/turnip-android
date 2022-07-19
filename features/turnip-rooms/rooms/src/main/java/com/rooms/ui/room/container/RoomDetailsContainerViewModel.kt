@@ -23,6 +23,7 @@ import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.data.registration.RoomRegistrationResponseDetails
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomMemberInfo
+import com.rooms.network.data.roomdetails.RoomStatsResponse
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.event.RoomEvent
@@ -106,10 +107,15 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         MutableLiveData()
     val addWatchPartyResponse: LiveData<StatefulResult<Any>> get() = _addWatchPartyResponse
 
-    //add watch party
+    //end room
     private val _endRoomResponse: MutableLiveData<StatefulResult<Any>> =
         MutableLiveData()
     val endRoomResponse: LiveData<StatefulResult<Any>> get() = _endRoomResponse
+
+    //room stats
+    private val _getRoomStatsResponse: MutableLiveData<StatefulResult<RoomStatsResponse>> =
+        MutableLiveData()
+    val getRoomStatsResponse: LiveData<StatefulResult<RoomStatsResponse>> get() = _getRoomStatsResponse
 
     private val pollsList : MutableList<PollInfoData> = mutableListOf()
 
@@ -594,6 +600,22 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : /api/v1/rooms/$roomId/end")
+
+            }
+        }
+    }
+
+    fun getRoomStats(roomId: String, context: Context) {
+        scope.launch(ApiConstant.context) {
+            try {
+                    StatefulResponseHandler(_getRoomStatsResponse) {
+                        repository.roomStats(roomId)
+                    }.handleResponse(
+                        context
+                    )
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/rooms/$roomId/stats")
 
             }
         }

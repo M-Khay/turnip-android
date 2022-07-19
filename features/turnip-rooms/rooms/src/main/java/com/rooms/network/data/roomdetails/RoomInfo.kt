@@ -50,6 +50,8 @@ data class RoomInfo(
     val status : String
     ) : Serializable {
 
+    fun isRoomEnded() = status == RoomState.ENDED.value
+
     fun updateData(payload: RoomEventMetadata?) {
         Log.d("RoomInfo", "updateData: $payload")
         payload?.let {
@@ -232,6 +234,11 @@ enum class ItemType(val value: String){
 enum class RoomType(val value: String){
     AUDIO("audio"),
     CHAT("chat")
+}
+
+@Keep
+enum class RoomState(val value: String){
+    ENDED("ended")
 }
 
 

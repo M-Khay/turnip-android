@@ -106,6 +106,11 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         MutableLiveData()
     val addWatchPartyResponse: LiveData<StatefulResult<Any>> get() = _addWatchPartyResponse
 
+    //add watch party
+    private val _endRoomResponse: MutableLiveData<StatefulResult<Any>> =
+        MutableLiveData()
+    val endRoomResponse: LiveData<StatefulResult<Any>> get() = _endRoomResponse
+
     private val pollsList : MutableList<PollInfoData> = mutableListOf()
 
     val roomPollsInfo : MutableLiveData<MutableList<PollInfoData>> = MutableLiveData()
@@ -571,6 +576,24 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}/members/{userId}")
+
+            }
+        }
+    }
+
+    fun endRoom(roomId: String, context: Context) {
+        scope.launch(ApiConstant.context) {
+            try {
+                val data =
+                    StatefulResponseHandler(_endRoomResponse) {
+                        repository.endRoom(roomId)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("End Room response", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/rooms/$roomId/end")
 
             }
         }

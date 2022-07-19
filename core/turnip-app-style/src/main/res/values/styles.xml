@@ -573,6 +573,7 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/fourteen_sp</item>
         <item name="android:fontFamily">@font/rubik_regular</item>
+        <item name="android:lineHeight">@dimen/twenty_dp</item>
     </style>
     <style name="Rubik14spWhiteNormal" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipWhite</item>
@@ -580,6 +581,8 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/fourteen_sp</item>
         <item name="android:fontFamily">@font/rubik_regular</item>
+        <item name="android:lineSpacingExtra">3sp</item>
+        <item name="android:lineHeight">@dimen/twenty_dp</item>
     </style>
 
     <style name="Rubik12spGreyMediumNormal" parent="@android:style/TextAppearance">
@@ -663,6 +666,7 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/fourteen_sp</item>
         <item name="android:fontFamily">@font/space_bold</item>
+        <item name="android:lineHeight">@dimen/twenty_dp</item>
     </style>
 
     <style name="SpaceBold14spAccentNormal" parent="@android:style/TextAppearance">
@@ -761,6 +765,12 @@
         <item name="android:textStyle">bold</item>
         <item name="android:textSize">@dimen/fourteen_sp</item>
         <item name="android:fontFamily">@font/space_regular</item>
+        <item name="android:lineHeight">@dimen/twenty_dp</item>
+    </style>
+
+    <style name="Space14spDangerRedBold" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/colorTurnipTextRed</item>
+
     </style>
 
     <style name="Space14spWhiteRegular" parent="@android:style/TextAppearance">
@@ -769,6 +779,7 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/fourteen_sp</item>
         <item name="android:fontFamily">@font/space_regular</item>
+        <item name="android:lineHeight">@dimen/twenty_dp</item>
     </style>
 
     <style name="Space16spWhiteBold" parent="@android:style/TextAppearance">
@@ -792,6 +803,7 @@
         <item name="android:textStyle">bold</item>
         <item name="android:textSize">@dimen/twenty_sp</item>
         <item name="android:fontFamily">@font/space_regular</item>
+        <item name="android:lineHeight">24dp</item>
     </style>
 
     <style name="Space22spWhiteBold" parent="@android:style/TextAppearance">

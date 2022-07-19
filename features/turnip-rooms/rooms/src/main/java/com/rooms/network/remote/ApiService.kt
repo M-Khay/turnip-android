@@ -319,5 +319,9 @@ interface ApiService {
         @Body subscriptionType: ClubNotificationsRequest,
     ) : Response<Any>
 
+    @POST(ApiConstant.END_ROOM)
+    suspend fun endRoom(
+        @Path("roomId") roomId: String
+    ): Response<Any>
 }
 

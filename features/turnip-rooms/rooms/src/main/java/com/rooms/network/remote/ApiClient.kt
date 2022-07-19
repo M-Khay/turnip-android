@@ -254,6 +254,10 @@ class ApiClient(context: Context) {
 
     suspend fun deletePoll(pollId: String) = apiService.deletePoll(pollId)
 
+    suspend fun endRoom(roomId: String) = apiService.endRoom(roomId)
+
+    suspend fun roomStats(roomId: String) = apiService.endRoom(roomId)
+
     suspend fun updateClubSubscription( clubId: String,request : ClubNotificationsRequest) = apiService.updateClubSubscription(clubId,request)
 
 }

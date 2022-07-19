@@ -31,16 +31,14 @@ import com.rooms.network.reportUser.ReportUserRequest
 import com.rooms.service.RoomService
 import com.rooms.service.event.*
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.bottomSheetDialog.AudioLobbyMemberOptionDialogFragment
-import com.rooms.ui.bottomSheetDialog.AudioSource
-import com.rooms.ui.bottomSheetDialog.BlockUserBottomSheet
-import com.rooms.ui.bottomSheetDialog.ChangeAudioSourceDialogFragment
+import com.rooms.ui.bottomSheetDialog.*
 import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.ui.room.details.raisedhand.RaisedHandAdapter
 import com.rooms.ui.room.details.raisedhand.RaisedHandBottomSheet
 import com.rooms.ui.room.dialog.AddWatchPartyDialogFragment
+import com.rooms.ui.room.dialog.LeaveRoomDialogFragment
 import com.rooms.ui.room.report.ReportUserDialogFragment
 import com.rooms.ui.room.report.RoomUserReportFragment
 import com.rooms.ui.room.roomreactions.RoomActionOptions
@@ -595,7 +593,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         updateMicStatus()
         binding.controlsView.mic_control.setOnClickListener { toggleMic() }
         binding.controlsView.hand_control.setOnClickListener { toggleAudienceHand() }
-        binding.controlsView.leave.setOnClickListener { onLeaveChannelClick() }
+        binding.controlsView.leave.setOnClickListener { onLeaveClicked()}
         binding.controlsView.speaker_control.setOnClickListener {
             ChangeAudioSourceDialogFragment.newInstance(viewModel.audioSource).show(
                 childFragmentManager, tag
@@ -603,6 +601,10 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         }
         binding.controlsView.audio_room_reactions.setOnClickListener { onEmojiIconClicked() }
         binding.controlsView.expand_options.setOnClickListener { showMoreOptions() }
+    }
+
+    private fun onLeaveClicked() {
+        LeaveRoomDialogFragment().show(childFragmentManager, tag)
     }
 
     private fun updateMicStatus() {
@@ -684,7 +686,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             updateMicControlVisibility(publisher)
     }
 
-    private fun onLeaveChannelClick() {
+    fun onLeaveChannelClick() {
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = RoomService.RoomAction.LEAVE_ROOM.name
         })
@@ -926,6 +928,14 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 properties
             )
         }
+    }
+
+    fun openEndRoomBottomsheet() {
+        ConfirmEndRoomClubBottomsheet.newInstance().show(childFragmentManager, tag)
+    }
+
+    fun endRoomConfirm() {
+        roomContainerViewModel.endRoom(args!!.roomID,requireContext())
     }
 
 

@@ -358,5 +358,23 @@
     <string name="notification_changed_to_never">Notifications for the club are turned off</string>
     <string name="get_notified_for_events">Get notified for events</string>
     <string name="notification_desc">Notifications for your joined clubs are set to important events by default. \n\nClick the bell 🔔 to change it anytime.</string>
+    <string name="leave_now">Leave for now</string>
+    <string name="end_room_for_all">End Room for all</string>
+    <string name="ending_so_soon">Ending so soon? 😟</string>
+    <string name="on_ending_the_room">On ending the room</string>
+    <string name="note_ended_rooms">Note: People can view ended rooms in the Club.</string>
+    <string name="no_one_can_speak_on_audio">No one can speak on audio</string>
+    <string name="end_room_mic_off">No one can chat but can see later</string>
+    <string name="end_active_poll">All active polls will end</string>
+    <string name="end_room">End Room</string>
+    <string name="do_not_end">Do not end</string>
+    <string name="room_just_ended">This room has ended! 🙏🏼</string>
+    <string name="end_room_stats_desc">You can still see past chats and poll responses. Check out the stats and what happened 👇🏼</string>
+    <string name="see_stats">See Stats</string>
+    <string name="member_desc_ended_room">Missed the fun? You can still to go through past chats and polls results. Swipe 👈🏼</string>
+    <string name="room_ended_footer">The room has ended. You can only view.</string>
+    <string name="room_stats">Room Stats</string>
+    <string name="total_visits">Total Visits</string>
+    <string name="most_tuned">Most tuned in at once</string>
 
 </resources>

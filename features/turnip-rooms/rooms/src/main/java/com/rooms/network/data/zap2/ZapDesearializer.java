@@ -1,5 +1,7 @@
 package com.rooms.network.data.zap2;
 
+import androidx.annotation.Keep;
+
 import com.google.gson.Gson;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonDeserializer;
@@ -9,6 +11,7 @@ import com.google.gson.JsonParseException;
 
 import java.lang.reflect.Type;
 
+@Keep
 public class ZapDesearializer implements JsonDeserializer<ZapDetails> {
 
         @Override

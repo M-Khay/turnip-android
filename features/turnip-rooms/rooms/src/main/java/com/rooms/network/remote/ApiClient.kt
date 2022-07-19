@@ -24,6 +24,7 @@ import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomsettings.RoomImageUploadUrlRequest
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
+import com.rooms.network.data.zap.PostNewZapRequest
 import com.rooms.network.data.zap.PostZapBackRequest
 import com.rooms.network.data.zap.ZapBackUploadUrlRequest
 import com.rooms.network.data.zap2.ZapDesearializer
@@ -245,6 +246,8 @@ class ApiClient(context: Context) {
     suspend fun getUploadUrlForClubBanner(data : ClubBannerUploadUrlRequest) = apiService.getUploadUrlForClubImage(data.mimeType,data.size,data.reason,data.clubId)
     suspend fun getUploadUrlForRoomBanner(data : RoomBannerUploadUrlRequest) = apiService.getUploadUrlForRoomImage(data.mimeType,data.size,data.reason,data.roomId)
     suspend fun getUploadUrlForZapBack(data : ZapBackUploadUrlRequest) = apiService.getUploadUrlForZapBack(data.mimeType,data.size,data.reason,data.clubId)
+    suspend fun postZapBack(data : PostZapBackRequest) = apiService.postZapBack(postZapBackRequest = data)
+    suspend fun postNewZap(data : PostNewZapRequest) = apiService.postNewZap(postNewZapRequest = data)
 
     suspend fun uploadImageChat(url: String, file: File): Response<ResponseBody> {
         val requestFile = RequestBody.create(MediaType.parse("application/octet-stream"), file);

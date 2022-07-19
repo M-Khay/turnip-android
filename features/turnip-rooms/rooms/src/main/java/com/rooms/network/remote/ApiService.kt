@@ -25,8 +25,7 @@ import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
-import com.rooms.network.data.zap.AllZapBackListResponse
-import com.rooms.network.data.zap.ZapListForClubResponse
+import com.rooms.network.data.zap.*
 import com.rooms.network.remote.data.*
 import com.rooms.network.reportUser.ReportUserRequest
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
@@ -274,7 +273,17 @@ interface ApiService {
         @Query("size") size : Long,
         @Query("reason") reason : String,
         @Query("clubId") roomId : String
-    ): Response<GetOverlayUrlResponse>
+    ): Response<ZapImageUploadUrlResponse>
+
+    @POST(gg.turnip.streamer.network.remote.ApiConstant.POST_ZAP_BACK)
+    suspend fun postZapBack(
+      @Body postZapBackRequest: PostZapBackRequest
+    ): Response<ResponseBody>
+
+    @POST(gg.turnip.streamer.network.remote.ApiConstant.POST_NEW_ZAP)
+    suspend fun postNewZap(
+        @Body postNewZapRequest: PostNewZapRequest
+    ): Response<ResponseBody>
 
     @PUT
     suspend fun uploadImageChat(

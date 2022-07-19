@@ -391,6 +391,9 @@
         <action
             android:id="@+id/action_allZapBackListFragment_self"
             app:destination="@id/allZapBackListFragment" />
+        <argument
+            android:name="clubId"
+            app:argType="string" />
     </fragment>
 
 

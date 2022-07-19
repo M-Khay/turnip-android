@@ -13,7 +13,7 @@ class GrandParentZapViewHolder (viewDataBinding: ViewDataBinding) :
     init {
         val rootView : TurnipGrandParentZapView = binding.root as TurnipGrandParentZapView
 //        clickableViewMap.
-        clickableViewMap[ZapViewClickableIdentifiers.ViewOriginal.name] =rootView.viewOriginal
+        clickableViewMap[ZapViewClickableIdentifiers.ViewZapBack.name] =rootView.viewOriginal
     }
 
 

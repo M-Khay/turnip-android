@@ -50,6 +50,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             style="@style/Rubik14spWhiteNormal"
+            android:drawableRight="@drawable/ic_view_original_zap"
+            android:drawablePadding="@dimen/four_dp"
             android:id="@+id/viewOriginal"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"

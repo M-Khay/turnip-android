@@ -61,6 +61,7 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             android:src="@drawable/ic_zap_options"/>
+
         <FrameLayout
             android:id="@+id/profile_icon"
             android:layout_width="match_parent"
@@ -80,6 +81,26 @@
                 android:adjustViewBounds="true"
                 tools:src="@drawable/dummy" />
 
+            <TextView
+                android:id="@+id/viewOriginalZap"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end|top"
+                android:visibility="gone"
+                android:paddingTop="@dimen/six_dp"
+                android:paddingBottom="@dimen/six_dp"
+                android:layout_marginEnd="@dimen/eight_dp"
+                android:paddingStart="@dimen/twelve_dp"
+                android:paddingEnd="@dimen/twelve_dp"
+                android:background="@drawable/background_rounded_corner_grey_darkest_opacity70_16dp"
+                android:layout_marginTop="@dimen/sixteen_dp"
+                android:text="@string/view_main_zap"
+                style="@style/Rubik14spGreyMediumNormal"
+                android:drawableRight="@drawable/ic_view_original_zap"
+                android:drawablePadding="@dimen/four_dp"
+                />
+
+
             <ImageView
                 android:id="@+id/zapBack"
                 android:layout_width="240dp"
@@ -89,6 +110,17 @@
                 android:layout_marginBottom="@dimen/thirty_two_dp"
                 android:adjustViewBounds="true"
                 tools:src="@drawable/dummy" />
+            <ProgressBar
+                android:id="@+id/zapBackLoader"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="100dp"
+                android:visibility="gone"
+                android:layout_gravity="center_vertical"
+                android:layout_marginTop="@dimen/eight_dp"
+                android:layout_marginBottom="@dimen/thirty_two_dp"
+                android:adjustViewBounds="true"
+                />
 
             <ImageView
                 android:id="@+id/postZapBack"
@@ -96,10 +128,20 @@
                 android:layout_height="72dp"
                 android:layout_gravity="end|bottom"
                 android:layout_marginEnd="@dimen/eight_dp"
+                android:elevation="5dp"
                 android:src="@drawable/ic_zap_back_button"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/originalZap" />
 
+            <TextView
+                android:id="@+id/zapBackCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|left"
+                android:text="@string/no_zaps_yet"
+                style="@style/Rubik14spWhiteNormal"
+                android:drawableLeft="@drawable/ic_zap_icon_inactive"
+                android:drawablePadding="4dp"/>
 
         </FrameLayout>
 

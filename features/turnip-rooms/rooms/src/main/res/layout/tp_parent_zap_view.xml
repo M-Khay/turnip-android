@@ -74,9 +74,17 @@
                 app:layout_constraintTop_toBottomOf="@id/originalZap"
                 />
 
+            <TextView
+                android:id="@+id/zapBackCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|left"
+                android:text="@string/no_zaps_yet"
+                style="@style/Rubik14spWhiteNormal"
+                android:drawableLeft="@drawable/ic_zap_icon_inactive"
+                android:drawablePadding="4dp"/>
+
         </FrameLayout>
-
-
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

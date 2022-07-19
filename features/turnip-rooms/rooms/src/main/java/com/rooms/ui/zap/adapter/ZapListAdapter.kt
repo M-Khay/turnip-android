@@ -5,19 +5,15 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.gms.tasks.OnCompleteListener
-import com.google.firebase.database.DataSnapshot
+import com.rooms.network.data.zap2.ZapBackDetails
 import com.rooms.network.data.zap2.ZapDetails
-import com.rooms.ui.main.TAG
-import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.realtime.TurnipRealTimeApi
-import gg.turnip.streamer.utils.Log
 
 class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
 
     private val zapList: MutableList<ZapDetails> = mutableListOf<ZapDetails>()
     private var zapBackClickListener: OnZapItemClickListener<ZapDetails>? = null
     private var viewOriginalZapListener: OnZapItemClickListener<ZapDetails>? = null
+    private var viewZapBackClickListener: OnZapItemClickListener<ZapDetails>? = null
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ZapBaseViewHolder {
         val inflater = LayoutInflater.from(parent.context)
@@ -31,19 +27,30 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
             value.setOnClickListener { view ->
                 val zapPosition = viewHolderOriginal.adapterPosition
                 if (zapPosition != RecyclerView.NO_POSITION) {
-                    if (zapBackClickListener != null && identifier == ZapViewClickableIdentifiers.ZapBack.name) {
+                    if (zapBackClickListener != null && identifier == ZapViewClickableIdentifiers.PostZapBack.name) {
                         zapBackClickListener?.onZapItemClick(
                             view,
                             zapPosition,
                             getItem(zapPosition)
                         )
                     }
-                    if (viewOriginalZapListener != null && identifier == ZapViewClickableIdentifiers.ViewOriginal.name) {
-                        viewOriginalZapListener?.onZapItemClick(
+                    if (viewZapBackClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapBack.name) {
+                        viewZapBackClickListener?.onZapItemClick(
                             view,
                             zapPosition,
                             getItem(zapPosition)
                         )
+                    }
+                    if (viewOriginalZapListener != null && identifier == ZapViewClickableIdentifiers.ViewOriginal.name) {
+                        if(getItem(zapPosition) is ZapBackDetails){
+
+                        val item = ( getItem(zapPosition) as ZapBackDetails).parentZapId
+                        viewOriginalZapListener?.onZapItemClick(
+                            view,
+                            zapPosition,
+                            item
+                        )
+                        }
                     }
                 }
             }
@@ -54,8 +61,8 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
 
     override fun onBindViewHolder(holderOriginal: ZapBaseViewHolder, position: Int) {
         // only fetch zapback count data for non header type of view holders.
-        if ((holderOriginal is ZapHeaderViewHolder).not())
-            fetchZapBackCounts(zapList[position])
+//        if ((holderOriginal is ZapHeaderViewHolder).not())
+//            fetchZapBackCounts(zapList[position])
         holderOriginal.bind(zapList[position])
     }
 
@@ -72,6 +79,12 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
         notifyDataSetChanged()
     }
 
+    @SuppressLint("NotifyDataSetChanged")
+    fun addNewZap(zapBack: ZapDetails) {
+        this.zapList.add(0, zapBack)
+        notifyItemInserted(0)
+    }
+
     override fun getItemViewType(position: Int): Int {
         return ZapViewHolderFactory.getViewType(zapList[position])
     }
@@ -84,38 +97,16 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
         this.zapBackClickListener = zapBackClickListener
     }
 
-    fun viewOriginalZapListener(viewOriginalZapListener: OnZapItemClickListener<ZapDetails>) {
+    fun setViewOriginalZapListener(viewOriginalZapListener: OnZapItemClickListener<ZapDetails>) {
         this.viewOriginalZapListener = viewOriginalZapListener
     }
 
-
-    private fun fetchZapBackCounts(data: ZapDetails) {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.getZapBackCounts(
-            clubId = data.clubId, zapId = data._id,
-            zapBackCountOnCompleteListener
-        )
+    fun setViewZapBackClickListener(viewZapBackClickListener: OnZapItemClickListener<ZapDetails>) {
+        this.viewZapBackClickListener = viewZapBackClickListener
     }
 
-    private val zapBackCountOnCompleteListener: OnCompleteListener<DataSnapshot> =
-        OnCompleteListener<DataSnapshot> { zapBackDetails ->
-            try {
-                Log.d(TAG, "Zap back count: $zapBackDetails")
-                zapBackDetails.result?.getValue(Int::class.java)?.let { info ->
 
-                    Log.d(TAG, "Zap back count: $info")
-                }
-            } catch (e: java.lang.Exception) {
-                Log.e(TAG, "populateSelectedResponseForPollId: ", e)
-            }
-        }
 
-    // consume object instead of just int.
-    private fun notifyOnZapBackDetailsFetch(zapBackCount: Int) {
-        // just find that zap and update its data in the zap list.
-//        val index = zapList.indexOfFirst { it._id  }
-        // now update the adapter at the index fetched above
-//        notifyItemChanged(index)
-    }
 
 }
 

@@ -39,9 +39,11 @@ import com.rooms.service.RoomService
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.ChangeAudioLobbySettingsDialogFragment
 import com.rooms.ui.bottomSheetDialog.ChangeChatSettingsDialogFragment
+import com.rooms.ui.bottomSheetDialog.ConfirmEndRoomClubBottomsheet
 import com.rooms.ui.room.chat.RoomChatFragment
 import com.rooms.ui.room.details.RoomAudioLobbyFragment
 import com.rooms.ui.room.details.RoomDetailsArgs
+import com.rooms.ui.room.dialog.LeaveRoomDialogFragment
 import com.rooms.ui.room.dialog.RoomOptionDialogFragment
 import com.rooms.ui.room.donation.RoomDonationFragment
 import com.rooms.ui.room.info.RoomInfoFragment
@@ -77,6 +79,7 @@ import io.reactivex.rxjava3.disposables.Disposable
 import kotlinx.android.synthetic.main.bottomsheet_polls.*
 import kotlinx.android.synthetic.main.bottomview_room_register.*
 import kotlinx.android.synthetic.main.fragment_room_details_container.*
+import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.*
 import kotlinx.android.synthetic.main.internal_notification_view.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -410,13 +413,37 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 )
             )
         }
-        share_room.setOnClickListener {
-            inviteUsingLink()
+
+        leave.setOnClickListener {
+            onLeaveClicked()
         }
 
         poll_count_container.setOnClickListener {
             openPollsBottomSheet()
         }
+    }
+
+
+    fun onLeaveClicked() {
+        if (AudioRoomCommonUtils.isAdmin(roomInfo?.role)) {
+            LeaveRoomDialogFragment().show(childFragmentManager, tag)
+        } else {
+            onLeaveChannelClick()
+        }
+    }
+
+    fun onLeaveChannelClick() {
+        requireActivity().startService(Intent(context, RoomService::class.java).apply {
+            action = RoomService.RoomAction.LEAVE_ROOM.name
+        })
+    }
+
+    fun openEndRoomBottomsheet() {
+        ConfirmEndRoomClubBottomsheet.newInstance().show(childFragmentManager, tag)
+    }
+
+    fun endRoomConfirm() {
+        roomDetailsContainerViewModel.endRoom(navigationArgs.roomID,requireContext())
     }
 
     private fun openPollsBottomSheet() {
@@ -428,23 +455,24 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     private fun wireObserver() {
         roomDetailsContainerViewModel.roomDetails.observe(
-            viewLifecycleOwner,
-            { state ->
-                when (state) {
-                    is Success<RoomDetailsResponse> -> {
-                        roomInfo = state.data.data
-                        checkForOpenPolls()
-                        setupFragments()
-                        loading_view.visibility = View.GONE
-                    }
-                    is Loading -> {
-                        loading_view.visibility = View.VISIBLE
-                    }
-                    is Failed -> {
-                        loading_view.visibility = View.GONE
-                    }
+            viewLifecycleOwner
+        ) { state ->
+            when (state) {
+                is Success<RoomDetailsResponse> -> {
+                    roomInfo = state.data.data
+                    checkForOpenPolls()
+                    setupFragments()
+                    updateHeaderView()
+                    loading_view.visibility = View.GONE
                 }
-            })
+                is Loading -> {
+                    loading_view.visibility = View.VISIBLE
+                }
+                is Failed -> {
+                    loading_view.visibility = View.GONE
+                }
+            }
+        }
 
         roomDetailsContainerViewModel.roomRegistrationResponse.observe(
             viewLifecycleOwner,
@@ -506,8 +534,12 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     }
 
+    private fun updateHeaderView() {
+        leave.visibility = if (roomInfo?.isRoomEnded() == true || roomInfo?.roomType == RoomType.CHAT.value) View.GONE else View.VISIBLE
+    }
+
     private fun checkForOpenPolls() {
-        if (openPollsViewTimes > 0 && (roomInfo?.showActivePollsView == true || true)) {
+        if (openPollsViewTimes > 0 && (roomInfo?.showActivePollsView == true)) {
             Handler(Looper.getMainLooper()).postDelayed({
                 if (roomDetailsContainerViewModel.shouldOpenPollView() ) {
                     openPollsBottomSheet()
@@ -749,6 +781,11 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             roomDetailsContainerViewModel.getMembersCount().toString()
         channel_name?.text = roomInfo?.name
         club_name?.text = roomInfo?.club?.name
+        roomInfo?.club?.thumbnailUrl?.let {
+            Glide.with(requireContext()).load(it)
+                .transform(CenterCrop(), RoundedCorners(48))
+                .into(club_icon)
+        }
     }
 
     fun showChatBadge() {

@@ -78,21 +78,4 @@
         android:background="@drawable/ic_more_actions"
         android:visibility="gone"/>
 
-    <TextView
-        android:id="@+id/leave"
-        android:layout_width="@dimen/eighty_eight_dp"
-        android:layout_height="@dimen/forty_dp"
-        android:layout_marginEnd="20dp"
-        android:background="@drawable/background_rounded_corners_red_16_dp"
-        android:fontFamily="@font/space_bold"
-        android:gravity="center"
-        android:letterSpacing="0.02"
-        android:lineSpacingExtra="2.8sp"
-        android:text="@string/leave_room"
-        android:textColor="@color/turnipWhite"
-        android:textSize="@dimen/sixteen_dp"
-        android:textStyle="bold"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>

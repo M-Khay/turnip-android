@@ -621,7 +621,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         updateMicStatus()
         binding.controlsView.mic_control.setOnClickListener { toggleMic() }
         binding.controlsView.hand_control.setOnClickListener { toggleAudienceHand() }
-        binding.controlsView.leave.setOnClickListener { onLeaveClicked()}
         binding.controlsView.speaker_control.setOnClickListener {
             ChangeAudioSourceDialogFragment.newInstance(viewModel.audioSource).show(
                 childFragmentManager, tag
@@ -631,13 +630,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         binding.controlsView.expand_options.setOnClickListener { showMoreOptions() }
     }
 
-    private fun onLeaveClicked() {
-        if (AudioRoomCommonUtils.isAdmin(roomInfo?.role)) {
-            LeaveRoomDialogFragment().show(childFragmentManager, tag)
-        } else {
-            onLeaveChannelClick()
-        }
-    }
 
     private fun updateMicStatus() {
         val event = RoomRxBus.getLatestValue()
@@ -716,12 +708,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private fun updateControlView(publisher: Boolean) {
             updateMicControlVisibility(publisher)
-    }
-
-    fun onLeaveChannelClick() {
-        requireActivity().startService(Intent(context, RoomService::class.java).apply {
-            action = RoomService.RoomAction.LEAVE_ROOM.name
-        })
     }
 
     private fun onInviteClicked() {
@@ -960,14 +946,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 properties
             )
         }
-    }
-
-    fun openEndRoomBottomsheet() {
-        ConfirmEndRoomClubBottomsheet.newInstance().show(childFragmentManager, tag)
-    }
-
-    fun endRoomConfirm() {
-        roomContainerViewModel.endRoom(args!!.roomID,requireContext())
     }
 
 

@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.DialogFragment
 import com.example.rooms_ui.R
+import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.details.RoomAudioLobbyFragment
 
 class LeaveRoomDialogFragment : DialogFragment() {
@@ -34,11 +35,11 @@ class LeaveRoomDialogFragment : DialogFragment() {
 
     private fun setupView() {
         view?.findViewById<View>(R.id.leave_button)?.setOnClickListener {
-            (parentFragment as? RoomAudioLobbyFragment?)?.onLeaveChannelClick()
+            (parentFragment as? RoomDetailsContainerFragment?)?.onLeaveChannelClick()
             dismiss()
         }
         view?.findViewById<View>(R.id.end_button)?.setOnClickListener {
-            (parentFragment as? RoomAudioLobbyFragment?)?.openEndRoomBottomsheet()
+            (parentFragment as? RoomDetailsContainerFragment?)?.openEndRoomBottomsheet()
             dismiss()
         }
     }

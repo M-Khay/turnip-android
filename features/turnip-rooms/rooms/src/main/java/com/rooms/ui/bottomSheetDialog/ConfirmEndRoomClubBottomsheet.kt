@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.details.RoomAudioLobbyFragment
 import kotlinx.android.synthetic.main.bottomsheet_confirm_end_club.*
 
@@ -34,7 +35,7 @@ class ConfirmEndRoomClubBottomsheet : BottomSheetDialogFragment() {
         }
 
         leave_confirm.setOnClickListener {
-            (parentFragment as? RoomAudioLobbyFragment?)?.endRoomConfirm()
+            (parentFragment as? RoomDetailsContainerFragment?)?.endRoomConfirm()
             dismiss()
         }
     }

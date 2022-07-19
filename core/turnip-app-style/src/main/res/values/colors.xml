@@ -63,7 +63,9 @@
     <color name="red_internal_notification_background">#ffd6d3</color>
 
     <color name="yellow_amount">#EBD182</color>
-    
+
+
+    //Gradient colors
     <color name="gradient_start_yellow">#FCDF70</color>
     <color name="turnip_yellow">#FCDF70</color>
     <color name="gradient_end_blue">#7D72FA</color>
@@ -72,5 +74,10 @@
     <color name="title_gradient_end_lightgreen">#8de3ec</color>
     <color name="title_gradient_center_yello">#d3edb2</color>
     <color name="title_gradient_start_lightyello">#fde897</color>
+
+    <color name="gradient_color_1">#4AD2EF</color>
+    <color name="gradient_color_2">#6FCF97</color>
+    <color name="gradient_color_3">#FCDF70</color>
+    <color name="gradient_color_4">#7D72FA</color>
 
 </resources>

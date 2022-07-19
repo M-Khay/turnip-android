@@ -2,9 +2,13 @@ package com.turnipstyle
 
 import android.content.Context
 import android.content.res.Resources
+import android.graphics.LinearGradient
+import android.graphics.Shader
 import android.text.format.DateUtils
 import android.util.Log
 import android.widget.EditText
+import android.widget.TextView
+import androidx.core.content.ContextCompat
 import com.example.turnip_app_style.R
 import java.text.DateFormat
 import java.text.SimpleDateFormat
@@ -193,6 +197,20 @@ object UiUtil {
             DateUtils.isToday(it)
         } ?: false
         return if (isToday)  "hh:mm a" else "dd MMM hh:mm a"
+    }
+
+
+    fun setGradientTextToTextView(context : Context, tv : TextView, text : String, startColor : Int, endColor : Int) {
+        tv.text = text
+        val width = tv.paint.measureText(text)
+        tv.paint.shader = LinearGradient(0f, 0f, width, tv.textSize,
+            intArrayOf(
+                ContextCompat.getColor(context, startColor),
+                ContextCompat.getColor(context, endColor)
+            ),
+            null,
+            Shader.TileMode.CLAMP
+        )
     }
 
 }

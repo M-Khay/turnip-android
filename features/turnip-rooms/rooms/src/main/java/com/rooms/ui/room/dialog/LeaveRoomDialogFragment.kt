@@ -7,9 +7,9 @@ import android.view.*
 import androidx.fragment.app.DialogFragment
 import com.example.rooms_ui.R
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
-import com.rooms.ui.room.details.RoomAudioLobbyFragment
 
-class LeaveRoomDialogFragment : DialogFragment() {
+
+class LeaveRoomDialogFragment(rightMargin: Int, topMargin: Int) : DialogFragment() {
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -26,11 +26,13 @@ class LeaveRoomDialogFragment : DialogFragment() {
         dialog?.window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
 
-//        dialog?.window?.let {
-//            it.setGravity(Gravity.CENTER)
-//            val params: WindowManager.LayoutParams = it.attributes
-//            it.attributes = params
-//        }
+        dialog?.window?.let {
+            it.setGravity(Gravity.END or Gravity.TOP)
+            val params: WindowManager.LayoutParams = it.attributes
+//            params.verticalMargin = 16f
+//            params.horizontalMargin = 68f
+            it.attributes = params
+        }
     }
 
     private fun setupView() {

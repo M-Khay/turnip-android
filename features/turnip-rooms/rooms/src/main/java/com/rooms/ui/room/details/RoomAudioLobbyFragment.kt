@@ -217,7 +217,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun updateView() {
         updateMembersView()
         updateSettingsView()
-        entering_room?.visibility = if (isJoined || roomInfo?.isRoomEnded() == true) View.GONE else View.VISIBLE
     }
 
 
@@ -424,6 +423,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         updateSettingsView()
         binding.errorView.visibility = View.GONE
         binding.roomDetailsContainer.visibility = View.VISIBLE
+        entering_room?.visibility = View.GONE
         if (roomInfo != null) {
             if (roomInfo?.isRoomEnded() == true) {
                 showViewForEndedRoom()
@@ -456,8 +456,9 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     private fun showViewForEndedRoom() {
         binding.roomDetailsContainer.visibility = View.GONE
-        binding.enteringRoom.visibility = View.GONE
-        room_ended_view.inflate()
+        if (room_ended_view.parent != null) {
+            room_ended_view.inflate()
+        }
         see_stats_cta.setOnClickListener {
             showRoomStatsBottomsheet()
         }
@@ -571,16 +572,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private fun updateView(eventInfo: RoomEvent?) {
         Log.d(TAG, "#### updateView:")
         eventInfo?.let { roomEvent ->
-
-            if (!roomEvent.isJoined && isJoined && roomEvent.channelKey == args?.channelKey) {
-                onBackPressed()
-                return
-            } else if (isJoined.not()){
-                isJoined = true
-                entering_room?.visibility = View.GONE
-                updateMembersView()
-            }
-
             when (roomEvent.updateType) {
                 RoomUpdateType.MUTE_STATUS_CHANGE, RoomUpdateType.AUDIO_SOURCE_CHANGE -> {
                     binding.controlsView.mic_control.isActivated = roomEvent.micOn

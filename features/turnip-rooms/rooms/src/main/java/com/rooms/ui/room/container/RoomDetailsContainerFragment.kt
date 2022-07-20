@@ -76,10 +76,8 @@ import gg.turnip.streamer.utils.RandomUtils.getScreenHeight
 import gg.turnip.streamer.utils.RandomUtils.getScreenWidth
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
-import kotlinx.android.synthetic.main.bottomsheet_polls.*
 import kotlinx.android.synthetic.main.bottomview_room_register.*
 import kotlinx.android.synthetic.main.fragment_room_details_container.*
-import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.*
 import kotlinx.android.synthetic.main.internal_notification_view.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -425,16 +423,16 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     fun onLeaveClicked() {
         if (AudioRoomCommonUtils.isOwner(roomInfo?.role)) {
-            LeaveRoomDialogFragment().show(childFragmentManager, tag)
+            val params = leave.layoutParams as ViewGroup.MarginLayoutParams
+            LeaveRoomDialogFragment(params.rightMargin,params.topMargin).show(childFragmentManager, tag)
         } else {
             onLeaveChannelClick()
         }
     }
 
     fun onLeaveChannelClick() {
-        requireActivity().startService(Intent(context, RoomService::class.java).apply {
-            action = RoomService.RoomAction.LEAVE_ROOM.name
-        })
+        disconnectAudioChannel()
+        findNavController().popBackStack()
     }
 
     fun openEndRoomBottomsheet() {
@@ -582,7 +580,11 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
 
     private fun onDeleteRoomSuccess() {
+        disconnectAudioChannel()
         findNavController().popBackStack(R.id.roomsListFragment, false)
+    }
+
+    private fun disconnectAudioChannel() {
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = RoomService.RoomAction.LEAVE_ROOM.name
         })
@@ -1089,6 +1091,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         roomInfo?.let {
             it.status = RoomState.ENDED.value
             roomDetailsContainerViewModel.updateRoomData(it)
+            disconnectAudioChannel()
         }
     }
 

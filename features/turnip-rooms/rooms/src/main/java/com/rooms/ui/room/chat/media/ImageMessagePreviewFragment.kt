@@ -20,6 +20,7 @@ import com.google.android.exoplayer2.SimpleExoPlayer
 import com.rooms.network.data.roomdetails.RoomType
 import com.rooms.ui.room.chat.ChatDetailsFragmentViewModel
 import com.rooms.ui.room.chat.RoomChatFragment
+import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.KEY_AUDIO_ROOM_CAPTION_TEXT_MAX_COUNT
 import com.rooms.util.KEY_CHAT_ROOM_CAPTION_TEXT_MAX_COUNT
@@ -44,6 +45,7 @@ class ImageMessagePreviewFragment : DialogFragment() {
     var mediaMessagePreviewCallback: ImageMessagePreviewCallback? = null
     var permissions: List<String>? = null
     private val roomChatVieModel: ChatDetailsFragmentViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
+    private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
 
     private var videoPlayer: SimpleExoPlayer? = null
 
@@ -112,7 +114,7 @@ class ImageMessagePreviewFragment : DialogFragment() {
         }
         mView?.submit_btn?.setOnClickListener {
 //            if (!TextUtils.isEmpty(payments_text.text)) {
-            if (roomChatVieModel.postingLinksAllowed.value == false) {
+            if (roomContainerViewModel.postingLinksAllowed.value == false) {
                 if (AudioRoomCommonUtils.hasBypassChatModerationPermission(permissions)
                         .not()
                     && containsLink(payments_text.text.toString())

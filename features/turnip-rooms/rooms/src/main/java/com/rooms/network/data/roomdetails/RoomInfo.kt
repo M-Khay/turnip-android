@@ -47,7 +47,7 @@ data class RoomInfo(
     val chatModeration: ChatModeration,
     val showActivePollsView: Boolean = true,
     val roleIconMap: Map<String,String>?,
-    val status : String
+    var status : String
     ) : Serializable {
 
     fun isRoomEnded() = status == RoomState.ENDED.value

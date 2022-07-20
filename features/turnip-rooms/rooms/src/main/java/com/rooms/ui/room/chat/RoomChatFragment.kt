@@ -746,9 +746,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     private fun setupView() {
         logEnterChatRoomEvent()
         if (roomInfo?.isRoomEnded() == true) {
-            locked_state_view.visibility = View.GONE
-            room_ended_view.visibility = View.VISIBLE
-            reply_in_chat.visibility = View.GONE
+            showRoomEndedView()
         } else if (roomInfo?.roomEntryAllowed == false) {
             locked_state_view.visibility = View.VISIBLE
         } else {
@@ -829,6 +827,12 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         if (roomInfo?.privilegedChat == true) {
             enablePriviligeChatMode()
         }
+    }
+
+    private fun showRoomEndedView() {
+        locked_state_view.visibility = View.GONE
+        room_ended_view.visibility = View.VISIBLE
+        reply_in_chat.visibility = View.GONE
     }
 
     private fun EditText.maxLength(max: Int) {
@@ -982,7 +986,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     }
                 }
 
-                if (roomChatVieModel.postingLinksAllowed.value == false) {
+                if (roomContainerViewModel.postingLinksAllowed.value == false) {
                     if (AudioRoomCommonUtils.hasBypassChatModerationPermission(roomInfo?.permissions)
                             .not()
                         && containsLink(payments_text.text.toString())
@@ -1317,7 +1321,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             }
         })
 
-        roomChatVieModel.chatSlowModeValue.observe(viewLifecycleOwner, Observer {
+        roomContainerViewModel.chatSlowModeValue.observe(viewLifecycleOwner, Observer {
             when (it) {
                 true -> {
                     slow_mode_alert.visibility = View.VISIBLE
@@ -1331,7 +1335,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         })
 
 
-        roomChatVieModel.privilegedChatModeValue.observe(viewLifecycleOwner, Observer {
+        roomContainerViewModel.privilegedChatModeValue.observe(viewLifecycleOwner, Observer {
             when (it) {
                 true -> {
                     enablePriviligeChatMode()
@@ -1831,7 +1835,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
                 ChatInputState.MESSAGE_SENT -> {
                     resetSendChatView()
-                    if (roomChatVieModel.chatSlowModeValue.value == true && AudioRoomCommonUtils.hasBypassSlowModePermission(
+                    if (roomContainerViewModel.chatSlowModeValue.value == true && AudioRoomCommonUtils.hasBypassSlowModePermission(
                             roomInfo?.permissions
                         ).not()
                     ) {

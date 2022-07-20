@@ -11,6 +11,7 @@ import com.google.firebase.database.ChildEventListener
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.ValueEventListener
+import com.rooms.network.data.roomdetails.RoomState
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.ChatFileUploadService
 import com.rooms.util.AudioRoomCommonUtils
@@ -41,11 +42,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     //LMQ
     val roomChatFirebaseData: MutableList<RoomChatMessage> = mutableListOf()
 
-    val chatSlowModeValue: MutableLiveData<Boolean> = MutableLiveData()
-    val privilegedChatModeValue: MutableLiveData<Boolean> = MutableLiveData()
-    val postingLinksAllowed: MutableLiveData<Boolean> = MutableLiveData()
 
-    val chatSettingsValue: MutableLiveData<RoomChatSettings> = MutableLiveData()
     val allUsersReactions = MutableLiveData<Pair<String,MutableList<UserReactionValue>>>()
 
     private var lastSentMessage: RoomChatMessage? = null
@@ -62,29 +59,6 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
 
     private var chatInputViewState: RoomChatFragment.ChatInputState =
         RoomChatFragment.ChatInputState.INITIALIZED
-
-    private val chatSettingsListener: ValueEventListener = object : ValueEventListener {
-        override fun onDataChange(snapshot: DataSnapshot) {
-
-            val value = snapshot.getValue(RoomChatSettings::class.java)
-            chatSettingsValue.value = value
-            chatSlowModeValue.value =
-                chatSettingsValue.value?.slowModeChatInterval?.equals(0)?.not() ?: false
-            privilegedChatModeValue.value = chatSettingsValue.value?.privilegedChat ?: false
-            postingLinksAllowed.value = chatSettingsValue.value?.linksAllowed ?: true
-
-            Log.d(TAG, "ChatModerationForLink Event Listener onChildChanged:  $snapshot")
-        }
-
-        override fun onCancelled(error: DatabaseError) {
-            Log.e(
-                TAG,
-                "ChatModerationForLink  Event Listener  Can't listen to query $error",
-                error.toException()
-            )
-        }
-
-    }
 
     private val roomChatChildListener: ChildEventListener = object : ChildEventListener {
         override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
@@ -217,9 +191,6 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         chatEventListener = chatListener
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.subscribeToRoomChat(channelKey, clubId, CHAT_LMQ_COUNT, roomChatChildListener)
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-            ?.subscribeToChatSettings(channelKey, clubId, chatSettingsListener)
-
         this.roomId = channelKey
         this.clubId = clubId
     }
@@ -228,8 +199,6 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     fun unSubscribeToFirebaseDB(channelKey: String?, clubId: String?) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.unsubscribeToRoomChat(channelKey, clubId, roomChatChildListener)
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-            ?.unsubscribeToChatSettings(channelKey, clubId, chatSettingsListener)
     }
 
     fun sendMessage(roomID: String?, clubId: String?, roomChatMessage: RoomChatMessage) {

@@ -21,13 +21,12 @@ import com.rooms.network.data.editroom.UpdateHostNote
 import com.rooms.network.data.registration.DoRegistrationResponse
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.data.registration.RoomRegistrationResponseDetails
-import com.rooms.network.data.roomdetails.RoomDetailsResponse
-import com.rooms.network.data.roomdetails.RoomMemberInfo
-import com.rooms.network.data.roomdetails.RoomStatsResponse
+import com.rooms.network.data.roomdetails.*
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
+import com.rooms.ui.room.chat.ChatDetailsFragmentViewModel
 import com.rooms.util.KEY_ROOM_MEMBER_MAX_ITEMS
 import com.rooms.util.RoomPrefsUtil
 import com.rooms.util.RoomPrefsUtil.getUID
@@ -35,6 +34,7 @@ import com.rooms.util.RoomRemoteConfigHelper
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
+import gg.turnip.realtime.firebaseDatabase.data.RoomChatSettings
 import gg.turnip.realtime.firebaseDatabase.data.WatchPartyPlayerInfo
 import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
@@ -124,6 +124,12 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
     val roomMemberCountLiveData : MutableLiveData<Int> = MutableLiveData()
 
     val MEMBER_LIMIT = (RoomRemoteConfigHelper.getLong(KEY_ROOM_MEMBER_MAX_ITEMS) ?: DEFAULT_MAX_ROOM_ITEMS).toInt()
+
+    val chatSlowModeValue: MutableLiveData<Boolean> = MutableLiveData()
+    val privilegedChatModeValue: MutableLiveData<Boolean> = MutableLiveData()
+    val postingLinksAllowed: MutableLiveData<Boolean> = MutableLiveData()
+    val roomStatusEndedValue: MutableLiveData<Boolean> = MutableLiveData()
+    val chatSettingsValue: MutableLiveData<RoomChatSettings> = MutableLiveData()
 
     fun onCreate() {
         listenForRoomEvents()
@@ -420,12 +426,14 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
 
     var membersEventListener : MembersEventListener? = null
 
-    fun subscribeToFirebaseDB(channelKey: String?,clubId : String?, eventListener: MembersEventListener) {
+    fun subscribeToFirebaseDB(channelKey: String?,clubId : String?,roomId: String? ,eventListener: MembersEventListener) {
         membersEventListener = eventListener
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToAudioRoomChild(
             channelKey,MEMBER_LIMIT,getUID().toString(),roomChildListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToWatchParty(channelKey,watchPartyListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeRoomToMemberCount(channelKey,memberCountListener)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.subscribeToChatSettings(roomId, clubId, chatSettingsListener)
     }
 
     fun subscribeToPolls(channelKey: String?,clubId : String?) {
@@ -436,11 +444,13 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unSubscribeToPolls(channelKey,clubId,pollsListener)
     }
 
-    fun unsubscribeToFirebase(channelKey: String?, clubId : String?) {
+    fun unsubscribeToFirebase(channelKey: String?, clubId : String?,roomId: String?) {
         Log.d(TAG, "unsubscribeToFirebase: ")
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToAudioRoomChild(channelKey,MEMBER_LIMIT,getUID().toString(),roomChildListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToWatchParty(channelKey,watchPartyListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unSubscribeRoomToMemberCount(channelKey,memberCountListener)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.unsubscribeToChatSettings(roomId, clubId, chatSettingsListener)
     }
 
     fun updateWatchPartyPlayerInfo(roomId: String, playerInfo: WatchPartyPlayerInfo) {
@@ -628,6 +638,34 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
     fun shouldOpenPollView(): Boolean {
         val data = pollsList.firstOrNull{it.userResponse.option == ""}
         return data != null
+    }
+
+    fun updateRoomData(it: RoomInfo) {
+        _roomDetails.postValue(Success(RoomDetailsResponse(it),false))
+    }
+
+    private val chatSettingsListener: ValueEventListener = object : ValueEventListener {
+        override fun onDataChange(snapshot: DataSnapshot) {
+
+            val value = snapshot.getValue(RoomChatSettings::class.java)
+            chatSettingsValue.value = value
+            chatSlowModeValue.value = chatSettingsValue.value?.slowModeChatInterval?.equals(0)?.not() ?: false
+            privilegedChatModeValue.value = chatSettingsValue.value?.privilegedChat ?: false
+            postingLinksAllowed.value = chatSettingsValue.value?.linksAllowed ?: true
+            if (value?.status == RoomState.ENDED.value) {
+                roomStatusEndedValue.postValue(true)
+            }
+            Log.d(TAG, "ChatModerationForLink Event Listener onChildChanged:  $snapshot value $value")
+        }
+
+        override fun onCancelled(error: DatabaseError) {
+            Log.e(
+                TAG,
+                "ChatModerationForLink  Event Listener  Can't listen to query $error",
+                error.toException()
+            )
+        }
+
     }
 
     companion object {

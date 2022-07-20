@@ -91,8 +91,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     val navigationArgs: RoomDetailsContainerFragmentArgs by navArgs()
 
-    private val roomDetailsContainerViewModel: RoomDetailsContainerViewModel by viewModels(
-        ownerProducer = { this })
+    private val roomDetailsContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { this })
     private val highlighterList = mutableListOf<ImageView>()
     private val textList = mutableListOf<TextView>()
 
@@ -425,7 +424,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
 
     fun onLeaveClicked() {
-        if (AudioRoomCommonUtils.isAdmin(roomInfo?.role)) {
+        if (AudioRoomCommonUtils.isOwner(roomInfo?.role)) {
             LeaveRoomDialogFragment().show(childFragmentManager, tag)
         } else {
             onLeaveChannelClick()
@@ -529,6 +528,12 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             it?.let {
                 Log.d(TAG, "wireObserver: $it")
                 onPollDataUpdated(it)
+            }
+        }
+
+        roomDetailsContainerViewModel.roomStatusEndedValue.observe(viewLifecycleOwner) {
+            if (it == true) {
+                onRoomEnded()
             }
         }
 
@@ -906,7 +911,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     override fun onDestroy() {
         super.onDestroy()
-        roomDetailsContainerViewModel.unsubscribeToFirebase(navigationArgs.channelKey, navigationArgs.clubId)
+        roomDetailsContainerViewModel.unsubscribeToFirebase(navigationArgs.channelKey, navigationArgs.clubId,navigationArgs.roomID)
         roomDetailsContainerViewModel.unSubscribeToPolls(navigationArgs.roomID,navigationArgs.clubId)
         if (roomInfo?.roomEntryAllowed == true)
             Prefs.putBoolean(navigationArgs.roomID, true)
@@ -1079,6 +1084,14 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         val displayMetrics = requireContext().resources.displayMetrics
         return Math.round(dp * (displayMetrics.xdpi / DisplayMetrics.DENSITY_DEFAULT))
     }
+
+    fun onRoomEnded() {
+        roomInfo?.let {
+            it.status = RoomState.ENDED.value
+            roomDetailsContainerViewModel.updateRoomData(it)
+        }
+    }
+
     companion object {
         const val TAG = "RoomDetailsContainerFragment"
     }

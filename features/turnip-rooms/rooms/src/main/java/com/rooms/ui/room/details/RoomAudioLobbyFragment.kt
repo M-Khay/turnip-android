@@ -507,7 +507,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun subscribeToFirebaseDB() {
-        roomContainerViewModel.subscribeToFirebaseDB(args?.channelKey, args?.clubId,object : RoomDetailsContainerViewModel.MembersEventListener {
+        roomContainerViewModel.subscribeToFirebaseDB(args?.channelKey, args?.clubId,args?.roomID,object : RoomDetailsContainerViewModel.MembersEventListener {
             override fun onMemberJoined(memberInfo: RoomMemberInfo) {
                 mRooMembersViewAdapter?.onMemberJoined(memberInfo)
                 if (uid == memberInfo.agoraUid) {

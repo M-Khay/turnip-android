@@ -10,10 +10,7 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.GranularRoundedCorners
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
-import com.rooms.network.data.roomdetails.ItemType
-import com.rooms.network.data.roomdetails.RegistrationDetails
-import com.rooms.network.data.roomdetails.RoomDetails
-import com.rooms.network.data.roomdetails.WatchParty
+import com.rooms.network.data.roomdetails.*
 import com.rooms.network.data.roomhome.RoomShortInfo
 import com.rooms.ui.bottomSheetDialog.DateTimeUtil
 import com.rooms.util.Analytics
@@ -93,6 +90,16 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
             itemView.event_time_container.visibility = View.GONE
         }
 
+    }
+
+    fun updateViewForStatus(status : String?) {
+        if (status == RoomState.ENDED.value) {
+            itemView.findViewById<View>(R.id.live_tag).visibility = View.GONE
+            itemView.findViewById<View>(R.id.ended_date_tv).visibility = View.VISIBLE
+        } else {
+            itemView.findViewById<View>(R.id.live_tag).visibility = View.VISIBLE
+            itemView.findViewById<View>(R.id.ended_date_tv).visibility = View.GONE
+        }
     }
 
     fun updateRoomCoverImageAudioRoom(coverImageUrl: String?) {

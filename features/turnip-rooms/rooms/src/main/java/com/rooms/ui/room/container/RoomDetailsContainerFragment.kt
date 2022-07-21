@@ -40,6 +40,7 @@ import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.ChangeAudioLobbySettingsDialogFragment
 import com.rooms.ui.bottomSheetDialog.ChangeChatSettingsDialogFragment
 import com.rooms.ui.bottomSheetDialog.ConfirmEndRoomClubBottomsheet
+import com.rooms.ui.bottomSheetDialog.RoomEndedBottomsheet
 import com.rooms.ui.room.chat.RoomChatFragment
 import com.rooms.ui.room.details.RoomAudioLobbyFragment
 import com.rooms.ui.room.details.RoomDetailsArgs
@@ -432,7 +433,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     fun onLeaveChannelClick() {
         disconnectAudioChannel()
-        findNavController().popBackStack()
+        Handler(Looper.getMainLooper()).postDelayed({ findNavController().popBackStack()}, 500)
+        //TODO remove delay
     }
 
     fun openEndRoomBottomsheet() {
@@ -1092,6 +1094,13 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             it.status = RoomState.ENDED.value
             roomDetailsContainerViewModel.updateRoomData(it)
             disconnectAudioChannel()
+            showRoomEndedBottomsheet(it)
+        }
+    }
+
+    private fun showRoomEndedBottomsheet(roomInfo: RoomInfo) {
+        if (AudioRoomCommonUtils.isOwner(roomInfo.role).not()) {
+            RoomEndedBottomsheet.newInstance().show(childFragmentManager, tag)
         }
     }
 

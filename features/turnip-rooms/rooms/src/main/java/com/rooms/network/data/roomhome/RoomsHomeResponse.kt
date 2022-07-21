@@ -59,6 +59,7 @@ data class RoomsActivity(
     val unReadChatCount : Int?,
     val state : String?,
     var pollDetails : PollInfoData?,
+    val status : String?
     ) : Parcelable
 
 @Keep

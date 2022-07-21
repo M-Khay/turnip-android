@@ -40,15 +40,14 @@ class RoomListAdapter(
         return roomList.size
     }
 
-
     override fun getItemViewType(position: Int): Int {
         return roomList[position].contentType.value
-
     }
 
     override fun getItemId(position: Int): Long {
         return super.getItemId(position)
     }
+
     override fun onBindViewHolder(holder: RoomListBaseViewHolder, position: Int) {
         if (holder is RoomPollItemViewHolder) {
             val activityData = roomList[position].data

@@ -14,6 +14,7 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
     private var zapBackClickListener: OnZapItemClickListener<ZapDetails>? = null
     private var viewOriginalZapListener: OnZapItemClickListener<ZapDetails>? = null
     private var viewZapBackClickListener: OnZapItemClickListener<ZapDetails>? = null
+    private var viewZapOptionsClickListener: OnZapItemClickListener<ZapDetails>? = null
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ZapBaseViewHolder {
         val inflater = LayoutInflater.from(parent.context)
@@ -42,15 +43,22 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                         )
                     }
                     if (viewOriginalZapListener != null && identifier == ZapViewClickableIdentifiers.ViewOriginal.name) {
-                        if(getItem(zapPosition) is ZapBackDetails){
+                        if (getItem(zapPosition) is ZapBackDetails) {
 
-                        val item = ( getItem(zapPosition) as ZapBackDetails).parentZapId
-                        viewOriginalZapListener?.onZapItemClick(
+                            val item = (getItem(zapPosition) as ZapBackDetails).parentZapId
+                            viewOriginalZapListener?.onZapItemClick(
+                                view,
+                                zapPosition,
+                                item
+                            )
+                        }
+                    }
+                    if (viewZapBackClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapOptions.name) {
+                        viewZapOptionsClickListener?.onZapItemClick(
                             view,
                             zapPosition,
-                            item
+                            getItem(zapPosition)
                         )
-                        }
                     }
                 }
             }
@@ -105,7 +113,9 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
         this.viewZapBackClickListener = viewZapBackClickListener
     }
 
-
+    fun setOnZapOptionsClickListener(viewZapOptionsClickListener: OnZapItemClickListener<ZapDetails>) {
+        this.viewZapOptionsClickListener = viewZapOptionsClickListener
+    }
 
 
 }

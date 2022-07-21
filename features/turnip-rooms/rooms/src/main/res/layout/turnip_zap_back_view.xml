@@ -62,6 +62,17 @@
             app:layout_constraintTop_toTopOf="parent"
             android:src="@drawable/ic_zap_options"/>
 
+        <include
+            android:id="@+id/deleteZapContainer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            layout="@layout/delete_zap_layout"
+            android:visibility="gone"
+            android:elevation="10dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/zap_options"
+            />
+
         <FrameLayout
             android:id="@+id/profile_icon"
             android:layout_width="match_parent"

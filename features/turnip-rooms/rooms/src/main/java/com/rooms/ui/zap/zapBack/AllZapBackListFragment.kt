@@ -36,6 +36,7 @@ import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.rvZaps
 import kotlinx.android.synthetic.main.fragment_zap.*
+import okhttp3.ResponseBody
 
 class AllZapBackListFragment : BaseNavFragment() {
 
@@ -103,6 +104,7 @@ class AllZapBackListFragment : BaseNavFragment() {
         rvZaps.adapter = adapter
         adapter.setOnZapBackClickListener(zapBackClickListener)
         adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
+        adapter.setOnZapOptionsClickListener(viewZapOptionsClickListener)
         wireObserver()
         wireClickListener()
         val zapBackId = arguments.zapId
@@ -164,6 +166,13 @@ class AllZapBackListFragment : BaseNavFragment() {
                         allZapBackList.add(originalZapDetails)
                     }
                     (rvZaps.adapter as ZapListAdapter).setZapList(allZapBackList)
+                }
+            }
+        }
+        allZapBackListViewModel.deleteZapResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<ResponseBody> -> {
+                        allZapBackListViewModel.getAllZapBackForZap(arguments.zapId)
                 }
             }
         }
@@ -245,6 +254,12 @@ class AllZapBackListFragment : BaseNavFragment() {
 
         }
 
+    }
+
+    private val viewZapOptionsClickListener = object : OnZapItemClickListener<ZapDetails> {
+        override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
+            allZapBackListViewModel.deleteZap(data._id)
+        }
     }
 
     companion object {

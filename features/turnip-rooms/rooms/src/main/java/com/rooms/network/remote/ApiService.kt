@@ -339,6 +339,11 @@ interface ApiService {
         @Path("clubId") clubId: String
     ): Response<ZapListForClubResponse>
 
+    @DELETE(ApiConstant.DELETE_ZAP)
+    suspend fun deleteZap(
+        @Path("zapId") zapId: String
+    ): Response<ResponseBody>
+
     @GET(ApiConstant.GET_ALL_ZAP_BACK_FOR_ZAP)
     suspend fun getAllZapBackForZap(
         @Path("zapId") zapId: String

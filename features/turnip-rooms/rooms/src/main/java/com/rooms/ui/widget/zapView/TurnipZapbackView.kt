@@ -28,7 +28,10 @@ import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.utils.Constants.USER_ID
 import gg.turnip.streamer.utils.Prefs
+import kotlinx.android.synthetic.main.tp_parent_zap_view.view.*
 import kotlinx.android.synthetic.main.turnip_zap_back_view.view.*
+import kotlinx.android.synthetic.main.turnip_zap_back_view.view.deleteZapContainer
+import kotlinx.android.synthetic.main.turnip_zap_back_view.view.originalZap
 
 class TurnipZapbackView @JvmOverloads constructor(
     context: Context,
@@ -134,6 +137,18 @@ class TurnipZapbackView @JvmOverloads constructor(
 
         if (zapDetails.userId == Prefs.getString(USER_ID))
             binding.zapOptions.visibility = View.VISIBLE
+        else{
+            binding.zapOptions.visibility = View.GONE
+
+        }
+
+        binding.zapOptions.setOnClickListener {
+            if(deleteZapContainer.visibility == View.VISIBLE){
+                deleteZapContainer.visibility= View.GONE
+            }else{
+                deleteZapContainer.visibility= View.VISIBLE
+            }
+        }
         fetchZapBackCounts(zapBackDetails)
     }
 

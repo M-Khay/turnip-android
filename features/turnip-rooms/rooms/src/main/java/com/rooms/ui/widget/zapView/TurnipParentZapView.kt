@@ -16,11 +16,12 @@ import com.google.firebase.database.DataSnapshot
 import com.rooms.network.data.zap2.ParentZapDetails
 import com.rooms.network.data.zap2.ZapBackCountDetails
 import com.rooms.network.data.zap2.ZapDetails
-import com.rooms.ui.room.report.USER_ID
 import com.rooms.util.DateTimeUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
+import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
+import kotlinx.android.synthetic.main.tp_parent_zap_view.view.*
 
 class TurnipParentZapView @JvmOverloads constructor(
     context: Context,
@@ -61,12 +62,21 @@ class TurnipParentZapView @JvmOverloads constructor(
             .transform(CenterCrop(), RoundedCorners(48))
             .into(binding.originalZap)
 
-        if(zapDetails.userId == Prefs.getString(USER_ID))
+        if(zapDetails.userId == Prefs.getString(Constants.USER_ID))
             binding.zapOptions.visibility = View.VISIBLE
+        else{
+            binding.zapOptions.visibility = View.GONE
+        }
 
         fetchZapBackCounts(zapDetails)
 
-
+        binding.zapOptions.setOnClickListener {
+            if(deleteZapContainer.visibility == View.VISIBLE){
+                deleteZapContainer.visibility= View.GONE
+            }else{
+                deleteZapContainer.visibility= View.VISIBLE
+            }
+        }
     }
 
 

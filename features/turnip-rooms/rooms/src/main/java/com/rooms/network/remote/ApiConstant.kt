@@ -59,6 +59,7 @@ object ApiConstant {
 
     const val GET_ALL_ZAP_FOR_CLUB = "/api/v1/clubs/{clubId}/zaps"
     const val GET_ALL_ZAP_BACK_FOR_ZAP = "/api/v1/zaps/{zapId}/zapbacks"
+    const val DELETE_ZAP = "/api/v1/zaps/{zapId}"
 
 
     const val GOOGLE_AUTH = "api/v1/oauth/callback/google"

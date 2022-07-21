@@ -3,7 +3,8 @@ package com.rooms.ui.zap.adapter
 enum class ZapViewClickableIdentifiers {
     PostZapBack,
     ViewOriginal,
-    ViewZapBack
+    ViewZapBack,
+    ViewZapOptions
 }
 
 

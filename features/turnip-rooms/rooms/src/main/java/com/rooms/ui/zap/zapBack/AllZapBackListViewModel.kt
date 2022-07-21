@@ -12,6 +12,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import okhttp3.ResponseBody
 import kotlin.coroutines.CoroutineContext
 
 class AllZapBackListViewModel (private val context: Application) : AndroidViewModel(context) {
@@ -25,6 +26,10 @@ class AllZapBackListViewModel (private val context: Application) : AndroidViewMo
         MutableLiveData()
     val allZapBackList: LiveData<StatefulResult<AllZapBackListResponse>> get() = _allZapBackList
 
+    val _deleteZapResponse: MutableLiveData<StatefulResult<ResponseBody>> =
+        MutableLiveData()
+    val deleteZapResponse: LiveData<StatefulResult<ResponseBody>> get() = _deleteZapResponse
+
 
     fun getAllZapBackForZap( zapId: String) {
         scope.launch {
@@ -36,4 +41,15 @@ class AllZapBackListViewModel (private val context: Application) : AndroidViewMo
         }
 
     }
+
+    fun deleteZap(zapId:String){
+        scope.launch {
+            StatefulResponseHandler(_deleteZapResponse) {
+                repository.deleteZap(zapId)
+            }.handleResponse(
+                context
+            )
+        }
+    }
+
 }

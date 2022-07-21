@@ -13,6 +13,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import okhttp3.ResponseBody
 import kotlin.coroutines.CoroutineContext
 
 class AllZapListFragmentViewModel (private val context: Application) : AndroidViewModel(context) {
@@ -21,10 +22,15 @@ class AllZapListFragmentViewModel (private val context: Application) : AndroidVi
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
 
-    //update room info
     val _allZapList: MutableLiveData<StatefulResult<ZapListForClubResponse>> =
         MutableLiveData()
     val allZapList: LiveData<StatefulResult<ZapListForClubResponse>> get() = _allZapList
+
+
+    val _deleteZapResponse: MutableLiveData<StatefulResult<ResponseBody>> =
+        MutableLiveData()
+    val deleteZapResponse: LiveData<StatefulResult<ResponseBody>> get() = _deleteZapResponse
+
 
 
     fun getAllZapList( clubId: String) {
@@ -37,6 +43,17 @@ class AllZapListFragmentViewModel (private val context: Application) : AndroidVi
         }
 
     }
+
+    fun deleteZap(zapId:String){
+        scope.launch {
+            StatefulResponseHandler(_deleteZapResponse) {
+                repository.deleteZap(zapId)
+            }.handleResponse(
+                context
+            )
+        }
+    }
+
 
     fun postZapBackFor(postZapBackRequest: PostZapBackRequest){
 

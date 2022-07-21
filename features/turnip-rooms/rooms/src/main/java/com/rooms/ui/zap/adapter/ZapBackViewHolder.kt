@@ -17,6 +17,7 @@ class ZapBackViewHolder(viewDataBinding: ViewDataBinding) :
         clickableViewMap[ZapViewClickableIdentifiers.PostZapBack.name] =rootView.postZapBack
         clickableViewMap[ZapViewClickableIdentifiers.ViewZapBack.name] =rootView.zapBackCount
         clickableViewMap[ZapViewClickableIdentifiers.ViewOriginal.name] =rootView.viewOriginalZap
+        clickableViewMap[ZapViewClickableIdentifiers.ViewZapOptions.name] =rootView.zap_options
     }
 
 

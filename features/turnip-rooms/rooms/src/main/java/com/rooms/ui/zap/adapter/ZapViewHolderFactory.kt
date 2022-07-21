@@ -14,9 +14,7 @@ object ZapViewHolderFactory {
         parent: ViewGroup,
         viewType: ZapType?
     ): ZapBaseViewHolder {
-        val holderOriginal: ZapBaseViewHolder
-        holderOriginal =
-            when (viewType) {
+        val holderOriginal: ZapBaseViewHolder = when (viewType) {
                 ZapType.ORIGINAL -> ParentZapViewHolder(DataBindingUtil.inflate(inflater, R.layout.zap_list_view_item,parent,false))
                 ZapType.ZAPBACK -> ZapBackViewHolder(DataBindingUtil.inflate(inflater, R.layout.zap_back_list_item_view,parent,false))
                 ZapType.GRAND_PARENT -> GrandParentZapViewHolder(DataBindingUtil.inflate(inflater, R.layout.grand_parent_list_item_view,parent,false))
@@ -32,20 +30,14 @@ object ZapViewHolderFactory {
 
     /**
      * Return the type of zap as [ZapType].
-     *
      */
     fun getZapType(zap: ZapDetails): ZapType {
-        var type = ZapType.UNKNOWN
-        when (ZapType.from(zap.type)) {
-            ZapType.ORIGINAL-> type =
-                ZapType.ORIGINAL
-            ZapType.ZAPBACK-> type =
-                ZapType.ZAPBACK
-            ZapType.GRAND_PARENT-> type =
-                ZapType.GRAND_PARENT
-            ZapType.HEADER-> type =
-                ZapType.HEADER
-            else -> type = ZapType.UNKNOWN
+        var type: ZapType = when (ZapType.from(zap.type)) {
+            ZapType.ORIGINAL-> ZapType.ORIGINAL
+            ZapType.ZAPBACK-> ZapType.ZAPBACK
+            ZapType.GRAND_PARENT-> ZapType.GRAND_PARENT
+            ZapType.HEADER-> ZapType.HEADER
+            else -> ZapType.UNKNOWN
         }
         return type
     }

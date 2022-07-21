@@ -38,6 +38,7 @@ import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_zap.*
+import okhttp3.ResponseBody
 
 class AllZapListFragment : BaseNavFragment() {
 
@@ -61,7 +62,7 @@ class AllZapListFragment : BaseNavFragment() {
             val workManagerData: Data.Builder = Data.Builder()
             if (selectedZapId == null) {
                 workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap")
-            }else {
+            } else {
                 workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap_back")
                 workManagerData.putString("parent_zap_id", selectedZapId)
                 selectedZapId = null
@@ -105,6 +106,8 @@ class AllZapListFragment : BaseNavFragment() {
         adapter.setOnZapBackClickListener(zapBackClickListener)
         adapter.setViewOriginalZapListener(viewOriginalZapClickListener)
         adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
+        adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
+        adapter.setOnZapOptionsClickListener(viewZapOptionsClickListener)
         wireObserver()
         wireListener()
         //get all zap list club Id -> 62b0469c77e3c90006d05b12
@@ -120,7 +123,7 @@ class AllZapListFragment : BaseNavFragment() {
         }
     }
 
-    val viewOriginalZapClickListener = object : OnZapItemClickListener<ZapDetails> {
+    private val viewOriginalZapClickListener = object : OnZapItemClickListener<ZapDetails> {
         override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
             findNavController().navigate(
                 ClubDetailsFragmentDirections.actionClubDetailsFragmentToAllZapBackListFragment(
@@ -133,7 +136,13 @@ class AllZapListFragment : BaseNavFragment() {
 
     }
 
-    val zapBackClickListener = object : OnZapItemClickListener<ZapDetails> {
+    private val viewZapOptionsClickListener = object : OnZapItemClickListener<ZapDetails> {
+        override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
+            allZapListViewMode.deleteZap(data._id)
+        }
+    }
+
+    private val zapBackClickListener = object : OnZapItemClickListener<ZapDetails> {
         override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
             val userUpdatedZap = ZapBackDetails()
             userUpdatedZap.parentZapId = data
@@ -146,7 +155,6 @@ class AllZapListFragment : BaseNavFragment() {
 
             selectedZapId = data._id
             openImagePickerView()
-
 
             // get upload Urls
             // after getting uploadUrls upload Images on them
@@ -163,7 +171,15 @@ class AllZapListFragment : BaseNavFragment() {
             }
         }
         clubDetailsViewModel.clubDetails.observe(viewLifecycleOwner, clubDetailsObserver)
-
+        allZapListViewMode.deleteZapResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<ResponseBody> -> {
+                    clubDetails?._id?.let {
+                        allZapListViewMode.getAllZapList(it)
+                    }
+                }
+            }
+        }
     }
 
 

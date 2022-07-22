@@ -58,6 +58,7 @@ class ClubRoomsListFragment : Fragment(),
 
     override fun onResume() {
         super.onResume()
+        (parentFragment as ClubDetailsFragment).showClubHeaders()
         val currentlyJoinedRoomInfo = AudioRoomCommonUtils.getCurrentJoinedRoomInfo()
         val currentJoinedChannel = AudioRoomCommonUtils.getCurrentlyJoinedChannel()
         var room: Room? = null

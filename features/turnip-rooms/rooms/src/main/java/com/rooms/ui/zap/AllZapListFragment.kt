@@ -10,6 +10,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import androidx.work.Data
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
@@ -23,6 +24,7 @@ import com.rooms.network.data.zap2.ZapBackDetails
 import com.rooms.network.data.zap2.ZapDetails
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.USER_NAME
+import com.rooms.ui.club.ClubDetailsFragment
 import com.rooms.ui.club.ClubDetailsFragmentDirections
 import com.rooms.ui.club.ClubDetailsViewModel
 import com.rooms.ui.room.report.USER_ID
@@ -51,6 +53,7 @@ class AllZapListFragment : BaseNavFragment() {
     private var selectedMedia: Image? = null
     private var selectedZapId: String? = null
 
+    var firstVisibleInListview: Int = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -110,6 +113,9 @@ class AllZapListFragment : BaseNavFragment() {
         adapter.setOnZapOptionsClickListener(viewZapOptionsClickListener)
         wireObserver()
         wireListener()
+        rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ZAPBACK.value,0)
+        rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ORIGINAL.value,0)
+//        rvZaps.addOnScrollListener(zapListViewScrollListener)
         //get all zap list club Id -> 62b0469c77e3c90006d05b12
         // getAllZapBack Kush ->  62cf232829be5d0007d720ed
         //get all zap back with grand parent zap -> 62d15c6e3d4ecd00076cac44
@@ -117,6 +123,10 @@ class AllZapListFragment : BaseNavFragment() {
 //        findNavController().navigate(ClubDetailsFragmentDirections.actionClubDetailsFragmentToAllZapBackListFragment("62d15c6e3d4ecd00076cac44","62b0469c77e3c90006d05b12"))
     }
 
+    override fun onResume() {
+        super.onResume()
+        (parentFragment as ClubDetailsFragment).hideClubHeaders()
+    }
     private fun wireListener() {
         createZapFAB.setOnClickListener {
             openImagePickerView()
@@ -245,11 +255,65 @@ class AllZapListFragment : BaseNavFragment() {
         }
     }
 
+//    var viewIsVisible = true
+//    var scrolledDistance: Int = 0
+//    private val HIDE_THRESHOLD = 500
+//    val zapListViewScrollListener = object : RecyclerView.OnScrollListener() {
+//        override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+//            super.onScrolled(recyclerView, dx, dy)
+//            super.onScrolled(recyclerView, dx, dy);
 
-    companion object {
-        @JvmStatic
-        fun newInstance() =
-            AllZapListFragment().apply {
-            }
-    }
+//            if ((viewIsVisible && dy > 0) || (!viewIsVisible && dy < 0)) {
+//                scrolledDistance += dy;
+//            }
+
+
+//            when {
+//                dy < -50 && !viewIsVisible -> {
+//                    viewIsVisible = true
+//                    (parentFragment as ClubDetailsFragment).showClubHeaders()
+//                    println("Scrolled Downwards")
+//                }
+//                dy > 50 && viewIsVisible-> {
+//                    viewIsVisible = false
+//                    (parentFragment as ClubDetailsFragment).hideClubHeaders()
+//                    println("Scrolled Upwards")
+//                }
+//                else -> {
+//                    println("No Vertical Scrolled")
+//                }
+//            val currentFirstVisible: Int =
+//                (rvZaps.layoutManager as LinearLayoutManager).findFirstVisibleItemPosition()
+//            if (currentFirstVisible > firstVisibleInListview) {
+//                (parentFragment as ClubDetailsFragment).hideClubHeaders()
+//            } else if(currentFirstVisible < firstVisibleInListview) {
+//                (parentFragment as ClubDetailsFragment).showClubHeaders()
+//            }
+//            firstVisibleInListview = currentFirstVisible
+//        }
+//    }
+
+//    override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+//        super.onScrollStateChanged(recyclerView!!, newState)
+//            if(newState == RecyclerView.SCROLL_STATE_IDLE || newState == RecyclerView.SCROLL_STATE_SETTLING){
+//                if (scrolledDistance > HIDE_THRESHOLD && viewIsVisible) {
+//                    (parentFragment as ClubDetailsFragment).hideClubHeaders()
+//                    viewIsVisible = false;
+//                    scrolledDistance = 0;
+//                } else if (scrolledDistance < -HIDE_THRESHOLD && !viewIsVisible) {
+//                    (parentFragment as ClubDetailsFragment).showClubHeaders()
+//                    viewIsVisible = true;
+//                    scrolledDistance = 0;
+//                }
+//            }
+//    }
+
+//}
+
+companion object {
+    @JvmStatic
+    fun newInstance() =
+        AllZapListFragment().apply {
+        }
+}
 }

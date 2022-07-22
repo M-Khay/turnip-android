@@ -415,10 +415,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             }
         }
 
-
     private fun initClubDetailsView() {
         clubDetails?.let {
             setupFragments()
+            showClubHeaders()
             if (AudioRoomCommonUtils.hasCreateRoomPermissions(it.permissions)) {
                 addNewRoomToClub.visibility = View.VISIBLE
                 empty_ghost_view_cta.visibility = View.VISIBLE
@@ -647,28 +647,23 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
 
-//    override fun onResume() {
-//        super.onResume()
-//        val currentlyJoinedRoomInfo = RoomCommonUtils.getCurrentJoinedRoomInfo()
-//        val currentJoinedChannel = RoomCommonUtils.getCurrentlyJoinedChannel()
-//        var room: Room? = null
-//        updatedRoomList?.forEach {
-//            if (currentJoinedChannel == it.agoraChannel) {
-//                room = it
-//            }
-//        }
-//        if (currentlyJoinedRoomInfo != null) {
-//            val insideRoomNotificationView =
-//                InsideRoomHeaderNotificationView(requireContext(), room, findNavController())
-//            val view = insideRoomNotificationView.getView(currentlyJoinedRoomInfo)
-//            room?.let {
-//                App.getAPI(InAppNotificationApi::class.java)?.setupInAppHeaderNotification(view)
-//            }
-//            App.getAPI(InAppNotificationApi::class.java)?.showInAppHeaderNotification()
-//        } else {
-//            App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
-//        }
-//    }
+    fun hideClubHeaders(){
+        clubImage.visibility = View.GONE
+        clubName.visibility = View.GONE
+        clubDescriptionTv.visibility = View.GONE
+        member_count_container.visibility = View.GONE
+        total_visit_container.visibility = View.GONE
+        link_youtube_action.visibility = View.GONE
+    }
+
+    fun showClubHeaders(){
+        clubImage.visibility = View.VISIBLE
+        clubName.visibility = View.VISIBLE
+        clubDescriptionTv.visibility = View.VISIBLE
+        member_count_container.visibility = View.VISIBLE
+        total_visit_container.visibility = View.VISIBLE
+        link_youtube_action.visibility = View.VISIBLE
+    }
 
     private fun dismissFab() {
         ivAddNewRoom.setImageResource(R.drawable.ic_fab_open)

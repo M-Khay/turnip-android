@@ -26,7 +26,7 @@ import kotlinx.android.synthetic.main.tp_parent_zap_view.view.*
 class TurnipParentZapView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyle: Int =  gg.turnip.chat.ui.R.attr.sb_message_user_style
+    defStyle: Int = gg.turnip.chat.ui.R.attr.sb_message_user_style
 ) : TurnipZapBaseView(context, attrs, defStyle) {
 
     private val binding: TpParentZapViewBinding
@@ -49,36 +49,48 @@ class TurnipParentZapView @JvmOverloads constructor(
     }
 
 
-    override fun drawZap(zapDetails: ZapDetails){
+    override fun drawZap(zapDetails: ZapDetails) {
         val parentZapDetails = zapDetails as ParentZapDetails
 
-        binding.name.text= parentZapDetails.userUsername
-        binding.date.text= DateTimeUtil.getFormattedDateAndTimeAsHoursAgo(parentZapDetails.timestamp)
-//        binding.date.text= DateTimeUtil.getFormattedDateAndTimeAsHoursAgo(originalZapDetails.updatedAt)
+        binding.name.text = parentZapDetails.userUsername
+        binding.date.text =
+            DateTimeUtil.getFormattedDateAndTimeAsHoursAgo(parentZapDetails.timestamp)
+
         Glide.with(context).load(parentZapDetails.userProfilePic)
             .circleCrop()
             .into(binding.userImage)
-        Glide.with(context).load(parentZapDetails.imageUrl)
-            .transform(CenterCrop(), RoundedCorners(48))
-            .into(binding.originalZap)
-
-        if(zapDetails.userId == Prefs.getString(Constants.USER_ID))
-            binding.zapOptions.visibility = View.VISIBLE
-        else{
-            binding.zapOptions.visibility = View.GONE
-        }
 
         fetchZapBackCounts(zapDetails)
 
-        binding.zapOptions.setOnClickListener {
-            if(deleteZapContainer.visibility == View.VISIBLE){
-                deleteZapContainer.visibility= View.GONE
-            }else{
-                deleteZapContainer.visibility= View.VISIBLE
-            }
-        }
-    }
+        if (zapDetails.deleted == false) {
+            Glide.with(context).load(parentZapDetails.imageUrl)
+                .transform(CenterCrop(), RoundedCorners(48))
+                .into(binding.originalZap)
 
+            binding.originalZap.visibility = View.VISIBLE
+            binding.deletedZapView.visibility = View.GONE
+
+            if (zapDetails.userId == Prefs.getString(Constants.USER_ID))
+                binding.zapOptions.visibility = View.VISIBLE
+            else {
+                binding.zapOptions.visibility = View.GONE
+            }
+            binding.zapOptions.setOnClickListener {
+                if (deleteZapContainer.visibility == View.VISIBLE) {
+                    deleteZapContainer.visibility = View.GONE
+                } else {
+                    deleteZapContainer.visibility = View.VISIBLE
+                }
+            }
+            binding.zapBack.visibility = View.VISIBLE
+        } else {
+            binding.originalZap.visibility = View.GONE
+            binding.deletedZapView.visibility = View.VISIBLE
+            binding.zapBack.visibility = View.GONE
+
+        }
+
+    }
 
 
     private fun fetchZapBackCounts(data: ZapDetails) {
@@ -93,7 +105,7 @@ class TurnipParentZapView @JvmOverloads constructor(
         OnCompleteListener<DataSnapshot> { zapBackDetails ->
             try {
                 zapBackDetails.result?.getValue(ZapBackCountDetails::class.java)?.let { info ->
-                    if(info.zapBackCount>0){
+                    if (info.zapBackCount > 0) {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                             binding.zapBackCount.setTextAppearance(R.style.Rubik14spWhiteNormal)
                         }
@@ -102,19 +114,28 @@ class TurnipParentZapView @JvmOverloads constructor(
                         } else {
                             binding.zapBackCount.text = " ${info.zapBackCount.toString()} zaps "
                         }
-                        binding.zapBackCount.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_zap_icon_active,0,0,0)
+                        binding.zapBackCount.setCompoundDrawablesWithIntrinsicBounds(
+                            R.drawable.ic_zap_icon_active,
+                            0,
+                            0,
+                            0
+                        )
 //                        binding.zapBackCount.setCompoundDrawables(context.resources.getDrawable(R.drawable.ic_zap_icon_active),0,0,0)
-                    }else{
+                    } else {
                         binding.zapBackCount.text = "No Zaps Yet"
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                             binding.zapBackCount.setTextAppearance(R.style.Rubik14spGreyMediumNormal)
                         }
-                        binding.zapBackCount.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_zap_icon_inactive,0,0,0)
+                        binding.zapBackCount.setCompoundDrawablesWithIntrinsicBounds(
+                            R.drawable.ic_zap_icon_inactive,
+                            0,
+                            0,
+                            0
+                        )
 
                     }
                 }
             } catch (e: java.lang.Exception) {
-//                Log.e(TAG, "populateSelectedResponseForPollId: ", e)
             }
         }
 }

@@ -11,6 +11,7 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.databinding.DataBindingUtil
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
@@ -42,6 +43,9 @@ class TurnipZapbackView @JvmOverloads constructor(
     private val binding: TurnipZapBackViewBinding
 //    var zapDetails: ZapDetails? = null
 
+    private var zapBackWidth : Int =0
+    private var originalZapWidth : Int = 0
+
     init {
         binding = DataBindingUtil.inflate(
             LayoutInflater.from(getContext()),
@@ -62,7 +66,6 @@ class TurnipZapbackView @JvmOverloads constructor(
 
     override fun drawZap(zapDetails: ZapDetails) {
         val zapBackDetails = zapDetails as ZapBackDetails
-//        this.zapDetails = zapDetails
 
         binding.name.text = zapBackDetails.userUsername
         binding.date.text = DateTimeUtil.getFormattedDateAndTimeAsHoursAgo(zapBackDetails.timestamp)
@@ -71,12 +74,8 @@ class TurnipZapbackView @JvmOverloads constructor(
             .circleCrop()
             .into(binding.userImage)
 
-        if (zapBackDetails.imageUrl == null) {
-            binding.zapBack.visibility = View.INVISIBLE
-            binding.zapBackLoader.visibility = View.VISIBLE
-        } else {
             binding.zapBack.visibility = View.VISIBLE
-            binding.zapBackLoader.visibility = View.GONE
+        if(zapBackDetails.deleted== false) {
             Glide.with(context).load(zapBackDetails.imageThumbnailUrl)
                 .transform(CenterCrop(), RoundedCorners(48))
                 .into(binding.zapBack)
@@ -84,6 +83,24 @@ class TurnipZapbackView @JvmOverloads constructor(
             Glide.with(context).load(zapBackDetails.imageUrl)
                 .transform(CenterCrop(), RoundedCorners(48))
                 .into(binding.zapBack)
+            if (zapDetails.userId == Prefs.getString(USER_ID))
+                binding.zapOptions.visibility = View.VISIBLE
+            else{
+                binding.zapOptions.visibility = View.GONE
+
+            }
+
+            binding.zapOptions.setOnClickListener {
+                if(deleteZapContainer.visibility == View.VISIBLE){
+                    deleteZapContainer.visibility= View.GONE
+                }else{
+                    deleteZapContainer.visibility= View.VISIBLE
+                }
+            }
+            binding.postZapBack.visibility = View.VISIBLE
+        }else{
+            binding.zapBack.setBackgroundResource(R.drawable.ic_deleted_zap_back)
+            binding.postZapBack.visibility = View.GONE
         }
 
         if (zapBackDetails.parentZapId != null) {
@@ -92,63 +109,71 @@ class TurnipZapbackView @JvmOverloads constructor(
                 .circleCrop()
                 .into(binding.zappedUserImage)
 
-            Glide.with(context).load(zapBackDetails.parentZapId.imageUrl)
-                .transform(CenterCrop(), RoundedCorners(48))
-                .into(binding.originalZap)
+            if(zapBackDetails.parentZapId.deleted == false) {
+                Glide.with(context).load(zapBackDetails.parentZapId.imageUrl)
+                    .transform(CenterCrop(), RoundedCorners(48))
+                    .into(binding.originalZap)
+            }else{
+                binding.originalZap.setImageResource(R.drawable.ic_deleted_zap_back)
+
+            }
         }
 
+//        val density = Resources.getSystem().displayMetrics.density
+//
+//        val initialZapBackWidth = (width * .70 ).toInt()
+//        val initialOriginalZapWidth = (width * .36).toInt()
 
+//        zapBack.layoutParams.width = initialZapBackWidth
+//        originalZap.layoutParams.width =initialOriginalZapWidth
+
+
+//        originalZapWidth = binding.originalZap.layoutParams.width
+//        zapBackWidth = binding.zapBack.layoutParams.width
         zapBack.setOnClickListener {
-            val density = Resources.getSystem().displayMetrics.density
-            val  zapBackNewlength = 240*density
-            val  zapNewlength = 120*density
-
-            slideView(it,it.layoutParams.height,zapBackNewlength.toInt())
-            slideView(originalZap,originalZap.layoutParams.height,zapNewlength.toInt())
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                zapBack.elevation = 2f
-                originalZap.elevation = 1f
-            }
-            binding.viewOriginalZap.visibility = View.GONE
+//            val ZapBackWidth =  binding.zapBack.layoutParams.width
+//            val newZapBackWidth = zapBackWidth * 2
+//            val density = Resources.getSystem().displayMetrics.density
+//
+//            val  zapBackNewlength = zapBackWidth
+//            val  zapNewlength = originalZapWidth
+//            val zapBackcurrentLayoutParams = zapBack.layoutParams as ConstraintLayout.LayoutParams
+//
+//
+//            slideView(it,it.layoutParams.width,zapBackNewlength.toInt())
+//            slideView(originalZap,originalZap.layoutParams.width,zapNewlength.toInt())
+//
+//            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+//                zapBack.elevation = 2f
+//                originalZap.elevation = 1f
+//            }
+//            binding.viewOriginalZap.visibility = View.GONE
 
         }
 
         originalZap.setOnClickListener {
-            Handler(
-                Looper.getMainLooper()).postDelayed({
-                    binding.viewOriginalZap.visibility = View.VISIBLE
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                    binding.viewOriginalZap.elevation = 5f
-                }
-            },1000)
-
-            val density = Resources.getSystem().displayMetrics.density
-            val  zapBackNewlength = 240*density
-            val  zapNewlength = 120*density
-
-            slideView(it,it.layoutParams.height,zapBackNewlength.toInt())
-            slideView(zapBack,zapBack.layoutParams.height,zapNewlength.toInt())
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                originalZap.elevation = 2f
-                zapBack.elevation = 1f
-            }
+//            Handler(
+//                Looper.getMainLooper()).postDelayed({
+//                if(it.layoutParams.height>120) {
+//                    binding.viewOriginalZap.visibility = View.VISIBLE
+//                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+//                        binding.viewOriginalZap.elevation = 5f
+//                    }
+//                }
+//            },1000)
+//
+//            val  zapBackNewlength = zapBackWidth
+//            val  zapNewlength = originalZapWidth
+//
+//            slideView(it,it.layoutParams.width,zapBackNewlength.toInt())
+//            slideView(zapBack,zapBack.layoutParams.width,zapNewlength.toInt())
+//            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+//                originalZap.elevation = 2f
+//                zapBack.elevation = 1f
+//            }
         }
 
-        if (zapDetails.userId == Prefs.getString(USER_ID))
-            binding.zapOptions.visibility = View.VISIBLE
-        else{
-            binding.zapOptions.visibility = View.GONE
 
-        }
-
-        binding.zapOptions.setOnClickListener {
-            if(deleteZapContainer.visibility == View.VISIBLE){
-                deleteZapContainer.visibility= View.GONE
-            }else{
-                deleteZapContainer.visibility= View.VISIBLE
-            }
-        }
         fetchZapBackCounts(zapBackDetails)
     }
 

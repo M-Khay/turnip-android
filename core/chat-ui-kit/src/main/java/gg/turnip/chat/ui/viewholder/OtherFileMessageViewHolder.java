@@ -28,13 +28,10 @@ public final class OtherFileMessageViewHolder extends GroupChannelMessageViewHol
         emojiReactionListView = ((OtherFileMessageView) binding.getRoot()).getBinding().rvEmojiReactionList;
         final OtherFileMessageView root = ((OtherFileMessageView) binding.getRoot());
 
-//        clickableViewMap.put(ClickableViewIdentifier.Chat.name(), root.getBinding().contentPanelWithReactions);
         clickableViewMap.put(ClickableViewIdentifier.Profile.name(), root.getBinding().userImage);
-//        clickableViewMap.put(ClickableViewIdentifier.Download.name(), root.getBinding().ic_download_file);
         clickableViewMap.put(ClickableViewIdentifier.Chat.name(), root.getBinding().fileView);
         clickableViewMap.put(ClickableViewIdentifier.Download.name(), root.getBinding().icDownloadFile);
         clickableViewMap.put(ClickableViewIdentifier.Retry.name(), root.getBinding().tvRetry);
-//        clickableViewMap.put(ClickableViewIdentifier.QuoteReply.name(), root.getBinding().quoteReplyPanel);
     }
 
     @Override
@@ -50,7 +47,6 @@ public final class OtherFileMessageViewHolder extends GroupChannelMessageViewHol
         emojiReactionListView.setReactionList(reactionList);
         emojiReactionListView.setEmojiReactionClickListener(emojiReactionClickListener);
         emojiReactionListView.setEmojiReactionLongClickListener(emojiReactionLongClickListener);
-//        emojiReactionListView.setMoreButtonClickListener(moreButtonClickListener);
     }
 
     @Override

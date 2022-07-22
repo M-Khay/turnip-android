@@ -47,13 +47,6 @@ public class EmojiReactionView extends FrameLayout {
 
         try {
             binding = DataBindingUtil.inflate(LayoutInflater.from(getContext()), R.layout.sb_view_emoji_reaction_component, this, true);
-//            int backgroundRes = a.getResourceId(R.styleable.EmojiReaction_sb_emoji_reaction_background, R.drawable.sb_emoji_reaction_background_light);
-//            int textStyle = a.getResourceId(R.styleable.EmojiReaction_sb_emoji_reaction_text_appearance, R.style.SendbirdCaption4OnLight01);
-//            emojiFailedDrawableRes = a.getResourceId(R.styleable.EmojiReaction_sb_emoji_failed_src, R.drawable.icon_question);
-//            emojiFailedDrawableResTint = a.getResourceId(R.styleable.EmojiReaction_sb_emoji_failed_src_tint, R.color.onlight_03);
-
-//            binding.getRoot().setBackgroundResource(backgroundRes);
-//            binding.tvCount.setTextAppearance(context, textStyle);
         } finally {
             a.recycle();
         }

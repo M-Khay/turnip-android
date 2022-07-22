@@ -26,14 +26,11 @@ public final class MyImageMessageViewHolder extends GroupChannelMessageViewHolde
         emojiReactionListView = ((MyImageFileMessageView) binding.getRoot()).getBinding().rvEmojiReactionList;
         final MyImageFileMessageView root = (MyImageFileMessageView) binding.getRoot();
         clickableViewMap.put(ClickableViewIdentifier.Chat.name(), root.getBinding().ivThumbnailOveray);
-//        clickableViewMap.put(ClickableViewIdentifier.QuoteReply.name(), root.getBinding().quoteReplyPanel);
     }
 
     @Override
     public void bind(@NonNull RoomChatMessage message) {
-//        binding.setVariable(BR.channel, channel);
         binding.setVariable(BR.message, message);
-//        binding.setVariable(BR.messageGroupType, messageGroupType);
     }
 
     @Override
@@ -44,7 +41,6 @@ public final class MyImageMessageViewHolder extends GroupChannelMessageViewHolde
         emojiReactionListView.setReactionList(reactionList);
         emojiReactionListView.setEmojiReactionClickListener(emojiReactionClickListener);
         emojiReactionListView.setEmojiReactionLongClickListener(emojiReactionLongClickListener);
-//        emojiReactionListView.setMoreButtonClickListener(moreButtonClickListener);
     }
 
 

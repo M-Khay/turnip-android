@@ -28,15 +28,12 @@ public final class OtherUserMessageViewHolder extends GroupChannelMessageViewHol
         final OtherUserMessageView root = ((OtherUserMessageView) binding.getRoot());
         clickableViewMap.put(ClickableViewIdentifier.Profile.name(), root.getBinding().userImage);
         clickableViewMap.put(ClickableViewIdentifier.Chat.name(), root.getBinding().message);
-//        clickableViewMap.put(ClickableViewIdentifier.QuoteReply.name(), root.getBinding().quoteReplyPanel);
     }
 
     @Override
     public void bind(@NonNull RoomChatMessage message) {
-//        binding.setVariable(BR.channel, channel);
         binding.setVariable(BR.message, message);
-//        binding.setVariable(BR.messageGroupType, messageGroupType);
-//        binding.setVariable(BR.highlightInfo, highlight);
+//      binding.setVariable(BR.highlightInfo, highlight);
     }
 //
     @Override

@@ -23,16 +23,11 @@ public final class MyVideoFileMessageViewHolder extends GroupChannelMessageViewH
     MyVideoFileMessageViewHolder(@NonNull ViewDataBinding binding) {
         super(binding);
         final MyVideoFileMessageView root = (MyVideoFileMessageView) binding.getRoot();
-
-//        clickableViewMap.put(ClickableViewIdentifier.Chat.name(), root.getBinding().ivThumbnailOveray);
-//        clickableViewMap.put(ClickableViewIdentifier.QuoteReply.name(), root.getBinding().quoteReplyPanel);
     }
 
     @Override
     public void bind(@NonNull RoomChatMessage message) {
-//        binding.setVariable(BR.channel, channel);
         binding.setVariable(BR.message, message);
-//        binding.setVariable(BR.messageGroupType, messageGroupType);
     }
 
     @Override
@@ -40,10 +35,6 @@ public final class MyVideoFileMessageViewHolder extends GroupChannelMessageViewH
                                  OnItemClickListener<String> emojiReactionClickListener,
                                  OnItemLongClickListener<String> emojiReactionLongClickListener
     ) {
-//        emojiReactionListView.setReactionList(reactionList);
-//        emojiReactionListView.setEmojiReactionClickListener(emojiReactionClickListener);
-//        emojiReactionListView.setEmojiReactionLongClickListener(emojiReactionLongClickListener);
-//        emojiReactionListView.setMoreButtonClickListener(moreButtonClickListener);
     }
 
 

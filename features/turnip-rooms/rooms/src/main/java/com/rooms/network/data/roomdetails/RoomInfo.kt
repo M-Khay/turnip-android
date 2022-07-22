@@ -52,6 +52,8 @@ data class RoomInfo(
 
     fun isRoomEnded() = status == RoomState.ENDED.value
 
+    fun isChatRoom() : Boolean = roomType == RoomType.CHAT.value
+
     fun updateData(payload: RoomEventMetadata?) {
         Log.d("RoomInfo", "updateData: $payload")
         payload?.let {

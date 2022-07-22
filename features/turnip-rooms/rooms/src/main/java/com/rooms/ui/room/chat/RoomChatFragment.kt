@@ -55,6 +55,7 @@ import com.rooms.network.data.roomdetails.RoomType
 import com.rooms.ui.bottomSheetDialog.BlockUserBottomSheet
 import com.rooms.ui.bottomSheetDialog.ChatItemLongClickBottomSheet
 import com.rooms.ui.bottomSheetDialog.ChatRoomMemberOptionsDialogFragment
+import com.rooms.ui.bottomSheetDialog.RoomStatsBottomsheet
 import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.room.chat.media.ImageMessagePreviewFragment
 import com.rooms.ui.room.chat.media.VideoMessagePreviewFragment
@@ -831,7 +832,11 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     private fun showRoomEndedView() {
         locked_state_view.visibility = View.GONE
-        room_ended_view.visibility = View.VISIBLE
+        if (AudioRoomCommonUtils.isOwner(roomInfo?.role)) {
+            see_stats_footer.visibility = View.VISIBLE
+        } else {
+            room_ended_view.visibility = View.VISIBLE
+        }
         reply_in_chat.visibility = View.GONE
     }
 
@@ -1104,7 +1109,15 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             }
             return@setOnTouchListener false
         }
+        see_stats_btn.setOnClickListener {
+            showRoomStatsBottomsheet()
+        }
+    }
 
+    private fun showRoomStatsBottomsheet() {
+        roomInfo?.let {
+            RoomStatsBottomsheet.newInstance(it).show(childFragmentManager, RoomStatsBottomsheet::class.java.simpleName)
+        }
     }
 
     private fun launchCreatePoll() {

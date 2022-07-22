@@ -432,16 +432,18 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
             channelKey,MEMBER_LIMIT,getUID().toString(),roomChildListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToWatchParty(channelKey,watchPartyListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeRoomToMemberCount(channelKey,memberCountListener)
+    }
+
+    fun subscribeToPolls(roomId: String?,clubId : String?) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToPolls(roomId,clubId,pollsListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.subscribeToChatSettings(roomId, clubId, chatSettingsListener)
     }
 
-    fun subscribeToPolls(channelKey: String?,clubId : String?) {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToPolls(channelKey,clubId,pollsListener)
-    }
-
-    fun unSubscribeToPolls(channelKey: String?,clubId : String?) {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unSubscribeToPolls(channelKey,clubId,pollsListener)
+    fun unSubscribeToPolls(roomId: String?,clubId : String?) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unSubscribeToPolls(roomId,clubId,pollsListener)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.unsubscribeToChatSettings(roomId, clubId, chatSettingsListener)
     }
 
     fun unsubscribeToFirebase(channelKey: String?, clubId : String?,roomId: String?) {
@@ -449,8 +451,6 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToAudioRoomChild(channelKey,MEMBER_LIMIT,getUID().toString(),roomChildListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToWatchParty(channelKey,watchPartyListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unSubscribeRoomToMemberCount(channelKey,memberCountListener)
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-            ?.unsubscribeToChatSettings(roomId, clubId, chatSettingsListener)
     }
 
     fun updateWatchPartyPlayerInfo(roomId: String, playerInfo: WatchPartyPlayerInfo) {

@@ -19,13 +19,34 @@
             android:paddingBottom="@dimen/twenty_four_dp">
 
             <ImageView
-                android:id="@+id/edit_icon"
+                android:id="@+id/room_info_icon"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="24dp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
+                app:srcCompat="@drawable/ic_info_icon" />
+
+            <TextView
+                android:id="@+id/room_info"
+                style="@style/SpaceSemiBold16spWhiteNormal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:text="@string/room_details"
+                app:layout_constraintBottom_toBottomOf="@+id/room_info_icon"
+                app:layout_constraintStart_toEndOf="@+id/room_info_icon"
+                app:layout_constraintTop_toTopOf="@+id/room_info_icon" />
+
+            <ImageView
+                android:id="@+id/edit_icon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="24dp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/room_info"
                 app:srcCompat="@drawable/ic_edit_transparent_bg" />
 
             <TextView

@@ -17,6 +17,7 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
+        android:textFontWeight="700"
         style="@style/Space14spDangerRedBold"/>
 
     <TextView
@@ -30,6 +31,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/leave_button"
+        android:textFontWeight="700"
         style="@style/Space14spWhiteBold"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

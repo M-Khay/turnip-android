@@ -75,14 +75,14 @@
                 <ImageView
                     android:id="@+id/profile_icon"
                     android:layout_width="@dimen/fourteen_dp"
-                    android:layout_height="@dimen/fourteen_dp" />
+                    android:layout_height="@dimen/fourteen_dp"
+                    android:visibility="gone"/>
 
                 <TextView
                     android:id="@+id/channel_name"
                     style="@style/SpaceBold14spWhiteNormal"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/four_dp"
                     android:gravity="center"
                     android:maxWidth="@dimen/one_hundred_sixty_dp"
                     android:textFontWeight="700"
@@ -101,10 +101,10 @@
             <TextView
                 android:id="@+id/club_name"
                 style="@style/Rubik12spGreyMediumNormal"
+                android:lineSpacingExtra="2sp"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:maxWidth="@dimen/one_hundred_dp"
-                android:lineSpacingExtra="2sp"
                 android:lineHeight="@dimen/sixteen_dp"
                 android:singleLine="true"
                 android:textFontWeight="400"
@@ -142,6 +142,19 @@
                 style="@style/Rubik12spGreyMediumNormal"
                 android:textFontWeight="400"/>
 
+            <TextView
+                android:id="@+id/room_ended_tv"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:layout_constraintTop_toTopOf="@id/club_name"
+                app:layout_constraintBottom_toBottomOf="@+id/club_name"
+                app:layout_constraintStart_toEndOf="@id/dot"
+                style="@style/Rubik12spGreyMediumNormal"
+                android:lineSpacingExtra="2sp"
+                android:textFontWeight="400"
+                android:text="@string/room_ended"
+                android:visibility="gone"/>
+
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <HorizontalScrollView
@@ -156,45 +169,13 @@
                 android:layout_height="wrap_content">
 
                 <androidx.constraintlayout.widget.ConstraintLayout
-                    android:id="@+id/basic_info"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/sixteen_dp"
-                    android:layout_marginTop="@dimen/thirty_two_dp"
-
-                    android:visibility="gone"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent">
-
-                    <TextView
-                        android:id="@+id/basic_info_text"
-                        style="@style/SpaceBold16spWhiteNormal"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/room_details_text"
-                        android:textColor="@drawable/selector_text_color_white_70_opacity_white"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
-
-                    <ImageView
-                        android:id="@+id/room_detail_highlighter"
-                        android:layout_width="0dp"
-                        android:layout_height="2dp"
-                        android:layout_marginTop="@dimen/four_dp"
-                        android:src="@drawable/heading_underline_selector"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@id/basic_info_text" />
-                </androidx.constraintlayout.widget.ConstraintLayout>
-
-                <androidx.constraintlayout.widget.ConstraintLayout
                     android:id="@+id/registration"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/twenty_four_dp"
                     android:layout_marginTop="@dimen/thirty_two_dp"
                     android:visibility="gone"
-                    app:layout_constraintStart_toEndOf="@id/basic_info"
+                    app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent">
 
                     <TextView

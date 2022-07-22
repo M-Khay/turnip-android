@@ -377,9 +377,11 @@
     <string name="total_visits">Total Visits</string>
     <string name="most_tuned">Most tuned in at once</string>
     <string name="room_ended_chats">The room has ended. You can only view.</string>
-    <string name="room_ended">Uh oh! The room has ended 🤐</string>
+    <string name="room_ended_title">Uh oh! The room has ended 🤐</string>
     <string name="room_ended_message">This room was ended by the owner/admins. Thanks for tuning in 🎉. You can still go through chats and poll results.</string>
     <string name="stay_back">Stay back</string>
     <string name="ended">Ended</string>
+    <string name="room_details">Room Details</string>
+    <string name="room_ended">Room ended</string>
 
 </resources>

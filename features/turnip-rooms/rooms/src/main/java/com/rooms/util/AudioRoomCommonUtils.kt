@@ -13,6 +13,7 @@ import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.remote.data.StreamingAccount
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
+import com.rooms.util.Constants.ROOM_INFO_FIRST_VISIT
 import com.turnip.rooms_api.RoomManager
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
@@ -248,6 +249,15 @@ object AudioRoomCommonUtils {
         }
         return false
 
+    }
+
+    fun shouldShowRoomInfoSheet() : Boolean{
+        return if (Prefs.getBoolean(ROOM_INFO_FIRST_VISIT)) {
+            false
+        } else {
+            Prefs.putBoolean(ROOM_INFO_FIRST_VISIT,true)
+            true
+        }
     }
 
 }

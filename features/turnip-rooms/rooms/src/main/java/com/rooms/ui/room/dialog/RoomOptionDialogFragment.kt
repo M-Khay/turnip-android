@@ -28,6 +28,7 @@ class RoomOptionDialogFragment(
         fun viewAllFilesClicked()
         fun viewAllImagesClicked()
         fun onClickedViewAllPoll()
+        fun onRoomInfoClicked()
     }
 
     override fun onCreateView(
@@ -98,6 +99,11 @@ class RoomOptionDialogFragment(
 
         viewAllPoll.setOnClickListener {
             listener?.onClickedViewAllPoll()
+            dismiss()
+        }
+
+        room_info.setOnClickListener {
+            listener?.onRoomInfoClicked()
             dismiss()
         }
     }

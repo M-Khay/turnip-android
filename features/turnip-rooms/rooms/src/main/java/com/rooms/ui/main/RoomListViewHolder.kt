@@ -79,7 +79,7 @@ class AudioRoomsWithClubViewHolder(
             updateRegistrationDetails(data.registrationDetails)
             setUpOnClickListener(itemSelectedListener,shortInfo!!, data.club?._id, currentDestinationId, shareRoomIconSelectedListener)
             updateCardTags(data.watchParty,data.activePollList)
-            updateViewForStatus(data.status)
+            //updateViewForStatus(data.status)
         } else if (data is Room){
             val shortInfo = RoomShortInfo(data._id,data.name,data.inviteDynamicLink,data.thumbnailUrl,data.agoraChannel,data.joined)
             sendAudioRoomCardImpressionEvent(itemView.context, shortInfo, position, currentDestinationId,data.club?._id)
@@ -116,7 +116,7 @@ class AudioRoomsWithoutClubViewHolder(
             setUpOnClickListener(itemSelectedListener,shortInfo!!, data.club?._id, currentDestinationId, shareRoomIconSelectedListener)
             updateRoomCoverImageAudioRoom(data.details?.coverImageUrl)
             //updateCardTags(data.watchParty,data.activePollList)
-            updateViewForStatus(data.status)
+            //updateViewForStatus(data.status)
         } else if (data is Room){
             val shortInfo = RoomShortInfo(data._id,data.name,data.inviteDynamicLink,data.thumbnailUrl,data.agoraChannel,data.joined)
             sendAudioRoomCardImpressionEvent(itemView.context, shortInfo, position, currentDestinationId, data.club?._id)
@@ -427,6 +427,7 @@ class ChatRoomsWithoutClubViewHolder(
             //updateRegistrationDetailsWithoutClub(data.registrationDetails)
             setUpOnClickListenerChat(itemSelectedListener,shortInfo, data.club?._id, currentDestinationId, shareRoomIconSelectedListener)
             //updateCardTags(data.watchParty,data.activePollList)
+            updateViewForStatus(data.status)
         }
     }
 }

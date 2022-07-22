@@ -290,9 +290,51 @@
         android:text="@string/room_ended_chats"
         android:gravity="center"
         android:background="@color/turnipGreyBlack"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/see_stats_footer"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/see_stats_footer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:layout_marginBottom="@dimen/sixteen_dp"
+        android:background="@drawable/border_rounded_corner_16dp_grey_black"
+        android:padding="@dimen/twelve_dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        android:visibility="gone">
+
+
+        <TextView
+            android:id="@+id/see_stats_btn"
+            style="@style/SpaceBold14spWhiteNormal"
+            android:layout_width="@dimen/eighty_six_dp"
+            android:layout_height="@dimen/forty_dp"
+            android:layout_marginTop="@dimen/twenty_four_dp"
+            android:background="@drawable/background_rounded_corners_gray_black_16dp"
+            android:drawableStart="@drawable/ic_stats_white_small"
+            android:gravity="center"
+            android:padding="@dimen/twelve_dp"
+            android:text="Stats"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/desc_text" />
+
+        <TextView
+            style="@style/Rubik14spWhiteNormal"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/twelve_dp"
+            android:layout_marginEnd="@dimen/fourteen_dp"
+            android:text="The room has ended. Take a look at the stats 👉🏼"
+            app:layout_constraintEnd_toStartOf="@id/see_stats_btn"
+            app:layout_constraintStart_toStartOf="parent"/>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
 
     <include
         android:id="@+id/locked_state_view"

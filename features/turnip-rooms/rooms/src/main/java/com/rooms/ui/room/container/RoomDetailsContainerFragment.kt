@@ -37,10 +37,7 @@ import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.data.roomdetails.*
 import com.rooms.service.RoomService
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.bottomSheetDialog.ChangeAudioLobbySettingsDialogFragment
-import com.rooms.ui.bottomSheetDialog.ChangeChatSettingsDialogFragment
-import com.rooms.ui.bottomSheetDialog.ConfirmEndRoomClubBottomsheet
-import com.rooms.ui.bottomSheetDialog.RoomEndedBottomsheet
+import com.rooms.ui.bottomSheetDialog.*
 import com.rooms.ui.room.chat.RoomChatFragment
 import com.rooms.ui.room.details.RoomAudioLobbyFragment
 import com.rooms.ui.room.details.RoomDetailsArgs
@@ -463,6 +460,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                     setupFragments()
                     updateHeaderView()
                     loading_view.visibility = View.GONE
+                    showRoomInfoOnce()
                 }
                 is Loading -> {
                     loading_view.visibility = View.VISIBLE
@@ -512,6 +510,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                     setUpYoutubeView(it)
                 }
             })
+
         roomDetailsContainerViewModel.chatSettings.observe(
             viewLifecycleOwner,
             Observer {
@@ -539,8 +538,18 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     }
 
+    private fun showRoomInfoOnce() {
+        AudioRoomCommonUtils.shouldShowRoomInfoSheet()
+    }
+
     private fun updateHeaderView() {
-        leave.visibility = if (roomInfo?.isRoomEnded() == true || roomInfo?.roomType == RoomType.CHAT.value) View.GONE else View.VISIBLE
+        if (roomInfo?.isRoomEnded() == true) {
+            leave.visibility = View.GONE
+            room_ended_tv.visibility = View.VISIBLE
+            member_count.visibility = View.GONE
+        } else {
+            //leave.visibility = if (roomInfo?.roomType == RoomType.CHAT.value) View.GONE else View.VISIBLE
+        }
     }
 
     private fun checkForOpenPolls() {
@@ -602,8 +611,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 navigationArgs.thumbnail,
                 navigationArgs.clubId
             )
-            roomDetailsFragmentList.add(RoomInfoFragment.newInstance(navigationArgs.isNewelyCreatedRoom))
-            basic_info.visibility = View.VISIBLE
+//            roomDetailsFragmentList.add(RoomInfoFragment.newInstance(navigationArgs.isNewelyCreatedRoom))
+//            basic_info.visibility = View.VISIBLE
             // If its Audio Room type
             if (roomInfo?.roomType == RoomType.AUDIO.value) {
                 roomDetailsFragmentList.add(RoomAudioLobbyFragment.newInstance(mRoomDetailsArgs))
@@ -648,7 +657,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                         3 -> {
                             highlightSelectedPageHeader(3)
                         }
-                        4 -> highlightSelectedPageHeader(4)
                     }
                 }
             })
@@ -660,9 +668,9 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             }
             initFragmentHeaderView()
 
-            if (roomInfo?.roomEntryAllowed == true) {
-                viewPager.currentItem = 1
-            }
+//            if (roomInfo?.roomEntryAllowed == true) {
+//                viewPager.currentItem = 0
+//            }
         }
 
         setupView()
@@ -817,14 +825,14 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             if (i == selectedPage) {
                 highlighterList[i].isEnabled = true
                 textList[i].isSelected = true
-                if (i == 0) {
-                    // if the first page of view pager is selected don't show header.
-                    // Or if its  a chat room don't show header.
-                    header.visibility = View.INVISIBLE
-                } else {
-                    // header should only be visible in Audio rooms
-                    header.visibility = View.VISIBLE
-                }
+//                if (i == 0) {
+//                    // if the first page of view pager is selected don't show header.
+//                    // Or if its  a chat room don't show header.
+//                    header.visibility = View.INVISIBLE
+//                } else {
+//                    // header should only be visible in Audio rooms
+//                    header.visibility = View.VISIBLE
+//                }
             } else {
                 highlighterList[i].isEnabled = false
                 textList[i].isSelected = false
@@ -836,24 +844,21 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     private fun setupNavigatonHeaderForAudioRooms() {
         val headerList = mutableListOf<View>()
 
-        headerList.add(basic_info)
         headerList.add(registration)
         headerList.add(payments)
         headerList.add(donations)
         headerList.add(leaderboard)
 
 
-        highlighterList.add(0, room_detail_highlighter)
-        highlighterList.add(1, registration_highlighter)
-        highlighterList.add(2, payments_highlighter)
-        highlighterList.add(3, donation_highlighter)
-        highlighterList.add(4, leaderboard_highlighter)
+        highlighterList.add(0, registration_highlighter)
+        highlighterList.add(1, payments_highlighter)
+        highlighterList.add(2, donation_highlighter)
+        highlighterList.add(3, leaderboard_highlighter)
 
-        textList.add(0, basic_info_text)
-        textList.add(1, registration_text)
-        textList.add(2, chat_text_header)
-        textList.add(3, donation_text_header)
-        textList.add(4, leaderboard_text_header)
+        textList.add(0, registration_text)
+        textList.add(1, chat_text_header)
+        textList.add(2, donation_text_header)
+        textList.add(3, leaderboard_text_header)
 
         setupHeaderOnClickListener(headerList)
     }
@@ -861,18 +866,15 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     private fun setupNavigatonHeaderForChatRooms() {
         val headerList = mutableListOf<View>()
 
-        headerList.add(basic_info)
         headerList.add(payments)
         headerList.add(leaderboard)
 
 
-        highlighterList.add(0, room_detail_highlighter)
-        highlighterList.add(1, payments_highlighter)
-        highlighterList.add(2, leaderboard_highlighter)
+        highlighterList.add(0, payments_highlighter)
+        highlighterList.add(1, leaderboard_highlighter)
 
-        textList.add(0, basic_info_text)
-        textList.add(1, chat_text_header)
-        textList.add(2, leaderboard_text_header)
+        textList.add(0, chat_text_header)
+        textList.add(1, leaderboard_text_header)
 
         setupHeaderOnClickListener(headerList)
     }
@@ -898,11 +900,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 3 -> {
                     headerList[3].setOnClickListener {
                         viewPager.currentItem = 3
-                    }
-                }
-                4 -> {
-                    headerList[4].setOnClickListener {
-                        viewPager.currentItem = 4
                     }
                 }
             }
@@ -1017,6 +1014,12 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         }
     }
 
+    override fun onRoomInfoClicked() {
+        roomInfo?.let {
+            RoomInfoFragment.newInstance(navigationArgs.isNewelyCreatedRoom,it).show(childFragmentManager, RoomInfoFragment::class.java.simpleName)
+        }
+    }
+
     private val audioRoomSettingListener = object :
         ChangeAudioLobbySettingsDialogFragment.AudioRoomSettingListener {
         override fun onDoneClicked(audienceEnabled: Boolean) {
@@ -1093,7 +1096,9 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         roomInfo?.let {
             it.status = RoomState.ENDED.value
             roomDetailsContainerViewModel.updateRoomData(it)
-            disconnectAudioChannel()
+            if (it.isChatRoom().not()) {
+                disconnectAudioChannel()
+            }
             showRoomEndedBottomsheet(it)
         }
     }

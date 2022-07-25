@@ -39,6 +39,7 @@
             android:id="@+id/originalZap"
             android:layout_width="@dimen/seventy_eight_dp"
             android:layout_height="@dimen/seventy_eight_dp"
+
             android:layout_marginTop="@dimen/eight_dp"
             android:adjustViewBounds="true"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -56,6 +57,17 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
             android:text="@string/view_main_zap"/>
+
+        <ImageView
+            android:id="@+id/deletedZapView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:layout_marginTop="@dimen/eight_dp"
+            android:adjustViewBounds="true"
+            android:src="@drawable/ic_deleted_parent_zap"
+            app:layout_constraintTop_toBottomOf="@id/date" />
+
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

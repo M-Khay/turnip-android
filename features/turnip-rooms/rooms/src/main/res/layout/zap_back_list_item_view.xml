@@ -8,7 +8,6 @@
         android:id="@+id/turnipZapView"
         bind:zapDetails="@{zapDetails}"/>
 
-
     <data>
         <variable
             name="zapDetails"

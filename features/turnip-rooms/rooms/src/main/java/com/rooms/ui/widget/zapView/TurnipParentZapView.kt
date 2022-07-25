@@ -87,7 +87,9 @@ class TurnipParentZapView @JvmOverloads constructor(
             binding.originalZap.visibility = View.GONE
             binding.deletedZapView.visibility = View.VISIBLE
             binding.zapBack.visibility = View.GONE
-
+            Glide.with(context).load(R.drawable.ic_deleted_parent_zap)
+                .transform( RoundedCorners(48))
+                .into(binding.deletedZapView)
         }
 
     }

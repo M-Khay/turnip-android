@@ -6,7 +6,7 @@
     android:paddingBottom="@dimen/twenty_dp"
     android:paddingStart="@dimen/sixteen_dp"
     android:paddingEnd="@dimen/sixteen_dp"
-    android:background="@color/turnipGreyDarkest"
+    android:background="@drawable/background_rounded_corners_gray_darkest_16dp"
     android:layout_height="wrap_content">
 
     <ImageView

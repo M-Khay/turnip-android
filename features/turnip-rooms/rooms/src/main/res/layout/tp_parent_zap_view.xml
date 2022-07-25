@@ -7,7 +7,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/turnipGreyNewDarkest"
-        android:padding="@dimen/sixteen_dp">
+        >
 
         <ImageView
             android:id="@+id/userImage"
@@ -72,7 +72,6 @@
                 android:layout_marginTop="@dimen/eight_dp"
                 android:layout_marginBottom="@dimen/sixty_dp"
                 android:adjustViewBounds="true"
-
                 android:src="@drawable/ic_deleted_parent_zap"
                 app:layout_constraintTop_toBottomOf="@id/date" />
 

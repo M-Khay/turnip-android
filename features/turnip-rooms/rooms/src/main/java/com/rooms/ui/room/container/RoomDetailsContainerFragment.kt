@@ -420,7 +420,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
 
     fun onLeaveClicked() {
-        if (AudioRoomCommonUtils.isOwner(roomInfo?.role)) {
+        if (AudioRoomCommonUtils.isAuthorisedToEndRoom(roomInfo?.permissions)) {
             val params = leave.layoutParams as ViewGroup.MarginLayoutParams
             LeaveRoomDialogFragment(params.rightMargin,params.topMargin).show(childFragmentManager, tag)
         } else {

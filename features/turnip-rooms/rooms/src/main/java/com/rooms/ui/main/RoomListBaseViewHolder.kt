@@ -54,16 +54,22 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
         itemView.findViewById<TextView>(R.id.club_name).text = clubName
     }
 
-    fun updateMemberJoinedText(memberCount: Int?, joined: Boolean?) {
-        if (memberCount ?: 0 > 0) {
-            itemView.room_member_count.text =
-                when (memberCount) {
-                    1 -> if (joined == true) "You are inside " else "1 person inside"
-                    2 -> if (joined == true) "You and ${memberCount - 1} other inside" else "${memberCount} people inside"
-                    else -> if (joined == true) "You and ${memberCount ?: 1 - 1} others inside" else "${memberCount} people inside"
-                }
-        } else {
-            itemView.room_member_count.text = "No one's inside"
+    fun updateMemberJoinedText(memberCount: Int?, joined: Boolean?, isEnded: Boolean) {
+        when {
+            memberCount ?: 0 > 0 -> {
+                itemView.room_member_count.text =
+                    when (memberCount) {
+                        1 -> if (joined == true) "You are inside " else "1 person inside"
+                        2 -> if (joined == true) "You and ${memberCount - 1} other inside" else "${memberCount} people inside"
+                        else -> if (joined == true) "You and ${memberCount ?: 1 - 1} others inside" else "${memberCount} people inside"
+                    }
+            }
+            isEnded.not() -> {
+                itemView.room_member_count.text = "No one's inside"
+            }
+            else -> {
+                itemView.room_member_count.visibility = View.GONE
+            }
         }
         itemView.room_joined_indicator.visibility = if (joined == true) View.VISIBLE else View.GONE
     }
@@ -99,6 +105,15 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
         } else {
             itemView.findViewById<View>(R.id.live_tag).visibility = View.VISIBLE
             itemView.findViewById<View>(R.id.ended_date_tv).visibility = View.GONE
+        }
+    }
+
+    fun updateVisitsCounterForEnded(context: Context, status: String) {
+        if (status == RoomState.ENDED.value) {
+            itemView.visits_count.text = context.getString(R.string.x_visits,0)
+            itemView.visits_count.visibility = View.VISIBLE
+        } else {
+            itemView.visits_count.visibility = View.GONE
         }
     }
 

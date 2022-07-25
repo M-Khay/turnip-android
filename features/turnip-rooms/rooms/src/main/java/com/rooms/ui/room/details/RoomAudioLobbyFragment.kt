@@ -459,13 +459,19 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         if (room_ended_view.parent != null) {
             room_ended_view.inflate()
         }
-        see_stats_cta.setOnClickListener {
-            showRoomStatsBottomsheet()
-        }
-        see_stats_btn.setOnClickListener {
-            showRoomStatsBottomsheet()
-        }
+        if (AudioRoomCommonUtils.isAuthorisedToEndRoom(roomInfo?.permissions)) {
 
+            see_stats_cta.setOnClickListener {
+                showRoomStatsBottomsheet()
+            }
+            see_stats_btn.setOnClickListener {
+                showRoomStatsBottomsheet()
+            }
+        } else {
+            see_stats_cta.visibility = View.GONE
+            see_stats_footer.visibility = View.GONE
+        }
+        
     }
 
     private fun showRoomStatsBottomsheet() {

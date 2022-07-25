@@ -92,7 +92,7 @@ class RoomListAdapter(
                             R.layout.fragment_room_list_all_room_without_club_item,
                             parent,
                             false
-                        ),
+                        ),context,
                     {
                         roomListItemSelectedListener.onRoomSelected(it, false)
                     }, { name, inviteDynamicLink ->

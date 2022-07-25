@@ -10,6 +10,7 @@ import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import com.rooms.firebaseDatabase.data.PollInfoData
 import com.rooms.network.data.roomList.Room
+import com.rooms.network.data.roomdetails.RoomState
 import com.rooms.network.data.roomhome.RoomShortInfo
 import com.rooms.network.data.roomhome.RoomsActivity
 import com.rooms.ui.room.polls.PollSelectionListener
@@ -36,8 +37,10 @@ import gg.turnip.analytics.Property
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.RandomUtils.dpToPx
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.live
+import kotlinx.android.synthetic.main.fragment_room_list_all_room_without_club_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_header_item.view.*
 import kotlinx.android.synthetic.main.item_home_poll_item.view.*
+import kotlinx.android.synthetic.main.item_home_poll_item.view.title_container
 import kotlinx.android.synthetic.main.item_home_poll_view.view.*
 import kotlinx.android.synthetic.main.item_poll_view.view.creator_avi
 import kotlinx.android.synthetic.main.item_poll_view.view.creator_name
@@ -73,7 +76,7 @@ class AudioRoomsWithClubViewHolder(
             loadThumbnail(data.thumbnailUrl)
             updateRoomName(data.name)
             updateClubName(data.club?.name)
-            updateMemberJoinedText(data.memberCount,data.room?.joined)
+            updateMemberJoinedText(data.memberCount,data.room?.joined,false)
             updateEventDetailsView(data.details)
             updateRoomCoverImageAudioRoom(data.details?.coverImageUrl)
             updateRegistrationDetails(data.registrationDetails)
@@ -86,7 +89,7 @@ class AudioRoomsWithClubViewHolder(
             loadThumbnail(data.thumbnailUrl)
             updateRoomName(data.name)
             updateClubName(data.club?.name)
-            updateMemberJoinedText(data.publisherCount + data.audienceCount,data.joined)
+            updateMemberJoinedText(data.publisherCount + data.audienceCount,data.joined,false)
             updateRoomCoverImageAudioRoom(data.details?.coverImageUrl)
             updateEventDetailsView(data.details)
             updateRegistrationDetails(data.registrationDetails)
@@ -100,6 +103,7 @@ class AudioRoomsWithClubViewHolder(
 
 class AudioRoomsWithoutClubViewHolder(
     itemView: View,
+    val context: Context,
     val itemSelectedListener: (roomSelected: RoomSelected) -> Unit,
     val shareRoomIconSelectedListener: (roomName: String, inviteDynamicLink: String) -> Unit
 ) : RoomListBaseViewHolder(itemView) {
@@ -110,7 +114,7 @@ class AudioRoomsWithoutClubViewHolder(
             sendAudioRoomCardImpressionEvent(itemView.context, shortInfo, position, currentDestinationId,data.club?._id)
             loadThumbnail(data.thumbnailUrl)
             updateRoomName(data.name)
-            updateMemberJoinedText(data.memberCount,data.room?.joined)
+            updateMemberJoinedText(data.memberCount,data.room?.joined,false)
             updateEventDetailsView(data.details)
             updateRegistrationDetailsWithoutClub(data.registrationDetails)
             setUpOnClickListener(itemSelectedListener,shortInfo!!, data.club?._id, currentDestinationId, shareRoomIconSelectedListener)
@@ -122,14 +126,14 @@ class AudioRoomsWithoutClubViewHolder(
             sendAudioRoomCardImpressionEvent(itemView.context, shortInfo, position, currentDestinationId, data.club?._id)
             loadThumbnail(data.thumbnailUrl)
             updateRoomName(data.name)
-            updateMemberJoinedText(data.publisherCount + data.audienceCount,data.joined)
+            updateMemberJoinedText(data.publisherCount + data.audienceCount,data.joined,data.status == RoomState.ENDED.value)
             updateEventDetailsView(data.details)
             updateRegistrationDetailsWithoutClub(data.registrationDetails)
             setUpOnClickListener(itemSelectedListener,shortInfo, data.club?._id, currentDestinationId, shareRoomIconSelectedListener)
             updateRoomCoverImageAudioRoom(data.details?.coverImageUrl)
             //updateCardTags(data.watchParty,data.activePollList)
             updateViewForStatus(data.status)
-
+            updateVisitsCounterForEnded(context,data.status)
         }
     }
 

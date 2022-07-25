@@ -383,5 +383,6 @@
     <string name="ended">Ended</string>
     <string name="room_details">Room Details</string>
     <string name="room_ended">Room ended</string>
+    <string name="x_visits">%s Visits</string>
 
 </resources>

@@ -8,9 +8,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
-import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
-import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
-import com.rooms.network.data.clubsettings.UpdateClubRequestBody
+import com.rooms.network.data.clubsettings.*
 import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.remote.ApiClient
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
@@ -60,6 +58,11 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
     private val _leaveClubResponse: MutableLiveData<StatefulResult<Any>> =
         MutableLiveData()
     val leaveClubResponse: LiveData<StatefulResult<Any>> get() = _leaveClubResponse
+
+    //update club Notifications
+    private val _updateClubResponse: MutableLiveData<StatefulResult<Any>> =
+        MutableLiveData()
+    val updateClubResponse: LiveData<StatefulResult<Any>> get() = _updateClubResponse
 
 
     fun getClubDetails(clubId: String) {
@@ -172,5 +175,22 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
             }
         }
     }
+
+    fun updateClubNotificationSetting(_id: String, currentSelection: NotificationType) {
+        scope.launch(ApiConstant.context) {
+            try {
+                val data =
+                    StatefulResponseHandler(_updateClubResponse) {
+                        repository.updateClubSubscription(_id, ClubNotificationsRequest(currentSelection.name))
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("fetchMemberList", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/clubs/{clubId}/members")
+
+            }
+        }    }
 
 }

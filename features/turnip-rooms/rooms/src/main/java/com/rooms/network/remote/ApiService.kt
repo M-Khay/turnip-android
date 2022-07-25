@@ -4,9 +4,7 @@ import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.audit.AuditDataResponse
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
-import com.rooms.network.data.clubsettings.UpdateClubBannerRequest
-import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
-import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
+import com.rooms.network.data.clubsettings.*
 import com.rooms.network.data.createroom.CreateRoomResponse
 import com.rooms.network.data.donation.GetDonationResponse
 import com.rooms.network.data.donation.SendDonationRequest
@@ -314,6 +312,12 @@ interface ApiService {
     suspend fun deletePoll(
         @Path("pollId") pollId: String
     ): Response<Any>
+
+    @POST(ApiConstant.UPDATE_CLUB_NOTIFICATION)
+    suspend fun updateClubSubscription(
+        @Path("clubId") clubId: String,
+        @Body subscriptionType: ClubNotificationsRequest,
+    ) : Response<Any>
 
 }
 

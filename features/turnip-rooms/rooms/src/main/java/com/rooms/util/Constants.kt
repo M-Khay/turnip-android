@@ -107,6 +107,7 @@ object Coachmark {
 
     const val COACHMARK_1_ROOM_ONBOARDING = "coachmark_1_room_onboarding"
     const val COACHMARK_2_AUDIO_ISSUES = "coachmark_3_audio_issues"
+    const val COACHMARK_CLUB_NOTIFICATIONS = "coachmark_club_notifications"
 
     fun showCoachmark(coachMarkName: String): Boolean {
         val isuserLoggedIn = AuthUtils.isUserTokenPresent()

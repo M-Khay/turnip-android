@@ -1,14 +1,6 @@
 package com.rooms.ui.coachmark
 
-import android.app.Dialog
 import android.content.Context
-import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
-import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.LifecycleOwner
 import com.example.rooms_ui.R
 import com.skydoves.balloon.Balloon

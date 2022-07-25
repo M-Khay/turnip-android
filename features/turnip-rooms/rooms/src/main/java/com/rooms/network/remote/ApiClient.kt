@@ -5,11 +5,8 @@ import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
+import com.rooms.network.data.clubsettings.*
 import com.rooms.network.data.editClub.ClubBannerUploadUrlRequest
-import com.rooms.network.data.clubsettings.ClubImageUploadUrlRequest
-import com.rooms.network.data.clubsettings.UpdateClubBannerRequest
-import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
-import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.donation.SendDonationRequest
 import com.rooms.network.data.editroom.*
 import com.rooms.network.data.poll.AddPollData
@@ -256,6 +253,8 @@ class ApiClient(context: Context) {
     suspend fun getPollSummary(pollId: String) = apiService.getPollSummary(pollId)
 
     suspend fun deletePoll(pollId: String) = apiService.deletePoll(pollId)
+
+    suspend fun updateClubSubscription( clubId: String,request : ClubNotificationsRequest) = apiService.updateClubSubscription(clubId,request)
 
 }
 

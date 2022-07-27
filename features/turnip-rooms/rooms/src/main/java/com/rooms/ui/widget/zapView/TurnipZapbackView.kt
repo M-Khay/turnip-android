@@ -72,18 +72,14 @@ class TurnipZapbackView @JvmOverloads constructor(
             .circleCrop()
             .into(binding.userImage)
 
-        binding.zapBack.visibility = View.VISIBLE
-
-
-
-        if (zapBackDetails.parentZapId != null) {
-            binding.zappedUsername.text = zapBackDetails.parentZapId.userUsername
-            Glide.with(context).load(zapBackDetails.parentZapId.userProfilePic)
+        if (zapBackDetails.parentZapDetails != null) {
+            binding.zappedUsername.text = zapBackDetails.parentZapDetails.userUsername
+            Glide.with(context).load(zapBackDetails.parentZapDetails.userProfilePic)
                 .circleCrop()
                 .into(binding.zappedUserImage)
 
-            if (zapBackDetails.parentZapId.deleted == false) {
-                Glide.with(context).load(zapBackDetails.parentZapId.imageUrl)
+            if (zapBackDetails.parentZapDetails.deleted == false) {
+                Glide.with(context).load(zapBackDetails.parentZapDetails.imageUrl)
                     .transform(CenterCrop(), RoundedCorners(48))
                     .into(binding.originalZap)
             } else {
@@ -109,7 +105,14 @@ class TurnipZapbackView @JvmOverloads constructor(
         val initialOriginalZapWidth = (width * .36).toInt()
 //
         zapBack.layoutParams.width = initialZapBackWidth
+        zapBack.layoutParams.height = initialZapBackWidth
         originalZap.layoutParams.width = initialOriginalZapWidth
+        originalZap.layoutParams.height = initialOriginalZapWidth
+
+//        zapBack.updateLayoutParams {
+//            width = initialZapBackWidth
+//            height = initialZapBackWidth
+//        }
 
 
         originalZapWidth = binding.originalZap.layoutParams.width
@@ -137,7 +140,7 @@ class TurnipZapbackView @JvmOverloads constructor(
             Handler(
                 Looper.getMainLooper()
             ).postDelayed({
-                if (it.layoutParams.height > 120) {
+                if (it.layoutParams.height > originalZapWidth - 10 && zapBackDetails.parentZapDetails.deleted == false) {
                     binding.viewOriginalZap.visibility = View.VISIBLE
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                         binding.viewOriginalZap.elevation = 5f
@@ -164,12 +167,13 @@ class TurnipZapbackView @JvmOverloads constructor(
             Glide.with(context).load(zapBackDetails.imageUrl)
                 .transform(CenterCrop(), RoundedCorners(48))
                 .into(binding.zapBack)
+
             if (zapDetails.userId == Prefs.getString(USER_ID))
                 binding.zapOptions.visibility = View.VISIBLE
             else {
                 binding.zapOptions.visibility = View.GONE
-
             }
+
 
             binding.zapOptions.setOnClickListener {
                 if (deleteZapContainer.visibility == View.VISIBLE) {
@@ -183,9 +187,9 @@ class TurnipZapbackView @JvmOverloads constructor(
             Glide.with(context).load(R.drawable.ic_deleted_zap_back)
                 .transform(RoundedCorners(48))
                 .into(binding.zapBack)
-//            binding.zapBack.setBackgroundResource(R.drawable.ic_deleted_zap_back)
             binding.postZapBack.visibility = View.GONE
         }
+        binding.zapBackCount.visibility = View.GONE
         fetchZapBackCounts(zapBackDetails)
     }
 
@@ -202,8 +206,8 @@ class TurnipZapbackView @JvmOverloads constructor(
         OnCompleteListener<DataSnapshot> { zapBackDetails ->
             try {
                 zapBackDetails.result?.getValue(ZapBackCountDetails::class.java)?.let { info ->
-
                     if (info.zapBackCount > 0) {
+                        binding.zapBackCount.visibility = View.VISIBLE
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                             binding.zapBackCount.setTextAppearance(R.style.Rubik14spWhiteNormal)
                         }
@@ -214,18 +218,6 @@ class TurnipZapbackView @JvmOverloads constructor(
                         }
                         binding.zapBackCount.setCompoundDrawablesWithIntrinsicBounds(
                             R.drawable.ic_zap_icon_active,
-                            0,
-                            0,
-                            0
-                        )
-
-                    } else {
-                        binding.zapBackCount.text = "No Zaps Yet"
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                            binding.zapBackCount.setTextAppearance(R.style.Rubik14spGreyMediumNormal)
-                        }
-                        binding.zapBackCount.setCompoundDrawablesWithIntrinsicBounds(
-                            R.drawable.ic_zap_icon_inactive,
                             0,
                             0,
                             0
@@ -246,10 +238,7 @@ class TurnipZapbackView @JvmOverloads constructor(
 
         val slideAnimator = ValueAnimator
             .ofInt(initialLength, finalLength)
-            .setDuration(500);
-
-        /* We use an update listener which listens to each tick
-         * and manually updates the height of the view  */
+            .setDuration(300);
 
         slideAnimator.addUpdateListener {
             val value = it.getAnimatedValue() as Int

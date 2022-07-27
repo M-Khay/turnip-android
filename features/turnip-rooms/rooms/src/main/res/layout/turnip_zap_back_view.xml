@@ -27,17 +27,30 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:text="@string/room_cover" />
 
+        <TextView
+            android:id="@+id/zappedtv"
+            style="@style/RubikSemiBold14spWhite"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/four_dp"
+            app:layout_constraintStart_toEndOf="@id/name"
+            app:layout_constraintTop_toTopOf="parent"
+            android:text="Zapped" />
+
+
         <ImageView
             android:id="@+id/zappedUserImage"
             android:layout_width="@dimen/sixteen_dp"
+            android:layout_marginTop="@dimen/two_dp"
             android:layout_height="@dimen/sixteen_dp"
+            android:src="@drawable/ic_turnip_heart"
             android:layout_marginStart="@dimen/four_dp"
-            app:layout_constraintStart_toEndOf="@id/name"
+            app:layout_constraintStart_toEndOf="@id/zappedtv"
             app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
             android:id="@+id/zappedUsername"
-            style="@style/RubikSemiBold14spWhite"
+            style="@style/Rubik14spWhiteNormal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/two_dp"
@@ -77,6 +90,7 @@
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/originZapContainer"
                 android:layout_width="wrap_content"
+                android:background="@drawable/background_rounded_corner_16dp_black"
                 android:layout_height="wrap_content"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -115,6 +129,7 @@
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="wrap_content"
                 android:id="@+id/zapBackContainer"
+                android:background="@drawable/background_rounded_corner_16dp_black"
                 android:layout_height="wrap_content"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -122,29 +137,15 @@
 
                 <ImageView
                     android:id="@+id/zapBack"
-                    android:layout_width="200dp"
+                    android:layout_width="240dp"
                     android:layout_height="0dp"
                     android:layout_marginTop="@dimen/eight_dp"
                     android:adjustViewBounds="true"
-                    android:scaleType="fitXY"
-                    app:layout_constraintDimensionRatio="1:1"
+                    app:layout_constraintDimensionRatio="h,1:1"
                     app:layout_constraintStart_toStartOf="parent"
                     tools:src="@drawable/dummy" />
             </androidx.constraintlayout.widget.ConstraintLayout>
 
-            <androidx.constraintlayout.widget.Guideline
-                android:id="@+id/zapBackGudideLine"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                app:layout_constraintGuide_percent="0.7291667" />
-
-            <androidx.constraintlayout.widget.Guideline
-                android:id="@+id/originalZapGuideline"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                app:layout_constraintGuide_percent="0.63" />
         </androidx.constraintlayout.widget.ConstraintLayout>
 
 
@@ -169,8 +170,22 @@
             android:layout_marginTop="@dimen/sixteen_dp"
             android:drawableLeft="@drawable/ic_zap_icon_inactive"
             android:drawablePadding="4dp"
+            android:visibility="gone"
             android:text="@string/no_zaps_yet"
             app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/zapImageContainer" />
+
+        <TextView
+            android:id="@+id/zapDepth"
+            style="@style/Rubik14spOrangeNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|left"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:drawablePadding="4dp"
+            android:layout_marginStart="@dimen/sixteen_dp"
+            android:text="@string/zaps_depth"
+            app:layout_constraintStart_toEndOf="@id/zapBackCount"
             app:layout_constraintTop_toBottomOf="@id/zapImageContainer" />
 
         <include

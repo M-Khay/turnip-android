@@ -60,6 +60,7 @@ class TurnipParentZapView @JvmOverloads constructor(
             .circleCrop()
             .into(binding.userImage)
 
+        binding.zapBackCount.visibility = View.GONE
         fetchZapBackCounts(zapDetails)
 
         if (zapDetails.deleted == false) {
@@ -88,7 +89,7 @@ class TurnipParentZapView @JvmOverloads constructor(
             binding.deletedZapView.visibility = View.VISIBLE
             binding.zapBack.visibility = View.GONE
             Glide.with(context).load(R.drawable.ic_deleted_parent_zap)
-                .transform( RoundedCorners(48))
+                .transform(RoundedCorners(48))
                 .into(binding.deletedZapView)
         }
 
@@ -108,6 +109,7 @@ class TurnipParentZapView @JvmOverloads constructor(
             try {
                 zapBackDetails.result?.getValue(ZapBackCountDetails::class.java)?.let { info ->
                     if (info.zapBackCount > 0) {
+                        binding.zapBackCount.visibility = View.VISIBLE
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                             binding.zapBackCount.setTextAppearance(R.style.Rubik14spWhiteNormal)
                         }
@@ -122,19 +124,6 @@ class TurnipParentZapView @JvmOverloads constructor(
                             0,
                             0
                         )
-//                        binding.zapBackCount.setCompoundDrawables(context.resources.getDrawable(R.drawable.ic_zap_icon_active),0,0,0)
-                    } else {
-                        binding.zapBackCount.text = "No Zaps Yet"
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                            binding.zapBackCount.setTextAppearance(R.style.Rubik14spGreyMediumNormal)
-                        }
-                        binding.zapBackCount.setCompoundDrawablesWithIntrinsicBounds(
-                            R.drawable.ic_zap_icon_inactive,
-                            0,
-                            0,
-                            0
-                        )
-
                     }
                 }
             } catch (e: java.lang.Exception) {

@@ -140,6 +140,9 @@ class ApiClient(context: Context) {
         apiService.deleteZap(zapId)
 
 
+    suspend fun getAllZapInDepthOf(zapId: String) =
+        apiService.getAllZapInDepthOfZap(zapId)
+
     suspend fun getAllZapBackForZap(zapId: String) =
         apiService.getAllZapBackForZap(zapId)
 

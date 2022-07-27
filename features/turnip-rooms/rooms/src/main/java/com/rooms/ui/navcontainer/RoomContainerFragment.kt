@@ -35,6 +35,7 @@ class RoomContainerFragment : Fragment(), ActivityCompat.OnRequestPermissionsRes
     private val viewModel: StreamerSharedViewModel by activityViewModels()
     private var mNavController: NavController? = null
     var navHostFragment : NavHostFragment? = null
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?

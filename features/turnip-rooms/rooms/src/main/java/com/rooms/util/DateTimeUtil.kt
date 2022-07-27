@@ -101,19 +101,19 @@ object DateTimeUtil {
     }
 
 
-    fun getFormattedDateAndTimeAsHoursAgo(neededTimeMilis: Long?): String {
-        neededTimeMilis?.let {
-
+    fun getFormattedDateAndTimeAsHoursAgo(neededTimeSeconds: Long?): String {
+        val neededTimeInMilliseconds = neededTimeSeconds?.times(1000)
+        neededTimeInMilliseconds?.let {
             val nowTime = Calendar.getInstance()
             val neededTime = Calendar.getInstance()
-            neededTime.timeInMillis = neededTimeMilis
+            neededTime.timeInMillis = neededTimeInMilliseconds
             return if (neededTime[Calendar.YEAR] == nowTime[Calendar.YEAR]) {
                 if (neededTime[Calendar.MONTH] == nowTime[Calendar.MONTH]) {
                     when {
                         nowTime[Calendar.DATE] == neededTime[Calendar.DATE] -> {
                             //here return like "Today at 12:00"
                             val cal = Calendar.getInstance(Locale.ENGLISH)
-                            cal.timeInMillis = neededTimeMilis
+                            cal.timeInMillis = neededTimeInMilliseconds
                             val am_pm = cal.get(Calendar.AM_PM)
 
                             "${
@@ -156,7 +156,6 @@ object DateTimeUtil {
                     } ago"
                 }
             } else {
-
                 val yearAgo = nowTime[Calendar.YEAR] - neededTime[Calendar.YEAR]
                 //here return like "May 31, 12:00"
                 "$yearAgo ${

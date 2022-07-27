@@ -42,7 +42,7 @@ import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_zap.*
 import okhttp3.ResponseBody
 
-class AllZapListFragment : BaseNavFragment() {
+open class AllZapListFragment : BaseNavFragment() {
 
     val allZapListViewMode: AllZapListFragmentViewModel by viewModels({ requireParentFragment() })
 
@@ -155,13 +155,13 @@ class AllZapListFragment : BaseNavFragment() {
     private val zapBackClickListener = object : OnZapItemClickListener<ZapDetails> {
         override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
             val userUpdatedZap = ZapBackDetails()
-            userUpdatedZap.parentZapId = data
-            userUpdatedZap.clubId = data.clubId
-            userUpdatedZap.type = ZapType.ZAPBACK.type
-            userUpdatedZap.userUsername = Prefs.getString(USER_NAME)
-            userUpdatedZap.userId = Prefs.getString(USER_ID)
-            (rvZaps.adapter as ZapListAdapter).addNewZap(userUpdatedZap)
-            rvZaps.scrollToPosition(0)
+//            userUpdatedZap.parentZapId = data
+//            userUpdatedZap.clubId = data.clubId
+//            userUpdatedZap.type = ZapType.ZAPBACK.type
+//            userUpdatedZap.userUsername = Prefs.getString(USER_NAME)
+//            userUpdatedZap.userId = Prefs.getString(USER_ID)
+//            (rvZaps.adapter as ZapListAdapter).addNewZap(userUpdatedZap)
+//            rvZaps.scrollToPosition(0)
 
             selectedZapId = data._id
             openImagePickerView()
@@ -249,6 +249,8 @@ class AllZapListFragment : BaseNavFragment() {
                     doneButtonText = "DONE"
                     isShowCamera = false
                     isIncludeVideo = false
+                    isIncludeAnimation = true
+
                     // done button text
                 }
             )

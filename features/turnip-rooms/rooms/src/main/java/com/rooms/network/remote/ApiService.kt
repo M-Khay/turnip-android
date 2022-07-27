@@ -349,6 +349,11 @@ interface ApiService {
         @Path("zapId") zapId: String
     ): Response<AllZapBackListResponse>
 
+ @GET(ApiConstant.GET_ALL_ZAP_IN_DEPTH_OF_ZAP)
+    suspend fun getAllZapInDepthOfZap(
+        @Path("zapId") zapId: String
+    ): Response<AllZapInDepthOfZapResponse>
+
 
 }
 

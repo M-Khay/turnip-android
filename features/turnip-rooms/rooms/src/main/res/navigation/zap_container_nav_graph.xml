@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/zap_container_nav_graph"
+    app:startDestination="@id/homeAllZapListFragment">
+
+    <fragment
+        android:id="@+id/homeAllZapListFragment"
+        android:name="com.rooms.ui.home.HomeAllZapListFragment"
+        android:label="HomeAllZapListFragment" >
+        <action
+            android:id="@+id/action_homeAllZapListFragment_to_homeAllZapListInDepthOfZapFragment"
+            app:destination="@id/homeAllZapListInDepthOfZapFragment" />
+        <action
+            android:id="@+id/action_homeAllZapListFragment_to_homeAllZapBackListFragment"
+            app:destination="@id/homeAllZapBackListFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/homeAllZapListInDepthOfZapFragment"
+        android:name="com.rooms.ui.home.HomeAllZapListInDepthOfZapFragment"
+        android:label="HomeAllZapListInDepthFragment"
+        tools:layout="@layout/fragment_home_all_zap_list_in_depth_of_zap" >
+        <argument
+            android:name="zapId"
+            app:argType="string" />
+        <argument
+            android:name="clubId"
+            app:argType="string" />
+        <action
+            android:id="@+id/action_homeAllZapListInDepthOfZapFragment_to_homeAllZapBackListFragment"
+            app:destination="@id/homeAllZapBackListFragment" />
+        <action
+            android:id="@+id/action_homeAllZapListInDepthOfZapFragment_self"
+            app:destination="@id/homeAllZapListInDepthOfZapFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/homeAllZapBackListFragment"
+        android:name="com.rooms.ui.home.HomeAllZapBackListFragment"
+        android:label="HomeAllZapBackListFragment" >
+        <argument
+            android:name="zapId"
+            app:argType="string" />
+        <argument
+            android:name="clubId"
+            app:argType="string" />
+        <action
+            android:id="@+id/action_homeAllZapBackListFragment_to_homeAllZapListInDepthOfZapFragment"
+            app:destination="@id/homeAllZapListInDepthOfZapFragment" />
+        <action
+            android:id="@+id/action_homeAllZapBackListFragment_self3"
+            app:destination="@id/homeAllZapBackListFragment" />
+    </fragment>
+</navigation>

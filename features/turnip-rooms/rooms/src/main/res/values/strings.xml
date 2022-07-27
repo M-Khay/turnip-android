@@ -301,6 +301,7 @@
     <string name="all_zaps_text">Showing All 5 Zaps</string>
 
     <string name="no_zaps_yet">No Zaps yet</string>
+    <string name="zaps_depth">Depth</string>
     <string name="what_are_clubs">What are Clubs?</string>
     <string name="donated_sticker_notification">The donated amount and sticker are sent to the streamer. Keep supporting 😍.</string>
     <string name="audience_text">Audience</string>

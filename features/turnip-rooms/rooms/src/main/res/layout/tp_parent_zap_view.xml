@@ -94,11 +94,26 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/sixteen_dp"
+            android:visibility="gone"
             android:drawableLeft="@drawable/ic_zap_icon_inactive"
             android:drawablePadding="4dp"
             android:text="@string/no_zaps_yet"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/zapContainer" />
+
+        <TextView
+            android:id="@+id/zapDepth"
+            style="@style/Rubik14spOrangeNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|left"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:drawablePadding="4dp"
+            android:layout_marginStart="@dimen/sixteen_dp"
+            android:text="@string/zaps_depth"
+            app:layout_constraintStart_toEndOf="@id/zapBackCount"
+            app:layout_constraintTop_toBottomOf="@id/zapContainer" />
+
 
         <include
             android:id="@+id/deleteZapContainer"

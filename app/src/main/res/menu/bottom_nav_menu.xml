@@ -2,6 +2,11 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
     <item
+        android:id="@+id/navigation_zap"
+        android:icon="@drawable/bottom_navigation_zap_icon_selector"
+        android:title="@string/zaps_text" />
+
+    <item
         android:id="@+id/navigation_room"
         android:icon="@drawable/bottom_navigation_room_icon_selector"
         android:title="@string/run_clubs" />

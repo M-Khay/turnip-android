@@ -4,5 +4,6 @@ import androidx.annotation.Keep;
 
 @Keep
 public class ZapBackDetails extends ZapDetails{
-    public ZapDetails parentZapId;
+    public ZapDetails parentZapDetails;
+    public String parentZapId;
 }

@@ -4,7 +4,8 @@ enum class ZapViewClickableIdentifiers {
     PostZapBack,
     ViewOriginal,
     ViewZapBack,
-    ViewZapOptions
+    ViewZapOptions,
+    ViewZapDepth
 }
 
 

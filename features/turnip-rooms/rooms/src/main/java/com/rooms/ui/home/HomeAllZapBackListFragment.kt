@@ -1,0 +1,277 @@
+package com.rooms.ui.home
+
+import android.Manifest
+import android.os.Build
+import android.os.Bundle
+import android.util.Log
+import androidx.fragment.app.Fragment
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
+import androidx.navigation.fragment.navArgs
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.work.Data
+import androidx.work.OneTimeWorkRequest
+import androidx.work.WorkManager
+import com.esafirm.imagepicker.features.*
+import com.esafirm.imagepicker.model.Image
+import com.example.rooms_ui.R
+import com.rooms.network.data.zap.AllZapBackListResponse
+import com.rooms.network.data.zap2.ParentZapDetails
+import com.rooms.network.data.zap2.ZapBackDetails
+import com.rooms.network.data.zap2.ZapDetails
+import com.rooms.network.data.zap2.ZapHeaderDetails
+import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.zap.UploadZapWorker
+import com.rooms.ui.zap.adapter.OnZapItemClickListener
+import com.rooms.ui.zap.adapter.ZapListAdapter
+import com.rooms.ui.zap.adapter.ZapType
+import com.rooms.ui.zap.zapBack.AllZapBackListViewModel
+import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
+import gg.turnip.streamer.utils.PermissionHelper
+import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
+import okhttp3.ResponseBody
+
+class HomeAllZapBackListFragment : BaseNavFragment() {
+
+    val allZapBackListViewModel: AllZapBackListViewModel by viewModels({ requireParentFragment() })
+    val arguments: HomeAllZapBackListFragmentArgs by navArgs()
+
+    private var imagePickerLauncher: ImagePickerLauncher? = null
+    private var selectedMedia: Image? = null
+    private var selectedZap: ZapDetails? = null
+
+
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        imagePickerLauncher = registerImagePicker {
+            val firstImage = it.firstOrNull() ?: return@registerImagePicker
+            selectedMedia = firstImage
+
+            val workManager = WorkManager.getInstance(requireContext())
+            val workManagerData: Data.Builder = Data.Builder()
+            workManagerData.putString("image_uri", selectedMedia?.uri.toString())
+            workManagerData.putString("club_id", arguments.clubId)
+            workManagerData.putString("parent_zap_id", selectedZap?._id)
+            workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap_back")
+            val workRequest = OneTimeWorkRequest.Builder(UploadZapWorker::class.java)
+                .setInputData(workManagerData.build())
+                .build()
+
+            workManager.getWorkInfoByIdLiveData(workRequest.id)
+                .observe(this.viewLifecycleOwner) { workInfo ->
+                    if (workInfo != null) {
+                        val progress = workInfo.progress
+//                        progress.
+                        val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
+                        if (value == 100) {
+                            findNavController().navigate(
+                                HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentSelf3(
+                                    selectedZap?._id!!,selectedZap?.clubId!!
+                                )
+                            )
+                        }
+                    }
+                }
+            workManager.enqueue(workRequest)
+            return@registerImagePicker
+        }
+
+
+    }
+
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        // Inflate the layout for this fragment
+        return inflater.inflate(R.layout.fragment_home_all_zap_back_list, container, false)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        rvZaps.layoutManager =
+            LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
+        val adapter = ZapListAdapter()
+        rvZaps.adapter = adapter
+        adapter.setOnZapBackClickListener(zapBackClickListener)
+        adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
+        adapter.setOnZapOptionsClickListener(viewZapOptionsClickListener)
+        adapter.setOnZapDepthClickListener(viewZapDepthClickListener)
+        wireObserver()
+        wireClickListener()
+        val zapBackId = arguments.zapId
+        allZapBackListViewModel.getAllZapBackForZap(zapBackId)
+    }
+
+    private fun wireClickListener() {
+        exit.setOnClickListener {
+            findNavController().popBackStack()
+        }
+    }
+
+    private fun wireObserver() {
+        allZapBackListViewModel.allZapBackList.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<AllZapBackListResponse> -> {
+                    val allZapBackList = mutableListOf<ZapDetails>()
+                    Log.d("Zapss", it.data.data.toString())
+                    if (it.data.data.zaps.parentZap is ParentZapDetails) {
+                        allZapBackList.add(it.data.data.zaps.parentZap)
+                    } else {
+                        val zapBackDetails = it.data.data.zaps.parentZap as ZapBackDetails
+                        val grandParentZap = zapBackDetails.parentZapDetails
+                        grandParentZap.type = ZapType.GRAND_PARENT.type
+                        allZapBackList.add(grandParentZap)
+                        val originalZapDetails =
+                            ParentZapDetails()
+                        originalZapDetails._id = zapBackDetails._id
+                        originalZapDetails.deleted = zapBackDetails.deleted
+                        originalZapDetails.contentType = zapBackDetails.contentType
+                        originalZapDetails.clubId = zapBackDetails.clubId
+                        originalZapDetails.imageUrl = zapBackDetails.imageUrl
+                        originalZapDetails.imageThumbnailUrl = zapBackDetails.imageThumbnailUrl
+                        originalZapDetails.type = ZapType.ORIGINAL.type
+                        originalZapDetails.userProfilePic = zapBackDetails.userProfilePic
+                        originalZapDetails.userUsername = zapBackDetails.userUsername
+                        originalZapDetails.userId = zapBackDetails.userId
+                        originalZapDetails.timestamp = zapBackDetails.timestamp
+                        allZapBackList.add(originalZapDetails)
+                    }
+                    val zapHeaderDetails = ZapHeaderDetails()
+                    zapHeaderDetails.headerTitle =  "Showing All ${it.data.data.zaps.zaps.size} Zaps"
+                    zapHeaderDetails.type = ZapType.HEADER.type
+                    allZapBackList.add(zapHeaderDetails)
+                    it.data.data.zaps.zaps.forEach {
+                        val originalZapDetails =
+                            ParentZapDetails()
+                        originalZapDetails._id = it._id
+                        originalZapDetails.deleted = it.deleted
+                        originalZapDetails.contentType = it.contentType
+                        originalZapDetails.clubId = it.clubId
+                        originalZapDetails.imageUrl = it.imageUrl
+                        originalZapDetails.imageThumbnailUrl = it.imageThumbnailUrl
+                        originalZapDetails.type = ZapType.ORIGINAL.type
+                        originalZapDetails.userProfilePic = it.userProfilePic
+                        originalZapDetails.userUsername = it.userUsername
+                        originalZapDetails.userId = it.userId
+                        originalZapDetails.timestamp = it.timestamp
+                        allZapBackList.add(originalZapDetails)
+                    }
+                    (rvZaps.adapter as ZapListAdapter).setZapList(allZapBackList)
+                }
+            }
+        }
+        allZapBackListViewModel.deleteZapResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<ResponseBody> -> {
+                    allZapBackListViewModel.getAllZapBackForZap(arguments.zapId)
+                }
+            }
+        }
+    }
+
+    val zapBackClickListener = object : OnZapItemClickListener<ZapDetails> {
+        override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
+            // get upload Urls
+            // after getting uploadUrls upload Images on them
+            // after that create PostZapBackRequest and call method in view model.
+
+//            val userUpdatedZap = ZapBackDetails()
+//            userUpdatedZap.parentZapId = data
+//            userUpdatedZap.clubId = data.clubId
+//            userUpdatedZap.type = ZapType.ZAPBACK.type
+//            userUpdatedZap.userUsername = Prefs.getString(USER_NAME)
+//            userUpdatedZap.userId = Prefs.getString(USER_ID)
+//            (rvZaps.adapter as ZapListAdapter).addNewZap(userUpdatedZap)
+//            rvZaps.scrollToPosition(0)
+
+//            selectedZapId = data._id
+            selectedZap = data
+            openImagePicerView()
+        }
+
+    }
+
+    private fun openImagePicerView() {
+        if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
+                requireContext(),
+                listOf(
+                    Manifest.permission.READ_EXTERNAL_STORAGE,
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE
+                )
+            )
+        ) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                PermissionHelper.requestPermissions(
+                    requireParentFragment().requireParentFragment(),
+                    listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
+                    PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
+                ) {
+                    PermissionConfirmationDialog.getInstance(
+                        "Require Read External Storage permission to let you select thumbnail image from your phone",
+                        it
+                    ).show(
+                        requireParentFragment().requireParentFragment().childFragmentManager,
+                        "Permission Dialog"
+                    )
+                }
+            }
+        } else {
+            imagePickerLauncher?.launch(
+                ImagePickerConfig {
+                    theme = R.style.ImageSelectorTheme
+                    mode = ImagePickerMode.SINGLE
+                    returnMode =
+                        ReturnMode.NONE // set whether pick action or camera action should return immediate result or not. Only works in single mode for image picker
+                    isFolderMode = true // set folder mode (false by default)
+                    folderTitle = "Folder" // folder selection title
+                    imageTitle = "Tap to select" // image selection title
+                    doneButtonText = "DONE"
+                    isShowCamera = false
+                    isIncludeVideo = false
+                    isIncludeAnimation = true
+                    // done button text
+                }
+            )
+        }
+    }
+
+
+    val viewOriginalZapClickListener = object : OnZapItemClickListener<ZapDetails> {
+        override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
+            findNavController().navigate(
+                HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentSelf3(
+                    data._id,data.clubId
+                )
+            )
+
+        }
+    }
+
+    private val viewZapDepthClickListener = object : OnZapItemClickListener<ZapDetails> {
+        override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
+            findNavController().navigate(HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentToHomeAllZapListInDepthOfZapFragment(data._id,data.clubId))
+        }
+    }
+
+    private val viewZapOptionsClickListener = object : OnZapItemClickListener<ZapDetails> {
+        override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
+            allZapBackListViewModel.deleteZap(data._id)
+        }
+    }
+
+
+
+    companion object {
+
+        @JvmStatic
+        fun newInstance() =
+            HomeAllZapBackListFragment()
+    }
+}

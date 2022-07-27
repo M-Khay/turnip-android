@@ -64,7 +64,8 @@
     <color name="red_internal_notification_background">#ffd6d3</color>
 
     <color name="yellow_amount">#EBD182</color>
-    
+    <color name="turnip_orange">#ff4f4f</color>
+
     <color name="gradient_start_yellow">#FCDF70</color>
     <color name="turnip_yellow">#FCDF70</color>
     <color name="gradient_end_blue">#7D72FA</color>

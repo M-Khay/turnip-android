@@ -15,6 +15,7 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
     private var viewOriginalZapListener: OnZapItemClickListener<ZapDetails>? = null
     private var viewZapBackClickListener: OnZapItemClickListener<ZapDetails>? = null
     private var viewZapOptionsClickListener: OnZapItemClickListener<ZapDetails>? = null
+    private var viewZapDepthClickListener: OnZapItemClickListener<ZapDetails>? = null
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ZapBaseViewHolder {
         val inflater = LayoutInflater.from(parent.context)
@@ -45,7 +46,7 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                     if (viewOriginalZapListener != null && identifier == ZapViewClickableIdentifiers.ViewOriginal.name) {
                         if (getItem(zapPosition) is ZapBackDetails) {
 
-                            val item = (getItem(zapPosition) as ZapBackDetails).parentZapId
+                            val item = (getItem(zapPosition) as ZapBackDetails).parentZapDetails
                             viewOriginalZapListener?.onZapItemClick(
                                 view,
                                 zapPosition,
@@ -55,6 +56,14 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                     }
                     if (viewZapBackClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapOptions.name) {
                         viewZapOptionsClickListener?.onZapItemClick(
+                            view,
+                            zapPosition,
+                            getItem(zapPosition)
+                        )
+                    }
+
+                    if (viewZapDepthClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapDepth.name) {
+                        viewZapDepthClickListener?.onZapItemClick(
                             view,
                             zapPosition,
                             getItem(zapPosition)
@@ -115,6 +124,10 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
 
     fun setOnZapOptionsClickListener(viewZapOptionsClickListener: OnZapItemClickListener<ZapDetails>) {
         this.viewZapOptionsClickListener = viewZapOptionsClickListener
+    }
+
+    fun setOnZapDepthClickListener(viewZapDepthClickListener: OnZapItemClickListener<ZapDetails>) {
+        this.viewZapDepthClickListener = viewZapDepthClickListener
     }
 
 

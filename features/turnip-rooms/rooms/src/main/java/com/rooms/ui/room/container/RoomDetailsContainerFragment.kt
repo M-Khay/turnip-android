@@ -89,7 +89,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     private val roomDetailsContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { this })
     private val highlighterList = mutableListOf<ImageView>()
-    private val textList = mutableListOf<TextView>()
+    private val headerTextList = mutableListOf<TextView>()
 
     private var roomInfo: RoomInfo? = null
     private var badgeCounter = 0
@@ -617,9 +617,12 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             if (roomInfo?.roomType == RoomType.AUDIO.value) {
                 roomDetailsFragmentList.add(RoomAudioLobbyFragment.newInstance(mRoomDetailsArgs))
                 registration.visibility = View.VISIBLE
+            } else {
+                chat.visibility = View.GONE
+                leave.text = getString(R.string.end)
             }
             roomDetailsFragmentList.add(RoomChatFragment.newInstance(mRoomDetailsArgs))
-            payments.visibility = View.VISIBLE
+
 
             // If its Audio room type then only add Donations fragment.
             if (roomInfo?.roomType == RoomType.AUDIO.value) {
@@ -784,6 +787,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         if (roomInfo?.roomType == RoomType.CHAT.value) {
             dot.visibility = View.GONE
             member_count.visibility = View.GONE
+
         }
     }
 
@@ -823,8 +827,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         view_pager_header.scrollBy(displacement, 0)
         for (i in 0 until navigationHeaderSize) {
             if (i == selectedPage) {
-                highlighterList[i].isEnabled = true
-                textList[i].isSelected = true
+                //highlighterList[i].isEnabled = true
+                headerTextList[i].isSelected = true
 //                if (i == 0) {
 //                    // if the first page of view pager is selected don't show header.
 //                    // Or if its  a chat room don't show header.
@@ -835,7 +839,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 //                }
             } else {
                 highlighterList[i].isEnabled = false
-                textList[i].isSelected = false
+                headerTextList[i].isSelected = false
             }
         }
     }
@@ -845,20 +849,20 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         val headerList = mutableListOf<View>()
 
         headerList.add(registration)
-        headerList.add(payments)
+        headerList.add(chat)
         headerList.add(donations)
         headerList.add(leaderboard)
 
 
-        highlighterList.add(0, registration_highlighter)
+        highlighterList.add(0, audio_lobby_highlighter)
         highlighterList.add(1, payments_highlighter)
         highlighterList.add(2, donation_highlighter)
         highlighterList.add(3, leaderboard_highlighter)
 
-        textList.add(0, registration_text)
-        textList.add(1, chat_text_header)
-        textList.add(2, donation_text_header)
-        textList.add(3, leaderboard_text_header)
+        headerTextList.add(0, audio_lobby_text)
+        headerTextList.add(1, chat_text_header)
+        headerTextList.add(2, donation_text_header)
+        headerTextList.add(3, leaderboard_text_header)
 
         setupHeaderOnClickListener(headerList)
     }
@@ -866,15 +870,15 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     private fun setupNavigatonHeaderForChatRooms() {
         val headerList = mutableListOf<View>()
 
-        headerList.add(payments)
+        headerList.add(chat)
         headerList.add(leaderboard)
 
 
         highlighterList.add(0, payments_highlighter)
         highlighterList.add(1, leaderboard_highlighter)
 
-        textList.add(0, chat_text_header)
-        textList.add(1, leaderboard_text_header)
+        headerTextList.add(0, chat_text_header)
+        headerTextList.add(1, leaderboard_text_header)
 
         setupHeaderOnClickListener(headerList)
     }

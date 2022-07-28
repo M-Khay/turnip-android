@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.*
 import androidx.fragment.app.DialogFragment
 import com.example.rooms_ui.R
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
 
 
@@ -23,7 +24,6 @@ class LeaveRoomDialogFragment(rightMargin: Int, topMargin: Int) : DialogFragment
         super.onViewCreated(view, savedInstanceState)
 
         setupView()
-        dialog?.window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
 
         dialog?.window?.let {

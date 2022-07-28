@@ -42,14 +42,10 @@
             android:layout_height="@dimen/forty_dp"
             android:layout_marginEnd="@dimen/twelve_dp"
             android:background="@drawable/background_rounded_corners_red_16_dp"
-            android:fontFamily="@font/space_bold"
             android:gravity="center"
-            android:letterSpacing="0.02"
-            android:lineSpacingExtra="2.8sp"
+            android:lineSpacingExtra="2sp"
             android:text="@string/leave_room"
-            android:textColor="@color/turnipWhite"
-            android:textSize="@dimen/sixteen_dp"
-            android:textStyle="bold"
+            style="@style/Space14spWhiteRegular"
             app:layout_constraintTop_toTopOf="@id/back_icon"
             app:layout_constraintEnd_toStartOf="@id/settings"/>
 
@@ -172,14 +168,14 @@
                     android:id="@+id/registration"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/twenty_four_dp"
+                    android:layout_marginStart="@dimen/twenty_dp"
                     android:layout_marginTop="@dimen/thirty_two_dp"
                     android:visibility="gone"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent">
 
                     <TextView
-                        android:id="@+id/registration_text"
+                        android:id="@+id/audio_lobby_text"
                         style="@style/SpaceBold16spWhiteNormal"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -189,21 +185,22 @@
                         app:layout_constraintTop_toTopOf="parent" />
 
                     <ImageView
-                        android:id="@+id/registration_highlighter"
+                        android:id="@+id/audio_lobby_highlighter"
                         android:layout_width="0dp"
                         android:layout_height="2dp"
                         android:layout_marginTop="@dimen/four_dp"
                         android:src="@drawable/heading_underline_selector"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@id/registration_text" />
+                        android:enabled="false"
+                        app:layout_constraintTop_toBottomOf="@id/audio_lobby_text" />
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
                 <androidx.constraintlayout.widget.ConstraintLayout
-                    android:id="@+id/payments"
+                    android:id="@+id/chat"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/twenty_four_dp"
+                    android:layout_marginStart="@dimen/twenty_dp"
                     android:layout_marginTop="@dimen/thirty_two_dp"
 
                     android:visibility="gone"
@@ -251,12 +248,12 @@
                     android:id="@+id/donations"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/twenty_four_dp"
+                    android:layout_marginStart="@dimen/twenty_dp"
                     android:layout_marginTop="@dimen/thirty_two_dp"
                     android:layout_marginEnd="@dimen/thirty_two_dp"
                     android:paddingEnd="@dimen/eight_dp"
                     android:visibility="gone"
-                    app:layout_constraintStart_toEndOf="@id/payments"
+                    app:layout_constraintStart_toEndOf="@id/chat"
                     app:layout_constraintTop_toTopOf="parent">
 
                     <TextView
@@ -286,7 +283,7 @@
                     android:id="@+id/leaderboard"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/twenty_four_dp"
+                    android:layout_marginStart="@dimen/twenty_dp"
                     android:layout_marginTop="@dimen/thirty_two_dp"
                     android:layout_marginEnd="@dimen/thirty_two_dp"
                     android:visibility="gone"

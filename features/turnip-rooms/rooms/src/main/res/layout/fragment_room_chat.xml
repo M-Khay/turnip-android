@@ -22,10 +22,11 @@
         android:layout_height="0dp"
         android:layout_marginTop="@dimen/twelve_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
-        android:layout_marginBottom="@dimen/twelve_dp"
-        app:layout_constraintBottom_toTopOf="@id/reply_in_chat"
+        android:layout_marginBottom="@dimen/eighty_six_dp"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toBottomOf="@id/pin_chat"
-        android:visibility="gone"/>
+        android:visibility="gone"
+        tools:visibility="visible"/>
 
     <include
         android:id="@+id/empty_chat_state"
@@ -43,7 +44,7 @@
         android:layout_width="@dimen/thirty_two_dp"
         android:layout_height="@dimen/thirty_two_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
-        android:layout_marginBottom="@dimen/eighty_dp"
+        android:layout_marginBottom="@dimen/eighty_four_dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         android:elevation="@dimen/four_dp"
@@ -81,7 +82,7 @@
         android:id="@+id/reply_in_chat"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:layout_constraintBottom_toTopOf="@id/room_ended_view">
+        app:layout_constraintBottom_toBottomOf="parent">
 
         <LinearLayout
             android:id="@+id/slow_mode_alert"
@@ -301,7 +302,7 @@
         android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:layout_marginBottom="@dimen/sixteen_dp"
-        android:background="@drawable/border_rounded_corner_16dp_grey_black"
+        android:background="@drawable/border_rounded_corder_2dp_16_grey_black"
         android:padding="@dimen/twelve_dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

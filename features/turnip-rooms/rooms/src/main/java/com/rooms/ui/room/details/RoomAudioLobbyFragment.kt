@@ -460,13 +460,13 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             room_ended_view.inflate()
         }
         if (AudioRoomCommonUtils.isAuthorisedToEndRoom(roomInfo?.permissions)) {
-
             see_stats_cta.setOnClickListener {
                 showRoomStatsBottomsheet()
             }
             see_stats_btn.setOnClickListener {
                 showRoomStatsBottomsheet()
             }
+            room_ended_title.text = getString(R.string.you_ended_room)
         } else {
             see_stats_cta.visibility = View.GONE
             see_stats_footer.visibility = View.GONE

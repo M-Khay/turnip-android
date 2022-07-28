@@ -384,5 +384,7 @@
     <string name="room_details">Room Details</string>
     <string name="room_ended">Room ended</string>
     <string name="x_visits">%s Visits</string>
+    <string name="you_ended_room">You ended the room! 🤐</string>
+    <string name="end">End</string>
 
 </resources>

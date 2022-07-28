@@ -26,7 +26,7 @@
             app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
-            android:id="@+id/textView1"
+            android:id="@+id/room_ended_title"
             style="@style/Space20spWhiteBold"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -47,7 +47,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/textView1">
+            app:layout_constraintTop_toBottomOf="@id/room_ended_title">
 
             <TextView
                 android:id="@+id/desc_text"
@@ -79,7 +79,7 @@
                 android:layout_marginStart="@dimen/sixteen_dp"
                 android:layout_marginEnd="@dimen/sixteen_dp"
                 android:layout_marginBottom="@dimen/sixteen_dp"
-                android:background="@drawable/border_rounded_corner_16dp_grey_black"
+                android:background="@drawable/border_rounded_corder_2dp_16_grey_black"
                 android:padding="@dimen/twelve_dp"
                 app:layout_constraintBottom_toBottomOf="parent">
 

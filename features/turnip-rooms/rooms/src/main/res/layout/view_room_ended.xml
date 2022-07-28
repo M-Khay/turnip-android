@@ -17,8 +17,8 @@
 
         <ImageView
             android:id="@+id/image"
-            android:layout_width="@dimen/one_hundred_thirty_six"
-            android:layout_height="@dimen/one_hundred_forty_five"
+            android:layout_width="@dimen/one_hundred_sixty_dp"
+            android:layout_height="@dimen/one_hundred_sixty_dp"
             android:layout_marginTop="132dp"
             android:src="@drawable/ended_room"
             app:layout_constraintEnd_toEndOf="parent"

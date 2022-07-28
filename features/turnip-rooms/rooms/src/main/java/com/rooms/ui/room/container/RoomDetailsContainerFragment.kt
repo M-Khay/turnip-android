@@ -621,7 +621,11 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 registration.visibility = View.VISIBLE
             } else {
                 chat.visibility = View.GONE
-                leave.text = getString(R.string.end)
+                if (AudioRoomCommonUtils.isAuthorisedToEndRoom(roomInfo?.permissions)) {
+                    leave.text = getString(R.string.end)
+                } else {
+                    leave.visibility = View.GONE
+                }
             }
             roomDetailsFragmentList.add(RoomChatFragment.newInstance(mRoomDetailsArgs))
 
@@ -785,6 +789,13 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                     .transform(CenterCrop(), RoundedCorners(28))
             )
             .into(profile_icon)
+
+        club_name?.text = roomInfo?.club?.name
+        roomInfo?.club?.thumbnailUrl?.let {
+            Glide.with(requireContext()).load(it)
+                .transform(CenterCrop(), RoundedCorners(48))
+                .into(club_icon)
+        }
 
         if (roomInfo?.roomType == RoomType.CHAT.value) {
             dot.visibility = View.GONE

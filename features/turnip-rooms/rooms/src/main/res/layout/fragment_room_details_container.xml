@@ -183,17 +183,6 @@
                         android:textColor="@drawable/selector_text_color_white_70_opacity_white"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
-
-                    <ImageView
-                        android:id="@+id/audio_lobby_highlighter"
-                        android:layout_width="0dp"
-                        android:layout_height="2dp"
-                        android:layout_marginTop="@dimen/four_dp"
-                        android:src="@drawable/heading_underline_selector"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        android:enabled="false"
-                        app:layout_constraintTop_toBottomOf="@id/audio_lobby_text" />
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
                 <androidx.constraintlayout.widget.ConstraintLayout
@@ -231,17 +220,6 @@
                         app:layout_constraintTop_toTopOf="@id/chat_text_header"
                         tools:text="2"
                         tools:visibility="visible" />
-
-
-                    <ImageView
-                        android:id="@+id/payments_highlighter"
-                        android:layout_width="0dp"
-                        android:layout_height="2dp"
-                        android:layout_marginTop="@dimen/four_dp"
-                        android:src="@drawable/heading_underline_selector"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@id/chat_text_header" />
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
                 <androidx.constraintlayout.widget.ConstraintLayout
@@ -265,17 +243,6 @@
                         android:textColor="@drawable/selector_text_color_white_70_opacity_white"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
-
-                    <ImageView
-                        android:id="@+id/donation_highlighter"
-                        android:layout_width="0dp"
-                        android:layout_height="2dp"
-                        android:layout_marginTop="@dimen/four_dp"
-                        android:src="@drawable/heading_underline_selector"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toBottomOf="@id/donation_text_header" />
-
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 

@@ -750,7 +750,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     private fun showRoomEndedView() {
         locked_state_view.visibility = View.GONE
-        if (AudioRoomCommonUtils.isOwner(roomInfo?.role)) {
+        if (AudioRoomCommonUtils.isAuthorisedToEndRoom(roomInfo?.permissions)) {
             see_stats_footer.visibility = View.VISIBLE
         } else {
             room_ended_view.visibility = View.VISIBLE

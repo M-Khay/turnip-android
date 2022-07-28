@@ -88,7 +88,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     val navigationArgs: RoomDetailsContainerFragmentArgs by navArgs()
 
     private val roomDetailsContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { this })
-    private val highlighterList = mutableListOf<ImageView>()
     private val headerTextList = mutableListOf<TextView>()
 
     private var roomInfo: RoomInfo? = null
@@ -619,6 +618,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             if (roomInfo?.roomType == RoomType.AUDIO.value) {
                 roomDetailsFragmentList.add(RoomAudioLobbyFragment.newInstance(mRoomDetailsArgs))
                 registration.visibility = View.VISIBLE
+                chat.visibility = View.VISIBLE
             } else {
                 chat.visibility = View.GONE
                 if (AudioRoomCommonUtils.isAuthorisedToEndRoom(roomInfo?.permissions)) {
@@ -798,9 +798,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         }
 
         if (roomInfo?.roomType == RoomType.CHAT.value) {
-            dot.visibility = View.GONE
             member_count.visibility = View.GONE
-
         }
     }
 
@@ -851,7 +849,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 //                    header.visibility = View.VISIBLE
 //                }
             } else {
-                highlighterList[i].isEnabled = false
                 headerTextList[i].isSelected = false
             }
         }
@@ -866,12 +863,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         headerList.add(donations)
         headerList.add(leaderboard)
 
-
-        highlighterList.add(0, audio_lobby_highlighter)
-        highlighterList.add(1, payments_highlighter)
-        highlighterList.add(2, donation_highlighter)
-        highlighterList.add(3, leaderboard_highlighter)
-
         headerTextList.add(0, audio_lobby_text)
         headerTextList.add(1, chat_text_header)
         headerTextList.add(2, donation_text_header)
@@ -885,10 +876,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
         headerList.add(chat)
         headerList.add(leaderboard)
-
-
-        highlighterList.add(0, payments_highlighter)
-        highlighterList.add(1, leaderboard_highlighter)
 
         headerTextList.add(0, chat_text_header)
         headerTextList.add(1, leaderboard_text_header)

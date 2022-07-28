@@ -77,6 +77,9 @@ class RoomInfoFragment(var roomInfo: RoomInfo) : BottomSheetDialogFragment(),
     fun initView() {
         loading_view.visibility = View.GONE
         setupRoomInfoView()
+        close_button.setOnClickListener {
+            dismiss()
+        }
     }
 
     override fun onResume() {

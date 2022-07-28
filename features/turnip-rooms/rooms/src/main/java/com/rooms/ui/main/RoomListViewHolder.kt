@@ -37,7 +37,6 @@ import gg.turnip.analytics.Property
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.RandomUtils.dpToPx
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.live
-import kotlinx.android.synthetic.main.fragment_room_list_all_room_without_club_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_header_item.view.*
 import kotlinx.android.synthetic.main.item_home_poll_item.view.*
 import kotlinx.android.synthetic.main.item_home_poll_item.view.title_container
@@ -50,7 +49,6 @@ import kotlinx.android.synthetic.main.item_poll_view.view.time
 import kotlinx.android.synthetic.main.item_poll_view.view.vote_count
 import kotlinx.android.synthetic.main.item_poll_view.view.vote_ended_et
 import kotlinx.android.synthetic.main.item_poll_view.view.vote_separator
-import java.util.*
 
 const val TAG = "RoomListViewHolder"
 
@@ -64,6 +62,7 @@ data class RoomSelected(
 
 
 class AudioRoomsWithClubViewHolder(
+    val context: Context,
     itemView: View,
     private val itemSelectedListener: (roomSelected: RoomSelected) -> Unit,
     private val shareRoomIconSelectedListener: (roomName: String, inviteDynamicLink: String) -> Unit
@@ -95,7 +94,7 @@ class AudioRoomsWithClubViewHolder(
             updateRegistrationDetails(data.registrationDetails)
             setUpOnClickListener(itemSelectedListener,shortInfo, data.club?._id, currentDestinationId, shareRoomIconSelectedListener)
             updateCardTags(data.watchParty,data.activePollList)
-            updateViewForStatus(data.status)
+            updateViewForStatus(data.status, data.endedAt,context)
         }
     }
 }
@@ -132,8 +131,8 @@ class AudioRoomsWithoutClubViewHolder(
             setUpOnClickListener(itemSelectedListener,shortInfo, data.club?._id, currentDestinationId, shareRoomIconSelectedListener)
             updateRoomCoverImageAudioRoom(data.details?.coverImageUrl)
             //updateCardTags(data.watchParty,data.activePollList)
-            updateViewForStatus(data.status)
-            updateVisitsCounterForEnded(context,data.status)
+            updateViewForStatus(data.status, data.endedAt, context)
+            //updateVisitsCounterForEnded(context,data.status)
         }
     }
 
@@ -405,6 +404,7 @@ override fun bind(data: Any?, cardPosition: Int, currentDestinationId: Int?) {
 }
 
 class ChatRoomsWithoutClubViewHolder(
+    val context: Context,
     itemView: View,
     val itemSelectedListener: (roomSelected: RoomSelected) -> Unit,
     val shareRoomIconSelectedListener: (roomName: String, inviteDynamicLink: String) -> Unit
@@ -431,7 +431,7 @@ class ChatRoomsWithoutClubViewHolder(
             //updateRegistrationDetailsWithoutClub(data.registrationDetails)
             setUpOnClickListenerChat(itemSelectedListener,shortInfo, data.club?._id, currentDestinationId, shareRoomIconSelectedListener)
             //updateCardTags(data.watchParty,data.activePollList)
-            updateViewForStatus(data.status)
+            updateViewForStatus(data.status, data.endedAt, context)
         }
     }
 }

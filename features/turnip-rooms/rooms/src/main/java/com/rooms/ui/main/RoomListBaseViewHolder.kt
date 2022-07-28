@@ -14,6 +14,9 @@ import com.rooms.network.data.roomdetails.*
 import com.rooms.network.data.roomhome.RoomShortInfo
 import com.rooms.ui.bottomSheetDialog.DateTimeUtil
 import com.rooms.util.Analytics
+import com.turnipstyle.UiUtil
+import com.turnipstyle.UiUtil.DateFormats.MILLISECONDS_FORMAT
+import com.turnipstyle.UiUtil.DateFormats.MONTH_DATE
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.streamer.utils.AuthUtils
@@ -98,19 +101,24 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
 
     }
 
-    fun updateViewForStatus(status : String?) {
+    fun updateViewForStatus(status: String?, endedAt: String?, context: Context) {
         if (status == RoomState.ENDED.value) {
             itemView.findViewById<View>(R.id.live_tag).visibility = View.GONE
-            itemView.findViewById<View>(R.id.ended_date_tv).visibility = View.VISIBLE
+            val endedTV = itemView.findViewById<TextView>(R.id.ended_date_tv)
+            endedTV.visibility = View.VISIBLE
+            endedAt?.let {
+                val date = UiUtil.changeUTCDateFormat(it, MILLISECONDS_FORMAT, MONTH_DATE)
+                endedTV.text = context.getString(R.string.ended_at,date)
+            }
         } else {
             itemView.findViewById<View>(R.id.live_tag).visibility = View.VISIBLE
             itemView.findViewById<View>(R.id.ended_date_tv).visibility = View.GONE
         }
     }
 
-    fun updateVisitsCounterForEnded(context: Context, status: String) {
-        if (status == RoomState.ENDED.value) {
-            itemView.visits_count.text = context.getString(R.string.x_visits,0)
+    fun updateVisitsCounterForEnded(context: Context, status: String, peakCount : String? = null) {
+        if (status == RoomState.ENDED.value && peakCount != null) {
+            itemView.visits_count.text = context.getString(R.string.x_visits,peakCount)
             itemView.visits_count.visibility = View.VISIBLE
         } else {
             itemView.visits_count.visibility = View.GONE

@@ -77,6 +77,7 @@ class RoomListAdapter(
             )
             ContentType.AUDIO_ROOMS_WITH_CLUB.value -> {
                 holder = AudioRoomsWithClubViewHolder(
+                    context,
                     LayoutInflater.from(context)
                         .inflate(R.layout.fragment_room_list_all_room_item, parent, false),
                     {
@@ -101,6 +102,7 @@ class RoomListAdapter(
             }
             ContentType.CHAT_ROOMS_WITHOUT_CLUB.value -> {
                 holder = ChatRoomsWithoutClubViewHolder(
+                    context,
                     LayoutInflater.from(context)
                         .inflate(R.layout.fragment_chat_room_without_club_item, parent, false),
                     {

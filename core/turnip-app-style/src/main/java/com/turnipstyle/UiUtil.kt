@@ -213,6 +213,11 @@ object UiUtil {
         )
     }
 
+    object DateFormats{
+        const val MONTH_DATE = "MMM dd"
+        const val MILLISECONDS_FORMAT = "yyyy-MM-dd'T'HH:mm:ss"
+    }
+
 }
 
 

@@ -52,7 +52,8 @@ data class Room(
     val watchParty : WatchParty?,
     val unReadChatCount : Int?,
     val activePollList:List<String>?,
-    var status : String
+    var status : String,
+    val endedAt : String?
 ) : Parcelable,Serializable
 
 

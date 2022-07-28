@@ -435,7 +435,9 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     }
 
     fun openEndRoomBottomsheet() {
-        ConfirmEndRoomClubBottomsheet.newInstance().show(childFragmentManager, tag)
+        roomInfo?.let {
+            ConfirmEndRoomClubBottomsheet.newInstance(it.isChatRoom()).show(childFragmentManager, tag)
+        }
     }
 
     fun endRoomConfirm() {

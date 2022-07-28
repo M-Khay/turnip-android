@@ -10,7 +10,7 @@ import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.details.RoomAudioLobbyFragment
 import kotlinx.android.synthetic.main.bottomsheet_confirm_end_club.*
 
-class ConfirmEndRoomClubBottomsheet : BottomSheetDialogFragment() {
+class ConfirmEndRoomClubBottomsheet(val isChatRoom : Boolean) : BottomSheetDialogFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,6 +30,11 @@ class ConfirmEndRoomClubBottomsheet : BottomSheetDialogFragment() {
     }
 
     private fun initView() {
+        if (isChatRoom) {
+            end_room_rules.visibility = View.GONE
+            end_room_rules_chat.visibility = View.VISIBLE
+        }
+
         leave_cancel.setOnClickListener {
             dismiss()
         }
@@ -42,7 +47,7 @@ class ConfirmEndRoomClubBottomsheet : BottomSheetDialogFragment() {
 
 
     companion object {
-        fun newInstance(): ConfirmEndRoomClubBottomsheet = ConfirmEndRoomClubBottomsheet()
+        fun newInstance(isChatOnlyRoom : Boolean): ConfirmEndRoomClubBottomsheet = ConfirmEndRoomClubBottomsheet(isChatOnlyRoom)
     }
 
 

@@ -55,6 +55,7 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/sixteen_sp</item>
         <item name="android:fontFamily">@font/space_semibold</item>
+        <item name="android:fontWeight">600</item>
     </style>
 
     <style name="EditTextGrayBlack12SpaceMedium16spVertical" parent="@android:style/TextAppearance">
@@ -710,6 +711,9 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/sixteen_sp</item>
         <item name="android:fontFamily">@font/space_bold</item>
+        <item name="android:fontWeight">700</item>
+        <item name="android:lineHeight">20dp</item>
+        <item name="android:lineSpacingExtra">2dp</item>
     </style>
     <style name="SpaceBold16spRedNormal" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/colorTurnipTextRed</item>
@@ -767,11 +771,12 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textSize">@dimen/fourteen_sp</item>
-        <item name="android:fontFamily">@font/space_regular</item>
+        <item name="android:fontFamily">@font/space_bold</item>
         <item name="android:lineHeight">@dimen/twenty_dp</item>
+        <item name="android:fontWeight">700</item>
     </style>
 
-    <style name="Space14spDangerRedBold" parent="@android:style/TextAppearance">
+    <style name="Space14spDangerRedBold" parent="Space14spWhiteBold">
         <item name="android:textColor">@color/colorTurnipTextRed</item>
 
     </style>

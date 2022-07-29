@@ -4,26 +4,26 @@
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:padding="@dimen/sixteen_dp">
+    android:padding="@dimen/sixteen_dp"
+    android:layout_gravity="end">
 
     <androidx.cardview.widget.CardView
-        android:layout_width="wrap_content"
+        android:layout_width="240dp"
         android:layout_height="wrap_content"
         app:cardCornerRadius="@dimen/sixteen_dp">
 
         <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/turnipGreyBlack"
-            android:paddingEnd="@dimen/twenty_four_dp"
-            android:paddingBottom="@dimen/twenty_four_dp">
+            android:paddingBottom="@dimen/twenty_dp"
+            android:background="@color/turnipGreyBlack">
 
             <ImageView
                 android:id="@+id/room_info_icon"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="@dimen/twenty_dp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 app:srcCompat="@drawable/ic_info_icon" />
@@ -44,7 +44,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="@dimen/twenty_dp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/room_info"
                 app:srcCompat="@drawable/ic_edit_transparent_bg" />
@@ -65,7 +65,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="@dimen/twenty_dp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/ic_view_files"
                 app:srcCompat="@drawable/ic_solid_poll_grey" />
@@ -86,7 +86,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="@dimen/twenty_dp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/edit_icon"
                 app:srcCompat="@drawable/ic_all_file_menu" />
@@ -108,7 +108,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="@dimen/twenty_dp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/ic_view_images"
                 app:srcCompat="@drawable/ic_all_file_menu" />
@@ -131,7 +131,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="@dimen/twenty_dp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/poll_icon"
                 app:srcCompat="@drawable/ic_audio_lobby_setting" />
@@ -154,7 +154,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="@dimen/twenty_dp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/audio_lobby_settings"
                 app:srcCompat="@drawable/ic_chat_setting" />
@@ -171,36 +171,14 @@
                 app:layout_constraintStart_toEndOf="@+id/chat_settings_icon"
                 app:layout_constraintTop_toTopOf="@+id/chat_settings_icon" />
 
-
-            <ImageView
-                android:id="@+id/room_audit_icon"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="24dp"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/chat_settings_icon"
-                app:srcCompat="@drawable/ic_audit_log_icon" />
-
-            <TextView
-                android:id="@+id/room_audit"
-                style="@style/SpaceSemiBold16spWhiteNormal"
-                android:layout_width="wrap_content"
-                android:text="@string/audit_log"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                app:layout_constraintBottom_toBottomOf="@+id/room_audit_icon"
-                app:layout_constraintStart_toEndOf="@+id/room_audit_icon"
-                app:layout_constraintTop_toTopOf="@+id/room_audit_icon" />
-
             <ImageView
                 android:id="@+id/members_icon"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="@dimen/twenty_dp"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/room_audit_icon"
+                app:layout_constraintTop_toBottomOf="@+id/chat_settings_icon"
                 app:srcCompat="@drawable/ic_people" />
 
             <TextView
@@ -219,7 +197,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="@dimen/twenty_dp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/members_icon"
                 app:srcCompat="@drawable/ic_share_transparent_bg" />
@@ -251,21 +229,54 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="@dimen/twenty_dp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/share_icon"
                 app:srcCompat="@drawable/ic_report" />
 
-
             <ImageView
-                android:id="@+id/delete_icon"
+                android:id="@+id/end_icon"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="@dimen/twenty_dp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/report_icon"
-                app:srcCompat="@drawable/ic_delete" />
+                app:srcCompat="@drawable/ic_cross_small" />
+
+            <TextView
+                android:id="@+id/end_room"
+                style="@style/SpaceSemiBold16spWhiteNormal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:text="@string/end_room"
+                app:layout_constraintBottom_toBottomOf="@+id/end_icon"
+                app:layout_constraintStart_toEndOf="@+id/end_icon"
+                app:layout_constraintTop_toTopOf="@+id/end_icon" />
+
+
+            <View
+                android:id="@+id/separator"
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="@dimen/twenty_dp"
+                android:layout_marginBottom="@dimen/twenty_dp"
+                app:layout_constraintTop_toBottomOf="@+id/end_icon"
+                android:background="@color/grey_med_opacity_20"/>
+
+            <TextView
+                android:id="@+id/room_audit"
+                style="@style/SpaceSemiBold16spWhiteNormal"
+                android:layout_width="wrap_content"
+                android:text="@string/audit_log"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="@dimen/twenty_dp"
+                app:layout_constraintTop_toBottomOf="@id/separator"
+                app:layout_constraintStart_toStartOf="parent"
+                />
+
 
             <TextView
                 android:id="@+id/delete_room"
@@ -274,9 +285,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
                 android:text="@string/delete_room_confirm"
-                app:layout_constraintBottom_toBottomOf="@+id/delete_icon"
-                app:layout_constraintStart_toEndOf="@+id/delete_icon"
-                app:layout_constraintTop_toTopOf="@+id/delete_icon" />
+                android:textColor="@color/colorTurnipTextRed"
+                android:layout_marginTop="@dimen/twenty_dp"
+                app:layout_constraintTop_toBottomOf="@+id/room_audit"
+                app:layout_constraintStart_toStartOf="parent"/>
 
 
         </androidx.constraintlayout.widget.ConstraintLayout>

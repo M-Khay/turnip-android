@@ -607,7 +607,9 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                             val list: MutableList<RoomChatMessage> = mutableListOf()
                             snapshot.children.forEach { child ->
                                 child.getValue(RoomChatMessage::class.java)?.let {
-                                    list.add(it)
+                                    if (it.deleted.not()) {
+                                        list.add(it)
+                                    }
                                 }
                             }
                             if (list.size > 0) {

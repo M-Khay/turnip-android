@@ -102,7 +102,6 @@
                     style="@style/Rubik14spWhiteNormal"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/twelve_dp"
                     android:layout_marginEnd="@dimen/fourteen_dp"
                     android:text="The room has ended. Take a look at the stats 👉🏼"
                     app:layout_constraintEnd_toStartOf="@id/see_stats_btn"

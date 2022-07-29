@@ -12,11 +12,10 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <LinearLayout
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/mic_hand_container"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
@@ -27,6 +26,8 @@
                 android:layout_height="@dimen/forty_dp"
                 android:visibility="gone"
                 app:srcCompat="@drawable/room_mic_contols_bg"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
                 tools:visibility="gone" />
 
             <ImageView
@@ -35,8 +36,10 @@
                 android:layout_height="@dimen/forty_dp"
                 android:visibility="gone"
                 app:srcCompat="@drawable/selector_hand_bg"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
                 tools:visibility="visible" />
-        </LinearLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
 
         <ImageView
@@ -89,7 +92,6 @@
             android:layout_width="@dimen/forty_dp"
             android:layout_height="@dimen/forty_dp"
             android:layout_marginStart="@dimen/sixteen_dp"
-            android:layout_marginEnd="@dimen/sixteen_dp"
             android:background="@drawable/ic_share"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@+id/raised_hands"

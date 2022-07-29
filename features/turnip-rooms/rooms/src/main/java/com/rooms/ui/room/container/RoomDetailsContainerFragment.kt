@@ -626,6 +626,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 } else {
                     leave.visibility = View.GONE
                 }
+                dot.visibility = if (roomInfo?.isRoomEnded() == true) View.VISIBLE else View.GONE
             }
             roomDetailsFragmentList.add(RoomChatFragment.newInstance(mRoomDetailsArgs))
 
@@ -740,7 +741,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         roomInfo?.let {
             roomDetailsContainerViewModel.delayedFetch = true
             RoomOptionDialogFragment(
-                it.permissions,
+                it,
                 roomType,
                 this
             ).show(childFragmentManager, tag)
@@ -1022,6 +1023,10 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         roomInfo?.let {
             RoomInfoFragment.newInstance(navigationArgs.isNewelyCreatedRoom,it).show(childFragmentManager, RoomInfoFragment::class.java.simpleName)
         }
+    }
+
+    override fun onEndRoomClicked() {
+        openEndRoomBottomsheet()
     }
 
     private val audioRoomSettingListener = object :

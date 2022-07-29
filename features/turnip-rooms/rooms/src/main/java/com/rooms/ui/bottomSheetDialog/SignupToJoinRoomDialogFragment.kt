@@ -69,7 +69,7 @@ class SignupToJoinRoomDialogFragment : SignInDialogFragment(){
             .into(room_image as ImageView)
 
         room_name.text = invitedRoomDetails?.name
-        room_member_count.text = "${invitedRoomDetails?.memberCount} people Inside"
+        room_member_count.text = "${invitedRoomDetails?.memberCount} inside"
 
     }
 }

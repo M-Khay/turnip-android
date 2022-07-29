@@ -213,6 +213,14 @@ object UiUtil {
         )
     }
 
+    fun getPresentationStringForCount(number : Int) : String {
+        return if (number < 1000) {
+            number.toString()
+        } else {
+            String.format("%.1f", number * 1.0 / 1000) + "K"
+        }
+    }
+
     object DateFormats{
         const val MONTH_DATE = "MMM dd"
         const val MILLISECONDS_FORMAT = "yyyy-MM-dd'T'HH:mm:ss"

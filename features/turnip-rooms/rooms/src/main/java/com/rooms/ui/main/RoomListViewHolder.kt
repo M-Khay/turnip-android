@@ -82,6 +82,7 @@ class AudioRoomsWithClubViewHolder(
             setUpOnClickListener(itemSelectedListener,shortInfo!!, data.club?._id, currentDestinationId, shareRoomIconSelectedListener)
             updateCardTags(data.watchParty,data.activePollList)
             //updateViewForStatus(data.status)
+            updateVisitsCounterForEnded(context,data.visits,data.status)
         } else if (data is Room){
             val shortInfo = RoomShortInfo(data._id,data.name,data.inviteDynamicLink,data.thumbnailUrl,data.agoraChannel,data.joined)
             sendAudioRoomCardImpressionEvent(itemView.context, shortInfo, position, currentDestinationId,data.club?._id)
@@ -132,7 +133,7 @@ class AudioRoomsWithoutClubViewHolder(
             updateRoomCoverImageAudioRoom(data.details?.coverImageUrl)
             //updateCardTags(data.watchParty,data.activePollList)
             updateViewForStatus(data.status, data.endedAt, context)
-            //updateVisitsCounterForEnded(context,data.status)
+            updateVisitsCounterForEnded(context,data.visits,data.status)
         }
     }
 

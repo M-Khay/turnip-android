@@ -587,6 +587,7 @@
         <item name="android:fontFamily">@font/rubik_regular</item>
         <item name="android:lineSpacingExtra">3sp</item>
         <item name="android:lineHeight">@dimen/twenty_dp</item>
+        <item name="android:fontWeight">400</item>
     </style>
 
     <style name="Rubik12spGreyMediumNormal" parent="@android:style/TextAppearance">

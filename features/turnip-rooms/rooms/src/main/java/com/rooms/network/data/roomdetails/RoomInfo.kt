@@ -240,7 +240,8 @@ enum class RoomType(val value: String){
 
 @Keep
 enum class RoomState(val value: String){
-    ENDED("ended")
+    ENDED("ended"),
+    CREATED("created")
 }
 
 

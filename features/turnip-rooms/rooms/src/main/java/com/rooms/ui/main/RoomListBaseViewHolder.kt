@@ -17,6 +17,7 @@ import com.rooms.util.Analytics
 import com.turnipstyle.UiUtil
 import com.turnipstyle.UiUtil.DateFormats.MILLISECONDS_FORMAT
 import com.turnipstyle.UiUtil.DateFormats.MONTH_DATE
+import com.turnipstyle.UiUtil.getPresentationStringForCount
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.streamer.utils.AuthUtils
@@ -63,8 +64,8 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
                 itemView.room_member_count.text =
                     when (memberCount) {
                         1 -> if (joined == true) "You are inside " else "1 person inside"
-                        2 -> if (joined == true) "You and ${memberCount - 1} other inside" else "${memberCount} people inside"
-                        else -> if (joined == true) "You and ${memberCount ?: 1 - 1} others inside" else "${memberCount} people inside"
+                        2 -> if (joined == true) "You and ${memberCount - 1} other inside" else "${memberCount} inside"
+                        else -> if (joined == true) "You and ${memberCount ?: 1 - 1} others inside" else "${memberCount} inside"
                     }
             }
             isEnded.not() -> {
@@ -116,12 +117,18 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
         }
     }
 
-    fun updateVisitsCounterForEnded(context: Context, status: String, peakCount : String? = null) {
-        if (status == RoomState.ENDED.value && peakCount != null) {
-            itemView.visits_count.text = context.getString(R.string.x_visits,peakCount)
-            itemView.visits_count.visibility = View.VISIBLE
+    fun updateVisitsCounterForEnded(context: Context,peakCount : Int? = null,status : String?) {
+        val visitsTV = itemView.findViewById<TextView>(R.id.visits_count)
+        if (peakCount != null) {
+            visitsTV.text = context.getString(R.string.x_visits,getPresentationStringForCount(peakCount))
+            visitsTV.visibility = View.VISIBLE
         } else {
-            itemView.visits_count.visibility = View.GONE
+            visitsTV.visibility = View.GONE
+        }
+        if (status == RoomState.ENDED.value) {
+            val dotsTV = itemView.findViewById<TextView>(R.id.dot)
+            dotsTV.visibility = View.GONE
+            visitsTV.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_eyes,0,0,0)
         }
     }
 

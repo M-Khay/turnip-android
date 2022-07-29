@@ -217,7 +217,7 @@
 
     <TextView
         android:id="@+id/room_member_count"
-        style="@style/SpaceMedium16spGreyMediumNormal"
+        style="@style/Rubik14spWhiteNormal"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/sixteen_dp"
@@ -225,7 +225,35 @@
         android:lineSpacingExtra="4.8sp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/event_registration_container"
-        tool:text="You and 16 Other Inside." />
+        tool:text="16 inside" />
 
+    <TextView
+        android:id="@+id/dot"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toTopOf="@id/room_member_count"
+        app:layout_constraintBottom_toBottomOf="@id/room_member_count"
+        app:layout_constraintStart_toEndOf="@id/room_member_count"
+        android:text="\u25CF"
+        android:gravity="center"
+        android:layout_marginStart="@dimen/eight_dp"
+        android:layout_marginEnd="@dimen/eight_dp"
+        style="@style/SpaceMedium10spGreyMediumNormal"/>
+
+    <TextView
+        android:id="@+id/visits_count"
+        style="@style/Rubik14spWhiteNormal"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:lineSpacingExtra="4.8sp"
+        android:text="@string/x_visits"
+        android:textFontWeight="400"
+        android:visibility="gone"
+        android:layout_marginStart="@dimen/eight_dp"
+        tool:visibility="visible"
+        app:layout_constraintTop_toTopOf="@id/room_member_count"
+        app:layout_constraintStart_toEndOf="@id/dot"
+        app:layout_constraintBottom_toBottomOf="@id/room_member_count"
+        />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

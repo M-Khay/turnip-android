@@ -1514,6 +1514,9 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     private fun showSendChatView() {
         submit_btn.visibility = View.VISIBLE
         submit_btn?.setImageResource(R.drawable.ic_send_chat_enable)
+
+        upload_file.visibility = View.GONE
+        upload_image.visibility = View.GONE
         if (AudioRoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: emptyList())) {
             pin_place.visibility = View.GONE
             create_poll.visibility = View.GONE
@@ -1522,6 +1525,10 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     private fun showEnterChatView() {
         submit_btn?.setImageResource(R.drawable.ic_send_chat_disable)
+        submit_btn.visibility = View.GONE
+
+        upload_file.visibility = View.VISIBLE
+        upload_image.visibility = View.VISIBLE
         if (AudioRoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: emptyList())) {
             pin_place.visibility = View.VISIBLE
             create_poll.visibility = View.VISIBLE
@@ -1548,7 +1555,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                             character_count.visibility = View.VISIBLE
                     }
 
-                    submit_btn.visibility = View.VISIBLE
+//                    submit_btn.visibility = View.VISIBLE
 
                 }
 

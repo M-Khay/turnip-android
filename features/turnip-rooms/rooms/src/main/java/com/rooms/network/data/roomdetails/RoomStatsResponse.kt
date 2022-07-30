@@ -6,4 +6,4 @@ import androidx.annotation.Keep
 data class RoomStatsResponse( val data : RoomStats)
 
 @Keep
-data class RoomStats(val peakUserCount : String, val totalVisitors : String, val totalVisits : String, val totalChats : String)
+data class RoomStats(val peakUserCount : Int?, val totalVisitors : Int?, val totalVisits : Int?, val totalChats : Int?)

@@ -387,5 +387,7 @@
     <string name="you_ended_room">You ended the room! 🤐</string>
     <string name="end">End</string>
     <string name="ended_at">Ended on %s</string>
+    <string name="total_chats">Total Chats</string>
+    <string name="stats_desc">Stats shall help you in improving member experience. \nNote: Stats might take some time to update!</string>
 
 </resources>

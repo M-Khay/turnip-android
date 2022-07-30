@@ -213,11 +213,17 @@ object UiUtil {
         )
     }
 
-    fun getPresentationStringForCount(number : Int) : String {
-        return if (number < 1000) {
-            number.toString()
-        } else {
-            String.format("%.1f", number * 1.0 / 1000) + "K"
+    fun getPresentationStringForCount(number : Int?) : String {
+        return when {
+            number == null -> {
+                "-"
+            }
+            number < 1000 -> {
+                number.toString()
+            }
+            else -> {
+                String.format("%.1f", number * 1.0 / 1000) + "K"
+            }
         }
     }
 

@@ -79,5 +79,7 @@
     <color name="gradient_color_2">#6FCF97</color>
     <color name="gradient_color_3">#FCDF70</color>
     <color name="gradient_color_4">#7D72FA</color>
+    <color name="gradient_color_5">#E75656</color>
+    <color name="gradient_color_6">#7D72FA</color>
 
 </resources>

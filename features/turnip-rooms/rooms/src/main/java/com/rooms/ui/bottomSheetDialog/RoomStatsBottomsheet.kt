@@ -15,6 +15,7 @@ import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomStats
 import com.rooms.network.data.roomdetails.RoomStatsResponse
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
+import com.turnipstyle.UiUtil.getPresentationStringForCount
 import com.turnipstyle.UiUtil.setGradientTextToTextView
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -76,9 +77,15 @@ class RoomStatsBottomsheet(val roomInfo: RoomInfo) : BottomSheetDialogFragment()
     }
 
     private fun populateData(data: RoomStats) {
-        setGradientTextToTextView(requireContext(),visitor_count,data.totalVisitors,R.color.gradient_color_1,R.color.gradient_end_blue)
-        setGradientTextToTextView(requireContext(),total_visitor_count,data.totalVisits,R.color.gradient_color_2,R.color.gradient_color_3)
-        setGradientTextToTextView(requireContext(),max_concurrent_count,data.peakUserCount,R.color.gradient_color_3,R.color.gradient_color_4)
+        setGradientTextToTextView(requireContext(),visitor_count,getPresentationStringForCount(data.totalVisitors),R.color.gradient_color_1,R.color.gradient_end_blue)
+        setGradientTextToTextView(requireContext(),total_visitor_count,getPresentationStringForCount(data.totalVisits),R.color.gradient_color_2,R.color.gradient_color_3)
+        if (roomInfo.isChatRoom()) {
+            max_concurrent_count.visibility = View.GONE
+            max_concurrent_desc.visibility = View.GONE
+        } else {
+            setGradientTextToTextView(requireContext(),max_concurrent_count,getPresentationStringForCount(data.peakUserCount),R.color.gradient_color_3,R.color.gradient_color_4)
+        }
+        setGradientTextToTextView(requireContext(),chat_count,getPresentationStringForCount(data.totalChats),R.color.gradient_color_5,R.color.gradient_color_6)
     }
 
     companion object  {

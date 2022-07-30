@@ -127,13 +127,38 @@
             app:layout_constraintStart_toStartOf="@id/total_visitor_count"
             app:layout_constraintTop_toBottomOf="@id/total_visitor_count" />
 
+
+        <TextView
+            android:id="@+id/chat_count"
+            style="@style/Space32spWhiteBold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/twenty_four_dp"
+            app:layout_constraintStart_toStartOf="@id/visitor_count"
+            app:layout_constraintTop_toBottomOf="@id/visitor_text_desc"
+            tool:text="523" />
+
+        <TextView
+            android:id="@+id/chat_text_desc"
+            style="@style/Space14spWhiteRegular"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/four_dp"
+            android:drawableStart="@drawable/ic_people"
+            android:drawablePadding="@dimen/four_dp"
+            android:drawableTint="@color/white"
+            android:text="@string/total_chats"
+            android:textFontWeight="600"
+            app:layout_constraintStart_toStartOf="@id/chat_count"
+            app:layout_constraintTop_toBottomOf="@id/chat_count" />
+
         <TextView
             android:id="@+id/max_concurrent_count"
             style="@style/Space32spWhiteBold"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/twenty_four_dp"
-            app:layout_constraintStart_toStartOf="@id/visitor_count"
+            app:layout_constraintStart_toStartOf="@id/total_visitor_count"
             app:layout_constraintTop_toBottomOf="@id/visitor_text_desc"
             tool:text="35" />
 
@@ -155,8 +180,8 @@
             android:id="@+id/info_desc"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Note: These are lifetime stats and will help you in improving the members experience. "
-            app:layout_constraintTop_toBottomOf="@id/max_concurrent_desc"
+            android:text="@string/stats_desc"
+            app:layout_constraintTop_toBottomOf="@id/chat_text_desc"
             android:layout_marginTop="@dimen/twenty_four_dp"
             app:layout_constraintBottom_toBottomOf="parent"
             android:layout_marginBottom="@dimen/sixteen_dp"

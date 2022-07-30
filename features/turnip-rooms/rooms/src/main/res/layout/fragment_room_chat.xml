@@ -149,7 +149,9 @@
             android:paddingBottom="8dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintRight_toLeftOf="@id/upload_file"
-            app:srcCompat="@drawable/ic_send_chat_disable" />
+            app:srcCompat="@drawable/ic_send_chat_disable"
+            tools:visibility="visible"
+            android:visibility="gone"/>
 
 
         <ImageView
@@ -204,7 +206,7 @@
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/chat_text_container"
             android:layout_width="0dp"
-            android:layout_height="@dimen/forty_dp"
+            android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/sixteen_dp"
             android:layout_marginEnd="@dimen/twelve_dp"
             android:layout_marginBottom="@dimen/sixteen_dp"
@@ -245,17 +247,19 @@
                 android:id="@+id/payments_text"
                 style="@style/Rubik16spWhiteNormal"
                 android:layout_width="0dp"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
                 android:background="@null"
                 android:gravity="center_vertical"
                 android:hint= "@string/type_a_message_hint"
                 android:imeActionLabel="Send"
                 android:imeOptions="flagNoFullscreen|actionDone"
                 android:maxLines="5"
-                android:minLines="2"
+                android:minLines="1"
+                android:inputType="textMultiLine"
                 android:paddingStart="@dimen/sixteen_dp"
                 android:paddingTop="@dimen/eight_dp"
                 android:paddingBottom="@dimen/eight_dp"
+                android:scrollbars="vertical"
                 android:textColorHint="@color/turnipGreyMedium"
                 android:theme="@style/AppTheme"
                 app:layout_constraintBottom_toBottomOf="parent"

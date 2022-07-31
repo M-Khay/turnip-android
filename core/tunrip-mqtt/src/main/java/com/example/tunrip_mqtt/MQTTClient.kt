@@ -3,9 +3,11 @@ package com.example.tunrip_mqtt
 
 import android.content.Context
 import android.util.Log
-import org.eclipse.paho.android.service.MqttAndroidClient
+import info.mqtt.android.service.Ack
+import info.mqtt.android.service.MqttAndroidClient
 import org.eclipse.paho.client.mqttv3.*
-import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence
+
+private const val TURNIP_HOST = "ssl://blackbird.turnip.gg:8883"
 
 class MQTTClient() {
 
@@ -26,13 +28,13 @@ class MQTTClient() {
         options.userName = username;
         options.password = password.toCharArray();
 
+
         try {
             client = MqttAndroidClient(
-                context, "ssl://blackbird.turnip.gg:8883", MqttAsyncClient.generateClientId(),
-                MemoryPersistence(), MqttAndroidClient.Ack.AUTO_ACK
+                context, TURNIP_HOST, MqttAsyncClient.generateClientId(),
+                 Ack.AUTO_ACK
             )
             client.setCallback(cbClient)
-
             client.connect(options,null,listener)
         } catch (exception: MqttException) {
             Log.e(TAG, "onFailure: ${exception.localizedMessage}",exception )

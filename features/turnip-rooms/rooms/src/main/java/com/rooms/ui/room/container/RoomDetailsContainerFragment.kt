@@ -37,11 +37,11 @@ import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.data.roomdetails.*
 import com.rooms.service.RoomService
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.bottomSheetDialog.ChangeAudioLobbySettingsDialogFragment
-import com.rooms.ui.bottomSheetDialog.ChangeChatSettingsDialogFragment
+import com.rooms.ui.bottomSheetDialog.*
 import com.rooms.ui.room.chat.RoomChatFragment
 import com.rooms.ui.room.details.RoomAudioLobbyFragment
 import com.rooms.ui.room.details.RoomDetailsArgs
+import com.rooms.ui.room.dialog.LeaveRoomDialogFragment
 import com.rooms.ui.room.dialog.RoomOptionDialogFragment
 import com.rooms.ui.room.donation.RoomDonationFragment
 import com.rooms.ui.room.info.RoomInfoFragment
@@ -74,7 +74,6 @@ import gg.turnip.streamer.utils.RandomUtils.getScreenHeight
 import gg.turnip.streamer.utils.RandomUtils.getScreenWidth
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
-import kotlinx.android.synthetic.main.bottomsheet_polls.*
 import kotlinx.android.synthetic.main.bottomview_room_register.*
 import kotlinx.android.synthetic.main.fragment_room_details_container.*
 import kotlinx.android.synthetic.main.internal_notification_view.*
@@ -88,10 +87,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     val navigationArgs: RoomDetailsContainerFragmentArgs by navArgs()
 
-    private val roomDetailsContainerViewModel: RoomDetailsContainerViewModel by viewModels(
-        ownerProducer = { this })
-    private val highlighterList = mutableListOf<ImageView>()
-    private val textList = mutableListOf<TextView>()
+    private val roomDetailsContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { this })
+    private val headerTextList = mutableListOf<TextView>()
 
     private var roomInfo: RoomInfo? = null
     private var badgeCounter = 0
@@ -410,13 +407,40 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 )
             )
         }
-        share_room.setOnClickListener {
-            inviteUsingLink()
+
+        leave.setOnClickListener {
+            onLeaveClicked()
         }
 
         poll_count_container.setOnClickListener {
             openPollsBottomSheet()
         }
+    }
+
+
+    fun onLeaveClicked() {
+        if (AudioRoomCommonUtils.isAuthorisedToEndRoom(roomInfo?.permissions)) {
+            val params = leave.layoutParams as ViewGroup.MarginLayoutParams
+            LeaveRoomDialogFragment(params.rightMargin,params.topMargin).show(childFragmentManager, tag)
+        } else {
+            onLeaveChannelClick()
+        }
+    }
+
+    fun onLeaveChannelClick() {
+        disconnectAudioChannel()
+        Handler(Looper.getMainLooper()).postDelayed({ findNavController().popBackStack()}, 500)
+        //TODO remove delay
+    }
+
+    fun openEndRoomBottomsheet() {
+        roomInfo?.let {
+            ConfirmEndRoomClubBottomsheet.newInstance(it.isChatRoom()).show(childFragmentManager, tag)
+        }
+    }
+
+    fun endRoomConfirm() {
+        roomDetailsContainerViewModel.endRoom(navigationArgs.roomID,requireContext())
     }
 
     private fun openPollsBottomSheet() {
@@ -428,23 +452,25 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     private fun wireObserver() {
         roomDetailsContainerViewModel.roomDetails.observe(
-            viewLifecycleOwner,
-            { state ->
-                when (state) {
-                    is Success<RoomDetailsResponse> -> {
-                        roomInfo = state.data.data
-                        checkForOpenPolls()
-                        setupFragments()
-                        loading_view.visibility = View.GONE
-                    }
-                    is Loading -> {
-                        loading_view.visibility = View.VISIBLE
-                    }
-                    is Failed -> {
-                        loading_view.visibility = View.GONE
-                    }
+            viewLifecycleOwner
+        ) { state ->
+            when (state) {
+                is Success<RoomDetailsResponse> -> {
+                    roomInfo = state.data.data
+                    checkForOpenPolls()
+                    setupFragments()
+                    updateHeaderView()
+                    loading_view.visibility = View.GONE
+                    showRoomInfoOnce()
                 }
-            })
+                is Loading -> {
+                    loading_view.visibility = View.VISIBLE
+                }
+                is Failed -> {
+                    loading_view.visibility = View.GONE
+                }
+            }
+        }
 
         roomDetailsContainerViewModel.roomRegistrationResponse.observe(
             viewLifecycleOwner,
@@ -485,6 +511,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                     setUpYoutubeView(it)
                 }
             })
+
         roomDetailsContainerViewModel.chatSettings.observe(
             viewLifecycleOwner,
             Observer {
@@ -504,10 +531,30 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             }
         }
 
+        roomDetailsContainerViewModel.roomStatusEndedValue.observe(viewLifecycleOwner) {
+            if (it == true) {
+                onRoomEnded()
+            }
+        }
+
+    }
+
+    private fun showRoomInfoOnce() {
+        AudioRoomCommonUtils.shouldShowRoomInfoSheet()
+    }
+
+    private fun updateHeaderView() {
+        if (roomInfo?.isRoomEnded() == true) {
+            leave.visibility = View.GONE
+            room_ended_tv.visibility = View.VISIBLE
+            member_count.visibility = View.GONE
+        } else {
+            //leave.visibility = if (roomInfo?.roomType == RoomType.CHAT.value) View.GONE else View.VISIBLE
+        }
     }
 
     private fun checkForOpenPolls() {
-        if (openPollsViewTimes > 0 && (roomInfo?.showActivePollsView == true || true)) {
+        if (openPollsViewTimes > 0 && (roomInfo?.showActivePollsView == true)) {
             Handler(Looper.getMainLooper()).postDelayed({
                 if (roomDetailsContainerViewModel.shouldOpenPollView() ) {
                     openPollsBottomSheet()
@@ -545,7 +592,11 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
 
     private fun onDeleteRoomSuccess() {
+        disconnectAudioChannel()
         findNavController().popBackStack(R.id.roomsListFragment, false)
+    }
+
+    private fun disconnectAudioChannel() {
         requireActivity().startService(Intent(context, RoomService::class.java).apply {
             action = RoomService.RoomAction.LEAVE_ROOM.name
         })
@@ -561,15 +612,24 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 navigationArgs.thumbnail,
                 navigationArgs.clubId
             )
-            roomDetailsFragmentList.add(RoomInfoFragment.newInstance(navigationArgs.isNewelyCreatedRoom))
-            basic_info.visibility = View.VISIBLE
+//            roomDetailsFragmentList.add(RoomInfoFragment.newInstance(navigationArgs.isNewelyCreatedRoom))
+//            basic_info.visibility = View.VISIBLE
             // If its Audio Room type
             if (roomInfo?.roomType == RoomType.AUDIO.value) {
                 roomDetailsFragmentList.add(RoomAudioLobbyFragment.newInstance(mRoomDetailsArgs))
                 registration.visibility = View.VISIBLE
+                chat.visibility = View.VISIBLE
+            } else {
+                chat.visibility = View.GONE
+                if (AudioRoomCommonUtils.isAuthorisedToEndRoom(roomInfo?.permissions)) {
+                    leave.text = getString(R.string.end)
+                } else {
+                    leave.visibility = View.GONE
+                }
+                dot.visibility = if (roomInfo?.isRoomEnded() == true) View.VISIBLE else View.GONE
             }
             roomDetailsFragmentList.add(RoomChatFragment.newInstance(mRoomDetailsArgs))
-            payments.visibility = View.VISIBLE
+
 
             // If its Audio room type then only add Donations fragment.
             if (roomInfo?.roomType == RoomType.AUDIO.value) {
@@ -607,7 +667,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                         3 -> {
                             highlightSelectedPageHeader(3)
                         }
-                        4 -> highlightSelectedPageHeader(4)
                     }
                 }
             })
@@ -619,9 +678,9 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             }
             initFragmentHeaderView()
 
-            if (roomInfo?.roomEntryAllowed == true) {
-                viewPager.currentItem = 1
-            }
+//            if (roomInfo?.roomEntryAllowed == true) {
+//                viewPager.currentItem = 0
+//            }
         }
 
         setupView()
@@ -682,7 +741,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         roomInfo?.let {
             roomDetailsContainerViewModel.delayedFetch = true
             RoomOptionDialogFragment(
-                it.permissions,
+                it,
                 roomType,
                 this
             ).show(childFragmentManager, tag)
@@ -732,8 +791,14 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             )
             .into(profile_icon)
 
+        club_name?.text = roomInfo?.club?.name
+        roomInfo?.club?.thumbnailUrl?.let {
+            Glide.with(requireContext()).load(it)
+                .transform(CenterCrop(), RoundedCorners(48))
+                .into(club_icon)
+        }
+
         if (roomInfo?.roomType == RoomType.CHAT.value) {
-            dot.visibility = View.GONE
             member_count.visibility = View.GONE
         }
     }
@@ -749,6 +814,11 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             roomDetailsContainerViewModel.getMembersCount().toString()
         channel_name?.text = roomInfo?.name
         club_name?.text = roomInfo?.club?.name
+        roomInfo?.club?.thumbnailUrl?.let {
+            Glide.with(requireContext()).load(it)
+                .transform(CenterCrop(), RoundedCorners(48))
+                .into(club_icon)
+        }
     }
 
     fun showChatBadge() {
@@ -769,19 +839,18 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         view_pager_header.scrollBy(displacement, 0)
         for (i in 0 until navigationHeaderSize) {
             if (i == selectedPage) {
-                highlighterList[i].isEnabled = true
-                textList[i].isSelected = true
-                if (i == 0) {
-                    // if the first page of view pager is selected don't show header.
-                    // Or if its  a chat room don't show header.
-                    header.visibility = View.INVISIBLE
-                } else {
-                    // header should only be visible in Audio rooms
-                    header.visibility = View.VISIBLE
-                }
+                //highlighterList[i].isEnabled = true
+                headerTextList[i].isSelected = true
+//                if (i == 0) {
+//                    // if the first page of view pager is selected don't show header.
+//                    // Or if its  a chat room don't show header.
+//                    header.visibility = View.INVISIBLE
+//                } else {
+//                    // header should only be visible in Audio rooms
+//                    header.visibility = View.VISIBLE
+//                }
             } else {
-                highlighterList[i].isEnabled = false
-                textList[i].isSelected = false
+                headerTextList[i].isSelected = false
             }
         }
     }
@@ -790,24 +859,15 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     private fun setupNavigatonHeaderForAudioRooms() {
         val headerList = mutableListOf<View>()
 
-        headerList.add(basic_info)
         headerList.add(registration)
-        headerList.add(payments)
+        headerList.add(chat)
         headerList.add(donations)
         headerList.add(leaderboard)
 
-
-        highlighterList.add(0, room_detail_highlighter)
-        highlighterList.add(1, registration_highlighter)
-        highlighterList.add(2, payments_highlighter)
-        highlighterList.add(3, donation_highlighter)
-        highlighterList.add(4, leaderboard_highlighter)
-
-        textList.add(0, basic_info_text)
-        textList.add(1, registration_text)
-        textList.add(2, chat_text_header)
-        textList.add(3, donation_text_header)
-        textList.add(4, leaderboard_text_header)
+        headerTextList.add(0, audio_lobby_text)
+        headerTextList.add(1, chat_text_header)
+        headerTextList.add(2, donation_text_header)
+        headerTextList.add(3, leaderboard_text_header)
 
         setupHeaderOnClickListener(headerList)
     }
@@ -815,18 +875,11 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     private fun setupNavigatonHeaderForChatRooms() {
         val headerList = mutableListOf<View>()
 
-        headerList.add(basic_info)
-        headerList.add(payments)
+        headerList.add(chat)
         headerList.add(leaderboard)
 
-
-        highlighterList.add(0, room_detail_highlighter)
-        highlighterList.add(1, payments_highlighter)
-        highlighterList.add(2, leaderboard_highlighter)
-
-        textList.add(0, basic_info_text)
-        textList.add(1, chat_text_header)
-        textList.add(2, leaderboard_text_header)
+        headerTextList.add(0, chat_text_header)
+        headerTextList.add(1, leaderboard_text_header)
 
         setupHeaderOnClickListener(headerList)
     }
@@ -854,11 +907,6 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                         viewPager.currentItem = 3
                     }
                 }
-                4 -> {
-                    headerList[4].setOnClickListener {
-                        viewPager.currentItem = 4
-                    }
-                }
             }
         }
 
@@ -869,7 +917,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     override fun onDestroy() {
         super.onDestroy()
-        roomDetailsContainerViewModel.unsubscribeToFirebase(navigationArgs.channelKey, navigationArgs.clubId)
+        roomDetailsContainerViewModel.unsubscribeToFirebase(navigationArgs.channelKey, navigationArgs.clubId,navigationArgs.roomID)
         roomDetailsContainerViewModel.unSubscribeToPolls(navigationArgs.roomID,navigationArgs.clubId)
         if (roomInfo?.roomEntryAllowed == true)
             Prefs.putBoolean(navigationArgs.roomID, true)
@@ -971,6 +1019,16 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         }
     }
 
+    override fun onRoomInfoClicked() {
+        roomInfo?.let {
+            RoomInfoFragment.newInstance(navigationArgs.isNewelyCreatedRoom,it).show(childFragmentManager, RoomInfoFragment::class.java.simpleName)
+        }
+    }
+
+    override fun onEndRoomClicked() {
+        openEndRoomBottomsheet()
+    }
+
     private val audioRoomSettingListener = object :
         ChangeAudioLobbySettingsDialogFragment.AudioRoomSettingListener {
         override fun onDoneClicked(audienceEnabled: Boolean) {
@@ -1042,6 +1100,24 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         val displayMetrics = requireContext().resources.displayMetrics
         return Math.round(dp * (displayMetrics.xdpi / DisplayMetrics.DENSITY_DEFAULT))
     }
+
+    fun onRoomEnded() {
+        roomInfo?.let {
+            it.status = RoomState.ENDED.value
+            roomDetailsContainerViewModel.updateRoomData(it)
+            if (it.isChatRoom().not()) {
+                disconnectAudioChannel()
+            }
+            showRoomEndedBottomsheet(it)
+        }
+    }
+
+    private fun showRoomEndedBottomsheet(roomInfo: RoomInfo) {
+        if (AudioRoomCommonUtils.isOwner(roomInfo.role).not()) {
+            RoomEndedBottomsheet.newInstance().show(childFragmentManager, tag)
+        }
+    }
+
     companion object {
         const val TAG = "RoomDetailsContainerFragment"
     }

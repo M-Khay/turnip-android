@@ -40,15 +40,14 @@ class RoomListAdapter(
         return roomList.size
     }
 
-
     override fun getItemViewType(position: Int): Int {
         return roomList[position].contentType.value
-
     }
 
     override fun getItemId(position: Int): Long {
         return super.getItemId(position)
     }
+
     override fun onBindViewHolder(holder: RoomListBaseViewHolder, position: Int) {
         if (holder is RoomPollItemViewHolder) {
             val activityData = roomList[position].data
@@ -78,6 +77,7 @@ class RoomListAdapter(
             )
             ContentType.AUDIO_ROOMS_WITH_CLUB.value -> {
                 holder = AudioRoomsWithClubViewHolder(
+                    context,
                     LayoutInflater.from(context)
                         .inflate(R.layout.fragment_room_list_all_room_item, parent, false),
                     {
@@ -93,7 +93,7 @@ class RoomListAdapter(
                             R.layout.fragment_room_list_all_room_without_club_item,
                             parent,
                             false
-                        ),
+                        ),context,
                     {
                         roomListItemSelectedListener.onRoomSelected(it, false)
                     }, { name, inviteDynamicLink ->
@@ -102,6 +102,7 @@ class RoomListAdapter(
             }
             ContentType.CHAT_ROOMS_WITHOUT_CLUB.value -> {
                 holder = ChatRoomsWithoutClubViewHolder(
+                    context,
                     LayoutInflater.from(context)
                         .inflate(R.layout.fragment_chat_room_without_club_item, parent, false),
                     {

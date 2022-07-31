@@ -82,7 +82,7 @@ interface TurnipRealTimeApi {
     )
 
     fun subscribeToChatSettings(
-        channelKey: String?,
+        roomID: String?,
         clubKey: String?,
         eventListener: ValueEventListener
     )

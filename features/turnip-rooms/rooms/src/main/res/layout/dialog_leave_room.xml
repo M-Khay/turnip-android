@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:paddingTop="@dimen/sixteen_dp"
+    android:paddingEnd="@dimen/sixty_eight_dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        android:background="@drawable/background_rounded_corners_gray_darkest_16dp"
+        android:padding="@dimen/sixteen_dp">
+
+    <TextView
+        android:id="@+id/leave_button"
+        android:background="@drawable/background_rounded_corners_gray_black_16dp"
+        android:layout_width="@dimen/one_hundred_fifty_eight"
+        android:layout_height="@dimen/forty_dp"
+        android:gravity="center"
+        android:text="@string/leave_now"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        android:textFontWeight="700"
+        style="@style/Space14spDangerRedBold"/>
+
+    <TextView
+        android:id="@+id/end_button"
+        android:background="@drawable/background_rounded_corners_red_16_dp"
+        android:layout_width="@dimen/one_hundred_fifty_eight"
+        android:layout_height="@dimen/forty_dp"
+        android:layout_marginTop="@dimen/twelve_dp"
+        android:gravity="center"
+        android:text="@string/end_room_for_all"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/leave_button"
+        android:textFontWeight="700"
+        style="@style/Space14spWhiteBold"/>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -13,6 +13,7 @@ import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.remote.data.StreamingAccount
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
+import com.rooms.util.Constants.ROOM_INFO_FIRST_VISIT
 import com.turnip.rooms_api.RoomManager
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
@@ -183,6 +184,7 @@ object AudioRoomCommonUtils {
         if (permissions.isNullOrEmpty()) return false
         return permissions.firstOrNull { it == "bypassChatModeration_room" } != null
     }
+
     fun hasBypassMaxCharPermission(permissions: List<String>?): Boolean {
         if (permissions.isNullOrEmpty()) return false
         return permissions.firstOrNull { it == "bypassMaxCharLimit_room" } != null
@@ -248,6 +250,19 @@ object AudioRoomCommonUtils {
         }
         return false
 
+    }
+
+    fun shouldShowRoomInfoSheet() : Boolean{
+        return if (Prefs.getBoolean(ROOM_INFO_FIRST_VISIT)) {
+            false
+        } else {
+            Prefs.putBoolean(ROOM_INFO_FIRST_VISIT,true)
+            true
+        }
+    }
+
+    fun isAuthorisedToEndRoom(permissions: List<String>?): Boolean {
+        return permissions?.firstOrNull { it == "end_room" } != null
     }
 
 }

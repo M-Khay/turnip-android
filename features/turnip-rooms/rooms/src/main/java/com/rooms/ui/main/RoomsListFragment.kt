@@ -54,6 +54,7 @@ import com.rooms.util.Coachmark
 import com.rooms.util.Coachmark.COACHMARK_1_ROOM_ONBOARDING
 import com.rooms.util.Constants.INVITE_LINK_CODE
 import com.rooms.util.Constants.IS_CLUB_INVITE
+import com.rooms.util.Constants.PRIMARY_CLUB
 import com.rooms.util.Constants.ROOM_ANNOUNCEMENT
 import com.rooms.util.Constants.SILENTLY_JOIN_INVITE_LINK
 import com.skydoves.balloon.balloon
@@ -180,10 +181,8 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
             initiateLogin(false)
         }
         ivProfile.setOnClickListener {
-            TurnipPlatformApiImpl
-            if (findNavController().currentDestination?.id == roomsListFragment)
-                findNavController().navigate(R.id.action_roomsListFragment_to_profileFragment)
             AnalyticsApiImpl.track(requireContext(), Constants.PROFILE)
+            openClubDetails(Prefs.getString(PRIMARY_CLUB),true)
         }
         try_again_btn.setOnClickListener { fetchRoomsList() }
         create_fab.setOnClickListener {
@@ -220,14 +219,6 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
                 this,
                 com.rooms.network.data.roomdetails.RoomType.CHAT
             ).show(
-                childFragmentManager, tag
-            )
-        }
-
-
-        create_fab_option.findViewById<ConstraintLayout>(R.id.club).setOnClickListener {
-            dismissFab()
-            CreateNewClubDialogFragment.newInstance(true, null).show(
                 childFragmentManager, tag
             )
         }
@@ -517,6 +508,36 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
         }
         clubsList.addAll(updatedClubsList)
         setUpClubAdapter(clubsList)
+        onOwnedClubListUpdated(ownedClubList)
+    }
+
+    private fun onOwnedClubListUpdated(ownedClubList: MutableList<Club>) {
+        if (ownedClubList.size == 1) {
+            setProfileIcon(ownedClubList[0].thumbnailUrl)
+            return
+        }
+        if (Prefs.getString(PRIMARY_CLUB).isEmpty()) {
+            ownedClubList.sortByDescending { it.score }
+            val primary = ownedClubList[0]
+            setProfileIcon(primary.thumbnailUrl)
+            Prefs.putString(PRIMARY_CLUB,primary._id)
+        } else {
+            val primary = ownedClubList.firstOrNull { it._id == Prefs.getString(PRIMARY_CLUB) }
+            primary?.let {
+                setProfileIcon(it.thumbnailUrl)
+            }
+        }
+        RoomPrefsUtil.saveClubsList(ownedClubList)
+    }
+
+    private fun setProfileIcon(uri : String?) {
+        ivProfile.visibility = View.VISIBLE
+        Glide.with(requireContext()).load(uri)
+            .fitCenter()
+            .error(R.drawable.ic_profile_placeholder)
+            .transform(CenterCrop(), RoundedCorners(40))
+            .placeholder(gg.turnip.streamer.R.drawable.ic_profile_placeholder)
+            .into(ivProfile as ImageView)
     }
 
     private fun setUpClubAdapter(clubsList: MutableList<Club>) {
@@ -542,13 +563,6 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
 //                showGetStartedWithClubsView(roomListWithType)
 //            } else {
             login_signup_view.visibility = View.GONE
-            ivProfile.visibility = View.VISIBLE
-            Glide.with(requireContext()).load(Prefs.getString(Constants.PROFILE_PIC))
-                .fitCenter()
-                .error(R.drawable.ic_profile_placeholder)
-                .transform(CenterCrop(), RoundedCorners(40))
-                .placeholder(gg.turnip.streamer.R.drawable.ic_profile_placeholder)
-                .into(ivProfile as ImageView)
 
             what_are_clubs.visibility = View.VISIBLE
             if (AuthUtils.isUserTokenPresent()) {
@@ -943,13 +957,18 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
             }
 
         } else {
-            if (findNavController().currentDestination?.id == roomsListFragment) {
-                val action =
-                    RoomsListFragmentDirections.actionRoomsListFragmentToClubDetailsFragment(
-                        clubSelected?._id ?: ""
-                    )
-                findNavController().navigate(action)
-            }
+            openClubDetails(clubSelected?._id,false)
+        }
+    }
+
+    private fun openClubDetails(id: String?, showClubSwitch : Boolean) {
+        if (findNavController().currentDestination?.id == roomsListFragment) {
+            val action =
+                RoomsListFragmentDirections.actionRoomsListFragmentToClubDetailsFragment(
+                    id ?: "",
+                    showClubSwitch
+                )
+            findNavController().navigate(action)
         }
     }
 

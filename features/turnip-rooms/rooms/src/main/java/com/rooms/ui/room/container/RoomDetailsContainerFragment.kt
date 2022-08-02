@@ -394,7 +394,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     private fun wireListeners() {
         header.setOnClickListener {
             findNavController().apply {
-            navigate(RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToClubDetailsFragment(roomInfo?.club?._id?:""))
+            navigate(RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToClubDetailsFragment(roomInfo?.club?._id?:"",false))
                popBackStack(R.id.roomDetailsContainerFragment, true);
 
 

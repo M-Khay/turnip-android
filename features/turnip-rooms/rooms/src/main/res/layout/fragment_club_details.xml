@@ -89,7 +89,7 @@
 
         <TextView
             android:id="@+id/clubName"
-            style="@style/Space20spWhiteBold"
+            style="@style/Rubik18spWhiteNormal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"

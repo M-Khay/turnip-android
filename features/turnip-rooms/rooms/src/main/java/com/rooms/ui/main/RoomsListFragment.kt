@@ -199,9 +199,9 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
         create_fab_option.findViewById<ConstraintLayout>(R.id.audio_room).setOnClickListener {
             dismissFab()
             CreateNewRoomDialogFragment.newInstance(
-                false,
-                null,
-                ownedClubList,
+                true,
+                Prefs.getString(PRIMARY_CLUB),
+                emptyList(),
                 this,
                 com.rooms.network.data.roomdetails.RoomType.AUDIO
 
@@ -213,9 +213,9 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
         create_fab_option.findViewById<ConstraintLayout>(R.id.chat_room).setOnClickListener {
             dismissFab()
             CreateNewRoomDialogFragment.newInstance(
-                false,
-                null,
-                ownedClubList,
+                true,
+                Prefs.getString(PRIMARY_CLUB),
+                emptyList(),
                 this,
                 com.rooms.network.data.roomdetails.RoomType.CHAT
             ).show(

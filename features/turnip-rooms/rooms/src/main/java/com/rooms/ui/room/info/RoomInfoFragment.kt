@@ -19,11 +19,9 @@ import com.rooms.network.data.registration.RegistrationStateRequest
 import com.rooms.network.data.roomdetails.RegistrationState
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
-import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.DateTimeUtil
 import com.rooms.ui.bottomSheetDialog.RoomInfoContainerDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomInfoMoreOptionsDialogFragment
-import com.rooms.ui.bottomSheetDialog.RoomStatsBottomsheet
 import com.rooms.ui.customView.TurnipBannerView
 import com.rooms.ui.room.container.RoomDetailsContainerFragmentDirections
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
@@ -33,8 +31,6 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
-import kotlinx.android.synthetic.main.fragment_club_settings.remove_banner
-import kotlinx.android.synthetic.main.fragment_club_settings.tvEditBanner
 import kotlinx.android.synthetic.main.fragment_room_info.*
 import kotlinx.android.synthetic.main.fragment_room_info.club_name
 import kotlinx.android.synthetic.main.fragment_room_info.iv_room_cover

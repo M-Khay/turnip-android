@@ -36,6 +36,7 @@ import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
 import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.club.bottomsheet.ClubNotificationsBottomSheet
+import com.rooms.ui.club.bottomsheet.ClubSelectBottomsheet
 import com.rooms.ui.club.dialog.ClubOptionsDialog
 import com.rooms.ui.club.setting.ClubAdminDialogFragment
 import com.rooms.ui.coachmark.ClubNotificationOnboardingCoachMark
@@ -51,6 +52,7 @@ import com.rooms.ui.room.report.ReportRoomOrClubBottomSheet
 import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.*
+import com.rooms.util.Constants.PRIMARY_CLUB
 import com.rooms.util.RoomCommonUtil.getScopeURLYoutube
 import com.skydoves.balloon.balloon
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -65,6 +67,7 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
+import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.empty_club_view_with_button.*
 import kotlinx.android.synthetic.main.fragment_club_details.*
 import kotlinx.android.synthetic.main.fragment_club_details.back_icon
@@ -119,7 +122,9 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         wireObservers()
         initListeners()
         iv_club_cover.initialize(this)
-
+        if (args.showClubSwitch) {
+            expand_icon_club.visibility = View.VISIBLE
+        }
     }
 
     override fun onStart() {
@@ -221,6 +226,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
         room_list_swipe_container.setOnRefreshListener {
             scheduleFetchClubDetails()
+        }
+
+        expand_icon_club.setOnClickListener {
+            ClubSelectBottomsheet(clubDetails?._id).show(childFragmentManager,ClubSelectBottomsheet::class.simpleName)
         }
 
     }
@@ -756,6 +765,13 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
     }
 
+    fun onClubSelected(selectedClubId: String?) {
+        selectedClubId?.let {
+            viewModel.getClubDetails(it)
+            Prefs.putString(PRIMARY_CLUB,it)
+        }
+    }
+
 
     private val turnipBannerViewCallback = object : TurnipBannerView.TurnipBannerViewCallback{
         override fun onUploadSuccessful() {
@@ -769,7 +785,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
         override fun onUploadFailed() {
             loading_view_2.visibility = View.GONE
-
         }
 
         override fun onUploadingStarted() {

@@ -512,6 +512,9 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
     }
 
     private fun onOwnedClubListUpdated(ownedClubList: MutableList<Club>) {
+        if (ownedClubList.size == 0) {
+            return
+        }
         if (ownedClubList.size == 1) {
             setProfileIcon(ownedClubList[0].thumbnailUrl)
             return

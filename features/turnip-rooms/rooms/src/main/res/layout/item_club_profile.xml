@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:paddingTop="@dimen/eight_dp"
+    android:paddingBottom="@dimen/eight_dp">
+
+    <ImageView
+        android:id="@+id/club_icon"
+        android:layout_width="@dimen/twenty_four_dp"
+        android:layout_height="@dimen/twenty_four_dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+
+    <androidx.appcompat.widget.AppCompatCheckBox
+        android:id="@+id/select_check"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/eighteen_dp"
+        android:buttonTint="@drawable/checkbox_selector_normal"
+        android:checked="false"
+        android:paddingBottom="@dimen/two_dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginEnd="@dimen/eight_dp" />
+
+    <TextView
+        android:id="@id/club_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toTopOf="@id/club_icon"
+        app:layout_constraintBottom_toBottomOf="@id/club_icon"
+        app:layout_constraintStart_toEndOf="@id/club_icon"
+        app:layout_constraintEnd_toStartOf="@id/select_check"
+        android:layout_marginStart="@dimen/eight_dp"
+        android:layout_marginEnd="@dimen/eight_dp"
+        style="@style/Rubik14spWhiteNormal"/>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -3,7 +3,6 @@ package com.rooms.ui.home
 import android.Manifest
 import android.os.Build
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -16,34 +15,18 @@ import androidx.work.WorkManager
 import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
-import com.rooms.network.data.clubdetail.ClubDetailsResponse
-import com.rooms.network.data.zap.AllZapInDepthOfZapResponse
 import com.rooms.network.data.zap.ZapListForClubResponse
-import com.rooms.network.data.zap2.ZapBackDetails
 import com.rooms.network.data.zap2.ZapDetails
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.bottomSheetDialog.USER_NAME
-import com.rooms.ui.club.ClubDetailsFragmentDirections
-import com.rooms.ui.room.report.USER_ID
-import com.rooms.ui.zap.AllZapListFragment
-import com.rooms.ui.zap.AllZapListFragmentViewModel
 import com.rooms.ui.zap.UploadZapWorker
 import com.rooms.ui.zap.adapter.OnZapItemClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
 import com.rooms.ui.zap.adapter.ZapType
-import gg.turnip.streamer.network.remote.Failed
-import gg.turnip.streamer.network.remote.Loading
-import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
-import gg.turnip.streamer.utils.LiveEvent
+import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
-import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
-import kotlinx.android.synthetic.main.fragment_rooms_list.*
-import kotlinx.android.synthetic.main.fragment_zap.*
-import kotlinx.android.synthetic.main.fragment_zap.createZapFAB
-import kotlinx.android.synthetic.main.fragment_zap.rvZaps
 import okhttp3.ResponseBody
 
 class HomeAllZapListFragment : BaseNavFragment() {
@@ -54,6 +37,8 @@ class HomeAllZapListFragment : BaseNavFragment() {
     private var selectedZapId: String? = null
 
     var firstVisibleInListview: Int = 0
+
+//    val arguments by navArgs<HomeAllZapListFragmentArgs>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -71,7 +56,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
                 selectedZapId = null
             }
             workManagerData.putString("image_uri", selectedMedia?.uri.toString())
-            workManagerData.putString("club_id", "60a6485b5464c1001a577e99")
+            workManagerData.putString("club_id", arguments?.getString("clubId")?:"")
             val workRequest = OneTimeWorkRequest.Builder(UploadZapWorker::class.java)
                 .setInputData(workManagerData.build())
                 .build()
@@ -83,7 +68,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
 //                        progress.
                         val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
                         if (value == 100) {
-                            allZapListViewMode.getAllZapList("60a6485b5464c1001a577e99")
+                            allZapListViewMode.getAllZapList(arguments?.getString("clubId")?:"")
                         }
                     }
                 }
@@ -117,8 +102,16 @@ class HomeAllZapListFragment : BaseNavFragment() {
         rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ORIGINAL.value,0)
 
 
-        allZapListViewMode.getAllZapList("60a6485b5464c1001a577e99")
 
+
+
+//        val args = HomeAllZapListFragmentArgs.fromBundle(requireArguments())
+//
+        Log.d("clubId", arguments?.getString("clubId")?:"")
+        allZapListViewMode.getAllZapList(arguments?.getString("clubId")?:"")
+        if(arguments?.getString("clubId") == "62e3cdfe070c2400077b55ae"){
+            createZapFAB.visibility = View.GONE
+        }
 //        rvZaps.addOnScrollListener(zapListViewScrollListener)
         //get all zap list club Id -> 62b0469c77e3c90006d05b12
         // getAllZapBack Kush ->  62cf232829be5d0007d720ed
@@ -134,7 +127,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
         }
 
         zap_list_swipe_container.setOnRefreshListener {
-            allZapListViewMode.getAllZapList("60a6485b5464c1001a577e99")
+            allZapListViewMode.getAllZapList(arguments?.getString("clubId")?:"")
         }
     }
 
@@ -155,7 +148,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
             when (it) {
                 is Success<ResponseBody> -> {
 //                    clubDetails?._id?.let {
-                        allZapListViewMode.getAllZapList("60a6485b5464c1001a577e99")
+                        allZapListViewMode.getAllZapList(arguments?.getString("clubId")?:"")
 //                    }
                 }
             }
@@ -169,7 +162,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
             findNavController().navigate(
                 HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapBackListFragment(
                     data._id,
-                    "60a6485b5464c1001a577e99"
+                    data.clubId
                 )
             )
         }

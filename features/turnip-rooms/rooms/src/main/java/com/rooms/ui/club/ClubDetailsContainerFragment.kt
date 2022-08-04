@@ -40,8 +40,6 @@ import com.rooms.ui.club.bottomsheet.ClubSelectBottomsheet
 import com.rooms.ui.club.dialog.ClubOptionsDialog
 import com.rooms.ui.club.setting.ClubAdminDialogFragment
 import com.rooms.ui.coachmark.ClubNotificationOnboardingCoachMark
-import com.rooms.ui.coachmark.ClubOnboardingCoachmark
-import com.rooms.ui.coachmark.RoomOnboardingCoachMark
 import com.rooms.ui.customView.TurnipBannerView
 import com.rooms.ui.inAppNotification.SuccessFloatingNotificationView
 import com.rooms.ui.main.RoomSelected
@@ -65,17 +63,17 @@ import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Prefs
+import kotlinx.android.synthetic.main.dialog_club_details_options.*
 import kotlinx.android.synthetic.main.empty_club_view_with_button.*
 import kotlinx.android.synthetic.main.fragment_club_details.*
 import kotlinx.android.synthetic.main.fragment_club_details.back_icon
+import kotlinx.android.synthetic.main.fragment_club_details.clubName
 import kotlinx.android.synthetic.main.fragment_club_details.create_fab_option
 import kotlinx.android.synthetic.main.fragment_club_details.fab_overlay
 import kotlinx.android.synthetic.main.fragment_club_details.loading_view
 import kotlinx.android.synthetic.main.fragment_club_details.room_list_swipe_container
-import kotlinx.android.synthetic.main.fragment_rooms_list.*
 
 val TAG = ClubDetailsFragment::class.java.name
 
@@ -122,9 +120,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         wireObservers()
         initListeners()
         iv_club_cover.initialize(this)
-        if (args.showClubSwitch) {
-            expand_icon_club.visibility = View.VISIBLE
-        }
     }
 
     override fun onStart() {
@@ -188,7 +183,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             CreateNewRoomDialogFragment.newInstance(
                 true,
                 args.roomId,
-                emptyList<Club>(),
+                emptyList(),
                 this,
                 RoomType.CHAT
             ).show(
@@ -201,7 +196,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             CreateNewRoomDialogFragment.newInstance(
                 true,
                 args.roomId,
-                emptyList<Club>(),
+                emptyList(),
                 this,
                 RoomType.AUDIO
 
@@ -211,7 +206,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
         setting.setOnClickListener {
             clubDetails?.let {
-                ClubOptionsDialog.newInstance(it.permissions, it.memberCount)
+                ClubOptionsDialog.newInstance(it, it.memberCount,args.showClubSwitch)
                     .show(childFragmentManager, tag)
             }
         }
@@ -227,11 +222,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         room_list_swipe_container.setOnRefreshListener {
             scheduleFetchClubDetails()
         }
+    }
 
-        expand_icon_club.setOnClickListener {
-            ClubSelectBottomsheet(clubDetails?._id).show(childFragmentManager,ClubSelectBottomsheet::class.simpleName)
-        }
-
+    fun openClubSelect() {
+        ClubSelectBottomsheet(clubDetails?._id).show(childFragmentManager,ClubSelectBottomsheet::class.simpleName)
     }
 
     private fun showOnboardingCoachmark() {

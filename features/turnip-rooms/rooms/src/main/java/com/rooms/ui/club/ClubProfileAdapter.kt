@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.ImageView
+import android.widget.RadioButton
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
@@ -13,7 +14,8 @@ import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.example.rooms_ui.R
 import com.rooms.util.ClubBasicInfo
 
-class ClubProfileAdapter(val context: Context,val clubList : List<ClubBasicInfo>, var selectedClubId : String?) : RecyclerView.Adapter<ClubProfileViewHolder>() {
+class ClubProfileAdapter(val context: Context, val clubList : List<ClubBasicInfo>,
+                         var selectedClubId : String?, private val onClubChecked: (id: String) -> Unit) : RecyclerView.Adapter<ClubProfileViewHolder>() {
 
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ClubProfileViewHolder {
@@ -24,16 +26,11 @@ class ClubProfileAdapter(val context: Context,val clubList : List<ClubBasicInfo>
 
     override fun onBindViewHolder(holder: ClubProfileViewHolder, position: Int) {
         val data = clubList[position]
-        holder.bind(data,context, selectedClubId == data.id, ::onClubChecked)
+        holder.bind(data,context, selectedClubId == data.id, onClubChecked)
     }
 
     override fun getItemCount(): Int {
         return clubList.size
-    }
-
-    private fun onClubChecked(id : String) {
-        selectedClubId = id
-        notifyDataSetChanged()
     }
 
 }
@@ -51,13 +48,13 @@ class ClubProfileViewHolder(val itemView : View) : RecyclerView.ViewHolder(itemV
             it.text = data.name
         }
 
-        itemView.findViewById<CheckBox>(R.id.select_check)?.let {
-            it.isChecked = isChecked
-            it.setOnCheckedChangeListener { buttonView, checked ->
-            if (checked) {
-                onClubChecked(data.id)
-            }}
+        val selectRadioBtn = itemView.findViewById<RadioButton>(R.id.select_check)
+        selectRadioBtn.isChecked = isChecked
+
+        itemView.setOnClickListener {
+            onClubChecked(if (isChecked) "" else data.id)
         }
+
 
     }
 

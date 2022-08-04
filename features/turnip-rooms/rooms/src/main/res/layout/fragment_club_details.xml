@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/colorPrimaryDark"
+    android:background="@color/turnip_grey_darkest"
     tools:context="com.rooms.ui.club.ClubDetailsFragment">
 
     <com.rooms.ui.customView.TurnipBannerView
@@ -106,17 +106,6 @@
             android:paddingStart="@dimen/eight_dp"
             android:paddingEnd="@dimen/eight_dp"
             tools:text="The Creative Hats"/>
-
-        <ImageView
-            android:id="@+id/expand_icon_club"
-            android:layout_width="@dimen/eighteen_dp"
-            android:layout_height="@dimen/eighteen_dp"
-            app:layout_constraintStart_toEndOf="@id/clubName"
-            app:layout_constraintTop_toTopOf="@id/clubName"
-            android:layout_marginStart="@dimen/two_dp"
-            app:layout_constraintBottom_toBottomOf="@id/clubName"
-            android:src="@drawable/ic_more_actions_expanded"
-            android:visibility="gone"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

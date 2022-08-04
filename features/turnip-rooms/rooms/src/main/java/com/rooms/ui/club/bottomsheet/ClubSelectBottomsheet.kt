@@ -40,17 +40,23 @@ class ClubSelectBottomsheet(val selectedClubID : String?) : BottomSheetDialogFra
         populateClubList()
     }
 
+
+    private fun onClubChecked(id : String) {
+        if (id.isNotEmpty()) {
+            if (selectedClubID != id) {
+                (parentFragment as? ClubDetailsFragment?)?.onClubSelected(id)
+            }
+            dismiss()
+        } else {
+            adapter?.notifyDataSetChanged()
+        }
+    }
+
     private fun populateClubList() {
         val clubList = RoomPrefsUtil.getClubsList()
-        adapter = ClubProfileAdapter(requireContext(),clubList, selectedClubID)
+        adapter = ClubProfileAdapter(requireContext(),clubList, selectedClubID, ::onClubChecked)
         clubs_list.layoutManager = LinearLayoutManager(requireContext())
         clubs_list.adapter = adapter
     }
 
-    override fun onDismiss(dialog: DialogInterface) {
-        super.onDismiss(dialog)
-        if (selectedClubID != adapter?.selectedClubId) {
-            (parentFragment as? ClubDetailsFragment?)?.onClubSelected(adapter!!.selectedClubId)
-        }
-    }
 }

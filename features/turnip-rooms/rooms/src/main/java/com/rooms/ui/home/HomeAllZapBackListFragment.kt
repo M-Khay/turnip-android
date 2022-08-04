@@ -4,7 +4,6 @@ import android.Manifest
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -134,8 +133,8 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
                         originalZapDetails.deleted = zapBackDetails.deleted
                         originalZapDetails.contentType = zapBackDetails.contentType
                         originalZapDetails.clubId = zapBackDetails.clubId
-                        originalZapDetails.imageUrl = zapBackDetails.imageUrl
-                        originalZapDetails.imageThumbnailUrl = zapBackDetails.imageThumbnailUrl
+                        originalZapDetails.fileUrl = zapBackDetails.fileUrl
+                        originalZapDetails.fileThumbnailUrl = zapBackDetails.fileThumbnailUrl
                         originalZapDetails.type = ZapType.ORIGINAL.type
                         originalZapDetails.userProfilePic = zapBackDetails.userProfilePic
                         originalZapDetails.userUsername = zapBackDetails.userUsername
@@ -154,8 +153,8 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
                         originalZapDetails.deleted = it.deleted
                         originalZapDetails.contentType = it.contentType
                         originalZapDetails.clubId = it.clubId
-                        originalZapDetails.imageUrl = it.imageUrl
-                        originalZapDetails.imageThumbnailUrl = it.imageThumbnailUrl
+                        originalZapDetails.fileUrl = it.fileUrl
+                        originalZapDetails.fileThumbnailUrl = it.fileThumbnailUrl
                         originalZapDetails.type = ZapType.ORIGINAL.type
                         originalZapDetails.userProfilePic = it.userProfilePic
                         originalZapDetails.userUsername = it.userUsername

@@ -8,8 +8,8 @@ public class ZapDetails {
     public Boolean deleted;
     public String contentType;
     public String clubId;
-    public String imageUrl;
-    public String imageThumbnailUrl;
+    public String fileUrl;
+    public String fileThumbnailUrl;
     public Integer zapBackCount;
     public String type;
     public String userProfilePic;

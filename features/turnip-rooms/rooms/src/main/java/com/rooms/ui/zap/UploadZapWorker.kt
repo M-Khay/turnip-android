@@ -148,8 +148,8 @@ class UploadZapWorker(
                                 PostNewZapRequest(
                                     PostNewZapRequestBody(
                                         clubId = clubId,
-                                        imageUrl = it.data?.uploadUrl?.split("?")?.get(0),
-                                        imageThumbnailUrl = it.data?.uploadUrlThumbnail?.split("?")
+                                        fileUrl = it.data?.uploadUrl?.split("?")?.get(0),
+                                        fileThumbnailUrl = it.data?.uploadUrlThumbnail?.split("?")
                                             ?.get(0)
                                     )
                                 ), appContext

@@ -64,7 +64,7 @@ class TurnipParentZapView @JvmOverloads constructor(
         fetchZapBackCounts(zapDetails)
 
         if (zapDetails.deleted == false) {
-            Glide.with(context).load(parentZapDetails.imageUrl)
+            Glide.with(context).load(parentZapDetails.fileUrl)
                 .transform(CenterCrop(), RoundedCorners(48))
                 .into(binding.originalZap)
 

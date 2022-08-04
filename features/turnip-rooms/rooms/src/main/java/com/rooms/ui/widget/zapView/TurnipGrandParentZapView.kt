@@ -49,7 +49,7 @@ class TurnipGrandParentZapView @JvmOverloads constructor(
         Glide.with(context).load(originalZapDetails.userProfilePic)
             .circleCrop()
             .into(binding.userImage)
-        Glide.with(context).load(originalZapDetails.imageUrl)
+        Glide.with(context).load(originalZapDetails.fileUrl)
             .transform(CenterCrop(), RoundedCorners(48))
             .into(binding.originalZap)
 

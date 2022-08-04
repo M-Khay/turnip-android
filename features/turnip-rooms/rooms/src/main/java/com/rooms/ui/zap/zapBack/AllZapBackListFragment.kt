@@ -23,8 +23,6 @@ import com.rooms.network.data.zap2.ZapBackDetails
 import com.rooms.network.data.zap2.ZapDetails
 import com.rooms.network.data.zap2.ZapHeaderDetails
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.bottomSheetDialog.USER_NAME
-import com.rooms.ui.room.report.USER_ID
 import com.rooms.ui.zap.UploadZapWorker
 import com.rooms.ui.zap.adapter.OnZapItemClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
@@ -32,10 +30,8 @@ import com.rooms.ui.zap.adapter.ZapType
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.PermissionHelper
-import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.rvZaps
-import kotlinx.android.synthetic.main.fragment_zap.*
 import okhttp3.ResponseBody
 
 class AllZapBackListFragment : BaseNavFragment() {
@@ -136,8 +132,8 @@ class AllZapBackListFragment : BaseNavFragment() {
                         originalZapDetails.deleted = zapBackDetails.deleted
                         originalZapDetails.contentType = zapBackDetails.contentType
                         originalZapDetails.clubId = zapBackDetails.clubId
-                        originalZapDetails.imageUrl = zapBackDetails.imageUrl
-                        originalZapDetails.imageThumbnailUrl = zapBackDetails.imageThumbnailUrl
+                        originalZapDetails.fileUrl = zapBackDetails.fileUrl
+                        originalZapDetails.fileThumbnailUrl = zapBackDetails.fileThumbnailUrl
                         originalZapDetails.type = ZapType.ORIGINAL.type
                         originalZapDetails.userProfilePic = zapBackDetails.userProfilePic
                         originalZapDetails.userUsername = zapBackDetails.userUsername
@@ -156,8 +152,8 @@ class AllZapBackListFragment : BaseNavFragment() {
                         originalZapDetails.deleted = it.deleted
                         originalZapDetails.contentType = it.contentType
                         originalZapDetails.clubId = it.clubId
-                        originalZapDetails.imageUrl = it.imageUrl
-                        originalZapDetails.imageThumbnailUrl = it.imageThumbnailUrl
+                        originalZapDetails.fileUrl = it.fileUrl
+                        originalZapDetails.fileThumbnailUrl = it.fileThumbnailUrl
                         originalZapDetails.type = ZapType.ORIGINAL.type
                         originalZapDetails.userProfilePic = it.userProfilePic
                         originalZapDetails.userUsername = it.userUsername

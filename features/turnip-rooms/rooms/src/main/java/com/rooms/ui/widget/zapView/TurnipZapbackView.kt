@@ -79,7 +79,7 @@ class TurnipZapbackView @JvmOverloads constructor(
                 .into(binding.zappedUserImage)
 
             if (zapBackDetails.parentZapDetails.deleted == false) {
-                Glide.with(context).load(zapBackDetails.parentZapDetails.imageUrl)
+                Glide.with(context).load(zapBackDetails.parentZapDetails.fileUrl)
                     .transform(CenterCrop(), RoundedCorners(48))
                     .into(binding.originalZap)
             } else {
@@ -160,11 +160,11 @@ class TurnipZapbackView @JvmOverloads constructor(
         }
 
         if (zapBackDetails.deleted == false) {
-            Glide.with(context).load(zapBackDetails.imageThumbnailUrl)
+            Glide.with(context).load(zapBackDetails.fileThumbnailUrl)
                 .transform(CenterCrop(), RoundedCorners(48))
                 .into(binding.zapBack)
 
-            Glide.with(context).load(zapBackDetails.imageUrl)
+            Glide.with(context).load(zapBackDetails.fileUrl)
                 .transform(CenterCrop(), RoundedCorners(48))
                 .into(binding.zapBack)
 

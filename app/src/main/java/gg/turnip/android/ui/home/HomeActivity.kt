@@ -94,13 +94,18 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                     viewPager.setCurrentItem(0, false)
                     return@setOnNavigationItemSelectedListener true
                 }
-                R.id.navigation_room -> {
+                R.id.explore_zap ->{
                     viewPager.setCurrentItem(1, false)
+                    return@setOnNavigationItemSelectedListener true
+                }
+
+                R.id.navigation_room -> {
+                    viewPager.setCurrentItem(2, false)
                     return@setOnNavigationItemSelectedListener true
 
                 }
                 R.id.navigation_streamer -> {
-                    viewPager.setCurrentItem(2, false)
+                    viewPager.setCurrentItem(3, false)
                     return@setOnNavigationItemSelectedListener true
                 }
             }

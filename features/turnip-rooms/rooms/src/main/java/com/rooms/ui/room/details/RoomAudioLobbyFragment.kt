@@ -86,7 +86,7 @@ const val ROOM_DETAILS_ARGS = "ROOM_DETIALS_ARGS"
 
 class RoomAudioLobbyFragment : BaseNavFragment() {
 
-    private val viewModel: RoomAudioLobbyViewModel by viewModels(ownerProducer = { requireParentFragment() })
+    private val viewModel: RoomAudioLobbyViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
     private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
 
@@ -130,7 +130,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun setUpReactionView() {
-        if (reactionBalloon == null) {
 
             reactionBalloon = RoomReactionsPopUp(isRoomModerator()).create(
                 requireContext(),
@@ -182,7 +181,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     updateExpandIcon(false, reactionsOpened = false)
                 }
             }
-        }
     }
 
     private fun isRoomModerator() = isAdminOrOwner(roomInfo?.role ?: "")
@@ -200,6 +198,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
 
     private fun initView() {
+        setUpReactionView()
         initControlsView()
         val layoutManager = GridLayoutManager(requireContext(), 12)
         binding.membersView.layoutManager = layoutManager
@@ -397,7 +396,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     }
 
     private fun onRoomInfoUpdated() {
-        setUpReactionView()
         updateMicStatus()
         updateSettingsView()
         binding.errorView.visibility = View.GONE

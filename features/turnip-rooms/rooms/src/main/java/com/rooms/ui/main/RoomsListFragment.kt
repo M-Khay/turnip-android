@@ -181,8 +181,10 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
             initiateLogin(false)
         }
         ivProfile.setOnClickListener {
-            AnalyticsApiImpl.track(requireContext(), Constants.PROFILE)
-            openClubDetails(Prefs.getString(PRIMARY_CLUB),true)
+            if (AuthUtils.isUserTokenPresent()) {
+                AnalyticsApiImpl.track(requireContext(), Constants.PROFILE)
+                openClubDetails(Prefs.getString(PRIMARY_CLUB),true)
+            }
         }
         try_again_btn.setOnClickListener { fetchRoomsList() }
         create_fab.setOnClickListener {

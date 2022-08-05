@@ -38,6 +38,7 @@ class MQTTClient {
             )
             client?.setCallback(cbClient)
             client?.connect(options,null,listener)
+            Log.d(TAG, "connect: clientID $userId")
         } catch (exception: MqttException) {
             Log.e(TAG, "onFailure: ${exception.localizedMessage}",exception )
         }

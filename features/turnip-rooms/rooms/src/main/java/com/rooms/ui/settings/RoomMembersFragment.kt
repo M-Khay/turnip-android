@@ -32,7 +32,7 @@ import okhttp3.ResponseBody
 
 class RoomMembersFragment : BaseNavFragment() {
 
-    private val viewModel: RoomAudioLobbyViewModel by viewModels()
+    private val viewModel: RoomAudioLobbyViewModel by viewModels(ownerProducer = { requireParentFragment() })
     private var audioRoomMembersListAdapter: AudioRoomMembersListAdapter? = null
     private var chatRoomMemberListAdapter: ChatRoomMemberListAdapter? = null
     private var roomMembers: RoomMembersList? = null

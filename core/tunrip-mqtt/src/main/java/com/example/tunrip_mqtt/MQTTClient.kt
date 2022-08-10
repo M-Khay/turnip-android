@@ -3,15 +3,16 @@ package com.example.tunrip_mqtt
 
 import android.content.Context
 import android.util.Log
+import com.google.firebase.auth.FirebaseAuth
 import info.mqtt.android.service.Ack
 import info.mqtt.android.service.MqttAndroidClient
 import org.eclipse.paho.client.mqttv3.*
 
 private const val TURNIP_HOST = "ssl://blackbird.turnip.gg:8883"
 
-class MQTTClient() {
+class MQTTClient {
 
-    private lateinit var client : MqttAndroidClient
+    private var client : MqttAndroidClient? = null
 
     fun connect(username:   String,
                 password:   String,
@@ -30,12 +31,14 @@ class MQTTClient() {
 
 
         try {
+            val userId = FirebaseAuth.getInstance().currentUser?.uid ?: username
             client = MqttAndroidClient(
-                context, TURNIP_HOST, MqttAsyncClient.generateClientId(),
+                context, TURNIP_HOST,userId ,
                  Ack.AUTO_ACK
             )
-            client.setCallback(cbClient)
-            client.connect(options,null,listener)
+            client?.setCallback(cbClient)
+            client?.connect(options,null,listener)
+            Log.d(TAG, "connect: clientID $userId")
         } catch (exception: MqttException) {
             Log.e(TAG, "onFailure: ${exception.localizedMessage}",exception )
         }
@@ -48,7 +51,11 @@ class MQTTClient() {
         callback: MqttCallback,
         context: Context
     ) {
-        try {
+        Log.d(TAG, "subscribe: $topic")
+        if (client?.isConnected == true) {
+            subscribeOnConnected(topic)
+        } else {
+            try {
                 connect(userName,token,callback, object : IMqttActionListener {
                     override fun onSuccess(asyncActionToken: IMqttToken?) {
                         subscribeOnConnected(topic)
@@ -58,14 +65,15 @@ class MQTTClient() {
                         Log.e(TAG, "onFailure: ${exception?.localizedMessage}",exception )
                     }
                 }, context)
-        } catch (e: MqttException) {
-            e.printStackTrace()
+            } catch (e: MqttException) {
+                e.printStackTrace()
+            }
         }
     }
 
     private fun subscribeOnConnected(topic: String) {
         if (isConnected()) {
-            client.subscribe(topic, 1, null, object : IMqttActionListener {
+            client?.subscribe(topic, 1, null, object : IMqttActionListener {
                 override fun onSuccess(asyncActionToken: IMqttToken?) {
                     Log.d(TAG, "subscribeOnConnected onSuccess: $asyncActionToken")
                 }
@@ -78,16 +86,17 @@ class MQTTClient() {
     }
 
     fun unsubscribe(topic: String, cbUnsubscribe:  IMqttActionListener) {
+        Log.d(TAG, "unsubscribe: $topic")
         try {
             if (isConnected()) {
-                client.unsubscribe(topic)
+                client?.unsubscribe(topic)
             }
         } catch (e: MqttException) {
             e.printStackTrace()
         }
     }
 
-    fun isConnected() = client.isConnected
+    fun isConnected() : Boolean = client?.isConnected == true
 
     fun publish(topic:      String,
                 msg:        String,
@@ -99,7 +108,7 @@ class MQTTClient() {
             message.payload = msg.toByteArray()
             message.qos = qos
             message.isRetained = retained
-            client.publish(topic, message)
+            client?.publish(topic, message)
         } catch (e: MqttException) {
             e.printStackTrace()
         }
@@ -107,7 +116,7 @@ class MQTTClient() {
 
     fun disconnect(cbDisconnect: IMqttActionListener) {
         try {
-            client.disconnect()
+            client?.disconnect()
         } catch (e: MqttException) {
             e.printStackTrace()
         }

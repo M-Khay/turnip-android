@@ -20,6 +20,7 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.viewpager2.widget.ViewPager2
@@ -30,14 +31,20 @@ import com.example.rooms_ui.R
 import com.rooms.appState.PusherEventListener
 import com.rooms.firebaseDatabase.data.PollInfoData
 import com.rooms.firebaseDatabase.data.WatchPartyResponse
-import com.rooms.network.data.editroom.*
+import com.rooms.network.data.editroom.ChatSettingData
+import com.rooms.network.data.editroom.EditAudioLobbySettings
+import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
+import com.rooms.network.data.editroom.EditChatSettingsRequest
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.registration.DoRegistrationResponse
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.data.roomdetails.*
 import com.rooms.service.RoomService
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.bottomSheetDialog.*
+import com.rooms.ui.bottomSheetDialog.ChangeAudioLobbySettingsDialogFragment
+import com.rooms.ui.bottomSheetDialog.ChangeChatSettingsDialogFragment
+import com.rooms.ui.bottomSheetDialog.ConfirmEndRoomClubBottomsheet
+import com.rooms.ui.bottomSheetDialog.RoomEndedBottomsheet
 import com.rooms.ui.room.chat.RoomChatFragment
 import com.rooms.ui.room.details.RoomAudioLobbyFragment
 import com.rooms.ui.room.details.RoomDetailsArgs
@@ -429,8 +436,11 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
     fun onLeaveChannelClick() {
         disconnectAudioChannel()
-        Handler(Looper.getMainLooper()).postDelayed({ findNavController().popBackStack()}, 500)
-        //TODO remove delay
+        Handler(Looper.getMainLooper()).postDelayed({
+            lifecycleScope.launchWhenResumed {
+                findNavController().popBackStack()
+            }
+        }, 500)
     }
 
     fun openEndRoomBottomsheet() {
@@ -814,10 +824,12 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             roomDetailsContainerViewModel.getMembersCount().toString()
         channel_name?.text = roomInfo?.name
         club_name?.text = roomInfo?.club?.name
-        roomInfo?.club?.thumbnailUrl?.let {
-            Glide.with(requireContext()).load(it)
-                .transform(CenterCrop(), RoundedCorners(48))
-                .into(club_icon)
+        if (club_icon.drawable == null) {
+            roomInfo?.club?.thumbnailUrl?.let {
+                Glide.with(requireContext()).load(it)
+                    .transform(CenterCrop(), RoundedCorners(48))
+                    .into(club_icon)
+            }
         }
     }
 

@@ -51,46 +51,6 @@ class OtherFileMessageView @JvmOverloads constructor(
                 this,
                 true
             )
-//            val timeAppearance = a.getResourceId(
-//                R.styleable.MessageView_File_sb_message_time_text_appearance,
-//                R.style.SendbirdCaption4OnLight03
-//            )
-//            val nicknameAppearance = a.getResourceId(
-//                R.styleable.MessageView_File_sb_message_sender_name_text_appearance,
-//                R.style.SendbirdCaption1OnLight02
-//            )
-//            val messageAppearance = a.getResourceId(
-//                R.styleable.MessageView_File_sb_message_other_text_appearance,
-//                R.style.SendbirdBody3OnLight01
-//            )
-//            val messageBackground = a.getResourceId(
-//                R.styleable.MessageView_File_sb_message_other_background,
-//                R.drawable.sb_shape_chat_bubble
-//            )
-//            val messageBackgroundTint = a.getResourceId(
-//                R.styleable.MessageView_File_sb_message_other_background_tint,
-//                R.color.sb_message_other_tint_light
-//            )
-//            val emojiReactionListBackground = a.getResourceId(
-//                R.styleable.MessageView_File_sb_message_emoji_reaction_list_background,
-//                R.drawable.sb_shape_chat_bubble_reactions_light
-//            )
-//            this.highlightBackgroundColor = a.getResourceId(
-//                R.styleable.MessageView_User_sb_message_highlight_background_color,
-//                R.color.highlight
-//            )
-//            this.highlightForegroundColor = a.getResourceId(
-//                R.styleable.MessageView_User_sb_message_highlight_foreground_color,
-//                R.color.background_600
-//            )
-//            binding.tvFileName.setTextAppearance(context, messageAppearance)
-//            binding.tvFileName.paintFlags =
-//                binding.tvFileName.paintFlags or Paint.UNDERLINE_TEXT_FLAG
-//            binding.contentPanelWithReactions.background =
-//                DrawableUtils.setTintList(getContext(), messageBackground, messageBackgroundTint)
-//            binding.emojiReactionListBackground.setBackgroundResource(emojiReactionListBackground)
-//            binding.tvSentAt.setTextAppearance(context, timeAppearance)
-//            binding.tvNickname.setTextAppearance(context, nicknameAppearance)
         } finally {
             a.recycle()
         }

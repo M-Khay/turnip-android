@@ -52,39 +52,6 @@ class OtherVideoFileMessageView @JvmOverloads constructor(
                 this,
                 true
             )
-//            val timeAppearance: Int = a.getResourceId(
-//                R.styleable.MessageView_File_sb_message_time_text_appearance,
-//                R.style.SendbirdCaption4OnLight03
-//            )
-//            val nicknameAppearance: Int = a.getResourceId(
-//                R.styleable.MessageView_File_sb_message_sender_name_text_appearance,
-//                R.style.SendbirdCaption1OnLight02
-//            )
-//            val messageBackground: Int = a.getResourceId(
-//                R.styleable.MessageView_File_sb_message_other_background,
-//                R.drawable.sb_shape_chat_bubble
-//            )
-//            val messageBackgroundTint: Int = a.getResourceId(
-//                R.styleable.MessageView_File_sb_message_other_background_tint,
-//                R.color.sb_message_other_tint_light
-//            )
-//            val emojiReactionListBackground: Int = a.getResourceId(
-//                R.styleable.MessageView_File_sb_message_emoji_reaction_list_background,
-//                R.drawable.sb_shape_chat_bubble_reactions_light
-//            )
-//            binding.tvSentAt.setTextAppearance(context, timeAppearance)
-//            binding.tvNickname.setTextAppearance(context, nicknameAppearance)
-//            binding.contentPanel.setBackground(
-//                DrawableUtils.setTintList(
-//                    getContext(),
-//                    messageBackground,
-//                    messageBackgroundTint
-//                )
-//            )
-//            binding.emojiReactionListBackground.setBackgroundResource(emojiReactionListBackground)
-//            val bg: Int =
-//                if (SendBirdUIKit.isDarkMode()) R.drawable.sb_shape_image_message_background_dark else R.drawable.sb_shape_image_message_background
-//            binding.ivThumbnail.setBackgroundResource(bg)
         } finally {
             a.recycle()
         }

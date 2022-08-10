@@ -24,11 +24,6 @@ public abstract class GroupChannelMessageView extends BaseMessageView {
     }
 
     abstract public void drawMessage(RoomChatMessage message);
-//
-//    @BindingAdapter({"message", "channel", "messageGroupType"})
-//    public static void drawMessageWithChannel(GroupChannelMessageView view, RoomChatMessage message) {
-//        drawMessageWithChannel(view, message);
-//    }
 
     @BindingAdapter({"message"})
     public static void drawMessageWithChannel(GroupChannelMessageView view, RoomChatMessage message) {

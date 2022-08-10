@@ -13,12 +13,10 @@ import java.util.*
 const val VERSION = "0.1"
 
 object MQTTManager {
-    private const val TURNIP_HOST = "ssl://blackbird.turnip.gg:8883"
 
     var mqttClient : MQTTClient? = null
 
-    private fun getClient(context: Context,
-                          clientID: String) : MQTTClient {
+    private fun getClient() : MQTTClient {
          if (mqttClient == null) {
              mqttClient = MQTTClient()
          }
@@ -34,7 +32,7 @@ object MQTTManager {
         callback: MqttCallback
     ) {
         val topic = "/comm/$clubId/$roomId/lobby_reaction"
-        getClient(context, UUID.randomUUID().toString()).subscribe(topic,userName,token,callback ,context)
+        getClient().subscribe(topic,userName,token,callback ,context)
     }
 
     fun unSubscribeForAudioRoomReactions(

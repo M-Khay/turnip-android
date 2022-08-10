@@ -10,10 +10,8 @@ import com.rooms.network.data.roomsettings.RoomImageUploadUrlRequest
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.roomsettings.UpdateRoomRequestBody
 import com.rooms.network.remote.ApiClient
-import com.rooms.ui.room.details.RoomAudioLobbyViewModel
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
 import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.ResponseHandler
@@ -58,7 +56,7 @@ class RoomSettingsViewModel(val context: Application) : AndroidViewModel(context
                     }.handleResponse(
                         context
                     )
-                Log.d(RoomAudioLobbyViewModel.TAG, data.toString())
+                Log.d(TAG, data.toString())
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}")
@@ -73,7 +71,7 @@ class RoomSettingsViewModel(val context: Application) : AndroidViewModel(context
             try {
                 val result= ResponseHandler(repository.getUploadUrlForRoomImage(uploadUrlRequest)).handleResponse(context)
                 if(result!=null){
-                    _uploadImageUrl.postValue( result)
+                    _uploadImageUrl.postValue(result)
                 }
 
             }catch (e :Exception){
@@ -94,6 +92,10 @@ class RoomSettingsViewModel(val context: Application) : AndroidViewModel(context
 
             }
         }
+    }
+
+    companion object {
+        const val TAG = "RoomSettingsViewModel"
     }
 
 

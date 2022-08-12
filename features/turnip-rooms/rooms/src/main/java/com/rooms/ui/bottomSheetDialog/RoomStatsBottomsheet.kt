@@ -22,14 +22,18 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.bottomsheet_room_stats.*
 
-class RoomStatsBottomsheet(val roomInfo: RoomInfo) : BottomSheetDialogFragment() {
+class RoomStatsBottomsheet(val roomInfo: RoomInfo?) : BottomSheetDialogFragment() {
+
+    constructor() : this(null)
 
     val viewModel : RoomDetailsContainerViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.MyBottomSheetDialogTheme)
-        viewModel.getRoomStats(roomInfo._id,requireContext())
+        roomInfo?.let {
+            viewModel.getRoomStats(it._id,requireContext())
+        }
     }
 
     override fun onCreateView(
@@ -46,17 +50,21 @@ class RoomStatsBottomsheet(val roomInfo: RoomInfo) : BottomSheetDialogFragment()
     }
 
     private fun initView() {
-        Glide.with(requireContext()).load(roomInfo.thumbnailUrl)
+        roomInfo?.let {
+
+        Glide.with(requireContext()).load(it.thumbnailUrl)
             .transform(CenterCrop(), RoundedCorners(48))
             .error(
                 Glide.with(requireContext()).load(R.drawable.ic_placeholder_room_club)
                     .transform(CenterCrop(), RoundedCorners(48))
             )
             .into(room_image)
-        room_name.text = roomInfo.name
+        room_name.text = it.name
 
         close_button.setOnClickListener {
             dismiss()
+        }
+
         }
 
     }
@@ -79,7 +87,7 @@ class RoomStatsBottomsheet(val roomInfo: RoomInfo) : BottomSheetDialogFragment()
     private fun populateData(data: RoomStats) {
         setGradientTextToTextView(requireContext(),visitor_count,getPresentationStringForCount(data.totalVisitors),R.color.gradient_color_1,R.color.gradient_end_blue)
         setGradientTextToTextView(requireContext(),total_visitor_count,getPresentationStringForCount(data.totalVisits),R.color.gradient_color_2,R.color.gradient_color_3)
-        if (roomInfo.isChatRoom()) {
+        if (roomInfo?.isChatRoom() == true) {
             max_concurrent_count.visibility = View.GONE
             max_concurrent_desc.visibility = View.GONE
         } else {

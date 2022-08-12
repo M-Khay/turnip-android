@@ -10,7 +10,9 @@ import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.details.RoomAudioLobbyFragment
 import kotlinx.android.synthetic.main.bottomsheet_confirm_end_club.*
 
-class ConfirmEndRoomClubBottomsheet(val isChatRoom : Boolean) : BottomSheetDialogFragment() {
+class ConfirmEndRoomClubBottomsheet(private val isChatRoom : Boolean) : BottomSheetDialogFragment() {
+
+    constructor() : this(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

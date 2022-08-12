@@ -280,7 +280,7 @@ interface ApiService {
 
     @GET(ApiConstant.GET_AUDIT_LOGS_CLUB)
     suspend fun fetchAuditLogsClub(
-        @Path("clubId") roomId: String,
+        @Path("clubId") clubId: String,
         @Query("page") index: Int,
         @Query("limit") limit : Int
     ): Response<AuditDataResponse>

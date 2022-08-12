@@ -95,6 +95,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private val youtubeBrandSignInHelper = YoutubeBrandSignInHelper.instance
 
+    private var selectedClubId : String? = null
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -169,8 +171,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             dismissFab()
             CreateNewRoomDialogFragment.newInstance(
                 true,
-                args.roomId,
-                emptyList<Club>(),
+                getSelectedClubId(),
+                emptyList(),
                 this,
                 RoomType.AUDIO
             ).show(
@@ -182,7 +184,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             dismissFab()
             CreateNewRoomDialogFragment.newInstance(
                 true,
-                args.roomId,
+                getSelectedClubId(),
                 emptyList(),
                 this,
                 RoomType.CHAT
@@ -195,7 +197,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         empty_ghost_view_cta.setOnClickListener {
             CreateNewRoomDialogFragment.newInstance(
                 true,
-                args.roomId,
+                getSelectedClubId(),
                 emptyList(),
                 this,
                 RoomType.AUDIO
@@ -320,7 +322,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private fun wireObservers() {
         viewModel.clubDetails.observe(viewLifecycleOwner, clubDetailsObserver)
 
-        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
+        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, {
             onPusherRoomEvent(it.getContentIfNotHandled())
         })
 
@@ -379,7 +381,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun onDeleteClubSuccess() {
-        findNavController().popBackStack(R.id.roomsListFragment, false)
+        if (clubDetails?._id == Prefs.getString(PRIMARY_CLUB)) {
+            Prefs.remove(PRIMARY_CLUB)
+        }
+        findNavController().popBackStack()
     }
 
     fun onDeleteClicked() {
@@ -430,11 +435,11 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             //delay for data to reflect on recent changes
             Handler().postDelayed({
                 if (isAdded) {
-                    viewModel.getClubDetails(args.roomId)
+                    viewModel.getClubDetails(getSelectedClubId())
                 }
             }, 500)
         } else {
-            viewModel.getClubDetails(args.roomId)
+            viewModel.getClubDetails(getSelectedClubId())
         }
     }
 
@@ -759,8 +764,9 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
     }
 
-    fun onClubSelected(selectedClubId: String?) {
-        selectedClubId?.let {
+    fun onClubSelected(clubId: String?) {
+        clubId?.let {
+            selectedClubId = it
             viewModel.getClubDetails(it)
             Prefs.putString(PRIMARY_CLUB,it)
         }
@@ -770,7 +776,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private val turnipBannerViewCallback = object : TurnipBannerView.TurnipBannerViewCallback{
         override fun onUploadSuccessful() {
             loading_view_2.visibility = View.GONE
-            viewModel.getClubDetails(args.roomId)
+            viewModel.getClubDetails(getSelectedClubId())
         }
 
         override fun onRemoveSuccessful() {
@@ -785,7 +791,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             loading_view_2.visibility = View.VISIBLE
 
         }
+    }
 
+    fun getSelectedClubId() : String{
+        return selectedClubId ?: args.clubId
     }
 
 }

@@ -25,9 +25,11 @@ import com.rooms.network.remote.data.CreateNewRoomRequest
 import com.rooms.network.remote.data.FacebookAuthParam
 import com.rooms.network.remote.data.GoogleAuthParam
 import com.rooms.network.reportUser.ReportUserRequest
+import com.rooms.util.Constants
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Config
+import gg.turnip.streamer.utils.Prefs
 import okhttp3.*
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Response
@@ -82,6 +84,10 @@ class ApiClient(context: Context) {
                             .addHeader(
                                 "Unique-Device-Id",
                                 Config.getUniqueDeviceId(context)
+                            )
+                            .addHeader(
+                                "clubId",
+                                Prefs.getString(Constants.PRIMARY_CLUB)
                             )
                             .addHeader("Accept-Language",Config.getDeviceLocale())
 
@@ -240,7 +246,7 @@ class ApiClient(context: Context) {
     suspend fun toggleSlowModeForChats(roomId: String, toggleSlowModelRequest: EditChatSettingsRequest) = apiService.toggleSlowModeForChats(roomId,toggleSlowModelRequest)
     suspend fun fetchAuditLogsRoom(roomId: String, index : Int, limit : Int)  = apiService.fetchAuditLogsRoom(roomId,index,limit)
 
-    suspend fun fetchAuditLogsClub(roomId: String, index : Int,limit: Int)  = apiService.fetchAuditLogsClub(roomId,index,limit)
+    suspend fun fetchAuditLogsClub(clubId: String, index : Int,limit: Int)  = apiService.fetchAuditLogsClub(clubId,index,limit)
 
     suspend fun downloadFile(fileUrl: String) = apiService.downloadFile(fileUrl)
 

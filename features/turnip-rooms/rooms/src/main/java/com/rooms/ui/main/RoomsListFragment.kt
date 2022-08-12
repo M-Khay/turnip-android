@@ -125,7 +125,11 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
         handleInviteCode()
         wireObservers()
         initListeners()
+    }
 
+    override fun onStart() {
+        super.onStart()
+        onOwnedClubListUpdated(ownedClubList)
     }
 
     private fun handleInviteCode() {
@@ -176,7 +180,6 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
     }
 
     private fun initListeners() {
-
         tvSignupButton.setOnClickListener {
             initiateLogin(false)
         }
@@ -511,10 +514,12 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
         clubsList.addAll(updatedClubsList)
         setUpClubAdapter(clubsList)
         onOwnedClubListUpdated(ownedClubList)
+        RoomPrefsUtil.saveClubsList(ownedClubList)
     }
 
     private fun onOwnedClubListUpdated(ownedClubList: MutableList<Club>) {
         if (ownedClubList.size == 0) {
+            setProfileIcon(null)
             return
         }
         if (ownedClubList.size == 1) {
@@ -532,7 +537,6 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
                 setProfileIcon(it.thumbnailUrl)
             }
         }
-        RoomPrefsUtil.saveClubsList(ownedClubList)
     }
 
     private fun setProfileIcon(uri : String?) {

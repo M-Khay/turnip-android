@@ -171,7 +171,6 @@ class TPRecyclerView : RecyclerView {
                                                         holder!!
                                                     )
                                                     addVideoView(
-                                                        originaZapPlayerView!!,
                                                         i,
                                                         holder!!
                                                     )
@@ -250,7 +249,7 @@ class TPRecyclerView : RecyclerView {
         }
     }
 
-    private fun addVideoView(videoView: PlayerView, position: Int, holder: ZapBaseViewHolder) {
+    private fun addVideoView( position: Int, holder: ZapBaseViewHolder) {
         when (holder) {
             is ParentZapViewHolder -> {
                 (holder as ParentZapViewHolder?)?.addOriginalVideoView(

@@ -475,10 +475,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private fun setupFragments() {
         clubDetailsFragmentList.clear()
         clubDetailsFragmentList.add(ClubRoomsListFragment.newInstance())
-        if (clubDetails?._id == "60a6485b5464c1001a577e99" || clubDetails?._id == "62e3cdfe070c2400077b55ae") {
+//        if (clubDetails?._id == "60a6485b5464c1001a577e99" || clubDetails?._id == "62e3cdfe070c2400077b55ae") {
             clubDetailsFragmentList.add(AllZapListFragment.newInstance())
             zapsListTitle.visibility = View.VISIBLE
-        }
+//        }
         if (clubDetails?.about?.banners?.isNotEmpty() == true) {
             clubDetailsFragmentList.add(SneakPeakFragment.newInstance())
             sneakPeakTitle.text = clubDetails?.about?.title

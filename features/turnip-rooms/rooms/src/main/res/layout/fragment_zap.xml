@@ -5,7 +5,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     tools:context="com.rooms.ui.zap.AllZapListFragment">
 
-    <androidx.recyclerview.widget.RecyclerView
+    <com.rooms.ui.widget.zapView.TPRecyclerView
         android:id="@+id/rvZaps"
         app:layout_constraintTop_toBottomOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"

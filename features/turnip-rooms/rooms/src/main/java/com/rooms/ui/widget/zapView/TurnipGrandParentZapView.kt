@@ -51,15 +51,15 @@ class TurnipGrandParentZapView @JvmOverloads constructor(
             .into(binding.userImage)
         Glide.with(context).load(originalZapDetails.fileUrl)
             .transform(CenterCrop(), RoundedCorners(48))
-            .into(binding.originalZap)
+            .into(binding.imageOriginalZap)
 
         if (originalZapDetails.deleted == false) {
-            binding.originalZap.visibility = View.VISIBLE
+            binding.imageOriginalZap.visibility = View.VISIBLE
             binding.viewOriginal.visibility = View.VISIBLE
             binding.deletedZapView.visibility = View.GONE
 
         } else {
-            binding.originalZap.visibility = View.GONE
+            binding.imageOriginalZap.visibility = View.GONE
             binding.viewOriginal.visibility = View.GONE
             binding.deletedZapView.visibility = View.VISIBLE
             Glide.with(context).load(R.drawable.ic_deleted_parent_zap)

@@ -76,12 +76,18 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
         return viewHolderOriginal
     }
 
+
+    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
+        super.onDetachedFromRecyclerView(recyclerView)
+    }
+
     override fun onBindViewHolder(holderOriginal: ZapBaseViewHolder, position: Int) {
         // only fetch zapback count data for non header type of view holders.
 //        if ((holderOriginal is ZapHeaderViewHolder).not())
 //            fetchZapBackCounts(zapList[position])
         holderOriginal.bind(zapList[position])
     }
+
 
 
     override fun getItemCount(): Int {

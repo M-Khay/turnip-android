@@ -36,7 +36,7 @@
             tools:text="1 day ago" />
 
         <ImageView
-            android:id="@+id/originalZap"
+            android:id="@+id/imageOriginalZap"
             android:layout_width="@dimen/seventy_eight_dp"
             android:layout_height="@dimen/seventy_eight_dp"
 

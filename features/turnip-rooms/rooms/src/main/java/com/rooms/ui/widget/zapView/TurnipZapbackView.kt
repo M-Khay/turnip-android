@@ -4,13 +4,17 @@ import android.animation.AnimatorSet
 import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.Resources
+import android.graphics.Outline
 import android.graphics.Point
+import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.AttributeSet
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewOutlineProvider
 import android.view.WindowManager
 import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.databinding.DataBindingUtil
@@ -19,6 +23,12 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.TurnipZapBackViewBinding
+import com.google.android.exoplayer2.*
+import com.google.android.exoplayer2.source.ProgressiveMediaSource
+import com.google.android.exoplayer2.source.TrackGroupArray
+import com.google.android.exoplayer2.trackselection.TrackSelectionArray
+import com.google.android.exoplayer2.ui.PlayerView
+import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.database.DataSnapshot
 import com.rooms.network.data.zap2.ZapBackCountDetails
@@ -38,20 +48,21 @@ class TurnipZapbackView @JvmOverloads constructor(
     defStyle: Int = gg.turnip.chat.ui.R.attr.sb_message_user_style
 ) : TurnipZapBaseView(context, attrs, defStyle) {
 
-    private val binding: TurnipZapBackViewBinding
-//    var zapDetails: ZapDetails? = null
+
+    private var originalZapVideoPlayer: SimpleExoPlayer? = null
+    private var zapBackVideoPlayer: SimpleExoPlayer? = null
+    private var selectedZapView: Int = 0
+
+    private var zapBackDetails: ZapBackDetails? = null
+    private val binding: TurnipZapBackViewBinding = DataBindingUtil.inflate(
+        LayoutInflater.from(getContext()),
+        R.layout.turnip_zap_back_view,
+        this,
+        true
+    )
 
     private var zapBackWidth: Int = 0
     private var originalZapWidth: Int = 0
-
-    init {
-        binding = DataBindingUtil.inflate(
-            LayoutInflater.from(getContext()),
-            R.layout.turnip_zap_back_view,
-            this,
-            true
-        )
-    }
 
     override fun getBinding(): TurnipZapBackViewBinding {
         return binding
@@ -61,82 +72,148 @@ class TurnipZapbackView @JvmOverloads constructor(
         return binding.root
     }
 
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+//        zapBackVideoPlayer?.playWhenReady = false
+//        originalZapVideoPlayer?.playWhenReady = false
+    }
 
     override fun drawZap(zapDetails: ZapDetails) {
         val zapBackDetails = zapDetails as ZapBackDetails
-
+        this.zapBackDetails = zapBackDetails
         binding.name.text = zapBackDetails.userUsername
         binding.date.text = DateTimeUtil.getFormattedDateAndTimeAsHoursAgo(zapBackDetails.timestamp)
-
         Glide.with(context).load(zapBackDetails.userProfilePic)
             .circleCrop()
             .into(binding.userImage)
-
-        if (zapBackDetails.parentZapDetails != null) {
+        zapBackDetails.parentZapDetails?.let {
             binding.zappedUsername.text = zapBackDetails.parentZapDetails.userUsername
             Glide.with(context).load(zapBackDetails.parentZapDetails.userProfilePic)
                 .circleCrop()
                 .into(binding.zappedUserImage)
-
-            if (zapBackDetails.parentZapDetails.deleted == false) {
-                Glide.with(context).load(zapBackDetails.parentZapDetails.fileUrl)
-                    .transform(CenterCrop(), RoundedCorners(48))
-                    .into(binding.originalZap)
-            } else {
-                Glide.with(context).load(R.drawable.ic_deleted_zap_back)
-                    .transform(RoundedCorners(48))
-                    .into(binding.originalZap)
-            }
         }
 
-        val density = Resources.getSystem().displayMetrics.density
-//
-        val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        if (zapBackDetails.userId == Prefs.getString(USER_ID))
+            binding.zapOptions.visibility = View.VISIBLE
+        else {
+            binding.zapOptions.visibility = View.GONE
+        }
 
-        val display = windowManager.getDefaultDisplay();
-        val size = Point();
+        drawOriginalZap(zapBackDetails)
+        setZapBackViewContinerDimension()
+        wireClickListener(zapBackDetails)
+        drawZapBack(zapBackDetails)
 
-        display.getSize(size);
-        var width = size.x
+        binding.zapBackCount.visibility = View.GONE
+        fetchZapBackCounts(zapBackDetails)
+    }
 
-        width = (width - 32 * density).toInt()
+    private fun drawZapBack(zapBackDetails: ZapBackDetails) {
+        if (zapBackDetails.deleted == true) {
+            Glide.with(context).load(R.drawable.ic_deleted_zap_back)
+                .transform(RoundedCorners(48))
+                .into(binding.ImageZapBackView)
+            binding.postZapBack.visibility = View.GONE
 
-        val initialZapBackWidth = (width * .70).toInt()
-        val initialOriginalZapWidth = (width * .36).toInt()
-//
-        zapBack.layoutParams.width = initialZapBackWidth
-        zapBack.layoutParams.height = initialZapBackWidth
-        originalZap.layoutParams.width = initialOriginalZapWidth
-        originalZap.layoutParams.height = initialOriginalZapWidth
+        } else {
+            when (zapBackDetails.contentType) {
+                ZapContentType.IMAGE.value -> {
+                    binding.ImageZapBackView.visibility = View.VISIBLE
+                    binding.VideoZapBackView.visibility = View.GONE
+                    binding.ThumbnailImageZapBackView.visibility = View.GONE
+                    Glide.with(context).load(zapBackDetails.fileThumbnailUrl)
+                        .transform(CenterCrop(), RoundedCorners(48))
+                        .into(binding.ImageZapBackView)
 
-//        zapBack.updateLayoutParams {
-//            width = initialZapBackWidth
-//            height = initialZapBackWidth
-//        }
+                    Glide.with(context).load(zapBackDetails.fileUrl)
+                        .transform(CenterCrop(), RoundedCorners(48))
+                        .into(binding.ImageZapBackView)
+                }
+                ZapContentType.VIDEO.value -> {
+                    binding.VideoZapBackView.visibility = View.GONE
+                    binding.ImageZapBackView.visibility = View.GONE
+                    binding.ThumbnailImageZapBackView.visibility = View.VISIBLE
+                    Glide.with(context).load(zapBackDetails.fileUrl)
+                        .transform(CenterCrop(), RoundedCorners(48))
+                        .into(binding.ThumbnailImageZapBackView)
+//                    initializeZapBackPlayer(zapBackDetails.fileUrl)
+//                    zapBackVideoPlayer?.playWhenReady = true
+                }
+            }
 
+            binding.postZapBack.visibility = View.VISIBLE
+        }
+    }
 
-        originalZapWidth = binding.originalZap.layoutParams.width
-        zapBackWidth = binding.zapBack.layoutParams.width
-        zapBack.setOnClickListener {
-//            val density = Resources.getSystem().displayMetrics.density
-//
+    private fun drawOriginalZap(zapBackDetails: ZapBackDetails) {
+        if (zapBackDetails.parentZapDetails.deleted == true) {
+            Glide.with(context).load(R.drawable.ic_deleted_zap_back)
+                .transform(RoundedCorners(48))
+                .into(binding.imageOriginalZap)
+        } else {
+            when (zapBackDetails.parentZapDetails.contentType) {
+                ZapContentType.IMAGE.value -> {
+                    binding.VideoOriginalView.visibility = View.GONE
+                    binding.ThumbnailImageOriginalZapView.visibility = View.GONE
+                    binding.imageOriginalZap.visibility = View.VISIBLE
+                    Glide.with(context).load(zapBackDetails.parentZapDetails.fileUrl)
+                        .transform(CenterCrop(), RoundedCorners(48))
+                        .into(binding.imageOriginalZap)
+                }
+                ZapContentType.VIDEO.value -> {
+                    Glide.with(context).load(zapBackDetails.parentZapDetails.fileUrl)
+                        .transform(CenterCrop(), RoundedCorners(48))
+                        .into(binding.ThumbnailImageOriginalZapView)
+                    binding.ThumbnailImageOriginalZapView.visibility = View.VISIBLE
+                    binding.VideoOriginalView.visibility = View.GONE
+                    binding.imageOriginalZap.visibility = View.GONE
+//                    initializeOriginalZapPlayer(zapBackDetails.parentZapDetails.fileUrl)
+//                        originalZapVideoPlayer?.playWhenReady = true
+                }
+            }
+
+        }
+    }
+
+    private fun wireClickListener(zapBackDetails: ZapBackDetails) {
+        ThumbnailImageZapBackView.setOnClickListener {
+
+        }
+        ImageZapBackView.setOnClickListener {
+            pauseVideo()
+            selectedZapView = ZAP_BACK_SELECTED
             val zapBackNewlength = zapBackWidth
             val zapNewlength = originalZapWidth
-//            val zapBackcurrentLayoutParams = zapBack.layoutParams as ConstraintLayout.LayoutParams
-//
-//
             slideView(it, it.layoutParams.width, zapBackNewlength.toInt())
-            slideView(originalZap, originalZap.layoutParams.width, zapNewlength.toInt())
+            slideView(imageOriginalZap, imageOriginalZap.layoutParams.width, zapNewlength.toInt())
+            slideView(VideoOriginalView, VideoOriginalView.layoutParams.width, zapNewlength.toInt())
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 zapBackContainer.elevation = 2f
                 originZapContainer.elevation = 1f
             }
             binding.viewOriginalZap.visibility = View.GONE
-
         }
 
-        originalZap.setOnClickListener {
+        VideoZapBackView.setOnClickListener {
+            pauseVideo()
+            selectedZapView = ZAP_BACK_SELECTED
+            playVideo()
+            val zapBackNewlength = zapBackWidth
+            val zapNewlength = originalZapWidth
+            slideView(it, it.layoutParams.width, zapBackNewlength.toInt())
+            slideView(imageOriginalZap, imageOriginalZap.layoutParams.width, zapNewlength.toInt())
+            slideView(VideoOriginalView, VideoOriginalView.layoutParams.width, zapNewlength.toInt())
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                zapBackContainer.elevation = 2f
+                originZapContainer.elevation = 1f
+            }
+            binding.viewOriginalZap.visibility = View.GONE
+        }
+
+        imageOriginalZap.setOnClickListener {
+            pauseVideo()
+            selectedZapView = ORIGINAL_ZAP_SELECTED
             Handler(
                 Looper.getMainLooper()
             ).postDelayed({
@@ -147,52 +224,127 @@ class TurnipZapbackView @JvmOverloads constructor(
                     }
                 }
             }, 1000)
-//
             val zapBackNewlength = zapBackWidth
             val zapNewlength = originalZapWidth
 
             slideView(it, it.layoutParams.width, zapBackNewlength.toInt())
-            slideView(zapBack, zapBack.layoutParams.width, zapNewlength.toInt())
+            slideView(ImageZapBackView, ImageZapBackView.layoutParams.width, zapNewlength.toInt())
+            slideView(VideoZapBackView, VideoZapBackView.layoutParams.width, zapNewlength.toInt())
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 originZapContainer.elevation = 2f
                 zapBackContainer.elevation = 1f
             }
         }
 
-        if (zapBackDetails.deleted == false) {
-            Glide.with(context).load(zapBackDetails.fileThumbnailUrl)
-                .transform(CenterCrop(), RoundedCorners(48))
-                .into(binding.zapBack)
 
-            Glide.with(context).load(zapBackDetails.fileUrl)
-                .transform(CenterCrop(), RoundedCorners(48))
-                .into(binding.zapBack)
-
-            if (zapDetails.userId == Prefs.getString(USER_ID))
-                binding.zapOptions.visibility = View.VISIBLE
-            else {
-                binding.zapOptions.visibility = View.GONE
-            }
-
-
-            binding.zapOptions.setOnClickListener {
-                if (deleteZapContainer.visibility == View.VISIBLE) {
-                    deleteZapContainer.visibility = View.GONE
-                } else {
-                    deleteZapContainer.visibility = View.VISIBLE
+        VideoOriginalView.setOnClickListener {
+            pauseVideo()
+            selectedZapView = ORIGINAL_ZAP_SELECTED
+            playVideo()
+            Handler(
+                Looper.getMainLooper()
+            ).postDelayed({
+                if (it.layoutParams.height > originalZapWidth - 10 && zapBackDetails.parentZapDetails.deleted == false) {
+                    binding.viewOriginalZap.visibility = View.VISIBLE
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        binding.viewOriginalZap.elevation = 5f
+                    }
                 }
+            }, 1000)
+            val zapBackNewlength = zapBackWidth
+            val zapNewlength = originalZapWidth
+
+            slideView(it, it.layoutParams.width, zapBackNewlength.toInt())
+            slideView(ImageZapBackView, ImageZapBackView.layoutParams.width, zapNewlength.toInt())
+            slideView(VideoZapBackView, VideoZapBackView.layoutParams.width, zapNewlength.toInt())
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                originZapContainer.elevation = 2f
+                zapBackContainer.elevation = 1f
             }
-            binding.postZapBack.visibility = View.VISIBLE
-        } else if (zapBackDetails.deleted == true) {
-            Glide.with(context).load(R.drawable.ic_deleted_zap_back)
-                .transform(RoundedCorners(48))
-                .into(binding.zapBack)
-            binding.postZapBack.visibility = View.GONE
         }
-        binding.zapBackCount.visibility = View.GONE
-        fetchZapBackCounts(zapBackDetails)
+
+        binding.zapOptions.setOnClickListener {
+            if (deleteZapContainer.visibility == View.VISIBLE) {
+                deleteZapContainer.visibility = View.GONE
+            } else {
+                deleteZapContainer.visibility = View.VISIBLE
+            }
+        }
+
     }
 
+    override fun onViewAdded(child: View?) {
+        super.onViewAdded(child)
+    }
+
+    private fun setZapBackViewContinerDimension() {
+        val density = Resources.getSystem().displayMetrics.density
+        val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+
+        val display = windowManager.getDefaultDisplay();
+        val size = Point();
+        display.getSize(size);
+        var width = size.x
+        width = (width - 32 * density).toInt()
+
+        val initialZapBackWidth = (width * .70).toInt()
+        val initialOriginalZapWidth = (width * .36).toInt()
+        ImageZapBackView.layoutParams.width = initialZapBackWidth
+        ImageZapBackView.layoutParams.height = initialZapBackWidth
+        VideoZapBackView.layoutParams.width = initialZapBackWidth
+        VideoZapBackView.layoutParams.height = initialZapBackWidth
+        ThumbnailImageZapBackView.layoutParams.width = initialZapBackWidth
+        ThumbnailImageZapBackView.layoutParams.height = initialZapBackWidth
+        imageOriginalZap.layoutParams.width = initialOriginalZapWidth
+        imageOriginalZap.layoutParams.height = initialOriginalZapWidth
+        VideoOriginalView.layoutParams.width = initialOriginalZapWidth
+        VideoOriginalView.layoutParams.height = initialOriginalZapWidth
+        ThumbnailImageOriginalZapView.layoutParams.width = initialOriginalZapWidth
+        ThumbnailImageOriginalZapView.layoutParams.height = initialOriginalZapWidth
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            VideoZapBackView.clipToOutline = true
+            VideoZapBackView.outlineProvider = object : ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: Outline) {
+                    outline.setRoundRect(0, 0, view.width, view.height, 50f)
+                }
+            }
+        }
+        originalZapWidth = binding.imageOriginalZap.layoutParams.width
+        zapBackWidth = binding.ImageZapBackView.layoutParams.width
+    }
+
+
+//    private fun initializeZapBackPlayer(fileUrl: String) {
+//
+//        VideoZapBackView?.player = zapBackVideoPlayer
+//        buildMediaSource(fileUrl)?.let {
+//            zapBackVideoPlayer?.prepare(it)
+//        }
+//
+//    }
+
+//    private fun destroyVideoPlayer() {
+//        zapBackVideoPlayer?.stop()
+//        originalZapVideoPlayer?.stop()
+//        zapBackVideoPlayer?.release()
+//        originalZapVideoPlayer?.release()
+//        zapBackVideoPlayer = null
+//        originalZapVideoPlayer = null
+//    }
+
+//    private fun initializeOriginalZapPlayer(fileUrl: String) {
+//        VideoOriginalView?.player = originalZapVideoPlayer
+//        buildMediaSource(fileUrl)?.let {
+//            originalZapVideoPlayer?.prepare(it)
+//        }
+//    }
+
+
+//    private fun buildMediaSource(fileUrl: String): MediaSource? {
+//        val dataSourceFactory = DefaultDataSourceFactory(this.context, "sample")
+//        return ProgressiveMediaSource.Factory(dataSourceFactory)
+//            .createMediaSource(Uri.parse(fileUrl))
+//    }
 
     private fun fetchZapBackCounts(data: ZapDetails) {
         if (data.clubId != null && data._id != null)
@@ -226,7 +378,6 @@ class TurnipZapbackView @JvmOverloads constructor(
                     }
                 }
             } catch (e: java.lang.Exception) {
-//                Log.e(TAG, "populateSelectedResponseForPollId: ", e)
             }
         }
 
@@ -247,15 +398,213 @@ class TurnipZapbackView @JvmOverloads constructor(
             view.requestLayout();
         }
 
-        /*  We use an animationSet to play the animation  */
-
         val animationSet = AnimatorSet()
         animationSet.setInterpolator(AccelerateDecelerateInterpolator());
         animationSet.play(slideAnimator);
         animationSet.start()
     }
 
+
+    fun addZapBackVideoView(
+        originalPlayerView: PlayerView,
+        zapBackPlayerView: PlayerView,
+        originalVideoPlayer: SimpleExoPlayer,
+        zapBackVideoPlayer: SimpleExoPlayer
+    ) {
+//        if (zapBackDetails?.contentType == "video") {
+//            binding.VideoZapBackView.visibility = View.VISIBLE
+//            binding.ThumbnailImageZapBackView.visibility = View.GONE
+//        }else{
+//            binding.ImageZapBackView.visibility = View.VISIBLE
+//            binding.ThumbnailImageZapBackView.visibility = View.GONE
+//        }
+//        if (zapBackDetails?.parentZapDetails?.contentType == "video") {
+//            binding.VideoOriginalView.visibility = View.VISIBLE
+//            binding.ThumbnailImageOriginalZapView.visibility = View.GONE
+//        }
+        originalZapVideoPlayer = originalVideoPlayer
+        this.zapBackVideoPlayer = zapBackVideoPlayer
+
+        binding.VideoOriginalView.addView(originalPlayerView)
+        binding.VideoZapBackView.addView(zapBackPlayerView)
+
+        originalPlayerView.player = originalVideoPlayer
+        zapBackPlayerView.player = zapBackVideoPlayer
+
+        val originalDataSourceFactory =
+            DefaultDataSourceFactory(this.context, "originaZap")
+        val zapBackDataSourceFactory =
+            DefaultDataSourceFactory(this.context, "zapBackZap")
+        val originalZapFileUrl = zapBackDetails?.parentZapDetails?.fileUrl
+        val zapBackFileUrl = zapBackDetails?.fileUrl
+        val originalZapVideoSource =
+            ProgressiveMediaSource.Factory(originalDataSourceFactory)
+                .createMediaSource(Uri.parse(originalZapFileUrl))
+        val zapBackVideoSource =
+            ProgressiveMediaSource.Factory(zapBackDataSourceFactory)
+                .createMediaSource(Uri.parse(zapBackFileUrl))
+
+        originalZapVideoPlayer?.prepare(originalZapVideoSource)
+        this.zapBackVideoPlayer?.prepare(zapBackVideoSource)
+
+        originalZapVideoPlayer?.addListener(originalZapPlayerEventListener)
+        zapBackVideoPlayer?.addListener(zapBackPlayerEventListener)
+
+        if (selectedZapView == ZAP_BACK_SELECTED)
+            this.zapBackVideoPlayer?.playWhenReady = true
+        else
+            originalZapVideoPlayer?.playWhenReady = true
+    }
+
+    fun removeVideoView(
+        originalPlayerView: PlayerView,
+        zapBackPlayerView: PlayerView
+    ) {
+        binding.VideoZapBackView.removeView(zapBackPlayerView)
+        binding.VideoOriginalView.removeView(originalPlayerView)
+        binding.VideoZapBackView.visibility = View.GONE
+        binding.ThumbnailImageZapBackView.visibility = View.VISIBLE
+        binding.VideoOriginalView.visibility = View.GONE
+        binding.ThumbnailImageOriginalZapView.visibility = View.VISIBLE
+    }
+
+
+    fun pauseVideo() {
+        if (selectedZapView == ZAP_BACK_SELECTED)
+            zapBackVideoPlayer?.playWhenReady = false
+        else
+            originalZapVideoPlayer?.playWhenReady = false
+    }
+
+
+    fun playVideo() {
+        if (selectedZapView == ZAP_BACK_SELECTED)
+            zapBackVideoPlayer?.playWhenReady = true
+        else
+            originalZapVideoPlayer?.playWhenReady = true
+    }
+
+    fun startShowingVideo(){
+        if (selectedZapView == ZAP_BACK_SELECTED){
+            if (zapBackDetails?.contentType == "video") {
+                binding.VideoZapBackView.visibility = View.VISIBLE
+                binding.ThumbnailImageZapBackView.visibility = View.GONE
+            }else{
+                binding.ImageZapBackView.visibility = View.VISIBLE
+                binding.ThumbnailImageZapBackView.visibility = View.GONE
+            }
+
+        }else {
+            if (zapBackDetails?.parentZapDetails?.contentType == "video") {
+                binding.VideoOriginalView.visibility = View.VISIBLE
+                binding.ThumbnailImageOriginalZapView.visibility = View.GONE
+            }
+        }
+    }
+
+    val zapBackPlayerEventListener =  object : Player.EventListener {
+        override fun onTimelineChanged(timeline: Timeline, manifest: Any?, reason: Int) {}
+        override fun onTracksChanged(
+            trackGroups: TrackGroupArray,
+            trackSelections: TrackSelectionArray
+        ) {
+        }
+
+        override fun onLoadingChanged(isLoading: Boolean) {}
+        override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
+            when (playbackState) {
+                Player.STATE_BUFFERING -> {
+//                    if (progressBar != null) {
+//                        progressBar.setVisibility(VISIBLE)
+//                    }
+                }
+                Player.STATE_ENDED -> {
+//                    Log.d(
+//                        com.example.exoplayer.utils.ExoPlayerRecyclerView.TAG,
+//                        "onPlayerStateChanged: Video ended."
+//                    )
+                    originalZapVideoPlayer?.seekTo(0)
+                }
+                Player.STATE_IDLE -> {}
+                Player.STATE_READY -> {
+                    Log.e(
+                        "VideoPlayer",
+                        "OriginalZapVideo onPlayerStateChanged: Ready to play."
+                    )
+//                    if (progressBar != null) {
+//                        progressBar.setVisibility(GONE)
+//                    }
+//                    if (!isVideoViewAdded) {
+                    startShowingVideo()
+//                    }
+                }
+                else -> {}
+            }
+        }
+
+        override fun onRepeatModeChanged(repeatMode: Int) {}
+        override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {}
+        override fun onPlayerError(error: ExoPlaybackException) {}
+        override fun onPositionDiscontinuity(reason: Int) {}
+        override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {}
+        override fun onSeekProcessed() {}
+    }
+
+
+
+
+    val originalZapPlayerEventListener =  object : Player.EventListener {
+        override fun onTimelineChanged(timeline: Timeline, manifest: Any?, reason: Int) {}
+        override fun onTracksChanged(
+            trackGroups: TrackGroupArray,
+            trackSelections: TrackSelectionArray
+        ) {
+        }
+
+        override fun onLoadingChanged(isLoading: Boolean) {}
+        override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
+            when (playbackState) {
+                Player.STATE_BUFFERING -> {
+//                    if (progressBar != null) {
+//                        progressBar.setVisibility(VISIBLE)
+//                    }
+                }
+                Player.STATE_ENDED -> {
+//                    Log.d(
+//                        com.example.exoplayer.utils.ExoPlayerRecyclerView.TAG,
+//                        "onPlayerStateChanged: Video ended."
+//                    )
+                    originalZapVideoPlayer?.seekTo(0)
+                }
+                Player.STATE_IDLE -> {}
+                Player.STATE_READY -> {
+                    Log.e(
+                        "VideoPlayer",
+                        "OriginalZapVideo onPlayerStateChanged: Ready to play."
+                    )
+//                    if (progressBar != null) {
+//                        progressBar.setVisibility(GONE)
+//                    }
+//                    if (!isVideoViewAdded) {
+                    startShowingVideo()
+//                    }
+                }
+                else -> {}
+            }
+        }
+
+        override fun onRepeatModeChanged(repeatMode: Int) {}
+        override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {}
+        override fun onPlayerError(error: ExoPlaybackException) {}
+        override fun onPositionDiscontinuity(reason: Int) {}
+        override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {}
+        override fun onSeekProcessed() {}
+    }
+
     companion object {
+        const val ZAP_BACK_SELECTED = 0
+        const val ORIGINAL_ZAP_SELECTED = 1
+
         @JvmStatic
         fun newInstance() =
             AllZapListFragment().apply {

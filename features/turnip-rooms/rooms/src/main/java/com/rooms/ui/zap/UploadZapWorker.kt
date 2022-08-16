@@ -3,8 +3,10 @@ package com.rooms.ui.zap
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.media.ThumbnailUtils
 import android.net.Uri
 import android.os.Build
+import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.util.Log
 import androidx.core.app.NotificationCompat
@@ -29,19 +31,23 @@ class UploadZapWorker(
 ) : CoroutineWorker(appContext, params), LifecycleOwner {
 
     companion object {
-
         const val TAG = "UploadZapWorker"
-        const val NOTIFICATION_ID = 89
-        const val CHANNEL_ID = "Zap post progress"
-        const val ARG_PROGRESS = "progress"
+        const val ARG_PROGRESS = "zap_upload_progress"
         const val ARG_WORK_TYPE = "work_type"
-        private const val DELAY_DURATION = 100L // ms
+        const val CLUB_ID = "club_id"
+        const val PARENT_ZAP_ID = "parent_zap_id"
+        const val FILE_URI = "file_uri"
+        const val CONTENT_TYPE = "content_type"
+
     }
 
+    private lateinit var imageUploadResult: Deferred<Unit>
+    private lateinit var result: Deferred<Unit>
     var clubId: String? = null
     var parentZapId: String? = null
     var workType: String? = null
-    var imageUri: String? = null
+    var contentType: String? = null
+    var fileUri: String? = null
     private val apiClient = ApiClient(appContext)
     private val job = Job()
     private lateinit var repository: ApiClient
@@ -69,21 +75,34 @@ class UploadZapWorker(
         repository = ApiClient(appContext.applicationContext)
 
         clubId = inputData.getString("club_id")
-        imageUri = inputData.getString("image_uri")
-        parentZapId = inputData.getString("parent_zap_id")
+        fileUri = inputData.getString("image_uri")
+        parentZapId = inputData.getString(PARENT_ZAP_ID)
         workType = inputData.getString(ARG_WORK_TYPE)
-        notificationBuilder.setContentTitle("Downloading Image")
+        contentType = inputData.getString(CONTENT_TYPE)
+        notificationBuilder.setContentTitle("Uploading Zap")
         val notification = notificationBuilder.build()
         val foregroundInfo = ForegroundInfo(FileDownloadWorker.NOTIFICATION_ID, notification)
         setForeground(foregroundInfo)
+        when(contentType){
+            "video"->{
+                result = scope.async {
+                    getUploadUrlForzap(
+                        appContext,
+                        ZapBackUploadUrlRequest("video/mp4", 5242880, "zap", clubId!!)
+                    )
+                }
+            }
+            "image"->{
+                result = scope.async {
+                    getUploadUrlForzap(
+                        appContext,
+                        ZapBackUploadUrlRequest("image/jpeg", 5242880, "zap", clubId!!)
+                    )
+                }
 
-
-        val result = scope.async {
-            getUploadUrlForzap(
-                appContext,
-                ZapBackUploadUrlRequest("image/jpeg", 50000, "zap", clubId!!)
-            )
+            }
         }
+
 
         result.await()
         Log.d("uploadZapWorker", "uploadZapWorker returned")
@@ -95,7 +114,6 @@ class UploadZapWorker(
         context: Context,
         zapBackUploadRequest: ZapBackUploadUrlRequest?
     ) {
-//        scope.launch {
         try {
             zapBackUploadRequest?.let {
                 val response = ResponseHandler(
@@ -103,9 +121,44 @@ class UploadZapWorker(
                 ).handleResponse(context)
                 response?.let {
                     Log.d("uploadZapWorker", it.toString())
-                    val bitmap = imageUri
-                    val thumbnailBitmapFile =
-                        RoomMediaUtil.scaleBitmap(Uri.parse(bitmap!!), 1024 * 8, appContext)
+                    val bitmap = fileUri
+                    var thumbnailBitmapFile : File? =null
+                    when(contentType){
+                        "video"->{
+                            val highResThumbnailBitmapFile =
+                                ThumbnailUtils.createVideoThumbnail(
+                                    fileUri!!,
+                                    MediaStore.Video.Thumbnails.MINI_KIND
+                                )
+
+                            thumbnailBitmapFile = RoomMediaUtil.bitmapToFile(
+                                highResThumbnailBitmapFile!!,
+                                "${it.data?.requestId}",
+                                appContext
+                            )
+                            imageUploadResult = scope.async {
+                                uploadImage(
+                                    it.data?.uploadUrl ?: "",
+                                    File(bitmap),
+                                    appContext
+                                )
+                            }
+//                             thumbnailBitmapFile =
+//                                RoomMediaUtil.scaleBitmap(Uri.parse(highResThumbnailBitmapFile!!), 1024 * 8, appContext)
+                        }
+                        "image"->{
+                            thumbnailBitmapFile =
+                                RoomMediaUtil.scaleBitmap(Uri.parse(bitmap!!), 1024 * 8, appContext)
+                            imageUploadResult = scope.async {
+                                uploadImage(
+                                    it.data?.uploadUrl ?: "",
+                                    File(RoomMediaUtil.getFilePath(Uri.parse(bitmap!!), appContext)),
+                                    appContext
+                                )
+                            }
+                        }
+                    }
+
                     val thumbnailUploadResult = scope.async {
                         thumbnailBitmapFile?.let { it1 ->
                             scope.launch {
@@ -118,13 +171,7 @@ class UploadZapWorker(
                         }
                     }
 
-                    val imageUploadResult = scope.async {
-                        uploadImage(
-                            it.data?.uploadUrl ?: "",
-                            File(RoomMediaUtil.getFilePath(Uri.parse(bitmap!!), appContext)),
-                            appContext
-                        )
-                    }
+
 
                     imageUploadResult.await()
                     thumbnailUploadResult.await()
@@ -134,7 +181,7 @@ class UploadZapWorker(
                             postZapBack(
                                 PostZapBackRequest(
                                     PostZapBackRequestBody(
-                                        "image",
+                                        contentType?:"",
                                         clubId,
                                         it.data?.uploadUrl?.split("?")?.get(0),
                                         it.data?.uploadUrlThumbnail?.split("?")?.get(0),
@@ -147,6 +194,7 @@ class UploadZapWorker(
                             postNewZap(
                                 PostNewZapRequest(
                                     PostNewZapRequestBody(
+                                        contentType?:"",
                                         clubId = clubId,
                                         fileUrl = it.data?.uploadUrl?.split("?")?.get(0),
                                         fileThumbnailUrl = it.data?.uploadUrlThumbnail?.split("?")
@@ -171,8 +219,6 @@ class UploadZapWorker(
                 postZapBackRequest
             )
         ).handleResponse(context)
-        Log.d("uploadZapWorker", "PostZap Back fun returned")
-        Log.d("uploadZapWorker", "${data.toString()}")
         val lastUpdate = workDataOf(ARG_PROGRESS to 100)
 
         setProgress(lastUpdate)
@@ -180,15 +226,12 @@ class UploadZapWorker(
     }
 
     private suspend fun postNewZap(postNewZapRequest: PostNewZapRequest, context: Context) {
-        val data = ResponseHandler(
+        ResponseHandler(
             repository.postNewZap(
                 postNewZapRequest
             )
         ).handleResponse(context)
-        Log.d("uploadZapWorker", "PostZap Back fun returned")
-        Log.d("uploadZapWorker", "${data.toString()}")
         val lastUpdate = workDataOf(ARG_PROGRESS to 100)
-
         setProgress(lastUpdate)
         delay(1000)
         setProgress(lastUpdate)
@@ -210,7 +253,7 @@ class UploadZapWorker(
     }
 
     suspend fun uploadImage(uploadUrl: String, imageFile: File, context: Context) {
-        val data = ResponseHandler(
+        ResponseHandler(
             repository.uploadImageChat(
                 uploadUrl,
                 imageFile

@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.work.Data
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
+import com.anggrayudi.storage.file.mimeType
 import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
@@ -24,14 +25,17 @@ import com.rooms.network.data.zap2.ZapDetails
 import com.rooms.network.data.zap2.ZapHeaderDetails
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.UploadZapWorker
+import com.rooms.ui.zap.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.ui.zap.adapter.OnZapItemClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
 import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.ui.zap.zapBack.AllZapBackListViewModel
+import com.rooms.util.StorageUtils
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
+import kotlinx.android.synthetic.main.fragment_all_zap_back_list.rvZaps
 import okhttp3.ResponseBody
 
 class HomeAllZapBackListFragment : BaseNavFragment() {
@@ -51,11 +55,26 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
             val firstImage = it.firstOrNull() ?: return@registerImagePicker
             selectedMedia = firstImage
 
+            val file = StorageUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
+            val mimeTypes = listOf(
+                "video/mp4",
+                "video/quicktime",
+                "video/x-msvideo",
+                "video/x-ms-wmv"
+            )
+
             val workManager = WorkManager.getInstance(requireContext())
             val workManagerData: Data.Builder = Data.Builder()
-            workManagerData.putString("image_uri", selectedMedia?.uri.toString())
+            if(mimeTypes.contains(file?.mimeType)){
+                workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "video")
+                workManagerData.putString("image_uri", file?.path)
+
+            }else{
+                workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "image")
+                workManagerData.putString("image_uri", selectedMedia?.uri.toString())
+            }
             workManagerData.putString("club_id", arguments.clubId)
-            workManagerData.putString("parent_zap_id", selectedZap?._id)
+            workManagerData.putString(PARENT_ZAP_ID, selectedZap?._id)
             workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap_back")
             val workRequest = OneTimeWorkRequest.Builder(UploadZapWorker::class.java)
                 .setInputData(workManagerData.build())
@@ -163,6 +182,7 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
                         allZapBackList.add(originalZapDetails)
                     }
                     (rvZaps.adapter as ZapListAdapter).setZapList(allZapBackList)
+                    rvZaps.smoothScrollBy(0,5)
                 }
             }
         }
@@ -266,6 +286,17 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
     }
 
 
+    override fun onPause() {
+        super.onPause()
+        rvZaps.resetVideoPlayer()
+        rvZaps.pauseAllVideoPlayer()
+    }
+
+
+    override fun onDestroy() {
+        super.onDestroy()
+        rvZaps?.releasePlayer()
+    }
 
     companion object {
 

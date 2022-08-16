@@ -5,4 +5,4 @@ import androidx.annotation.Keep
 @Keep
 data class PostNewZapRequest(val data:PostNewZapRequestBody)
 @Keep
-data class PostNewZapRequestBody(val contentType:String= "image", val clubId:String?, val fileUrl:String?, val fileThumbnailUrl:String?, val type:String="original")
+data class PostNewZapRequestBody(val contentType:String, val clubId:String?, val fileUrl:String?, val fileThumbnailUrl:String?, val type:String="original")

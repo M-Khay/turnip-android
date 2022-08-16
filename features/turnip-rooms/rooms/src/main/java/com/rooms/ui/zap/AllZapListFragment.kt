@@ -10,10 +10,10 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import androidx.work.Data
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
+import com.anggrayudi.storage.file.mimeType
 import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
@@ -23,14 +23,14 @@ import com.rooms.network.data.zap.ZapListForClubResponse
 import com.rooms.network.data.zap2.ZapBackDetails
 import com.rooms.network.data.zap2.ZapDetails
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.bottomSheetDialog.USER_NAME
 import com.rooms.ui.club.ClubDetailsFragment
 import com.rooms.ui.club.ClubDetailsFragmentDirections
 import com.rooms.ui.club.ClubDetailsViewModel
-import com.rooms.ui.room.report.USER_ID
+import com.rooms.ui.zap.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.ui.zap.adapter.OnZapItemClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
 import com.rooms.ui.zap.adapter.ZapType
+import com.rooms.util.StorageUtils
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -38,7 +38,6 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.PermissionHelper
-import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_zap.*
 import okhttp3.ResponseBody
 
@@ -52,7 +51,6 @@ open class AllZapListFragment : BaseNavFragment() {
     private var imagePickerLauncher: ImagePickerLauncher? = null
     private var selectedMedia: Image? = null
     private var selectedZapId: String? = null
-
     var firstVisibleInListview: Int = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,16 +59,32 @@ open class AllZapListFragment : BaseNavFragment() {
             val firstImage = it.firstOrNull() ?: return@registerImagePicker
             selectedMedia = firstImage
 
+            val file = StorageUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
+            val mimeTypes = listOf(
+                "video/mp4",
+                "video/quicktime",
+                "video/x-msvideo",
+                "video/x-ms-wmv"
+            )
+
             val workManager = WorkManager.getInstance(requireContext())
             val workManagerData: Data.Builder = Data.Builder()
+            if(mimeTypes.contains(file?.mimeType)){
+                workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "video")
+                workManagerData.putString("image_uri", file?.path)
+
+            }else{
+                workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "image")
+                workManagerData.putString("image_uri", selectedMedia?.uri.toString())
+
+            }
             if (selectedZapId == null) {
                 workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap")
             } else {
                 workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap_back")
-                workManagerData.putString("parent_zap_id", selectedZapId)
+                workManagerData.putString(PARENT_ZAP_ID, selectedZapId)
                 selectedZapId = null
             }
-            workManagerData.putString("image_uri", selectedMedia?.uri.toString())
             workManagerData.putString("club_id", clubDetails?._id!!)
             val workRequest = OneTimeWorkRequest.Builder(UploadZapWorker::class.java)
                 .setInputData(workManagerData.build())
@@ -115,6 +129,7 @@ open class AllZapListFragment : BaseNavFragment() {
         wireListener()
         rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ZAPBACK.value,0)
         rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ORIGINAL.value,0)
+
 //        rvZaps.addOnScrollListener(zapListViewScrollListener)
         //get all zap list club Id -> 62b0469c77e3c90006d05b12
         // getAllZapBack Kush ->  62cf232829be5d0007d720ed
@@ -126,6 +141,12 @@ open class AllZapListFragment : BaseNavFragment() {
     override fun onResume() {
         super.onResume()
         (parentFragment as ClubDetailsFragment).hideClubHeaders()
+//        rvZaps.smoothScrollBy(0,1)
+    }
+
+    override fun onStop() {
+        super.onStop()
+
     }
     private fun wireListener() {
         createZapFAB.setOnClickListener {
@@ -141,9 +162,7 @@ open class AllZapListFragment : BaseNavFragment() {
                     clubDetails?._id!!
                 )
             )
-
         }
-
     }
 
     private val viewZapOptionsClickListener = object : OnZapItemClickListener<ZapDetails> {
@@ -172,11 +191,19 @@ open class AllZapListFragment : BaseNavFragment() {
         }
     }
 
+
     private fun wireObserver() {
         allZapListViewMode.allZapList.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ZapListForClubResponse> -> {
-                    (rvZaps.adapter as ZapListAdapter).setZapList(it.data.data.zaps)
+                    val zaps = it.data.data.zaps
+//                    .filter { it.type == "zapback" && it.contentType=="video" }
+                    val zapsList = mutableListOf<ZapDetails>()
+                    zapsList.addAll(zaps)
+
+                    (rvZaps.adapter as ZapListAdapter).setZapList(zapsList)
+                    rvZaps.setZapList(zapsList)
+                    rvZaps.smoothScrollBy(0,1)
                 }
             }
         }
@@ -193,6 +220,17 @@ open class AllZapListFragment : BaseNavFragment() {
     }
 
 
+    override fun onPause() {
+        super.onPause()
+        rvZaps.resetVideoPlayer()
+        rvZaps.pauseAllVideoPlayer()
+    }
+
+
+    override fun onDestroy() {
+        super.onDestroy()
+        rvZaps?.releasePlayer()
+    }
     private val clubDetailsObserver =
         Observer<StatefulResult<LiveEvent<ClubDetailsResponse>>> { state ->
             when (state) {
@@ -248,7 +286,7 @@ open class AllZapListFragment : BaseNavFragment() {
                     imageTitle = "Tap to select" // image selection title
                     doneButtonText = "DONE"
                     isShowCamera = false
-                    isIncludeVideo = false
+                    isIncludeVideo = true
                     isIncludeAnimation = true
 
                     // done button text

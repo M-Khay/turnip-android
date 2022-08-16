@@ -5,15 +5,10 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
 import androidx.databinding.DataBindingUtil
-import com.bumptech.glide.Glide
-import com.bumptech.glide.load.resource.bitmap.CenterCrop
-import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.ZapHeaderViewBinding
-import com.rooms.network.data.zap2.ParentZapDetails
 import com.rooms.network.data.zap2.ZapDetails
 import com.rooms.network.data.zap2.ZapHeaderDetails
-import com.rooms.util.DateTimeUtil
 
 class ZapHeaderView @JvmOverloads constructor(
     context: Context,

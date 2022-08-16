@@ -32,6 +32,8 @@ import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
+import com.rooms.network.data.roomList.MyClubInfo
+import com.rooms.network.data.roomList.MyClubsResponse
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomhome.*
 import com.rooms.service.RoomService
@@ -129,7 +131,7 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
 
     override fun onStart() {
         super.onStart()
-        onOwnedClubListUpdated(ownedClubList)
+        viewModel.getMyClubs()
     }
 
     private fun handleInviteCode() {
@@ -468,6 +470,16 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
                 roomListAdapter?.notifyDataSetChanged()
             }
         }
+
+        viewModel.getMyClubs.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<MyClubsResponse> -> {
+                    it.data.data?.let {
+                        onMyClubsFetched(it.clubs)
+                    }
+                }
+            }
+        }
     }
 
     private fun showOnboardingCoachmark() {
@@ -513,12 +525,11 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
         }
         clubsList.addAll(updatedClubsList)
         setUpClubAdapter(clubsList)
-        onOwnedClubListUpdated(ownedClubList)
         RoomPrefsUtil.saveClubsList(ownedClubList)
     }
 
-    private fun onOwnedClubListUpdated(ownedClubList: MutableList<Club>) {
-        if (ownedClubList.size == 0) {
+    private fun onMyClubsFetched(ownedClubList: List<MyClubInfo>) {
+        if (ownedClubList.isEmpty()) {
             setProfileIcon(null)
             return
         }
@@ -527,7 +538,6 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
             return
         }
         if (Prefs.getString(PRIMARY_CLUB).isEmpty()) {
-            ownedClubList.sortByDescending { it.score }
             val primary = ownedClubList[0]
             setProfileIcon(primary.thumbnailUrl)
             Prefs.putString(PRIMARY_CLUB,primary._id)
@@ -568,9 +578,6 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
         val currentJoinedChannel = getCurrentlyJoinedChannel()
 
         allRoomsList.let {
-//            if (it.isEmpty()) {
-//                showGetStartedWithClubsView(roomListWithType)
-//            } else {
             login_signup_view.visibility = View.GONE
 
             what_are_clubs.visibility = View.VISIBLE
@@ -948,7 +955,6 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
     }
 
     private fun fetchRoomsList() {
-
         viewModel.getRoomsHomeList(requireActivity())
     }
 

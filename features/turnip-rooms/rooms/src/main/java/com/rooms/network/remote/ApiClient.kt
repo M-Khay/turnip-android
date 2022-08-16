@@ -43,7 +43,7 @@ class ApiClient(context: Context) {
 
     // private var testUrl = "https://7998ad8b-adbf-479c-a259-bd951a33c8bf.mock.pstmn.io/"
     private var baseUrl =
-        if (gg.turnip.streamer.BuildConfig.DEBUG && false) "https://fortnite.turnip.gg/" else "https://asphalt.turnip.gg"
+        if (gg.turnip.streamer.BuildConfig.DEBUG) "https://fortnite.turnip.gg/" else "https://asphalt.turnip.gg"
 
 
     init {
@@ -265,6 +265,8 @@ class ApiClient(context: Context) {
     suspend fun roomStats(roomId: String) = apiService.roomStats(roomId)
 
     suspend fun updateClubSubscription( clubId: String,request : ClubNotificationsRequest) = apiService.updateClubSubscription(clubId,request)
+
+    suspend fun getMyClubs() = apiService.getMyClubs()
 
 }
 

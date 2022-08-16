@@ -11,9 +11,11 @@ import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
+import com.rooms.network.data.roomList.MyClubsResponse
 import com.rooms.network.data.roomhome.Club
 import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.remote.ApiClient
+import com.rooms.ui.auditLogs.AuditLogsViewModel
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.*
@@ -47,6 +49,9 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
     val joinRoomDetails: LiveData<StatefulResult<JoinRoomResponse>>
         get() = _joinRoomDetails
 
+    private val _getMyClubs = MutableLiveData<StatefulResult<MyClubsResponse>>()
+    val getMyClubs: LiveData<StatefulResult<MyClubsResponse>>
+        get() = _getMyClubs
 
     private val _linkSilentlyJoinSuccess = MutableLiveData<Boolean>()
     val linkSilentlyJoinSuccess: LiveData<Boolean>
@@ -118,6 +123,24 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
                 ResponseHandler(repository.joinInvitedRoom(inviteCode)).handleResponse(context)
             data?.let {
                 _linkSilentlyJoinSuccess.postValue(true)
+            }
+        }
+    }
+
+    fun getMyClubs() {
+        scope.launch(ApiConstant.context) {
+            try{
+                val data =
+                    StatefulResponseHandler(_getMyClubs) {
+                        repository.getMyClubs()
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("getMyClubs", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : getMyClubs")
+
             }
         }
     }

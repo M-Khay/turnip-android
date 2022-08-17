@@ -85,10 +85,6 @@ class ApiClient(context: Context) {
                                 "Unique-Device-Id",
                                 Config.getUniqueDeviceId(context)
                             )
-                            .addHeader(
-                                "clubId",
-                                Prefs.getString(Constants.PRIMARY_CLUB)
-                            )
                             .addHeader("Accept-Language",Config.getDeviceLocale())
 
                         if (AuthUtils.isUserTokenPresent() && isAuthenticatedRequest(original.url().toString())) {

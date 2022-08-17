@@ -98,7 +98,6 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
     private var handRaised = false
 
     private var mRooMembersViewAdapter: RoomMembersViewAdapter? = null
-    private var isJoined = false
 
     private var reactionBalloon: Balloon? = null
 
@@ -127,6 +126,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         empty_room_invite_button.setOnClickListener {
             inviteUsingLink()
         }
+        initializeRoomAdapter(null,null,null)
     }
 
     private fun setUpReactionView() {
@@ -264,28 +264,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         }
 
         if (mRooMembersViewAdapter == null) {
-            mRooMembersViewAdapter = RoomMembersViewAdapter(
-                requireActivity(),
-                roomContainerViewModel.publisherList,
-                roomContainerViewModel.audienceList,
-                muteState,
-                volumeState,
-                usersAudioOutputVolumeState,
-                getUID(),
-                object : RoomMembersViewAdapter.RoomMemberEventListener {
-                    override fun onUserProfileClick(
-                        user: RoomMemberInfo,
-                        isMuted: Boolean
-                    ) {
-                        onUserImageTap(user, isMuted, roomInfo?.permissions)
-                    }
-                },
-                roomContainerViewModel.MEMBER_LIMIT,
-                    roomInfo?.roleIconMap
-            )
-            (binding.membersView.itemAnimator as SimpleItemAnimator).supportsChangeAnimations =
-                false
-            binding.membersView.adapter = mRooMembersViewAdapter
+            initializeRoomAdapter(muteState, volumeState, usersAudioOutputVolumeState)
         } else {
             muteState?.let {
                 mRooMembersViewAdapter?.muteStatusInfo = it
@@ -300,6 +279,35 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
         mRooMembersViewAdapter?.toggleAudienceSection(roomInfo?.hasAudience)
         mRooMembersViewAdapter?.updateMembersView()
+    }
+
+    private fun initializeRoomAdapter(
+        muteState: Map<Int, Boolean>?,
+        volumeState: Map<Int, Int>?,
+        usersAudioOutputVolumeState: Map<Int, Int>?
+    ) {
+        mRooMembersViewAdapter = RoomMembersViewAdapter(
+            requireActivity(),
+            roomContainerViewModel.publisherList,
+            roomContainerViewModel.audienceList,
+            muteState,
+            volumeState,
+            usersAudioOutputVolumeState,
+            getUID(),
+            object : RoomMembersViewAdapter.RoomMemberEventListener {
+                override fun onUserProfileClick(
+                    user: RoomMemberInfo,
+                    isMuted: Boolean
+                ) {
+                    onUserImageTap(user, isMuted, roomInfo?.permissions)
+                }
+            },
+            roomContainerViewModel.MEMBER_LIMIT,
+            roomInfo?.roleIconMap
+        )
+        (binding.membersView.itemAnimator as SimpleItemAnimator).supportsChangeAnimations =
+            false
+        binding.membersView.adapter = mRooMembersViewAdapter
     }
 
     private fun onUserImageTap(
@@ -428,6 +436,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     joinAudioLobby()
                 }
             }
+            mRooMembersViewAdapter?.toggleAudienceSection(roomInfo?.hasAudience)
         }
     }
 

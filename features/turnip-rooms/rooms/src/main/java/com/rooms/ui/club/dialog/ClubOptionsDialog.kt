@@ -73,7 +73,7 @@ class ClubOptionsDialog( private val clubDetails: ClubDetails, private val membe
             expand_icon_club.visibility = View.VISIBLE
         }
 
-        expand_icon_club.setOnClickListener {
+        club_info.setOnClickListener {
             (parentFragment as? ClubDetailsFragment?)?.openClubSelect()
             dismiss()
         }

@@ -35,6 +35,8 @@
         app:layout_constraintEnd_toStartOf="@id/select_check"
         android:layout_marginStart="@dimen/eight_dp"
         android:layout_marginEnd="@dimen/eight_dp"
+        android:maxLines="1"
+        android:ellipsize="end"
         style="@style/Rubik14spWhiteNormal"/>
 
 

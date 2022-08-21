@@ -140,7 +140,6 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : getMyClubs")
-
             }
         }
     }

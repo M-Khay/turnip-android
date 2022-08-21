@@ -41,6 +41,7 @@ class ClubProfileViewHolder(val itemView : View) : RecyclerView.ViewHolder(itemV
         itemView.findViewById<ImageView>(R.id.club_icon)?.let {
             Glide.with(context).load(data.thumbnail)
                 .transform(CircleCrop())
+                .placeholder(gg.turnip.streamer.R.drawable.ic_profile_placeholder)
                 .into(it)
         }
 

@@ -535,9 +535,13 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
             setProfileIcon(primary.thumbnailUrl)
             Prefs.putString(PRIMARY_CLUB,primary._id)
         } else {
-            val primary = ownedClubList.firstOrNull { it._id == Prefs.getString(PRIMARY_CLUB) }
-            primary?.let {
-                setProfileIcon(it.thumbnailUrl)
+            val primaryClub = ownedClubList.firstOrNull { it._id == Prefs.getString(PRIMARY_CLUB) }
+            if (primaryClub  == null) {
+                val primary = ownedClubList[0]
+                setProfileIcon(primary.thumbnailUrl)
+                Prefs.putString(PRIMARY_CLUB,primary._id)
+            } else {
+                setProfileIcon(primaryClub.thumbnailUrl)
             }
         }
     }

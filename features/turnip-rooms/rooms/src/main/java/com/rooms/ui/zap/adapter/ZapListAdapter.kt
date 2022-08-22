@@ -97,13 +97,14 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
 
     @SuppressLint("NotifyDataSetChanged")
     fun setZapList(zapList: List<ZapDetails>) {
+
         this.zapList.clear()
         this.zapList.addAll(zapList)
         notifyDataSetChanged()
     }
 
-    @SuppressLint("NotifyDataSetChanged")
     fun addNewZap(zapBack: ZapDetails) {
+
         this.zapList.add(0, zapBack)
         notifyItemInserted(0)
     }

@@ -8,6 +8,7 @@ import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.util.AttributeSet
+import android.view.MotionEvent
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.annotation.Nullable
@@ -17,10 +18,12 @@ import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.AspectRatioFrameLayout
 import com.google.android.exoplayer2.ui.PlayerView
 import com.rooms.network.data.zap2.ZapDetails
+import com.rooms.ui.views.listeners.SwipeGestureListener
 import com.rooms.ui.zap.adapter.ParentZapViewHolder
 import com.rooms.ui.zap.adapter.ZapBackViewHolder
 import com.rooms.ui.zap.adapter.ZapBaseViewHolder
 import gg.turnip.streamer.utils.Log
+import kotlin.math.abs
 
 class TPRecyclerView : RecyclerView {
     private var _act: Activity? = null
@@ -79,15 +82,38 @@ class TPRecyclerView : RecyclerView {
         smoothScrollBy(0, 10)
     }
 
+    private var anchorX = 0F
+    private val minDistance: Int = SwipeGestureListener.DEFAULT_SWIPE_MIN_DISTANCE
+
+
+    override fun onTouchEvent(event: MotionEvent?): Boolean {
+        when (event?.action) {
+            MotionEvent.ACTION_DOWN -> {
+                anchorX = event.x
+                return super.onTouchEvent(event)
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (abs(event.x - anchorX) > minDistance) {
+                    stopScroll()
+                    return false
+                }
+//                return super.onTouchEvent(event)
+            }
+
+        }
+        return super.onTouchEvent(event)
+    }
+
+
     private fun addCustomOnScrollListener() {
         addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
                 super.onScrollStateChanged(recyclerView, newState)
-               when(scrollState){
-                   SCROLL_STATE_IDLE->{
-                       playAvailableVideos(newState)
-                   }
-               }
+                when (scrollState) {
+                    SCROLL_STATE_IDLE -> {
+                        playAvailableVideos(newState)
+                    }
+                }
             }
 
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
@@ -208,7 +234,7 @@ class TPRecyclerView : RecyclerView {
                         }
                     }
                     // if no zap was enough in the view to be played then
-                    if(foundFirstVideo.not()){
+                    if (foundFirstVideo.not()) {
                         pauseAllVideoPlayer()
                         playPosition = -1
                     }
@@ -249,7 +275,7 @@ class TPRecyclerView : RecyclerView {
         }
     }
 
-    private fun addVideoView( position: Int, holder: ZapBaseViewHolder) {
+    private fun addVideoView(position: Int, holder: ZapBaseViewHolder) {
         when (holder) {
             is ParentZapViewHolder -> {
                 (holder as ParentZapViewHolder?)?.addOriginalVideoView(
@@ -311,7 +337,6 @@ class TPRecyclerView : RecyclerView {
 //        }
         playPosition = -1
         isVideoViewAdded = false
-
     }
 
     fun pauseAllVideoPlayer() {

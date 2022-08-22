@@ -69,8 +69,8 @@ import com.rooms.ui.room.hostnote.RemoveHostNoteBottomSheet
 import com.rooms.ui.room.hostnote.RoomHostNoteBottomSheet
 import com.rooms.ui.room.report.ReportUserDialogFragment
 import com.rooms.ui.room.video.VideoPlayerFragment
-import com.rooms.ui.views.TurnipDoubleClickListener
-import com.rooms.ui.views.TurnipEmojiClickListener
+import com.rooms.ui.views.listeners.TurnipDoubleClickListener
+import com.rooms.ui.views.listeners.TurnipEmojiClickListener
 import com.rooms.util.*
 import com.rooms.util.Analytics.TA_SEND_FILE_AUDIOROOM
 import com.rooms.util.Analytics.TA_VIEW_CHAT_REACTION_AUDIO_ROOM

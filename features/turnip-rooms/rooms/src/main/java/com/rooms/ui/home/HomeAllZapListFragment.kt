@@ -30,8 +30,6 @@ import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.createZapFAB
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.rvZaps
 import okhttp3.ResponseBody
 
 class HomeAllZapListFragment : BaseNavFragment() {
@@ -61,11 +59,11 @@ class HomeAllZapListFragment : BaseNavFragment() {
 
             val workManager = WorkManager.getInstance(requireContext())
             val workManagerData: Data.Builder = Data.Builder()
-            if(mimeTypes.contains(file?.mimeType)){
+            if (mimeTypes.contains(file?.mimeType)) {
                 workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "video")
                 workManagerData.putString("image_uri", file?.path)
 
-            }else{
+            } else {
                 workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "image")
                 workManagerData.putString("image_uri", selectedMedia?.uri.toString())
             }
@@ -76,7 +74,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
                 workManagerData.putString(PARENT_ZAP_ID, selectedZapId)
                 selectedZapId = null
             }
-            workManagerData.putString("club_id", arguments?.getString("clubId")?:"")
+            workManagerData.putString("club_id", arguments?.getString("clubId") ?: "")
             val workRequest = OneTimeWorkRequest.Builder(UploadZapWorker::class.java)
                 .setInputData(workManagerData.build())
                 .build()
@@ -88,7 +86,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
 //                        progress.
                         val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
                         if (value == 100) {
-                            allZapListViewMode.getAllZapList(arguments?.getString("clubId")?:"")
+                            allZapListViewMode.getAllZapList(arguments?.getString("clubId") ?: "")
                         }
                     }
                 }
@@ -96,6 +94,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
             return@registerImagePicker
         }
     }
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -118,18 +117,15 @@ class HomeAllZapListFragment : BaseNavFragment() {
         adapter.setOnZapDepthClickListener(viewZapDepthClickListener)
         wireObserver()
         wireListener()
-        rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ZAPBACK.value,0)
-        rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ORIGINAL.value,0)
-
-
-
+        rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ZAPBACK.value, 0)
+        rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ORIGINAL.value, 0)
 
 
 //        val args = HomeAllZapListFragmentArgs.fromBundle(requireArguments())
 //
-        Log.d("clubId", arguments?.getString("clubId")?:"")
-        allZapListViewMode.getAllZapList(arguments?.getString("clubId")?:"")
-        if(arguments?.getString("clubId") == "62e3cdfe070c2400077b55ae"){
+        Log.d("clubId", arguments?.getString("clubId") ?: "")
+        allZapListViewMode.getAllZapList(arguments?.getString("clubId") ?: "")
+        if (arguments?.getString("clubId") == "62e3cdfe070c2400077b55ae") {
             createZapFAB.visibility = View.GONE
         }
 //        rvZaps.addOnScrollListener(zapListViewScrollListener)
@@ -147,7 +143,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
         }
 
         zap_list_swipe_container.setOnRefreshListener {
-            allZapListViewMode.getAllZapList(arguments?.getString("clubId")?:"")
+            allZapListViewMode.getAllZapList(arguments?.getString("clubId") ?: "")
         }
     }
 
@@ -156,13 +152,15 @@ class HomeAllZapListFragment : BaseNavFragment() {
             when (it) {
                 is Success<ZapListForClubResponse> -> {
                     zap_list_swipe_container.isRefreshing = false
+                    rvZaps.pauseAllVideoPlayer()
+                    rvZaps.resetVideoPlayer()
                     (rvZaps.adapter as ZapListAdapter).setZapList(it.data.data.zaps)
-                    rvZaps.smoothScrollBy(0,2)
-
+                    // this is done to make the first item start playing,
+                    // since we listen to on scroll listener on recyclerview to play zap videos.
+                    rvZaps.smoothScrollBy(0, 2)
                 }
-                else ->{
+                else -> {
                     zap_list_swipe_container.isRefreshing = true
-
                 }
             }
         }
@@ -170,7 +168,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
             when (it) {
                 is Success<ResponseBody> -> {
 //                    clubDetails?._id?.let {
-                        allZapListViewMode.getAllZapList(arguments?.getString("clubId")?:"")
+                    allZapListViewMode.getAllZapList(arguments?.getString("clubId") ?: "")
 //                    }
                 }
             }
@@ -181,8 +179,8 @@ class HomeAllZapListFragment : BaseNavFragment() {
 
     override fun onPause() {
         super.onPause()
-            rvZaps.resetVideoPlayer()
-            rvZaps.pauseAllVideoPlayer()
+        rvZaps.pauseAllVideoPlayer()
+        rvZaps.resetVideoPlayer()
     }
 
     override fun onDestroy() {
@@ -209,7 +207,12 @@ class HomeAllZapListFragment : BaseNavFragment() {
 
     private val viewZapDepthClickListener = object : OnZapItemClickListener<ZapDetails> {
         override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
-            findNavController().navigate(HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapListInDepthOfZapFragment(data._id,data.clubId))
+            findNavController().navigate(
+                HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapListInDepthOfZapFragment(
+                    data._id,
+                    data.clubId
+                )
+            )
         }
     }
 

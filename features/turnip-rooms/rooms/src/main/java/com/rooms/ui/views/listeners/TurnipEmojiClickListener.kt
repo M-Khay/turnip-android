@@ -1,4 +1,4 @@
-package com.rooms.ui.views
+package com.rooms.ui.views.listeners
 
 import android.os.SystemClock
 import android.view.View

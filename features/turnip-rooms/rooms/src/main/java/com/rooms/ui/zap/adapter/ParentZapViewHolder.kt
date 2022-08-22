@@ -18,7 +18,7 @@ class ParentZapViewHolder(viewDataBinding: ViewDataBinding) :
     init {
 //        clickableViewMap.
         clickableViewMap[ZapViewClickableIdentifiers.PostZapBack.name] = rootView.zap_back
-        clickableViewMap[ZapViewClickableIdentifiers.ViewZapBack.name] = rootView.zapBackCount
+        clickableViewMap[ZapViewClickableIdentifiers.ViewZapBack.name] = rootView.zapContainer
         clickableViewMap[ZapViewClickableIdentifiers.ViewZapOptions.name] =
             rootView.deleteZapContainer
         clickableViewMap[ZapViewClickableIdentifiers.ViewZapDepth.name] = rootView.zapDepth

@@ -206,7 +206,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             requireContext(),
             customPlayerUi!!,
             youtube_player_view,
-            AudioRoomCommonUtils.hasWatchPartyModifyAccess(roomInfo!!.permissions),
+            AudioRoomCommonUtils.hasWatchPartyModifyAccess(roomInfo?.permissions ?: emptyList()),
             watchPartyActions,
             getLifecycleForVideo()
         )
@@ -824,7 +824,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             roomDetailsContainerViewModel.getMembersCount().toString()
         channel_name?.text = roomInfo?.name
         club_name?.text = roomInfo?.club?.name
-        if (club_icon.drawable == null) {
+        if (club_icon != null && club_icon.drawable == null) {
             roomInfo?.club?.thumbnailUrl?.let {
                 Glide.with(requireContext()).load(it)
                     .transform(CenterCrop(), RoundedCorners(48))

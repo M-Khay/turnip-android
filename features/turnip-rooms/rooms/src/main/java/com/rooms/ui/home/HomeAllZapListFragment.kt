@@ -1,6 +1,7 @@
 package com.rooms.ui.home
 
 import android.Manifest
+import android.graphics.Canvas
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -8,7 +9,9 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import androidx.work.Data
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
@@ -22,6 +25,7 @@ import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.UploadZapWorker
 import com.rooms.ui.zap.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.ui.zap.adapter.OnZapItemClickListener
+import com.rooms.ui.zap.adapter.ZapBackViewHolder
 import com.rooms.ui.zap.adapter.ZapListAdapter
 import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.util.StorageUtils
@@ -34,10 +38,11 @@ import okhttp3.ResponseBody
 
 class HomeAllZapListFragment : BaseNavFragment() {
     val allZapListViewMode: HomeAllZapListViewModel by viewModels()
-
+    var itemTouchHelper : ItemTouchHelper? =null
     private var imagePickerLauncher: ImagePickerLauncher? = null
     private var selectedMedia: Image? = null
     private var selectedZapId: String? = null
+    val adapter = ZapListAdapter()
 
     var firstVisibleInListview: Int = 0
 
@@ -95,129 +100,218 @@ class HomeAllZapListFragment : BaseNavFragment() {
         }
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_home_all_zap_list, container, false)
+    var touchHelperCallback: ItemTouchHelper.SimpleCallback =
+        object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT) {
+
+
+            override fun onMove(
+                recyclerView: RecyclerView,
+                viewHolder: RecyclerView.ViewHolder,
+                target: RecyclerView.ViewHolder
+            ): Boolean {
+                Log.d("Zappppp onMove", "swiped : $target ")
+                return false
+            }
+
+//            override fun clearView(
+//                recyclerView: RecyclerView,
+//                viewHolder: RecyclerView.ViewHolder
+//            ) {
+//                super.clearView(recyclerView, viewHolder)
+//            }
+
+            override fun getSwipeThreshold(viewHolder: RecyclerView.ViewHolder): Float {
+                return .2f
+            }
+
+            override fun getSwipeVelocityThreshold(defaultValue: Float): Float {
+                return super.getSwipeVelocityThreshold(defaultValue)
+            }
+
+            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
+                val position = viewHolder.layoutPosition
+                itemTouchHelper?.attachToRecyclerView(null)
+                itemTouchHelper?.attachToRecyclerView(rvZaps)
+
+                Log.d("Zappppp", "swiped : $direction ")
+//                Handler(Looper.getMainLooper()).postDelayed(
+//                    {
+                val vh = rvZaps.findViewHolderForAdapterPosition(position)
+                when (direction) {
+                    ItemTouchHelper.LEFT -> {
+                        if (vh is ZapBackViewHolder) {
+                            vh.swipeLeft()
+                        }
+                    }
+                    ItemTouchHelper.RIGHT -> {
+                        if (vh is ZapBackViewHolder) {
+                            vh.swipeRight()
+                        }
+                    }
+                }
+//                viewHolder?.itemView?.rootView?.performClick()
+
+//            }, 5000
+//                )
+
+        }
+
+    override fun onChildDraw(
+        c: Canvas,
+        recyclerView: RecyclerView,
+        viewHolder: RecyclerView.ViewHolder,
+        dX: Float,
+        dY: Float,
+        actionState: Int,
+        isCurrentlyActive: Boolean
+    ) {
+
+                super.onChildDraw(
+                    c,
+                    recyclerView,
+                    viewHolder,
+                    0f,
+                    dY,
+                    actionState,
+                    true
+                )
+        val itemView: View = viewHolder.itemView
+
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        rvZaps.layoutManager =
-            LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
-        val adapter = ZapListAdapter()
-        rvZaps.adapter = adapter
-        adapter.setOnZapBackClickListener(zapBackClickListener)
-        adapter.setViewOriginalZapListener(viewOriginalZapClickListener)
-        adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
-        adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
-        adapter.setOnZapOptionsClickListener(viewZapOptionsClickListener)
-        adapter.setOnZapDepthClickListener(viewZapDepthClickListener)
-        wireObserver()
-        wireListener()
-        rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ZAPBACK.value, 0)
-        rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ORIGINAL.value, 0)
+
+}
+
+override fun onCreateView(
+    inflater: LayoutInflater, container: ViewGroup?,
+    savedInstanceState: Bundle?
+): View? {
+    // Inflate the layout for this fragment
+    return inflater.inflate(R.layout.fragment_home_all_zap_list, container, false)
+}
+
+override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    super.onViewCreated(view, savedInstanceState)
+    rvZaps.layoutManager =
+        LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
+    rvZaps.adapter = adapter
+    adapter.setOnZapBackClickListener(zapBackClickListener)
+    adapter.setViewOriginalZapListener(viewOriginalZapClickListener)
+    adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
+    adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
+    adapter.setOnZapOptionsClickListener(viewZapOptionsClickListener)
+    adapter.setOnZapDepthClickListener(viewZapDepthClickListener)
+    wireObserver()
+    wireListener()
+    rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ZAPBACK.value, 0)
+    rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ORIGINAL.value, 0)
+    itemTouchHelper = ItemTouchHelper(touchHelperCallback)
+    itemTouchHelper?.attachToRecyclerView(rvZaps)
 
 
 //        val args = HomeAllZapListFragmentArgs.fromBundle(requireArguments())
 //
-        Log.d("clubId", arguments?.getString("clubId") ?: "")
-        allZapListViewMode.getAllZapList(arguments?.getString("clubId") ?: "")
-        if (arguments?.getString("clubId") == "62e3cdfe070c2400077b55ae") {
-            createZapFAB.visibility = View.GONE
-        }
+    Log.d("clubId", arguments?.getString("clubId") ?: "")
+    allZapListViewMode.getAllZapList(arguments?.getString("clubId") ?: "")
+    if (arguments?.getString("clubId") == "62e3cdfe070c2400077b55ae") {
+        createZapFAB.visibility = View.GONE
+    }
 //        rvZaps.addOnScrollListener(zapListViewScrollListener)
-        //get all zap list club Id -> 62b0469c77e3c90006d05b12
-        // getAllZapBack Kush ->  62cf232829be5d0007d720ed
-        //get all zap back with grand parent zap -> 62d15c6e3d4ecd00076cac44
+    //get all zap list club Id -> 62b0469c77e3c90006d05b12
+    // getAllZapBack Kush ->  62cf232829be5d0007d720ed
+    //get all zap back with grand parent zap -> 62d15c6e3d4ecd00076cac44
 
 //        findNavController().navigate(ClubDetailsFragmentDirections.actionClubDetailsFragmentToAllZapBackListFragment("62d15c6e3d4ecd00076cac44","62b0469c77e3c90006d05b12"))
+}
+
+override fun onResume() {
+    super.onResume()
+    rvZaps.smoothScrollBy(0, 2)
+}
+
+
+private fun wireListener() {
+    createZapFAB.setOnClickListener {
+        openImagePickerView()
     }
 
-
-    private fun wireListener() {
-        createZapFAB.setOnClickListener {
-            openImagePickerView()
-        }
-
-        zap_list_swipe_container.setOnRefreshListener {
-            allZapListViewMode.getAllZapList(arguments?.getString("clubId") ?: "")
-        }
+    zap_list_swipe_container.setOnRefreshListener {
+        allZapListViewMode.getAllZapList(arguments?.getString("clubId") ?: "")
     }
+}
 
-    private fun wireObserver() {
-        allZapListViewMode.allZapList.observe(viewLifecycleOwner) {
-            when (it) {
-                is Success<ZapListForClubResponse> -> {
-                    zap_list_swipe_container.isRefreshing = false
-                    rvZaps.pauseAllVideoPlayer()
-                    rvZaps.resetVideoPlayer()
-                    (rvZaps.adapter as ZapListAdapter).setZapList(it.data.data.zaps)
-                    // this is done to make the first item start playing,
-                    // since we listen to on scroll listener on recyclerview to play zap videos.
-                    rvZaps.smoothScrollBy(0, 2)
-                }
-                else -> {
-                    zap_list_swipe_container.isRefreshing = true
-                }
+private fun wireObserver() {
+    allZapListViewMode.allZapList.observe(viewLifecycleOwner) {
+        when (it) {
+            is Success<ZapListForClubResponse> -> {
+                zap_list_swipe_container.isRefreshing = false
+                rvZaps.pauseAllVideoPlayer()
+                rvZaps.resetVideoPlayer()
+                (rvZaps.adapter as ZapListAdapter).setZapList(it.data.data.zaps)
+                // this is done to make the first item start playing,
+                // since we listen to on scroll listener on recyclerview to play zap videos.
+                rvZaps.smoothScrollBy(0, 2)
+            }
+            else -> {
+                zap_list_swipe_container.isRefreshing = true
             }
         }
-        allZapListViewMode.deleteZapResponse.observe(viewLifecycleOwner) {
-            when (it) {
-                is Success<ResponseBody> -> {
+    }
+    allZapListViewMode.deleteZapResponse.observe(viewLifecycleOwner) {
+        when (it) {
+            is Success<ResponseBody> -> {
 //                    clubDetails?._id?.let {
-                    allZapListViewMode.getAllZapList(arguments?.getString("clubId") ?: "")
+                allZapListViewMode.getAllZapList(arguments?.getString("clubId") ?: "")
 //                    }
-                }
             }
         }
-
     }
 
+}
 
-    override fun onPause() {
-        super.onPause()
-        rvZaps.pauseAllVideoPlayer()
-        rvZaps.resetVideoPlayer()
-    }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        rvZaps?.releasePlayer()
-    }
+override fun onPause() {
+    super.onPause()
+    rvZaps.pauseAllVideoPlayer()
+    rvZaps.resetVideoPlayer()
+}
 
-    private val viewOriginalZapClickListener = object : OnZapItemClickListener<ZapDetails> {
-        override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
-            findNavController().navigate(
-                HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapBackListFragment(
-                    data._id,
-                    data.clubId
-                )
+override fun onDestroy() {
+    super.onDestroy()
+    rvZaps?.releasePlayer()
+}
+
+private val viewOriginalZapClickListener = object : OnZapItemClickListener<ZapDetails> {
+    override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
+
+        findNavController().navigate(
+            HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapBackListFragment(
+                data._id,
+                data.clubId
             )
-        }
+        )
     }
+}
 
-    private val viewZapOptionsClickListener = object : OnZapItemClickListener<ZapDetails> {
-        override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
-            allZapListViewMode.deleteZap(data._id)
-        }
+private val viewZapOptionsClickListener = object : OnZapItemClickListener<ZapDetails> {
+    override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
+        allZapListViewMode.deleteZap(data._id)
     }
+}
 
-    private val viewZapDepthClickListener = object : OnZapItemClickListener<ZapDetails> {
-        override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
-            findNavController().navigate(
-                HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapListInDepthOfZapFragment(
-                    data._id,
-                    data.clubId
-                )
+private val viewZapDepthClickListener = object : OnZapItemClickListener<ZapDetails> {
+    override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
+        findNavController().navigate(
+            HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapListInDepthOfZapFragment(
+                data._id,
+                data.clubId
             )
-        }
+        )
     }
+}
 
-    private val zapBackClickListener = object : OnZapItemClickListener<ZapDetails> {
-        override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
+private val zapBackClickListener = object : OnZapItemClickListener<ZapDetails> {
+    override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
 //            val userUpdatedZap = ZapBackDetails()
 //            userUpdatedZap.parentZapId = data
 //            userUpdatedZap.clubId = data.clubId
@@ -227,63 +321,63 @@ class HomeAllZapListFragment : BaseNavFragment() {
 //            (rvZaps.adapter as ZapListAdapter).addNewZap(userUpdatedZap)
 //            rvZaps.scrollToPosition(0)
 
-            selectedZapId = data._id
-            openImagePickerView()
+        selectedZapId = data._id
+        openImagePickerView()
 
-            // get upload Urls
-            // after getting uploadUrls upload Images on them
-            // after that create PostZapBackRequest and call method in view model.
-        }
+        // get upload Urls
+        // after getting uploadUrls upload Images on them
+        // after that create PostZapBackRequest and call method in view model.
     }
+}
 
 
-    private fun openImagePickerView() {
-        if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
-                requireContext(),
-                listOf(
-                    Manifest.permission.READ_EXTERNAL_STORAGE,
-                    Manifest.permission.WRITE_EXTERNAL_STORAGE
+private fun openImagePickerView() {
+    if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
+            requireContext(),
+            listOf(
+                Manifest.permission.READ_EXTERNAL_STORAGE,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            )
+        )
+    ) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            PermissionHelper.requestPermissions(
+                requireParentFragment().requireParentFragment(),
+                listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
+                PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
+            ) {
+                PermissionConfirmationDialog.getInstance(
+                    "Require Read External Storage permission to let you select thumbnail image from your phone",
+                    it
+                ).show(
+                    requireParentFragment().requireParentFragment().childFragmentManager,
+                    "Permission Dialog"
                 )
-            )
-        ) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                PermissionHelper.requestPermissions(
-                    requireParentFragment().requireParentFragment(),
-                    listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
-                    PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
-                ) {
-                    PermissionConfirmationDialog.getInstance(
-                        "Require Read External Storage permission to let you select thumbnail image from your phone",
-                        it
-                    ).show(
-                        requireParentFragment().requireParentFragment().childFragmentManager,
-                        "Permission Dialog"
-                    )
-                }
             }
-        } else {
-
-            imagePickerLauncher?.launch(
-                ImagePickerConfig {
-                    theme = R.style.ImageSelectorTheme
-                    mode = ImagePickerMode.SINGLE
-                    returnMode =
-                        ReturnMode.NONE // set whether pick action or camera action should return immediate result or not. Only works in single mode for image picker
-                    isFolderMode = true // set folder mode (false by default)
-                    folderTitle = "Folder" // folder selection title
-                    imageTitle = "Tap to select" // image selection title
-                    doneButtonText = "DONE"
-                    isShowCamera = false
-                    isIncludeVideo = true
-                    isIncludeAnimation = true
-                    // done button text
-                }
-            )
         }
-    }
+    } else {
 
-    companion object {
-        @JvmStatic
-        fun newInstance() = HomeAllZapListFragment()
+        imagePickerLauncher?.launch(
+            ImagePickerConfig {
+                theme = R.style.ImageSelectorTheme
+                mode = ImagePickerMode.SINGLE
+                returnMode =
+                    ReturnMode.NONE // set whether pick action or camera action should return immediate result or not. Only works in single mode for image picker
+                isFolderMode = true // set folder mode (false by default)
+                folderTitle = "Folder" // folder selection title
+                imageTitle = "Tap to select" // image selection title
+                doneButtonText = "DONE"
+                isShowCamera = false
+                isIncludeVideo = true
+                isIncludeAnimation = true
+                // done button text
+            }
+        )
     }
+}
+
+companion object {
+    @JvmStatic
+    fun newInstance() = HomeAllZapListFragment()
+}
 }

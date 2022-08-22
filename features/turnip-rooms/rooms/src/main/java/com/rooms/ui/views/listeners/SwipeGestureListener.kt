@@ -11,10 +11,11 @@ interface SwipeListener {
 
 class SwipeGestureListener internal constructor(
     private val listener: SwipeListener,
-    private val minDistance: Int = DEFAULT_SWIPE_MIN_DISTANCE
+    private val minDistance: Int = DEFAULT_SWIPE_MIN_X_DISTANCE
 ) : View.OnTouchListener {
     companion object {
-        const val DEFAULT_SWIPE_MIN_DISTANCE = 100
+        const val DEFAULT_SWIPE_MIN_X_DISTANCE = 50
+        const val DEFAULT_SWIPE_MIN_Y_DISTANCE = 50
     }
 
     private var anchorX = 0F
@@ -25,7 +26,7 @@ class SwipeGestureListener internal constructor(
                 anchorX = event.x
                 return true
             }
-            MotionEvent.ACTION_UP -> {
+            MotionEvent.ACTION_MOVE -> {
                 if (abs(event.x - anchorX) > minDistance) {
                     if (event.x > anchorX) {
                         listener.onSwipeRight()
@@ -33,7 +34,10 @@ class SwipeGestureListener internal constructor(
                         listener.onSwipeLeft()
                     }
                     return true
-                }else{
+                }
+            }
+            MotionEvent.ACTION_UP -> {
+                if (abs(event.x - anchorX) < minDistance) {
                     view.callOnClick()
                 }
             }

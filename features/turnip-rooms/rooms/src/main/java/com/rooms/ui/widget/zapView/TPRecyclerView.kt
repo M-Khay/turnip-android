@@ -18,7 +18,6 @@ import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.AspectRatioFrameLayout
 import com.google.android.exoplayer2.ui.PlayerView
 import com.rooms.network.data.zap2.ZapDetails
-import com.rooms.ui.views.listeners.SwipeGestureListener
 import com.rooms.ui.zap.adapter.ParentZapViewHolder
 import com.rooms.ui.zap.adapter.ZapBackViewHolder
 import com.rooms.ui.zap.adapter.ZapBaseViewHolder
@@ -83,26 +82,47 @@ class TPRecyclerView : RecyclerView {
     }
 
     private var anchorX = 0F
-    private val minDistance: Int = SwipeGestureListener.DEFAULT_SWIPE_MIN_DISTANCE
+    private var anchorY = 0F
+    private val minXDistance: Int = 50
+    private val minYDistance: Int = 100
+    private var horizontalScrollEnabled: Boolean = false
 
-
-    override fun onTouchEvent(event: MotionEvent?): Boolean {
-        when (event?.action) {
-            MotionEvent.ACTION_DOWN -> {
-                anchorX = event.x
-                return super.onTouchEvent(event)
-            }
-            MotionEvent.ACTION_MOVE -> {
-                if (abs(event.x - anchorX) > minDistance) {
-                    stopScroll()
-                    return false
-                }
+//    override fun onTouchEvent(event: MotionEvent?): Boolean {
+//        when (event?.action) {
+//            MotionEvent.ACTION_DOWN -> {
+//                anchorX = event.x
+//                anchorY = event.y
+//                Log.d("Value Anchor", " Anchor Y :  $anchorY , X : $anchorX ")
 //                return super.onTouchEvent(event)
-            }
-
-        }
-        return super.onTouchEvent(event)
-    }
+//            }
+//            MotionEvent.ACTION_MOVE -> {
+//                if (anchorX == 0F || anchorY == 0F) {
+//                    anchorX = event.x
+//                    anchorY = event.y
+//                }
+//                Log.d("Value", "Y : ${abs(event.y - anchorY)} , X : ${abs(event.x - anchorX)} ")
+//                if (abs(event.y - anchorY) < minYDistance) {
+//                    if (abs(event.x - anchorX) > minXDistance) {
+//                        horizontalScrollEnabled = true
+//                        stopScroll()
+//                        return false
+//                    }
+//                    return true
+//                }
+//            }
+//            else -> {
+//                anchorX = 0F
+//                anchorY = 0F
+//                horizontalScrollEnabled = false
+//                Log.d("Value Anchor Reset ", " Anchor Y :  $anchorY , X : $anchorX ")
+//
+//            }
+//
+//        }
+//        if (horizontalScrollEnabled.not())
+//            return super.onTouchEvent(event)
+//        return false
+//    }
 
 
     private fun addCustomOnScrollListener() {

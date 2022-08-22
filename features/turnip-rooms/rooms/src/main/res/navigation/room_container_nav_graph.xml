@@ -40,10 +40,6 @@
             android:name="clubId"
             app:argType="string" />
 
-        <argument
-            android:name="showClubSwitch"
-            app:argType="boolean"/>
-
         <action
             android:id="@+id/action_clubDetailsFragment_to_clubSettingsFragment"
             app:destination="@id/clubSettingsFragment" />

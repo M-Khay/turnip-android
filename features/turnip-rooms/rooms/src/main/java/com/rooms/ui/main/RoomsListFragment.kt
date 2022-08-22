@@ -184,7 +184,7 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
         ivProfile.setOnClickListener {
             if (AuthUtils.isUserTokenPresent()) {
                 AnalyticsApiImpl.track(requireContext(), Constants.PROFILE)
-                openClubDetails(Prefs.getString(PRIMARY_CLUB),true)
+                openClubDetails(Prefs.getString(PRIMARY_CLUB))
             }
         }
         try_again_btn.setOnClickListener { fetchRoomsList() }
@@ -528,10 +528,6 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
     private fun onMyClubsFetched(ownedClubList: List<MyClubInfo>) {
         if (ownedClubList.isEmpty()) {
             setProfileIcon(null)
-            return
-        }
-        if (ownedClubList.size == 1) {
-            setProfileIcon(ownedClubList[0].thumbnailUrl)
             return
         }
         if (Prefs.getString(PRIMARY_CLUB).isEmpty()) {
@@ -974,16 +970,15 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
             }
 
         } else {
-            openClubDetails(clubSelected?._id,false)
+            openClubDetails(clubSelected?._id)
         }
     }
 
-    private fun openClubDetails(id: String?, showClubSwitch : Boolean) {
+    private fun openClubDetails(id: String?) {
         if (findNavController().currentDestination?.id == roomsListFragment) {
             val action =
                 RoomsListFragmentDirections.actionRoomsListFragmentToClubDetailsFragment(
-                    id ?: "",
-                    showClubSwitch
+                    id ?: ""
                 )
             findNavController().navigate(action)
         }

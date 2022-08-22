@@ -208,7 +208,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
         setting.setOnClickListener {
             clubDetails?.let {
-                ClubOptionsDialog.newInstance(it, it.memberCount,args.showClubSwitch)
+                ClubOptionsDialog.newInstance(it, it.memberCount,it._id == Prefs.getString(
+                    PRIMARY_CLUB))
                     .show(childFragmentManager, tag)
             }
         }

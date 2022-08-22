@@ -8,8 +8,6 @@ import android.graphics.Outline
 import android.graphics.Point
 import android.net.Uri
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import android.util.AttributeSet
 import android.util.Log
 import android.view.LayoutInflater
@@ -427,11 +425,7 @@ class TurnipZapbackView @JvmOverloads constructor(
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                             binding.zapBackCount.setTextAppearance(R.style.Rubik14spWhiteNormal)
                         }
-                        if (info.zapBackCount == 1) {
-                            binding.zapBackCount.text = " ${info.zapBackCount.toString()} zap "
-                        } else {
-                            binding.zapBackCount.text = " ${info.zapBackCount.toString()} zaps "
-                        }
+                        binding.zapBackCount.text = " ${info.zapBackCount}"
                         binding.zapBackCount.setCompoundDrawablesWithIntrinsicBounds(
                             R.drawable.ic_zap_icon_active,
                             0,
@@ -679,24 +673,22 @@ class TurnipZapbackView @JvmOverloads constructor(
         pauseVideo()
         selectedZapView = ORIGINAL_ZAP_SELECTED
         playVideo()
-        Handler(
-            Looper.getMainLooper()
-        ).postDelayed({
-            if (ThumbnailImageOriginalZapView.layoutParams.height > originalZapWidth - 10 && zapBackDetails?.parentZapDetails?.deleted == false) {
-                binding.viewOriginalZap.visibility = View.VISIBLE
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                    binding.viewOriginalZap.elevation = 5f
-                }
-            }
-        }, 1000)
         val zapBackNewlength = zapBackWidth
         val zapNewlength = originalZapWidth
 
-        slideView(ThumbnailImageOriginalZapView, ThumbnailImageOriginalZapView.layoutParams.width, zapBackNewlength.toInt())
+        slideView(
+            ThumbnailImageOriginalZapView,
+            ThumbnailImageOriginalZapView.layoutParams.width,
+            zapBackNewlength.toInt()
+        )
         slideView(imageOriginalZap, imageOriginalZap.layoutParams.width, zapBackNewlength.toInt())
         slideView(VideoOriginalView, VideoOriginalView.layoutParams.width, zapBackNewlength.toInt())
 
-        slideView(ThumbnailImageZapBackView, ThumbnailImageZapBackView.layoutParams.width, zapNewlength.toInt())
+        slideView(
+            ThumbnailImageZapBackView,
+            ThumbnailImageZapBackView.layoutParams.width,
+            zapNewlength.toInt()
+        )
         slideView(ImageZapBackView, ImageZapBackView.layoutParams.width, zapNewlength.toInt())
         slideView(VideoZapBackView, VideoZapBackView.layoutParams.width, zapNewlength.toInt())
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
@@ -712,19 +704,29 @@ class TurnipZapbackView @JvmOverloads constructor(
         val zapBackNewlength = zapBackWidth
         val zapNewlength = originalZapWidth
 
-        slideView(ImageZapBackView, ThumbnailImageZapBackView.layoutParams.width, zapBackNewlength.toInt())
-        slideView(ThumbnailImageZapBackView, ThumbnailImageZapBackView.layoutParams.width, zapBackNewlength.toInt())
+        slideView(
+            ImageZapBackView,
+            ThumbnailImageZapBackView.layoutParams.width,
+            zapBackNewlength.toInt()
+        )
+        slideView(
+            ThumbnailImageZapBackView,
+            ThumbnailImageZapBackView.layoutParams.width,
+            zapBackNewlength.toInt()
+        )
         slideView(VideoZapBackView, VideoZapBackView.layoutParams.width, zapBackNewlength.toInt())
 
         slideView(imageOriginalZap, imageOriginalZap.layoutParams.width, zapNewlength.toInt())
-        slideView(ThumbnailImageOriginalZapView, ThumbnailImageOriginalZapView.layoutParams.width, zapNewlength.toInt())
+        slideView(
+            ThumbnailImageOriginalZapView,
+            ThumbnailImageOriginalZapView.layoutParams.width,
+            zapNewlength.toInt()
+        )
         slideView(VideoOriginalView, VideoOriginalView.layoutParams.width, zapNewlength.toInt())
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             zapBackContainer.elevation = 2f
             originZapContainer.elevation = 1f
         }
-        binding.viewOriginalZap.visibility = View.GONE
-
 
     }
 

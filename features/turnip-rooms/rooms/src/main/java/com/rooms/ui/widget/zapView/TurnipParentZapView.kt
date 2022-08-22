@@ -38,10 +38,10 @@ class TurnipParentZapView @JvmOverloads constructor(
 ) : TurnipZapBaseView(context, attrs, defStyle) {
 
     private val binding: TpParentZapViewBinding
-    private var parentZapDetails : ParentZapDetails? = null
+    private var parentZapDetails: ParentZapDetails? = null
     private var originalZapVideoPlayer: SimpleExoPlayer? = null
 
-    val originalPlayerEventListener =  object : Player.EventListener {
+    val originalPlayerEventListener = object : Player.EventListener {
         override fun onTimelineChanged(timeline: Timeline, manifest: Any?, reason: Int) {}
         override fun onTracksChanged(
             trackGroups: TrackGroupArray,
@@ -115,7 +115,7 @@ class TurnipParentZapView @JvmOverloads constructor(
         return binding.root
     }
 
-    private fun destroyVideoPlayer(){
+    private fun destroyVideoPlayer() {
 //        originalZapVideoPlayer?.stop()
 //        originalZapVideoPlayer?.release()
 //        originalZapVideoPlayer = null
@@ -228,11 +228,7 @@ class TurnipParentZapView @JvmOverloads constructor(
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                             binding.zapBackCount.setTextAppearance(R.style.Rubik14spWhiteNormal)
                         }
-                        if (info.zapBackCount == 1) {
-                            binding.zapBackCount.text = " ${info.zapBackCount.toString()} zap "
-                        } else {
-                            binding.zapBackCount.text = " ${info.zapBackCount.toString()} zaps "
-                        }
+                        binding.zapBackCount.text = " ${info.zapBackCount}"
                         binding.zapBackCount.setCompoundDrawablesWithIntrinsicBounds(
                             R.drawable.ic_zap_icon_active,
                             0,
@@ -245,7 +241,7 @@ class TurnipParentZapView @JvmOverloads constructor(
             }
         }
 
-    fun removeVideoView(playerView: PlayerView){
+    fun removeVideoView(playerView: PlayerView) {
         originalZapVideoPlayer?.removeListener(originalPlayerEventListener)
         binding.mediaContainer.removeView(playerView)
 //        originalZapVideoPlayer?.playWhenReady = false
@@ -254,7 +250,7 @@ class TurnipParentZapView @JvmOverloads constructor(
     }
 
 
-    fun addVideoView(playerView: PlayerView, videoPlayer :SimpleExoPlayer ){
+    fun addVideoView(playerView: PlayerView, videoPlayer: SimpleExoPlayer) {
 //        if(parentZapDetails?.contentType == "video"){
 //            binding.mediaContainer.visibility = View.VISIBLE
 //            binding.ThumbnailImageOriginalZapView.visibility = View.GONE
@@ -278,27 +274,25 @@ class TurnipParentZapView @JvmOverloads constructor(
         originalZapVideoPlayer?.addListener(originalPlayerEventListener)
         originalZapVideoPlayer?.playWhenReady = true
     }
+
     fun playVideo() {
 //        originalZapVideoPlayer?.playWhenReady = true
     }
-     fun startShowingVideo(){
-         if(parentZapDetails?.contentType == "video"){
-             binding.mediaContainer.visibility = View.VISIBLE
-             binding.ThumbnailImageOriginalZapView.visibility = View.GONE
-         }else{
-             binding.mediaContainer.visibility = View.GONE
-             binding.imageOriginalZap.visibility = View.VISIBLE
-             binding.ThumbnailImageOriginalZapView.visibility = View.GONE
-         }
-     }
+
+    fun startShowingVideo() {
+        if (parentZapDetails?.contentType == "video") {
+            binding.mediaContainer.visibility = View.VISIBLE
+            binding.ThumbnailImageOriginalZapView.visibility = View.GONE
+        } else {
+            binding.mediaContainer.visibility = View.GONE
+            binding.imageOriginalZap.visibility = View.VISIBLE
+            binding.ThumbnailImageOriginalZapView.visibility = View.GONE
+        }
+    }
 
     fun pauseVideo() {
 //        originalZapVideoPlayer?.playWhenReady = false
     }
-
-
-
-
 
 
 }

@@ -19,10 +19,11 @@ class ZapBackViewHolder(viewDataBinding: ViewDataBinding) :
     init {
         clickableViewMap[ZapViewClickableIdentifiers.PostZapBack.name] = rootView.postZapBack
         clickableViewMap[ZapViewClickableIdentifiers.ViewZapBack.name] = rootView.zapBackContainer
-        clickableViewMap[ZapViewClickableIdentifiers.ViewOriginal.name] = rootView.originZapContainer
+        clickableViewMap[ZapViewClickableIdentifiers.ViewOriginal.name] =
+            rootView.originZapContainer
         clickableViewMap[ZapViewClickableIdentifiers.ViewZapOptions.name] =
             rootView.deleteZapContainer
-        clickableViewMap[ZapViewClickableIdentifiers.ViewZapDepth.name] = rootView.zapDepth
+//        clickableViewMap[ZapViewClickableIdentifiers.ViewZapDepth.name] = rootView.zapDepth
     }
 
 
@@ -69,4 +70,13 @@ class ZapBackViewHolder(viewDataBinding: ViewDataBinding) :
         )
 
     }
+
+    fun swipeRight() {
+        rootView.onSwipeRight()
+    }
+
+    fun swipeLeft() {
+        rootView.onSwipeLeft()
+    }
+
 }

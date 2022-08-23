@@ -26,7 +26,7 @@ class RoomMembersViewAdapter(
     private val selfUID: Int,
     private val listener: RoomMemberEventListener?,
     private val memberLimit: Int,
-    private val roleIconMap: Map<String, String>?
+    private var roleIconMap: Map<String, String>?
 ) : RecyclerView.Adapter<BaseViewHolder>() {
 
     val mItemSpeakingAnimation = getItemAnimation()
@@ -326,6 +326,13 @@ class RoomMembersViewAdapter(
         if (index > -1) {
             membersToShow[index].data!!.interaction = payload.reaction
             notifyItemChanged(index)
+        }
+    }
+
+    fun setRoleIcons(map: Map<String, String>?) {
+        map?.let {
+            roleIconMap = map
+            notifyDataSetChanged()
         }
     }
 }

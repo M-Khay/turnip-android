@@ -436,6 +436,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                     joinAudioLobby()
                 }
             }
+            mRooMembersViewAdapter?.setRoleIcons(roomInfo?.roleIconMap)
             mRooMembersViewAdapter?.toggleAudienceSection(roomInfo?.hasAudience)
         }
     }

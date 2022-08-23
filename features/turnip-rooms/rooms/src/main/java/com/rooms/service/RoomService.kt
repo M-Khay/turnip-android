@@ -450,7 +450,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 it.payload.toast ?: "You were removed from $mChannelName by the host"
             )
             mRoomManager?.leaveChannel()
-            leaveChatChannel()
+            //leaveChatChannel()
             AnalyticsApiImpl.trackOnFirebase(baseContext, Analytics.FA_LEAVE_ROOM, null)
             AnalyticsApiImpl.trackOnFacebook(baseContext, Analytics.FA_LEAVE_ROOM)
         }

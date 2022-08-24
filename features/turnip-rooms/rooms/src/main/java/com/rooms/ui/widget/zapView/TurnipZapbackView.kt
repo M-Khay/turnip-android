@@ -349,7 +349,7 @@ class TurnipZapbackView @JvmOverloads constructor(
         var width = size.x
         width = (width - 32 * density).toInt()
 
-        val initialZapBackWidth = (width * .70).toInt()
+        val initialZapBackWidth = (width * .73).toInt()
         val initialOriginalZapWidth = (width * .36).toInt()
         ImageZapBackView.layoutParams.width = initialZapBackWidth
 //        ImageZapBackView.layoutParams.height = initialZapBackWidth
@@ -363,6 +363,7 @@ class TurnipZapbackView @JvmOverloads constructor(
 //        VideoOriginalView.layoutParams.height = initialOriginalZapWidth
         ThumbnailImageOriginalZapView.layoutParams.width = initialOriginalZapWidth
 //        ThumbnailImageOriginalZapView.layoutParams.height = initialOriginalZapWidth
+        zapImageContainer.layoutParams.height = (initialZapBackWidth*1.25).toInt()+10
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             VideoZapBackView.clipToOutline = true
             VideoZapBackView.outlineProvider = object : ViewOutlineProvider() {
@@ -447,7 +448,7 @@ class TurnipZapbackView @JvmOverloads constructor(
 
         val slideAnimator = ValueAnimator
             .ofInt(initialLength, finalLength)
-            .setDuration(300);
+            .setDuration(200);
 
         slideAnimator.addUpdateListener {
             val value = it.getAnimatedValue() as Int

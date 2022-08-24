@@ -121,12 +121,9 @@ class HomeAllZapListFragment : BaseNavFragment() {
 //            }
 
             override fun getSwipeThreshold(viewHolder: RecyclerView.ViewHolder): Float {
-                return .2f
+                return .1f
             }
 
-            override fun getSwipeVelocityThreshold(defaultValue: Float): Float {
-                return super.getSwipeVelocityThreshold(defaultValue)
-            }
 
             override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
                 val position = viewHolder.layoutPosition
@@ -136,6 +133,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
                 Log.d("Zappppp", "swiped : $direction ")
 //                Handler(Looper.getMainLooper()).postDelayed(
 //                    {
+//                rvZaps.stopScroll()
                 val vh = rvZaps.findViewHolderForAdapterPosition(position)
                 when (direction) {
                     ItemTouchHelper.LEFT -> {
@@ -198,13 +196,15 @@ override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     adapter.setOnZapBackClickListener(zapBackClickListener)
     adapter.setViewOriginalZapListener(viewOriginalZapClickListener)
     adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
-    adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
     adapter.setOnZapOptionsClickListener(viewZapOptionsClickListener)
     adapter.setOnZapDepthClickListener(viewZapDepthClickListener)
     wireObserver()
     wireListener()
     rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ZAPBACK.value, 0)
     rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ORIGINAL.value, 0)
+    rvZaps.apply {
+        fixSwipeToRefresh(zap_list_swipe_container)
+    }
     itemTouchHelper = ItemTouchHelper(touchHelperCallback)
     itemTouchHelper?.attachToRecyclerView(rvZaps)
 
@@ -226,6 +226,7 @@ override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
 
 override fun onResume() {
     super.onResume()
+    allZapListViewMode.getAllZapList(arguments?.getString("clubId") ?: "")
     rvZaps.smoothScrollBy(0, 2)
 }
 

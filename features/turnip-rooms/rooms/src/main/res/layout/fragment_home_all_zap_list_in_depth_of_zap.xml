@@ -17,7 +17,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         android:src="@drawable/ic_cross_video"/>
 
-    <com.rooms.ui.widget.zapView.TPRecyclerView
+    <com.rooms.ui.views.recyclerView.TPRecyclerView
         android:id="@+id/rvZaps"
         app:layout_constraintTop_toBottomOf="@id/exit"
         app:layout_constraintBottom_toBottomOf="parent"

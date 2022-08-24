@@ -1,4 +1,4 @@
-package com.rooms.ui.widget.zapView
+package com.rooms.ui.views.recyclerView
 
 import android.app.Activity
 import android.content.Context
@@ -14,6 +14,7 @@ import android.widget.FrameLayout
 import androidx.annotation.Nullable
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.AspectRatioFrameLayout
 import com.google.android.exoplayer2.ui.PlayerView
@@ -22,7 +23,7 @@ import com.rooms.ui.zap.adapter.ParentZapViewHolder
 import com.rooms.ui.zap.adapter.ZapBackViewHolder
 import com.rooms.ui.zap.adapter.ZapBaseViewHolder
 import gg.turnip.streamer.utils.Log
-import kotlin.math.abs
+import kotlinx.android.synthetic.main.fragment_zap.view.*
 
 class TPRecyclerView : RecyclerView {
     private var _act: Activity? = null
@@ -87,14 +88,12 @@ class TPRecyclerView : RecyclerView {
     private val minYDistance: Int = 100
     private var horizontalScrollEnabled: Boolean = false
 
-//    override fun onTouchEvent(event: MotionEvent?): Boolean {
-//        when (event?.action) {
-//            MotionEvent.ACTION_DOWN -> {
-//                anchorX = event.x
-//                anchorY = event.y
-//                Log.d("Value Anchor", " Anchor Y :  $anchorY , X : $anchorX ")
+    override fun onTouchEvent(event: MotionEvent?): Boolean {
+        when (event?.action) {
+            MotionEvent.ACTION_DOWN -> {
+                rvZaps.stopScroll()
 //                return super.onTouchEvent(event)
-//            }
+            }
 //            MotionEvent.ACTION_MOVE -> {
 //                if (anchorX == 0F || anchorY == 0F) {
 //                    anchorX = event.x
@@ -122,7 +121,10 @@ class TPRecyclerView : RecyclerView {
 //        if (horizontalScrollEnabled.not())
 //            return super.onTouchEvent(event)
 //        return false
-//    }
+        }
+        return super.onTouchEvent(event)
+
+    }
 
 
     private fun addCustomOnScrollListener() {
@@ -384,5 +386,11 @@ class TPRecyclerView : RecyclerView {
 
     fun setVisiblePercent(visiblePercent: Float) {
         this.visiblePercent = visiblePercent
+    }
+
+    fun TPRecyclerView.fixSwipeToRefresh(refreshLayout: SwipeRefreshLayout): TPRecyclerViewSwipeToRefresh {
+        return TPRecyclerViewSwipeToRefresh(refreshLayout).also {
+            this.addOnScrollListener(it)
+        }
     }
 }

@@ -6,8 +6,7 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/twenty_four_dp"
-        android:background="@color/textRed">
+        android:layout_marginTop="@dimen/twenty_four_dp">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/zapContainer"
@@ -83,6 +82,7 @@
                     android:id="@+id/userImage"
                     android:layout_width="@dimen/thirty_two_dp"
                     android:layout_height="@dimen/thirty_two_dp"
+                    android:layout_marginStart="@dimen/eight_dp"
                     android:layout_marginTop="@dimen/eight_dp"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
@@ -123,8 +123,8 @@
                     android:layout_width="72dp"
                     android:layout_height="72dp"
                     android:src="@drawable/ic_zap_back_button"
-                    android:translationX="4dp"
-                    android:translationY="4dp"
+                    android:translationX="5dp"
+                    android:translationY="5dp"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent" />
 

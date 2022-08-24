@@ -15,7 +15,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     tools:context="com.rooms.ui.zap.AllZapListFragment">
 
-    <com.rooms.ui.widget.zapView.TPRecyclerView
+    <com.rooms.ui.views.recyclerView.TPRecyclerView
         android:id="@+id/rvZaps"
         android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"

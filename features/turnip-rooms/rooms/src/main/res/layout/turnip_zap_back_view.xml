@@ -154,23 +154,21 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/eight_dp"
-
                     android:layout_marginTop="@dimen/four_dp"
                     android:elevation="5dp"
                     app:layout_constraintStart_toEndOf="@id/userImage"
                     app:layout_constraintTop_toTopOf="parent"
                     tools:text="@string/room_cover" />
 
-                <TextView
+                <ImageView
                     android:id="@+id/zappedtv"
                     style="@style/RubikSemiBold14spWhite"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/four_dp"
-                    android:layout_marginTop="@dimen/four_dp"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginStart="@dimen/five_dp"
+                    android:layout_marginTop="@dimen/six_dp"
                     android:elevation="5dp"
-
-                    android:text="Zapped"
+                    android:src="@drawable/ic_zap_icon_inactive"
                     app:layout_constraintStart_toEndOf="@id/name"
                     app:layout_constraintTop_toTopOf="parent" />
 
@@ -180,8 +178,7 @@
                     android:layout_width="@dimen/sixteen_dp"
                     android:layout_height="@dimen/sixteen_dp"
                     android:layout_marginStart="@dimen/four_dp"
-
-                    android:layout_marginTop="@dimen/eight_dp"
+                    android:layout_marginTop="@dimen/six_dp"
                     android:elevation="5dp"
                     app:layout_constraintStart_toEndOf="@id/zappedtv"
                     app:layout_constraintTop_toTopOf="parent"
@@ -193,7 +190,6 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/two_dp"
-
                     android:layout_marginTop="@dimen/four_dp"
                     android:elevation="5dp"
                     app:layout_constraintStart_toEndOf="@id/zappedUserImage"
@@ -220,16 +216,15 @@
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
-
                 <ImageView
                     android:id="@+id/postZapBack"
-                    android:layout_width="72dp"
-                    android:layout_height="72dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:layout_gravity="start|bottom"
                     android:elevation="5dp"
                     android:src="@drawable/ic_zap_back_button"
-                    android:translationX="4dp"
-                    android:translationY="4dp"
+                    android:translationX="2dp"
+                    android:translationY="2dp"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent" />
 

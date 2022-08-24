@@ -18,6 +18,7 @@ import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.databinding.DataBindingUtil
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.FitCenter
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.TurnipZapBackViewBinding
@@ -81,7 +82,7 @@ class TurnipZapbackView @JvmOverloads constructor(
     override fun drawZap(zapDetails: ZapDetails) {
         val zapBackDetails = zapDetails as ZapBackDetails
         this.zapBackDetails = zapBackDetails
-        binding.name.text = zapBackDetails.userUsername
+        binding.name.text = "${zapBackDetails.userUsername}"
         binding.date.text = DateTimeUtil.getFormattedDateAndTimeAsHoursAgo(zapBackDetails.timestamp)
         Glide.with(context).load(zapBackDetails.userProfilePic)
             .circleCrop()
@@ -124,9 +125,8 @@ class TurnipZapbackView @JvmOverloads constructor(
                     Glide.with(context).load(zapBackDetails.fileThumbnailUrl)
                         .transform(CenterCrop(), RoundedCorners(48))
                         .into(binding.ImageZapBackView)
-
                     Glide.with(context).load(zapBackDetails.fileUrl)
-                        .transform(CenterCrop(), RoundedCorners(48))
+                        .transform(FitCenter(), RoundedCorners(48))
                         .into(binding.ImageZapBackView)
                 }
                 ZapContentType.VIDEO.value -> {
@@ -157,7 +157,7 @@ class TurnipZapbackView @JvmOverloads constructor(
                     binding.ThumbnailImageOriginalZapView.visibility = View.GONE
                     binding.imageOriginalZap.visibility = View.VISIBLE
                     Glide.with(context).load(zapBackDetails.parentZapDetails.fileUrl)
-                        .transform(CenterCrop(), RoundedCorners(48))
+                        .transform(FitCenter(), RoundedCorners(48))
                         .into(binding.imageOriginalZap)
                 }
                 ZapContentType.VIDEO.value -> {
@@ -176,154 +176,12 @@ class TurnipZapbackView @JvmOverloads constructor(
     }
 
     private fun wireClickListener(zapBackDetails: ZapBackDetails) {
+        // by default only the zapback image should be clickable and original image should be not.
+        binding.originZapContainer.isEnabled = false
+        binding.zapBackContainer.isEnabled = true
         zapImageContainer.setOnTouchListener(SwipeGestureListener(this))
         zapBackContainer.setOnTouchListener(SwipeGestureListener(this))
         originZapContainer.setOnTouchListener(SwipeGestureListener(this))
-
-//        ThumbnailImageZapBackView.setOnClickListener {
-//            pauseVideo()
-//            selectedZapView = ZAP_BACK_SELECTED
-//            playVideo()
-//            val zapBackNewlength = zapBackWidth
-//            val zapNewlength = originalZapWidth
-//
-//            slideView(it, it.layoutParams.width, zapBackNewlength.toInt())
-//            slideView(VideoZapBackView, VideoZapBackView.layoutParams.width, zapBackNewlength.toInt())
-//
-//            slideView(imageOriginalZap, imageOriginalZap.layoutParams.width, zapNewlength.toInt())
-//            slideView(ThumbnailImageOriginalZapView, ThumbnailImageOriginalZapView.layoutParams.width, zapNewlength.toInt())
-//            slideView(VideoOriginalView, VideoOriginalView.layoutParams.width, zapNewlength.toInt())
-//            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-//                zapBackContainer.elevation = 2f
-//                originZapContainer.elevation = 1f
-//            }
-//            binding.viewOriginalZap.visibility = View.GONE
-//        }
-//
-//        ThumbnailImageOriginalZapView.setOnClickListener {
-//            pauseVideo()
-//            selectedZapView = ORIGINAL_ZAP_SELECTED
-//            playVideo()
-//            Handler(
-//                Looper.getMainLooper()
-//            ).postDelayed({
-//                if (it.layoutParams.height > originalZapWidth - 10 && zapBackDetails.parentZapDetails.deleted == false) {
-//                    binding.viewOriginalZap.visibility = View.VISIBLE
-//                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-//                        binding.viewOriginalZap.elevation = 5f
-//                    }
-//                }
-//            }, 1000)
-//            val zapBackNewlength = zapBackWidth
-//            val zapNewlength = originalZapWidth
-//
-//            slideView(it, it.layoutParams.width, zapBackNewlength.toInt())
-//            slideView(VideoOriginalView, VideoOriginalView.layoutParams.width, zapBackNewlength.toInt())
-//
-//            slideView(ImageZapBackView, ImageZapBackView.layoutParams.width, zapNewlength.toInt())
-//            slideView(ThumbnailImageZapBackView, ThumbnailImageZapBackView.layoutParams.width, zapNewlength.toInt())
-//            slideView(VideoZapBackView, VideoZapBackView.layoutParams.width, zapNewlength.toInt())
-//            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-//                originZapContainer.elevation = 2f
-//                zapBackContainer.elevation = 1f
-//            }
-//        }
-//        ImageZapBackView.setOnClickListener {
-//            pauseVideo()
-//            selectedZapView = ZAP_BACK_SELECTED
-//            val zapBackNewlength = zapBackWidth
-//            val zapNewlength = originalZapWidth
-//
-//            slideView(it, it.layoutParams.width, zapBackNewlength.toInt())
-//
-//            slideView(imageOriginalZap, imageOriginalZap.layoutParams.width, zapNewlength.toInt())
-//            slideView(VideoOriginalView, VideoOriginalView.layoutParams.width, zapNewlength.toInt())
-//            slideView(ThumbnailImageOriginalZapView, VideoOriginalView.layoutParams.width, zapNewlength.toInt())
-//
-//            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-//                zapBackContainer.elevation = 2f
-//                originZapContainer.elevation = 1f
-//            }
-//            binding.viewOriginalZap.visibility = View.GONE
-//        }
-//
-//        VideoZapBackView.setOnClickListener {
-//            pauseVideo()
-//            selectedZapView = ZAP_BACK_SELECTED
-//            playVideo()
-//            val zapBackNewlength = zapBackWidth
-//            val zapNewlength = originalZapWidth
-//            slideView(it, it.layoutParams.width, zapBackNewlength.toInt())
-//            slideView(ThumbnailImageZapBackView, ThumbnailImageZapBackView.layoutParams.width, zapBackNewlength.toInt())
-//
-//            slideView(imageOriginalZap, imageOriginalZap.layoutParams.width, zapNewlength.toInt())
-//            slideView(ThumbnailImageOriginalZapView, imageOriginalZap.layoutParams.width, zapNewlength.toInt())
-//            slideView(VideoOriginalView, VideoOriginalView.layoutParams.width, zapNewlength.toInt())
-//            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-//                zapBackContainer.elevation = 2f
-//                originZapContainer.elevation = 1f
-//            }
-//            binding.viewOriginalZap.visibility = View.GONE
-//        }
-//
-//        imageOriginalZap.setOnClickListener {
-//            pauseVideo()
-//            selectedZapView = ORIGINAL_ZAP_SELECTED
-//            Handler(
-//                Looper.getMainLooper()
-//            ).postDelayed({
-//                if (it.layoutParams.height > originalZapWidth - 10 && zapBackDetails.parentZapDetails.deleted == false) {
-//                    binding.viewOriginalZap.visibility = View.VISIBLE
-//                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-//                        binding.viewOriginalZap.elevation = 5f
-//                    }
-//                }
-//            }, 1000)
-//            val zapBackNewlength = zapBackWidth
-//            val zapNewlength = originalZapWidth
-//
-//            slideView(it, it.layoutParams.width, zapBackNewlength.toInt())
-//
-//            slideView(ThumbnailImageZapBackView, ThumbnailImageZapBackView.layoutParams.width, zapNewlength.toInt())
-//            slideView(ImageZapBackView, ImageZapBackView.layoutParams.width, zapNewlength.toInt())
-//            slideView(VideoZapBackView, VideoZapBackView.layoutParams.width, zapNewlength.toInt())
-//            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-//                originZapContainer.elevation = 2f
-//                zapBackContainer.elevation = 1f
-//            }
-//        }
-//
-//
-//        VideoOriginalView.setOnClickListener {
-//            pauseVideo()
-//            selectedZapView = ORIGINAL_ZAP_SELECTED
-//            playVideo()
-//            Handler(
-//                Looper.getMainLooper()
-//            ).postDelayed({
-//                if (it.layoutParams.height > originalZapWidth - 10 && zapBackDetails.parentZapDetails.deleted == false) {
-//                    binding.viewOriginalZap.visibility = View.VISIBLE
-//                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-//                        binding.viewOriginalZap.elevation = 5f
-//                    }
-//                }
-//            }, 1000)
-//            val zapBackNewlength = zapBackWidth
-//            val zapNewlength = originalZapWidth
-//
-//            slideView(it, it.layoutParams.width, zapBackNewlength.toInt())
-//            slideView(ThumbnailImageOriginalZapView, ThumbnailImageOriginalZapView.layoutParams.width, zapBackNewlength.toInt())
-////            slideView(imageOriginalZap, imageOriginalZap.layoutParams.width, zapBackNewlength.toInt())
-//
-//            slideView(ThumbnailImageZapBackView, ThumbnailImageZapBackView.layoutParams.width, zapNewlength.toInt())
-//            slideView(ImageZapBackView, ImageZapBackView.layoutParams.width, zapNewlength.toInt())
-//            slideView(VideoZapBackView, VideoZapBackView.layoutParams.width, zapNewlength.toInt())
-//
-//            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-//                originZapContainer.elevation = 2f
-//                zapBackContainer.elevation = 1f
-//            }
-//        }
 
         binding.zapOptions.setOnClickListener {
             if (deleteZapContainer.visibility == View.VISIBLE) {
@@ -363,7 +221,7 @@ class TurnipZapbackView @JvmOverloads constructor(
 //        VideoOriginalView.layoutParams.height = initialOriginalZapWidth
         ThumbnailImageOriginalZapView.layoutParams.width = initialOriginalZapWidth
 //        ThumbnailImageOriginalZapView.layoutParams.height = initialOriginalZapWidth
-        zapImageContainer.layoutParams.height = (initialZapBackWidth*1.25).toInt()+10
+        zapImageContainer.layoutParams.height = (initialZapBackWidth*1.25).toInt()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             VideoZapBackView.clipToOutline = true
             VideoZapBackView.outlineProvider = object : ViewOutlineProvider() {
@@ -671,6 +529,9 @@ class TurnipZapbackView @JvmOverloads constructor(
     }
 
     override fun onSwipeLeft() {
+        binding.originZapContainer.isEnabled = true
+        binding.zapBackContainer.isEnabled = false
+//        binding.originZapContainer.  = false
         pauseVideo()
         selectedZapView = ORIGINAL_ZAP_SELECTED
         playVideo()
@@ -699,6 +560,8 @@ class TurnipZapbackView @JvmOverloads constructor(
     }
 
     override fun onSwipeRight() {
+        binding.originZapContainer.isEnabled = false
+        binding.zapBackContainer.isEnabled = true
         pauseVideo()
         selectedZapView = ZAP_BACK_SELECTED
         playVideo()

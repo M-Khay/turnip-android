@@ -18,6 +18,9 @@
         <argument
             android:name="clubId"
             app:argType="string" />
+        <action
+            android:id="@+id/action_homeAllZapListFragment_to_profileFragment"
+            app:destination="@id/profileFragment" />
     </fragment>
     <fragment
         android:id="@+id/homeAllZapListInDepthOfZapFragment"
@@ -53,5 +56,12 @@
         <action
             android:id="@+id/action_homeAllZapBackListFragment_self3"
             app:destination="@id/homeAllZapBackListFragment" />
+        <action
+            android:id="@+id/action_homeAllZapBackListFragment_to_homeAllZapListFragment"
+            app:destination="@id/homeAllZapListFragment" />
     </fragment>
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="gg.turnip.streamer.ui.user.ProfileFragment"
+        android:label="ProfileFragment" />
 </navigation>

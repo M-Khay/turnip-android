@@ -79,7 +79,7 @@ class TPRecyclerView : RecyclerView {
         originalZapVideoPlayer = SimpleExoPlayer.Builder(context).build()
         zapbackZapVideoPlayer = SimpleExoPlayer.Builder(context).build()
         zapbackOriginalZapVideoPlayer = SimpleExoPlayer.Builder(context).build()
-        smoothScrollBy(0, 10)
+//        smoothScrollBy(0, 10)
     }
 
     private var anchorX = 0F

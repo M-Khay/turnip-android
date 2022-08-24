@@ -47,6 +47,15 @@
                 app:layout_constraintDimensionRatio="4:5"
                 app:layout_constraintTop_toTopOf="parent" />
 
+<!--            <com.airbnb.lottie.LottieAnimationView-->
+<!--                android:id="@+id/animationView"-->
+<!--                android:layout_width="match_parent"-->
+<!--                android:layout_height="0dp"-->
+<!--                app:layout_constraintDimensionRatio="4:5"-->
+<!--                app:lottie_rawRes="@raw/tp_demo_animation"-->
+<!--                app:layout_constraintTop_toTopOf="parent"-->
+<!--                app:lottie_autoPlay="true"-->
+<!--                app:lottie_loop="true"/>-->
 
             <!--            <com.google.android.exoplayer2.ui.PlayerView-->
             <!--                android:id="@+id/videoOriginalZapView"-->
@@ -92,12 +101,21 @@
                     style="@style/RubikSemiBold14spWhite"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-
                     android:layout_marginStart="@dimen/eight_dp"
                     android:layout_marginTop="@dimen/four_dp"
                     app:layout_constraintStart_toEndOf="@id/userImage"
                     app:layout_constraintTop_toTopOf="parent"
                     tools:text="@string/room_cover" />
+
+                <TextView
+                    style="@style/Rubik14spWhiteNormal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/eight_dp"
+                    android:layout_marginTop="@dimen/four_dp"
+                    app:layout_constraintStart_toEndOf="@id/name"
+                    app:layout_constraintTop_toTopOf="parent"
+                    android:text="@string/posted_a_zap_text" />
 
                 <TextView
                     android:id="@+id/date"
@@ -120,11 +138,11 @@
 
                 <ImageView
                     android:id="@+id/zap_back"
-                    android:layout_width="72dp"
-                    android:layout_height="72dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:src="@drawable/ic_zap_back_button"
-                    android:translationX="5dp"
-                    android:translationY="5dp"
+                    android:translationX="2dp"
+                    android:translationY="2dp"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent" />
 

@@ -82,9 +82,6 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
     }
 
     override fun onBindViewHolder(holderOriginal: ZapBaseViewHolder, position: Int) {
-        // only fetch zapback count data for non header type of view holders.
-//        if ((holderOriginal is ZapHeaderViewHolder).not())
-//            fetchZapBackCounts(zapList[position])
         holderOriginal.bind(zapList[position])
     }
 
@@ -96,15 +93,15 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
 
 
     @SuppressLint("NotifyDataSetChanged")
-    fun setZapList(zapList: List<ZapDetails>) {
-
-        this.zapList.clear()
-        this.zapList.addAll(zapList)
-        notifyDataSetChanged()
+    fun setZapList(zapList: List<ZapDetails>, forceRefresh :Boolean =false) {
+        if(this.zapList.isEmpty() || forceRefresh) {
+            this.zapList.clear()
+            this.zapList.addAll(zapList)
+            notifyDataSetChanged()
+        }
     }
 
     fun addNewZap(zapBack: ZapDetails) {
-
         this.zapList.add(0, zapBack)
         notifyItemInserted(0)
     }

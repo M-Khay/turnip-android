@@ -35,20 +35,18 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
-import kotlinx.android.synthetic.main.fragment_all_zap_back_list.rvZaps
 import okhttp3.ResponseBody
 
 class HomeAllZapBackListFragment : BaseNavFragment() {
 
-    val allZapBackListViewModel: AllZapBackListViewModel by viewModels({ requireParentFragment() })
+    val allZapBackListViewModel: AllZapBackListViewModel by viewModels()
     val arguments: HomeAllZapBackListFragmentArgs by navArgs()
 
     private var imagePickerLauncher: ImagePickerLauncher? = null
     private var selectedMedia: Image? = null
     private var selectedZap: ZapDetails? = null
 
-
-
+    private var forceRefresh : Boolean = false
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         imagePickerLauncher = registerImagePicker {
@@ -65,11 +63,11 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
 
             val workManager = WorkManager.getInstance(requireContext())
             val workManagerData: Data.Builder = Data.Builder()
-            if(mimeTypes.contains(file?.mimeType)){
+            if (mimeTypes.contains(file?.mimeType)) {
                 workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "video")
                 workManagerData.putString("image_uri", file?.path)
 
-            }else{
+            } else {
                 workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "image")
                 workManagerData.putString("image_uri", selectedMedia?.uri.toString())
             }
@@ -89,7 +87,7 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
                         if (value == 100) {
                             findNavController().navigate(
                                 HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentSelf3(
-                                    selectedZap?._id!!,selectedZap?.clubId!!
+                                    selectedZap?._id!!, selectedZap?.clubId!!
                                 )
                             )
                         }
@@ -129,7 +127,8 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
 
     private fun wireClickListener() {
         exit.setOnClickListener {
-            findNavController().popBackStack()
+            while (findNavController().currentDestination?.id != R.id.homeAllZapListFragment)
+                findNavController().popBackStack()
         }
     }
 
@@ -162,7 +161,7 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
                         allZapBackList.add(originalZapDetails)
                     }
                     val zapHeaderDetails = ZapHeaderDetails()
-                    zapHeaderDetails.headerTitle =  "Showing All ${it.data.data.zaps.zaps.size} Zaps"
+                    zapHeaderDetails.headerTitle = "Showing All ${it.data.data.zaps.zaps.size} Zaps"
                     zapHeaderDetails.type = ZapType.HEADER.type
                     allZapBackList.add(zapHeaderDetails)
                     it.data.data.zaps.zaps.forEach {
@@ -181,14 +180,16 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
                         originalZapDetails.timestamp = it.timestamp
                         allZapBackList.add(originalZapDetails)
                     }
-                    (rvZaps.adapter as ZapListAdapter).setZapList(allZapBackList)
-                    rvZaps.smoothScrollBy(0,5)
+                    (rvZaps.adapter as ZapListAdapter).setZapList(allZapBackList,forceRefresh)
+                    forceRefresh = false
+                    rvZaps.smoothScrollBy(0, 5)
                 }
             }
         }
         allZapBackListViewModel.deleteZapResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ResponseBody> -> {
+                    forceRefresh = true
                     allZapBackListViewModel.getAllZapBackForZap(arguments.zapId)
                 }
             }
@@ -264,18 +265,25 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
 
     val viewOriginalZapClickListener = object : OnZapItemClickListener<ZapDetails> {
         override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
-            findNavController().navigate(
-                HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentSelf3(
-                    data._id,data.clubId
+            // only navigate when user is clicking on some zap other then current zap whose zap back list is already showing.
+            if (arguments.zapId != data._id)
+                findNavController().navigate(
+                    HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentSelf3(
+                        data._id, data.clubId
+                    )
                 )
-            )
 
         }
     }
 
     private val viewZapDepthClickListener = object : OnZapItemClickListener<ZapDetails> {
         override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
-            findNavController().navigate(HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentToHomeAllZapListInDepthOfZapFragment(data._id,data.clubId))
+            findNavController().navigate(
+                HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentToHomeAllZapListInDepthOfZapFragment(
+                    data._id,
+                    data.clubId
+                )
+            )
         }
     }
 

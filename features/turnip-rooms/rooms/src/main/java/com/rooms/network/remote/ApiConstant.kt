@@ -68,6 +68,8 @@ object ApiConstant {
 
     const val ROOM_REGISTRATION_DETAILS = "/api/v1/rooms/{roomId}/registration/responses"
 
+    const val GET_MY_CLUBS = "/api/v1/clubs/myClubs"
+
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()
     }

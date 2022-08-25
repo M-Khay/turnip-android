@@ -329,6 +329,9 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                     }
                     return
                 }
+                EventType.KICK_ROOM.eventName -> {
+                    onLeaveChannelClick()
+                }
 
                 else -> {
                     // do Nothing

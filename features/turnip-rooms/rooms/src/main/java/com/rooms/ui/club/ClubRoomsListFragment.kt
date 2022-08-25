@@ -66,17 +66,17 @@ class ClubRoomsListFragment : Fragment(),
                 room = it
             }
         }
-        if (currentlyJoinedRoomInfo != null && room != null) {
-            val insideRoomNotificationView =
-                InsideRoomHeaderNotificationView(requireContext(), RoomShortInfo(_id = room!!._id,
-                    name = room!!.name,inviteDynamicLink = room!!.inviteDynamicLink,
-                thumbnailUrl = room!!.thumbnailUrl, agoraChannel = room!!.agoraChannel,
-                joined = true), room!!.club?._id ?: "",findNavController())
-            val view = insideRoomNotificationView.getView(currentlyJoinedRoomInfo)
+        if (currentlyJoinedRoomInfo != null) {
             room?.let {
+                val insideRoomNotificationView =
+                    InsideRoomHeaderNotificationView(requireContext(), RoomShortInfo(_id = it._id,
+                        name = it.name,inviteDynamicLink = it.inviteDynamicLink,
+                        thumbnailUrl = it.thumbnailUrl, agoraChannel = it.agoraChannel,
+                        joined = true), it.club?._id ?: "",findNavController())
+                val view = insideRoomNotificationView.getView(currentlyJoinedRoomInfo)
                 App.getAPI(InAppNotificationApi::class.java)?.setupInAppHeaderNotification(view)
+                App.getAPI(InAppNotificationApi::class.java)?.showInAppHeaderNotification()
             }
-            App.getAPI(InAppNotificationApi::class.java)?.showInAppHeaderNotification()
         } else {
             App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
         }

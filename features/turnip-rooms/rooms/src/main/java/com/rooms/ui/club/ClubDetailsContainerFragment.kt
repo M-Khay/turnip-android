@@ -36,11 +36,10 @@ import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
 import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.club.bottomsheet.ClubNotificationsBottomSheet
+import com.rooms.ui.club.bottomsheet.ClubSelectBottomsheet
 import com.rooms.ui.club.dialog.ClubOptionsDialog
 import com.rooms.ui.club.setting.ClubAdminDialogFragment
 import com.rooms.ui.coachmark.ClubNotificationOnboardingCoachMark
-import com.rooms.ui.coachmark.ClubOnboardingCoachmark
-import com.rooms.ui.coachmark.RoomOnboardingCoachMark
 import com.rooms.ui.customView.TurnipBannerView
 import com.rooms.ui.inAppNotification.SuccessFloatingNotificationView
 import com.rooms.ui.main.RoomSelected
@@ -51,6 +50,7 @@ import com.rooms.ui.room.report.ReportRoomOrClubBottomSheet
 import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.*
+import com.rooms.util.Constants.PRIMARY_CLUB
 import com.rooms.util.RoomCommonUtil.getScopeURLYoutube
 import com.skydoves.balloon.balloon
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -63,16 +63,17 @@ import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
+import gg.turnip.streamer.utils.Prefs
+import kotlinx.android.synthetic.main.dialog_club_details_options.*
 import kotlinx.android.synthetic.main.empty_club_view_with_button.*
 import kotlinx.android.synthetic.main.fragment_club_details.*
 import kotlinx.android.synthetic.main.fragment_club_details.back_icon
+import kotlinx.android.synthetic.main.fragment_club_details.clubName
 import kotlinx.android.synthetic.main.fragment_club_details.create_fab_option
 import kotlinx.android.synthetic.main.fragment_club_details.fab_overlay
 import kotlinx.android.synthetic.main.fragment_club_details.loading_view
 import kotlinx.android.synthetic.main.fragment_club_details.room_list_swipe_container
-import kotlinx.android.synthetic.main.fragment_rooms_list.*
 
 val TAG = ClubDetailsFragment::class.java.name
 
@@ -93,6 +94,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private var updatedRoomList: MutableList<Room>? = null
 
     private val youtubeBrandSignInHelper = YoutubeBrandSignInHelper.instance
+
+    private var selectedClubId : String? = null
 
 
     override fun onCreateView(
@@ -119,7 +122,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         wireObservers()
         initListeners()
         iv_club_cover.initialize(this)
-
     }
 
     override fun onStart() {
@@ -169,8 +171,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             dismissFab()
             CreateNewRoomDialogFragment.newInstance(
                 true,
-                args.roomId,
-                emptyList<Club>(),
+                getSelectedClubId(),
+                emptyList(),
                 this,
                 RoomType.AUDIO
             ).show(
@@ -182,8 +184,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             dismissFab()
             CreateNewRoomDialogFragment.newInstance(
                 true,
-                args.roomId,
-                emptyList<Club>(),
+                getSelectedClubId(),
+                emptyList(),
                 this,
                 RoomType.CHAT
             ).show(
@@ -195,8 +197,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         empty_ghost_view_cta.setOnClickListener {
             CreateNewRoomDialogFragment.newInstance(
                 true,
-                args.roomId,
-                emptyList<Club>(),
+                getSelectedClubId(),
+                emptyList(),
                 this,
                 RoomType.AUDIO
 
@@ -206,7 +208,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
         setting.setOnClickListener {
             clubDetails?.let {
-                ClubOptionsDialog.newInstance(it.permissions, it.memberCount)
+                ClubOptionsDialog.newInstance(it, it.memberCount,it._id == Prefs.getString(
+                    PRIMARY_CLUB))
                     .show(childFragmentManager, tag)
             }
         }
@@ -222,7 +225,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         room_list_swipe_container.setOnRefreshListener {
             scheduleFetchClubDetails()
         }
+    }
 
+    fun openClubSelect() {
+        ClubSelectBottomsheet(clubDetails?._id).show(childFragmentManager,ClubSelectBottomsheet::class.simpleName)
     }
 
     private fun showOnboardingCoachmark() {
@@ -317,7 +323,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private fun wireObservers() {
         viewModel.clubDetails.observe(viewLifecycleOwner, clubDetailsObserver)
 
-        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
+        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, {
             onPusherRoomEvent(it.getContentIfNotHandled())
         })
 
@@ -376,7 +382,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun onDeleteClubSuccess() {
-        findNavController().popBackStack(R.id.roomsListFragment, false)
+        if (clubDetails?._id == Prefs.getString(PRIMARY_CLUB)) {
+            Prefs.remove(PRIMARY_CLUB)
+        }
+        findNavController().popBackStack()
     }
 
     fun onDeleteClicked() {
@@ -427,11 +436,11 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             //delay for data to reflect on recent changes
             Handler().postDelayed({
                 if (isAdded) {
-                    viewModel.getClubDetails(args.roomId)
+                    viewModel.getClubDetails(getSelectedClubId())
                 }
             }, 500)
         } else {
-            viewModel.getClubDetails(args.roomId)
+            viewModel.getClubDetails(getSelectedClubId())
         }
     }
 
@@ -756,11 +765,19 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
     }
 
+    fun onClubSelected(clubId: String?) {
+        clubId?.let {
+            selectedClubId = it
+            viewModel.getClubDetails(it)
+            Prefs.putString(PRIMARY_CLUB,it)
+        }
+    }
+
 
     private val turnipBannerViewCallback = object : TurnipBannerView.TurnipBannerViewCallback{
         override fun onUploadSuccessful() {
             loading_view_2.visibility = View.GONE
-            viewModel.getClubDetails(args.roomId)
+            viewModel.getClubDetails(getSelectedClubId())
         }
 
         override fun onRemoveSuccessful() {
@@ -769,14 +786,16 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
         override fun onUploadFailed() {
             loading_view_2.visibility = View.GONE
-
         }
 
         override fun onUploadingStarted() {
             loading_view_2.visibility = View.VISIBLE
 
         }
+    }
 
+    fun getSelectedClubId() : String{
+        return selectedClubId ?: args.clubId
     }
 
 }

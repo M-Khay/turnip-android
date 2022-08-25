@@ -17,6 +17,7 @@ import com.rooms.network.data.roomChat.ChatImageUploadUrlResponse
 import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
+import com.rooms.network.data.roomList.MyClubsResponse
 import com.rooms.network.data.roomList.PersonalRoomListResponse
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RaiseHandRequestBody
@@ -280,7 +281,7 @@ interface ApiService {
 
     @GET(ApiConstant.GET_AUDIT_LOGS_CLUB)
     suspend fun fetchAuditLogsClub(
-        @Path("clubId") roomId: String,
+        @Path("clubId") clubId: String,
         @Query("page") index: Int,
         @Query("limit") limit : Int
     ): Response<AuditDataResponse>
@@ -329,5 +330,9 @@ interface ApiService {
     suspend fun roomStats(
         @Path("roomId") roomId: String
     ): Response<RoomStatsResponse>
+
+
+    @GET(ApiConstant.GET_MY_CLUBS)
+    suspend fun getMyClubs() : Response<MyClubsResponse>
 }
 

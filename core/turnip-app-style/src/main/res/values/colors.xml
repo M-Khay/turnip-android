@@ -63,6 +63,7 @@
     <color name="red_internal_notification_background">#ffd6d3</color>
 
     <color name="yellow_amount">#EBD182</color>
+    <color name="turnip_danger">#E75656</color>
 
 
     //Gradient colors

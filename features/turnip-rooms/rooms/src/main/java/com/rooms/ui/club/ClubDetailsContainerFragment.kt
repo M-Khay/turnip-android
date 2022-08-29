@@ -50,7 +50,6 @@ import com.rooms.ui.room.report.ReportRoomOrClubBottomSheet
 import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.*
-import com.rooms.util.Constants.PRIMARY_CLUB
 import com.rooms.util.RoomCommonUtil.getScopeURLYoutube
 import com.skydoves.balloon.balloon
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -65,7 +64,6 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Prefs
-import kotlinx.android.synthetic.main.dialog_club_details_options.*
 import kotlinx.android.synthetic.main.empty_club_view_with_button.*
 import kotlinx.android.synthetic.main.fragment_club_details.*
 import kotlinx.android.synthetic.main.fragment_club_details.back_icon
@@ -208,8 +206,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
         setting.setOnClickListener {
             clubDetails?.let {
-                ClubOptionsDialog.newInstance(it, it.memberCount,it._id == Prefs.getString(
-                    PRIMARY_CLUB))
+                ClubOptionsDialog.newInstance(it, it.memberCount,it._id == RoomPrefsUtil.getPrimaryClubId())
                     .show(childFragmentManager, tag)
             }
         }
@@ -383,7 +380,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun onDeleteClubSuccess() {
         if (clubDetails?._id == RoomPrefsUtil.getPrimaryClubId()) {
-            Prefs.remove(PRIMARY_CLUB)
+            RoomPrefsUtil.removePrimaryClub()
         }
         findNavController().popBackStack()
     }
@@ -769,7 +766,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         clubId?.let {
             selectedClubId = it
             viewModel.getClubDetails(it)
-            Prefs.putString(PRIMARY_CLUB,it)
+            RoomPrefsUtil.savePrimaryClub(it)
         }
     }
 

@@ -90,6 +90,8 @@ object Constants {
     const val initiatedFrom = "initiatedFrom"
     const val bubble = "bubble"
     const val notification = "notification"
+    const val PRIMARY_CLUB = "primary_club"
+
 
 
     const val TRACK_START_STREAM_SETUP = "Start Stream Setup"

@@ -24,9 +24,6 @@ interface TurnipRealTimeApi {
                                     userId: String,
                                     childEventListener: ChildEventListener)
 
-    fun subscribeToAudioRoom(channelKey: String?, valueEventListener: ValueEventListener)
-    fun unsubscribeToAudioRoom(channelKey: String?, valueEventListener: ValueEventListener)
-
     fun subscribeToWatchParty(key: String?, valueEventListener: ValueEventListener)
     fun unsubscribeToWatchParty(key: String?, valueEventListener: ValueEventListener)
     fun loginWithFirebaseApp(firebaseToken: String)
@@ -86,8 +83,6 @@ interface TurnipRealTimeApi {
         clubKey: String?,
         eventListener: ValueEventListener
     )
-
-
 
     fun unsubscribeToChatSlowMode(
         channelKey: String?,
@@ -215,16 +210,21 @@ interface TurnipRealTimeApi {
     fun deleteChatMessageNode(roomID: String?, clubId: String?, pushKey: String, objectKey: String?)
 
     fun sendUserReaction(roomID: String?, clubId: String?, pushKey: String,userId: String, userReaction: UserReaction)
+
     fun unsendUserReaction(roomID: String?, clubId: String?, pushKey: String,userId: String)
+
     fun getUserReactionOnMessage(roomID: String?, clubId: String?, pushKey: String,userId: String, completionListener: OnCompleteListener<DataSnapshot>)
+
     fun getAllReactionsOnMessage(roomID: String?, clubId: String?, pushKey: String, completionListener: OnCompleteListener<DataSnapshot>)
 
     fun getCurrentChatCount(channelKey: String?, clubId: String?, onCompleteListener: OnCompleteListener<DataSnapshot?>)
 
     fun subscribeToPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener)
+
     fun subscribeToAllPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener)
 
     fun unSubscribeToPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener)
+
     fun unSubscribeToAllPolls(roomID: String?, clubId: String?, pollsListener: ChildEventListener)
 
     fun getPollResponseForUser(pollId : String,clubId: String,roomID: String, userId: String, completeListener: OnCompleteListener<DataSnapshot>)

@@ -56,7 +56,6 @@ import com.rooms.util.Coachmark
 import com.rooms.util.Coachmark.COACHMARK_1_ROOM_ONBOARDING
 import com.rooms.util.Constants.INVITE_LINK_CODE
 import com.rooms.util.Constants.IS_CLUB_INVITE
-import com.rooms.util.Constants.PRIMARY_CLUB
 import com.rooms.util.Constants.PRIMARY_CLUB_TOKEN
 import com.rooms.util.Constants.ROOM_ANNOUNCEMENT
 import com.rooms.util.Constants.SILENTLY_JOIN_INVITE_LINK
@@ -549,7 +548,7 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
     }
 
     private fun saveDefaultClub(primary: MyClubInfo) {
-        Prefs.putString(PRIMARY_CLUB, primary._id)
+        RoomPrefsUtil.savePrimaryClub(primary._id)
         Prefs.putString(PRIMARY_CLUB_TOKEN, primary.clubToken)
         Prefs.putInt(ROOM_AGORA_UID, primary.agoraUid)
     }

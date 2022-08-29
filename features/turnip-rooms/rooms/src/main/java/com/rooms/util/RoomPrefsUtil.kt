@@ -6,9 +6,9 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.rooms.network.data.roomhome.Club
 import com.rooms.util.Constants.OWNED_CLUB_LIST
-import com.rooms.util.Constants.PRIMARY_CLUB
 import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Constants.PRIMARY_CLUB
 import gg.turnip.streamer.utils.Prefs
 import java.lang.reflect.Type
 
@@ -42,6 +42,14 @@ object RoomPrefsUtil {
         }
 
         return emptyList()
+    }
+
+    fun removePrimaryClub() {
+        Prefs.remove(PRIMARY_CLUB)
+    }
+
+    fun savePrimaryClub(id: String) {
+        Prefs.putString(PRIMARY_CLUB,id)
     }
 
 }

@@ -1328,7 +1328,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     }
 
-    val userId = Prefs.getString(Constants.USER_ID)
+    val userId = RoomPrefsUtil.getPrimaryClubId()
 
     override fun onPause() {
         super.onPause()

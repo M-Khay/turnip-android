@@ -622,7 +622,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             ?.subscribeToAudioRoomChild(
                 mChannelKey,
                 MEMBER_LIMIT,
-                RoomPrefsUtil.getUID().toString(),
+                RoomPrefsUtil.getPrimaryClubId(),
                 roomChildListener
             )
     }
@@ -647,7 +647,8 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         }
         if (this::mChannelKey.isInitialized) {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-                ?.unsubscribeToAudioRoomChild(mChannelKey,MEMBER_LIMIT, RoomPrefsUtil.getUID().toString(),roomChildListener)
+                ?.unsubscribeToAudioRoomChild(mChannelKey,MEMBER_LIMIT,
+                    RoomPrefsUtil.getPrimaryClubId(),roomChildListener)
             unSubscribeToChannelPusher()
             clearRoomInfo()
         }

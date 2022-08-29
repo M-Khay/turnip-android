@@ -382,7 +382,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun onDeleteClubSuccess() {
-        if (clubDetails?._id == Prefs.getString(PRIMARY_CLUB)) {
+        if (clubDetails?._id == RoomPrefsUtil.getPrimaryClubId()) {
             Prefs.remove(PRIMARY_CLUB)
         }
         findNavController().popBackStack()

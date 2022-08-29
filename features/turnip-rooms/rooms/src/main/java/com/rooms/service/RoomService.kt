@@ -63,7 +63,6 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.LAST_NAME
 import gg.turnip.streamer.utils.Constants.PROFILE_PIC
-import gg.turnip.streamer.utils.Constants.ROOM_UID
 import gg.turnip.streamer.utils.Prefs
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
@@ -115,7 +114,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         const val CLIENT_ROLE = "CLIENT_ROLE"
     }
 
-    enum class RoomAction {
+    enum class  RoomAction {
         JOIN_ROOM,
         LEAVE_ROOM,
         ENABLE_MIC,
@@ -282,7 +281,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         mClubId = data.club?._id ?: ""
         mJoinMuted = data.joinMuted
         val authToken = data.token
-        joinChannel(authToken, Prefs.getInt(ROOM_UID, 0), clientRole(data))
+        joinChannel(authToken, RoomPrefsUtil.getUID(), clientRole(data))
     }
 
     private fun joinChannel(authToken: String, uid: Int, role: Int) {
@@ -353,7 +352,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 }
                 EventType.ROOM_TOGGLE_AUDIENCE.eventName -> {
                     val self =
-                        it.payload?.members?.find { it.agoraUid == Prefs.getInt(ROOM_UID) }
+                        it.payload?.members?.find { it.agoraUid == RoomPrefsUtil.getUID() }
                     mRoomManager?.changeUserRole(
                         if (self?.publisher == true)
                             RoomManager.AGORA_CLIENT_ROLE_BROADCASTER
@@ -377,7 +376,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                     when (it.payload?.hasAudience) {
                         true -> {
                             val self = it.payload.speakers?.find { speakerId ->
-                                speakerId == Prefs.getInt(ROOM_UID)
+                                speakerId == RoomPrefsUtil.getUID()
                             }
                             if (self == null) {
                                 mRoomManager?.changeUserRole(AGORA_CLIENT_ROLE_AUDIENCE)

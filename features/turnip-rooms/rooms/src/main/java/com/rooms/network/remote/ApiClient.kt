@@ -25,7 +25,7 @@ import com.rooms.network.remote.data.CreateNewRoomRequest
 import com.rooms.network.remote.data.FacebookAuthParam
 import com.rooms.network.remote.data.GoogleAuthParam
 import com.rooms.network.reportUser.ReportUserRequest
-import com.rooms.util.Constants
+import com.rooms.util.Constants.PRIMARY_CLUB_TOKEN
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Config
@@ -86,6 +86,10 @@ class ApiClient(context: Context) {
                                 Config.getUniqueDeviceId(context)
                             )
                             .addHeader("Accept-Language",Config.getDeviceLocale())
+
+                        if (Prefs.getString(PRIMARY_CLUB_TOKEN).isNotEmpty()) {
+                            requestBuilder.addHeader("x-profile",Prefs.getString(PRIMARY_CLUB_TOKEN))
+                        }
 
                         if (AuthUtils.isUserTokenPresent() && isAuthenticatedRequest(original.url().toString())) {
                             requestBuilder.addHeader(

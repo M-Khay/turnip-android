@@ -6,6 +6,7 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.rooms.network.data.roomhome.Club
 import com.rooms.util.Constants.OWNED_CLUB_LIST
+import com.rooms.util.Constants.PRIMARY_CLUB
 import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
@@ -18,9 +19,10 @@ object RoomPrefsUtil {
     fun getUserFirstName() = Prefs.getString(Constants.FIRST_NAME)
     fun getUserLastName() = Prefs.getString(Constants.LAST_NAME)
     fun getProfileUrl() = Prefs.getString(Constants.PROFILE_PIC)
-    fun getUID() = Prefs.getInt(Constants.ROOM_UID, 0)
+    fun getUID() : Int= Prefs.getInt(Constants.ROOM_AGORA_UID)
     fun getUserId() : String = Prefs.getString(Constants.USER_ID, "") ?: ""
     fun getUserToken() : String = AuthUtils.getAccessToken()
+    fun getPrimaryClubId() : String = Prefs.getString(PRIMARY_CLUB)
 
     fun saveClubsList(ownedClubList: List<Club>) {
         val clubList : MutableList<ClubBasicInfo> = mutableListOf()

@@ -57,6 +57,7 @@ import com.rooms.util.Coachmark.COACHMARK_1_ROOM_ONBOARDING
 import com.rooms.util.Constants.INVITE_LINK_CODE
 import com.rooms.util.Constants.IS_CLUB_INVITE
 import com.rooms.util.Constants.PRIMARY_CLUB
+import com.rooms.util.Constants.PRIMARY_CLUB_TOKEN
 import com.rooms.util.Constants.ROOM_ANNOUNCEMENT
 import com.rooms.util.Constants.SILENTLY_JOIN_INVITE_LINK
 import com.skydoves.balloon.balloon
@@ -74,6 +75,7 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Constants.ROOM_AGORA_UID
 import gg.turnip.streamer.utils.LiveEvent
 import kotlinx.android.synthetic.main.error_tryagain_state_rooms.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.*
@@ -184,7 +186,7 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
         ivProfile.setOnClickListener {
             if (AuthUtils.isUserTokenPresent()) {
                 AnalyticsApiImpl.track(requireContext(), Constants.PROFILE)
-                openClubDetails(Prefs.getString(PRIMARY_CLUB))
+                openClubDetails(RoomPrefsUtil.getPrimaryClubId())
             }
         }
         try_again_btn.setOnClickListener { fetchRoomsList() }
@@ -203,7 +205,7 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
             dismissFab()
             CreateNewRoomDialogFragment.newInstance(
                 true,
-                Prefs.getString(PRIMARY_CLUB),
+                RoomPrefsUtil.getPrimaryClubId(),
                 emptyList(),
                 this,
                 com.rooms.network.data.roomdetails.RoomType.AUDIO
@@ -217,7 +219,7 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
             dismissFab()
             CreateNewRoomDialogFragment.newInstance(
                 true,
-                Prefs.getString(PRIMARY_CLUB),
+                RoomPrefsUtil.getPrimaryClubId(),
                 emptyList(),
                 this,
                 com.rooms.network.data.roomdetails.RoomType.CHAT
@@ -530,20 +532,26 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
             setProfileIcon(null)
             return
         }
-        if (Prefs.getString(PRIMARY_CLUB).isEmpty()) {
+        if (RoomPrefsUtil.getPrimaryClubId().isEmpty()) {
             val primary = ownedClubList[0]
             setProfileIcon(primary.thumbnailUrl)
-            Prefs.putString(PRIMARY_CLUB,primary._id)
+            saveDefaultClub(primary)
         } else {
-            val primaryClub = ownedClubList.firstOrNull { it._id == Prefs.getString(PRIMARY_CLUB) }
+            val primaryClub = ownedClubList.firstOrNull { it._id == RoomPrefsUtil.getPrimaryClubId() }
             if (primaryClub  == null) {
                 val primary = ownedClubList[0]
                 setProfileIcon(primary.thumbnailUrl)
-                Prefs.putString(PRIMARY_CLUB,primary._id)
+                saveDefaultClub(primary)
             } else {
                 setProfileIcon(primaryClub.thumbnailUrl)
             }
         }
+    }
+
+    private fun saveDefaultClub(primary: MyClubInfo) {
+        Prefs.putString(PRIMARY_CLUB, primary._id)
+        Prefs.putString(PRIMARY_CLUB_TOKEN, primary.clubToken)
+        Prefs.putInt(ROOM_AGORA_UID, primary.agoraUid)
     }
 
     private fun setProfileIcon(uri : String?) {

@@ -30,7 +30,6 @@ data class MeData(
     val newUser: Boolean,
     val featureFlags:FeatureFlags?,
     val socialInfo: SocialInfo?,
-    val agoraUid: Int?,
     val customOverlay: Boolean?,
     val kycStatus: String?,
     val kycDetails : KYCInfo?,

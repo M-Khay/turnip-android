@@ -523,7 +523,6 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
         }
         clubsList.addAll(updatedClubsList)
         setUpClubAdapter(clubsList)
-        RoomPrefsUtil.saveClubsList(ownedClubList)
     }
 
     private fun onMyClubsFetched(ownedClubList: List<MyClubInfo>) {
@@ -545,12 +544,12 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
                 setProfileIcon(primaryClub.thumbnailUrl)
             }
         }
+        RoomPrefsUtil.saveClubsList(ownedClubList)
+
     }
 
-    private fun saveDefaultClub(primary: MyClubInfo) {
-        RoomPrefsUtil.savePrimaryClub(primary._id)
-        Prefs.putString(PRIMARY_CLUB_TOKEN, primary.clubToken)
-        Prefs.putInt(ROOM_AGORA_UID, primary.agoraUid)
+    fun saveDefaultClub(primary: MyClubInfo) {
+        RoomPrefsUtil.savePrimaryClub(primary)
     }
 
     private fun setProfileIcon(uri : String?) {

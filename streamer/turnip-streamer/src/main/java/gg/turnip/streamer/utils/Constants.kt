@@ -91,6 +91,7 @@ object Constants {
     const val bubble = "bubble"
     const val notification = "notification"
     const val PRIMARY_CLUB = "primary_club"
+    const val PRIMARY_CLUB_NAME = "primary_club_name"
 
 
 

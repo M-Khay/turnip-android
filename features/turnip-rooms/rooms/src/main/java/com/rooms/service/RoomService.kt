@@ -37,7 +37,6 @@ import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.event.*
 import com.rooms.ui.room.container.DEFAULT_MAX_ROOM_ITEMS
-import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.util.Analytics
 import com.rooms.util.AudioRoomCommonUtils.clientRole
 import com.rooms.util.KEY_ROOM_MEMBER_MAX_ITEMS
@@ -855,10 +854,10 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         }
 
         override fun onChildMoved(snapshot: DataSnapshot, previousChildName: String?) {
-            gg.turnip.streamer.utils.Log.d(RoomDetailsContainerViewModel.TAG, "onChildMoved:  $snapshot")             }
+            gg.turnip.streamer.utils.Log.d(TAG, "onChildMoved:  $snapshot")             }
 
         override fun onCancelled(error: DatabaseError) {
-            gg.turnip.streamer.utils.Log.d(RoomDetailsContainerViewModel.TAG, "onCancelled: $error")
+            gg.turnip.streamer.utils.Log.d(TAG, "onCancelled: $error")
         }
     }
 

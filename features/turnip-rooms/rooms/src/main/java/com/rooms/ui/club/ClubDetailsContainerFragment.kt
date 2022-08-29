@@ -27,9 +27,9 @@ import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubsettings.NotificationType
 import com.rooms.network.data.pusher.RoomPusherEvent
+import com.rooms.network.data.roomList.MyClubInfo
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomdetails.RoomType
-import com.rooms.network.data.roomhome.Club
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.LeaveClubDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
@@ -63,7 +63,6 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
-import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.empty_club_view_with_button.*
 import kotlinx.android.synthetic.main.fragment_club_details.*
 import kotlinx.android.synthetic.main.fragment_club_details.back_icon
@@ -762,12 +761,16 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
     }
 
-    fun onClubSelected(clubId: String?) {
-        clubId?.let {
-            selectedClubId = it
-            viewModel.getClubDetails(it)
-            RoomPrefsUtil.savePrimaryClub(it)
+    fun onClubSelected(club: MyClubInfo?) {
+        club?.let {
+            selectedClubId = it._id
+            viewModel.getClubDetails(it._id)
+            saveDefaultClub(it)
         }
+    }
+
+    fun saveDefaultClub(primary: MyClubInfo) {
+        RoomPrefsUtil.savePrimaryClub(primary)
     }
 
 

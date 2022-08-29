@@ -254,7 +254,7 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
 
     fun subscribeForLobbyReactions(clubId: String, roomID: String) {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)?.subscribeForRoomReacts(
-                context, RoomPrefsUtil.getUserFirstName(),
+                context, RoomPrefsUtil.getPrimaryClubName(),
                 getUserToken(), roomID, clubId,reactionsCallback)
     }
 

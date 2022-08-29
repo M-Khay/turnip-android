@@ -762,8 +762,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         this.filters = arrayOf<InputFilter>(InputFilter.LengthFilter(max))
     }
 
-    private val userName =
-        "${RoomPrefsUtil.getUserFirstName()} ${RoomPrefsUtil.getUserLastName()}"
+    private val userName = RoomPrefsUtil.getPrimaryClubName()
 
     private val profilePic: String = RoomPrefsUtil.getProfileUrl()
 

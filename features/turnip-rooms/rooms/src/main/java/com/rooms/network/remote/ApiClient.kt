@@ -6,11 +6,8 @@ import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.google.gson.GsonBuilder
 import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
+import com.rooms.network.data.clubsettings.*
 import com.rooms.network.data.editClub.ClubBannerUploadUrlRequest
-import com.rooms.network.data.clubsettings.ClubImageUploadUrlRequest
-import com.rooms.network.data.clubsettings.UpdateClubBannerRequest
-import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
-import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.donation.SendDonationRequest
 import com.rooms.network.data.editroom.*
 import com.rooms.network.data.poll.AddPollData
@@ -34,9 +31,11 @@ import com.rooms.network.remote.data.CreateNewRoomRequest
 import com.rooms.network.remote.data.FacebookAuthParam
 import com.rooms.network.remote.data.GoogleAuthParam
 import com.rooms.network.reportUser.ReportUserRequest
+import com.rooms.util.Constants
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Config
+import gg.turnip.streamer.utils.Prefs
 import okhttp3.*
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Response
@@ -269,7 +268,7 @@ class ApiClient(context: Context) {
     suspend fun toggleSlowModeForChats(roomId: String, toggleSlowModelRequest: EditChatSettingsRequest) = apiService.toggleSlowModeForChats(roomId,toggleSlowModelRequest)
     suspend fun fetchAuditLogsRoom(roomId: String, index : Int, limit : Int)  = apiService.fetchAuditLogsRoom(roomId,index,limit)
 
-    suspend fun fetchAuditLogsClub(roomId: String, index : Int,limit: Int)  = apiService.fetchAuditLogsClub(roomId,index,limit)
+    suspend fun fetchAuditLogsClub(clubId: String, index : Int,limit: Int)  = apiService.fetchAuditLogsClub(clubId,index,limit)
 
     suspend fun downloadFile(fileUrl: String) = apiService.downloadFile(fileUrl)
 
@@ -282,6 +281,14 @@ class ApiClient(context: Context) {
     suspend fun getPollSummary(pollId: String) = apiService.getPollSummary(pollId)
 
     suspend fun deletePoll(pollId: String) = apiService.deletePoll(pollId)
+
+    suspend fun endRoom(roomId: String) = apiService.endRoom(roomId)
+
+    suspend fun roomStats(roomId: String) = apiService.roomStats(roomId)
+
+    suspend fun updateClubSubscription( clubId: String,request : ClubNotificationsRequest) = apiService.updateClubSubscription(clubId,request)
+
+    suspend fun getMyClubs() = apiService.getMyClubs()
 
 }
 

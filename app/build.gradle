@@ -169,8 +169,8 @@ dependencies {
     implementation 'com.google.android.gms:play-services-tagmanager:18.0.1'
     implementation 'com.google.android.gms:play-services-analytics:18.0.1'
 
-    implementation 'org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.4'
-    implementation 'org.eclipse.paho:org.eclipse.paho.android.service:1.1.1'
+    implementation 'androidx.legacy:legacy-support-v4:1.0.0'
+    implementation 'com.github.hannesa2:paho.mqtt.android:3.5.0'
 
 
     implementation "androidx.viewpager2:viewpager2:1.0.0"

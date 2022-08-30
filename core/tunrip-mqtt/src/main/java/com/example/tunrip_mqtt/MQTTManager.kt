@@ -13,12 +13,10 @@ import java.util.*
 const val VERSION = "0.1"
 
 object MQTTManager {
-    private const val TURNIP_HOST = "ssl://blackbird.turnip.gg:8883"
 
     var mqttClient : MQTTClient? = null
 
-    private fun getClient(context: Context,
-                          clientID: String) : MQTTClient {
+    private fun getClient() : MQTTClient {
          if (mqttClient == null) {
              mqttClient = MQTTClient()
          }
@@ -34,14 +32,13 @@ object MQTTManager {
         callback: MqttCallback
     ) {
         val topic = "/comm/$clubId/$roomId/lobby_reaction"
-        getClient(context, UUID.randomUUID().toString()).subscribe(topic,userName,token,callback ,context)
+        getClient().subscribe(topic,userName,token,callback ,context)
     }
 
     fun unSubscribeForAudioRoomReactions(
         roomId: String,
         clubId:String,
     ) {
-        if (mqttClient?.isConnected == true) {
 
             val topic = "/comm/$clubId/$roomId/lobby_reaction"
             mqttClient?.unsubscribe(topic, object : IMqttActionListener {
@@ -54,12 +51,11 @@ object MQTTManager {
                 }
 
             })
-        }
     }
 
 
     fun publishReaction(clubId: String, roomId: String,reaction : String, userId: String) {
-        if (mqttClient?.isConnected == true) {
+        if (mqttClient?.isConnected() == true) {
             val topic = "/be/lobby_reaction/$clubId/$roomId/"
             val reactionString : String= Gson().toJson(LobbyReactionData(userId = userId,reaction = reaction))
             mqttClient?.publish(topic,reactionString,1, false,object : IMqttActionListener {

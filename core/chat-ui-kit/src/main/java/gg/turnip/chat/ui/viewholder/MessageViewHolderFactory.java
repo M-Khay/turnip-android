@@ -13,7 +13,6 @@ import gg.turnip.chat.ui.data.RoomChatMessage;
  * A Factory manages a type of messages.
  */
 public class MessageViewHolderFactory {
-
     public static MessageViewHolder createViewHolder(@NonNull LayoutInflater inflater,
                                                      @NonNull ViewGroup parent,
                                                      MessageType viewType) {

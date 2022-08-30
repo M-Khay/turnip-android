@@ -13,6 +13,7 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.registration.EndRegistrationRequest
 import com.rooms.network.data.registration.RegistrationStateRequest
 import com.rooms.network.data.roomdetails.RegistrationState
@@ -42,16 +43,17 @@ import kotlinx.android.synthetic.main.room_info_actions_view.*
 
 private const val NEWLY_CREATED_ROOM = "newly_created_room"
 
-class RoomInfoFragment : BaseNavFragment(),
+class RoomInfoFragment(var roomInfo: RoomInfo) : BottomSheetDialogFragment(),
     RoomInfoMoreOptionsDialogFragment.MoreOptionsCallbackListener {
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
     val addOrEditRoomInfoViewModel: AddOrEditRoomInfoViewModel by viewModels({ this })
     val roomRegistrationDetailsViewModel: RoomRegistrationDetailsViewModel by viewModels({ this })
     val roomInfoViewModel: RoomInfoViewModel by viewModels()
 
-
-    private var roomInfo: RoomInfo? = null
-
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setStyle(STYLE_NORMAL, R.style.MyBottomSheetDialogTheme)
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -63,10 +65,18 @@ class RoomInfoFragment : BaseNavFragment(),
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        initView()
         wireObserver()
         wireListeners()
         iv_room_cover.initialize(this)
+    }
 
+    fun initView() {
+        loading_view.visibility = View.GONE
+        setupRoomInfoView()
+        close_button.setOnClickListener {
+            dismiss()
+        }
     }
 
     override fun onResume() {
@@ -77,20 +87,20 @@ class RoomInfoFragment : BaseNavFragment(),
 
     private fun wireObserver() {
 
-        roomContainerViewModel.roomDetails.observe(
-            viewLifecycleOwner,
-            Observer<StatefulResult<RoomDetailsResponse>> { state ->
-                when (state) {
-                    is Loading -> {
-                        loading_view.visibility = View.VISIBLE
-                    }
-                    is Success<RoomDetailsResponse> -> {
-                        loading_view.visibility = View.GONE
-                        roomInfo = state.data.data
-                        setupRoomInfoView()
-                    }
-                }
-            })
+//        roomContainerViewModel.roomDetails.observe(
+//            viewLifecycleOwner,
+//            Observer<StatefulResult<RoomDetailsResponse>> { state ->
+//                when (state) {
+//                    is Loading -> {
+//                        loading_view.visibility = View.VISIBLE
+//                    }
+//                    is Success<RoomDetailsResponse> -> {
+//                        loading_view.visibility = View.GONE
+//                        roomInfo = state.data.data
+//                        setupRoomInfoView()
+//                    }
+//                }
+//            })
 
         addOrEditRoomInfoViewModel.addOrEditRoomInfo.observe(
             viewLifecycleOwner,
@@ -330,15 +340,6 @@ class RoomInfoFragment : BaseNavFragment(),
         }
     }
 
-    companion object {
-        @JvmStatic
-        fun newInstance(isNewleyCreatedRoom: Boolean) = RoomInfoFragment().apply {
-            arguments = Bundle().apply {
-                putBoolean(NEWLY_CREATED_ROOM, isNewleyCreatedRoom)
-            }
-        }
-    }
-
     override fun endRegistration() {
         roomInfoViewModel.endRoomRegistration(
             EndRegistrationRequest(
@@ -384,5 +385,13 @@ class RoomInfoFragment : BaseNavFragment(),
 
     }
 
+    companion object {
+        @JvmStatic
+        fun newInstance(isNewleyCreatedRoom: Boolean, roomInfo: RoomInfo) = RoomInfoFragment(roomInfo).apply {
+            arguments = Bundle().apply {
+                putBoolean(NEWLY_CREATED_ROOM, isNewleyCreatedRoom)
+            }
+        }
+    }
 
 }

@@ -168,11 +168,11 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
 
 
     override fun subscribeToChatSettings(
-        channelKey: String?,
+        roomID: String?,
         clubKey: String?,
         eventListener: ValueEventListener
     ) {
-        firebaseDatabaseManager.subscribeToChatSettings(channelKey, clubKey, eventListener)
+        firebaseDatabaseManager.subscribeToChatSettings(roomID, clubKey, eventListener)
     }
 
 

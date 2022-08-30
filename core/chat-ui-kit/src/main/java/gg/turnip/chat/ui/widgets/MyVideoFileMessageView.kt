@@ -50,61 +50,12 @@ class MyVideoFileMessageView @JvmOverloads constructor(
                 this,
                 true
             )
-//            val timeAppearance: Int = a.getResourceId(
-//                R.styleable.MessageView_File_sb_message_time_text_appearance,
-//                R.style.SendbirdCaption4OnLight03
-//            )
-//            val messageBackground: Int = a.getResourceId(
-//                R.styleable.MessageView_File_sb_message_me_background,
-//                R.drawable.sb_shape_chat_bubble
-//            )
-//            val messageBackgroundTint: Int = a.getResourceId(
-//                R.styleable.MessageView_File_sb_message_me_background_tint,
-//                R.color.sb_message_me_tint_light
-//            )
-//            val emojiReactionListBackground: Int = a.getResourceId(
-//                R.styleable.MessageView_File_sb_message_emoji_reaction_list_background,
-//                R.drawable.sb_shape_chat_bubble_reactions_light
-//            )
-//            binding.tvSentAt.setTextAppearance(context, timeAppearance)
-//            binding.contentPanel.setBackground(
-//                DrawableUtils.setTintList(
-//                    getContext(),
-//                    messageBackground,
-//                    messageBackgroundTint
-//                )
-//            )
-//            binding.emojiReactionListBackground.setBackgroundResource(emojiReactionListBackground)
-//            val bg: Int =
-//                if (SendBirdUIKit.isDarkMode()) R.drawable.sb_shape_image_message_background_dark else R.drawable.sb_shape_image_message_background
-//            binding.ivThumbnail.setBackgroundResource(bg)
         } finally {
             a.recycle()
         }
     }
 
     override fun drawMessage(message: RoomChatMessage) {
-//        val sendingState = message.getSendingStatus() === BaseMessage.SendingStatus.SUCCEEDED
-//        val hasReaction = message.getReactions() != null && message.getReactions().size() > 0
-//        binding.emojiReactionListBackground.setVisibility(if (hasReaction) VISIBLE else GONE)
-//        binding.rvEmojiReactionList.setVisibility(if (hasReaction) VISIBLE else GONE)
-//        binding.tvSentAt.setVisibility(if (sendingState && (messageGroupType === MessageGroupType.GROUPING_TYPE_TAIL || messageGroupType === MessageGroupType.GROUPING_TYPE_SINGLE)) VISIBLE else GONE)
-//        binding.tvSentAt.setText(DateUtils.formatTime(context, message.getCreatedAt()))
-//        binding.ivStatus.drawStatus(message, channel)
-//        ViewUtils.drawReactionEnabled(binding.rvEmojiReactionList, channel)
-//        ViewUtils.drawThumbnail(binding.ivThumbnail, message as FileMessage)
-//        ViewUtils.drawThumbnailIcon(binding.ivThumbnailIcon, message as FileMessage)
-//        val paddingTop =
-//            resources.getDimensionPixelSize(if (messageGroupType === MessageGroupType.GROUPING_TYPE_TAIL || messageGroupType === MessageGroupType.GROUPING_TYPE_BODY) R.dimen.sb_size_1 else R.dimen.sb_size_8)
-//        val paddingBottom =
-//            resources.getDimensionPixelSize(if (messageGroupType === MessageGroupType.GROUPING_TYPE_HEAD || messageGroupType === MessageGroupType.GROUPING_TYPE_BODY) R.dimen.sb_size_1 else R.dimen.sb_size_8)
-//        binding.root.setPadding(
-//            binding.root.getPaddingLeft(),
-//            paddingTop,
-//            binding.root.getPaddingRight(),
-//            paddingBottom
-//        )
-//        ViewUtils.drawQuotedMessage(binding.quoteReplyPanel, message)
 
         if(message.isPreviousMine){
             binding!!.userImage.visibility = View.INVISIBLE

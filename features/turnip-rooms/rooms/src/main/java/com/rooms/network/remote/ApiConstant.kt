@@ -61,12 +61,18 @@ object ApiConstant {
     const val GET_ALL_ZAP_BACK_FOR_ZAP = "/api/v1/zaps/{zapId}/zapbacks"
     const val GET_ALL_ZAP_IN_DEPTH_OF_ZAP = "/api/v1/zaps/{zapId}/parents"
     const val DELETE_ZAP = "/api/v1/zaps/{zapId}"
+    const val END_ROOM = "/api/v1/rooms/{roomId}/end"
+    const val GET_ROOM_STATS = "/api/v1/rooms/{roomId}/stats"
+
+    const val UPDATE_CLUB_NOTIFICATION  = "/api/v1/clubs/{clubId}/subscribe"
 
 
     const val GOOGLE_AUTH = "api/v1/oauth/callback/google"
     const val FACEBOOK_AUTH = "api/v1/oauth/callback/facebook"
 
     const val ROOM_REGISTRATION_DETAILS = "/api/v1/rooms/{roomId}/registration/responses"
+
+    const val GET_MY_CLUBS = "/api/v1/clubs/myClubs"
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()

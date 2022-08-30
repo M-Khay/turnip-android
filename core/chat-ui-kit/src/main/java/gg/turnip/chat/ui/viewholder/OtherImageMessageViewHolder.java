@@ -27,14 +27,11 @@ public final class OtherImageMessageViewHolder extends GroupChannelMessageViewHo
         clickableViewMap.put(ClickableViewIdentifier.Chat.name(), root.getBinding().message);
         clickableViewMap.put(ClickableViewIdentifier.Profile.name(), root.getBinding().userImage);
         clickableViewMap.put(ClickableViewIdentifier.Retry.name(), root.getBinding().tvRetry);
-//        clickableViewMap.put(ClickableViewIdentifier.QuoteReply.name(), root.getBinding().quoteReplyPanel);
     }
 
     @Override
     public void bind(@NonNull RoomChatMessage message) {
-//        binding.setVariable(BR.channel, channel);
         binding.setVariable(BR.message, message);
-//        binding.setVariable(BR.messageGroupType, messageGroupType);
     }
 //
 @Override

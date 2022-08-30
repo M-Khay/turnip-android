@@ -354,5 +354,47 @@
     <string name="poll_ended_successfully">Poll ended successfully.</string>
     <string name="type_a_message_hint">Message… </string>
     <string name="youtube_linked">YouTube account linked successfully</string>
+    <string name="press_the_bell_desc">Press the bell icon to change it anytime</string>
+    <string name="all_events">All Events</string>
+    <string name="important_events">Important Events</string>
+    <string name="don_t_notify">Don’t Notify</string>
+    <string name="notify_me_for">Notify me for</string>
+
+    <string name="notification_changed_to_sometimes">You will be notified for important events in the club ✨</string>
+    <string name="notification_changed_to_always">You will be notified for all events in the club \uD83C\uDF89</string>
+    <string name="notification_changed_to_never">Notifications for the club are turned off</string>
+    <string name="get_notified_for_events">Get notified for events</string>
+    <string name="notification_desc">Notifications for your joined clubs are set to important events by default. \n\nClick the bell 🔔 to change it anytime.</string>
+    <string name="leave_now">Leave for now</string>
+    <string name="end_room_for_all">End Room for all</string>
+    <string name="ending_so_soon">Ending so soon? 😟</string>
+    <string name="on_ending_the_room">On ending the room</string>
+    <string name="note_ended_rooms">Note: People can view ended rooms in the Club.</string>
+    <string name="no_one_can_speak_on_audio">No one can speak on audio</string>
+    <string name="end_room_mic_off">No one can chat but can see later</string>
+    <string name="end_active_poll">All active polls will end</string>
+    <string name="end_room">End Room</string>
+    <string name="do_not_end">Do not end</string>
+    <string name="room_just_ended">This room has ended! 🙏🏼</string>
+    <string name="end_room_stats_desc">You can still see past chats and poll responses. Check out the stats and what happened 👇🏼</string>
+    <string name="see_stats">See Stats</string>
+    <string name="member_desc_ended_room">Missed the fun? You can still to go through past chats and polls results. Swipe 👈🏼</string>
+    <string name="room_ended_footer">The room has ended. You can only view.</string>
+    <string name="room_stats">Room Stats</string>
+    <string name="total_visits">Total Visits</string>
+    <string name="most_tuned">Most tuned in at once</string>
+    <string name="room_ended_chats">The room has ended. You can only view.</string>
+    <string name="room_ended_title">Uh oh! The room has ended 🤐</string>
+    <string name="room_ended_message">This room was ended by the owner/admins. Thanks for tuning in 🎉. You can still go through chats and poll results.</string>
+    <string name="stay_back">Stay back</string>
+    <string name="ended">Ended</string>
+    <string name="room_details">Room Details</string>
+    <string name="room_ended">Room ended</string>
+    <string name="x_visits">%s Visits</string>
+    <string name="you_ended_room">You ended the room! 🤐</string>
+    <string name="end">End</string>
+    <string name="ended_at">Ended on %s</string>
+    <string name="total_chats">Total Chats</string>
+    <string name="stats_desc">Stats shall help you in improving member experience. \nNote: Stats might take some time to update!</string>
 
 </resources>

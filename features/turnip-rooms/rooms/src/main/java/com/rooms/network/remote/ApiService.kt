@@ -4,9 +4,7 @@ import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.audit.AuditDataResponse
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
-import com.rooms.network.data.clubsettings.UpdateClubBannerRequest
-import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
-import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
+import com.rooms.network.data.clubsettings.*
 import com.rooms.network.data.createroom.CreateRoomResponse
 import com.rooms.network.data.donation.GetDonationResponse
 import com.rooms.network.data.donation.SendDonationRequest
@@ -19,10 +17,12 @@ import com.rooms.network.data.roomChat.ChatImageUploadUrlResponse
 import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
+import com.rooms.network.data.roomList.MyClubsResponse
 import com.rooms.network.data.roomList.PersonalRoomListResponse
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomdetails.RoomMembersResponse
+import com.rooms.network.data.roomdetails.RoomStatsResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.data.zap.*
@@ -300,7 +300,7 @@ interface ApiService {
 
     @GET(ApiConstant.GET_AUDIT_LOGS_CLUB)
     suspend fun fetchAuditLogsClub(
-        @Path("clubId") roomId: String,
+        @Path("clubId") clubId: String,
         @Query("page") index: Int,
         @Query("limit") limit : Int
     ): Response<AuditDataResponse>
@@ -355,5 +355,24 @@ interface ApiService {
     ): Response<AllZapInDepthOfZapResponse>
 
 
+    @POST(ApiConstant.UPDATE_CLUB_NOTIFICATION)
+    suspend fun updateClubSubscription(
+        @Path("clubId") clubId: String,
+        @Body subscriptionType: ClubNotificationsRequest,
+    ) : Response<Any>
+
+    @POST(ApiConstant.END_ROOM)
+    suspend fun endRoom(
+        @Path("roomId") roomId: String
+    ): Response<Any>
+
+    @GET(ApiConstant.GET_ROOM_STATS)
+    suspend fun roomStats(
+        @Path("roomId") roomId: String
+    ): Response<RoomStatsResponse>
+
+
+    @GET(ApiConstant.GET_MY_CLUBS)
+    suspend fun getMyClubs() : Response<MyClubsResponse>
 }
 

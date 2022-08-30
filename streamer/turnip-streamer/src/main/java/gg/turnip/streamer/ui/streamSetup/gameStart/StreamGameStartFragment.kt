@@ -270,11 +270,12 @@ class StreamGameStartFragment() : BaseNavFragment() {
                 ?.logExceptionWithMessage(ise, "StreamerGameStart OnResume()")
 
         }
-        Glide.with(requireContext()).load(Prefs.getString(Constants.PROFILE_PIC))
-            .transform(CenterCrop(), RoundedCorners(40))
-            .error(R.drawable.ic_profile_placeholder)
-            .placeholder(R.drawable.ic_profile_placeholder)
-            .into(ivProfile as ImageView)
+
+//        Glide.with(requireContext()).load(Prefs.getString(Constants.PROFILE_PIC))
+//            .transform(CenterCrop(), RoundedCorners(40))
+//            .error(R.drawable.ic_profile_placeholder)
+//            .placeholder(R.drawable.ic_profile_placeholder)
+//            .into(ivProfile as ImageView)
 
     }
 

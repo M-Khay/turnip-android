@@ -51,7 +51,10 @@ data class Room(
     val registrationDetails: MutableList<RegistrationDetails>?,
     val watchParty : WatchParty?,
     val unReadChatCount : Int?,
-    val activePollList:List<String>?
+    val activePollList:List<String>?,
+    var status : String,
+    val endedAt : String?,
+    val visits : Int?
 ) : Parcelable,Serializable
 
 

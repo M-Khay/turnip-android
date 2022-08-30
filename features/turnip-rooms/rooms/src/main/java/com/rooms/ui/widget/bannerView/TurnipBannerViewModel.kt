@@ -11,7 +11,6 @@ import com.rooms.network.data.editClub.ClubBannerUploadUrlRequest
 import com.rooms.network.data.editroom.RoomBannerUploadUrlRequest
 import com.rooms.network.data.editroom.UpdateRoomBannerRequest
 import com.rooms.network.remote.ApiClient
-import com.rooms.ui.room.details.RoomAudioLobbyViewModel
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
@@ -112,7 +111,7 @@ class TurnipBannerViewModel (val context: Application) : AndroidViewModel(contex
                     }.handleResponse(
                         context
                     )
-                Log.d(RoomAudioLobbyViewModel.TAG, data.toString())
+                Log.d(TAG, data.toString())
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}")
@@ -132,7 +131,7 @@ class TurnipBannerViewModel (val context: Application) : AndroidViewModel(contex
                     }.handleResponse(
                         context
                     )
-                Log.d(RoomAudioLobbyViewModel.TAG, data.toString())
+                Log.d(TAG, data.toString())
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}")
@@ -152,7 +151,7 @@ class TurnipBannerViewModel (val context: Application) : AndroidViewModel(contex
                     }.handleResponse(
                         context
                     )
-                Log.d(RoomAudioLobbyViewModel.TAG, data.toString())
+                Log.d(TAG, data.toString())
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}")
@@ -172,7 +171,7 @@ class TurnipBannerViewModel (val context: Application) : AndroidViewModel(contex
                     }.handleResponse(
                         context
                     )
-                Log.d(RoomAudioLobbyViewModel.TAG, data.toString())
+                Log.d(TAG, data.toString())
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : /api/v1/rooms/{roomId}")
@@ -180,6 +179,10 @@ class TurnipBannerViewModel (val context: Application) : AndroidViewModel(contex
             }
 
         }
+    }
+
+    companion object {
+        const val TAG = "TurnipBannerViewModel"
     }
 
 

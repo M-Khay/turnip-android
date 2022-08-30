@@ -46,8 +46,13 @@ data class RoomInfo(
     val privilegedChat:Boolean,
     val chatModeration: ChatModeration,
     val showActivePollsView: Boolean = true,
-    val roleIconMap: Map<String,String>?
+    val roleIconMap: Map<String,String>?,
+    var status : String
     ) : Serializable {
+
+    fun isRoomEnded() = status == RoomState.ENDED.value
+
+    fun isChatRoom() : Boolean = roomType == RoomType.CHAT.value
 
     fun updateData(payload: RoomEventMetadata?) {
         Log.d("RoomInfo", "updateData: $payload")
@@ -231,6 +236,12 @@ enum class ItemType(val value: String){
 enum class RoomType(val value: String){
     AUDIO("audio"),
     CHAT("chat")
+}
+
+@Keep
+enum class RoomState(val value: String){
+    ENDED("ended"),
+    CREATED("created")
 }
 
 

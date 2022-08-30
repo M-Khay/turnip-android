@@ -2,8 +2,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/turnip_grey_darkest"
+    android:layout_height="wrap_content"
+    android:background="@color/transparent"
     tools:context="com.rooms.ui.room.info.RoomInfoFragment">
 
     <include
@@ -15,20 +15,42 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <ScrollView
+    <ImageView
+        android:id="@+id/close_button"
+        android:layout_width="@dimen/twenty_four_dp"
+        android:layout_height="@dimen/twenty_four_dp"
+        android:src="@drawable/ic_fab_close"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+
+    <include
+        android:id="@+id/controls_view"
+        layout="@layout/room_info_actions_view"
+        android:layout_width="0dp"
+        android:layout_height="80dp"
+        android:visibility="gone"
+        tools:visibility="visible"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="@dimen/ten_dp"
-        android:layout_marginBottom="@dimen/eight_dp"
+        android:layout_height="wrap_content"
         android:paddingStart="@dimen/sixteen_dp"
         android:paddingEnd="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/twenty_four_dp"
+        android:paddingBottom="@dimen/sixteen_dp"
+        android:background="@drawable/top_left_right_corners_round_color150"
+        app:layout_constraintTop_toBottomOf="@id/close_button"
         app:layout_constraintBottom_toTopOf="@id/controls_view"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintHeight_max="600dp">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:layout_constraintBottom_toTopOf="@id/controls_view"
             app:layout_constraintTop_toTopOf="parent">
 
             <com.rooms.ui.widget.bannerView.TurnipBannerView
@@ -266,7 +288,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:visibility="gone"
-                app:layout_constraintBottom_toTopOf="@id/controls_view"
                 app:layout_constraintTop_toBottomOf="@id/event_slot_container"
                 tools:visibility="visible">
 
@@ -311,17 +332,7 @@
             </androidx.constraintlayout.widget.ConstraintLayout>
 
         </androidx.constraintlayout.widget.ConstraintLayout>
-    </ScrollView>
-
-    <include
-        android:id="@+id/controls_view"
-        layout="@layout/room_info_actions_view"
-        android:layout_width="0dp"
-        android:layout_height="80dp"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+    </androidx.core.widget.NestedScrollView>
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

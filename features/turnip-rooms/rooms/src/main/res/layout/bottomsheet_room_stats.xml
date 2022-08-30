@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tool="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/transparent">
+
+    <ImageView
+        android:id="@+id/close_button"
+        android:layout_width="@dimen/twenty_four_dp"
+        android:layout_height="@dimen/twenty_four_dp"
+        android:src="@drawable/ic_fab_close"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/twenty_four_dp"
+        android:background="@drawable/top_left_right_corners_round_color150"
+        app:layout_constraintTop_toBottomOf="@id/close_button">
+
+        <TextView
+            android:id="@+id/room_stats"
+            style="@style/SpaceBold14spWhiteNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/twenty_four_dp"
+            android:drawableStart="@drawable/ic_stats_white_small"
+            android:drawablePadding="@dimen/eight_dp"
+            android:gravity="center"
+            android:text="@string/room_stats"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/room_info"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/sixteen_dp"
+            android:layout_marginTop="@dimen/twenty_four_dp"
+            android:layout_marginEnd="@dimen/sixteen_dp"
+            android:layout_marginBottom="@dimen/sixteen_dp"
+            android:background="@drawable/border_rounded_corner_16dp_grey_black"
+            android:paddingTop="@dimen/sixteen_dp"
+            android:paddingBottom="@dimen/sixteen_dp"
+            app:layout_constraintTop_toBottomOf="@id/room_stats">
+
+            <ImageView
+                android:id="@+id/room_image"
+                android:layout_width="@dimen/thirty_two_dp"
+                android:layout_height="@dimen/thirty_two_dp"
+                android:layout_marginStart="@dimen/sixteen_dp"
+                android:src="@drawable/ic_avatar"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+
+            <TextView
+                android:id="@+id/room_name"
+                style="@style/SpaceSemiBold16spWhiteNormal"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/eight_dp"
+                android:layout_marginEnd="@dimen/sixteen_dp"
+                android:ellipsize="end"
+                android:letterSpacing="0.02"
+                android:lineSpacingExtra="7sp"
+                android:maxLines="3"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@id/room_image"
+                app:layout_constraintTop_toTopOf="parent"
+                tool:text="📸 Azooz's Photography Contest / Upload Photos here / Win Rs. 10,000 🤑..." />
+
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <TextView
+            android:id="@+id/visitor_count"
+            style="@style/Space32spWhiteBold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/forty_eight_dp"
+            app:layout_constraintStart_toStartOf="@id/room_info"
+            app:layout_constraintTop_toBottomOf="@id/room_info"
+            tool:text="523" />
+
+        <TextView
+            android:id="@+id/visitor_text_desc"
+            style="@style/Space14spWhiteRegular"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/four_dp"
+            android:drawableStart="@drawable/ic_people"
+            android:drawablePadding="@dimen/four_dp"
+            android:drawableTint="@color/white"
+            android:text="Total Visitors"
+            android:textFontWeight="600"
+            app:layout_constraintStart_toStartOf="@id/visitor_count"
+            app:layout_constraintTop_toBottomOf="@id/visitor_count" />
+
+        <TextView
+            android:id="@+id/total_visitor_count"
+            style="@style/Space32spWhiteBold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/thirty_two_dp"
+            android:layout_marginTop="@dimen/forty_eight_dp"
+            app:layout_constraintStart_toEndOf="@id/visitor_text_desc"
+            app:layout_constraintTop_toBottomOf="@id/room_info"
+            tool:text="1.4K" />
+
+        <TextView
+            android:id="@+id/total_visitor_desc"
+            style="@style/Space14spWhiteRegular"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/four_dp"
+            android:drawableStart="@drawable/ic_eyes"
+            android:drawablePadding="@dimen/four_dp"
+            android:text="@string/total_visits"
+            android:textFontWeight="600"
+            app:layout_constraintStart_toStartOf="@id/total_visitor_count"
+            app:layout_constraintTop_toBottomOf="@id/total_visitor_count" />
+
+
+        <TextView
+            android:id="@+id/chat_count"
+            style="@style/Space32spWhiteBold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/twenty_four_dp"
+            app:layout_constraintStart_toStartOf="@id/visitor_count"
+            app:layout_constraintTop_toBottomOf="@id/visitor_text_desc"
+            tool:text="523" />
+
+        <TextView
+            android:id="@+id/chat_text_desc"
+            style="@style/Space14spWhiteRegular"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/four_dp"
+            android:drawableStart="@drawable/ic_people"
+            android:drawablePadding="@dimen/four_dp"
+            android:drawableTint="@color/white"
+            android:text="@string/total_chats"
+            android:textFontWeight="600"
+            app:layout_constraintStart_toStartOf="@id/chat_count"
+            app:layout_constraintTop_toBottomOf="@id/chat_count" />
+
+        <TextView
+            android:id="@+id/max_concurrent_count"
+            style="@style/Space32spWhiteBold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/twenty_four_dp"
+            app:layout_constraintStart_toStartOf="@id/total_visitor_count"
+            app:layout_constraintTop_toBottomOf="@id/visitor_text_desc"
+            tool:text="35" />
+
+        <TextView
+            android:id="@+id/max_concurrent_desc"
+            style="@style/Space14spWhiteRegular"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/four_dp"
+            android:drawableStart="@drawable/ic_white_flag"
+            android:drawablePadding="@dimen/four_dp"
+            android:drawableTint="@color/white"
+            android:text="@string/most_tuned"
+            android:textFontWeight="600"
+            app:layout_constraintStart_toStartOf="@id/max_concurrent_count"
+            app:layout_constraintTop_toBottomOf="@id/max_concurrent_count" />
+
+        <TextView
+            android:id="@+id/info_desc"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/stats_desc"
+            app:layout_constraintTop_toBottomOf="@id/chat_text_desc"
+            android:layout_marginTop="@dimen/twenty_four_dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:layout_marginBottom="@dimen/sixteen_dp"
+            style="@style/Rubik14spGreyMediumNormal"
+            android:paddingStart="@dimen/sixteen_dp"
+            android:paddingEnd="@dimen/sixteen_dp"
+            android:textFontWeight="400"/>
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -61,7 +61,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     private var chatInputViewState: RoomChatFragment.ChatInputState =
         RoomChatFragment.ChatInputState.INITIALIZED
 
-    private val userId = RoomPrefsUtil.getUserId()
+    private val userId = RoomPrefsUtil.getPrimaryClubId()
 
     private val roomChatChildListener: ChildEventListener = object : ChildEventListener {
         override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {

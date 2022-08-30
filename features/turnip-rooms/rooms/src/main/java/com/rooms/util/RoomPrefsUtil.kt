@@ -22,6 +22,8 @@ object RoomPrefsUtil {
     fun getUID() : Int= Prefs.getInt(Constants.ROOM_AGORA_UID)
     fun getUserId() : String = Prefs.getString(Constants.USER_ID, "") ?: ""
     fun getUserToken() : String = AuthUtils.getAccessToken()
+
+    //profile v2
     fun getPrimaryClubId() : String = Prefs.getString(PRIMARY_CLUB)
     fun getPrimaryClubName() : String = Prefs.getString(PRIMARY_CLUB_NAME)
     fun getPrimaryClubIcon() : String = Prefs.getString(PRIMARY_CLUB_THUMBNAIL)

@@ -126,7 +126,7 @@ class TurnipZapbackView @JvmOverloads constructor(
                         .transform(CenterCrop(), RoundedCorners(48))
                         .into(binding.ImageZapBackView)
                     Glide.with(context).load(zapBackDetails.fileUrl)
-                        .transform(FitCenter(), RoundedCorners(48))
+                        .transform(CenterCrop(), RoundedCorners(48))
                         .into(binding.ImageZapBackView)
                 }
                 ZapContentType.VIDEO.value -> {
@@ -157,7 +157,7 @@ class TurnipZapbackView @JvmOverloads constructor(
                     binding.ThumbnailImageOriginalZapView.visibility = View.GONE
                     binding.imageOriginalZap.visibility = View.VISIBLE
                     Glide.with(context).load(zapBackDetails.parentZapDetails.fileUrl)
-                        .transform(FitCenter(), RoundedCorners(48))
+                        .transform(CenterCrop(), RoundedCorners(48))
                         .into(binding.imageOriginalZap)
                 }
                 ZapContentType.VIDEO.value -> {
@@ -207,7 +207,7 @@ class TurnipZapbackView @JvmOverloads constructor(
         var width = size.x
         width = (width - 32 * density).toInt()
 
-        val initialZapBackWidth = (width * .73).toInt()
+        val initialZapBackWidth = (width * .75).toInt()
         val initialOriginalZapWidth = (width * .36).toInt()
         ImageZapBackView.layoutParams.width = initialZapBackWidth
 //        ImageZapBackView.layoutParams.height = initialZapBackWidth

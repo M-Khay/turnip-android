@@ -10,7 +10,6 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomList.MyClubInfo
 import com.rooms.ui.club.ClubDetailsFragment
 import com.rooms.ui.club.ClubProfileAdapter
-import com.rooms.util.ClubBasicInfo
 import com.rooms.util.RoomPrefsUtil
 import kotlinx.android.synthetic.main.bottomsheet_club_profile.*
 

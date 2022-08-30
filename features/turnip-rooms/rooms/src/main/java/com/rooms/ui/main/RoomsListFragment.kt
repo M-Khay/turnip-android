@@ -56,7 +56,6 @@ import com.rooms.util.Coachmark
 import com.rooms.util.Coachmark.COACHMARK_1_ROOM_ONBOARDING
 import com.rooms.util.Constants.INVITE_LINK_CODE
 import com.rooms.util.Constants.IS_CLUB_INVITE
-import com.rooms.util.Constants.PRIMARY_CLUB_TOKEN
 import com.rooms.util.Constants.ROOM_ANNOUNCEMENT
 import com.rooms.util.Constants.SILENTLY_JOIN_INVITE_LINK
 import com.skydoves.balloon.balloon
@@ -74,7 +73,6 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Constants.ROOM_AGORA_UID
 import gg.turnip.streamer.utils.LiveEvent
 import kotlinx.android.synthetic.main.error_tryagain_state_rooms.*
 import kotlinx.android.synthetic.main.fragment_rooms_list.*
@@ -525,26 +523,27 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
         setUpClubAdapter(clubsList)
     }
 
-    private fun onMyClubsFetched(ownedClubList: List<MyClubInfo>) {
-        if (ownedClubList.isEmpty()) {
+    private fun onMyClubsFetched(myClubList: List<MyClubInfo>) {
+        if (myClubList.isEmpty()) {
             setProfileIcon(null)
             return
         }
         if (RoomPrefsUtil.getPrimaryClubId().isEmpty()) {
-            val primary = ownedClubList[0]
+            val primary = myClubList[0]
             setProfileIcon(primary.thumbnailUrl)
             saveDefaultClub(primary)
         } else {
-            val primaryClub = ownedClubList.firstOrNull { it._id == RoomPrefsUtil.getPrimaryClubId() }
+            val primaryClub = myClubList.firstOrNull { it._id == RoomPrefsUtil.getPrimaryClubId() }
             if (primaryClub  == null) {
-                val primary = ownedClubList[0]
+                val primary = myClubList[0]
                 setProfileIcon(primary.thumbnailUrl)
                 saveDefaultClub(primary)
             } else {
                 setProfileIcon(primaryClub.thumbnailUrl)
+                saveDefaultClub(primaryClub)
             }
         }
-        RoomPrefsUtil.saveClubsList(ownedClubList)
+        RoomPrefsUtil.saveClubsList(myClubList)
 
     }
 

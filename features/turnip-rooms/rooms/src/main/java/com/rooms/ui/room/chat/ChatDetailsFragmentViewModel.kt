@@ -16,6 +16,7 @@ import com.rooms.network.remote.ApiClient
 import com.rooms.service.ChatFileUploadService
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.RoomMediaUtil
+import com.rooms.util.RoomPrefsUtil
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.ui.data.UserReaction
 import gg.turnip.chat.ui.data.UserReactionValue
@@ -60,13 +61,13 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     private var chatInputViewState: RoomChatFragment.ChatInputState =
         RoomChatFragment.ChatInputState.INITIALIZED
 
+    private val userId = RoomPrefsUtil.getUserId()
+
     private val roomChatChildListener: ChildEventListener = object : ChildEventListener {
         override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
             val data = snapshot.getValue(RoomChatMessage::class.java)
             if (data != null && messages.find { it.pushKey == data.pushKey } == null) {
-                if ((data.status == "success" || data.status.isNullOrEmpty() || data.senderId == Prefs.getString(
-                        Constants.USER_ID
-                    )) && !data.deleted
+                if ((data.status == "success" || data.status.isNullOrEmpty() || data.senderId == userId) && !data.deleted
                 ) {
                     data.roomId = roomId
                     data.clubId = clubId
@@ -86,9 +87,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
             val data = snapshot.getValue(RoomChatMessage::class.java)
             data?.let { message ->
                 Log.d(TAG, "onChildChanged: $message")
-                if (data.status == "success" || data.status.isNullOrEmpty() || data.senderId == Prefs.getString(
-                        Constants.USER_ID
-                    )
+                if (data.status == "success" || data.status.isNullOrEmpty() || data.senderId == userId
                 ) {
                     message.roomId = roomId
                     message.clubId = clubId
@@ -137,7 +136,6 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     var chatEventListener: RoomChatFragment.RoomChatListener? = null
 
     private fun fetchUserReactions(data: RoomChatMessage) {
-        val userId = Prefs.getString(Constants.USER_ID, "") ?: ""
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.getUserReactionOnMessage(roomId, clubId, data.pushKey, userId) { task ->
                 val userReactions =
@@ -549,17 +547,14 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     // TODO pass reaction Id in this method and it will be generalized for all reactions.
     fun sendChatReactionLike(roomID: String?, clubId: String?, pushKey: String?) {
 
-            val userId = Prefs.getString(Constants.USER_ID, "") ?: ""
-            val userName = Prefs.getString(Constants.USER_NAME, "")
-            val profile = Prefs.getString(Constants.PROFILE_PIC, "")
             TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
                 ?.sendUserReaction(
                     roomID, clubId, pushKey ?: "", userId, UserReaction(
                         hashMapOf(
                             ":turnip_heart:" to gg.turnip.realtime.firebaseDatabase.data.UserReactionValue(
                                 ":turnip_heart:",
-                                userName,
-                                profile
+                                RoomPrefsUtil.getPrimaryClubName(),
+                                RoomPrefsUtil.getPrimaryClubIcon()
                             )
                         )
                     )
@@ -572,12 +567,10 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         clubId: String?,
         pushKey: String?
     ) {
-            val userId = Prefs.getString(Constants.USER_ID, "") ?: ""
-            val userName = Prefs.getString(Constants.USER_NAME, "")
-            val profile = Prefs.getString(Constants.PROFILE_PIC, "")
             TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
                 ?.unsendUserReaction(roomID, clubId, pushKey ?: "", userId)
     }
+
 
 
     fun getPushKeyForItem(pos: Int): String? {

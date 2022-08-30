@@ -319,9 +319,9 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private fun wireObservers() {
         viewModel.clubDetails.observe(viewLifecycleOwner, clubDetailsObserver)
 
-        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, {
+        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner) {
             onPusherRoomEvent(it.getContentIfNotHandled())
-        })
+        }
 
         viewModel.leaveClubResponse.observe(viewLifecycleOwner, Observer { state ->
             when (state) {
@@ -450,11 +450,18 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 trackOpebClubEvent()
                 checkYoutubeLinking()
                 loading_view.visibility = View.GONE
-                if (clubDetails?.owner == true) {
-                    notification_iv.visibility = View.GONE
-                } else {
-                    showOnboardingCoachmark()
+
+                clubDetails?.let {
+                    if (it.owner == true) {
+                        notification_iv.visibility = View.GONE
+                    } else {
+                        showOnboardingCoachmark()
+                    }
+                    if (it._id == RoomPrefsUtil.getPrimaryClubId()) {
+                        RoomPrefsUtil.updateClubNameProfile(it.name,it.thumbnailUrl)
+                    }
                 }
+
             }
             is Loading -> {
                 loading_view.visibility = View.VISIBLE
@@ -769,7 +776,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
     }
 
-    fun saveDefaultClub(primary: MyClubInfo) {
+    private fun saveDefaultClub(primary: MyClubInfo) {
         RoomPrefsUtil.savePrimaryClub(primary)
     }
 

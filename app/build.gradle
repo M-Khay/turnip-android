@@ -132,6 +132,7 @@ dependencies {
     implementation project(':features:turnip-rooms:rooms')
     implementation project(':core:in-app-notification')
     implementation project(':core:tunrip-mqtt')
+    implementation project(':core:turnip-media-creator')
 
     implementation "com.github.skydoves:balloon:1.2.4"
 

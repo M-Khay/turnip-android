@@ -2,12 +2,9 @@ package com.rooms.ui.home
 
 import android.Manifest
 import android.app.Activity
-import android.database.Cursor
 import android.graphics.Canvas
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.provider.MediaStore
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -39,6 +36,7 @@ import com.rooms.ui.zap.adapter.ZapBackViewHolder
 import com.rooms.ui.zap.adapter.ZapListAdapter
 import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.util.StorageUtils
+import com.rooms.util.StorageUtils.getImageIdForPath
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
@@ -271,8 +269,9 @@ class HomeAllZapListFragment : BaseNavFragment() {
                 val uri = result.data?.getStringExtra("uri")
                 Log.d(TAG, "uri: $uri")
                 uri?.let {
-                    selectedMedia = Image(System.currentTimeMillis(),"zaps_file",it)
-                    onImageSelected(File(it))
+                    selectedMedia = Image(getImageIdForPath(it),"zaps_file2",it)
+                    val file = StorageUtils.copyFileIntoFilesDir(requireContext(), selectedMedia!!.uri)
+                    onImageSelected(file)
                 }
             }
         }

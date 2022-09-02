@@ -1,10 +1,12 @@
 package com.example.turnip_media_creator.view.activity
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.database.Cursor
 import android.net.Uri
 import android.os.Bundle
+import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
 import com.example.turnip_media_creator.R
@@ -16,15 +18,13 @@ import ly.img.android.pesdk.assets.overlay.basic.OverlayPackBasic
 import ly.img.android.pesdk.assets.sticker.emoticons.StickerPackEmoticons
 import ly.img.android.pesdk.assets.sticker.shapes.StickerPackShapes
 import ly.img.android.pesdk.backend.model.EditorSDKResult
-import ly.img.android.pesdk.backend.model.state.LoadSettings
+import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
 import ly.img.android.pesdk.ui.activity.CameraPreviewBuilder
-import ly.img.android.pesdk.ui.activity.PhotoEditorBuilder
 import ly.img.android.pesdk.ui.model.state.*
 import ly.img.android.pesdk.ui.utils.PermissionRequest
 import ly.img.android.serializer._3.IMGLYFileWriter
 import java.io.File
 import java.io.IOException
-
 
 
 class MediaCreatorActivity : Activity(), PermissionRequest.Response {
@@ -65,6 +65,10 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
                 StickerPackShapes.getStickerCategory()
             )
         }
+        .configure<PhotoEditorSaveSettings> {
+            it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
+        }
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -93,26 +97,26 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
             // TODO: Do something with the result image
 
             // OPTIONAL: read the latest state to save it as a serialisation
-            val lastState = data.settingsList
-            try {
-                IMGLYFileWriter(lastState).writeJson(
-                    File(
-                    getExternalFilesDir(null),
-                    "serialisationReadyToReadWithPESDKFileReader.json"
-                )
-                )
-            } catch (e: IOException) {
-                e.printStackTrace()
-            }
+//            val lastState = data.settingsList
+//            try {
+//                IMGLYFileWriter(lastState).writeJson(
+//                    File(
+//                    getExternalFilesDir(Environment.DIRECTORY_PICTURES),
+//                    "serialisationReadyToReadWithPESDKFileReader.json"
+//                )
+//                )
+//
+//            } catch (e: IOException) {
+//                e.printStackTrace()
+//            }
+//
+//            lastState.release()
 
-            lastState.release()
 
-
-            Log.i("PESDK", "Source image is located here ${data.sourceUri}")
             Log.i("PESDK", "Result image is located here ${data.resultUri}")
 
             setResult(RESULT_OK,Intent().apply {
-                putExtra(MEDIA_PATH,data.resultUri)
+                putExtra(MEDIA_PATH,data.resultUri!!.path)
             })
             finish()
 
@@ -123,6 +127,22 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
             val sourceURI = data.sourceUri
             Log.d(TAG, "onActivityResult: ")
         }
+    }
+
+    private fun getRealPathFromUri(contentUri: Uri): String? {
+        var cursor: Cursor? = null
+         try {
+            val proj = arrayOf(MediaStore.Images.Media.DATA)
+            cursor = contentResolver.query(contentUri, proj, null, null, null)
+            val column_index: Int = cursor!!.getColumnIndexOrThrow(MediaStore.Images.Media.DATA)
+            cursor.moveToFirst()
+            return cursor.getString(column_index)
+        } catch (e : Exception) {
+            Log.e(TAG, "getRealPathFromUri: ", e)
+        }  finally {
+             cursor?.close()
+         }
+        return contentUri.path
     }
 
     companion object {

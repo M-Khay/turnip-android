@@ -1,11 +1,13 @@
 package com.rooms.ui.zap
 
 import android.Manifest
+import android.app.Activity
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
@@ -28,6 +30,7 @@ import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.club.ClubDetailsFragment
 import com.rooms.ui.club.ClubDetailsFragmentDirections
 import com.rooms.ui.club.ClubDetailsViewModel
+import com.rooms.ui.home.HomeAllZapListFragment
 import com.rooms.ui.zap.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.ui.zap.adapter.OnZapItemClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
@@ -40,6 +43,7 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.LiveEvent
+import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.fragment_zap.*
 import okhttp3.ResponseBody
@@ -56,58 +60,6 @@ open class AllZapListFragment : BaseNavFragment() {
     private var selectedZapId: String? = null
     var firstVisibleInListview: Int = 0
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        imagePickerLauncher = registerImagePicker {
-            val firstImage = it.firstOrNull() ?: return@registerImagePicker
-            selectedMedia = firstImage
-
-            val file = StorageUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
-            val mimeTypes = listOf(
-                "video/mp4",
-                "video/quicktime",
-                "video/x-msvideo",
-                "video/x-ms-wmv"
-            )
-
-            val workManager = WorkManager.getInstance(requireContext())
-            val workManagerData: Data.Builder = Data.Builder()
-            if(mimeTypes.contains(file?.mimeType)){
-                workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "video")
-                workManagerData.putString("image_uri", file?.path)
-
-            }else{
-                workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "image")
-                workManagerData.putString("image_uri", selectedMedia?.uri.toString())
-
-            }
-            if (selectedZapId == null) {
-                workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap")
-            } else {
-                workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap_back")
-                workManagerData.putString(PARENT_ZAP_ID, selectedZapId)
-                selectedZapId = null
-            }
-            workManagerData.putString("club_id", clubDetails?._id!!)
-            val workRequest = OneTimeWorkRequest.Builder(UploadZapWorker::class.java)
-                .setInputData(workManagerData.build())
-                .build()
-
-            workManager.getWorkInfoByIdLiveData(workRequest.id)
-                .observe(this.viewLifecycleOwner) { workInfo ->
-                    if (workInfo != null) {
-                        val progress = workInfo.progress
-//                        progress.
-                        val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
-                        if (value == 100) {
-                            allZapListViewMode.getAllZapList(clubDetails?._id!!)
-                        }
-                    }
-                }
-            workManager.enqueue(workRequest)
-            return@registerImagePicker
-        }
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -147,13 +99,71 @@ open class AllZapListFragment : BaseNavFragment() {
 //        rvZaps.smoothScrollBy(0,1)
     }
 
-    override fun onStop() {
-        super.onStop()
 
+    private val intentLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                val uri = result.data?.getStringExtra("uri")
+                Log.d(HomeAllZapListFragment.TAG, "uri: $uri")
+                uri?.let {
+                    selectedMedia = Image(StorageUtils.getImageIdForPath(it),"zaps_file2",it)
+                    onImageSelected()
+                }
+            }
+        }
+
+    private fun onImageSelected() {
+        val file = StorageUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
+        val mimeTypes = listOf(
+            "video/mp4",
+            "video/quicktime",
+            "video/x-msvideo",
+            "video/x-ms-wmv"
+        )
+
+        val workManager = WorkManager.getInstance(requireContext())
+        val workManagerData: Data.Builder = Data.Builder()
+        if (mimeTypes.contains(file?.mimeType)) {
+            workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "video")
+            workManagerData.putString("image_uri", file?.path)
+
+        } else {
+            workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "image")
+            workManagerData.putString("image_uri", selectedMedia?.uri.toString())
+        }
+        if (selectedZapId == null) {
+            workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap")
+        } else {
+            workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap_back")
+            workManagerData.putString(PARENT_ZAP_ID, selectedZapId)
+            selectedZapId = null
+        }
+        workManagerData.putString("club_id", arguments?.getString("clubId") ?: "")
+        val workRequest = OneTimeWorkRequest.Builder(UploadZapWorker::class.java)
+            .setInputData(workManagerData.build())
+            .build()
+
+        workManager.getWorkInfoByIdLiveData(workRequest.id)
+            .observe(this.viewLifecycleOwner) { workInfo ->
+                if (workInfo != null) {
+                    val progress = workInfo.progress
+                    //                        progress.
+                    val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
+                    if (value == 100) {
+                        allZapListViewMode.getAllZapList(arguments?.getString("clubId") ?: "")
+                    }
+                }
+            }
+        workManager.enqueue(workRequest)
     }
+
+    fun launchZapMediaCreator() {
+        TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)?.launchZapMediaCreator(intentLauncher,requireActivity())
+    }
+
     private fun wireListener() {
         createZapFAB.setOnClickListener {
-            openImagePickerView()
+            launchZapMediaCreator()
         }
     }
 
@@ -186,7 +196,8 @@ open class AllZapListFragment : BaseNavFragment() {
 //            rvZaps.scrollToPosition(0)
 
             selectedZapId = data._id
-            openImagePickerView()
+            launchZapMediaCreator()
+
 
             // get upload Urls
             // after getting uploadUrls upload Images on them
@@ -251,52 +262,6 @@ open class AllZapListFragment : BaseNavFragment() {
 
 
         }
-
-    private fun openImagePickerView() {
-        if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
-                requireContext(),
-                listOf(
-                    Manifest.permission.READ_EXTERNAL_STORAGE,
-                    Manifest.permission.WRITE_EXTERNAL_STORAGE
-                )
-            )
-        ) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                PermissionHelper.requestPermissions(
-                    requireParentFragment().requireParentFragment(),
-                    listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
-                    PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
-                ) {
-                    PermissionConfirmationDialog.getInstance(
-                        "Require Read External Storage permission to let you select thumbnail image from your phone",
-                        it
-                    ).show(
-                        requireParentFragment().requireParentFragment().childFragmentManager,
-                        "Permission Dialog"
-                    )
-                }
-            }
-        } else {
-
-            imagePickerLauncher?.launch(
-                ImagePickerConfig {
-                    theme = R.style.ImageSelectorTheme
-                    mode = ImagePickerMode.SINGLE
-                    returnMode =
-                        ReturnMode.NONE // set whether pick action or camera action should return immediate result or not. Only works in single mode for image picker
-                    isFolderMode = true // set folder mode (false by default)
-                    folderTitle = "Folder" // folder selection title
-                    imageTitle = "Tap to select" // image selection title
-                    doneButtonText = "DONE"
-                    isShowCamera = false
-                    isIncludeVideo = true
-                    isIncludeAnimation = true
-
-                    // done button text
-                }
-            )
-        }
-    }
 
 //    var viewIsVisible = true
 //    var scrolledDistance: Int = 0

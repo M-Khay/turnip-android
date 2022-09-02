@@ -62,18 +62,9 @@ class HomeAllZapListFragment : BaseNavFragment() {
 
 //    val arguments by navArgs<HomeAllZapListFragmentArgs>()
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        imagePickerLauncher = registerImagePicker {
-            val firstImage = it.firstOrNull() ?: return@registerImagePicker
-            selectedMedia = firstImage
-            val file = StorageUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
-            onImageSelected(file)
-            return@registerImagePicker
-        }
-    }
 
-    private fun onImageSelected(file: File?) {
+    private fun onImageSelected() {
+        val file = StorageUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
         val mimeTypes = listOf(
             "video/mp4",
             "video/quicktime",
@@ -270,8 +261,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
                 Log.d(TAG, "uri: $uri")
                 uri?.let {
                     selectedMedia = Image(getImageIdForPath(it),"zaps_file2",it)
-                    val file = StorageUtils.copyFileIntoFilesDir(requireContext(), selectedMedia!!.uri)
-                    onImageSelected(file)
+                    onImageSelected()
                 }
             }
         }
@@ -282,13 +272,17 @@ class HomeAllZapListFragment : BaseNavFragment() {
         }
         createZapFAB.setOnClickListener {
             //openImagePickerView()
-            TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)?.launchZapMediaCreator(intentLauncher,requireActivity())
+            launchZapMediaCreator()
         }
 
         zap_list_swipe_container.setOnRefreshListener {
             forceRefresh = true
             allZapListViewMode.getAllZapList(arguments?.getString("clubId") ?: "")
         }
+    }
+
+    fun launchZapMediaCreator() {
+        TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)?.launchZapMediaCreator(intentLauncher,requireActivity())
     }
 
     private fun wireObserver() {
@@ -373,7 +367,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
 //            rvZaps.scrollToPosition(0)
 
             selectedZapId = data._id
-            openImagePickerView()
+            launchZapMediaCreator()
 
             // get upload Urls
             // after getting uploadUrls upload Images on them

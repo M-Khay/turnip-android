@@ -6,6 +6,9 @@ import androidx.databinding.library.baseAdapters.BR
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.PlayerView
 import com.rooms.network.data.zap2.ZapDetails
+import gg.turnip.chat.ui.data.Reactions
+import gg.turnip.chat.ui.interfaces.OnItemClickListener
+import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
 
 class ZapHeaderViewHolder (viewDataBinding: ViewDataBinding) :
     ZapBaseViewHolder(viewDataBinding) {
@@ -16,37 +19,27 @@ class ZapHeaderViewHolder (viewDataBinding: ViewDataBinding) :
         binding.setVariable(BR.zapDetails, data)
     }
 
+    override fun showAllReactionsList() {
+        TODO("Not yet implemented")
+    }
+
+    override fun setEmojiReaction(
+        reactionList: List<Reactions>,
+        emojiReactionClickListener: OnItemClickListener<String>,
+        emojiReactionLongClickListener: OnItemLongClickListener<String>
+    ) {
+        TODO("Not yet implemented")
+    }
+
     override fun getZapView(): View {
         return binding.root
     }
 
-    override fun playVideo(data: ZapDetails) {
-    }
+
 
     override fun pauseVideo() {
     }
 
-    override fun removeOriginalVideoView(playerView: PlayerView) {
-        TODO("Not yet implemented")
-    }
 
-    override fun addOriginalVideoView(playerView: PlayerView, videoPlayer: SimpleExoPlayer) {
-        TODO("Not yet implemented")
-    }
 
-    override fun removeZapBackVideoView(
-        originalPlayerView: PlayerView,
-        zapBackPlayerView: PlayerView
-    ) {
-        TODO("Not yet implemented")
-    }
-
-    override fun addZapBackVideoView(
-        originalPlayerView: PlayerView,
-        zapBackPlayerView: PlayerView,
-        originalVideoPlayer: SimpleExoPlayer,
-        zapBackVideoPlayer: SimpleExoPlayer
-    ) {
-        TODO("Not yet implemented")
-    }
 }

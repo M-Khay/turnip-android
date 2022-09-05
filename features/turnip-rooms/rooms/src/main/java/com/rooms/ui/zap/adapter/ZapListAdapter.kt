@@ -5,17 +5,28 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.gms.tasks.OnCompleteListener
+import com.google.firebase.database.DataSnapshot
 import com.rooms.network.data.zap2.ZapBackDetails
 import com.rooms.network.data.zap2.ZapDetails
+import com.rooms.network.data.zap2.ZapReactions
+import com.rooms.ui.main.TAG
+import gg.turnip.chat.ui.data.Reactions
+import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.realtime.TurnipRealTimeApi
+import gg.turnip.streamer.utils.Log
 
 class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
 
     private val zapList: MutableList<ZapDetails> = mutableListOf<ZapDetails>()
+
     private var zapBackClickListener: OnZapItemClickListener<ZapDetails>? = null
     private var viewOriginalZapListener: OnZapItemClickListener<ZapDetails>? = null
     private var viewZapBackClickListener: OnZapItemClickListener<ZapDetails>? = null
     private var viewZapOptionsClickListener: OnZapItemClickListener<ZapDetails>? = null
     private var viewZapDepthClickListener: OnZapItemClickListener<ZapDetails>? = null
+
+    private val zapReactionsMap: MutableMap<String, ZapReactions> = mutableMapOf()
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ZapBaseViewHolder {
         val inflater = LayoutInflater.from(parent.context)
@@ -82,9 +93,32 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
     }
 
     override fun onBindViewHolder(holderOriginal: ZapBaseViewHolder, position: Int) {
+        val detailsFetched = zapReactionsMap[zapList[position]._id]
+        if (detailsFetched == null) {
+            fetchZapReactions(zapList[position])
+        } else {
+            zapList[position].zapAllReactions = detailsFetched.reactions
+            val allReactions =
+                zapList[position].zapAllReactions.toList().map { Reactions(it.first, it.second) }
+
+            holderOriginal.setEmojiReaction(allReactions,
+                { _, _, _ ->
+                    holderOriginal.showAllReactionsList()
+                }, { _, _, _ ->
+
+                }
+            )
+        }
         holderOriginal.bind(zapList[position])
     }
 
+    private fun fetchZapReactions(zapDetails: ZapDetails) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.getAllReactionsOnZap(
+            zapDetails.clubId, zapDetails._id,
+            zapAllReactionCompleteListener
+
+        )
+    }
 
 
     override fun getItemCount(): Int {
@@ -93,8 +127,8 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
 
 
     @SuppressLint("NotifyDataSetChanged")
-    fun setZapList(zapList: List<ZapDetails>, forceRefresh :Boolean =false) {
-        if(this.zapList.isEmpty() || forceRefresh) {
+    fun setZapList(zapList: List<ZapDetails>, forceRefresh: Boolean = false) {
+        if (this.zapList.isEmpty() || forceRefresh) {
             this.zapList.clear()
             this.zapList.addAll(zapList)
             notifyDataSetChanged()
@@ -134,6 +168,25 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
         this.viewZapDepthClickListener = viewZapDepthClickListener
     }
 
+    private val zapAllReactionCompleteListener: OnCompleteListener<DataSnapshot> =
+        OnCompleteListener<DataSnapshot> { zapReactionData ->
+            try {
+                Log.d(TAG, "poll info: $zapReactionData")
+                zapReactionData.result?.getValue(ZapReactions::class.java)?.let { info ->
+                    zapReactionsMap[info._id] = info
+                    notifyOnZapReactionFetched(info)
+                }
+            } catch (e: java.lang.Exception) {
+                Log.e(TAG, "populateSelectedResponseForPollId: ", e)
+            }
+        }
+
+    private fun notifyOnZapReactionFetched(info: ZapReactions) {
+        val index = zapList.indexOfFirst { it._id == info._id }
+        if (index > -1) {
+            notifyItemChanged(index)
+        }
+    }
 
 }
 

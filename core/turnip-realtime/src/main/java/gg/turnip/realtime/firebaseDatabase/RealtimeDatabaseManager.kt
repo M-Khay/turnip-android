@@ -706,6 +706,14 @@ class RealtimeDatabaseManager {
         getZapPath(clubId, zapId)?.ref?.get()?.addOnCompleteListener(completionListener)
     }
 
+    fun getAllReactionsOnZap(
+        clubId: String,
+        zapId: String,
+        completionListener: OnCompleteListener<DataSnapshot>
+    ) {
+        getZapPath(clubId, zapId)?.ref?.get()?.addOnCompleteListener(completionListener)
+    }
+
     fun getAllReactionsOnMessage(roomID: String?, clubId: String?, pushKey: String, completionListener: OnCompleteListener<DataSnapshot>) {
 
         if(roomID!=null && clubId!=null){

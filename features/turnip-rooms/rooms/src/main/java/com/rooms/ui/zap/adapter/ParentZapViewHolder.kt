@@ -7,21 +7,25 @@ import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.PlayerView
 import com.rooms.network.data.zap2.ZapDetails
 import com.rooms.ui.widget.zapView.TurnipParentZapView
+import gg.turnip.chat.ui.data.Reactions
+import gg.turnip.chat.ui.interfaces.OnItemClickListener
+import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
+import gg.turnip.chat.ui.widgets.EmojiReactionListView
 import kotlinx.android.synthetic.main.tp_parent_zap_view.view.*
 
 class ParentZapViewHolder(viewDataBinding: ViewDataBinding) :
     ZapBaseViewHolder(viewDataBinding) {
 
+    private val emojiReactionListView: EmojiReactionListView
     val binding: ViewDataBinding = viewDataBinding
     val rootView: TurnipParentZapView = binding.root as TurnipParentZapView
 
     init {
-//        clickableViewMap.
         clickableViewMap[ZapViewClickableIdentifiers.PostZapBack.name] = rootView.zap_back
         clickableViewMap[ZapViewClickableIdentifiers.ViewZapBack.name] = rootView.zapContainer
         clickableViewMap[ZapViewClickableIdentifiers.ViewZapOptions.name] =
             rootView.deleteZapContainer
-//        clickableViewMap[ZapViewClickableIdentifiers.ViewZapDepth.name] = rootView.zapDepth
+        emojiReactionListView = rootView.rvZapEmojiReactionList
     }
 
 
@@ -29,38 +33,36 @@ class ParentZapViewHolder(viewDataBinding: ViewDataBinding) :
         binding.setVariable(BR.zapDetails, data)
     }
 
+    override fun showAllReactionsList() {
+       rootView.showAllReactionsList()
+    }
+
+    override fun setEmojiReaction(
+        reactionList: List<Reactions>,
+        emojiReactionClickListener: OnItemClickListener<String>,
+        emojiReactionLongClickListener: OnItemLongClickListener<String>
+    ) {
+        emojiReactionListView.setReactionList(reactionList)
+        emojiReactionListView.setEmojiReactionClickListener(emojiReactionClickListener)
+        emojiReactionListView.setEmojiReactionLongClickListener(emojiReactionLongClickListener)
+    }
+
 
     override fun getZapView(): View {
         return rootView
-    }
-
-    override fun playVideo(data: ZapDetails) {
-        rootView.playVideo()
     }
 
     override fun pauseVideo() {
         rootView.pauseVideo()
     }
 
-    override fun removeOriginalVideoView(playerView: PlayerView) {
+    fun removeOriginalVideoView(playerView: PlayerView) {
         rootView.removeVideoView(playerView)
     }
 
-    override fun addOriginalVideoView(playerView: PlayerView, videoPlayer:SimpleExoPlayer) {
-        rootView.addVideoView(playerView,videoPlayer)
+    fun addOriginalVideoView(playerView: PlayerView, videoPlayer: SimpleExoPlayer) {
+        rootView.addVideoView(playerView, videoPlayer)
     }
 
-    override fun removeZapBackVideoView(
-        originalPlayerView: PlayerView,
-        zapBackPlayerView: PlayerView
-    ) {
-    }
 
-    override fun addZapBackVideoView(
-        originalPlayerView: PlayerView,
-        zapBackPlayerView: PlayerView,
-        originalVideoPlayer: SimpleExoPlayer,
-        zapBackVideoPlayer: SimpleExoPlayer
-    ) {
-    }
 }

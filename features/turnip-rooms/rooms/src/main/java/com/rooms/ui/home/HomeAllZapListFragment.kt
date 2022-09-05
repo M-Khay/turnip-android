@@ -274,6 +274,9 @@ class HomeAllZapListFragment : BaseNavFragment() {
         allZapListViewMode.allZapList.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ZapListForClubResponse> -> {
+                    it.data.data.zaps.forEach {
+                        Log.d("m",it._id)
+                    }
                     zap_list_swipe_container.isRefreshing = false
                     rvZaps.pauseAllVideoPlayer()
                     rvZaps.resetVideoPlayer()

@@ -7,6 +7,9 @@ import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.PlayerView
 import com.rooms.network.data.zap2.ZapDetails
 import com.rooms.ui.widget.zapView.TurnipGrandParentZapView
+import gg.turnip.chat.ui.data.Reactions
+import gg.turnip.chat.ui.interfaces.OnItemClickListener
+import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
 import kotlinx.android.synthetic.main.turnip_grand_parent_zap_view.view.*
 
 class GrandParentZapViewHolder (viewDataBinding: ViewDataBinding) :
@@ -25,37 +28,25 @@ class GrandParentZapViewHolder (viewDataBinding: ViewDataBinding) :
         binding.setVariable(BR.zapDetails, data)
     }
 
+    override fun showAllReactionsList() {
+        TODO("Not yet implemented")
+    }
+
+    override fun setEmojiReaction(
+        reactionList: List<Reactions>,
+        emojiReactionClickListener: OnItemClickListener<String>,
+        emojiReactionLongClickListener: OnItemLongClickListener<String>
+    ) {
+        TODO("Not yet implemented")
+    }
+
     override fun getZapView(): View {
     return rootView
     }
 
-    override fun playVideo(data: ZapDetails) {
-    }
-
     override fun pauseVideo() {
+//        TODO("Not yet implemented")
     }
 
-    override fun removeOriginalVideoView(playerView: PlayerView) {
-        TODO("Not yet implemented")
-    }
 
-    override fun addOriginalVideoView(playerView: PlayerView, videoPlayer: SimpleExoPlayer) {
-        TODO("Not yet implemented")
-    }
-
-    override fun removeZapBackVideoView(
-        originalPlayerView: PlayerView,
-        zapBackPlayerView: PlayerView
-    ) {
-        TODO("Not yet implemented")
-    }
-
-    override fun addZapBackVideoView(
-        originalPlayerView: PlayerView,
-        zapBackPlayerView: PlayerView,
-        originalVideoPlayer: SimpleExoPlayer,
-        zapBackVideoPlayer: SimpleExoPlayer
-    ) {
-        TODO("Not yet implemented")
-    }
 }

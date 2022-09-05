@@ -52,30 +52,13 @@ class TurnipParentZapView @JvmOverloads constructor(
         override fun onLoadingChanged(isLoading: Boolean) {}
         override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
             when (playbackState) {
-                Player.STATE_BUFFERING -> {
-//                    if (progressBar != null) {
-//                        progressBar.setVisibility(VISIBLE)
-//                    }
-                }
+                Player.STATE_BUFFERING -> {}
                 Player.STATE_ENDED -> {
-//                    Log.d(
-//                        com.example.exoplayer.utils.ExoPlayerRecyclerView.TAG,
-//                        "onPlayerStateChanged: Video ended."
-//                    )
                     originalZapVideoPlayer?.seekTo(0)
                 }
                 Player.STATE_IDLE -> {}
                 Player.STATE_READY -> {
-                    Log.e(
-                        "VideoPlayer",
-                        "OriginalZapVideo onPlayerStateChanged: Ready to play."
-                    )
-//                    if (progressBar != null) {
-//                        progressBar.setVisibility(GONE)
-//                    }
-//                    if (!isVideoViewAdded) {
                     startShowingVideo()
-//                    }
                 }
                 else -> {}
             }
@@ -102,8 +85,6 @@ class TurnipParentZapView @JvmOverloads constructor(
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
-//        originalZapVideoPlayer?.playWhenReady = false
-        destroyVideoPlayer()
     }
 
 
@@ -115,11 +96,6 @@ class TurnipParentZapView @JvmOverloads constructor(
         return binding.root
     }
 
-    private fun destroyVideoPlayer() {
-//        originalZapVideoPlayer?.stop()
-//        originalZapVideoPlayer?.release()
-//        originalZapVideoPlayer = null
-    }
 
     override fun drawZap(zapDetails: ZapDetails) {
         val parentZapDetails = zapDetails as ParentZapDetails
@@ -149,7 +125,6 @@ class TurnipParentZapView @JvmOverloads constructor(
                 .into(binding.deletedZapView)
             binding.deletedZapView.visibility = View.VISIBLE
             binding.imageOriginalZap.visibility = View.GONE
-//            binding.videoOriginalZapView.visibility = View.GONE
             binding.ThumbnailImageOriginalZapView.visibility = View.GONE
             binding.mediaContainer.visibility = View.GONE
             binding.zapBack.visibility = View.GONE
@@ -162,7 +137,6 @@ class TurnipParentZapView @JvmOverloads constructor(
                         .transform(CenterCrop(), RoundedCorners(48))
                         .into(binding.imageOriginalZap)
                     binding.imageOriginalZap.visibility = View.VISIBLE
-//                    binding.videoOriginalZapView.visibility = View.GONE
                     binding.mediaContainer.visibility = View.GONE
                     binding.ThumbnailImageOriginalZapView.visibility = View.GONE
                 }
@@ -171,34 +145,15 @@ class TurnipParentZapView @JvmOverloads constructor(
                     Glide.with(context).load(zapDetails.fileUrl)
                         .transform(CenterCrop(), RoundedCorners(48))
                         .into(binding.ThumbnailImageOriginalZapView)
-//                    binding.videoOriginalZapView.visibility = View.VISIBLE
                     binding.mediaContainer.visibility = View.GONE
                     binding.ThumbnailImageOriginalZapView.visibility = View.VISIBLE
                     binding.imageOriginalZap.visibility = View.GONE
-//                    initializeOriginalZapPlayer(zapDetails.fileUrl)
                 }
             }
 
         }
 
     }
-
-//    private fun initializeOriginalZapPlayer(fileUrl: String) {
-//        if (originalZapVideoPlayer == null) {
-//            originalZapVideoPlayer = SimpleExoPlayer.Builder(this.context).build()
-//            videoOriginalZapView?.player = originalZapVideoPlayer
-//            buildMediaSource(fileUrl)?.let {
-//                originalZapVideoPlayer?.prepare(it)
-//            }
-//        }
-//    }
-//
-//    private fun buildMediaSource(fileUrl: String): MediaSource? {
-//        val dataSourceFactory = DefaultDataSourceFactory(this.context, "sample")
-//        return ProgressiveMediaSource.Factory(dataSourceFactory)
-//            .createMediaSource(Uri.parse(fileUrl))
-//    }
-
 
     private fun wireListeners() {
         binding.zapOptions.setOnClickListener {
@@ -244,23 +199,12 @@ class TurnipParentZapView @JvmOverloads constructor(
     fun removeVideoView(playerView: PlayerView) {
         originalZapVideoPlayer?.removeListener(originalPlayerEventListener)
         binding.mediaContainer.removeView(playerView)
-//        originalZapVideoPlayer?.playWhenReady = false
         binding.mediaContainer.visibility = View.GONE
         binding.ThumbnailImageOriginalZapView.visibility = View.VISIBLE
     }
 
 
     fun addVideoView(playerView: PlayerView, videoPlayer: SimpleExoPlayer) {
-//        if(parentZapDetails?.contentType == "video"){
-//            binding.mediaContainer.visibility = View.VISIBLE
-//            binding.ThumbnailImageOriginalZapView.visibility = View.GONE
-//        }else{
-//            binding.mediaContainer.visibility = View.GONE
-//            binding.imageOriginalZap.visibility = View.VISIBLE
-//            binding.ThumbnailImageOriginalZapView.visibility = View.GONE
-//        }
-//        binding.mediaContainer.visibility = View.VISIBLE
-//        binding.ThumbnailImageOriginalZapView.visibility = View.GONE
         originalZapVideoPlayer = videoPlayer
         binding.mediaContainer.addView(playerView)
         playerView.player = originalZapVideoPlayer
@@ -294,5 +238,8 @@ class TurnipParentZapView @JvmOverloads constructor(
 //        originalZapVideoPlayer?.playWhenReady = false
     }
 
+    fun showAllReactionsList(){
+        TODO("Not yet implemented")
+    }
 
 }

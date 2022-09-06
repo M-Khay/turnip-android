@@ -39,7 +39,7 @@ class ClubSelectBottomsheet(val selectedClubID : String?) : BottomSheetDialogFra
             dismiss()
         }
 
-        val sourceString = "<b>${getString(R.string.want_to_create_new_club)}</b>${getString(R.string.drop_us_a_mail)}"
+        val sourceString = "<b>${getString(R.string.want_to_create_new_club)}</b> ${getString(R.string.drop_us_a_mail)}"
         disclaimer.text = Html.fromHtml(sourceString)
 
         populateClubList()

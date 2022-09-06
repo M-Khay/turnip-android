@@ -398,5 +398,7 @@
     <string name="drop_us_a_mail"> Simply drop us a 💌 mail at hello@turnip.gg</string>
     <string name="club_position_coachmark">The Clubs you own can now be found here.</string>
     <string name="explore_my_clubs"> Tap to explore 👆🏼</string>
+    <string name="most_selected_club"> Your most used Club is selected by default. </string>
+    <string name="tap_to_switch_club"> Tap here to switch between clubs.👆🏼</string>
 
 </resources>

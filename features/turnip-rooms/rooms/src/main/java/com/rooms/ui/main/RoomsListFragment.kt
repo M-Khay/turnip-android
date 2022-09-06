@@ -41,6 +41,7 @@ import com.rooms.network.data.roomhome.*
 import com.rooms.service.RoomService
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
+import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.*
 import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.coachmark.ClubOnboardingCoachmark
@@ -86,7 +87,7 @@ import kotlinx.android.synthetic.main.fragment_rooms_list.*
 import kotlinx.android.synthetic.main.rooms_login_signpu_view.*
 import kotlinx.android.synthetic.main.rooms_login_signup_footer_view.*
 
-class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListener,
+class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelectedListener,
     ClubListAdapter.ClubListItemSelectedListener,
     AppEventListener, CreateNewRoomDialogFragment.CreateNewRoomListener {
 
@@ -518,20 +519,6 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
         }
     }
 
-    /**
-     * shows simple text-coachmark
-     * pass either a spanned string or simple text
-     */
-    private fun showSimpleTextCoachmark(key: String, textSpanned: Spanned?,textString : String?, viewToShowBottomOf: View) {
-        if ((Coachmark.showCoachmark(key) || true) && isVisible) {
-            val coachmark by balloon(SimpleTextCoachmark::class)
-            coachmark?.getContentView()?.findViewById<TextView>(R.id.simple_text_tv)?.let {
-                it.text = textSpanned ?: textString
-            }
-                coachmark?.showAlignBottom(viewToShowBottomOf,0,dpToPixel(8,requireContext()))
-        }
-    }
-
     private fun populateClubList() {
         val clubsList = mutableListOf<Club>()
         ownedClubList.clear()
@@ -565,9 +552,9 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
             }
         }
         RoomPrefsUtil.saveClubsList(myClubList)
-        if (ShowFeatureCoachmark.showNewFeatureCoachmark(FEATURE_NAME.COACHMARK_PROFILE_ICON) || true) {
+        if (ShowFeatureCoachmark.showNewFeatureCoachmark(FEATURE_NAME.COACHMARK_PROFILE_ICON)) {
             val sourceString = "${getString(R.string.club_position_coachmark)}<b>${getString(R.string.explore_my_clubs)}</b>"
-            showSimpleTextCoachmark(COACHMARK_CLUB_PROFILE_HOME,Html.fromHtml(sourceString),null,ivProfile)
+            showSimpleTextCoachmark(Html.fromHtml(sourceString),null,ivProfile)
         }
     }
 

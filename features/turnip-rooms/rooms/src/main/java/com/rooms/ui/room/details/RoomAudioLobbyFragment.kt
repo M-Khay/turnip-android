@@ -126,7 +126,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             inviteUsingLink()
         }
         initializeRoomAdapter(null,null,null)
-        if (ShowFeatureCoachmark.showNewFeatureCoachmark(FEATURE_NAME.BOTTOMSHEET_PROFILE_ONBOARDING) || true) {
+        if (ShowFeatureCoachmark.showNewFeatureCoachmark(FEATURE_NAME.BOTTOMSHEET_PROFILE_ONBOARDING)) {
             showClubProfileOnboarding()
         }
     }

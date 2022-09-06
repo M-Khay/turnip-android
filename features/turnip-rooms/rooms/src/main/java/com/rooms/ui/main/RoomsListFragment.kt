@@ -5,6 +5,8 @@ import android.content.res.ColorStateList
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.Html
+import android.text.Spanned
 import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
@@ -39,12 +41,16 @@ import com.rooms.network.data.roomhome.*
 import com.rooms.service.RoomService
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
+import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.*
 import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.coachmark.ClubOnboardingCoachmark
 import com.rooms.ui.coachmark.RoomOnboardingCoachMark
+import com.rooms.ui.coachmark.SimpleTextCoachmark
 import com.rooms.ui.inAppNotification.InsideRoomHeaderNotificationView
 import com.rooms.ui.inAppNotification.LoginSuccessFloatingNotificationView
+import com.rooms.ui.onboarding.FEATURE_NAME
+import com.rooms.ui.onboarding.ShowFeatureCoachmark
 import com.rooms.ui.room.polls.PollBottomsheetViewModel
 import com.rooms.ui.room.polls.PollSelectionListener
 import com.rooms.ui.signInDialog.SignInDialogFragment
@@ -52,8 +58,10 @@ import com.rooms.util.*
 import com.rooms.util.Analytics.DRAW_ANNOUNCEMENT
 import com.rooms.util.Analytics.OPEN_ANNOUNCEMENT
 import com.rooms.util.Analytics.RUN_CLUBS_OPEN_ANNOUNCEMENT
+import com.rooms.util.AudioRoomCommonUtils.dpToPixel
 import com.rooms.util.Coachmark
 import com.rooms.util.Coachmark.COACHMARK_1_ROOM_ONBOARDING
+import com.rooms.util.Coachmark.COACHMARK_CLUB_PROFILE_HOME
 import com.rooms.util.Constants.INVITE_LINK_CODE
 import com.rooms.util.Constants.IS_CLUB_INVITE
 import com.rooms.util.Constants.ROOM_ANNOUNCEMENT
@@ -79,7 +87,7 @@ import kotlinx.android.synthetic.main.fragment_rooms_list.*
 import kotlinx.android.synthetic.main.rooms_login_signpu_view.*
 import kotlinx.android.synthetic.main.rooms_login_signup_footer_view.*
 
-class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListener,
+class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelectedListener,
     ClubListAdapter.ClubListItemSelectedListener,
     AppEventListener, CreateNewRoomDialogFragment.CreateNewRoomListener {
 
@@ -544,7 +552,10 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
             }
         }
         RoomPrefsUtil.saveClubsList(myClubList)
-
+        if (ShowFeatureCoachmark.showNewFeatureCoachmark(FEATURE_NAME.COACHMARK_PROFILE_ICON)) {
+            val sourceString = "${getString(R.string.club_position_coachmark)}<b>${getString(R.string.explore_my_clubs)}</b>"
+            showSimpleTextCoachmark(Html.fromHtml(sourceString),null,ivProfile)
+        }
     }
 
     fun saveDefaultClub(primary: MyClubInfo) {

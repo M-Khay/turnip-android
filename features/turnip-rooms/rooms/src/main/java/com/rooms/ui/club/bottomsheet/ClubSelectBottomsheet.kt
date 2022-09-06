@@ -1,6 +1,8 @@
 package com.rooms.ui.club.bottomsheet
 
+import android.annotation.SuppressLint
 import android.os.Bundle
+import android.text.Html
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -37,10 +39,13 @@ class ClubSelectBottomsheet(val selectedClubID : String?) : BottomSheetDialogFra
             dismiss()
         }
 
+        val sourceString = "<b>${getString(R.string.want_to_create_new_club)}</b>${getString(R.string.drop_us_a_mail)}"
+        disclaimer.text = Html.fromHtml(sourceString)
+
         populateClubList()
     }
 
-
+    @SuppressLint("NotifyDataSetChanged")
     private fun onClubChecked(club : MyClubInfo?) {
         if (club != null) {
             if (selectedClubID != club._id) {

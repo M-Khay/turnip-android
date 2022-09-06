@@ -38,6 +38,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/twenty_four_dp"
+            android:orientation="vertical"
             android:maxHeight="600dp">
 
             <androidx.recyclerview.widget.RecyclerView
@@ -45,6 +46,18 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/eight_dp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/one_dp"
+                android:background="@drawable/sb_line_divider_dark"/>
+
+            <TextView
+                android:id="@+id/disclaimer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/Rubik12spWhiteNormal"
+                android:layout_marginTop="@dimen/twelve_dp"/>
 
         </LinearLayout>
 

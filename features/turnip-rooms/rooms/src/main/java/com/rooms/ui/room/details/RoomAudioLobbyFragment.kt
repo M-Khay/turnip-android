@@ -33,26 +33,25 @@ import com.rooms.service.event.*
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.*
 import com.rooms.ui.main.RoomSharedViewModel
+import com.rooms.ui.onboarding.FEATURE_NAME
+import com.rooms.ui.onboarding.ShowFeatureCoachmark
+import com.rooms.ui.onboarding.club.NewClubProfileIntroBottomSheet
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.ui.room.details.raisedhand.RaisedHandAdapter
 import com.rooms.ui.room.details.raisedhand.RaisedHandBottomSheet
 import com.rooms.ui.room.dialog.AddWatchPartyDialogFragment
-import com.rooms.ui.room.dialog.LeaveRoomDialogFragment
 import com.rooms.ui.room.report.ReportUserDialogFragment
 import com.rooms.ui.room.report.RoomUserReportFragment
-import com.rooms.ui.room.roomreactions.RoomActionOptions
 import com.rooms.ui.room.roomreactions.RoomReactions
 import com.rooms.ui.room.roomreactions.RoomReactionsPopUp
 import com.rooms.util.Analytics
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.AudioRoomCommonUtils.clientRole
 import com.rooms.util.AudioRoomCommonUtils.isAdminOrOwner
-import com.rooms.util.RoomCommonUtil
 import com.rooms.util.RoomPrefsUtil.getUID
 import com.rooms.util.RoomPrefsUtil.getUserId
 import com.skydoves.balloon.Balloon
-import com.skydoves.balloon.balloon
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -127,6 +126,13 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             inviteUsingLink()
         }
         initializeRoomAdapter(null,null,null)
+        if (ShowFeatureCoachmark.showNewFeatureCoachmark(FEATURE_NAME.BOTTOMSHEET_PROFILE_ONBOARDING) || true) {
+            showClubProfileOnboarding()
+        }
+    }
+
+    private fun showClubProfileOnboarding() {
+        NewClubProfileIntroBottomSheet.newInstance().show(childFragmentManager,NewClubProfileIntroBottomSheet::class.java.simpleName)
     }
 
     private fun setUpReactionView() {

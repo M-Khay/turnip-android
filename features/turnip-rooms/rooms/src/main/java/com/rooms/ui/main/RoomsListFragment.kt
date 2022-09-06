@@ -5,6 +5,8 @@ import android.content.res.ColorStateList
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.Html
+import android.text.Spanned
 import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
@@ -43,8 +45,11 @@ import com.rooms.ui.bottomSheetDialog.*
 import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.coachmark.ClubOnboardingCoachmark
 import com.rooms.ui.coachmark.RoomOnboardingCoachMark
+import com.rooms.ui.coachmark.SimpleTextCoachmark
 import com.rooms.ui.inAppNotification.InsideRoomHeaderNotificationView
 import com.rooms.ui.inAppNotification.LoginSuccessFloatingNotificationView
+import com.rooms.ui.onboarding.FEATURE_NAME
+import com.rooms.ui.onboarding.ShowFeatureCoachmark
 import com.rooms.ui.room.polls.PollBottomsheetViewModel
 import com.rooms.ui.room.polls.PollSelectionListener
 import com.rooms.ui.signInDialog.SignInDialogFragment
@@ -52,8 +57,10 @@ import com.rooms.util.*
 import com.rooms.util.Analytics.DRAW_ANNOUNCEMENT
 import com.rooms.util.Analytics.OPEN_ANNOUNCEMENT
 import com.rooms.util.Analytics.RUN_CLUBS_OPEN_ANNOUNCEMENT
+import com.rooms.util.AudioRoomCommonUtils.dpToPixel
 import com.rooms.util.Coachmark
 import com.rooms.util.Coachmark.COACHMARK_1_ROOM_ONBOARDING
+import com.rooms.util.Coachmark.COACHMARK_CLUB_PROFILE_HOME
 import com.rooms.util.Constants.INVITE_LINK_CODE
 import com.rooms.util.Constants.IS_CLUB_INVITE
 import com.rooms.util.Constants.ROOM_ANNOUNCEMENT
@@ -511,6 +518,20 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
         }
     }
 
+    /**
+     * shows simple text-coachmark
+     * pass either a spanned string or simple text
+     */
+    private fun showSimpleTextCoachmark(key: String, textSpanned: Spanned?,textString : String?, viewToShowBottomOf: View) {
+        if ((Coachmark.showCoachmark(key) || true) && isVisible) {
+            val coachmark by balloon(SimpleTextCoachmark::class)
+            coachmark?.getContentView()?.findViewById<TextView>(R.id.simple_text_tv)?.let {
+                it.text = textSpanned ?: textString
+            }
+                coachmark?.showAlignBottom(viewToShowBottomOf,0,dpToPixel(8,requireContext()))
+        }
+    }
+
     private fun populateClubList() {
         val clubsList = mutableListOf<Club>()
         ownedClubList.clear()
@@ -544,7 +565,10 @@ class RoomsListFragment : Fragment(), RoomListAdapter.RoomListItemSelectedListen
             }
         }
         RoomPrefsUtil.saveClubsList(myClubList)
-
+        if (ShowFeatureCoachmark.showNewFeatureCoachmark(FEATURE_NAME.COACHMARK_PROFILE_ICON) || true) {
+            val sourceString = "${getString(R.string.club_position_coachmark)}<b>${getString(R.string.explore_my_clubs)}</b>"
+            showSimpleTextCoachmark(COACHMARK_CLUB_PROFILE_HOME,Html.fromHtml(sourceString),null,ivProfile)
+        }
     }
 
     fun saveDefaultClub(primary: MyClubInfo) {

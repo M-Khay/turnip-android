@@ -249,7 +249,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 }
                 link_youtube_action.visibility = View.VISIBLE
             } else if (linkYoutubeInitiated && youtubeLinkNotificationShown.not()) {
-                showYoutubeLinkedNotification()
+                showNotification(getString(R.string.youtube_linked))
                 linkingProgressBar.visibility = View.GONE
                 link_youtube_action.visibility = View.GONE
             } else {
@@ -263,9 +263,9 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private var linkYoutubeInitiated = false
     var youtubeLinkNotificationShown = false
 
-    private fun showYoutubeLinkedNotification() {
+    private fun showNotification(text : String) {
         val floatingNotificationView =
-            SuccessFloatingNotificationView(requireContext(),getString(R.string.youtube_linked))
+            SuccessFloatingNotificationView(requireContext(),text)
         val view = floatingNotificationView.getView()
         App.getAPI(InAppNotificationApi::class.java)?.setupInAppFloatingNotification(view)
         App.getAPI(InAppNotificationApi::class.java)?.showInAppFloatingNotification(5000)
@@ -452,7 +452,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 loading_view.visibility = View.GONE
 
                 clubDetails?.let {
-                    if (it.owner == true) {
+                    if (it.owner) {
                         notification_iv.visibility = View.GONE
                     } else {
                         showOnboardingCoachmark()
@@ -773,6 +773,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             selectedClubId = it._id
             viewModel.getClubDetails(it._id)
             saveDefaultClub(it)
+            showNotification(getString(R.string.club_switched_notification,it.name))
         }
     }
 

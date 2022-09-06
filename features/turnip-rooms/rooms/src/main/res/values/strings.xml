@@ -281,7 +281,8 @@
     <string name="talk_to_teammates">Talk to teammates while gaming</string>
     <string name="grow_superfast">Grow your community superfast</string>
     <string name="user_club_desc">Here’s how others are using Clubs</string>
-    <string name="got_it">Got it, thnx</string>
+    <string name="got_it_thanks">Got it, thnx</string>
+    <string name="got_it">Got it</string>
     <string name="club_coachmark1">Created and joined clubs will show up here.</string>
     <string name="skip">Skip</string>
     <string name="donation_stickers_title">Donation Stickers</string>
@@ -389,5 +390,13 @@
     <string name="ended_at">Ended on %s</string>
     <string name="total_chats">Total Chats</string>
     <string name="stats_desc">Stats shall help you in improving member experience. \nNote: Stats might take some time to update!</string>
+    <string name="you_look_different">You look different...</string>
+    <string name="club_profile_desc1">You will now join rooms as your selected club profile.</string>
+    <string name="club_profile_desc2">Switch between your clubs or edit details to change the way you look 🧙‍♂️</string>
+    <string name="club_switched_notification">You have switched to ‘%s’ Club️</string>
+    <string name="want_to_create_new_club">Want to create a new club?️</string>
+    <string name="drop_us_a_mail"> Simply drop us a 💌 mail at hello@turnip.gg</string>
+    <string name="club_position_coachmark">The Clubs you own can now be found here.</string>
+    <string name="explore_my_clubs"> Tap to explore 👆🏼</string>
 
 </resources>

@@ -12,6 +12,7 @@ import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.TurnipGrandParentZapViewBinding
 import com.rooms.network.data.zap2.ZapDetails
 import com.rooms.util.DateTimeUtil
+import gg.turnip.chat.ui.interfaces.OnItemClickListener
 
 class TurnipGrandParentZapView @JvmOverloads constructor(
     context: Context,
@@ -66,6 +67,10 @@ class TurnipGrandParentZapView @JvmOverloads constructor(
                 .transform(RoundedCorners(48))
                 .into(binding.deletedZapView)
         }
+    }
+
+    fun showAllReactions(zapReactionClickListener: OnItemClickListener<String>) {
+        TODO("Not yet implemented")
     }
 
 

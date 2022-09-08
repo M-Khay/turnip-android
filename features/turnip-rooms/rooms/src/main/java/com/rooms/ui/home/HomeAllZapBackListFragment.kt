@@ -19,6 +19,7 @@ import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
 import com.rooms.network.data.zap.AllZapBackListResponse
+import com.rooms.network.data.zap2.reaction.ZapReactionResponse
 import com.rooms.network.data.zap2.ParentZapDetails
 import com.rooms.network.data.zap2.ZapBackDetails
 import com.rooms.network.data.zap2.ZapDetails
@@ -26,7 +27,8 @@ import com.rooms.network.data.zap2.ZapHeaderDetails
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.UploadZapWorker
 import com.rooms.ui.zap.UploadZapWorker.Companion.PARENT_ZAP_ID
-import com.rooms.ui.zap.adapter.OnZapItemClickListener
+import com.rooms.ui.zap.adapter.OnItemClickListener
+import com.rooms.ui.zap.adapter.OnZapReactionClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
 import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.ui.zap.zapBack.AllZapBackListViewModel
@@ -35,11 +37,14 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
+import kotlinx.android.synthetic.main.fragment_all_zap_back_list.rvZaps
 import okhttp3.ResponseBody
 
 class HomeAllZapBackListFragment : BaseNavFragment() {
 
     val allZapBackListViewModel: AllZapBackListViewModel by viewModels()
+    val homeZapSharedViewModel: HomeZapSharedViewModel by viewModels()
+
     val arguments: HomeAllZapBackListFragmentArgs by navArgs()
 
     private var imagePickerLauncher: ImagePickerLauncher? = null
@@ -119,6 +124,7 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
         adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
         adapter.setOnZapOptionsClickListener(viewZapOptionsClickListener)
         adapter.setOnZapDepthClickListener(viewZapDepthClickListener)
+        adapter.setOnZapReactionClickListener(zapReactionClickListener)
         wireObserver()
         wireClickListener()
         val zapBackId = arguments.zapId
@@ -194,10 +200,17 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
                 }
             }
         }
+        homeZapSharedViewModel.zapReactionResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<ZapReactionResponse> -> {
+                    (rvZaps.adapter as ZapListAdapter).updateZap(it.data.data)
+                }
+            }
+        }
     }
 
-    val zapBackClickListener = object : OnZapItemClickListener<ZapDetails> {
-        override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
+    val zapBackClickListener = object : OnItemClickListener<ZapDetails> {
+        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             // get upload Urls
             // after getting uploadUrls upload Images on them
             // after that create PostZapBackRequest and call method in view model.
@@ -263,8 +276,8 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
     }
 
 
-    val viewOriginalZapClickListener = object : OnZapItemClickListener<ZapDetails> {
-        override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
+    val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {
+        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             // only navigate when user is clicking on some zap other then current zap whose zap back list is already showing.
             if (arguments.zapId != data._id)
                 findNavController().navigate(
@@ -276,8 +289,8 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
         }
     }
 
-    private val viewZapDepthClickListener = object : OnZapItemClickListener<ZapDetails> {
-        override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
+    private val viewZapDepthClickListener = object : OnItemClickListener<ZapDetails> {
+        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             findNavController().navigate(
                 HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentToHomeAllZapListInDepthOfZapFragment(
                     data._id,
@@ -287,8 +300,23 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
         }
     }
 
-    private val viewZapOptionsClickListener = object : OnZapItemClickListener<ZapDetails> {
-        override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
+    private val zapReactionClickListener = object : OnZapReactionClickListener<ZapDetails> {
+        override fun onZapReactionClick(view: View?, position: Int, data: ZapDetails, reactionKey:String) {
+            gg.turnip.streamer.utils.Log.d(
+                "ReactionClicked",
+                "Zap info : $data , reaction info : $reactionKey reaction Position $position"
+            )
+            if (data?.userReaction?.reactionId != reactionKey) {
+                homeZapSharedViewModel.postZapReaction(data._id, reactionKey)
+            } else {
+                homeZapSharedViewModel.deleteZapReaction(data._id)
+
+            }
+        }
+    }
+
+    private val viewZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
+        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             allZapBackListViewModel.deleteZap(data._id)
         }
     }

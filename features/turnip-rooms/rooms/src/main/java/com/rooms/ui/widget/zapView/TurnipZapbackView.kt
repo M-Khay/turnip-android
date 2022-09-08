@@ -1,5 +1,6 @@
 package com.rooms.ui.widget.zapView
 
+import android.animation.Animator
 import android.animation.AnimatorSet
 import android.animation.ValueAnimator
 import android.content.Context
@@ -18,7 +19,6 @@ import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.databinding.DataBindingUtil
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
-import com.bumptech.glide.load.resource.bitmap.FitCenter
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.TurnipZapBackViewBinding
@@ -37,6 +37,10 @@ import com.rooms.ui.views.listeners.SwipeGestureListener
 import com.rooms.ui.views.listeners.SwipeListener
 import com.rooms.ui.zap.AllZapListFragment
 import com.rooms.util.DateTimeUtil
+import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
+import gg.turnip.chat.ui.data.Reactions
+import gg.turnip.chat.ui.interfaces.OnItemClickListener
+import gg.turnip.chat.ui.util.ZapReactionUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.utils.Constants.USER_ID
@@ -50,6 +54,7 @@ class TurnipZapbackView @JvmOverloads constructor(
 ) : TurnipZapBaseView(context, attrs, defStyle), SwipeListener {
 
 
+    private var zapReactionClickListener: OnItemClickListener<String>? = null
     private var originalZapVideoPlayer: SimpleExoPlayer? = null
     private var zapBackVideoPlayer: SimpleExoPlayer? = null
     private var selectedZapView: Int = 0
@@ -99,6 +104,7 @@ class TurnipZapbackView @JvmOverloads constructor(
         else {
             binding.zapOptions.visibility = View.GONE
         }
+
 
         drawOriginalZap(zapBackDetails)
         setZapBackViewContinerDimension()
@@ -221,7 +227,7 @@ class TurnipZapbackView @JvmOverloads constructor(
 //        VideoOriginalView.layoutParams.height = initialOriginalZapWidth
         ThumbnailImageOriginalZapView.layoutParams.width = initialOriginalZapWidth
 //        ThumbnailImageOriginalZapView.layoutParams.height = initialOriginalZapWidth
-        zapImageContainer.layoutParams.height = (initialZapBackWidth*1.25).toInt()
+        zapImageContainer.layoutParams.height = (initialZapBackWidth * 1.25).toInt()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             VideoZapBackView.clipToOutline = true
             VideoZapBackView.outlineProvider = object : ViewOutlineProvider() {
@@ -594,8 +600,50 @@ class TurnipZapbackView @JvmOverloads constructor(
 
     }
 
-    fun showAllReactionsList() {
-        TODO("Not yet implemented")
+    fun toggleAllReactionsList(zapReactionClickListener: OnItemClickListener<String>) {
+        if (binding.rvAllEmojiReactionList.visibility == View.VISIBLE) {
+            binding.rvAllEmojiReactionList.visibility = View.GONE
+        } else {
+            val allReactions =
+                ZapReactionUtil.ZapReactionMap.toList().map { Reactions(it.first, 0) }
+            this.zapReactionClickListener = zapReactionClickListener
+            binding.rvAllEmojiReactionList.setReactionList(allReactions)
+            binding.rvAllEmojiReactionList.visibility = View.VISIBLE
+            binding.rvAllEmojiReactionList.setEmojiReactionClickListener(reactionClickListener)
+            binding.rvAllEmojiReactionList.setReactionViewType(EmojiReactionListAdapter.VIEW_ZAP_ALL_EMOJI_REACTION)
+        }
     }
 
+    val reactionClickListener =
+        OnItemClickListener<String> { view, position, reactionId ->
+            binding.rvAllEmojiReactionList.visibility = View.GONE
+            zapReactionClickListener?.onItemClick(view,position,reactionId)
+        }
+
+    fun playReactionAnimation(reactionId: String, view:View,position:Int, onReactionClickListener: OnItemClickListener<String>){
+        val zapReactionInfo = ZapReactionUtil.ZapReactionMap[reactionId]
+        zapReactionInfo?.let {
+            binding.reactionLottieAnimationView.visibility = View.VISIBLE
+            binding.reactionLottieAnimationView.setAnimation(zapReactionInfo.reactionAnimationResource)
+            binding.reactionLottieAnimationView.playAnimation()
+            binding.reactionLottieAnimationView.addAnimatorListener(object :
+                Animator.AnimatorListener {
+                override fun onAnimationStart(p0: Animator?) {
+                }
+
+                override fun onAnimationEnd(p0: Animator?) {
+                    binding.reactionLottieAnimationView.visibility = View.GONE
+                    binding.reactionLottieAnimationView.removeAllAnimatorListeners()
+                    onReactionClickListener?.onItemClick(view, position, reactionId)
+
+                }
+
+                override fun onAnimationCancel(p0: Animator?) {
+                }
+
+                override fun onAnimationRepeat(p0: Animator?) {
+                }
+            })
+        }
+    }
 }

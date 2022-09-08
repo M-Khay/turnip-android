@@ -7,6 +7,7 @@ import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.PlayerView
 import com.rooms.network.data.zap2.ZapDetails
 import com.rooms.ui.widget.zapView.TurnipParentZapView
+import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.data.Reactions
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
@@ -33,18 +34,31 @@ class ParentZapViewHolder(viewDataBinding: ViewDataBinding) :
         binding.setVariable(BR.zapDetails, data)
     }
 
-    override fun showAllReactionsList() {
-       rootView.showAllReactionsList()
+    override fun showAllReactionsList(zapReactionClickListener: OnItemClickListener<String>
+    ) {
+       rootView.toggleAllReactionsList(zapReactionClickListener)
+    }
+
+    override fun playReactionAnimation(
+        reactionId: String,
+        view: View,
+        reactionPosition: Int,
+        reactionClickListener: OnItemClickListener<String>
+    ) {
+        rootView.playReactionAnimation(reactionId,view,reactionPosition,reactionClickListener)
     }
 
     override fun setEmojiReaction(
         reactionList: List<Reactions>,
-        emojiReactionClickListener: OnItemClickListener<String>,
-        emojiReactionLongClickListener: OnItemLongClickListener<String>
+        zapReactionClickListener: OnItemClickListener<String>,
+        zapReactionLongClickListener: OnItemLongClickListener<String>,
     ) {
+        emojiReactionListView.setUseMoreButton(true)
         emojiReactionListView.setReactionList(reactionList)
-        emojiReactionListView.setEmojiReactionClickListener(emojiReactionClickListener)
-        emojiReactionListView.setEmojiReactionLongClickListener(emojiReactionLongClickListener)
+        emojiReactionListView.setEmojiReactionClickListener(zapReactionClickListener)
+        emojiReactionListView.setMoreButtonClickListener {       rootView.toggleAllReactionsList(zapReactionClickListener) }
+        emojiReactionListView.setEmojiReactionLongClickListener(zapReactionLongClickListener)
+        emojiReactionListView.setReactionViewType(EmojiReactionListAdapter.VIEW_ZAP_EMOJI_REACTION)
     }
 
 
@@ -63,6 +77,7 @@ class ParentZapViewHolder(viewDataBinding: ViewDataBinding) :
     fun addOriginalVideoView(playerView: PlayerView, videoPlayer: SimpleExoPlayer) {
         rootView.addVideoView(playerView, videoPlayer)
     }
+
 
 
 }

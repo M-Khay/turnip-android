@@ -9,7 +9,7 @@ import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.database.DataSnapshot
 import com.rooms.network.data.zap2.ZapBackDetails
 import com.rooms.network.data.zap2.ZapDetails
-import com.rooms.network.data.zap2.ZapReactions
+import com.rooms.network.data.zap2.ZapReactionsData
 import com.rooms.ui.main.TAG
 import gg.turnip.chat.ui.data.Reactions
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -20,13 +20,14 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
 
     private val zapList: MutableList<ZapDetails> = mutableListOf<ZapDetails>()
 
-    private var zapBackClickListener: OnZapItemClickListener<ZapDetails>? = null
-    private var viewOriginalZapListener: OnZapItemClickListener<ZapDetails>? = null
-    private var viewZapBackClickListener: OnZapItemClickListener<ZapDetails>? = null
-    private var viewZapOptionsClickListener: OnZapItemClickListener<ZapDetails>? = null
-    private var viewZapDepthClickListener: OnZapItemClickListener<ZapDetails>? = null
+    private var zapBackClickListener: OnItemClickListener<ZapDetails>? = null
+    private var viewOriginalZapListener: OnItemClickListener<ZapDetails>? = null
+    private var viewZapBackClickListener: OnItemClickListener<ZapDetails>? = null
+    private var viewZapOptionsClickListener: OnItemClickListener<ZapDetails>? = null
+    private var viewZapDepthClickListener: OnItemClickListener<ZapDetails>? = null
+    private var zapReactionClickListener: OnZapReactionClickListener<ZapDetails>? = null
 
-    private val zapReactionsMap: MutableMap<String, ZapReactions> = mutableMapOf()
+    private val zapReactionsDataMap: MutableMap<String, ZapReactionsData> = mutableMapOf()
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ZapBaseViewHolder {
         val inflater = LayoutInflater.from(parent.context)
@@ -41,14 +42,14 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                 val zapPosition = viewHolderOriginal.adapterPosition
                 if (zapPosition != RecyclerView.NO_POSITION) {
                     if (zapBackClickListener != null && identifier == ZapViewClickableIdentifiers.PostZapBack.name) {
-                        zapBackClickListener?.onZapItemClick(
+                        zapBackClickListener?.onItemClick(
                             view,
                             zapPosition,
                             getItem(zapPosition)
                         )
                     }
                     if (viewZapBackClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapBack.name) {
-                        viewZapBackClickListener?.onZapItemClick(
+                        viewZapBackClickListener?.onItemClick(
                             view,
                             zapPosition,
                             getItem(zapPosition)
@@ -58,7 +59,7 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                         if (getItem(zapPosition) is ZapBackDetails) {
 
                             val item = (getItem(zapPosition) as ZapBackDetails).parentZapDetails
-                            viewOriginalZapListener?.onZapItemClick(
+                            viewOriginalZapListener?.onItemClick(
                                 view,
                                 zapPosition,
                                 item
@@ -66,7 +67,7 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                         }
                     }
                     if (viewZapBackClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapOptions.name) {
-                        viewZapOptionsClickListener?.onZapItemClick(
+                        viewZapOptionsClickListener?.onItemClick(
                             view,
                             zapPosition,
                             getItem(zapPosition)
@@ -74,9 +75,10 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                     }
 
                     if (viewZapDepthClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapDepth.name) {
-                        viewZapDepthClickListener?.onZapItemClick(
+                        viewZapDepthClickListener?.onItemClick(
                             view,
                             zapPosition,
+
                             getItem(zapPosition)
                         )
                     }
@@ -93,22 +95,50 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
     }
 
     override fun onBindViewHolder(holderOriginal: ZapBaseViewHolder, position: Int) {
-        val detailsFetched = zapReactionsMap[zapList[position]._id]
-        if (detailsFetched == null) {
+        if (holderOriginal !is ZapHeaderViewHolder) {
+            val detailsFetched = zapReactionsDataMap[zapList[position]._id]
             fetchZapReactions(zapList[position])
-        } else {
-            zapList[position].zapAllReactions = detailsFetched.reactions
-            val allReactions =
-                zapList[position].zapAllReactions.toList().map { Reactions(it.first, it.second) }
+            val allReactions = mutableListOf<Reactions>()
+            detailsFetched?.let {
+                zapList[position].zapAllReactions = detailsFetched.reactions
 
+                allReactions.addAll(
+                    zapList[position].zapAllReactions.toList()
+                        .map { Reactions(it.first, it.second) }.filter { it.count > 0 }
+                )
+            }
             holderOriginal.setEmojiReaction(allReactions,
-                { _, _, _ ->
-                    holderOriginal.showAllReactionsList()
+                { view, reactionPosition, reactionKey ->
+                    val zapPosition = holderOriginal.bindingAdapterPosition
+                    val userReactionId :String? = getItem(zapPosition)?.userReaction?.reactionId
+                    if(userReactionId!= reactionKey) {
+                        holderOriginal.playReactionAnimation(reactionKey,view,reactionPosition) {  view, reactionPosition, reactionKey ->
+                            if (zapPosition != RecyclerView.NO_POSITION) {
+                                this.zapReactionClickListener?.onZapReactionClick(
+                                    view,
+                                    reactionPosition,
+                                    getItem(zapPosition),
+                                    reactionKey
+                                )
+                            }
+                        }
+                        return@setEmojiReaction
+                    }
+
+                    if (zapPosition != RecyclerView.NO_POSITION) {
+                        this.zapReactionClickListener?.onZapReactionClick(
+                            view,
+                            reactionPosition,
+                            getItem(zapPosition),
+                            reactionKey
+                        )
+                    }
                 }, { _, _, _ ->
 
                 }
             )
         }
+
         holderOriginal.bind(zapList[position])
     }
 
@@ -140,6 +170,14 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
         notifyItemInserted(0)
     }
 
+    fun updateZap(zap: ZapDetails) {
+        val index = zapList.indexOfFirst { it._id == zap._id }
+        if (index > -1) {
+            zapList.set(index, zap)
+            notifyItemChanged(index)
+        }
+    }
+
     override fun getItemViewType(position: Int): Int {
         return ZapViewHolderFactory.getViewType(zapList[position])
     }
@@ -148,49 +186,67 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
         return zapList[position]
     }
 
-    fun setOnZapBackClickListener(zapBackClickListener: OnZapItemClickListener<ZapDetails>) {
+    fun setOnZapBackClickListener(zapBackClickListener: OnItemClickListener<ZapDetails>) {
         this.zapBackClickListener = zapBackClickListener
     }
 
-    fun setViewOriginalZapListener(viewOriginalZapListener: OnZapItemClickListener<ZapDetails>) {
+    fun setViewOriginalZapListener(viewOriginalZapListener: OnItemClickListener<ZapDetails>) {
         this.viewOriginalZapListener = viewOriginalZapListener
     }
 
-    fun setViewZapBackClickListener(viewZapBackClickListener: OnZapItemClickListener<ZapDetails>) {
+    fun setViewZapBackClickListener(viewZapBackClickListener: OnItemClickListener<ZapDetails>) {
         this.viewZapBackClickListener = viewZapBackClickListener
     }
 
-    fun setOnZapOptionsClickListener(viewZapOptionsClickListener: OnZapItemClickListener<ZapDetails>) {
+    fun setOnZapOptionsClickListener(viewZapOptionsClickListener: OnItemClickListener<ZapDetails>) {
         this.viewZapOptionsClickListener = viewZapOptionsClickListener
     }
 
-    fun setOnZapDepthClickListener(viewZapDepthClickListener: OnZapItemClickListener<ZapDetails>) {
+    fun setOnZapDepthClickListener(viewZapDepthClickListener: OnItemClickListener<ZapDetails>) {
         this.viewZapDepthClickListener = viewZapDepthClickListener
+    }
+
+    fun setOnZapReactionClickListener(zapReactionClickListener: OnZapReactionClickListener<ZapDetails>) {
+        this.zapReactionClickListener = zapReactionClickListener
     }
 
     private val zapAllReactionCompleteListener: OnCompleteListener<DataSnapshot> =
         OnCompleteListener<DataSnapshot> { zapReactionData ->
             try {
                 Log.d(TAG, "poll info: $zapReactionData")
-                zapReactionData.result?.getValue(ZapReactions::class.java)?.let { info ->
-                    zapReactionsMap[info._id] = info
-                    notifyOnZapReactionFetched(info)
+                zapReactionData.result?.getValue(ZapReactionsData::class.java)?.let { info ->
+                    if (info != zapReactionsDataMap[info._id]) {
+                        zapReactionsDataMap[info._id] = info
+                        notifyOnZapReactionFetched(info)
+                    }
                 }
             } catch (e: java.lang.Exception) {
                 Log.e(TAG, "populateSelectedResponseForPollId: ", e)
             }
         }
 
-    private fun notifyOnZapReactionFetched(info: ZapReactions) {
+    private fun notifyOnZapReactionFetched(info: ZapReactionsData) {
         val index = zapList.indexOfFirst { it._id == info._id }
         if (index > -1) {
             notifyItemChanged(index)
         }
     }
 
+    private val onZapReactionItemCLickListener = object : OnZapReactionClickListener<ZapDetails> {
+
+        override fun onZapReactionClick(
+            view: View?,
+            position: Int,
+            data: ZapDetails,
+            reactionId: String
+        ) {
+            zapReactionClickListener?.onZapReactionClick(view, position, data, reactionId)
+        }
+
+    }
 }
 
-interface OnZapItemClickListener<T> {
+interface OnItemClickListener<T> {
     /**
      * Called when a view has been clicked.
      *
@@ -198,5 +254,16 @@ interface OnZapItemClickListener<T> {
      * @param position The position that was clicked.
      * @param data The data that was clicked.
      */
-    fun onZapItemClick(view: View?, position: Int, data: T)
+    fun onItemClick(view: View?, position: Int, data: T)
+}
+
+interface OnZapReactionClickListener<T> {
+    /**
+     * Called when a reaction has been clicked.
+     *
+     * @param view The view that was clicked.
+     * @param position The position that was clicked.
+     * @param data The data that was clicked.
+     */
+    fun onZapReactionClick(view: View?, position: Int, data: T, reactionId: String)
 }

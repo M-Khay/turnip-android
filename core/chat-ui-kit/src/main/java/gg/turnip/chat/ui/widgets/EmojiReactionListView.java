@@ -41,7 +41,6 @@ public class EmojiReactionListView extends FrameLayout {
         binding = DataBindingUtil.inflate(LayoutInflater.from(getContext()), R.layout.sb_view_emoji_reaction_list, this, true);
         layoutManager = new GridLayoutManager(getContext(), MAX_SPAN_SIZE);
         binding.rvEmojiReactionList.setLayoutManager(layoutManager);
-        binding.rvEmojiReactionList.setHasFixedSize(true);
         adapter = new EmojiReactionListAdapter();
         binding.rvEmojiReactionList.setAdapter(adapter);
     }
@@ -84,6 +83,12 @@ public class EmojiReactionListView extends FrameLayout {
         }
     }
 
+
+    public void setReactionViewType(int reactionViewType) {
+        if (adapter != null) {
+            adapter.setReactionViewType(reactionViewType);
+        }
+    }
     public boolean useMoreButton() {
         if (adapter != null) {
             return adapter.useMoreButton();

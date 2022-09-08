@@ -27,7 +27,7 @@ import com.rooms.ui.club.ClubDetailsFragment
 import com.rooms.ui.club.ClubDetailsFragmentDirections
 import com.rooms.ui.club.ClubDetailsViewModel
 import com.rooms.ui.zap.UploadZapWorker.Companion.PARENT_ZAP_ID
-import com.rooms.ui.zap.adapter.OnZapItemClickListener
+import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
 import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.util.StorageUtils
@@ -154,8 +154,8 @@ open class AllZapListFragment : BaseNavFragment() {
         }
     }
 
-    private val viewOriginalZapClickListener = object : OnZapItemClickListener<ZapDetails> {
-        override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
+    private val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {
+        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             findNavController().navigate(
                 ClubDetailsFragmentDirections.actionClubDetailsFragmentToAllZapBackListFragment(
                     data._id,
@@ -165,14 +165,14 @@ open class AllZapListFragment : BaseNavFragment() {
         }
     }
 
-    private val viewZapOptionsClickListener = object : OnZapItemClickListener<ZapDetails> {
-        override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
+    private val viewZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
+        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             allZapListViewMode.deleteZap(data._id)
         }
     }
 
-    private val zapBackClickListener = object : OnZapItemClickListener<ZapDetails> {
-        override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
+    private val zapBackClickListener = object : OnItemClickListener<ZapDetails> {
+        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             val userUpdatedZap = ZapBackDetails()
 //            userUpdatedZap.parentZapId = data
 //            userUpdatedZap.clubId = data.clubId

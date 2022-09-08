@@ -26,7 +26,7 @@ import com.rooms.network.data.zap2.ZapHeaderDetails
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.UploadZapWorker
 import com.rooms.ui.zap.UploadZapWorker.Companion.PARENT_ZAP_ID
-import com.rooms.ui.zap.adapter.OnZapItemClickListener
+import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
 import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.util.StorageUtils
@@ -192,8 +192,8 @@ class AllZapBackListFragment : BaseNavFragment() {
         }
     }
 
-    val zapBackClickListener = object : OnZapItemClickListener<ZapDetails> {
-        override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
+    val zapBackClickListener = object : OnItemClickListener<ZapDetails> {
+        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             // get upload Urls
             // after getting uploadUrls upload Images on them
             // after that create PostZapBackRequest and call method in view model.
@@ -260,8 +260,8 @@ class AllZapBackListFragment : BaseNavFragment() {
     }
 
 
-    val viewOriginalZapClickListener = object : OnZapItemClickListener<ZapDetails> {
-        override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
+    val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {
+        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             findNavController().navigate(
                 AllZapBackListFragmentDirections.actionAllZapBackListFragmentSelf(
                     data._id,data.clubId
@@ -272,8 +272,8 @@ class AllZapBackListFragment : BaseNavFragment() {
 
     }
 
-    private val viewZapOptionsClickListener = object : OnZapItemClickListener<ZapDetails> {
-        override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
+    private val viewZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
+        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             allZapBackListViewModel.deleteZap(data._id)
         }
     }

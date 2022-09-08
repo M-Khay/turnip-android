@@ -19,16 +19,26 @@ class ZapHeaderViewHolder (viewDataBinding: ViewDataBinding) :
         binding.setVariable(BR.zapDetails, data)
     }
 
-    override fun showAllReactionsList() {
+    override fun showAllReactionsList(zapReactionClickListener: OnItemClickListener<String>,
+    ) {
+        TODO("Not yet implemented")
+    }
+
+    override fun playReactionAnimation(
+        reactionId: String,
+        view: View,
+        reactionPosition: Int,
+        reactionClickListener: OnItemClickListener<String>
+    ) {
         TODO("Not yet implemented")
     }
 
     override fun setEmojiReaction(
         reactionList: List<Reactions>,
-        emojiReactionClickListener: OnItemClickListener<String>,
-        emojiReactionLongClickListener: OnItemLongClickListener<String>
+        zapReactionClickListener: OnItemClickListener<String>,
+        zapReactionLongClickListener: OnItemLongClickListener<String>,
+
     ) {
-        TODO("Not yet implemented")
     }
 
     override fun getZapView(): View {

@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.Html
 import android.text.TextUtils
 import android.util.Log
 import android.view.LayoutInflater
@@ -27,9 +28,9 @@ import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubsettings.NotificationType
 import com.rooms.network.data.pusher.RoomPusherEvent
+import com.rooms.network.data.roomList.MyClubInfo
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomdetails.RoomType
-import com.rooms.network.data.roomhome.Club
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.LeaveClubDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
@@ -44,13 +45,14 @@ import com.rooms.ui.customView.TurnipBannerView
 import com.rooms.ui.inAppNotification.SuccessFloatingNotificationView
 import com.rooms.ui.main.RoomSelected
 import com.rooms.ui.main.RoomSharedViewModel
+import com.rooms.ui.onboarding.FEATURE_NAME
+import com.rooms.ui.onboarding.ShowFeatureCoachmark
 import com.rooms.ui.room.container.ContainerFragmentPagerAdapter
 import com.rooms.ui.room.report.ReportClubOrRoomFragment
 import com.rooms.ui.room.report.ReportRoomOrClubBottomSheet
 import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.*
-import com.rooms.util.Constants.PRIMARY_CLUB
 import com.rooms.util.RoomCommonUtil.getScopeURLYoutube
 import com.skydoves.balloon.balloon
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -64,8 +66,6 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
-import gg.turnip.streamer.utils.Prefs
-import kotlinx.android.synthetic.main.dialog_club_details_options.*
 import kotlinx.android.synthetic.main.empty_club_view_with_button.*
 import kotlinx.android.synthetic.main.fragment_club_details.*
 import kotlinx.android.synthetic.main.fragment_club_details.back_icon
@@ -74,6 +74,7 @@ import kotlinx.android.synthetic.main.fragment_club_details.create_fab_option
 import kotlinx.android.synthetic.main.fragment_club_details.fab_overlay
 import kotlinx.android.synthetic.main.fragment_club_details.loading_view
 import kotlinx.android.synthetic.main.fragment_club_details.room_list_swipe_container
+import kotlinx.android.synthetic.main.fragment_rooms_list.*
 
 val TAG = ClubDetailsFragment::class.java.name
 
@@ -122,6 +123,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         wireObservers()
         initListeners()
         iv_club_cover.initialize(this)
+        if (ShowFeatureCoachmark.showNewFeatureCoachmark(FEATURE_NAME.COACHMARK_PROFILE_CLUB_SETTINGS)) {
+            val sourceString = "${getString(R.string.most_selected_club)}<b>${getString(R.string.tap_to_switch_club)}</b>"
+            showSimpleTextCoachmark(Html.fromHtml(sourceString),null,setting)
+        }
     }
 
     override fun onStart() {
@@ -208,8 +213,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
         setting.setOnClickListener {
             clubDetails?.let {
-                ClubOptionsDialog.newInstance(it, it.memberCount,it._id == Prefs.getString(
-                    PRIMARY_CLUB))
+                ClubOptionsDialog.newInstance(it, it.memberCount,it._id == RoomPrefsUtil.getPrimaryClubId())
                     .show(childFragmentManager, tag)
             }
         }
@@ -253,7 +257,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 }
                 link_youtube_action.visibility = View.VISIBLE
             } else if (linkYoutubeInitiated && youtubeLinkNotificationShown.not()) {
-                showYoutubeLinkedNotification()
+                showNotification(getString(R.string.youtube_linked))
                 linkingProgressBar.visibility = View.GONE
                 link_youtube_action.visibility = View.GONE
             } else {
@@ -267,9 +271,9 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private var linkYoutubeInitiated = false
     var youtubeLinkNotificationShown = false
 
-    private fun showYoutubeLinkedNotification() {
+    private fun showNotification(text : String) {
         val floatingNotificationView =
-            SuccessFloatingNotificationView(requireContext(),getString(R.string.youtube_linked))
+            SuccessFloatingNotificationView(requireContext(),text)
         val view = floatingNotificationView.getView()
         App.getAPI(InAppNotificationApi::class.java)?.setupInAppFloatingNotification(view)
         App.getAPI(InAppNotificationApi::class.java)?.showInAppFloatingNotification(5000)
@@ -323,9 +327,9 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private fun wireObservers() {
         viewModel.clubDetails.observe(viewLifecycleOwner, clubDetailsObserver)
 
-        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, {
+        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner) {
             onPusherRoomEvent(it.getContentIfNotHandled())
-        })
+        }
 
         viewModel.leaveClubResponse.observe(viewLifecycleOwner, Observer { state ->
             when (state) {
@@ -382,8 +386,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun onDeleteClubSuccess() {
-        if (clubDetails?._id == Prefs.getString(PRIMARY_CLUB)) {
-            Prefs.remove(PRIMARY_CLUB)
+        if (clubDetails?._id == RoomPrefsUtil.getPrimaryClubId()) {
+            RoomPrefsUtil.removePrimaryClub()
         }
         findNavController().popBackStack()
     }
@@ -454,11 +458,18 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 trackOpebClubEvent()
                 checkYoutubeLinking()
                 loading_view.visibility = View.GONE
-                if (clubDetails?.owner == true) {
-                    notification_iv.visibility = View.GONE
-                } else {
-                    showOnboardingCoachmark()
+
+                clubDetails?.let {
+                    if (it.owner) {
+                        notification_iv.visibility = View.GONE
+                    } else {
+                        showOnboardingCoachmark()
+                    }
+                    if (it._id == RoomPrefsUtil.getPrimaryClubId()) {
+                        RoomPrefsUtil.updateClubNameProfile(it.name,it.thumbnailUrl)
+                    }
                 }
+
             }
             is Loading -> {
                 loading_view.visibility = View.VISIBLE
@@ -765,12 +776,17 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
     }
 
-    fun onClubSelected(clubId: String?) {
-        clubId?.let {
-            selectedClubId = it
-            viewModel.getClubDetails(it)
-            Prefs.putString(PRIMARY_CLUB,it)
+    fun onClubSelected(club: MyClubInfo?) {
+        club?.let {
+            selectedClubId = it._id
+            viewModel.getClubDetails(it._id)
+            saveDefaultClub(it)
+            showNotification(getString(R.string.club_switched_notification,it.name))
         }
+    }
+
+    private fun saveDefaultClub(primary: MyClubInfo) {
+        RoomPrefsUtil.savePrimaryClub(primary)
     }
 
 

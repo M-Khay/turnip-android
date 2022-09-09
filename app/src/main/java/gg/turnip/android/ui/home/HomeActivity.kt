@@ -4,21 +4,16 @@ import android.app.AlertDialog
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.res.Configuration
-import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.view.View
 import android.widget.ImageView
-import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.get
 import androidx.lifecycle.Observer
-import com.android.installreferrer.api.InstallReferrerClient
-import com.android.installreferrer.api.InstallReferrerClient.InstallReferrerResponse.*
-import com.android.installreferrer.api.InstallReferrerStateListener
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
@@ -61,12 +56,8 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.ui.coachmark.AudioIssueCoachmark
 import gg.turnip.streamer.utils.*
-import io.branch.referral.Branch
-import io.branch.referral.BranchError
-import io.branch.referral.validators.IntegrationValidator
 import kotlinx.android.synthetic.main.activity_main.*
 import okhttp3.ResponseBody
-import org.json.JSONObject
 
 
 class HomeActivity : AppCompatActivity(), TurnipActivity {
@@ -261,7 +252,6 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         Prefs.putString(Constants.USER_NAME, userData.firstName + " " + userData.lastName ?: "")
         Prefs.putString(Constants.PROFILE_PIC, userData.profilePicUrl ?: "")
         Prefs.putString(Constants.EMAIL, userData.email ?: "")
-        Prefs.putInt(Constants.ROOM_UID, userData.agoraUid ?: 0)
         Prefs.putBoolean(Constants.NEW_USER, userData.newUser)
         Prefs.putString(Constants.FIREBASE_AUTH, userData.firebaseToken)
         Prefs.putStringSet(Constants.ROOM_PUSHER_CHANNELS, userData.roomPusherChannel)

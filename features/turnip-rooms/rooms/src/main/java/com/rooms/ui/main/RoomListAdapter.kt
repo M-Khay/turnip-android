@@ -152,7 +152,7 @@ class RoomListAdapter(
     private fun fetchPollResponseForPoll(info: PollInfoData) {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.getPollResponseForUser(
                 info._id, info.club,
-                info.room, RoomPrefsUtil.getUserId(),pollResponseOnCompleteListener
+                info.room, RoomPrefsUtil.getPrimaryClubId(),pollResponseOnCompleteListener
             )
     }
 

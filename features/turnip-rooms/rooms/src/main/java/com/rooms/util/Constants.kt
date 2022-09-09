@@ -11,7 +11,7 @@ object Constants {
     const val INVITE_LINK_CODE = "invite_code_link"
     const val IS_CLUB_INVITE = "is_club_invite"
     const val ROOM_INFO_FIRST_VISIT = "room_info_first_Visit"
-    const val PRIMARY_CLUB = "primary_club"
+    const val PRIMARY_CLUB_TOKEN = "primary_club_token"
     const val OWNED_CLUB_LIST = "owned_club_list"
 }
 
@@ -110,6 +110,8 @@ object Coachmark {
     const val COACHMARK_1_ROOM_ONBOARDING = "coachmark_1_room_onboarding"
     const val COACHMARK_2_AUDIO_ISSUES = "coachmark_3_audio_issues"
     const val COACHMARK_CLUB_NOTIFICATIONS = "coachmark_club_notifications"
+    const val COACHMARK_CLUB_PROFILE_HOME = "coachmark_club_profile_home"
+    const val COACHMARK_CLUB_PROFILE_SETTINGS = "coachmark_club_profile_club"
 
     fun showCoachmark(coachMarkName: String): Boolean {
         val isuserLoggedIn = AuthUtils.isUserTokenPresent()

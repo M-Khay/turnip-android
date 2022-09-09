@@ -70,6 +70,7 @@ import com.rooms.ui.room.hostnote.RemoveHostNoteBottomSheet
 import com.rooms.ui.room.hostnote.RoomHostNoteBottomSheet
 import com.rooms.ui.room.report.ReportUserDialogFragment
 import com.rooms.ui.room.video.VideoPlayerFragment
+import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.ui.views.TurnipDoubleClickListener
 import com.rooms.ui.views.TurnipEmojiClickListener
 import com.rooms.util.*
@@ -91,6 +92,9 @@ import gg.turnip.chat.ui.util.FileUtil
 import gg.turnip.chat.ui.viewholder.MessageType
 import gg.turnip.realtime.EventType
 import gg.turnip.realtime.firebaseDatabase.data.*
+import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.Loading
+import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.Constants
@@ -158,6 +162,9 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     private var countDownTimer: CountDownTimer? = null
 
     private var roomChatEventTrackerHelper: RoomChatEventTrackerHelper? = null
+
+    private var userName = RoomPrefsUtil.getPrimaryClubName()
+    private var profilePic: String = RoomPrefsUtil.getPrimaryClubIcon()
 
     override fun onAttach(context: Context) {
         super.onAttach(context)
@@ -762,11 +769,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         this.filters = arrayOf<InputFilter>(InputFilter.LengthFilter(max))
     }
 
-    private val userName =
-        "${RoomPrefsUtil.getUserFirstName()} ${RoomPrefsUtil.getUserLastName()}"
-
-    private val profilePic: String = RoomPrefsUtil.getProfileUrl()
-
     private fun wireListener() {
         scroll_to_bottom_container.setOnClickListener {
             chatsRV.smoothScrollToPosition(chatsListAdapter!!.itemCount - 1)
@@ -1018,25 +1020,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         )
     }
 
-    private fun requestFileReadWritePermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            PermissionHelper.requestPermissions(
-                requireParentFragment().requireParentFragment(),
-                listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
-                PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
-            ) {
-                PermissionConfirmationDialog.getInstance(
-                    "Require Read External Storage permission to let you select thumbnail image from your phone",
-                    it
-                ).show(
-                    requireParentFragment().requireParentFragment().childFragmentManager,
-                    "Permission Dialog"
-                )
-            }
-        }
-    }
-
-
     private fun collapsePinnedNote() {
         expand_note.rotation = 0f
         pinned_note_text.maxLines = 2
@@ -1199,7 +1182,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 }
             }
         })
-
     }
 
 
@@ -1250,6 +1232,12 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             chatsRV.visibility = View.GONE
             empty_chat_state?.visibility = View.VISIBLE
         }
+        updateClubInfo()
+    }
+
+    private fun updateClubInfo() {
+        userName = RoomPrefsUtil.getPrimaryClubName()
+        profilePic = RoomPrefsUtil.getPrimaryClubIcon()
     }
 
 
@@ -1328,7 +1316,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     }
 
-    val userId = Prefs.getString(Constants.USER_ID)
+    val userId = RoomPrefsUtil.getPrimaryClubId()
 
     override fun onPause() {
         super.onPause()

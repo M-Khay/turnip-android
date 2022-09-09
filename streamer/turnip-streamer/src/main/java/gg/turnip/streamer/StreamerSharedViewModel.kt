@@ -816,7 +816,6 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         Prefs.putString(Constants.LAST_NAME, userData.name.lastName)
         Prefs.putString(Constants.PROFILE_PIC, userData.profilePicUrl)
         Prefs.putString(Constants.EMAIL, userData.email)
-        Prefs.putInt(Constants.ROOM_UID, userData.agoraUid)
         userData.firebaseToken?.let {
             Prefs.putString(Constants.FIREBASE_AUTH, it)
         }

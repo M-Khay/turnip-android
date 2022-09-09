@@ -4,7 +4,6 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.CheckBox
 import android.widget.ImageView
 import android.widget.RadioButton
 import android.widget.TextView
@@ -12,10 +11,11 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.example.rooms_ui.R
-import com.rooms.util.ClubBasicInfo
+import com.rooms.network.data.roomList.MyClubInfo
 
-class ClubProfileAdapter(val context: Context, val clubList : List<ClubBasicInfo>,
-                         var selectedClubId : String?, private val onClubChecked: (id: String) -> Unit) : RecyclerView.Adapter<ClubProfileViewHolder>() {
+class ClubProfileAdapter(
+    val context: Context, val clubList: List<MyClubInfo>,
+    var selectedClubId: String?, private val onClubChecked: (id: MyClubInfo?) -> Unit) : RecyclerView.Adapter<ClubProfileViewHolder>() {
 
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ClubProfileViewHolder {
@@ -26,7 +26,7 @@ class ClubProfileAdapter(val context: Context, val clubList : List<ClubBasicInfo
 
     override fun onBindViewHolder(holder: ClubProfileViewHolder, position: Int) {
         val data = clubList[position]
-        holder.bind(data,context, selectedClubId == data.id, onClubChecked)
+        holder.bind(data,context, selectedClubId == data._id, onClubChecked)
     }
 
     override fun getItemCount(): Int {
@@ -37,9 +37,9 @@ class ClubProfileAdapter(val context: Context, val clubList : List<ClubBasicInfo
 
 class ClubProfileViewHolder(val itemView : View) : RecyclerView.ViewHolder(itemView) {
 
-    fun bind(data: ClubBasicInfo, context: Context, isChecked: Boolean, onClubChecked: (id: String) -> Unit) {
+    fun bind(data: MyClubInfo, context: Context, isChecked: Boolean, onClubChecked: (id: MyClubInfo?) -> Unit) {
         itemView.findViewById<ImageView>(R.id.club_icon)?.let {
-            Glide.with(context).load(data.thumbnail)
+            Glide.with(context).load(data.thumbnailUrl)
                 .transform(CircleCrop())
                 .placeholder(gg.turnip.streamer.R.drawable.ic_profile_placeholder)
                 .into(it)
@@ -53,7 +53,7 @@ class ClubProfileViewHolder(val itemView : View) : RecyclerView.ViewHolder(itemV
         selectRadioBtn.isChecked = isChecked
 
         itemView.setOnClickListener {
-            onClubChecked(if (isChecked) "" else data.id)
+            onClubChecked(if (isChecked) null else data)
         }
 
 

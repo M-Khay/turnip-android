@@ -14,17 +14,14 @@ import ly.img.android.pesdk.PhotoEditorSettingsList
 import ly.img.android.pesdk.assets.filter.basic.FilterPackBasic
 import ly.img.android.pesdk.assets.font.basic.FontPackBasic
 import ly.img.android.pesdk.assets.frame.basic.FramePackBasic
-import ly.img.android.pesdk.assets.overlay.basic.OverlayPackBasic
 import ly.img.android.pesdk.assets.sticker.emoticons.StickerPackEmoticons
 import ly.img.android.pesdk.assets.sticker.shapes.StickerPackShapes
 import ly.img.android.pesdk.backend.model.EditorSDKResult
 import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
+import ly.img.android.pesdk.kotlin_extension.configure
 import ly.img.android.pesdk.ui.activity.CameraPreviewBuilder
 import ly.img.android.pesdk.ui.model.state.*
 import ly.img.android.pesdk.ui.utils.PermissionRequest
-import ly.img.android.serializer._3.IMGLYFileWriter
-import java.io.File
-import java.io.IOException
 
 
 class MediaCreatorActivity : Activity(), PermissionRequest.Response {
@@ -55,9 +52,6 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
         }
         .configure<UiConfigFrame> {
             it.setFrameList(FramePackBasic.getFramePack())
-        }
-        .configure<UiConfigOverlay> {
-            it.setOverlayList(OverlayPackBasic.getOverlayPack())
         }
         .configure<UiConfigSticker> {
             it.setStickerLists(
@@ -151,4 +145,12 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
         const val MEDIA_FROM_CAMERA = 12321
         const val MEDIA_PATH = "uri"
     }
+
+    override fun onBackPressed() {
+        super.onBackPressed()
+        setResult(RESULT_CANCELED)
+        finish()
+    }
+
+
 }

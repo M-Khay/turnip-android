@@ -4,7 +4,10 @@ import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.audit.AuditDataResponse
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
-import com.rooms.network.data.clubsettings.*
+import com.rooms.network.data.clubsettings.ClubNotificationsRequest
+import com.rooms.network.data.clubsettings.UpdateClubBannerRequest
+import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
+import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.createroom.CreateRoomResponse
 import com.rooms.network.data.donation.GetDonationResponse
 import com.rooms.network.data.donation.SendDonationRequest
@@ -14,18 +17,20 @@ import com.rooms.network.data.poll.PollSummaryResponse
 import com.rooms.network.data.poll.SubmitPollResponseRequest
 import com.rooms.network.data.registration.*
 import com.rooms.network.data.roomChat.ChatImageUploadUrlResponse
-import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
 import com.rooms.network.data.roomList.MyClubsResponse
 import com.rooms.network.data.roomList.PersonalRoomListResponse
-import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RaiseHandRequestBody
+import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.data.roomdetails.RoomStatsResponse
+import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap2.reaction.ZapReactionResponse
+import com.rooms.network.data.zap2.reaction.PostZapReactionRequest
 import com.rooms.network.remote.data.*
 import com.rooms.network.reportUser.ReportUserRequest
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
@@ -74,11 +79,13 @@ interface ApiService {
 
     @DELETE(ApiConstant.DELETE_ROOM)
     suspend fun deleteRoom(
-        @Path("roomId") roomId: String ) :  Response<Any>
+        @Path("roomId") roomId: String
+    ): Response<Any>
 
     @DELETE(ApiConstant.DELETE_CLUB)
     suspend fun deleteClub(
-        @Path("clubId") clubId: String ) :  Response<Any>
+        @Path("clubId") clubId: String
+    ): Response<Any>
 
     @GET(ApiConstant.CLUB_DETAILS)
     suspend fun getClubDetails(
@@ -108,51 +115,77 @@ interface ApiService {
     ): Response<MeResponse>
 
     @DELETE(ApiConstant.REMOVE_USER_FROM_ROOM)
-    suspend fun removeUserFromRoom( @Path("roomId") roomId: String,
-                                    @Path("userId") userId: String
+    suspend fun removeUserFromRoom(
+        @Path("roomId") roomId: String,
+        @Path("userId") userId: String
     ): Response<Any>
 
     @POST(ApiConstant.BAN_USER_FROM_ROOM)
-    suspend fun banUserFromRoom( @Path("roomId") roomId: String,
-                                    @Path("userId") userId: String
+    suspend fun banUserFromRoom(
+        @Path("roomId") roomId: String,
+        @Path("userId") userId: String
     ): Response<ResponseBody>
 
     @POST(ApiConstant.MUTE_MEMBER)
     suspend fun muteUserInRoom(
         @Path("roomId") roomId: String,
-        @Path("memberId") memberId: String): Response<Any>
+        @Path("memberId") memberId: String
+    ): Response<Any>
 
     @DELETE(ApiConstant.REMOVE_USER_FROM_CLUB)
-    suspend fun removeUserFromClub( @Path("clubId") roomId: String,
-                                    @Path("userId") userId: String
+    suspend fun removeUserFromClub(
+        @Path("clubId") roomId: String,
+        @Path("userId") userId: String
     ): Response<Any>
 
     @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
-    suspend fun updateRoomDetails( @Path("roomId") roomId : String, @Body updateRoomInfoRequest: UpdateRoomInfoRequest): Response<Any>
+    suspend fun updateRoomDetails(
+        @Path("roomId") roomId: String,
+        @Body updateRoomInfoRequest: UpdateRoomInfoRequest
+    ): Response<Any>
 
     @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
-    suspend fun updateRoomBanner( @Path("roomId") roomId : String, @Body updateRoomInfoRequest: UpdateRoomBannerRequest): Response<Any>
+    suspend fun updateRoomBanner(
+        @Path("roomId") roomId: String,
+        @Body updateRoomInfoRequest: UpdateRoomBannerRequest
+    ): Response<Any>
 
     @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
-    suspend fun addOrEditRoomInfo( @Path("roomId") roomId : String, @Body editRoomInfoRequest: EditRoomInfoRequest): Response<RoomDetailsResponse>
+    suspend fun addOrEditRoomInfo(
+        @Path("roomId") roomId: String,
+        @Body editRoomInfoRequest: EditRoomInfoRequest
+    ): Response<RoomDetailsResponse>
 
     @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
-    suspend fun editAudioLobbySettings(@Path("roomId") roomId : String, @Body editRoomRequest: EditAudioLobbySettingsRequest): Response<RoomDetailsResponse>
+    suspend fun editAudioLobbySettings(
+        @Path("roomId") roomId: String,
+        @Body editRoomRequest: EditAudioLobbySettingsRequest
+    ): Response<RoomDetailsResponse>
 
     @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
-    suspend fun toggleSlowModeForChats( @Path("roomId") roomId : String, @Body slowModelRequest: EditChatSettingsRequest) : Response<RoomDetailsResponse>
+    suspend fun toggleSlowModeForChats(
+        @Path("roomId") roomId: String,
+        @Body slowModelRequest: EditChatSettingsRequest
+    ): Response<RoomDetailsResponse>
 
     @PATCH(ApiConstant.UPDATE_CLUB_DETAILS)
-    suspend fun updateClubDetails( @Path("clubId") roomId : String, @Body updateClubInfoRequest: UpdateClubInfoRequest): Response<Any>
+    suspend fun updateClubDetails(
+        @Path("clubId") roomId: String,
+        @Body updateClubInfoRequest: UpdateClubInfoRequest
+    ): Response<Any>
 
     @PATCH(ApiConstant.UPDATE_CLUB_DETAILS)
-    suspend fun updateClubBanner( @Path("clubId") roomId : String, @Body updateClubInfoRequest: UpdateClubBannerRequest): Response<Any>
+    suspend fun updateClubBanner(
+        @Path("clubId") roomId: String,
+        @Body updateClubInfoRequest: UpdateClubBannerRequest
+    ): Response<Any>
 
     @POST(ApiConstant.LEAVE_CLUB)
-    suspend fun leaveClub( @Path("clubId") clubId: String): Response<Any>
+    suspend fun leaveClub(@Path("clubId") clubId: String): Response<Any>
+
     @POST(ApiConstant.CREATE_ROOM_REGISTRATION)
     suspend fun createRoomRegistration(
-        @Path("roomId") roomId:String?,
+        @Path("roomId") roomId: String?,
         @Body createRoomRegistrationRequest: CreateRoomRegistrationRequest
     ): Response<RoomDetailsResponse>
 
@@ -177,19 +210,26 @@ interface ApiService {
     ): Response<RoomDetailsResponse>
 
     @POST(ApiConstant.CLUB_ROLE)
-    suspend fun editUserClubRole( @Path("clubId") clubId: String, @Path("memberId")  memberId: String,
-                                  @Body updateClubRequest : UpdateClubDetailsRequest): Response<Any>
+    suspend fun editUserClubRole(
+        @Path("clubId") clubId: String, @Path("memberId") memberId: String,
+        @Body updateClubRequest: UpdateClubDetailsRequest
+    ): Response<Any>
 
     @POST(ApiConstant.AUDIO_ROOM_ROLE)
-    suspend fun changeUserAudioLobbyRole( @Path("roomId") clubId: String, @Path("memberId")  memberId: String,
-                                  @Body changeUserAudioLobbyRequest : ChangeUserAudioLobbyRoleRequest): Response<ResponseBody>
+    suspend fun changeUserAudioLobbyRole(
+        @Path("roomId") clubId: String, @Path("memberId") memberId: String,
+        @Body changeUserAudioLobbyRequest: ChangeUserAudioLobbyRoleRequest
+    ): Response<ResponseBody>
 
 
     @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
-    suspend fun updateHostNote( @Path("roomId") roomId : String, @Body hostNote: UpdateHostNote) : Response<Any>
+    suspend fun updateHostNote(
+        @Path("roomId") roomId: String,
+        @Body hostNote: UpdateHostNote
+    ): Response<Any>
 
     @GET(ApiConstant.ROOM_REGISTRATION_DETAILS)
-    suspend fun getRoomRegistrationEntries( @Path("roomId") roomId : String): Response<RoomRegistrationResponseDetails>
+    suspend fun getRoomRegistrationEntries(@Path("roomId") roomId: String): Response<RoomRegistrationResponseDetails>
 
     @POST(ApiConstant.CREATE_ORDER)
     suspend fun sendDonation(
@@ -198,37 +238,38 @@ interface ApiService {
 
 
     @POST(ApiConstant.REPORT_USER)
-    suspend fun reportUser( @Path("roomId") roomId: String, @Path("memberId")  memberId: String,
+    suspend fun reportUser(
+        @Path("roomId") roomId: String, @Path("memberId") memberId: String,
         @Body reportUserRequest: ReportUserRequest
     ): Response<ResponseBody>
 
     @GET(ApiConstant.GET_DONATION)
     suspend fun getDonations(
-        @Path("id") id : String
+        @Path("id") id: String
     ): Response<GetDonationResponse>
 
     @POST(ApiConstant.ENABLE_DONATION)
     suspend fun enableDonation(
-        @Path("roomId") roomId : String
+        @Path("roomId") roomId: String
     ): Response<RoomDetailsResponse>
 
     @POST(ApiConstant.RAISE_HAND)
     suspend fun raiseHandForRoom(
         @Path("roomId") roomId: String,
-        @Body request : RaiseHandRequestBody
+        @Body request: RaiseHandRequestBody
     ): Response<Any>
 
     @POST(ApiConstant.UPDATE_ROOM_REACTION)
     suspend fun updateRoomReaction(
         @Path("roomId") roomId: String,
-        @Body request : ChangeRoomReactionRequest
+        @Body request: ChangeRoomReactionRequest
     ): Response<Any>
 
     @POST(ApiConstant.CREATE_WATCH_PARTY)
     suspend fun createWatchParty(
         @Path("roomId") roomId: String,
         @Body request: CreateWatchPartyRequest
-    ) : Response<Any>
+    ): Response<Any>
 
     @DELETE(ApiConstant.CREATE_WATCH_PARTY)
     suspend fun deleteWatchParty(
@@ -237,47 +278,49 @@ interface ApiService {
 
     @GET(ApiConstant.GET_UPLOAD_URL)
     suspend fun getChatFileUploadUrl(
-        @Query("mimeType") mimeType : String,
-        @Query("size") size : Long,
-        @Query("reason") reason : String,
-        @Query("roomId") roomId : String,
-        @Query("clubId") clubId : String)
-    : Response<ChatImageUploadUrlResponse>
+        @Query("mimeType") mimeType: String,
+        @Query("size") size: Long,
+        @Query("reason") reason: String,
+        @Query("roomId") roomId: String,
+        @Query("clubId") clubId: String
+    )
+            : Response<ChatImageUploadUrlResponse>
 
     @GET(gg.turnip.streamer.network.remote.ApiConstant.GET_UPLOAD_URL)
     suspend fun getUploadUrl(
-        @Query("mimeType") mimeType : String,
-        @Query("size") size : Long,
-        @Query("reason") reason : String): Response<GetOverlayUrlResponse>
+        @Query("mimeType") mimeType: String,
+        @Query("size") size: Long,
+        @Query("reason") reason: String
+    ): Response<GetOverlayUrlResponse>
 
     @GET(gg.turnip.streamer.network.remote.ApiConstant.GET_UPLOAD_URL)
     suspend fun getUploadUrlForClubImage(
-        @Query("mimeType") mimeType : String,
-        @Query("size") size : Long,
-        @Query("reason") reason : String,
-        @Query("clubId") clubId : String
+        @Query("mimeType") mimeType: String,
+        @Query("size") size: Long,
+        @Query("reason") reason: String,
+        @Query("clubId") clubId: String
 
     ): Response<GetOverlayUrlResponse>
 
     @GET(gg.turnip.streamer.network.remote.ApiConstant.GET_UPLOAD_URL)
     suspend fun getUploadUrlForRoomImage(
-        @Query("mimeType") mimeType : String,
-        @Query("size") size : Long,
-        @Query("reason") reason : String,
-        @Query("roomId") roomId : String
+        @Query("mimeType") mimeType: String,
+        @Query("size") size: Long,
+        @Query("reason") reason: String,
+        @Query("roomId") roomId: String
     ): Response<GetOverlayUrlResponse>
 
     @GET(gg.turnip.streamer.network.remote.ApiConstant.GET_UPLOAD_URL)
     suspend fun getUploadUrlForZapBack(
-        @Query("mimeType") mimeType : String,
-        @Query("size") size : Long,
-        @Query("reason") reason : String,
-        @Query("clubId") roomId : String
+        @Query("mimeType") mimeType: String,
+        @Query("size") size: Long,
+        @Query("reason") reason: String,
+        @Query("clubId") roomId: String
     ): Response<ZapImageUploadUrlResponse>
 
     @POST(gg.turnip.streamer.network.remote.ApiConstant.POST_ZAP_BACK)
     suspend fun postZapBack(
-      @Body postZapBackRequest: PostZapBackRequest
+        @Body postZapBackRequest: PostZapBackRequest
     ): Response<ResponseBody>
 
     @POST(gg.turnip.streamer.network.remote.ApiConstant.POST_NEW_ZAP)
@@ -295,14 +338,14 @@ interface ApiService {
     suspend fun fetchAuditLogsRoom(
         @Path("roomId") roomId: String,
         @Query("page") index: Int,
-        @Query("limit") limit : Int
+        @Query("limit") limit: Int
     ): Response<AuditDataResponse>
 
     @GET(ApiConstant.GET_AUDIT_LOGS_CLUB)
     suspend fun fetchAuditLogsClub(
         @Path("clubId") clubId: String,
         @Query("page") index: Int,
-        @Query("limit") limit : Int
+        @Query("limit") limit: Int
     ): Response<AuditDataResponse>
 
     @Streaming
@@ -349,17 +392,28 @@ interface ApiService {
         @Path("zapId") zapId: String
     ): Response<AllZapBackListResponse>
 
- @GET(ApiConstant.GET_ALL_ZAP_IN_DEPTH_OF_ZAP)
+    @GET(ApiConstant.GET_ALL_ZAP_IN_DEPTH_OF_ZAP)
     suspend fun getAllZapInDepthOfZap(
         @Path("zapId") zapId: String
     ): Response<AllZapInDepthOfZapResponse>
+
+    @POST(ApiConstant.POST_ZAP_REACTION)
+    suspend fun postZapReaction(
+        @Path("zapId") zapId: String,
+        @Body postZapReactionRequest: PostZapReactionRequest
+    ): Response<ZapReactionResponse>
+
+    @DELETE(ApiConstant.POST_ZAP_REACTION)
+    suspend fun deleteZapReaction(
+        @Path("zapId") zapId: String,
+    ): Response<ZapReactionResponse>
 
 
     @POST(ApiConstant.UPDATE_CLUB_NOTIFICATION)
     suspend fun updateClubSubscription(
         @Path("clubId") clubId: String,
         @Body subscriptionType: ClubNotificationsRequest,
-    ) : Response<Any>
+    ): Response<Any>
 
     @POST(ApiConstant.END_ROOM)
     suspend fun endRoom(
@@ -373,6 +427,6 @@ interface ApiService {
 
 
     @GET(ApiConstant.GET_MY_CLUBS)
-    suspend fun getMyClubs() : Response<MyClubsResponse>
+    suspend fun getMyClubs(): Response<MyClubsResponse>
 }
 

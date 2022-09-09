@@ -19,7 +19,6 @@ buildscript {
 
     apply from: 'appversion.gradle'
     apply from: 'versions.gradle'
-
     apply from: 'deps.gradle'
 
     repositories {

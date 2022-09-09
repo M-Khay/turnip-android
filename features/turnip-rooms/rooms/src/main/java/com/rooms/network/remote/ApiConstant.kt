@@ -60,6 +60,7 @@ object ApiConstant {
     const val GET_ALL_ZAP_FOR_CLUB = "/api/v1/clubs/{clubId}/zaps"
     const val GET_ALL_ZAP_BACK_FOR_ZAP = "/api/v1/zaps/{zapId}/zapbacks"
     const val GET_ALL_ZAP_IN_DEPTH_OF_ZAP = "/api/v1/zaps/{zapId}/parents"
+    const val POST_ZAP_REACTION = "/api/v1/zaps/{zapId}/reaction"
     const val DELETE_ZAP = "/api/v1/zaps/{zapId}"
     const val END_ROOM = "/api/v1/rooms/{roomId}/end"
     const val GET_ROOM_STATS = "/api/v1/rooms/{roomId}/stats"

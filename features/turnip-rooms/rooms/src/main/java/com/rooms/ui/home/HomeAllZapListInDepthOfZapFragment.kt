@@ -24,7 +24,7 @@ import com.rooms.network.data.zap2.ZapHeaderDetails
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.UploadZapWorker
 import com.rooms.ui.zap.UploadZapWorker.Companion.PARENT_ZAP_ID
-import com.rooms.ui.zap.adapter.OnZapItemClickListener
+import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
 import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.util.StorageUtils
@@ -194,8 +194,8 @@ class HomeAllZapListInDepthOfZapFragment : BaseNavFragment() {
         super.onDestroy()
         rvZaps?.releasePlayer()
     }
-    val zapBackClickListener = object : OnZapItemClickListener<ZapDetails> {
-        override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
+    val zapBackClickListener = object : OnItemClickListener<ZapDetails> {
+        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             // get upload Urls
             // after getting uploadUrls upload Images on them
             // after that create PostZapBackRequest and call method in view model.
@@ -217,8 +217,8 @@ class HomeAllZapListInDepthOfZapFragment : BaseNavFragment() {
     }
 
 
-    private val viewZapDepthClickListener = object : OnZapItemClickListener<ZapDetails> {
-        override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
+    private val viewZapDepthClickListener = object : OnItemClickListener<ZapDetails> {
+        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             findNavController().navigate(HomeAllZapListInDepthOfZapFragmentDirections.actionHomeAllZapListInDepthOfZapFragmentSelf(data._id,data.clubId))
         }
     }
@@ -270,8 +270,8 @@ class HomeAllZapListInDepthOfZapFragment : BaseNavFragment() {
     }
 
 
-    val viewOriginalZapClickListener = object : OnZapItemClickListener<ZapDetails> {
-        override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
+    val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {
+        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             findNavController().navigate(
                 HomeAllZapListInDepthOfZapFragmentDirections.actionHomeAllZapListInDepthOfZapFragmentToHomeAllZapBackListFragment(
                     data._id, data.clubId
@@ -281,8 +281,8 @@ class HomeAllZapListInDepthOfZapFragment : BaseNavFragment() {
         }
 
     }
-    private val viewZapOptionsClickListener = object : OnZapItemClickListener<ZapDetails> {
-        override fun onZapItemClick(view: View?, position: Int, data: ZapDetails) {
+    private val viewZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
+        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
 //            allZapBackListViewModel.deleteZap(data._id)
         }
     }

@@ -13,8 +13,14 @@ import androidx.annotation.Nullable;
 import androidx.databinding.BindingAdapter;
 import androidx.databinding.DataBindingUtil;
 
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.resource.bitmap.CenterCrop;
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
+
 import gg.turnip.chat.ui.R;
 import gg.turnip.chat.ui.data.Reactions;
+import gg.turnip.chat.ui.data.UserReaction;
+import gg.turnip.chat.ui.data.UserReactionValue;
 import gg.turnip.chat.ui.data.ZapReactionInfo;
 import gg.turnip.chat.ui.databinding.SbViewEmojiReactionComponentBinding;
 import gg.turnip.chat.ui.databinding.ZapEmojiReactionViewBinding;
@@ -101,6 +107,20 @@ public class ZapEmojiReactionView extends FrameLayout {
     public void drawReaction(Reactions reaction) {
         setCount(reaction.getCount());
         setEmojiUrl(reaction.getItem());
+        setUserImage(reaction.component3(),reaction.getItem());
+    }
+
+    private void setUserImage(UserReactionValue userReactionValue, String reactionId) {
+        if(!userReactionValue.getReactionId().isEmpty()  && userReactionValue.getReactionId().equals( reactionId)) {
+            binding.ivUser.setVisibility(View.VISIBLE);
+            binding.ivEmoji.setAlpha(.7f);
+            Glide.with(getContext()).load(userReactionValue.getUserProfilePic())
+                    .transform(new CenterCrop(), new RoundedCorners(22))
+                    .into(binding.ivUser);
+        }else{
+            binding.ivUser.setVisibility(View.GONE);
+            binding.ivEmoji.setAlpha(1f);
+        }
     }
 
     @BindingAdapter("reaction")

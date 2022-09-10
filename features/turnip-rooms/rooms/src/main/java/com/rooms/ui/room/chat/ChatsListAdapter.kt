@@ -11,6 +11,7 @@ import gg.turnip.chat.ui.adapter.BaseMessageAdapter
 import gg.turnip.chat.ui.data.Download
 import gg.turnip.chat.ui.data.Reactions
 import gg.turnip.chat.ui.data.RoomChatMessage
+import gg.turnip.chat.ui.data.UserReactionValue
 import gg.turnip.chat.ui.interfaces.OnEmojiReactionClickListener
 import gg.turnip.chat.ui.interfaces.OnEmojiReactionLongClickListener
 import gg.turnip.chat.ui.interfaces.OnItemClickListener

@@ -445,7 +445,6 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
                     loading_view.visibility = View.VISIBLE
                 }
                 is Failed->{
-
                     loading_view.visibility = View.GONE
                     Toast.makeText(requireContext(), "Something went wrong, please try again", Toast.LENGTH_LONG).show()
                 }

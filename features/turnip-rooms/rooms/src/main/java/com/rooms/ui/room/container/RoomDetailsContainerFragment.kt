@@ -404,11 +404,17 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     private fun wireListeners() {
         header.setOnClickListener {
             findNavController().apply {
-            navigate(RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToClubDetailsFragment(roomInfo?.club?._id?:""))
-               popBackStack(R.id.roomDetailsContainerFragment, true);
-
-
+                try {
+                    navigate(
+                        RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToClubDetailsFragment(
+                            roomInfo?.club?._id ?: ""
+                        )
+                    )
+                    popBackStack(R.id.roomDetailsContainerFragment, true)
+                } catch (e : Exception) {
+                    Log.e(TAG, "wireListeners: header", e)
                 }
+            }
         }
         register.setOnClickListener {
             findNavController().navigate(

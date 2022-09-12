@@ -23,6 +23,7 @@ imglyConfig {
         include 'ui:brush'
         include 'ui:camera'
         include 'ui:sticker'
+        include 'ui:transform'
 
         // Add the serializer if you need
         include 'backend:serializer'

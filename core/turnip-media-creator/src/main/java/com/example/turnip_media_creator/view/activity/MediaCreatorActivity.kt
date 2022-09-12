@@ -63,11 +63,27 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
             it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
         }
 
+    override fun onStart() {
+        super.onStart()
+        Log.d(TAG, "onStart: ")
+    }
+
+
+    override fun onRestart() {
+        super.onRestart()
+        Log.d(TAG, "onRestart: ")
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Log.d(TAG, "onResume: ")
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_media_creator)
         openCamera()
+        Log.d(TAG, "onCreate: ")
     }
 
     private fun openCamera() {
@@ -80,12 +96,13 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
         settingsList.release()
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, intent: Intent) {
+    override fun onActivityResult(requestCode: Int, resultCode: Int, intent: Intent?) {
+
         super.onActivityResult(requestCode, resultCode, intent)
 
         if (resultCode == RESULT_OK && requestCode == PESDK_RESULT) {
             // Editor has saved an Image.
-            val data = EditorSDKResult(intent)
+            val data = EditorSDKResult(intent!!)
 
 
             // TODO: Do something with the result image
@@ -115,10 +132,7 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
             finish()
 
         } else if (resultCode == RESULT_CANCELED && requestCode == PESDK_RESULT) {
-            // Editor was canceled
-            val data = EditorSDKResult(intent)
-
-            val sourceURI = data.sourceUri
+            finish()
             Log.d(TAG, "onActivityResult: ")
         }
     }
@@ -147,6 +161,7 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
     }
 
     override fun onBackPressed() {
+        Log.d(TAG, "onBackPressed: ")
         super.onBackPressed()
         setResult(RESULT_CANCELED)
         finish()

@@ -132,10 +132,11 @@ public class EmojiReactionListAdapter extends BaseAdapter<Reactions, BaseViewHol
 
     @Override
     public Reactions getItem(int position) {
-        if (useMoreButton && position >= reactionList.size()) {
+        if (useMoreButton && position <= 0) {
             return null;
         }
-        return reactionList.get(position);
+
+        return reactionList.get(useMoreButton?position-1:position);
     }
 
 
@@ -147,7 +148,7 @@ public class EmojiReactionListAdapter extends BaseAdapter<Reactions, BaseViewHol
 
     @Override
     public int getItemViewType(int position) {
-        if (useMoreButton && position >= reactionList.size()) {
+        if (useMoreButton && position == 0) {
             return VIEW_EMOJI_REACTION_MORE;
         }
         return reactionViewType;

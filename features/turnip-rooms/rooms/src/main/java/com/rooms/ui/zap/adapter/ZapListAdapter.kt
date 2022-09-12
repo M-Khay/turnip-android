@@ -12,9 +12,12 @@ import com.rooms.network.data.zap2.ZapDetails
 import com.rooms.network.data.zap2.ZapReactionsData
 import com.rooms.ui.main.TAG
 import gg.turnip.chat.ui.data.Reactions
+import gg.turnip.chat.ui.data.UserReactionValue
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
+import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
+import gg.turnip.streamer.utils.Prefs
 
 class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
 
@@ -101,10 +104,10 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
             val allReactions = mutableListOf<Reactions>()
             detailsFetched?.let {
                 zapList[position].zapAllReactions = detailsFetched.reactions
-
+                val currentZap = zapList[position]
                 allReactions.addAll(
                     zapList[position].zapAllReactions.toList()
-                        .map { Reactions(it.first, it.second) }.filter { it.count > 0 }
+                        .map { Reactions(it.first, it.second, UserReactionValue(currentZap.userId,currentZap?.userReaction?.reactionId?:"",currentZap.userUsername,Prefs.getString(Constants.PROFILE_PIC))) }.filter { it.count > 0 }
                 )
             }
             holderOriginal.setEmojiReaction(allReactions,

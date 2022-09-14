@@ -107,15 +107,30 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                 val currentZap = zapList[position]
                 allReactions.addAll(
                     zapList[position].zapAllReactions.toList()
-                        .map { Reactions(it.first, it.second, UserReactionValue(currentZap.userId,currentZap?.userReaction?.reactionId?:"",currentZap.userUsername,Prefs.getString(Constants.PROFILE_PIC))) }.filter { it.count > 0 }
+                        .map {
+                            Reactions(
+                                it.first,
+                                it.second,
+                                UserReactionValue(
+                                    currentZap.userId,
+                                    currentZap?.userReaction?.reactionId ?: "",
+                                    currentZap.userUsername,
+                                    Prefs.getString(Constants.PROFILE_PIC)
+                                )
+                            )
+                        }.filter { it.count > 0 }
                 )
             }
             holderOriginal.setEmojiReaction(allReactions,
                 { view, reactionPosition, reactionKey ->
                     val zapPosition = holderOriginal.bindingAdapterPosition
-                    val userReactionId :String? = getItem(zapPosition)?.userReaction?.reactionId
-                    if(userReactionId!= reactionKey) {
-                        holderOriginal.playReactionAnimation(reactionKey,view,reactionPosition) {  view, reactionPosition, reactionKey ->
+                    val userReactionId: String? = getItem(zapPosition)?.userReaction?.reactionId
+                    if (userReactionId != reactionKey) {
+                        holderOriginal.playReactionAnimation(
+                            reactionKey,
+                            view,
+                            reactionPosition
+                        ) { view, reactionPosition, reactionKey ->
                             if (zapPosition != RecyclerView.NO_POSITION) {
                                 this.zapReactionClickListener?.onZapReactionClick(
                                     view,
@@ -141,7 +156,10 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                 }
             )
         }
-
+//        if (zapList[position]._id.equals("6315fc8a93fbcd000aac8e78"))
+//            zapList[position].fileUrl = null
+        Log.d("ZappUrl","thubnail  ${zapList[position].fileThumbnailUrl}")
+        Log.d("ZappUrl","image  ${zapList[position].fileUrl}")
         holderOriginal.bind(zapList[position])
     }
 

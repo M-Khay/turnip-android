@@ -10,6 +10,7 @@ import android.view.View
 import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.GridLayoutManager
 import com.bumptech.glide.Glide
+import com.bumptech.glide.Priority
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
@@ -34,6 +35,7 @@ import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
+import jp.wasabeef.glide.transformations.BlurTransformation
 import kotlinx.android.synthetic.main.tp_parent_zap_view.view.*
 
 class TurnipParentZapView @JvmOverloads constructor(
@@ -142,10 +144,19 @@ class TurnipParentZapView @JvmOverloads constructor(
                 ZapContentType.IMAGE.value -> {
                     Glide.with(context).load(zapDetails.fileUrl)
                         .transform(CenterCrop(), RoundedCorners(48))
+                        .thumbnail(
+                            Glide.with(context).load(zapDetails.fileThumbnailUrl)
+                                .priority(Priority.IMMEDIATE)
+                                .transform(
+                                    BlurTransformation(25),
+                                    CenterCrop(),
+                                    RoundedCorners(48)
+                                )
+                        )
                         .into(binding.imageOriginalZap)
-                    binding.imageOriginalZap.visibility = View.VISIBLE
-                    binding.mediaContainer.visibility = View.GONE
                     binding.ThumbnailImageOriginalZapView.visibility = View.GONE
+                    binding.mediaContainer.visibility = View.GONE
+                    binding.imageOriginalZap.visibility = View.VISIBLE
                 }
                 ZapContentType.VIDEO.value -> {
                     binding.ThumbnailImageOriginalZapView.visibility = View.VISIBLE
@@ -218,12 +229,14 @@ class TurnipParentZapView @JvmOverloads constructor(
         val dataSourceFactory =
             DefaultDataSourceFactory(this.context, "sample")
         val fileUrl = parentZapDetails?.fileUrl
-        val videoSource =
-            ProgressiveMediaSource.Factory(dataSourceFactory)
-                .createMediaSource(Uri.parse(fileUrl))
-        originalZapVideoPlayer?.prepare(videoSource)
-        originalZapVideoPlayer?.addListener(originalPlayerEventListener)
-        originalZapVideoPlayer?.playWhenReady = true
+        fileUrl?.let {
+            val videoSource =
+                ProgressiveMediaSource.Factory(dataSourceFactory)
+                    .createMediaSource(Uri.parse(fileUrl))
+            originalZapVideoPlayer?.prepare(videoSource)
+            originalZapVideoPlayer?.addListener(originalPlayerEventListener)
+            originalZapVideoPlayer?.playWhenReady = true
+        }
     }
 
     fun playVideo() {
@@ -246,10 +259,10 @@ class TurnipParentZapView @JvmOverloads constructor(
     }
 
     fun toggleAllReactionsList(zapReactionClickListener: OnItemClickListener<String>) {
-        if(binding.rvAllEmojiReactionList.visibility == View.VISIBLE){
+        if (binding.rvAllEmojiReactionList.visibility == View.VISIBLE) {
             binding.rvAllEmojiReactionList.visibility = View.GONE
 
-        }else {
+        } else {
             val allReactions =
                 ZapReactionUtil.ZapReactionMap.toList().map { Reactions(it.first, 0) }
             this.zapReactionClickListener = zapReactionClickListener
@@ -263,27 +276,35 @@ class TurnipParentZapView @JvmOverloads constructor(
     val reactionClickListener =
         OnItemClickListener<String> { view, position, reactionId ->
             binding.rvAllEmojiReactionList.visibility = View.GONE
-            zapReactionClickListener?.onItemClick(view,position,reactionId)
+            zapReactionClickListener?.onItemClick(view, position, reactionId)
         }
 
-    fun playReactionAnimation(reactionId: String, view:View,position:Int, onReactionClickListener: OnItemClickListener<String>){
+    fun playReactionAnimation(
+        reactionId: String,
+        view: View,
+        position: Int,
+        onReactionClickListener: OnItemClickListener<String>
+    ) {
         val zapReactionInfo = ZapReactionUtil.ZapReactionMap[reactionId]
-        zapReactionInfo?.let{
+        zapReactionInfo?.let {
             binding.reactionLottieAnimationView.setAnimation(zapReactionInfo.reactionAnimationResource)
             binding.reactionLottieAnimationView.visibility = View.VISIBLE
             binding.reactionLottieAnimationView.playAnimation()
-            binding.reactionLottieAnimationView.addAnimatorListener(object :Animator.AnimatorListener
-            {
+            binding.reactionLottieAnimationView.addAnimatorListener(object :
+                Animator.AnimatorListener {
                 override fun onAnimationStart(p0: Animator?) {
                 }
+
                 override fun onAnimationEnd(p0: Animator?) {
                     binding.reactionLottieAnimationView.visibility = View.GONE
                     binding.reactionLottieAnimationView.removeAllAnimatorListeners()
-                    onReactionClickListener.onItemClick(view,position,reactionId)
+                    onReactionClickListener.onItemClick(view, position, reactionId)
 
                 }
+
                 override fun onAnimationCancel(p0: Animator?) {
                 }
+
                 override fun onAnimationRepeat(p0: Animator?) {
                 }
             })

@@ -18,6 +18,7 @@ import android.view.WindowManager
 import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.databinding.DataBindingUtil
 import com.bumptech.glide.Glide
+import com.bumptech.glide.Priority
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
@@ -45,6 +46,7 @@ import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.utils.Constants.USER_ID
 import gg.turnip.streamer.utils.Prefs
+import jp.wasabeef.glide.transformations.BlurTransformation
 import kotlinx.android.synthetic.main.turnip_zap_back_view.view.*
 
 class TurnipZapbackView @JvmOverloads constructor(
@@ -128,11 +130,14 @@ class TurnipZapbackView @JvmOverloads constructor(
                     binding.ImageZapBackView.visibility = View.VISIBLE
                     binding.VideoZapBackView.visibility = View.GONE
                     binding.ThumbnailImageZapBackView.visibility = View.GONE
-                    Glide.with(context).load(zapBackDetails.fileThumbnailUrl)
-                        .transform(CenterCrop(), RoundedCorners(48))
-                        .into(binding.ImageZapBackView)
                     Glide.with(context).load(zapBackDetails.fileUrl)
                         .transform(CenterCrop(), RoundedCorners(48))
+                        .thumbnail(
+                            Glide.with(context).load(zapBackDetails.fileThumbnailUrl)
+                                .priority(Priority.IMMEDIATE)
+                                .transform(BlurTransformation(25), CenterCrop(), RoundedCorners(48))
+                        )
+
                         .into(binding.ImageZapBackView)
                 }
                 ZapContentType.VIDEO.value -> {
@@ -142,8 +147,6 @@ class TurnipZapbackView @JvmOverloads constructor(
                     Glide.with(context).load(zapBackDetails.fileUrl)
                         .transform(CenterCrop(), RoundedCorners(48))
                         .into(binding.ThumbnailImageZapBackView)
-//                    initializeZapBackPlayer(zapBackDetails.fileUrl)
-//                    zapBackVideoPlayer?.playWhenReady = true
                 }
             }
 
@@ -164,6 +167,12 @@ class TurnipZapbackView @JvmOverloads constructor(
                     binding.imageOriginalZap.visibility = View.VISIBLE
                     Glide.with(context).load(zapBackDetails.parentZapDetails.fileUrl)
                         .transform(CenterCrop(), RoundedCorners(48))
+                        .thumbnail(
+                            Glide.with(context)
+                                .load(zapBackDetails.parentZapDetails.fileThumbnailUrl)
+                                .priority(Priority.IMMEDIATE)
+                                .transform(BlurTransformation(22), CenterCrop(), RoundedCorners(48))
+                        )
                         .into(binding.imageOriginalZap)
                 }
                 ZapContentType.VIDEO.value -> {
@@ -360,18 +369,21 @@ class TurnipZapbackView @JvmOverloads constructor(
             DefaultDataSourceFactory(this.context, "zapBackZap")
         val originalZapFileUrl = zapBackDetails?.parentZapDetails?.fileUrl
         val zapBackFileUrl = zapBackDetails?.fileUrl
-        val originalZapVideoSource =
-            ProgressiveMediaSource.Factory(originalDataSourceFactory)
-                .createMediaSource(Uri.parse(originalZapFileUrl))
-        val zapBackVideoSource =
-            ProgressiveMediaSource.Factory(zapBackDataSourceFactory)
-                .createMediaSource(Uri.parse(zapBackFileUrl))
+        zapBackFileUrl?.let {
+            val zapBackVideoSource =
+                ProgressiveMediaSource.Factory(zapBackDataSourceFactory)
+                    .createMediaSource(Uri.parse(zapBackFileUrl))
+            this.zapBackVideoPlayer?.prepare(zapBackVideoSource)
+            zapBackVideoPlayer?.addListener(zapBackPlayerEventListener)
+        }
 
-        originalZapVideoPlayer?.prepare(originalZapVideoSource)
-        this.zapBackVideoPlayer?.prepare(zapBackVideoSource)
-
-        originalZapVideoPlayer?.addListener(originalZapPlayerEventListener)
-        zapBackVideoPlayer?.addListener(zapBackPlayerEventListener)
+        originalZapFileUrl?.let {
+            val originalZapVideoSource =
+                ProgressiveMediaSource.Factory(originalDataSourceFactory)
+                    .createMediaSource(Uri.parse(originalZapFileUrl))
+            originalZapVideoPlayer?.prepare(originalZapVideoSource)
+            originalZapVideoPlayer?.addListener(originalZapPlayerEventListener)
+        }
 
         if (selectedZapView == ZAP_BACK_SELECTED)
             this.zapBackVideoPlayer?.playWhenReady = true
@@ -416,7 +428,7 @@ class TurnipZapbackView @JvmOverloads constructor(
                 binding.ThumbnailImageZapBackView.visibility = View.GONE
             } else {
                 binding.ImageZapBackView.visibility = View.VISIBLE
-                binding.ThumbnailImageZapBackView.visibility = View.GONE
+//                binding.ThumbnailImageZapBackView.visibility = View.GONE
             }
 
         } else {
@@ -617,10 +629,15 @@ class TurnipZapbackView @JvmOverloads constructor(
     val reactionClickListener =
         OnItemClickListener<String> { view, position, reactionId ->
             binding.rvAllEmojiReactionList.visibility = View.GONE
-            zapReactionClickListener?.onItemClick(view,position,reactionId)
+            zapReactionClickListener?.onItemClick(view, position, reactionId)
         }
 
-    fun playReactionAnimation(reactionId: String, view:View,position:Int, onReactionClickListener: OnItemClickListener<String>){
+    fun playReactionAnimation(
+        reactionId: String,
+        view: View,
+        position: Int,
+        onReactionClickListener: OnItemClickListener<String>
+    ) {
         val zapReactionInfo = ZapReactionUtil.ZapReactionMap[reactionId]
         zapReactionInfo?.let {
             binding.reactionLottieAnimationView.visibility = View.VISIBLE

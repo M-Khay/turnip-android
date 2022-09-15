@@ -254,7 +254,6 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         Prefs.putString(Constants.EMAIL, userData.email ?: "")
         Prefs.putBoolean(Constants.NEW_USER, userData.newUser)
         Prefs.putString(Constants.FIREBASE_AUTH, userData.firebaseToken)
-        Prefs.putStringSet(Constants.ROOM_PUSHER_CHANNELS, userData.roomPusherChannel)
         storeKYCData(userData)
         Prefs.putBoolean(
             Constants.FEATURE_REGISTRATION,

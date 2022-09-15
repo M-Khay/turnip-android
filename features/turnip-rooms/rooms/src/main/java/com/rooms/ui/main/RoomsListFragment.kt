@@ -402,14 +402,15 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                     when (state) {
                         is Success<LiveEvent<RoomsHomeResponse>> -> {
                             room_list_swipe_container.isRefreshing = false
-                            Log.d("joinInvitedClub response", state.data.toString())
                             loading_view.visibility = View.GONE
                             error_view.visibility = View.GONE
                             roomList.visibility = View.VISIBLE
                             userUpdatedRoomList.clear()
                             val roomsHomeData = state.data.getContentIfNotHandled()
+                            Log.d(TAG,"pusher channels  ${roomsHomeData?.data?.pusherChannels.toString()}")
 
-                           roomsHomeData?.data?.activities?.let {
+
+                            roomsHomeData?.data?.activities?.let {
                                 userUpdatedRoomList.addAll(it)
                                 populateRoomList()
                             }
@@ -446,15 +447,17 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                                     )
                                 )
                             }
-                            roomIconsList?.let {
-                                saveRoomIconsListInDB(roomIconsList)
-                            }
+                            saveRoomIconsListInDB(roomIconsList)
                             setupInAppHeaderNotification()
 
                             if (updatedClubsList.size > 0) {
                                 Handler().postDelayed({
                                     showOnboardingCoachmark()
                                 }, 3000)
+                            }
+
+                            roomsHomeData?.data?.pusherChannels?.let {
+                                Prefs.putStringSet(Constants.ROOM_PUSHER_CHANNELS, it.toSet())
                             }
                         }
                         is Loading -> {
@@ -844,17 +847,20 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     }
 
     private fun gotoInvitedRoom(data: JoinRoomResponse) {
-
-        findNavController().navigate(
-            RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsContainerFragment(
-                data.data._id,
-                data.data.name,
-                data.data.agoraChannel,
-                data.data.thumbnailUrl,
-                false,
-                data.data.club?._id ?: ""
+        try {
+            findNavController().navigate(
+                RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsContainerFragment(
+                    data.data._id,
+                    data.data.name,
+                    data.data.agoraChannel,
+                    data.data.thumbnailUrl,
+                    false,
+                    data.data.club?._id ?: ""
+                )
             )
-        )
+        } catch (e : Exception) {
+            Log.e(TAG, "gotoInvitedRoom: ", e)
+        }
     }
 
     override fun onRoomSelected(roomSelected: RoomSelected?, isNewleyCreatedRoom: Boolean) {

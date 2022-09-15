@@ -89,7 +89,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
 
     val roomStatusEvent: MutableLiveData<RoomEvent> = MutableLiveData()
 
-    val watchPartyFirebaseDBData: MutableLiveData<WatchPartyResponse> = MutableLiveData()
+    val watchPartyFirebaseDBData: MutableLiveData<WatchPartyResponse?> = MutableLiveData()
 //    val roomFirebaseDBData: MutableLiveData<RoomInfoResponse> = MutableLiveData()
 
     //member remove
@@ -331,11 +331,9 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
     private val watchPartyListener: ValueEventListener = object : ValueEventListener {
         override fun onDataChange(snapshot: DataSnapshot) {
             try {
+                Log.d(TAG, "onWatchPartyDataChange:  $snapshot")
                 val data: WatchPartyResponse? = snapshot.getValue(WatchPartyResponse::class.java)
-                data?.let {
-                    watchPartyFirebaseDBData.postValue(it)
-                    Log.d(TAG, "onWatchPartyDataChange:  $it")
-                }
+                watchPartyFirebaseDBData.postValue(data)
             } catch (e: Exception) {
                 Log.e(TAG, "onWatchPartyDataChange: ${e.localizedMessage}", e)
             }

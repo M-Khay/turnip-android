@@ -1,4 +1,4 @@
-package com.rooms.ui.zap
+package com.rooms.ui.zap.worker
 
 import android.app.NotificationChannel
 import android.app.NotificationManager

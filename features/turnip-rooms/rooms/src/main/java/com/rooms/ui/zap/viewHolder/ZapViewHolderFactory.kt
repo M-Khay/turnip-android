@@ -1,4 +1,4 @@
-package com.rooms.ui.zap.adapter
+package com.rooms.ui.zap.viewHolder
 
 import android.view.LayoutInflater
 import android.view.ViewGroup

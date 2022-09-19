@@ -1,4 +1,4 @@
-package com.rooms.ui.widget.zapView
+package com.rooms.ui.zap.widgets
 
 import android.content.Context
 import android.util.AttributeSet

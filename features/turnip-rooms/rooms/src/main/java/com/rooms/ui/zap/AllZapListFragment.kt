@@ -26,10 +26,11 @@ import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.club.ClubDetailsFragment
 import com.rooms.ui.club.ClubDetailsFragmentDirections
 import com.rooms.ui.club.ClubDetailsViewModel
-import com.rooms.ui.zap.UploadZapWorker.Companion.PARENT_ZAP_ID
+import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
-import com.rooms.ui.zap.adapter.ZapType
+import com.rooms.ui.zap.viewHolder.ZapType
+import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.util.StorageUtils
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading

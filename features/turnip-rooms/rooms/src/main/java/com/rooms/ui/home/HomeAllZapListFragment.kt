@@ -27,9 +27,11 @@ import com.rooms.network.data.zap.ZapListForClubResponse
 import com.rooms.network.data.zap2.reaction.ZapReactionResponse
 import com.rooms.network.data.zap2.ZapDetails
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.zap.UploadZapWorker
-import com.rooms.ui.zap.UploadZapWorker.Companion.PARENT_ZAP_ID
+import com.rooms.ui.zap.worker.UploadZapWorker
+import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.ui.zap.adapter.*
+import com.rooms.ui.zap.viewHolder.ZapBackViewHolder
+import com.rooms.ui.zap.viewHolder.ZapType
 import com.rooms.util.StorageUtils
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog

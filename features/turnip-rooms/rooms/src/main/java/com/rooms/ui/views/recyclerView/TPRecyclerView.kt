@@ -19,9 +19,9 @@ import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.AspectRatioFrameLayout
 import com.google.android.exoplayer2.ui.PlayerView
 import com.rooms.network.data.zap2.ZapDetails
-import com.rooms.ui.zap.adapter.ParentZapViewHolder
-import com.rooms.ui.zap.adapter.ZapBackViewHolder
-import com.rooms.ui.zap.adapter.ZapBaseViewHolder
+import com.rooms.ui.zap.viewHolder.ParentZapViewHolder
+import com.rooms.ui.zap.viewHolder.ZapBackViewHolder
+import com.rooms.ui.zap.viewHolder.ZapBaseViewHolder
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_zap.view.*
 

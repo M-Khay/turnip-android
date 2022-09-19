@@ -1,35 +1,25 @@
-package com.rooms.ui.zap.adapter
+package com.rooms.ui.zap.viewHolder
 
 import android.view.View
 import androidx.databinding.ViewDataBinding
 import androidx.databinding.library.baseAdapters.BR
 import com.rooms.network.data.zap2.ZapDetails
-import com.rooms.ui.widget.zapView.TurnipGrandParentZapView
 import gg.turnip.chat.ui.data.Reactions
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
-import kotlinx.android.synthetic.main.turnip_grand_parent_zap_view.view.*
 
-class GrandParentZapViewHolder(viewDataBinding: ViewDataBinding) :
+class ZapHeaderViewHolder (viewDataBinding: ViewDataBinding) :
     ZapBaseViewHolder(viewDataBinding) {
 
     val binding: ViewDataBinding = viewDataBinding
-    val rootView: TurnipGrandParentZapView = binding.root as TurnipGrandParentZapView
-
-    init {
-//        clickableViewMap.
-        clickableViewMap[ZapViewClickableIdentifiers.ViewZapBack.name] = rootView.viewOriginal
-    }
-
 
     override fun bind(data: ZapDetails) {
         binding.setVariable(BR.zapDetails, data)
     }
 
-    override fun showAllReactionsList(
-        zapReactionClickListener: OnItemClickListener<String>,
+    override fun showAllReactionsList(zapReactionClickListener: OnItemClickListener<String>,
     ) {
-       rootView.showAllReactions(zapReactionClickListener)
+        TODO("Not yet implemented")
     }
 
     override fun playReactionAnimation(
@@ -50,11 +40,14 @@ class GrandParentZapViewHolder(viewDataBinding: ViewDataBinding) :
     }
 
     override fun getZapView(): View {
-        return rootView
+        return binding.root
     }
+
+
 
     override fun pauseVideo() {
     }
+
 
 
 }

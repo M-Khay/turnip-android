@@ -11,6 +11,11 @@ import com.rooms.network.data.zap2.ZapBackDetails
 import com.rooms.network.data.zap2.ZapDetails
 import com.rooms.network.data.zap2.ZapReactionsData
 import com.rooms.ui.main.TAG
+import com.rooms.ui.zap.ZapViewClickableIdentifiers
+import com.rooms.ui.zap.viewHolder.ZapBaseViewHolder
+import com.rooms.ui.zap.viewHolder.ZapHeaderViewHolder
+import com.rooms.ui.zap.viewHolder.ZapType
+import com.rooms.ui.zap.viewHolder.ZapViewHolderFactory
 import gg.turnip.chat.ui.data.Reactions
 import gg.turnip.chat.ui.data.UserReactionValue
 import gg.turnip.platform.TurnipPlatformApiImpl

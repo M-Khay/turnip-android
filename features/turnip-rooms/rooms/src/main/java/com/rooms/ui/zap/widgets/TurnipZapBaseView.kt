@@ -1,4 +1,4 @@
-package com.rooms.ui.widget.zapView
+package com.rooms.ui.zap.widgets
 
 import android.content.Context
 import android.util.AttributeSet
@@ -6,7 +6,6 @@ import android.view.View
 import android.widget.FrameLayout
 import androidx.databinding.BindingAdapter
 import androidx.databinding.ViewDataBinding
-import com.google.android.exoplayer2.SimpleExoPlayer
 import com.rooms.network.data.zap2.ZapDetails
 
 abstract class TurnipZapBaseView(

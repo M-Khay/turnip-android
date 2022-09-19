@@ -25,12 +25,12 @@ import com.rooms.network.data.zap2.ZapBackDetails
 import com.rooms.network.data.zap2.ZapDetails
 import com.rooms.network.data.zap2.ZapHeaderDetails
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.zap.UploadZapWorker
-import com.rooms.ui.zap.UploadZapWorker.Companion.PARENT_ZAP_ID
+import com.rooms.ui.zap.worker.UploadZapWorker
+import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.OnZapReactionClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
-import com.rooms.ui.zap.adapter.ZapType
+import com.rooms.ui.zap.viewHolder.ZapType
 import com.rooms.ui.zap.zapBack.AllZapBackListViewModel
 import com.rooms.util.StorageUtils
 import gg.turnip.streamer.network.remote.Success

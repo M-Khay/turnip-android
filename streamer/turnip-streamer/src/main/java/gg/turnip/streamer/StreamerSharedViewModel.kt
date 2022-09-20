@@ -819,7 +819,6 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         userData.firebaseToken?.let {
             Prefs.putString(Constants.FIREBASE_AUTH, it)
         }
-        Prefs.putStringSet(Constants.ROOM_PUSHER_CHANNELS, userData.roomPusherChannel)
         Prefs.putBoolean(
             Constants.FEATURE_REGISTRATION,
             userData.featureFlags?.registration ?: false

@@ -93,16 +93,23 @@ data class RoomInfo(
             publisherCount = meta.publisherCount
             audienceCount = meta.audienceCount
             host = meta.host!!
-//            roomEntryAllowed = meta.roomEntryAllowed!!
-            inviteDynamicLink = meta.inviteDynamicLink!!
             club = meta.club
-            rtmToken = meta.rtmToken!!
-            details = meta.details!!
-            hasRegistration = meta.hasRegistration!!
-            hasDonation = meta.hasDonation!!
-            registrationDetails = meta.registrationDetails ?: registrationDetails
+            meta.details?.let {
+                details = it
+            }
+            meta.hasRegistration?.let {
+                hasRegistration = it
+            }
+            meta.hasDonation?.let {
+                hasDonation = it
+            }
+            meta.registrationDetails?.let {
+                registrationDetails = it
+            }
+            meta.kycStatus?.let {
+                kycStatus = it
+            }
             hostNote = meta.hostNote
-            kycStatus = meta.kycStatus!!
             hasAudience = meta.hasAudience ?: hasAudience
         } catch (e : Exception) {
             Log.e(RoomDetailsContainerFragment.TAG, "onPusherEvent: ExceptionParsing",e )

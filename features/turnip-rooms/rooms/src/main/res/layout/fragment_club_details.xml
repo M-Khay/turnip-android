@@ -79,20 +79,56 @@
 
         <ImageView
             android:id="@+id/clubImage"
-            android:layout_width="@dimen/eighty_dp"
-            android:layout_height="@dimen/eighty_dp"
-            android:layout_marginTop="@dimen/sixteen_dp"
+            android:layout_width="@dimen/sixty_dp"
+            android:layout_height="@dimen/sixty_dp"
+            android:layout_marginTop="@dimen/forty_dp"
             app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintRight_toRightOf="parent"
+            android:layout_marginStart="@dimen/sixteen_dp"
             app:layout_constraintTop_toBottomOf="@id/setting" />
+
+    <LinearLayout
+        android:id="@+id/follow_container"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toTopOf="@id/clubImage"
+        app:layout_constraintBottom_toBottomOf="@id/clubImage"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginEnd="@dimen/sixteen_dp">
+
+        <TextView
+            android:id="@+id/edit_details_btn"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/thirty_two_dp"
+            android:text="@string/edit_details"
+            android:paddingStart="@dimen/sixteen_dp"
+            android:paddingEnd="@dimen/sixteen_dp"
+            android:gravity="center"
+            android:background="@drawable/button_grey_bg_rounded_16"
+            style="@style/RubikSemiBold14spWhiteNormal"/>
+
+        <TextView
+            android:id="@+id/follow_state_button"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/thirty_two_dp"
+            android:text="Follow"
+            android:paddingStart="@dimen/ten_dp"
+            android:paddingEnd="@dimen/ten_dp"
+            android:gravity="center"
+            android:visibility="gone"
+            style="@style/ButtonWithStateWhiteTextGreyBG16"/>
+
+    </LinearLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/club_name_container"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/clubImage">
+        app:layout_constraintTop_toBottomOf="@+id/clubImage"
+        android:paddingStart="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:paddingEnd="@dimen/sixteen_dp">
 
         <TextView
             android:id="@+id/clubName"
@@ -103,8 +139,6 @@
             android:ellipsize="end"
             android:gravity="center"
             android:letterSpacing="0.02"
-            android:paddingStart="@dimen/eight_dp"
-            android:paddingEnd="@dimen/eight_dp"
             tools:text="The Creative Hats"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
@@ -159,22 +193,19 @@
                 android:id="@+id/member_count_container"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/sixteen_dp"
+                android:layout_marginTop="@dimen/thirty_two_dp"
                 android:orientation="vertical"
-                app:layout_constraintEnd_toStartOf="@+id/total_visit_container"
-                app:layout_constraintHorizontal_bias="0.5"
-                app:layout_constraintHorizontal_chainStyle="packed"
                 android:layout_marginEnd="@dimen/twenty_four_dp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/clubDescriptionTv">
 
                 <TextView
-                    android:id="@+id/memberCount"
+                    android:id="@+id/followerCount"
                     style="@style/SpaceSemiBold14spTurnipWhite"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:drawableStart="@drawable/ic_people_with_purple_yello_gradient"
+                    android:drawableStart="@drawable/ic_followers"
                     android:drawablePadding="@dimen/four_dp"
                     tools:text="2K" />
 
@@ -183,7 +214,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/four_dp"
-                    android:text="Club Members" />
+                    android:text="@string/followers" />
 
 
             </LinearLayout>
@@ -191,21 +222,19 @@
             <LinearLayout
                 android:id="@+id/total_visit_container"
                 android:layout_width="wrap_content"
+                android:layout_marginStart="@dimen/thirty_two_dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/sixteen_dp"
                 android:orientation="vertical"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.5"
                 app:layout_constraintStart_toEndOf="@+id/member_count_container"
-                app:layout_constraintTop_toBottomOf="@id/clubDescriptionTv">
+                app:layout_constraintTop_toTopOf="@id/member_count_container">
 
                 <TextView
-                    android:id="@+id/totalVisitors"
+                    android:id="@+id/followingCount"
                     style="@style/SpaceSemiBold14spTurnipWhite"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:drawableStart="@drawable/ic_eyes"
+                    android:drawableStart="@drawable/ic_following"
                     android:drawablePadding="@dimen/four_dp"
                     tools:text="2K" />
 
@@ -214,7 +243,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/four_dp"
-                    android:text="Total Visits" />
+                    android:text="@string/following" />
 
 
             </LinearLayout>
@@ -337,7 +366,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/memberCount"
+        app:layout_constraintTop_toBottomOf="@id/member_count_container"
         app:layout_constraintVertical_bias=".4" />
 
     <include

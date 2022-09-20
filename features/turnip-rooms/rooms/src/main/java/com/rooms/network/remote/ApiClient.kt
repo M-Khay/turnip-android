@@ -5,6 +5,7 @@ import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
+import com.rooms.network.data.clubdetail.FollowRequestBody
 import com.rooms.network.data.clubsettings.*
 import com.rooms.network.data.editClub.ClubBannerUploadUrlRequest
 import com.rooms.network.data.donation.SendDonationRequest
@@ -267,6 +268,8 @@ class ApiClient(context: Context) {
     suspend fun updateClubSubscription( clubId: String,request : ClubNotificationsRequest) = apiService.updateClubSubscription(clubId,request)
 
     suspend fun getMyClubs() = apiService.getMyClubs()
+
+    suspend fun followClub(clubId : String,follow : Boolean) = apiService.followClub(clubId, FollowRequestBody((follow)))
 
 }
 

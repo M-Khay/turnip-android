@@ -74,7 +74,6 @@ import kotlinx.android.synthetic.main.fragment_club_details.create_fab_option
 import kotlinx.android.synthetic.main.fragment_club_details.fab_overlay
 import kotlinx.android.synthetic.main.fragment_club_details.loading_view
 import kotlinx.android.synthetic.main.fragment_club_details.room_list_swipe_container
-import kotlinx.android.synthetic.main.fragment_rooms_list.*
 
 val TAG = ClubDetailsFragment::class.java.name
 
@@ -228,6 +227,15 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
         room_list_swipe_container.setOnRefreshListener {
             scheduleFetchClubDetails()
+        }
+
+        edit_details_btn.setOnClickListener {
+            navigateToSettings()
+        }
+
+        follow_state_button.setOnClickListener {
+            clubDetails!!.isFollowing = clubDetails!!.isFollowing.not()
+            viewModel.followClub(getSelectedClubId(),clubDetails!!.isFollowing,requireContext())
         }
     }
 
@@ -383,6 +391,14 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 }
             }
         }
+
+        viewModel.followClubResponse.observe(viewLifecycleOwner) {
+            when(it) {
+                is Success<Any> -> {
+                    updateFollowButtonState()
+                }
+            }
+        }
     }
 
     private fun onDeleteClubSuccess() {
@@ -496,10 +512,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 .transform(CenterCrop(), RoundedCorners(76))
                 .into(clubImage as ImageView)
             clubName.text = it.name
-            memberCount.text =
-                RoomCommonUtil.getFormattedCount(it.memberCount.toLong())
-            totalVisitors.text=
-                RoomCommonUtil.getFormattedCount(it.totalViews.toLong())
+            followingCount.text =
+                RoomCommonUtil.getFormattedCount(it.following.toLong())
+            followerCount.text=
+                RoomCommonUtil.getFormattedCount(it.followers.toLong())
 
             if (it.details?.coverImageUrl != null) {
                 clubCoverIv.visibility = View.VISIBLE
@@ -535,7 +551,25 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 )
 
             updateNotificationIcon(it.notificationSubscriptionType)
+            updateFollowButtonState()
+        }
+    }
 
+    private fun updateFollowButtonState() {
+        if (clubDetails?.owner == true) {
+            edit_details_btn.visibility = View.VISIBLE
+            follow_state_button.visibility = View.GONE
+        } else {
+            follow_state_button.visibility = View.VISIBLE
+            edit_details_btn.visibility = View.GONE
+
+            if (clubDetails?.isFollowing == true) {
+                follow_state_button.isEnabled = true
+                follow_state_button.text = getText(R.string.following)
+            } else {
+                follow_state_button.isEnabled = false
+                follow_state_button.text = getText(if (clubDetails?.isFollower == true) R.string.follow else R.string.follow_back)
+            }
         }
     }
 

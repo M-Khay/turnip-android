@@ -1,6 +1,7 @@
 package com.rooms.ui.club
 
 import android.content.Intent
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -24,6 +25,7 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.google.android.material.appbar.AppBarLayout
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubsettings.NotificationType
@@ -73,7 +75,7 @@ import kotlinx.android.synthetic.main.fragment_club_details.clubName
 import kotlinx.android.synthetic.main.fragment_club_details.create_fab_option
 import kotlinx.android.synthetic.main.fragment_club_details.fab_overlay
 import kotlinx.android.synthetic.main.fragment_club_details.loading_view
-import kotlinx.android.synthetic.main.fragment_club_details.room_list_swipe_container
+import kotlin.math.abs
 
 val TAG = ClubDetailsFragment::class.java.name
 
@@ -97,7 +99,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private var selectedClubId : String? = null
 
-
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -105,6 +106,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         // Inflate the layout for this fragment
         return inflater.inflate(R.layout.fragment_club_details, container, false)
     }
+
 
     private fun trackOpebClubEvent() {
         clubDetails?.let {
@@ -116,6 +118,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
     }
 
+
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         scheduleFetchClubDetails()
@@ -126,6 +130,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             val sourceString = "${getString(R.string.most_selected_club)}<b>${getString(R.string.tap_to_switch_club)}</b>"
             showSimpleTextCoachmark(Html.fromHtml(sourceString),null,setting)
         }
+        activity?.actionBar?.setBackgroundDrawable(ColorDrawable(resources.getColor(R.color.turnipGreyDarkest)))
+
     }
 
     override fun onStart() {
@@ -139,9 +145,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun initListeners() {
-        clubImage.setOnClickListener {
 
-        }
         back_icon.setOnClickListener {
             onBackPressed()
         }
@@ -225,10 +229,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             openNotificationsBottomSheet()
         }
 
-        room_list_swipe_container.setOnRefreshListener {
-            scheduleFetchClubDetails()
-        }
-
         edit_details_btn.setOnClickListener {
             navigateToSettings()
         }
@@ -237,6 +237,20 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             clubDetails!!.isFollowing = clubDetails!!.isFollowing.not()
             viewModel.followClub(getSelectedClubId(),clubDetails!!.isFollowing,requireContext())
         }
+
+
+        appbar_layout.addOnOffsetChangedListener(AppBarLayout.OnOffsetChangedListener { appBarLayout, verticalOffset ->
+            Log.d(TAG, "OnOffsetChangedListener: vertical offset $verticalOffset range ${appBarLayout.totalScrollRange}" )
+
+            if (abs(verticalOffset) -appBarLayout.totalScrollRange == 0) {
+                //  Collapsed
+                //actions_container.visibility = View.GONE
+            } else {
+                //Expanded
+                //actions_container.visibility = View.VISIBLE
+            }
+        })
+
     }
 
     fun openClubSelect() {
@@ -467,7 +481,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private val clubDetailsObserver = Observer<StatefulResult<LiveEvent<ClubDetailsResponse>>> { state ->
         when (state) {
             is Success<LiveEvent<ClubDetailsResponse>> -> {
-                room_list_swipe_container.isRefreshing = false
                 clubDetails = state.data.getContentIfNotHandled()?.data
                 initClubDetailsView()
                 updatedRoomList = clubDetails?.rooms as MutableList<Room>?
@@ -491,7 +504,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 loading_view.visibility = View.VISIBLE
             }
             is Failed -> {
-                room_list_swipe_container.isRefreshing = false
                 empty_room_list_ghost_view.visibility = View.VISIBLE
             }
         }

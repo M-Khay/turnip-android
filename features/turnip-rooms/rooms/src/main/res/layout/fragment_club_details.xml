@@ -110,12 +110,16 @@
             android:id="@+id/follow_state_button"
             android:layout_width="wrap_content"
             android:layout_height="@dimen/thirty_two_dp"
-            android:text="Follow"
-            android:paddingStart="@dimen/ten_dp"
-            android:paddingEnd="@dimen/ten_dp"
+            android:paddingStart="@dimen/twelve_dp"
+            android:paddingEnd="@dimen/twelve_dp"
             android:gravity="center"
             android:visibility="gone"
-            style="@style/ButtonWithStateWhiteTextGreyBG16"/>
+            android:textSize="@dimen/sixteen_sp"
+            android:fontFamily="@font/rubik_regular"
+            android:textFontWeight="500"
+            android:lineHeight="@dimen/twenty_dp"
+            tools:visibility="visible"
+            android:text="@string/follow"/>
 
     </LinearLayout>
 

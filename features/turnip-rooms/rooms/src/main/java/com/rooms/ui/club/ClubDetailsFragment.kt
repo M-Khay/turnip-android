@@ -564,11 +564,13 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             edit_details_btn.visibility = View.GONE
 
             if (clubDetails?.isFollowing == true) {
-                follow_state_button.isEnabled = true
+                follow_state_button.setTextColor(resources.getColor(R.color.turnipWhite))
                 follow_state_button.text = getText(R.string.following)
+                follow_state_button.background = resources.getDrawable(R.drawable.background_rounded_corner_gray_black_16dp)
             } else {
-                follow_state_button.isEnabled = false
-                follow_state_button.text = getText(if (clubDetails?.isFollower == true) R.string.follow else R.string.follow_back)
+                follow_state_button.setTextColor(resources.getColor(R.color.turnipGreyDarkest))
+                follow_state_button.text = getText(if (clubDetails?.isFollower == true)  R.string.follow_back else R.string.follow)
+                follow_state_button.background = resources.getDrawable(R.drawable.background_rounded_corner_white_16dp)
             }
         }
     }

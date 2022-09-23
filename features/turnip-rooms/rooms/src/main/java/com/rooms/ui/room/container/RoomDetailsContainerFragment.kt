@@ -522,14 +522,15 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             })
 
         roomDetailsContainerViewModel.watchPartyFirebaseDBData.observe(
-            viewLifecycleOwner,
-            Observer {
-                if (it == null && customPlayerUiController != null) {
-                    closeYoutubePlayerOnEnd()
-                } else if (it?.roomId == navigationArgs.roomID) {
-                    setUpYoutubeView(it)
-                }
-            })
+            viewLifecycleOwner
+        ) {
+            Log.d(TAG, "watchPartyFirebaseDBData: $it")
+            if (it == null && customPlayerUiController != null) {
+                closeYoutubePlayerOnEnd()
+            } else if (it?.roomId == navigationArgs.roomID) {
+                setUpYoutubeView(it)
+            }
+        }
 
         roomDetailsContainerViewModel.chatSettings.observe(
             viewLifecycleOwner,

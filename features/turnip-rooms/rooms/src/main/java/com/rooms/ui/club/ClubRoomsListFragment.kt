@@ -52,8 +52,6 @@ class ClubRoomsListFragment : Fragment(),
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         wireObservers()
-        clubRoomList.layoutManager =
-            LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
     }
 
     override fun onResume() {
@@ -93,6 +91,7 @@ class ClubRoomsListFragment : Fragment(),
 
     private fun setRoomListToAdapter(roomListWithType: MutableList<RoomsListWithType>) {
         if (clubRoomList.adapter == null) {
+            clubRoomList.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
             clubRoomList.adapter = RoomListAdapter(
                 requireContext(),
                 roomListWithType,

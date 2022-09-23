@@ -234,8 +234,12 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
 
         follow_state_button.setOnClickListener {
-            clubDetails!!.isFollowing = clubDetails!!.isFollowing.not()
-            viewModel.followClub(getSelectedClubId(),clubDetails!!.isFollowing,requireContext())
+            clubDetails?.let {
+                clubDetails!!.isFollowing = it.isFollowing.not()
+                updateNotificationIconVisibility(it)
+                viewModel.followClub(getSelectedClubId(),clubDetails!!.isFollowing,requireContext())
+
+            }
         }
 
 
@@ -415,6 +419,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
     }
 
+    private fun updateNotificationIconVisibility(clubDetails: ClubDetails) {
+        notification_iv.visibility = if (clubDetails.isFollowing && clubDetails.owner.not()) View.VISIBLE else View.GONE
+    }
+
     private fun onDeleteClubSuccess() {
         if (clubDetails?._id == RoomPrefsUtil.getPrimaryClubId()) {
             RoomPrefsUtil.removePrimaryClub()
@@ -489,11 +497,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 loading_view.visibility = View.GONE
 
                 clubDetails?.let {
-                    if (it.owner) {
-                        notification_iv.visibility = View.GONE
-                    } else {
-                        showOnboardingCoachmark()
-                    }
+//                    if (it.owner.not()) {
+//                        showOnboardingCoachmark()
+//                    }
+                    updateNotificationIconVisibility(it)
                     if (it._id == RoomPrefsUtil.getPrimaryClubId()) {
                         RoomPrefsUtil.updateClubNameProfile(it.name,it.thumbnailUrl)
                     }
@@ -564,6 +571,9 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
             updateNotificationIcon(it.notificationSubscriptionType)
             updateFollowButtonState()
+            member_count_container.visibility = View.VISIBLE
+            total_visit_container.visibility = View.VISIBLE
+            follow_container.visibility = View.VISIBLE
         }
     }
 

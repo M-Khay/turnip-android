@@ -583,6 +583,10 @@
         <item name="android:lineHeight">@dimen/twenty_eight_dp</item>
     </style>
 
+    <style name="RubikMedium18spWhiteNormal" parent="Rubik18spWhiteNormal">
+        <item name="android:fontFamily">@font/rubik_medium</item>
+    </style>
+
     <style name="Rubik20spWhiteNormal" parent="Rubik18spWhiteNormal">
         <item name="android:textSize">@dimen/twenty_sp</item>
         <item name="android:lineHeight">@dimen/twenty_four_dp</item>
@@ -596,6 +600,7 @@
         <item name="android:fontFamily">@font/rubik_regular</item>
         <item name="android:lineHeight">@dimen/twenty_dp</item>
     </style>
+
     <style name="Rubik14spWhiteNormal" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipWhite</item>
         <item name="android:layout_height">wrap_content</item>
@@ -605,6 +610,10 @@
         <item name="android:lineSpacingExtra">3sp</item>
         <item name="android:lineHeight">@dimen/twenty_dp</item>
         <item name="android:fontWeight">400</item>
+    </style>
+
+    <style name="RubikMedium14spWhite" parent="Rubik14spWhiteNormal">
+        <item name="android:fontFamily">@font/rubik_medium</item>
     </style>
 
     <style name="Rubik12spGreyMediumNormal" parent="@android:style/TextAppearance">

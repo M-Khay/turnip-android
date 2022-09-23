@@ -385,28 +385,18 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <ImageView
-            android:id="@+id/fab_overlay"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@color/turnipBlackOpacity70"
-            android:visibility="gone" />
-
-        <include
-            android:id="@+id/create_fab_option"
-            layout="@layout/fab_option_view_on_club_detials"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="@dimen/sixteen_dp"
-            android:layout_marginBottom="@dimen/twelve_dp"
-            android:visibility="invisible"
-            app:layout_constraintBottom_toTopOf="@id/addNewRoomToClub"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
-
 
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+    <include
+        android:id="@+id/create_fab_option"
+        layout="@layout/fab_option_view_on_club_detials"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/eighty_eight_dp"
+        android:visibility="invisible"
+        android:layout_gravity="center_horizontal|bottom" />
 
     <LinearLayout
         android:id="@+id/addNewRoomToClub"
@@ -436,6 +426,13 @@
             android:text="@string/start_a_room" />
 
     </LinearLayout>
+
+    <ImageView
+        android:id="@+id/fab_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/turnipBlackOpacity70"
+        android:visibility="gone" />
 
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

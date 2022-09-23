@@ -621,6 +621,7 @@
 
     <style name="RubikMedium14spWhite" parent="Rubik14spWhiteNormal">
         <item name="android:fontFamily">@font/rubik_medium</item>
+        <item name="android:fontWeight">500</item>
     </style>
 
     <style name="Rubik12spGreyMediumNormal" parent="@android:style/TextAppearance">

@@ -10,7 +10,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:layout_constraintTop_toTopOf="parent"
-        android:id="@+id/in_app_header_notification_container"/>
+        android:id="@+id/in_app_header_notification_container"
+        android:elevation="@dimen/four_dp"/>
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/container"

@@ -25,7 +25,6 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
-import com.google.android.material.appbar.AppBarLayout
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubsettings.NotificationType
@@ -55,6 +54,7 @@ import com.rooms.ui.room.report.ReportRoomOrClubBottomSheet
 import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.*
+import com.rooms.util.AudioRoomCommonUtils.getCurrentJoinedRoomInfo
 import com.rooms.util.RoomCommonUtil.getScopeURLYoutube
 import com.skydoves.balloon.balloon
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -75,7 +75,6 @@ import kotlinx.android.synthetic.main.fragment_club_details.clubName
 import kotlinx.android.synthetic.main.fragment_club_details.create_fab_option
 import kotlinx.android.synthetic.main.fragment_club_details.fab_overlay
 import kotlinx.android.synthetic.main.fragment_club_details.loading_view
-import kotlin.math.abs
 
 val TAG = ClubDetailsFragment::class.java.name
 
@@ -110,7 +109,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun trackOpebClubEvent() {
         clubDetails?.let {
-            val properties = listOf<Property>(
+            val properties = listOf(
                 Property("club_id", it._id ),
                 Property("user_id", RoomPrefsUtil.getUserId())
             )
@@ -241,19 +240,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
             }
         }
-
-
-        appbar_layout.addOnOffsetChangedListener(AppBarLayout.OnOffsetChangedListener { appBarLayout, verticalOffset ->
-            Log.d(TAG, "OnOffsetChangedListener: vertical offset $verticalOffset range ${appBarLayout.totalScrollRange}" )
-
-            if (abs(verticalOffset) -appBarLayout.totalScrollRange == 0) {
-                //  Collapsed
-                //actions_container.visibility = View.GONE
-            } else {
-                //Expanded
-                //actions_container.visibility = View.VISIBLE
-            }
-        })
 
     }
 
@@ -705,6 +691,11 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        updateRoomJoinedNotification()
+    }
+
 
     override fun onNewRoomCreated(room: Room) {
         onRoomSelected(
@@ -755,6 +746,16 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
     }
 
+    private fun updateRoomJoinedNotification() {
+        val currentlyJoinedRoomInfo = getCurrentJoinedRoomInfo()
+
+        if (currentlyJoinedRoomInfo?.isJoined == true) {
+            App.getAPI(InAppNotificationApi::class.java)?.showInAppHeaderNotification()
+        } else {
+            App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
+        }
+    }
+
     override fun startClubCreationFlow() {
         // Not required.
     }
@@ -773,30 +774,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
 
     }
-
-
-//    override fun onResume() {
-//        super.onResume()
-//        val currentlyJoinedRoomInfo = RoomCommonUtils.getCurrentJoinedRoomInfo()
-//        val currentJoinedChannel = RoomCommonUtils.getCurrentlyJoinedChannel()
-//        var room: Room? = null
-//        updatedRoomList?.forEach {
-//            if (currentJoinedChannel == it.agoraChannel) {
-//                room = it
-//            }
-//        }
-//        if (currentlyJoinedRoomInfo != null) {
-//            val insideRoomNotificationView =
-//                InsideRoomHeaderNotificationView(requireContext(), room, findNavController())
-//            val view = insideRoomNotificationView.getView(currentlyJoinedRoomInfo)
-//            room?.let {
-//                App.getAPI(InAppNotificationApi::class.java)?.setupInAppHeaderNotification(view)
-//            }
-//            App.getAPI(InAppNotificationApi::class.java)?.showInAppHeaderNotification()
-//        } else {
-//            App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
-//        }
-//    }
 
     private fun dismissFab() {
         ivAddNewRoom.setImageResource(R.drawable.ic_fab_open)

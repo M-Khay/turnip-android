@@ -36,23 +36,6 @@ class RealtimeDatabaseManager {
         }
     }
 
-    fun unsubscribeToAudioRoom(channelKey: String?, valueEventListener: ValueEventListener) {
-        channelKey?.let {
-            Log.d(TAG, "unsubscribeToAudioRoom: $channelKey")
-            getRoomToObserve(it).removeEventListener(valueEventListener)
-        }
-    }
-
-    fun subscribeToAudioRoom(
-        channelKey: String?,
-        valueEventListener: ValueEventListener
-    ) {
-        channelKey?.let {
-            getRoomToObserve(channelKey).addValueEventListener(valueEventListener)
-            Log.d(TAG, "subscribeToAudioRoom: $channelKey")
-        }
-    }
-
     fun unsubscribeToWatchParty(channelKey: String?, valueEventListener: ValueEventListener) {
         channelKey?.let {
             getWatchPartyToObserve(it).removeEventListener(valueEventListener)

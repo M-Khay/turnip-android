@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/child_container"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:background="@drawable/background_rounded_corners_gray_darkest_20dp"
+        android:paddingStart="@dimen/sixteen_dp"
+        android:paddingEnd="@dimen/sixteen_dp"
+        android:paddingBottom="@dimen/twenty_four_dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        >
+
+        <TextView
+            android:id="@+id/text"
+            style="@style/Space20spWhiteBold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/thirty_two_dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:text="@string/you_look_different"/>
+
+        <TextView
+            android:id="@+id/point1"
+            style="@style/Rubik14spWhiteNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/twenty_four_dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/text"
+            android:textStyle="bold"
+            android:text="@string/dot" />
+
+        <TextView
+            android:id="@+id/text1"
+            style="@style/Rubik14spWhiteNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/twenty_four_dp"
+            app:layout_constraintStart_toEndOf="@id/point1"
+            app:layout_constraintTop_toBottomOf="@id/text"
+            android:text="@string/club_profile_desc1"
+            android:layout_marginStart="@dimen/eight_dp"/>
+
+        <TextView
+            android:id="@+id/point2"
+            style="@style/Rubik14spWhiteNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/eight_dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/text1"
+            android:text="@string/dot"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/text2"
+            style="@style/Rubik14spWhiteNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/eight_dp"
+            app:layout_constraintStart_toStartOf="@id/text1"
+            app:layout_constraintTop_toBottomOf="@id/text1"
+            android:text="@string/club_profile_desc2"/>
+
+        <TextView
+            android:id="@+id/done_button"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/forty_dp"
+            android:text="@string/got_it"
+            app:layout_constraintTop_toBottomOf="@id/text2"
+            style="@style/ButtonStateWhiteTextBGBG16"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:gravity="center"
+            android:layout_marginBottom="@dimen/sixteen_dp"
+            android:layout_marginTop="@dimen/thirty_two_dp"/>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -51,7 +51,7 @@
                     android:background="@drawable/background_rounded_corner_grey_medium_opacity70_16dp"
                     android:fontFamily="@font/space_bold"
                     android:gravity="center"
-                    android:text="@string/got_it"
+                    android:text="@string/got_it_thanks"
                     android:paddingStart="@dimen/twenty_four_dp"
                     android:paddingEnd="@dimen/twenty_four_dp"
                     android:textAllCaps="false"

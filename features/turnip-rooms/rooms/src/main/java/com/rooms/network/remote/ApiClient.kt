@@ -32,9 +32,11 @@ import com.rooms.network.remote.data.CreateNewRoomRequest
 import com.rooms.network.remote.data.FacebookAuthParam
 import com.rooms.network.remote.data.GoogleAuthParam
 import com.rooms.network.reportUser.ReportUserRequest
+import com.rooms.util.Constants.PRIMARY_CLUB_TOKEN
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Config
+import gg.turnip.streamer.utils.Prefs
 import okhttp3.*
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Response
@@ -92,10 +94,11 @@ class ApiClient(context: Context) {
                             )
                             .addHeader("Accept-Language", Config.getDeviceLocale())
 
-                        if (AuthUtils.isUserTokenPresent() && isAuthenticatedRequest(
-                                original.url().toString()
-                            )
-                        ) {
+                        if (Prefs.getString(PRIMARY_CLUB_TOKEN).isNotEmpty()) {
+                            requestBuilder.addHeader("x-profile",Prefs.getString(PRIMARY_CLUB_TOKEN))
+                        }
+
+                        if (AuthUtils.isUserTokenPresent() && isAuthenticatedRequest(original.url().toString())) {
                             requestBuilder.addHeader(
                                 "Authorization", "Bearer ${AuthUtils.getAccessToken()}"
                             )

@@ -1,10 +1,17 @@
 package com.rooms.ui
 
 import android.os.Bundle
+import android.text.Spanned
 import android.view.View
+import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
+import com.example.rooms_ui.R
+import com.rooms.ui.coachmark.SimpleTextCoachmark
+import com.rooms.util.AudioRoomCommonUtils
+import com.rooms.util.Coachmark
+import com.skydoves.balloon.balloon
 
 
 open class BaseNavFragment : Fragment() {
@@ -29,5 +36,21 @@ open class BaseNavFragment : Fragment() {
         }
 
 
+    }
+
+    /**
+     * shows simple text-coachmark
+     * pass either a spanned string or simple text
+     */
+    fun showSimpleTextCoachmark(textSpanned: Spanned?, textString : String?, viewToShowBottomOf: View) {
+        if (isVisible) {
+            val coachmark by balloon(SimpleTextCoachmark::class)
+            coachmark?.getContentView()?.findViewById<TextView>(R.id.simple_text_tv)?.let {
+                it.text = textSpanned ?: textString
+            }
+            coachmark?.showAlignBottom(viewToShowBottomOf,0,
+                AudioRoomCommonUtils.dpToPixel(8, requireContext())
+            )
+        }
     }
 }

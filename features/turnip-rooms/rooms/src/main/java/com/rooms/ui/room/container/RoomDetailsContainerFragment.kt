@@ -404,11 +404,17 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
     private fun wireListeners() {
         header.setOnClickListener {
             findNavController().apply {
-            navigate(RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToClubDetailsFragment(roomInfo?.club?._id?:""))
-               popBackStack(R.id.roomDetailsContainerFragment, true);
-
-
+                try {
+                    navigate(
+                        RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToClubDetailsFragment(
+                            roomInfo?.club?._id ?: ""
+                        )
+                    )
+                    popBackStack(R.id.roomDetailsContainerFragment, true)
+                } catch (e : Exception) {
+                    Log.e(TAG, "wireListeners: header", e)
                 }
+            }
         }
         register.setOnClickListener {
             findNavController().navigate(
@@ -516,14 +522,15 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             })
 
         roomDetailsContainerViewModel.watchPartyFirebaseDBData.observe(
-            viewLifecycleOwner,
-            Observer {
-                if (it == null && customPlayerUiController != null) {
-                    closeYoutubePlayerOnEnd()
-                } else if (it?.roomId == navigationArgs.roomID) {
-                    setUpYoutubeView(it)
-                }
-            })
+            viewLifecycleOwner
+        ) {
+            Log.d(TAG, "watchPartyFirebaseDBData: $it")
+            if (it == null && customPlayerUiController != null) {
+                closeYoutubePlayerOnEnd()
+            } else if (it?.roomId == navigationArgs.roomID) {
+                setUpYoutubeView(it)
+            }
+        }
 
         roomDetailsContainerViewModel.chatSettings.observe(
             viewLifecycleOwner,

@@ -64,7 +64,7 @@ class PollSummaryMessageView  @JvmOverloads constructor(
         if (message.type == ChatMessageType.POLL_SUMMARY.value && message.deleted.not() && message.objectKey.isNullOrEmpty().not() && message.clubId !=null && message.roomId != null) {
 
             TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.getPollResponseForUser(message.objectKey ?: "",message.clubId!!,message.roomId!!,
-                Prefs.getString(Constants.USER_ID)
+                Prefs.getString(Constants.PRIMARY_CLUB)
             ) { data ->
                 try {
                     data.result?.getValue(UserOption::class.java)?.let { info ->

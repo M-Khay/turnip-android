@@ -185,10 +185,10 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
                     }.handleResponse(
                         context
                     )
-                Log.d("fetchMemberList", data.toString())
+                Log.d("updateClubSubscription", data.toString())
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
-                    ?.logExceptionWithMessage(e, "API : /api/v1/clubs/{clubId}/members")
+                    ?.logExceptionWithMessage(e, "API : updateClubSubscription")
 
             }
         }    }

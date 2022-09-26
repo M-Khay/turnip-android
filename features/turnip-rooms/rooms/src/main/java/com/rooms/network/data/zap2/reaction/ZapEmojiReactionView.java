@@ -1,4 +1,4 @@
-package gg.turnip.chat.ui.widgets;
+package com.rooms.network.data.zap2.reaction;
 
 import android.content.Context;
 import android.content.res.TypedArray;
@@ -16,17 +16,14 @@ import androidx.databinding.DataBindingUtil;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.resource.bitmap.CenterCrop;
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
+import com.example.rooms_ui.R;
+import com.example.rooms_ui.databinding.ZapEmojiReactionViewComponentBinding;
+import com.rooms.network.data.zap2.TopZapReactions;
 
-import gg.turnip.chat.ui.R;
-import gg.turnip.chat.ui.data.Reactions;
-import gg.turnip.chat.ui.data.UserReaction;
 import gg.turnip.chat.ui.data.UserReactionValue;
 import gg.turnip.chat.ui.data.ZapReactionInfo;
-import gg.turnip.chat.ui.databinding.SbViewEmojiReactionComponentBinding;
-import gg.turnip.chat.ui.databinding.ZapEmojiReactionViewBinding;
-import gg.turnip.chat.ui.databinding.ZapEmojiReactionViewComponentBinding;
-import gg.turnip.chat.ui.util.EmojiConstant;
 import gg.turnip.chat.ui.util.ZapReactionUtil;
+
 
 public class ZapEmojiReactionView extends FrameLayout {
     private ZapEmojiReactionViewComponentBinding binding;
@@ -63,22 +60,6 @@ public class ZapEmojiReactionView extends FrameLayout {
         }
     }
 
-    public void setCount(int count) {
-        if (binding == null) {
-            return;
-        }
-
-        if (count <= 0) {
-            binding.tvCount.setVisibility(GONE);
-        } else {
-            binding.tvCount.setVisibility(VISIBLE);
-
-            String countText = count > 99 ? getContext()
-                    .getString(R.string.sb_text_channel_reaction_count_max) : String.valueOf(count);
-            binding.tvCount.setText(countText);
-        }
-    }
-
     public void setImageDrawable(Drawable drawable) {
         if (binding != null) {
 //            binding.ivEmoji.setImageDrawable(drawable);
@@ -104,27 +85,32 @@ public class ZapEmojiReactionView extends FrameLayout {
         return binding;
     }
 
-    public void drawReaction(Reactions reaction) {
-        setCount(reaction.getCount());
-        setEmojiUrl(reaction.getItem());
-        setUserImage(reaction.component3(),reaction.getItem());
+    public void drawReaction(TopZapReactions reaction) {
+//        setCount(reaction.);
+        setEmojiUrl(reaction.reactionId);
+        setUserImage(reaction.profilePic);
+        setUserName(reaction.username);
     }
 
-    private void setUserImage(UserReactionValue userReactionValue, String reactionId) {
-        if(!userReactionValue.getReactionId().isEmpty()  && userReactionValue.getReactionId().equals( reactionId)) {
-            binding.ivUser.setVisibility(View.VISIBLE);
-            binding.ivEmoji.setAlpha(.7f);
-            Glide.with(getContext()).load(userReactionValue.getUserProfilePic())
+    private void setUserName(String username) {
+        binding.tvUser.setText(username);
+    }
+
+    private void setUserImage(String profilePicUrl) {
+//        if(!userReactionValue.getReactionId().isEmpty()  && userReactionValue.getReactionId().equals( reactionId)) {
+//            binding.ivUser.setVisibility(View.VISIBLE);
+//            binding.ivEmoji.setAlpha(.7f);
+            Glide.with(getContext()).load(profilePicUrl)
                     .transform(new CenterCrop(), new RoundedCorners(22))
                     .into(binding.ivUser);
-        }else{
-            binding.ivUser.setVisibility(View.GONE);
-            binding.ivEmoji.setAlpha(1f);
-        }
+//        }else{
+//            binding.ivUser.setVisibility(View.GONE);
+//            binding.ivEmoji.setAlpha(1f);
+//        }
     }
 
     @BindingAdapter("reaction")
-    public static void drawReaction(@NonNull ZapEmojiReactionView view, Reactions reaction) {
+    public static void drawReaction(@NonNull ZapEmojiReactionView view, TopZapReactions reaction) {
         view.drawReaction(reaction);
     }
 }

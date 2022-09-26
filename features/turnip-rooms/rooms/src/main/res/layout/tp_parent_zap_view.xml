@@ -152,7 +152,7 @@
                     app:layout_constraintTop_toBottomOf="@id/zap_options" />
 
 
-                <gg.turnip.chat.ui.widgets.EmojiReactionListView
+             <com.rooms.network.data.zap2.reaction.ZapEmojiReactionListView
                     android:id="@+id/rvAllEmojiReactionList"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -177,7 +177,7 @@
             </androidx.constraintlayout.widget.ConstraintLayout>
         </androidx.constraintlayout.widget.ConstraintLayout>
 
-        <gg.turnip.chat.ui.widgets.EmojiReactionListView
+        <com.rooms.network.data.zap2.reaction.ZapEmojiReactionListView
             android:id="@+id/rvZapEmojiReactionList"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

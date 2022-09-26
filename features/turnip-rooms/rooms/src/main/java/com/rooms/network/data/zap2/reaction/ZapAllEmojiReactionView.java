@@ -1,4 +1,4 @@
-package gg.turnip.chat.ui.widgets;
+package com.rooms.network.data.zap2.reaction;
 
 import android.content.Context;
 import android.content.res.TypedArray;
@@ -13,15 +13,15 @@ import androidx.annotation.Nullable;
 import androidx.databinding.BindingAdapter;
 import androidx.databinding.DataBindingUtil;
 
-import gg.turnip.chat.ui.R;
-import gg.turnip.chat.ui.data.Reactions;
-import gg.turnip.chat.ui.databinding.SbViewEmojiReactionComponentBinding;
-import gg.turnip.chat.ui.databinding.ZapAllEmojiReactionViewComponentBindingImpl;
-import gg.turnip.chat.ui.util.EmojiConstant;
+import com.example.rooms_ui.R;
+import com.example.rooms_ui.databinding.ZapAllEmojiReactionViewComponentBinding;
+import com.rooms.network.data.zap2.TopZapReactions;
+import com.rooms.network.data.zap2.ZapReactions;
+
 import gg.turnip.chat.ui.util.ZapReactionUtil;
 
 public class ZapAllEmojiReactionView extends FrameLayout {
-    private ZapAllEmojiReactionViewComponentBindingImpl binding;
+    private ZapAllEmojiReactionViewComponentBinding binding;
 
     private int emojiFailedDrawableRes;
     private int emojiFailedDrawableResTint;
@@ -90,17 +90,17 @@ public class ZapAllEmojiReactionView extends FrameLayout {
         return binding.getRoot();
     }
 
-    public ZapAllEmojiReactionViewComponentBindingImpl getBinding() {
+    public ZapAllEmojiReactionViewComponentBinding getBinding() {
         return binding;
     }
 
-    public void drawReaction(Reactions reaction) {
+    public void drawReaction(TopZapReactions reaction) {
 //        setCount(reaction.getCount());
-        setEmojiUrl(reaction.getItem());
+        setEmojiUrl(reaction.reactionId);
     }
 
     @BindingAdapter("reaction")
-    public static void drawReaction(@NonNull ZapAllEmojiReactionView view, Reactions reaction) {
+    public static void drawReaction(@NonNull ZapAllEmojiReactionView view, TopZapReactions reaction) {
         view.drawReaction(reaction);
     }
 }

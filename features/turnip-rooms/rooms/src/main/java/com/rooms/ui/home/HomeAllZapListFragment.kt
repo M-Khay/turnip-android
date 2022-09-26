@@ -23,15 +23,23 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
+import com.rooms.network.data.zap.AllReactionsOnZapResponse
+import com.rooms.network.data.zap.UsersZapReaction
 import com.rooms.network.data.zap.ZapListForClubResponse
-import com.rooms.network.data.zap2.reaction.ZapReactionResponse
 import com.rooms.network.data.zap2.ZapDetails
+import com.rooms.network.data.zap2.reaction.ZapReactionResponse
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.zap.worker.UploadZapWorker
-import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
-import com.rooms.ui.zap.adapter.*
+import com.rooms.ui.room.chat.reactions.ViewAllReactionAdapter
+import com.rooms.ui.room.chat.reactions.ViewAllReactionsBottomSheet
+import com.rooms.ui.zap.adapter.OnItemClickListener
+import com.rooms.ui.zap.adapter.OnZapReactionClickListener
+import com.rooms.ui.zap.adapter.ZapListAdapter
+import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
+import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 import com.rooms.ui.zap.viewHolder.ZapBackViewHolder
 import com.rooms.ui.zap.viewHolder.ZapType
+import com.rooms.ui.zap.worker.UploadZapWorker
+import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.util.StorageUtils
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
@@ -213,6 +221,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
         adapter?.setOnZapOptionsClickListener(viewZapOptionsClickListener)
         adapter?.setOnZapDepthClickListener(viewZapDepthClickListener)
         adapter?.setOnZapReactionClickListener(zapReactionClickListener)
+        adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
 
         wireObserver()
         wireListener()
@@ -307,6 +316,27 @@ class HomeAllZapListFragment : BaseNavFragment() {
                 }
             }
         }
+        homeZapSharedViewModel.allReactionsOnZapResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<AllReactionsOnZapResponse> -> {
+                   Log.d("AlReactionsResponse",it.data.data.toString())
+                    val allUserReactions = ArrayList(it.data.data)
+                    ViewAllZapReactionsBottomsheet.newInstance(selectedZapId,allUserReactions, object :
+                        ViewAllZapReactionAdapter.ItemClickListener {
+                        override fun removeReactionClicked(
+                            zapId:String?,
+                            usersZapReaction: UsersZapReaction
+                        ) {
+                            zapId?.let {
+                                homeZapSharedViewModel.deleteZapReaction(zapId)
+                            }
+                        }
+                    }).show(childFragmentManager, tag)
+                    homeZapSharedViewModel._allReactionsOnZapResponse.value = null
+                }
+
+            }
+        }
 
     }
 
@@ -362,12 +392,32 @@ class HomeAllZapListFragment : BaseNavFragment() {
                 "ReactionClicked",
                 "Zap info : $data , reaction info : $reactionKey reaction Position $position"
             )
-            if (data?.userReaction?.reactionId != reactionKey) {
+
+            if (data?.reactions?.userReaction?.reactionId != reactionKey) {
                 homeZapSharedViewModel.postZapReaction(data._id, reactionKey)
             } else {
                 homeZapSharedViewModel.deleteZapReaction(data._id)
 
             }
+        }
+    }
+
+    private val zapReactionCountClickListener = object : OnZapReactionClickListener<ZapDetails> {
+        override fun onZapReactionClick(
+            view: View?,
+            position: Int,
+            data: ZapDetails,
+            reactionKey: String
+        ) {
+            Log.d(
+                "ReactionClicked",
+                "Zap info : $data , reaction info : $reactionKey reaction Position $position"
+            )
+            // TODO,
+            // remove this selectedZapId and rather get this in the api response
+            selectedZapId = data._id
+            homeZapSharedViewModel.getAllReactionsOnZap(data._id)
+
         }
     }
 

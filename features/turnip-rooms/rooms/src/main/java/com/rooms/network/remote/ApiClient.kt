@@ -151,6 +151,9 @@ class ApiClient(context: Context) {
     suspend fun postZapReaction(zapId: String, postZapReactionRequest: PostZapReactionRequest) =
         apiService.postZapReaction(zapId, postZapReactionRequest)
 
+    suspend fun getAllReactionsOnZap(zapId: String) =
+        apiService.getAllReactionsOnZap(zapId)
+
     suspend fun deleteZapReaction(zapId: String) =
         apiService.deleteZapReaction(zapId)
 

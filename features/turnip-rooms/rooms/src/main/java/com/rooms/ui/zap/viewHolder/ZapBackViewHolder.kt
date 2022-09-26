@@ -6,8 +6,11 @@ import androidx.databinding.library.baseAdapters.BR
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.PlayerView
 import com.rooms.network.data.zap2.ZapDetails
+import com.rooms.network.data.zap2.ZapReactions
+import com.rooms.network.data.zap2.reaction.ZapEmojiReactionListView
 import com.rooms.ui.zap.widgets.TurnipZapbackView
 import com.rooms.ui.zap.ZapViewClickableIdentifiers
+import com.rooms.ui.zap.adapter.OnZapReactionClickListener
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.data.Reactions
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
@@ -19,7 +22,7 @@ import kotlinx.android.synthetic.main.turnip_zap_back_view.view.*
 class ZapBackViewHolder(viewDataBinding: ViewDataBinding) :
     ZapBaseViewHolder(viewDataBinding) {
 
-    private val emojiReactionListView: EmojiReactionListView
+    private val emojiReactionListView: ZapEmojiReactionListView
     val binding: ViewDataBinding = viewDataBinding
     val rootView: TurnipZapbackView = binding.root as TurnipZapbackView
 
@@ -56,15 +59,22 @@ class ZapBackViewHolder(viewDataBinding: ViewDataBinding) :
     }
 
     override fun setEmojiReaction(
-        reactionList: List<Reactions>,
+        zapReactions: ZapReactions,
         zapReactionClickListener: OnItemClickListener<String>,
-        zapReactionLongClickListener: OnItemLongClickListener<String>
+        zapReactionLongClickListener: OnItemLongClickListener<String>,
+        zapReactionCountClickListener: View.OnClickListener,
+        zapUserReactionClickListener: OnItemClickListener<String>
+
     ) {
         emojiReactionListView.setUseMoreButton(true)
-        emojiReactionListView.setReactionList(reactionList)
-        emojiReactionListView.setEmojiReactionClickListener(zapReactionClickListener)
+        emojiReactionListView.setShowTotalReactionCount(true)
+        emojiReactionListView.setReactionList(zapReactions)
+        emojiReactionListView.setEmojiReactionClickListener(zapUserReactionClickListener)
         emojiReactionListView.setMoreButtonClickListener {
             rootView.toggleAllReactionsList(zapReactionClickListener)
+        }
+        emojiReactionListView.setReactionCountButtonClickListener {
+            zapReactionCountClickListener.onClick(it)
         }
         emojiReactionListView.setEmojiReactionLongClickListener(zapReactionLongClickListener)
         emojiReactionListView.setReactionViewType(EmojiReactionListAdapter.VIEW_ZAP_EMOJI_REACTION)

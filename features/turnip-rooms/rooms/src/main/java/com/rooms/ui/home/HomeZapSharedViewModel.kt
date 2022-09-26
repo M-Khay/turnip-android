@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.rooms.network.data.zap.AllReactionsOnZapResponse
 import com.rooms.network.data.zap2.reaction.PostZapReactionRequest
 import com.rooms.network.data.zap2.reaction.ZapReactionRequest
 import com.rooms.network.data.zap2.reaction.ZapReactionResponse
@@ -27,10 +28,26 @@ class HomeZapSharedViewModel (private val context: Application) : AndroidViewMod
         MutableLiveData()
     val zapReactionResponse: LiveData<StatefulResult<ZapReactionResponse>> get() = _zapReactionResponse
 
+    val _allReactionsOnZapResponse: MutableLiveData<StatefulResult<AllReactionsOnZapResponse>> =
+        MutableLiveData()
+    val allReactionsOnZapResponse: LiveData<StatefulResult<AllReactionsOnZapResponse>> get() = _allReactionsOnZapResponse
+
     fun postZapReaction(zapId: String, reactionId :String){
         scope.launch {
             StatefulResponseHandler(_zapReactionResponse) {
                 repository.postZapReaction(zapId, PostZapReactionRequest(ZapReactionRequest(reactionId)))
+            }.handleResponse(
+                context
+            )
+        }
+
+    }
+
+
+    fun getAllReactionsOnZap(zapId: String){
+        scope.launch {
+            StatefulResponseHandler(_allReactionsOnZapResponse) {
+                repository.getAllReactionsOnZap(zapId)
             }.handleResponse(
                 context
             )

@@ -397,6 +397,11 @@ interface ApiService {
         @Path("zapId") zapId: String
     ): Response<AllZapInDepthOfZapResponse>
 
+    @GET(ApiConstant.GET_ALL_REACTIONS_ON_ZAP)
+    suspend fun getAllReactionsOnZap(
+        @Path("zapId") zapId: String
+    ): Response<AllReactionsOnZapResponse>
+
     @POST(ApiConstant.POST_ZAP_REACTION)
     suspend fun postZapReaction(
         @Path("zapId") zapId: String,

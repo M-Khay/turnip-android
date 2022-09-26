@@ -31,9 +31,7 @@ import com.google.android.exoplayer2.ui.PlayerView
 import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.database.DataSnapshot
-import com.rooms.network.data.zap2.ZapBackCountDetails
-import com.rooms.network.data.zap2.ZapBackDetails
-import com.rooms.network.data.zap2.ZapDetails
+import com.rooms.network.data.zap2.*
 import com.rooms.ui.views.listeners.SwipeGestureListener
 import com.rooms.ui.views.listeners.SwipeListener
 import com.rooms.ui.zap.AllZapListFragment
@@ -616,10 +614,19 @@ class TurnipZapbackView @JvmOverloads constructor(
         if (binding.rvAllEmojiReactionList.visibility == View.VISIBLE) {
             binding.rvAllEmojiReactionList.visibility = View.GONE
         } else {
-            val allReactions =
-                ZapReactionUtil.ZapReactionMap.toList().map { Reactions(it.first, 0) }
+            val allReactionsCount =
+                ZapReactionUtil.ZapReactionMap.toList().size
+            val zapAllReactions =
+                ZapReactionUtil.ZapReactionMap.toList().map { TopZapReactions(it.first) }
+            val zapReactions = ZapReactions()
+            zapReactions.count = allReactionsCount
+            zapReactions.topReactions = zapAllReactions.toMutableList()
+//            val allReactions =
+//                ZapReactionUtil.ZapReactionMap.toList().map { Reactions(it.first, 0) }
             this.zapReactionClickListener = zapReactionClickListener
-            binding.rvAllEmojiReactionList.setReactionList(allReactions)
+            binding.rvAllEmojiReactionList.setMaxSpanSize(4)
+
+            binding.rvAllEmojiReactionList.setReactionList(zapReactions)
             binding.rvAllEmojiReactionList.visibility = View.VISIBLE
             binding.rvAllEmojiReactionList.setEmojiReactionClickListener(reactionClickListener)
             binding.rvAllEmojiReactionList.setReactionViewType(EmojiReactionListAdapter.VIEW_ZAP_ALL_EMOJI_REACTION)

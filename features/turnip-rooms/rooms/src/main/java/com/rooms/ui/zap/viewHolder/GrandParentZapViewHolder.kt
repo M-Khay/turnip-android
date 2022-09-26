@@ -4,8 +4,10 @@ import android.view.View
 import androidx.databinding.ViewDataBinding
 import androidx.databinding.library.baseAdapters.BR
 import com.rooms.network.data.zap2.ZapDetails
+import com.rooms.network.data.zap2.ZapReactions
 import com.rooms.ui.zap.widgets.TurnipGrandParentZapView
 import com.rooms.ui.zap.ZapViewClickableIdentifiers
+import com.rooms.ui.zap.adapter.OnZapReactionClickListener
 import gg.turnip.chat.ui.data.Reactions
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
@@ -43,9 +45,11 @@ class GrandParentZapViewHolder(viewDataBinding: ViewDataBinding) :
     }
 
     override fun setEmojiReaction(
-        reactionList: List<Reactions>,
+        zapReactions:ZapReactions,
         zapReactionClickListener: OnItemClickListener<String>,
         zapReactionLongClickListener: OnItemLongClickListener<String>,
+        zapReactionCountClickListener: View.OnClickListener,
+        zapUserReactionCountClickListener: OnItemClickListener<String>
 
     ) {
     }

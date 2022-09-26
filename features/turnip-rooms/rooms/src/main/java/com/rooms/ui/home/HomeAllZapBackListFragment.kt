@@ -18,7 +18,9 @@ import com.anggrayudi.storage.file.mimeType
 import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
+import com.rooms.network.data.zap.AllReactionsOnZapResponse
 import com.rooms.network.data.zap.AllZapBackListResponse
+import com.rooms.network.data.zap.UsersZapReaction
 import com.rooms.network.data.zap2.reaction.ZapReactionResponse
 import com.rooms.network.data.zap2.ParentZapDetails
 import com.rooms.network.data.zap2.ZapBackDetails
@@ -30,6 +32,8 @@ import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.OnZapReactionClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
+import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
+import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 import com.rooms.ui.zap.viewHolder.ZapType
 import com.rooms.ui.zap.zapBack.AllZapBackListViewModel
 import com.rooms.util.StorageUtils
@@ -42,6 +46,7 @@ import okhttp3.ResponseBody
 
 class HomeAllZapBackListFragment : BaseNavFragment() {
 
+    private var selectedZapId: String? = null
     val allZapBackListViewModel: AllZapBackListViewModel by viewModels()
     val homeZapSharedViewModel: HomeZapSharedViewModel by viewModels()
 
@@ -125,6 +130,8 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
         adapter.setOnZapOptionsClickListener(viewZapOptionsClickListener)
         adapter.setOnZapDepthClickListener(viewZapDepthClickListener)
         adapter.setOnZapReactionClickListener(zapReactionClickListener)
+        adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
+
         wireObserver()
         wireClickListener()
         val zapBackId = arguments.zapId
@@ -164,6 +171,7 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
                         originalZapDetails.userUsername = zapBackDetails.userUsername
                         originalZapDetails.userId = zapBackDetails.userId
                         originalZapDetails.timestamp = zapBackDetails.timestamp
+                        originalZapDetails.reactions = zapBackDetails.reactions
                         allZapBackList.add(originalZapDetails)
                     }
                     val zapHeaderDetails = ZapHeaderDetails()
@@ -184,6 +192,7 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
                         originalZapDetails.userUsername = it.userUsername
                         originalZapDetails.userId = it.userId
                         originalZapDetails.timestamp = it.timestamp
+                        originalZapDetails.reactions = it.reactions
                         allZapBackList.add(originalZapDetails)
                     }
                     (rvZaps.adapter as ZapListAdapter).setZapList(allZapBackList,forceRefresh)
@@ -207,6 +216,27 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
                 }
             }
         }
+
+        homeZapSharedViewModel.allReactionsOnZapResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<AllReactionsOnZapResponse> -> {
+                    gg.turnip.streamer.utils.Log.d("AlReactionsResponse",it.data.data.toString())
+                    val allUserReactions = ArrayList(it.data.data)
+                    ViewAllZapReactionsBottomsheet.newInstance(selectedZapId,allUserReactions, object :
+                        ViewAllZapReactionAdapter.ItemClickListener {
+                        override fun removeReactionClicked(
+                            zapId:String?,
+                            usersZapReaction: UsersZapReaction
+                        ) {
+                            zapId?.let {
+                                homeZapSharedViewModel.deleteZapReaction(zapId)
+                            }
+                        }
+                    }).show(childFragmentManager, tag)
+                }
+            }
+        }
+
     }
 
     val zapBackClickListener = object : OnItemClickListener<ZapDetails> {
@@ -306,12 +336,31 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
                 "ReactionClicked",
                 "Zap info : $data , reaction info : $reactionKey reaction Position $position"
             )
-            if (data?.userReaction?.reactionId != reactionKey) {
+            if (data?.reactions?.userReaction?.reactionId != reactionKey) {
                 homeZapSharedViewModel.postZapReaction(data._id, reactionKey)
             } else {
                 homeZapSharedViewModel.deleteZapReaction(data._id)
 
             }
+        }
+    }
+
+    private val zapReactionCountClickListener = object : OnZapReactionClickListener<ZapDetails> {
+        override fun onZapReactionClick(
+            view: View?,
+            position: Int,
+            data: ZapDetails,
+            reactionKey: String
+        ) {
+            gg.turnip.streamer.utils.Log.d(
+                "ReactionClicked",
+                "Zap info : $data , reaction info : $reactionKey reaction Position $position"
+            )
+            // TODO,
+            // remove this selectedZapId and rather get this in the api response
+            selectedZapId = data._id
+            homeZapSharedViewModel.getAllReactionsOnZap(data._id)
+
         }
     }
 

@@ -20,8 +20,7 @@ public class ZapDetails {
     public String createdAt;
     public String updatedAt;
     public Long timestamp;
-    public HashMap<String, Integer> zapAllReactions;
-    public UserZapReaction userReaction;
+    public ZapReactions reactions;
 }
 
 

@@ -49,6 +49,7 @@ class RoomListAdapter(
     }
 
     override fun onBindViewHolder(holder: RoomListBaseViewHolder, position: Int) {
+        Log.d(TAG, "onBindViewHolder: $position")
         if (holder is RoomPollItemViewHolder) {
             val activityData = roomList[position].data
             if (activityData is RoomsActivity) {

@@ -801,22 +801,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
     private fun setupInAppHeaderNotification() {
         val currentlyJoinedRoomInfo = getCurrentJoinedRoomInfo()
-        val currentJoinedChannel = getCurrentlyJoinedChannel()
-        var room: RoomsActivity? = null
-        userUpdatedRoomList.forEach {
-            if (currentJoinedChannel == it.agoraChannel) {
-                room = it
-            }
-        }
-
-        if (currentlyJoinedRoomInfo != null && room != null) {
-            val insideRoomNotificationView =
-                InsideRoomHeaderNotificationView(requireContext(), RoomShortInfo(_id = room!!._id,
-                    name = room!!.name,inviteDynamicLink = room!!.inviteDynamicLink,
-                    thumbnailUrl = room!!.thumbnailUrl, agoraChannel = room!!.agoraChannel,
-                    joined = true), room!!.club?._id ?: "",findNavController())
-            val view = insideRoomNotificationView.getView(currentlyJoinedRoomInfo)
-            App.getAPI(InAppNotificationApi::class.java)?.setupInAppHeaderNotification(view)
+        if (currentlyJoinedRoomInfo != null && currentlyJoinedRoomInfo.isJoined) {
             App.getAPI(InAppNotificationApi::class.java)?.showInAppHeaderNotification()
         } else {
             App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()

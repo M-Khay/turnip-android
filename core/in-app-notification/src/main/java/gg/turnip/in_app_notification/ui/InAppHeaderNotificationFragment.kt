@@ -38,7 +38,10 @@ class InAppHeaderNotificationFragment : Fragment() {
     }
 
     fun setupHeaderView(view: View?) {
-        header_notification_container?.addView(view)
+        header_notification_container?.let {
+            it.removeAllViews()
+            it.addView(view)
+        }
     }
 
 }

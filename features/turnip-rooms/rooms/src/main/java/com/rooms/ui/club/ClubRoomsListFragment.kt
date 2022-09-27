@@ -52,36 +52,7 @@ class ClubRoomsListFragment : Fragment(),
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         wireObservers()
-        clubRoomList.layoutManager =
-            LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
     }
-
-    override fun onResume() {
-        super.onResume()
-        val currentlyJoinedRoomInfo = AudioRoomCommonUtils.getCurrentJoinedRoomInfo()
-        val currentJoinedChannel = AudioRoomCommonUtils.getCurrentlyJoinedChannel()
-        var room: Room? = null
-        updatedRoomList?.forEach {
-            if (currentJoinedChannel == it.agoraChannel) {
-                room = it
-            }
-        }
-        if (currentlyJoinedRoomInfo != null) {
-            room?.let {
-                val insideRoomNotificationView =
-                    InsideRoomHeaderNotificationView(requireContext(), RoomShortInfo(_id = it._id,
-                        name = it.name,inviteDynamicLink = it.inviteDynamicLink,
-                        thumbnailUrl = it.thumbnailUrl, agoraChannel = it.agoraChannel,
-                        joined = true), it.club?._id ?: "",findNavController())
-                val view = insideRoomNotificationView.getView(currentlyJoinedRoomInfo)
-                App.getAPI(InAppNotificationApi::class.java)?.setupInAppHeaderNotification(view)
-                App.getAPI(InAppNotificationApi::class.java)?.showInAppHeaderNotification()
-            }
-        } else {
-            App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
-        }
-    }
-
 
     private fun wireObservers() {
         clubDetailsViewModel.clubDetails.observe(viewLifecycleOwner, clubDetailsObserver)
@@ -93,6 +64,7 @@ class ClubRoomsListFragment : Fragment(),
 
     private fun setRoomListToAdapter(roomListWithType: MutableList<RoomsListWithType>) {
         if (clubRoomList.adapter == null) {
+            clubRoomList.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
             clubRoomList.adapter = RoomListAdapter(
                 requireContext(),
                 roomListWithType,

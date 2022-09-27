@@ -16,24 +16,23 @@ import com.rooms.service.event.RoomEvent
 class InsideRoomHeaderNotificationView(
     val context: Context,
     mRoom: RoomShortInfo?,
-    val clubId : String,
-    val navController: NavController
+    val clubId : String
 ) {
     var mView: View? = null
     var room: RoomShortInfo? = mRoom
 
-    fun getView(roomEvent: RoomEvent): View? {
+    fun getView(isMuted : Boolean): View? {
         mView = View.inflate(context, R.layout.inside_room_header_notification_view, null)
-        inflateViewWithInfo(roomEvent)
+        inflateViewWithInfo(isMuted)
         wireListeners()
         return mView
     }
 
 
-    private fun inflateViewWithInfo(roomEvent: RoomEvent) {
+    private fun inflateViewWithInfo(isMuted : Boolean) {
         mView?.findViewById<ImageView>(R.id.notification_icon_iv)
-            ?.setImageResource(if (roomEvent.micOn) R.drawable.ic_notification_unmute_mic else R.drawable.ic_notification_mute_mic)
-        mView?.findViewById<TextView>(R.id.notification_text_1)?.text = roomEvent.channelName
+            ?.setImageResource(if (isMuted) R.drawable.ic_notification_mute_mic else R.drawable.ic_notification_unmute_mic)
+        mView?.findViewById<TextView>(R.id.notification_text_1)?.text = room?.name
         mView?.findViewById<TextView>(R.id.notification_text_2)?.text = "You are Inside"
 
     }

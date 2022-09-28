@@ -1,0 +1,77 @@
+package com.rooms.ui.zap.widgets
+
+import android.content.Context
+import android.util.AttributeSet
+import android.view.LayoutInflater
+import android.view.View
+import androidx.databinding.DataBindingUtil
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
+import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.TurnipGrandParentZapViewBinding
+import com.rooms.network.data.zap2.ZapDetails
+import com.rooms.util.DateTimeUtil
+import gg.turnip.chat.ui.interfaces.OnItemClickListener
+
+class TurnipGrandParentZapView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+    defStyle: Int = gg.turnip.chat.ui.R.attr.sb_message_user_style
+) : TurnipZapBaseView(context, attrs, defStyle) {
+
+    private val binding: TurnipGrandParentZapViewBinding
+
+    init {
+        binding = DataBindingUtil.inflate(
+            LayoutInflater.from(getContext()),
+            R.layout.turnip_grand_parent_zap_view,
+            this,
+            true
+        )
+    }
+
+    override fun getBinding(): TurnipGrandParentZapViewBinding {
+        return binding
+    }
+
+    override fun getLayout(): View {
+        return binding.root
+    }
+
+
+    override fun drawZap(zapDetails: ZapDetails) {
+        val originalZapDetails = zapDetails
+
+        binding.name.text = originalZapDetails.userUsername
+        binding.date.text =
+            DateTimeUtil.getFormattedDateAndTimeAsHoursAgo(originalZapDetails.timestamp)
+//        binding.date.text= DateTimeUtil.getFormattedDateAndTimeAsHoursAgo(originalZapDetails.updatedAt)
+        Glide.with(context).load(originalZapDetails.userProfilePic)
+            .circleCrop()
+            .into(binding.userImage)
+        Glide.with(context).load(originalZapDetails.fileUrl)
+            .transform(CenterCrop(), RoundedCorners(48))
+            .into(binding.imageOriginalZap)
+
+        if (originalZapDetails.deleted == false) {
+            binding.imageOriginalZap.visibility = View.VISIBLE
+            binding.viewOriginal.visibility = View.VISIBLE
+            binding.deletedZapView.visibility = View.GONE
+
+        } else {
+            binding.imageOriginalZap.visibility = View.GONE
+            binding.viewOriginal.visibility = View.GONE
+            binding.deletedZapView.visibility = View.VISIBLE
+            Glide.with(context).load(R.drawable.ic_deleted_parent_zap)
+                .transform(RoundedCorners(48))
+                .into(binding.deletedZapView)
+        }
+    }
+
+    fun showAllReactions(zapReactionClickListener: OnItemClickListener<String>) {
+        TODO("Not yet implemented")
+    }
+
+
+}

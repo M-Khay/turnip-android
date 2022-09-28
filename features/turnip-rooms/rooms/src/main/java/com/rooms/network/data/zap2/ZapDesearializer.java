@@ -21,22 +21,9 @@ public class ZapDesearializer implements JsonDeserializer<ZapDetails> {
         ZapDetails data = null;
         if (type.equalsIgnoreCase("original")) {
             data = new Gson().fromJson(json, ParentZapDetails.class);
-//            ((ZapDetails) data).contentType = "video";
-//            ((ZapDetails) data).fileUrl = "https://www.learningcontainer.com/wp-content/uploads/2020/05/sample-mp4-file.mp4";
 
         } else {
             data = new Gson().fromJson(json, ZapBackDetails.class);
-//            ZapBackDetails result = (ZapBackDetails) data;
-//            ((ZapBackDetails) data).parentZapDetails.contentType = "video";
-//            ((ZapBackDetails) data).parentZapDetails.fileUrl = "https://www.learningcontainer.com/wp-content/uploads/2020/05/sample-mp4-file.mp4";
-//            data.contentType="video";
-//            data.fileUrl = "https://www.learningcontainer.com/wp-content/uploads/2020/05/sample-mp4-file.mp4";
-//            JsonObject parentZapObject = obj.get("parentZapDetails").getAsJsonObject();
-//            if (result.parentZapDetails.type == "original") {
-//                ((ZapBackDetails) data).parentZapDetails = new Gson().fromJson(parentZapObject, ParentZapDetails.class);
-//            } else {
-//                ((ZapBackDetails) data).parentZapDetails = new Gson().fromJson(parentZapObject, ZapBackDetails.class);
-//            }
         }
         return data;
     }

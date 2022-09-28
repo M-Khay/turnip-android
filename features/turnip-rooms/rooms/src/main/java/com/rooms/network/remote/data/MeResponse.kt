@@ -25,11 +25,9 @@ data class MeData(
     val updatedAt: String?,
     val newUser: Boolean,
     val socialInfo: SocialInfo?,
-    val agoraUid : Int?,
     val featureFlags: FeatureFlags?,
     val kycStatus : String?,
     val kycDetails : KYCInfo?,
-    val roomPusherChannel : Set<String>,
     val firebaseToken : String
 )
 

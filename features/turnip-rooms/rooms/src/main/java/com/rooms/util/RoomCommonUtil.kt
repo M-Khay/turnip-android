@@ -15,7 +15,7 @@ import gg.turnip.streamer.utils.Prefs
 
 object RoomCommonUtil {
 
-    open fun getFormattedCount(count: Long): String? {
+    fun getFormattedCount(count: Long): String {
         if (count < 1000) return "" + count
         val exp = (Math.log(count.toDouble()) / Math.log(1000.0)).toInt()
         return String.format(

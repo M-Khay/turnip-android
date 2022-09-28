@@ -6,6 +6,7 @@ import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.google.gson.GsonBuilder
 import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
+import com.rooms.network.data.clubdetail.FollowRequestBody
 import com.rooms.network.data.clubsettings.*
 import com.rooms.network.data.donation.SendDonationRequest
 import com.rooms.network.data.editClub.ClubBannerUploadUrlRequest
@@ -32,9 +33,11 @@ import com.rooms.network.remote.data.CreateNewRoomRequest
 import com.rooms.network.remote.data.FacebookAuthParam
 import com.rooms.network.remote.data.GoogleAuthParam
 import com.rooms.network.reportUser.ReportUserRequest
+import com.rooms.util.Constants.PRIMARY_CLUB_TOKEN
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Config
+import gg.turnip.streamer.utils.Prefs
 import okhttp3.*
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Response
@@ -92,10 +95,11 @@ class ApiClient(context: Context) {
                             )
                             .addHeader("Accept-Language", Config.getDeviceLocale())
 
-                        if (AuthUtils.isUserTokenPresent() && isAuthenticatedRequest(
-                                original.url().toString()
-                            )
-                        ) {
+                        if (Prefs.getString(PRIMARY_CLUB_TOKEN).isNotEmpty()) {
+                            requestBuilder.addHeader("x-profile",Prefs.getString(PRIMARY_CLUB_TOKEN))
+                        }
+
+                        if (AuthUtils.isUserTokenPresent() && isAuthenticatedRequest(original.url().toString())) {
                             requestBuilder.addHeader(
                                 "Authorization", "Bearer ${AuthUtils.getAccessToken()}"
                             )
@@ -150,6 +154,9 @@ class ApiClient(context: Context) {
 
     suspend fun postZapReaction(zapId: String, postZapReactionRequest: PostZapReactionRequest) =
         apiService.postZapReaction(zapId, postZapReactionRequest)
+
+    suspend fun getAllReactionsOnZap(zapId: String) =
+        apiService.getAllReactionsOnZap(zapId)
 
     suspend fun deleteZapReaction(zapId: String) =
         apiService.deleteZapReaction(zapId)
@@ -347,6 +354,8 @@ class ApiClient(context: Context) {
         apiService.updateClubSubscription(clubId, request)
 
     suspend fun getMyClubs() = apiService.getMyClubs()
+
+    suspend fun followClub(clubId : String,follow : Boolean) = apiService.followClub(clubId, FollowRequestBody((follow)))
 
 }
 

@@ -41,7 +41,7 @@ class RoomAllPollsViewModel(val context: Application) : AndroidViewModel(context
                 data?.let {
                     pollsList.add(data)
                     roomPollsInfo.postValue(pollsList)
-                    populateSelectedResponseForPollId(data._id,data.club,data.room, RoomPrefsUtil.getUserId())
+                    populateSelectedResponseForPollId(data._id,data.club,data.room, RoomPrefsUtil.getPrimaryClubId())
                 }
                 Log.d(TAG, "onPollAdded:  $data")
             } catch (e: Exception) {
@@ -58,7 +58,7 @@ class RoomAllPollsViewModel(val context: Application) : AndroidViewModel(context
                         pollsList[pollIndex] = info
                     }
                     roomPollsInfo.postValue(pollsList)
-                    populateSelectedResponseForPollId(data._id,data.club,data.room, RoomPrefsUtil.getUserId())
+                    populateSelectedResponseForPollId(data._id,data.club,data.room, RoomPrefsUtil.getPrimaryClubId())
                 }
                 Log.d(TAG, "onPollDataChange:  $data")
             } catch (e: Exception) {

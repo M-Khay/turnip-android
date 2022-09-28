@@ -29,6 +29,7 @@ import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.room.chat.ChatDetailsFragmentViewModel
 import com.rooms.util.KEY_ROOM_MEMBER_MAX_ITEMS
 import com.rooms.util.RoomPrefsUtil
+import com.rooms.util.RoomPrefsUtil.getPrimaryClubId
 import com.rooms.util.RoomPrefsUtil.getUID
 import com.rooms.util.RoomRemoteConfigHelper
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
@@ -88,7 +89,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
 
     val roomStatusEvent: MutableLiveData<RoomEvent> = MutableLiveData()
 
-    val watchPartyFirebaseDBData: MutableLiveData<WatchPartyResponse> = MutableLiveData()
+    val watchPartyFirebaseDBData: MutableLiveData<WatchPartyResponse?> = MutableLiveData()
 //    val roomFirebaseDBData: MutableLiveData<RoomInfoResponse> = MutableLiveData()
 
     //member remove
@@ -330,9 +331,9 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
     private val watchPartyListener: ValueEventListener = object : ValueEventListener {
         override fun onDataChange(snapshot: DataSnapshot) {
             try {
+                Log.d(TAG, "onWatchPartyDataChange:  $snapshot")
                 val data: WatchPartyResponse? = snapshot.getValue(WatchPartyResponse::class.java)
                 watchPartyFirebaseDBData.postValue(data)
-                Log.d(TAG, "onWatchPartyDataChange:  $data")
             } catch (e: Exception) {
                 Log.e(TAG, "onWatchPartyDataChange: ${e.localizedMessage}", e)
             }
@@ -352,7 +353,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
                 data?.let {
                     pollsList.add(data)
                     roomPollsInfo.postValue(pollsList)
-                    populateSelectedResponseForPollId(data._id,data.club,data.room,RoomPrefsUtil.getUserId())
+                    populateSelectedResponseForPollId(data._id,data.club,data.room,RoomPrefsUtil.getPrimaryClubId())
                 }
                 Log.d(TAG, "onPollAdded:  $data")
             } catch (e: Exception) {
@@ -370,7 +371,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
                         pollsList[pollIndex] = info
                     }
                     roomPollsInfo.postValue(pollsList)
-                    populateSelectedResponseForPollId(data._id,data.club,data.room,RoomPrefsUtil.getUserId())
+                    populateSelectedResponseForPollId(data._id,data.club,data.room,RoomPrefsUtil.getPrimaryClubId())
                 }
                 Log.d(TAG, "onPollDataChange:  $data")
             } catch (e: Exception) {
@@ -429,7 +430,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
     fun subscribeToFirebaseDB(channelKey: String?,clubId : String?,roomId: String? ,eventListener: MembersEventListener) {
         membersEventListener = eventListener
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToAudioRoomChild(
-            channelKey,MEMBER_LIMIT,getUID().toString(),roomChildListener)
+            channelKey,MEMBER_LIMIT, getPrimaryClubId(),roomChildListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToWatchParty(channelKey,watchPartyListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeRoomToMemberCount(channelKey,memberCountListener)
     }
@@ -448,7 +449,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
 
     fun unsubscribeToFirebase(channelKey: String?, clubId : String?,roomId: String?) {
         Log.d(TAG, "unsubscribeToFirebase: ")
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToAudioRoomChild(channelKey,MEMBER_LIMIT,getUID().toString(),roomChildListener)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToAudioRoomChild(channelKey,MEMBER_LIMIT,getPrimaryClubId(),roomChildListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToWatchParty(channelKey,watchPartyListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unSubscribeRoomToMemberCount(channelKey,memberCountListener)
     }
@@ -465,8 +466,9 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
 
     private val memberCountListener : ValueEventListener = object : ValueEventListener {
         override fun onDataChange(snapshot: DataSnapshot) {
-            val data = snapshot.getValue(Int::class.java)
-            roomMemberCountLiveData.postValue(data)
+            snapshot.getValue(Int::class.java)?.let {
+                roomMemberCountLiveData.postValue(it)
+            }
         }
 
         override fun onCancelled(error: DatabaseError) {

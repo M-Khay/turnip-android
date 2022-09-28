@@ -16,7 +16,6 @@ import android.text.Spanned
 import android.text.TextUtils
 import android.text.style.ClickableSpan
 import android.util.Log
-import android.util.Patterns
 import android.view.*
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
@@ -73,9 +72,6 @@ import com.rooms.ui.room.video.VideoPlayerFragment
 import com.rooms.ui.views.listeners.TurnipDoubleClickListener
 import com.rooms.ui.views.listeners.TurnipEmojiClickListener
 import com.rooms.util.*
-import com.rooms.util.Analytics.TA_SEND_FILE_AUDIOROOM
-import com.rooms.util.Analytics.TA_VIEW_CHAT_REACTION_AUDIO_ROOM
-import com.rooms.util.Analytics.TA_VIEW_CHAT_REACTION_CHAT_ROOM
 import com.rooms.util.AnalyticsProperties.TA_PROPERTY_REACTION_DOUBLE_TAP
 import com.rooms.util.AnalyticsProperties.TA_PROPERTY_REACTION_EMOJI_CLICK
 import com.rooms.util.AnalyticsProperties.TA_PROPERTY_REACTION_REACT_BUTTON
@@ -93,9 +89,7 @@ import gg.turnip.realtime.EventType
 import gg.turnip.realtime.firebaseDatabase.data.*
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
-import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.PermissionHelper
-import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_room_chat.*
 import kotlinx.android.synthetic.main.room_chat_pinned.*
 import java.io.File
@@ -158,6 +152,9 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     private var countDownTimer: CountDownTimer? = null
 
     private var roomChatEventTrackerHelper: RoomChatEventTrackerHelper? = null
+
+    private var userName = RoomPrefsUtil.getPrimaryClubName()
+    private var profilePic: String = RoomPrefsUtil.getPrimaryClubIcon()
 
     override fun onAttach(context: Context) {
         super.onAttach(context)
@@ -701,14 +698,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         logEnterChatRoomEvent()
         if (roomInfo?.isRoomEnded() == true) {
             showRoomEndedView()
-        } else if (roomInfo?.roomEntryAllowed == false) {
-            locked_state_view.visibility = View.VISIBLE
-        } else {
-            if (roomInfo?.isBanned == true) {
-                locked_state_view.visibility = View.VISIBLE
-            } else {
-                locked_state_view.visibility = View.GONE
-            }
+        } else if (roomInfo?.roomEntryAllowed == false || roomInfo?.isBanned == true) {
+            showLockedStateView()
         }
         roomInfo?.let {
             if (AudioRoomCommonUtils.hasEditRoomPermissions(it.permissions)) {
@@ -783,6 +774,11 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         }
     }
 
+    private fun showLockedStateView() {
+            locked_state_view.visibility = View.VISIBLE
+            reply_in_chat.visibility = View.GONE
+    }
+
     private fun showRoomEndedView() {
         locked_state_view.visibility = View.GONE
         if (AudioRoomCommonUtils.isAuthorisedToEndRoom(roomInfo?.permissions)) {
@@ -790,19 +786,21 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         } else {
             room_ended_view.visibility = View.VISIBLE
         }
-        reply_in_chat.visibility = View.GONE
+        reply_in_chat_container.visibility = View.GONE
     }
 
     private fun EditText.maxLength(max: Int) {
         this.filters = arrayOf<InputFilter>(InputFilter.LengthFilter(max))
     }
 
-    private val userName =
-        "${RoomPrefsUtil.getUserFirstName()} ${RoomPrefsUtil.getUserLastName()}"
-
-    private val profilePic: String = RoomPrefsUtil.getProfileUrl()
-
     private fun wireListener() {
+        reply_in_chat_disabled.setOnClickListener {
+            // do nothing. This is just to prevent the edit text below it from taking click
+        }
+
+        locked_state_view.setOnClickListener {
+            // do nothing. This is just to prevent the edit text below it from taking click
+        }
         scroll_to_bottom_container.setOnClickListener {
             chatsRV.smoothScrollToPosition(chatsListAdapter!!.itemCount - 1)
             Handler(Looper.getMainLooper()).postDelayed({
@@ -1053,25 +1051,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         )
     }
 
-    private fun requestFileReadWritePermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            PermissionHelper.requestPermissions(
-                requireParentFragment().requireParentFragment(),
-                listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
-                PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
-            ) {
-                PermissionConfirmationDialog.getInstance(
-                    "Require Read External Storage permission to let you select thumbnail image from your phone",
-                    it
-                ).show(
-                    requireParentFragment().requireParentFragment().childFragmentManager,
-                    "Permission Dialog"
-                )
-            }
-        }
-    }
-
-
     private fun collapsePinnedNote() {
         expand_note.rotation = 0f
         pinned_note_text.maxLines = 2
@@ -1234,7 +1213,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 }
             }
         })
-
     }
 
 
@@ -1285,6 +1263,12 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             chatsRV.visibility = View.GONE
             empty_chat_state?.visibility = View.VISIBLE
         }
+        updateClubInfo()
+    }
+
+    private fun updateClubInfo() {
+        userName = RoomPrefsUtil.getPrimaryClubName()
+        profilePic = RoomPrefsUtil.getPrimaryClubIcon()
     }
 
 
@@ -1363,7 +1347,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     }
 
-    val userId = Prefs.getString(Constants.USER_ID)
+    val userId = RoomPrefsUtil.getPrimaryClubId()
 
     override fun onPause() {
         super.onPause()
@@ -1763,6 +1747,9 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     private fun disablePriviligeChatMode() {
         reply_in_chat_disabled.visibility = View.GONE
+        reply_in_chat.visibility = View.VISIBLE
+        chat_Input_error_container.visibility = View.VISIBLE
+
     }
 
     private fun enablePriviligeChatMode() {
@@ -1771,6 +1758,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             // show back again chat input error view,
             // it was hidden so that reply in chat disabled view does not take too much height
             chat_Input_error_container.visibility = View.GONE
+            reply_in_chat.visibility = View.GONE
         }
 
     }

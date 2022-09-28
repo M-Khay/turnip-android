@@ -37,7 +37,6 @@ import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.event.*
 import com.rooms.ui.room.container.DEFAULT_MAX_ROOM_ITEMS
-import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.util.Analytics
 import com.rooms.util.AudioRoomCommonUtils.clientRole
 import com.rooms.util.KEY_ROOM_MEMBER_MAX_ITEMS
@@ -63,7 +62,6 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.LAST_NAME
 import gg.turnip.streamer.utils.Constants.PROFILE_PIC
-import gg.turnip.streamer.utils.Constants.ROOM_UID
 import gg.turnip.streamer.utils.Prefs
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
@@ -115,7 +113,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         const val CLIENT_ROLE = "CLIENT_ROLE"
     }
 
-    enum class RoomAction {
+    enum class  RoomAction {
         JOIN_ROOM,
         LEAVE_ROOM,
         ENABLE_MIC,
@@ -282,7 +280,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         mClubId = data.club?._id ?: ""
         mJoinMuted = data.joinMuted
         val authToken = data.token
-        joinChannel(authToken, Prefs.getInt(ROOM_UID, 0), clientRole(data))
+        joinChannel(authToken, RoomPrefsUtil.getUID(), clientRole(data))
     }
 
     private fun joinChannel(authToken: String, uid: Int, role: Int) {
@@ -353,7 +351,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 }
                 EventType.ROOM_TOGGLE_AUDIENCE.eventName -> {
                     val self =
-                        it.payload?.members?.find { it.agoraUid == Prefs.getInt(ROOM_UID) }
+                        it.payload?.members?.find { it.agoraUid == RoomPrefsUtil.getUID() }
                     mRoomManager?.changeUserRole(
                         if (self?.publisher == true)
                             RoomManager.AGORA_CLIENT_ROLE_BROADCASTER
@@ -377,7 +375,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                     when (it.payload?.hasAudience) {
                         true -> {
                             val self = it.payload.speakers?.find { speakerId ->
-                                speakerId == Prefs.getInt(ROOM_UID)
+                                speakerId == RoomPrefsUtil.getUID()
                             }
                             if (self == null) {
                                 mRoomManager?.changeUserRole(AGORA_CLIENT_ROLE_AUDIENCE)
@@ -623,7 +621,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             ?.subscribeToAudioRoomChild(
                 mChannelKey,
                 MEMBER_LIMIT,
-                RoomPrefsUtil.getUID().toString(),
+                RoomPrefsUtil.getPrimaryClubId(),
                 roomChildListener
             )
     }
@@ -648,7 +646,8 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         }
         if (this::mChannelKey.isInitialized) {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-                ?.unsubscribeToAudioRoomChild(mChannelKey,MEMBER_LIMIT, RoomPrefsUtil.getUID().toString(),roomChildListener)
+                ?.unsubscribeToAudioRoomChild(mChannelKey,MEMBER_LIMIT,
+                    RoomPrefsUtil.getPrimaryClubId(),roomChildListener)
             unSubscribeToChannelPusher()
             clearRoomInfo()
         }
@@ -855,10 +854,10 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         }
 
         override fun onChildMoved(snapshot: DataSnapshot, previousChildName: String?) {
-            gg.turnip.streamer.utils.Log.d(RoomDetailsContainerViewModel.TAG, "onChildMoved:  $snapshot")             }
+            gg.turnip.streamer.utils.Log.d(TAG, "onChildMoved:  $snapshot")             }
 
         override fun onCancelled(error: DatabaseError) {
-            gg.turnip.streamer.utils.Log.d(RoomDetailsContainerViewModel.TAG, "onCancelled: $error")
+            gg.turnip.streamer.utils.Log.d(TAG, "onCancelled: $error")
         }
     }
 

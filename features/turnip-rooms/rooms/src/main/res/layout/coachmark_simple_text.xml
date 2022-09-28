@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:padding="@dimen/eight_dp">
+
+    <TextView
+        android:id="@+id/simple_text_tv"
+        android:layout_width="@dimen/two_hundred_sixteen_dp"
+        android:layout_height="wrap_content"
+        android:text="The Clubs you own can now be found here.
+Tap to explore 👆🏼"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        style="@style/Rubik14spWhiteNormal"
+        android:textColor="@color/turnipDarthVaderDark"/>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -17,7 +17,6 @@
             android:scaleType="fitXY"
             android:gravity="center"
             android:src="@drawable/ic_zap_react_more_button"
-            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             />
 

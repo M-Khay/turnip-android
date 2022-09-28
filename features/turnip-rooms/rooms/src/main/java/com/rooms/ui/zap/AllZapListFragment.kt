@@ -19,7 +19,6 @@ import com.anggrayudi.storage.file.mimeType
 import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
-import com.example.tunrip_mqtt.TurnipMqttAPI
 import com.example.turnip_media_creator.api.MediaCreatorAPI
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
@@ -31,20 +30,19 @@ import com.rooms.ui.club.ClubDetailsFragment
 import com.rooms.ui.club.ClubDetailsFragmentDirections
 import com.rooms.ui.club.ClubDetailsViewModel
 import com.rooms.ui.home.HomeAllZapListFragment
-import com.rooms.ui.zap.UploadZapWorker.Companion.PARENT_ZAP_ID
+import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
-import com.rooms.ui.zap.adapter.ZapType
+import com.rooms.ui.zap.viewHolder.ZapType
+import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.util.StorageUtils
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.fragment_zap.*
 import okhttp3.ResponseBody
 

@@ -19,11 +19,7 @@ import gg.turnip.chat.ui.data.Reactions;
 import gg.turnip.chat.ui.interfaces.OnItemClickListener;
 import gg.turnip.chat.ui.interfaces.OnItemLongClickListener;
 import gg.turnip.chat.ui.viewholder.BaseViewHolder;
-import gg.turnip.chat.ui.viewholder.EmojiReactionMoreViewHolder;
 import gg.turnip.chat.ui.viewholder.EmojiReactionViewHolder;
-import gg.turnip.chat.ui.viewholder.ZapAllEmojiReactionViewHolder;
-import gg.turnip.chat.ui.viewholder.ZapEmojiReactionViewHolder;
-import gg.turnip.chat.ui.widgets.EmojiReactionView;
 
 /**
  * Adapters provide a binding from a {@link gg.turnip.chat.ui.data.Reactions} set to views that are displayed
@@ -56,18 +52,18 @@ public class EmojiReactionListAdapter extends BaseAdapter<Reactions, BaseViewHol
                 return new EmojiReactionViewHolder(DataBindingUtil.inflate(inflater,
                         R.layout.sb_view_emoji_reaction, parent, false));
             }
-            case VIEW_ZAP_EMOJI_REACTION:{
-                return new ZapEmojiReactionViewHolder(DataBindingUtil.inflate(inflater,
-                        R.layout.zap_emoji_reaction_view, parent, false));
-            }
-            case VIEW_ZAP_ALL_EMOJI_REACTION:{
-                return new ZapAllEmojiReactionViewHolder(DataBindingUtil.inflate(inflater,
-                        R.layout.zap_all_emoji_reaction_view, parent, false));
-            }
-            case VIEW_EMOJI_REACTION_MORE:{
-                return new EmojiReactionMoreViewHolder(inflater.inflate(R.layout.view_more_emoji_reaction,parent,false));
-
-            }
+//            case VIEW_ZAP_EMOJI_REACTION:{
+//                return new ZapEmojiReactionViewHolder(DataBindingUtil.inflate(inflater,
+//                        R.layout.zap_emoji_reaction_view, parent, false));
+//            }
+//            case VIEW_ZAP_ALL_EMOJI_REACTION:{
+//                return new ZapAllEmojiReactionViewHolder(DataBindingUtil.inflate(inflater,
+//                        R.layout.zap_all_emoji_reaction_view, parent, false));
+//            }
+//            case VIEW_EMOJI_REACTION_MORE:{
+//                return new EmojiReactionMoreViewHolder(inflater.inflate(R.layout.view_more_emoji_reaction,parent,false));
+//
+//            }
 
         }
         return new EmojiReactionViewHolder(DataBindingUtil.inflate(inflater,

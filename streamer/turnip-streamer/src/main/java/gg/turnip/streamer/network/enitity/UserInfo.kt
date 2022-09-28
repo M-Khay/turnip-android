@@ -12,12 +12,10 @@ data class UserInfo(
     val id: String,
     val name: UserName,
     val email: String,
-    val agoraUid : Int,
     val profilePicUrl: String,
     val featureFlags: FeatureFlags?,
     val kycStatus : String?,
     val kycDetails : KYCInfo?,
-    val roomPusherChannel : Set<String>,
     val firebaseToken : String?
     ) {
     companion object {
@@ -28,12 +26,10 @@ data class UserInfo(
                 data._id ?: "",
                 UserName(data.firstName ?: "", data.lastName ?: ""),
                 data.email ?: "",
-                data.agoraUid ?: 0,
                 data.profilePicUrl ?: "",
                 data.featureFlags,
                 data.kycStatus,
                 data.kycDetails,
-                data.roomPusherChannel,
                 data.firebaseToken
             )
         }

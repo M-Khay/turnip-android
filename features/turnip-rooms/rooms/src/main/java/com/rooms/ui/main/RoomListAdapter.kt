@@ -49,6 +49,7 @@ class RoomListAdapter(
     }
 
     override fun onBindViewHolder(holder: RoomListBaseViewHolder, position: Int) {
+        Log.d(TAG, "onBindViewHolder: $position")
         if (holder is RoomPollItemViewHolder) {
             val activityData = roomList[position].data
             if (activityData is RoomsActivity) {
@@ -152,7 +153,7 @@ class RoomListAdapter(
     private fun fetchPollResponseForPoll(info: PollInfoData) {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.getPollResponseForUser(
                 info._id, info.club,
-                info.room, RoomPrefsUtil.getUserId(),pollResponseOnCompleteListener
+                info.room, RoomPrefsUtil.getPrimaryClubId(),pollResponseOnCompleteListener
             )
     }
 

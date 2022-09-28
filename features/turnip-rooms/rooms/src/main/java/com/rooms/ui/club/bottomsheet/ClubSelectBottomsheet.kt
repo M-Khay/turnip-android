@@ -1,13 +1,15 @@
 package com.rooms.ui.club.bottomsheet
 
-import android.content.DialogInterface
+import android.annotation.SuppressLint
 import android.os.Bundle
+import android.text.Html
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.rooms.network.data.roomList.MyClubInfo
 import com.rooms.ui.club.ClubDetailsFragment
 import com.rooms.ui.club.ClubProfileAdapter
 import com.rooms.util.RoomPrefsUtil
@@ -37,14 +39,17 @@ class ClubSelectBottomsheet(val selectedClubID : String?) : BottomSheetDialogFra
             dismiss()
         }
 
+        val sourceString = "<b>${getString(R.string.want_to_create_new_club)}</b> ${getString(R.string.drop_us_a_mail)}"
+        disclaimer.text = Html.fromHtml(sourceString)
+
         populateClubList()
     }
 
-
-    private fun onClubChecked(id : String) {
-        if (id.isNotEmpty()) {
-            if (selectedClubID != id) {
-                (parentFragment as? ClubDetailsFragment?)?.onClubSelected(id)
+    @SuppressLint("NotifyDataSetChanged")
+    private fun onClubChecked(club : MyClubInfo?) {
+        if (club != null) {
+            if (selectedClubID != club._id) {
+                (parentFragment as? ClubDetailsFragment?)?.onClubSelected(club)
             }
             dismiss()
         } else {

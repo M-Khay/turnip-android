@@ -8,6 +8,8 @@ import com.rooms.network.data.clubsettings.ClubNotificationsRequest
 import com.rooms.network.data.clubsettings.UpdateClubBannerRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
+import com.rooms.network.data.clubdetail.FollowRequestBody
+import com.rooms.network.data.clubsettings.*
 import com.rooms.network.data.createroom.CreateRoomResponse
 import com.rooms.network.data.donation.GetDonationResponse
 import com.rooms.network.data.donation.SendDonationRequest
@@ -31,6 +33,7 @@ import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap2.reaction.ZapReactionResponse
 import com.rooms.network.data.zap2.reaction.PostZapReactionRequest
+import com.rooms.network.remote.ApiConstant.FOLLOW_CLUB
 import com.rooms.network.remote.data.*
 import com.rooms.network.reportUser.ReportUserRequest
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
@@ -144,29 +147,17 @@ interface ApiService {
         @Body updateRoomInfoRequest: UpdateRoomInfoRequest
     ): Response<Any>
 
-    @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
-    suspend fun updateRoomBanner(
-        @Path("roomId") roomId: String,
-        @Body updateRoomInfoRequest: UpdateRoomBannerRequest
-    ): Response<Any>
+ @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
+    suspend fun updateRoomBanner( @Path("roomId") roomId : String, @Body updateRoomInfoRequest: UpdateRoomBannerRequest): Response<Any>
 
     @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
-    suspend fun addOrEditRoomInfo(
-        @Path("roomId") roomId: String,
-        @Body editRoomInfoRequest: EditRoomInfoRequest
-    ): Response<RoomDetailsResponse>
+    suspend fun addOrEditRoomInfo( @Path("roomId") roomId : String, @Body editRoomInfoRequest: EditRoomInfoRequest): Response<RoomDetailsResponse>
 
     @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
-    suspend fun editAudioLobbySettings(
-        @Path("roomId") roomId: String,
-        @Body editRoomRequest: EditAudioLobbySettingsRequest
-    ): Response<RoomDetailsResponse>
+    suspend fun editAudioLobbySettings(@Path("roomId") roomId : String, @Body editRoomRequest: EditAudioLobbySettingsRequest): Response<RoomDetailsResponse>
 
     @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
-    suspend fun toggleSlowModeForChats(
-        @Path("roomId") roomId: String,
-        @Body slowModelRequest: EditChatSettingsRequest
-    ): Response<RoomDetailsResponse>
+    suspend fun toggleSlowModeForChats( @Path("roomId") roomId : String, @Body slowModelRequest: EditChatSettingsRequest) : Response<RoomDetailsResponse>
 
     @PATCH(ApiConstant.UPDATE_CLUB_DETAILS)
     suspend fun updateClubDetails(
@@ -397,6 +388,11 @@ interface ApiService {
         @Path("zapId") zapId: String
     ): Response<AllZapInDepthOfZapResponse>
 
+    @GET(ApiConstant.GET_ALL_REACTIONS_ON_ZAP)
+    suspend fun getAllReactionsOnZap(
+        @Path("zapId") zapId: String
+    ): Response<AllReactionsOnZapResponse>
+
     @POST(ApiConstant.POST_ZAP_REACTION)
     suspend fun postZapReaction(
         @Path("zapId") zapId: String,
@@ -427,6 +423,12 @@ interface ApiService {
 
 
     @GET(ApiConstant.GET_MY_CLUBS)
-    suspend fun getMyClubs(): Response<MyClubsResponse>
+    suspend fun getMyClubs() : Response<MyClubsResponse>
+
+    @POST(FOLLOW_CLUB)
+    suspend fun followClub(
+        @Path("clubId") clubId: String,
+        @Body followBody: FollowRequestBody,
+    ): Response<Any>
 }
 

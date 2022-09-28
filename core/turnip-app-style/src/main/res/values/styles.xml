@@ -413,6 +413,8 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/sixteen_sp</item>
         <item name="android:fontFamily">@font/space_regular</item>
+        <item name="android:fontWeight">700</item>
+        <item name="android:lineHeight">@dimen/twenty_four_dp</item>
     </style>
 
     <style name="SpaceMedium14spGreyMediumNormal" parent="@android:style/TextAppearance">
@@ -469,6 +471,11 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/fourteen_sp</item>
         <item name="android:fontFamily">@font/space_semibold</item>
+    </style>
+
+    <style name="RubikMedium14spTurnipWhite" parent="SpaceSemiBold14spTurnipWhite">
+        <item name="android:fontFamily">@font/rubik_medium</item>
+        <item name="fontWeight">500</item>
     </style>
 
     <style name="SpaceBold18spGreyDarkest" parent="@android:style/TextAppearance">
@@ -583,6 +590,10 @@
         <item name="android:lineHeight">@dimen/twenty_eight_dp</item>
     </style>
 
+    <style name="RubikMedium18spWhiteNormal" parent="Rubik18spWhiteNormal">
+        <item name="android:fontFamily">@font/rubik_medium</item>
+    </style>
+
     <style name="Rubik20spWhiteNormal" parent="Rubik18spWhiteNormal">
         <item name="android:textSize">@dimen/twenty_sp</item>
         <item name="android:lineHeight">@dimen/twenty_four_dp</item>
@@ -596,6 +607,7 @@
         <item name="android:fontFamily">@font/rubik_regular</item>
         <item name="android:lineHeight">@dimen/twenty_dp</item>
     </style>
+
     <style name="Rubik14spWhiteNormal" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipWhite</item>
         <item name="android:layout_height">wrap_content</item>
@@ -621,12 +633,19 @@
         <item name="android:fontFamily">@font/rubik_semibold</item>
     </style>
 
+    <style name="RubikMedium14spWhite" parent="Rubik14spWhiteNormal">
+        <item name="android:fontFamily">@font/rubik_medium</item>
+        <item name="android:fontWeight">500</item>
+    </style>
+
     <style name="Rubik12spGreyMediumNormal" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipGreyMedium</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/twelve_sp</item>
         <item name="android:fontFamily">@font/rubik_regular</item>
+        <item name="android:fontWeight">400</item>
+        <item name="android:lineHeight">@dimen/sixteen_dp</item>
     </style>
 
     <style name="RubikMedium8spWhite" parent="@android:style/TextAppearance">
@@ -1055,6 +1074,10 @@
     <style name="ButtonStateWhiteTextBGBG16" parent="ButtonWithStateWhiteTextGreyBG16">
         <item name="android:background">@drawable/button_grey_bg_rounded_16</item>
         <item name="android:textColor">@color/colorWhite</item>
+    </style>
+
+    <style name="ButtonStateWhiteTextBGDarkest16" parent="ButtonStateWhiteTextBGBG16">
+        <item name="android:background">@drawable/background_rounded_corners_gray_darkest_16dp</item>
     </style>
 
     <style name="ButtonStateWhiteGreyTextWhiteAccentBGBG16" parent="ButtonWithStateWhiteTextGreyBG16">

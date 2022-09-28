@@ -34,8 +34,12 @@ data class ClubDetails(
     var about:  About,
     var leaderBoard: LeaderBoard,
     val totalViews: Int,
+    val followers: Int,
+    val following: Int,
     val youtubeTierIntegration : Boolean? = true,
-    var notificationSubscriptionType : NotificationType? = null
+    var notificationSubscriptionType : NotificationType? = null,
+    var isFollowing: Boolean,
+    var isFollower: Boolean
 ) : Parcelable,Serializable
 
 

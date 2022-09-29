@@ -5,7 +5,6 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.network.data.zap.AllZapInDepthOfZapResponse
-import com.rooms.network.data.zap.ZapListForClubResponse
 import com.rooms.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -13,7 +12,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import okhttp3.ResponseBody
 import kotlin.coroutines.CoroutineContext
 
 class HomeAllZapInDepthOfZapViewModel (private val context: Application) : AndroidViewModel(context) {

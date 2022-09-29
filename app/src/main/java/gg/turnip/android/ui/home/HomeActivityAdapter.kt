@@ -3,11 +3,11 @@ package gg.turnip.android.ui.home
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.viewpager2.adapter.FragmentStateAdapter
-import com.rooms.ui.home.HomeAllZapListFragment
 import com.rooms.ui.navcontainer.RoomContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment
+import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType.EXPLORE
+import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType.HOME
 import gg.turnip.streamer.StreamerNavHostFragment
-import gg.turnip.streamer.ui.streamSetup.gameStart.StreamGameStartFragment
 
 class HomeActivityAdapter(fragmentActivity: FragmentActivity) : FragmentStateAdapter(fragmentActivity) {
 
@@ -15,8 +15,8 @@ class HomeActivityAdapter(fragmentActivity: FragmentActivity) : FragmentStateAda
 
     private val roomContainerFragment  =  lazy { RoomContainerFragment() }
     private val streamerNavHostFragment = lazy { StreamerNavHostFragment() }
-    private val zapContainerFragment = lazy { ZapContainerFragment.getInstance("60a6485b5464c1001a577e99") }
-    private val zapExploreContainerFragment = lazy { ZapContainerFragment.getInstance("62e3cdfe070c2400077b55ae") }
+    private val zapContainerFragment = lazy { ZapContainerFragment.getInstance(HOME) }
+    private val zapExploreContainerFragment = lazy { ZapContainerFragment.getInstance(EXPLORE) }
 
     override fun getItemCount(): Int {
         return CARD_ITEM_SIZE

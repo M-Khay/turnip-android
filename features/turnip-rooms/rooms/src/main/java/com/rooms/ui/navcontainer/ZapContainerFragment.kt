@@ -25,9 +25,9 @@ class ZapContainerFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View? {
         val view = inflater.inflate(R.layout.fragment_zap_container, container, false)
-        arguments?.getString(CLUBID)?.let { clubId ->
+        arguments?.getSerializable(FEED_TYPE)?.let { feedType ->
             val bundle = Bundle().apply {
-                putString(CLUBID, clubId)
+                putSerializable(FEED_TYPE, feedType)
             }
             navHostFragment =
                 childFragmentManager.findFragmentById(R.id.zap_nav_host_container) as NavHostFragment?
@@ -58,10 +58,14 @@ class ZapContainerFragment : Fragment() {
         }
     }
     companion object {
-        const val CLUBID = "clubId"
-        fun getInstance(clubId: String) = ZapContainerFragment().apply {
+        const val FEED_TYPE = "feed_type"
+       enum class ZapFeedType{
+           EXPLORE,
+           HOME
+       }
+        fun getInstance(feedType: ZapFeedType) = ZapContainerFragment().apply {
             arguments = Bundle().apply {
-                putString(CLUBID, clubId)
+                putSerializable(FEED_TYPE, feedType)
 
             }
         }

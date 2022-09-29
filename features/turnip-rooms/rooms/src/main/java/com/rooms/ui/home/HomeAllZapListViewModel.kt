@@ -4,9 +4,10 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import com.rooms.network.data.zap.AllZapInDepthOfZapResponse
-import com.rooms.network.data.zap.ZapListForClubResponse
+import com.rooms.network.data.zap.ZapListForHome
 import com.rooms.network.remote.ApiClient
+import com.rooms.ui.navcontainer.ZapContainerFragment
+import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResult
 import kotlinx.coroutines.CoroutineScope
@@ -23,26 +24,91 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
 
-    val _allZapList: MutableLiveData<StatefulResult<ZapListForClubResponse>> =
+    val _allZapList: MutableLiveData<StatefulResult<ZapListForHome>> =
         MutableLiveData()
-    val allZapList: LiveData<StatefulResult<ZapListForClubResponse>> get() = _allZapList
+    val allZapList: LiveData<StatefulResult<ZapListForHome>> get() = _allZapList
+
+    val _nextPageZapList: MutableLiveData<StatefulResult<ZapListForHome>> =
+        MutableLiveData()
+    val nextPageZapList: LiveData<StatefulResult<ZapListForHome>> get() = _nextPageZapList
 
 
     val _deleteZapResponse: MutableLiveData<StatefulResult<ResponseBody>> =
         MutableLiveData()
     val deleteZapResponse: LiveData<StatefulResult<ResponseBody>> get() = _deleteZapResponse
 
+    private var fetchedZapListSize : Int = 0
+    private var fetchedZapToken : String? =null
+    private var fetchedZapFeedId : String? =null
 
-    fun getAllZapList(clubId: String) {
-        scope.launch {
-            StatefulResponseHandler(_allZapList) {
-                repository.getAllZapsForClub(clubId)
-            }.handleResponse(
-                context
-            )
+
+
+    fun getAllZapList(feedType: ZapFeedType) {
+        when(feedType){
+            ZapFeedType.HOME->{
+                scope.launch {
+                    StatefulResponseHandler(_allZapList) {
+                        repository.getAllZapsForHome(10,fetchedZapToken?:"")
+                    }.handleResponse(
+                        context
+                    )
+                }
+            }
+            ZapFeedType.EXPLORE->{
+                scope.launch {
+                    StatefulResponseHandler(_allZapList) {
+                        repository.getAllZapsForExplore(10,fetchedZapFeedId?:"",fetchedZapToken?:"")
+                    }.handleResponse(
+                        context
+                    )
+                }
+            }
         }
 
+
     }
+
+
+    fun fetchMoreZaps(feedType: ZapFeedType) {
+        when(feedType){
+            ZapFeedType.HOME->{
+                scope.launch {
+                    StatefulResponseHandler(_nextPageZapList) {
+                        repository.getAllZapsForHome(10,fetchedZapToken?:"")
+                    }.handleResponse(
+                        context
+                    )
+                }
+            }
+            ZapFeedType.EXPLORE->{
+                scope.launch {
+                    StatefulResponseHandler(_nextPageZapList) {
+                        repository.getAllZapsForExplore(10,fetchedZapFeedId?:"",fetchedZapToken?:"")
+                    }.handleResponse(
+                        context
+                    )
+                }
+            }
+        }
+
+
+    }
+
+    fun setFetchedZapListMeta(fetchedZapListSize:Int, fetchedZapToken:String, fetchedZapFeedId:String?){
+        this.fetchedZapListSize = fetchedZapListSize
+        this.fetchedZapToken = fetchedZapToken
+        this. fetchedZapFeedId = fetchedZapFeedId
+    }
+
+
+    fun updateFetchedZapListMeta(fetchedZapListSize:Int, fetchedZapToken:String, fetchedZapFeedId:String?){
+        this.fetchedZapListSize += fetchedZapListSize
+        this.fetchedZapToken = fetchedZapToken
+        this. fetchedZapFeedId = fetchedZapFeedId
+    }
+
+
+    fun getLastFetchedZapListSize()= fetchedZapListSize
 
     fun deleteZap(zapId: String) {
         scope.launch {

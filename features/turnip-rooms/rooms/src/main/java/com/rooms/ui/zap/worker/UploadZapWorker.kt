@@ -182,7 +182,6 @@ class UploadZapWorker(
                                 PostZapBackRequest(
                                     PostZapBackRequestBody(
                                         contentType?:"",
-                                        clubId,
                                         it.data?.uploadUrl?.split("?")?.get(0),
                                         it.data?.uploadUrlThumbnail?.split("?")?.get(0),
                                         parentZapId = parentZapId
@@ -195,7 +194,6 @@ class UploadZapWorker(
                                 PostNewZapRequest(
                                     PostNewZapRequestBody(
                                         contentType?:"",
-                                        clubId = clubId,
                                         fileUrl = it.data?.uploadUrl?.split("?")?.get(0),
                                         fileThumbnailUrl = it.data?.uploadUrlThumbnail?.split("?")
                                             ?.get(0)

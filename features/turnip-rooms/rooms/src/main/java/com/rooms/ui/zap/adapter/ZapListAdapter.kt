@@ -5,24 +5,15 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.gms.tasks.OnCompleteListener
-import com.google.firebase.database.DataSnapshot
 import com.rooms.network.data.zap2.ZapBackDetails
 import com.rooms.network.data.zap2.ZapDetails
 import com.rooms.network.data.zap2.ZapReactions
-import com.rooms.ui.main.TAG
 import com.rooms.ui.zap.ZapViewClickableIdentifiers
 import com.rooms.ui.zap.viewHolder.ZapBaseViewHolder
 import com.rooms.ui.zap.viewHolder.ZapHeaderViewHolder
 import com.rooms.ui.zap.viewHolder.ZapType
 import com.rooms.ui.zap.viewHolder.ZapViewHolderFactory
-import gg.turnip.chat.ui.data.Reactions
-import gg.turnip.chat.ui.data.UserReactionValue
-import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.realtime.TurnipRealTimeApi
-import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.Prefs
 
 class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
 
@@ -67,7 +58,7 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                     if (viewOriginalZapListener != null && identifier == ZapViewClickableIdentifiers.ViewOriginal.name) {
                         if (getItem(zapPosition) is ZapBackDetails) {
 
-                            val item = (getItem(zapPosition) as ZapBackDetails).parentZapDetails
+                            val item = (getItem(zapPosition) as ZapBackDetails).parents[0]
                             viewOriginalZapListener?.onItemClick(
                                 view,
                                 zapPosition,
@@ -132,10 +123,11 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                 this.topReactions = emptyList()
                 this.userReaction = UserZapReaction()
             }
-            holderOriginal.setEmojiReaction(zapList[position]?.reactions?:emptyZapReactions,
+            holderOriginal.setEmojiReaction(zapList[position]?.reactions ?: emptyZapReactions,
                 { view, reactionPosition, reactionKey ->
                     val zapPosition = holderOriginal.bindingAdapterPosition
-                    val userReactionId: String? = getItem(zapPosition)?.reactions?.userReaction?.reactionId
+                    val userReactionId: String? =
+                        getItem(zapPosition)?.reactions?.userReaction?.reactionId
                     if (userReactionId != reactionKey) {
                         holderOriginal.playReactionAnimation(
                             reactionKey,
@@ -164,7 +156,7 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                     }
                 }, { _, _, _ ->
 
-                },{ view->
+                }, { view ->
                     val zapPosition = holderOriginal.bindingAdapterPosition
                     // reaction count click listener
                     if (zapPosition != RecyclerView.NO_POSITION) {
@@ -175,7 +167,7 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                             ""
                         )
                     }
-                },{view, reactionPosition, reactionKey ->
+                }, { view, reactionPosition, reactionKey ->
                     val zapPosition = holderOriginal.bindingAdapterPosition
 
                     if (zapPosition != RecyclerView.NO_POSITION) {
@@ -189,8 +181,8 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                 }
             )
         }
-        Log.d("ZappUrl","thubnail  ${zapList[position].fileThumbnailUrl}")
-        Log.d("ZappUrl","image  ${zapList[position].fileUrl}")
+        Log.d("ZappUrl", "thubnail  ${zapList[position].fileThumbnailUrl}")
+        Log.d("ZappUrl", "image  ${zapList[position].fileUrl}")
         holderOriginal.bind(zapList[position])
     }
 
@@ -209,23 +201,28 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
 
 
     @SuppressLint("NotifyDataSetChanged")
-    fun setZapList(zapList: List<ZapDetails>, forceRefresh: Boolean = false) {
+    // Returns true if newly fetched zaplist is being shown to user, otherwise false.
+    // Everytime we come to zaps home page we make api call but its not necessary that newly fetched zap list will be shown to user, for example
+    // if the user goes inside some zaps to view zapbacks and come back to home page, older zap list will be visible.
+    fun setZapList(zapList: List<ZapDetails>, forceRefresh: Boolean = false): Boolean {
         if (this.zapList.isEmpty() || forceRefresh) {
             this.zapList.clear()
             this.zapList.addAll(zapList)
             notifyDataSetChanged()
+            return true
         }
+        return false
     }
 
-    fun addNewZap(zapBack: ZapDetails) {
-        this.zapList.add(0, zapBack)
-        notifyItemInserted(0)
+    fun addNextPageZapList(zapList: List<ZapDetails>) {
+        this.zapList.addAll( zapList)
+        notifyItemInserted(this.zapList.size-zapList.size)
     }
 
     fun updateZap(zap: ZapDetails) {
         val index = zapList.indexOfFirst { it._id == zap._id }
         if (index > -1) {
-            zapList[index].reactions =zap.reactions
+            zapList[index].reactions = zap.reactions
 //            zapList.set(index, zap)
             notifyItemChanged(index)
         }

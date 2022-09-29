@@ -37,7 +37,6 @@ import com.rooms.ui.views.listeners.SwipeListener
 import com.rooms.ui.zap.AllZapListFragment
 import com.rooms.util.DateTimeUtil
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
-import gg.turnip.chat.ui.data.Reactions
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.chat.ui.util.ZapReactionUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -92,9 +91,9 @@ class TurnipZapbackView @JvmOverloads constructor(
         Glide.with(context).load(zapBackDetails.userProfilePic)
             .circleCrop()
             .into(binding.userImage)
-        zapBackDetails.parentZapDetails?.let {
-            binding.zappedUsername.text = zapBackDetails.parentZapDetails.userUsername
-            Glide.with(context).load(zapBackDetails.parentZapDetails.userProfilePic)
+        zapBackDetails.parents?.let {
+            binding.zappedUsername.text = zapBackDetails.parents[0].userUsername
+            Glide.with(context).load(zapBackDetails.parents[0].userProfilePic)
                 .circleCrop()
                 .into(binding.zappedUserImage)
         }
@@ -153,28 +152,28 @@ class TurnipZapbackView @JvmOverloads constructor(
     }
 
     private fun drawOriginalZap(zapBackDetails: ZapBackDetails) {
-        if (zapBackDetails.parentZapDetails.deleted == true) {
+        if (zapBackDetails.parents[0].deleted == true) {
             Glide.with(context).load(R.drawable.ic_deleted_zap_back)
                 .transform(RoundedCorners(48))
                 .into(binding.imageOriginalZap)
         } else {
-            when (zapBackDetails.parentZapDetails.contentType) {
+            when (zapBackDetails.parents[0].contentType) {
                 ZapContentType.IMAGE.value -> {
                     binding.VideoOriginalView.visibility = View.GONE
                     binding.ThumbnailImageOriginalZapView.visibility = View.GONE
                     binding.imageOriginalZap.visibility = View.VISIBLE
-                    Glide.with(context).load(zapBackDetails.parentZapDetails.fileUrl)
+                    Glide.with(context).load(zapBackDetails.parents[0].fileUrl)
                         .transform(CenterCrop(), RoundedCorners(48))
                         .thumbnail(
                             Glide.with(context)
-                                .load(zapBackDetails.parentZapDetails.fileThumbnailUrl)
+                                .load(zapBackDetails.parents[0].fileThumbnailUrl)
                                 .priority(Priority.IMMEDIATE)
                                 .transform(BlurTransformation(22), CenterCrop(), RoundedCorners(48))
                         )
                         .into(binding.imageOriginalZap)
                 }
                 ZapContentType.VIDEO.value -> {
-                    Glide.with(context).load(zapBackDetails.parentZapDetails.fileUrl)
+                    Glide.with(context).load(zapBackDetails.parents[0].fileUrl)
                         .transform(CenterCrop(), RoundedCorners(48))
                         .into(binding.ThumbnailImageOriginalZapView)
                     binding.ThumbnailImageOriginalZapView.visibility = View.VISIBLE
@@ -365,7 +364,7 @@ class TurnipZapbackView @JvmOverloads constructor(
             DefaultDataSourceFactory(this.context, "originaZap")
         val zapBackDataSourceFactory =
             DefaultDataSourceFactory(this.context, "zapBackZap")
-        val originalZapFileUrl = zapBackDetails?.parentZapDetails?.fileUrl
+        val originalZapFileUrl = zapBackDetails?.parents?.get(0)?.fileUrl
         val zapBackFileUrl = zapBackDetails?.fileUrl
         zapBackFileUrl?.let {
             val zapBackVideoSource =
@@ -430,7 +429,7 @@ class TurnipZapbackView @JvmOverloads constructor(
             }
 
         } else {
-            if (zapBackDetails?.parentZapDetails?.contentType == "video") {
+            if (zapBackDetails?.parents?.get(0)?.contentType == "video") {
                 binding.VideoOriginalView.visibility = View.VISIBLE
                 binding.ThumbnailImageOriginalZapView.visibility = View.GONE
             }

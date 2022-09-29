@@ -10,7 +10,6 @@ interface InAppNotificationApi {
     fun setupInAppHeaderNotification(view: View?)
     fun showInAppHeaderNotification()
     fun hideInAppHeaderNotification()
-    fun updateInAppHeaderNotification()
 
     fun setupInAppFloatingNotification(view : View?)
     fun showInAppFloatingNotification()

@@ -4,7 +4,6 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.*
-import android.widget.ImageView
 import androidx.fragment.app.DialogFragment
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
@@ -17,7 +16,6 @@ import kotlinx.android.synthetic.main.dialog_club_details_options.*
 import kotlinx.android.synthetic.main.dialog_club_details_options.clubName
 import kotlinx.android.synthetic.main.dialog_club_details_options.delete_club
 import kotlinx.android.synthetic.main.dialog_club_details_options.share_club
-import kotlinx.android.synthetic.main.fragment_club_details.*
 
 class ClubOptionsDialog( private val clubDetails: ClubDetails, private val memberCount: Int,
                          private val showClubSelect : Boolean) : DialogFragment() {
@@ -59,9 +57,6 @@ class ClubOptionsDialog( private val clubDetails: ClubDetails, private val membe
             delete_icon.visibility = View.GONE
             edit_club.visibility = View.GONE
             edit_icon.visibility = View.GONE
-        } else {
-            leave_icon.visibility = View.GONE
-            leave_club.visibility = View.GONE
         }
 
         Glide.with(requireContext()).load(clubDetails.thumbnailUrl)
@@ -101,11 +96,6 @@ class ClubOptionsDialog( private val clubDetails: ClubDetails, private val membe
 
         club_members.setOnClickListener {
             (parentFragment as? ClubDetailsFragment)?.navigateToClubMembers()
-            dismiss()
-        }
-
-        leave_club.setOnClickListener {
-            (parentFragment as? ClubDetailsFragment)?.leaveClubCTA()
             dismiss()
         }
 

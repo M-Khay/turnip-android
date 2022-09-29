@@ -1098,11 +1098,11 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         roomInfo?.registrationDetails?.firstOrNull { it.type == "roomEntry" }
 
 
-    fun changePollsViewPosition(){
+    fun changePollsViewPosition(positionLevel: Int=1){
         poll_count_container?.let {
 
         val  layoutParams= poll_count_container.layoutParams as ConstraintLayout.LayoutParams
-        layoutParams.setMargins( 0, 0,  0,  dpFormat(136));
+        layoutParams.setMargins( 0, 0,  0,  dpFormat(if (positionLevel == 2) 196 else 136));
         poll_count_container.layoutParams = layoutParams;
 //        poll_count_container.y = 300f
         }

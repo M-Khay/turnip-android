@@ -1,6 +1,7 @@
 package com.example.tunrip_mqtt
 
 import android.content.Context
+import com.example.tunrip_mqtt.data.ChatData
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -27,5 +28,7 @@ class TurnipMQTTApiImpl : TurnipMqttAPI {
         MQTTManager.publishReaction(clubId, roomId, reaction, userId)
     }
 
-
+    override fun publishSentMessage(clubId: String, roomId: String,data: ChatData) {
+        MQTTManager.publishSentMessage(clubId, roomId, data)
+    }
 }

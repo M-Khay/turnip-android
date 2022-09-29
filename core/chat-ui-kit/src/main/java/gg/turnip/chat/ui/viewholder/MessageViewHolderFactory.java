@@ -22,18 +22,21 @@ public class MessageViewHolderFactory {
 //                holder = new MyUserMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_my_user_message, parent, false));
 //                break;
             case VIEW_TYPE_USER_MESSAGE_OTHER:
+            case VIEW_TYPE_USER_MESSAGE_OTHER_WITH_REPLY:
                 holder = new OtherUserMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_other_user_message, parent, false));
                 break;
             case VIEW_TYPE_FILE_MESSAGE_ME:
                 holder = new MyFileMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_my_file_message, parent, false));
                 break;
             case VIEW_TYPE_FILE_MESSAGE_OTHER:
+            case VIEW_TYPE_FILE_MESSAGE_OTHER_WITH_REPLY:
                 holder = new OtherFileMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_other_file_message, parent, false));
                 break;
             case VIEW_TYPE_FILE_MESSAGE_IMAGE_ME:
                 holder = new MyImageMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_my_file_image_message, parent, false));
                 break;
             case VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER:
+            case VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER_WITH_REPLY:
                 holder = new OtherImageMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_other_file_image_message, parent, false));
                 break;
             case VIEW_TYPE_POLL_SUMMARY:
@@ -43,6 +46,7 @@ public class MessageViewHolderFactory {
                 holder = new MyVideoFileMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_my_file_video_message, parent, false));
                 break;
             case VIEW_TYPE_FILE_MESSAGE_VIDEO_OTHER:
+            case VIEW_TYPE_FILE_MESSAGE_VIDEO_OTHER_WITH_REPLY:
                 holder = new OtherVideoFileMessageViewHolder(DataBindingUtil.inflate(inflater, R.layout.sb_view_other_file_video_message, parent, false));
                 break;
 //            case VIEW_TYPE_TIME_LINE:
@@ -81,23 +85,27 @@ public class MessageViewHolderFactory {
         switch (MessageType.from(message.getType())) {
             case VIEW_TYPE_USER_MESSAGE_ME:
             case VIEW_TYPE_USER_MESSAGE_OTHER:
-                type = MessageType.VIEW_TYPE_USER_MESSAGE_OTHER;
+                type = (message.getReplyToMessageId() != null) ?
+                        MessageType.VIEW_TYPE_USER_MESSAGE_OTHER_WITH_REPLY : MessageType.VIEW_TYPE_USER_MESSAGE_OTHER;
                 break;
 
             case VIEW_TYPE_FILE_MESSAGE_ME:
             case VIEW_TYPE_FILE_MESSAGE_OTHER:
-                type = MessageType.VIEW_TYPE_FILE_MESSAGE_OTHER;
+                type = (message.getReplyToMessageId() != null) ?
+                        MessageType.VIEW_TYPE_FILE_MESSAGE_OTHER_WITH_REPLY : MessageType.VIEW_TYPE_FILE_MESSAGE_OTHER;
                 break;
             case VIEW_TYPE_FILE_MESSAGE_IMAGE_ME:
             case VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER:
-                type = MessageType.VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER;
+                type = (message.getReplyToMessageId() != null) ?
+                        MessageType.VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER_WITH_REPLY : MessageType.VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER;
                 break;
             case VIEW_TYPE_POLL_SUMMARY:
                 type = MessageType.VIEW_TYPE_POLL_SUMMARY;
                 break;
             case VIEW_TYPE_FILE_MESSAGE_VIDEO_ME:
             case VIEW_TYPE_FILE_MESSAGE_VIDEO_OTHER:
-                type= MessageType.VIEW_TYPE_FILE_MESSAGE_VIDEO_OTHER;
+                type = (message.getReplyToMessageId() != null) ?
+                        MessageType.VIEW_TYPE_FILE_MESSAGE_VIDEO_OTHER_WITH_REPLY : MessageType.VIEW_TYPE_FILE_MESSAGE_VIDEO_OTHER;
                 break;
             case VIEW_TYPE_ADMIN_MESSAGE:
                 break;

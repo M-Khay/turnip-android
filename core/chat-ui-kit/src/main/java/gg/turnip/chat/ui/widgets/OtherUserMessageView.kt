@@ -3,9 +3,11 @@ package gg.turnip.chat.ui.widgets
 import android.content.Context
 import android.os.Build
 import android.util.AttributeSet
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.databinding.DataBindingUtil
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
@@ -43,26 +45,38 @@ class OtherUserMessageView @JvmOverloads constructor(
         return binding!!.root
     }
 
-    override fun drawMessage(message: RoomChatMessage) {
-        if(message.isPreviousMine){
+    override fun drawMessage(message: RoomChatMessage, replyToMessage: RoomChatMessage?) {
+        if (message.isPreviousMine) {
             binding!!.userImage.visibility = View.GONE
             binding!!.userName.visibility = View.GONE
             binding!!.timeStamp.visibility = View.GONE
-            val layoutParams =   binding!!.messageParentView.layoutParams as FrameLayout.LayoutParams
-            layoutParams.topMargin = MessageCommonUtil.dpFormat(context,4)
+            val layoutParams = binding!!.messageParentView.layoutParams as FrameLayout.LayoutParams
+            layoutParams.topMargin = MessageCommonUtil.dpFormat(context, 4)
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                binding!!.message.background = context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
+                binding!!.message.background =
+                    context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
+                if (!message.replyToMessageId.isNullOrEmpty()) {
+                    binding!!.replyToMessageView.background =
+                        context.getDrawable(R.drawable.chat_reply_bubble_background_black_with_grey_border_rounded)
+                }
             }
-        }else{
+        } else {
             binding!!.userImage.visibility = View.VISIBLE
             binding!!.userName.visibility = View.VISIBLE
             binding!!.timeStamp.visibility = View.VISIBLE
-            val layoutParams =   binding!!.messageParentView.layoutParams as FrameLayout.LayoutParams
-            layoutParams.topMargin = MessageCommonUtil.dpFormat(context,12)
+            val layoutParams = binding!!.messageParentView.layoutParams as FrameLayout.LayoutParams
+            layoutParams.topMargin = MessageCommonUtil.dpFormat(context, 12)
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                binding!!.message.background = context.getDrawable(R.drawable.chat_bubble_background_grey_black)
+                binding!!.message.background =
+                    context.getDrawable(R.drawable.chat_bubble_background_grey_black)
+                if (!message.replyToMessageId.isNullOrEmpty()) {
+                    binding!!.replyToMessageView.background =
+                        context.getDrawable(R.drawable.chat_reply_bubble_background_black_with_grey_border)
+                    binding!!.message.background =
+                        context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
+                }
             }
         }
         if (message.deleted == true) {
@@ -70,7 +84,12 @@ class OtherUserMessageView @JvmOverloads constructor(
         } else {
             binding!!.message.text = message.message
         }
-        MessageCommonUtil.getUserDisplayName(context,message.role,message.sender,binding?.userName!!)
+        MessageCommonUtil.getUserDisplayName(
+            context,
+            message.role,
+            message.sender,
+            binding?.userName!!
+        )
 
         Glide.with(binding!!.userImage.context).load(message.profilePic)
             .transform(CenterCrop(), RoundedCorners(56))
@@ -81,11 +100,35 @@ class OtherUserMessageView @JvmOverloads constructor(
             .into(binding!!.userImage)
         binding!!.timeStamp.text = getChatMessageTimeStamp(message.clientTimestamp)
 
-            binding!!.rvEmojiReactionList.visibility = if(message?.reactions != null ) View.VISIBLE else View.GONE
+        binding!!.rvEmojiReactionList.visibility =
+            if (message?.reactions != null) View.VISIBLE else View.GONE
 
+        binding?.let {
+            if (!message.replyToMessageId.isNullOrEmpty() && replyToMessage != null) {
+                Log.d(TAG, "reply message not null for message: $message")
+                it.replyToMessageView.run {
+                    drawPreview(replyToMessage)
+                    visibility = View.VISIBLE
+                    requestLayout()
+                    Log.d(TAG, "Enable Reply Highlight View for message: $message")
+
+                    val layoutParams = binding!!.message.layoutParams as ConstraintLayout.LayoutParams
+                    layoutParams.topMargin = MessageCommonUtil.dpFormat(context, -8)
+                }
+            } else {
+                Log.d(TAG, "Disabled Reply Highlight View for message: $message")
+                it.replyToMessageView.visibility = View.GONE
+                val layoutParams = binding!!.message.layoutParams as ConstraintLayout.LayoutParams
+                layoutParams.topMargin = MessageCommonUtil.dpFormat(context, 0)
+            }
+        }
     }
 
     init {
         init(context, attrs, defStyle)
+    }
+
+    companion object {
+        val TAG: String = OtherUserMessageView::class.java.name
     }
 }

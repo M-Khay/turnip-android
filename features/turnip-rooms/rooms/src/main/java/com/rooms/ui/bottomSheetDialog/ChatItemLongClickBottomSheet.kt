@@ -17,11 +17,37 @@ class ChatItemLongClickBottomSheet : BottomSheetDialogFragment(), View.OnClickLi
     private var message: RoomChatMessage? = null
     private var showDelete: Boolean? = null
 
+    private val reactionLikeClickListener = View.OnClickListener {
+        listener?.onReactionLikeBottomsheetClicked(message)
+        dismiss()
+    }
+
+    private val copyClickListener = View.OnClickListener {
+        listener?.onCopyClicked(message?.message)
+        dismiss()
+    }
+
+    private val deleteClickListener = View.OnClickListener {
+        listener?.onDeleteClicked(pushKey, message)
+        dismiss()
+    }
+
+    private val downloadClickListener = View.OnClickListener {
+        listener?.onDownloadClicked( message)
+        dismiss()
+    }
+
+    private val replyToChatClickListener = View.OnClickListener {
+        listener?.onReplyToChatIntent(message)
+        dismiss()
+    }
+
     interface ChatItemBottomSheetListener {
         fun onDeleteClicked(pushKey: String?,message: RoomChatMessage?)
         fun onCopyClicked(message: String?)
         fun onDownloadClicked(message: RoomChatMessage?)
         fun onReactionLikeBottomsheetClicked(message: RoomChatMessage?)
+        fun onReplyToChatIntent(message: RoomChatMessage?)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,40 +65,21 @@ class ChatItemLongClickBottomSheet : BottomSheetDialogFragment(), View.OnClickLi
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setupView()
-        ic_reaction_like.setOnClickListener {
-            listener?.onReactionLikeBottomsheetClicked(message)
-            dismiss()
-        }
-        tv_reaction_like.setOnClickListener {
-            listener?.onReactionLikeBottomsheetClicked(message)
-            dismiss()
-        }
-        ic_copy.setOnClickListener {
-            listener?.onCopyClicked(message?.message)
-            dismiss()
-        }
-        tv_copy.setOnClickListener {
-            listener?.onCopyClicked(message?.message)
-            dismiss()
-        }
-        ic_delete.setOnClickListener {
-            listener?.onDeleteClicked(pushKey, message)
-            dismiss()
-        }
-        tv_delete.setOnClickListener {
-            listener?.onDeleteClicked(pushKey, message)
-            dismiss()
-        }
 
-        ic_download.setOnClickListener {
-            listener?.onDownloadClicked( message)
-            dismiss()
-        }
-        tv_download.setOnClickListener {
-            listener?.onDownloadClicked( message)
-            dismiss()
-        }
+        ic_reaction_like.setOnClickListener(reactionLikeClickListener)
+        tv_reaction_like.setOnClickListener(reactionLikeClickListener)
 
+        ic_reply_to_chat.setOnClickListener(replyToChatClickListener)
+        tv_reply_to_chat.setOnClickListener(replyToChatClickListener)
+
+        ic_copy.setOnClickListener(copyClickListener)
+        tv_copy.setOnClickListener(copyClickListener)
+
+        ic_delete.setOnClickListener(deleteClickListener)
+        tv_delete.setOnClickListener(deleteClickListener)
+
+        ic_download.setOnClickListener(downloadClickListener)
+        tv_download.setOnClickListener(downloadClickListener)
     }
 
     private fun setupView() {

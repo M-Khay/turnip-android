@@ -717,6 +717,17 @@ class RealtimeDatabaseManager {
             .child(channelKey).ref.child("message").endBefore(null,pushKey).limitToLast(loadSize).addValueEventListener(completionListener)
     }
 
+    fun fetchMessageFromPushKey(
+        channelKey: String,
+        clubKey: String,
+        pushKey: String,
+        childEventListener: OnCompleteListener<DataSnapshot>
+    ) {
+        FirebaseDatabase.getInstance().reference.child("room-chat").child(clubKey)
+            .child(channelKey).child("message").child(pushKey)
+            .get().addOnCompleteListener(childEventListener)
+    }
+
     companion object {
         const val TAG = "RealtimeDatabaseManager"
     }

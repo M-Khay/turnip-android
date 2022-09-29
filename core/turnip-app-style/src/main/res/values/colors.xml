@@ -9,6 +9,7 @@
     <color name="turnipGreyMedium">#8b98a4</color>
     <color name="turnipGreyMediumOpacity70">#b38b98a4</color>
     <color name="turnipBlackOpacity70">#b3000000</color>
+    <color name="turnipBlackBackground">#11151A</color>
     <color name="turnipBlackOpacity0">#43000000</color>
     <color name="turnipWhiteOpacity70">#b3ffffff</color>
     <color name="colorAccent">#7d72fa</color>

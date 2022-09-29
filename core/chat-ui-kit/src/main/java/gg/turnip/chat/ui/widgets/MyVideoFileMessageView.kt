@@ -55,8 +55,7 @@ class MyVideoFileMessageView @JvmOverloads constructor(
         }
     }
 
-    override fun drawMessage(message: RoomChatMessage) {
-
+    override fun drawMessage(message: RoomChatMessage, replyToMessage: RoomChatMessage?) {
         if(message.isPreviousMine){
             binding!!.userImage.visibility = View.INVISIBLE
             binding!!.userName.visibility = View.GONE

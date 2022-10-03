@@ -268,6 +268,8 @@ class ApiClient(context: Context) {
 
     suspend fun getMyClubs() = apiService.getMyClubs()
 
+    suspend fun getAllNotifications() = apiService.getAllNotifications()
+
 }
 
 

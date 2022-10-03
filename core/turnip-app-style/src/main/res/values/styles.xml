@@ -757,6 +757,10 @@
         <item name="android:fontFamily">@font/space_bold</item>
     </style>
 
+    <style name="SpaceSemiBold20spWhiteBold" parent="SpaceBold20spWhiteBold">
+        <item name="android:fontFamily">@font/space_semibold</item>
+    </style>
+
     <style name="SpaceBold20spGreyDarkest" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipGreyDarkest</item>
         <item name="android:layout_height">wrap_content</item>

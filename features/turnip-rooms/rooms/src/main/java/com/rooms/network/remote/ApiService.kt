@@ -334,5 +334,8 @@ interface ApiService {
 
     @GET(ApiConstant.GET_MY_CLUBS)
     suspend fun getMyClubs() : Response<MyClubsResponse>
+
+    @GET(ApiConstant.GET_ALL_NOTIFICATIONS)
+    suspend fun getAllNotifications(): Response<Any>
 }
 

@@ -8,11 +8,11 @@ plugins {
 
 
 android {
-    compileSdk 32
+    compileSdkVersion rootProject.compileSdk
 
     defaultConfig {
-        minSdk 19
-        targetSdk 32
+        minSdkVersion rootProject.minSdk
+        targetSdkVersion rootProject.targetSdk
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles "consumer-rules.pro"

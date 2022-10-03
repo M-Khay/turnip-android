@@ -46,7 +46,6 @@ import com.rooms.ui.bottomSheetDialog.*
 import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.coachmark.ClubOnboardingCoachmark
 import com.rooms.ui.coachmark.RoomOnboardingCoachMark
-import com.rooms.ui.coachmark.SimpleTextCoachmark
 import com.rooms.ui.inAppNotification.InsideRoomHeaderNotificationView
 import com.rooms.ui.inAppNotification.LoginSuccessFloatingNotificationView
 import com.rooms.ui.onboarding.FEATURE_NAME
@@ -58,10 +57,8 @@ import com.rooms.util.*
 import com.rooms.util.Analytics.DRAW_ANNOUNCEMENT
 import com.rooms.util.Analytics.OPEN_ANNOUNCEMENT
 import com.rooms.util.Analytics.RUN_CLUBS_OPEN_ANNOUNCEMENT
-import com.rooms.util.AudioRoomCommonUtils.dpToPixel
 import com.rooms.util.Coachmark
 import com.rooms.util.Coachmark.COACHMARK_1_ROOM_ONBOARDING
-import com.rooms.util.Coachmark.COACHMARK_CLUB_PROFILE_HOME
 import com.rooms.util.Constants.INVITE_LINK_CODE
 import com.rooms.util.Constants.IS_CLUB_INVITE
 import com.rooms.util.Constants.ROOM_ANNOUNCEMENT
@@ -259,6 +256,11 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             )
         }
         room_list_swipe_container.setOnRefreshListener { fetchRoomsList() }
+
+        ivNotifications.setOnClickListener {
+            findNavController().navigate(R.id.action_roomsListFragment_to_inAppNotificationsFragment)
+        }
+
     }
 
 

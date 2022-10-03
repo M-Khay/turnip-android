@@ -29,6 +29,10 @@ object StorageUtils {
         return null
     }
 
+    fun getImageIdForPath(path: String): Long {
+        val paths = path.split("/")
+        return paths[paths.size-1].toLong()
+    }
 
 
     private fun ContentResolver.getFileName(fileUri: Uri): String {

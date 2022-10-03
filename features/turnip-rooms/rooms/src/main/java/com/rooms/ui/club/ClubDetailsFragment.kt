@@ -787,9 +787,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             leaveClub = true
             viewModel.leaveClub(it._id, requireContext())
         }
-
     }
-
 
     fun hideClubHeaders(){
         clubImage.visibility = View.GONE

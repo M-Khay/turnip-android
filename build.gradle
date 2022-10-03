@@ -3,10 +3,10 @@
 buildscript {
     ext{
         kotlin_version = '1.7.10'
-        navigation_fragment_version = '2.3.5'
+        navigation_fragment_version = '2.5.1'
         navigation_ui_version = '2.3.5'
         androidx_fragment_version = '1.3.3'
-        viewmodel_version = '2.3.1'
+        viewmodel_version = '2.5.1'
         appcompat_version  = '1.2.0'
         material_version= '1.3.0'
         recyclerview_version ='1.2.1'
@@ -24,7 +24,8 @@ buildscript {
     repositories {
         google()
         jcenter()
-        
+        maven { url "https://artifactory.img.ly/artifactory/imgly" }
+
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:7.2.2'
@@ -32,10 +33,8 @@ buildscript {
         classpath 'com.google.gms:google-services:4.3.10'
         classpath 'com.google.firebase:firebase-crashlytics-gradle:2.8.0'
         classpath 'com.google.firebase:perf-plugin:1.4.1'
-        def nav_version = '2.4.1'
-        classpath "androidx.navigation:navigation-safe-args-gradle-plugin:$nav_version"
-        // NOTE: Do not place your application dependencies here; they belong
-        // in the individual module build.gradle files
+        classpath "androidx.navigation:navigation-safe-args-gradle-plugin:2.5.1"
+        classpath 'ly.img.android.pesdk:plugin:10.3.0'
     }
 }
 
@@ -49,6 +48,10 @@ allprojects {
         maven  {
             url "https://repo.eclipse.org/content/repositories/paho-snapshots/"
         }
+        maven {
+            url = "https://artifactory.img.ly/artifactory/imgly"
+        }
+
     }
 }
 

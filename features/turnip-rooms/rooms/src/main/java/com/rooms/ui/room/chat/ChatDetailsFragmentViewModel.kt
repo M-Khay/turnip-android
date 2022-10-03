@@ -6,6 +6,11 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
+import com.example.tunrip_mqtt.TurnipMqttAPI
+import com.example.tunrip_mqtt.data.ChatData
+import com.example.tunrip_mqtt.data.ChatPayload
+import com.example.tunrip_mqtt.data.ReplyMessage
+import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.database.*
 import com.google.firebase.database.ChildEventListener
 import com.google.firebase.database.DataSnapshot
@@ -17,18 +22,23 @@ import com.rooms.service.ChatFileUploadService
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.RoomMediaUtil
 import com.rooms.util.RoomPrefsUtil
+import com.rooms.util.toChatUpdateType
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.ui.data.UserReaction
 import gg.turnip.chat.ui.data.UserReactionValue
+import gg.turnip.chat.ui.viewholder.MessageType
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.*
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
+import gg.turnip.streamer.utils.RandomUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import java.util.*
+import kotlin.collections.HashMap
 import kotlin.coroutines.CoroutineContext
 
 const val CHAT_LMQ_COUNT = 500
@@ -42,8 +52,6 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
 
     //LMQ
     val roomChatFirebaseData: MutableList<RoomChatMessage> = mutableListOf()
-
-
     val allUsersReactions = MutableLiveData<Pair<String,MutableList<UserReactionValue>>>()
 
     private var lastSentMessage: RoomChatMessage? = null
@@ -57,6 +65,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
 
     private var roomId: String? = null
     private var clubId: String? = null
+    private var currentMessageReplyTo: RoomChatMessage? = null
 
     private var chatInputViewState: RoomChatFragment.ChatInputState =
         RoomChatFragment.ChatInputState.INITIALIZED
@@ -66,15 +75,23 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     private val roomChatChildListener: ChildEventListener = object : ChildEventListener {
         override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
             val data = snapshot.getValue(RoomChatMessage::class.java)
-            if (data != null && messages.find { it.pushKey == data.pushKey } == null) {
+            if (data != null && messages.findLast { it.pushKey == data.pushKey } == null) {
                 if ((data.status == "success" || data.status.isNullOrEmpty() || data.senderId == userId) && !data.deleted
                 ) {
                     data.roomId = roomId
                     data.clubId = clubId
-                    data.sender = getSenderNameForRole(data.sender,data.role)
+                    data.sender = getSenderNameForRole(data.sender, data.role)
+
+                    data.replyToMessageId?.let { replyMessageId ->
+                        val replyToMessage = messages.findLast { it.pushKey == replyMessageId}
+                        if (replyToMessage == null) {
+                            fetchReplyMessage(data)
+                        } else {
+                            data.replyToMessage = replyToMessage
+                        }
+                    }
                     messages.add(data)
                     Log.d(TAG, "onChildAdded:  $data")
-
                     chatEventListener?.onChatAdded(data)
                     if (data?.reactions != null) {
                         fetchUserReactions(data)
@@ -91,8 +108,10 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 ) {
                     message.roomId = roomId
                     message.clubId = clubId
-                    data.sender = getSenderNameForRole(data.sender,data.role)
-                    val index = messages.indexOfFirst { it.pushKey == message.pushKey }
+                    data.sender = getSenderNameForRole(data.sender, data.role)
+                    val index = messages.indexOfLast { it.pushKey == message.pushKey }
+                    message.replyToMessage =
+                        index.takeIf { it > -1 }?.let { messages[it].replyToMessage }
                     if (index == -1) {
                         messages.add(data)
                     } else {
@@ -104,7 +123,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                     chatEventListener?.onChatUpdated(message)
                 }
                 if (data.deleted) {
-                    val index = messages.indexOfFirst { it.pushKey == message.pushKey }
+                    val index = messages.indexOfLast { it.pushKey == message.pushKey }
                     if (index != -1)
                         messages.removeAt(index)
                     chatEventListener?.onChatDeleted(message)
@@ -115,7 +134,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         override fun onChildRemoved(snapshot: DataSnapshot) {
             val data = snapshot.getValue(RoomChatMessage::class.java)
             Log.d(TAG, "onChildRemoved:  $data")
-            messages.find { it.pushKey == data?.pushKey }?.let {
+            messages.findLast { it.pushKey == data?.pushKey }?.let {
                 messages.remove(it)
 
 //                if (data?.type == ChatMessageType.IMAGE.value) {
@@ -145,10 +164,22 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 val message = messages.firstOrNull { it.pushKey == data.pushKey }
                 message?.let {
                     message.userReaction = userReactions?.userReaction
-                    val index = messages.indexOfFirst { it.pushKey == message.pushKey }
+                    val index = messages.indexOfLast { it.pushKey == message.pushKey }
                     if (index != -1) {
                         messages[index] = message
                     }
+                    chatEventListener?.onChatUpdated(message)
+                }
+            }
+    }
+
+    //fetch original message and call update on view for specific message
+    private fun fetchReplyMessage(message: RoomChatMessage) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.fetchMessageFromPushKey(roomId!!,clubId!!,message.replyToMessageId!!) { task ->
+                task.result?.let {
+                    val replyToMessage = it.getValue(RoomChatMessage::class.java)
+                    message.replyToMessage = replyToMessage
                     chatEventListener?.onChatUpdated(message)
                 }
             }
@@ -164,20 +195,20 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 Log.d(TAG, "$allUserReaction")
                 val result = mutableListOf<UserReactionValue>()
                 allUserReaction?.keys?.forEach {
-                    val  userId = it
+                    val userId = it
                     allUserReaction[it]?.userReaction?.values?.forEach {
                         it.userId = userId
                         result.add(it)
                     }
                 }
 
-                allUsersReactions.postValue(Pair(data.pushKey,result))
+                allUsersReactions.postValue(Pair(data.pushKey, result))
             }
 
     }
 
     private fun getSenderNameForRole(sender: String, role: String): String {
-        return AudioRoomCommonUtils.getRoomDisplayName(context,role,sender,roleIconMap)
+        return AudioRoomCommonUtils.getRoomDisplayName(context, role, sender, roleIconMap)
     }
 
 
@@ -199,9 +230,15 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
             ?.unsubscribeToRoomChat(channelKey, clubId, roomChatChildListener)
     }
 
-    fun sendMessage(roomID: String?, clubId: String?, roomChatMessage: RoomChatMessage) {
+    fun setReplyToMessage(message: RoomChatMessage?) {
+        currentMessageReplyTo = message
+    }
+
+    fun getReplyToMessage() = currentMessageReplyTo
+
+    fun sendMessage(roomID: String?, clubId: String?, roomChatMessage: RoomChatMessage, replyToMessage: RoomChatMessage? = null) {
         saveLastSentMessage(roomChatMessage)
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.sendMessage(
+        val pushKey: String? = TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.sendMessage(
             roomID, clubId,
             ChatMessage(
                 "",
@@ -213,8 +250,50 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 false,
                 roomChatMessage.senderId,
                 role = roomChatMessage.role,
+                replyToMessageId = roomChatMessage.replyToMessageId
             )
-        )
+        )?.first
+        //TODO: send message to MQTT
+        roomChatMessage.pushKey = pushKey ?: ""
+        publishMessageToMQTT(roomID, clubId, roomChatMessage, replyToMessage)
+    }
+
+    private fun publishMessageToMQTT(roomID: String?,
+                                     clubId: String?,
+                                     roomChatMessage: RoomChatMessage,
+                                     replyToMessage: RoomChatMessage? = null,
+                                     reaction: String? = null) {
+        if (clubId != null && roomID != null) {
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)?.publishSentMessage(
+                clubId,
+                roomID,
+                ChatData(
+                    MessageType.from(roomChatMessage.type).toChatUpdateType(),
+                    roomChatMessage.senderId,
+                    roomChatMessage.sender,
+                    roomChatMessage.profilePic,
+                    requestId = UUID.randomUUID().toString(),
+                    payload = ChatPayload(
+                        roomChatMessage.pushKey,
+                        reaction = reaction,
+                        primaryUrl = null,
+                        thumbnailUrl = null,
+                        duration = null,
+                        format = null,
+                        text = roomChatMessage.message,
+                        replyTo = replyToMessage?.let { ReplyMessage(
+                            messageId = it.pushKey,
+                            profileId = it.senderId,
+                            displayName = it.sender,
+                            messageText = it.message,
+                            profilePic = it.profilePic,
+                            role = it.role
+                        ) }
+                    ),
+                    role = roomChatMessage.role
+                )
+            )
+        }
     }
 
     private fun saveLastSentMessage(roomChatMessage: RoomChatMessage) {
@@ -257,6 +336,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         roomID: String?,
         clubId: String?,
         roomChatMessage: RoomChatMessage,
+        replyToMessage: RoomChatMessage?,
         imageChatMessageData: ImageChatMessageData,
         selectedImage: Uri?
     ) {
@@ -286,7 +366,8 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                             type = ChatMessageType.IMAGE.value,
                             status = MessageStatus.SENDING.value,
                             objectProperties = roomChatMessage.objectProperties,
-                            role = roomChatMessage.role
+                            role = roomChatMessage.role,
+                            replyToMessageId = roomChatMessage.replyToMessageId
                         ),
                         imageChatMessageData
                     )
@@ -300,6 +381,9 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 null,
                 ChatFileUploadService.Action.UPLOAD_SINGLE_IMAGE
             )
+
+            roomChatMessage.pushKey = imageMessageKeys.first ?: ""
+            publishMessageToMQTT(roomID, clubId, roomChatMessage, replyToMessage)
         }
     }
 
@@ -308,6 +392,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         roomID: String?,
         clubId: String?,
         roomChatMessage: RoomChatMessage,
+        replyToMessage: RoomChatMessage?,
         fileChatMessageData: FileChatMessageData,
         selectedImage: Uri?,
         filePath: String?
@@ -336,7 +421,8 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                             type = ChatMessageType.FILE.value,
                             status = MessageStatus.SENDING.value,
                             objectProperties = roomChatMessage.objectProperties,
-                            role = roomChatMessage.role
+                            role = roomChatMessage.role,
+                            replyToMessageId = roomChatMessage.replyToMessageId
                         ),
                         fileChatMessageData
                     )
@@ -350,6 +436,9 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 filePath,
                 ChatFileUploadService.Action.UPLOAD_FILE
             )
+
+            roomChatMessage.pushKey = imageMessageKeys.first ?: ""
+            publishMessageToMQTT(roomID, clubId, roomChatMessage, replyToMessage)
         }
     }
 
@@ -357,6 +446,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         roomID: String?,
         clubId: String?,
         roomChatMessage: RoomChatMessage,
+        replyToMessage: RoomChatMessage?,
         videoChatMessageData: VideoChatMessageData,
         selectedImage: Uri?,
         filePath: String?
@@ -385,7 +475,8 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                             type = ChatMessageType.VIDEO.value,
                             status = MessageStatus.SENDING.value,
                             objectProperties = roomChatMessage.objectProperties,
-                            role = roomChatMessage.role
+                            role = roomChatMessage.role,
+                            replyToMessageId = roomChatMessage.replyToMessageId
                         ),
                         videoChatMessageData
                     )
@@ -399,6 +490,9 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 filePath,
                 ChatFileUploadService.Action.UPLOAD_VIDEO_FILE
             )
+
+            roomChatMessage.pushKey = imageMessageKeys.first ?: ""
+            publishMessageToMQTT(roomID, clubId, roomChatMessage, replyToMessage)
         }
     }
 
@@ -618,7 +712,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
             )
     }
 
-    var roleIconMap : Map<String,String>? = null
+    var roleIconMap: Map<String, String>? = null
 
     fun addIconMap(iconMap: Map<String, String>?) {
         roleIconMap = iconMap

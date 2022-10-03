@@ -94,6 +94,8 @@ import kotlinx.android.synthetic.main.fragment_room_chat.*
 import kotlinx.android.synthetic.main.room_chat_pinned.*
 import java.io.File
 
+const val SMOOTH_SCROLL_THRESHOLD = 30
+
 class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottomSheetListener,
     ImageMessagePreviewFragment.ImageMessagePreviewCallback,
     VideoMessagePreviewFragment.VideoMessagePreviewCallback {
@@ -133,6 +135,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     private var newMessageCounter: Int = 0
     private var chatsListAdapter: ChatsListAdapter? = null
+    private var chatsLayoutManager: LinearLayoutManager? = null
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
     private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
     private val roomChatVieModel: ChatDetailsFragmentViewModel by viewModels(ownerProducer = { requireParentFragment() })
@@ -183,8 +186,10 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         deleted = false,
                         senderId = userId,
                         status = MessageStatus.SENDING.value,
-                        role = roomInfo?.role ?: ""
+                        role = roomInfo?.role ?: "",
+                        replyToMessageId = if (replyToMessage.isVisible) roomChatVieModel.getReplyToMessage()?.pushKey else null
                     ),
+                    roomChatVieModel.getReplyToMessage()?.takeIf { replyToMessage.isVisible },
                     FileChatMessageData(
                         file?.name,
                         file?.length().toString(),
@@ -197,6 +202,10 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     roomInfo,
                     FileUtil.humanReadableMimeType(file?.mimeType ?: "")
                 )
+                hideReplyToMessagePreview()
+                Handler(Looper.getMainLooper()).postDelayed({
+                    scrollToLastMessage()
+                }, 500)
             }
         }
 
@@ -218,7 +227,10 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                             deleted = false,
                             senderId = userId,
                             status = MessageStatus.SENDING.value,
-                            role = roomInfo?.role ?: ""
+                            role = roomInfo?.role ?: "",
+                            replyToMessageId = if (replyToMessage.visibility == View.VISIBLE) {
+                                roomChatVieModel.getReplyToMessage()?.pushKey
+                            } else null
                         ),
                         this,
                         roomInfo?.permissions,
@@ -239,7 +251,10 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                             deleted = false,
                             senderId = userId,
                             status = MessageStatus.SENDING.value,
-                            role = roomInfo?.role ?: ""
+                            role = roomInfo?.role ?: "",
+                            replyToMessageId = if (replyToMessage.visibility == View.VISIBLE) {
+                                roomChatVieModel.getReplyToMessage()?.pushKey
+                            } else null
                         ),
                         this,
                         roomInfo?.permissions,
@@ -285,16 +300,24 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             }
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
 
-        val layoutManager =
+        chatsLayoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
-        layoutManager.stackFromEnd = true
-        chatsRV.layoutManager = layoutManager
+        chatsLayoutManager?.stackFromEnd = true
+        chatsRV.layoutManager = chatsLayoutManager
         chatsRV.recycledViewPool.setMaxRecycledViews(
             MessageType.VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER.value,
             0
         );
         chatsRV.recycledViewPool.setMaxRecycledViews(
+            MessageType.VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER_WITH_REPLY.value,
+            0
+        );
+        chatsRV.recycledViewPool.setMaxRecycledViews(
             MessageType.VIEW_TYPE_FILE_MESSAGE_OTHER.value,
+            0
+        );
+        chatsRV.recycledViewPool.setMaxRecycledViews(
+            MessageType.VIEW_TYPE_FILE_MESSAGE_OTHER_WITH_REPLY.value,
             0
         );
         chatsRV.adapter = chatsListAdapter
@@ -372,6 +395,16 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             }
         }
 
+        chatsListAdapter?.setViewOriginalMessageClickListener { view, position, pushKey ->
+            pushKey?.let {
+                val index = chatsListAdapter!!.findIndexOfMessage(it)
+                if (index > -1) {
+                    scrollToChatItem(index)
+                    listScrolledUpdateView()
+                }
+            }
+        }
+
         chatsListAdapter?.setOnRetryClickListener { view, position, data ->
             when (data.type) {
                 ChatMessageType.IMAGE.value -> {
@@ -441,6 +474,15 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             }
 
         })
+    }
+
+    private fun scrollToChatItem(indexToScrollTo: Int) {
+        val lastVisibleItem = chatsLayoutManager?.findLastVisibleItemPosition()
+        if (lastVisibleItem != null && Math.abs(indexToScrollTo - lastVisibleItem) < SMOOTH_SCROLL_THRESHOLD) {
+            chatsRV.smoothScrollToPosition(indexToScrollTo)
+        } else {
+            chatsRV.scrollToPosition(indexToScrollTo)
+        }
     }
 
     private fun onChatItemSingleClicked(view: View, data: RoomChatMessage) {
@@ -758,7 +800,19 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         this.filters = arrayOf<InputFilter>(InputFilter.LengthFilter(max))
     }
 
+
+    private fun scrollToLastMessage() {
+        scrollToChatItem(chatsListAdapter!!.itemCount - 1)
+        Handler(Looper.getMainLooper()).postDelayed({
+            if(replyToMessage.visibility != View.VISIBLE)
+                resetPollsViewPosition()
+            else
+                changePollsViewPosition()
+        }, 1000)
+    }
+
     private fun wireListener() {
+
         reply_in_chat_disabled.setOnClickListener {
             // do nothing. This is just to prevent the edit text below it from taking click
         }
@@ -767,12 +821,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             // do nothing. This is just to prevent the edit text below it from taking click
         }
         scroll_to_bottom_container.setOnClickListener {
-            chatsRV.smoothScrollToPosition(chatsListAdapter!!.itemCount - 1)
-            Handler(Looper.getMainLooper()).postDelayed({
-                resetPollsViewPosition()
-            }, 1000)
-
-
+            scrollToLastMessage()
         }
         upload_image.setOnClickListener {
 
@@ -908,9 +957,17 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 // otherwise send message.
                 roomChatEventTrackerHelper?.trackSendChatEvent(roomInfo, roomChatMessage.message)
 
+                if(replyToMessage.visibility == View.VISIBLE) {
+                    roomChatMessage.replyToMessageId = roomChatVieModel.getReplyToMessage()?.pushKey
+                    Handler(Looper.getMainLooper()).postDelayed({
+                        scrollToLastMessage()
+                    }, 500)
+                }
+
                 roomChatVieModel.sendMessage(
                     args!!.roomID, roomInfo?.club?._id ?: "",
-                    roomChatMessage
+                    roomChatMessage,
+                    replyToMessage = roomChatMessage.replyToMessageId?.let { roomChatVieModel.getReplyToMessage() }
                 )
                 setChatInputViewState(ChatInputState.MESSAGE_SENT, null)
             }
@@ -1040,11 +1097,11 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             Log.d(TAG, "onItemAdded: lastVisibleItem $lastVisibleItem size $size")
             when {
                 lastVisibleItem == -1 -> {
-                    chatsRV.scrollToPosition(size - 1)
+                   scrollToChatItem(size - 1)
                     showNewChatCount()
                 }
                 lastVisibleItem >= size - 2 -> {
-                    chatsRV.scrollToPosition(size - 1)
+                    scrollToChatItem(size - 1)
                 }
                 lastVisibleItem <= size - 2 -> {
                     showNewChatCount()
@@ -1257,7 +1314,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
                     if (newState == SCROLL_STATE_IDLE) {
                         val pos =
-                            (chatsRV.layoutManager as? LinearLayoutManager)?.findFirstVisibleItemPosition()
+                            chatsLayoutManager?.findFirstVisibleItemPosition()
                         pos?.let {
                             //TODO directional fetch true/false
                             if (it == 0) {
@@ -1270,17 +1327,23 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                     super.onScrolled(recyclerView, dx, dy)
-                    val rvLayoutManager = chatsRV.layoutManager as LinearLayoutManager
-                    if (rvLayoutManager.findLastVisibleItemPosition() == -1 || rvLayoutManager.findLastVisibleItemPosition() <= chatsListAdapter!!.itemCount - 2) {
-                        changePollsViewPosition()
-                        scroll_to_bottom_container.visibility = View.VISIBLE
-                    } else {
-                        resetPollsViewPosition()
-                        scroll_to_bottom_container.visibility = View.GONE
-                        resetAndHideNewChatCount()
-                    }
+                    listScrolledUpdateView()
                 }
             })
+    }
+
+    private fun listScrolledUpdateView() {
+        if (chatsLayoutManager?.findLastVisibleItemPosition() == -1 || chatsLayoutManager!!.findLastVisibleItemPosition() <= chatsListAdapter!!.itemCount - 2) {
+            changePollsViewPosition()
+            scroll_to_bottom_container.visibility = View.VISIBLE
+        } else {
+            if(replyToMessage.visibility != View.VISIBLE) {
+                resetPollsViewPosition()
+            } else
+                changePollsViewPosition()
+            scroll_to_bottom_container.visibility = View.GONE
+            resetAndHideNewChatCount()
+        }
     }
 
     private fun resetPollsViewPosition() {
@@ -1293,7 +1356,9 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     private fun changePollsViewPosition() {
         parentFragment?.let {
             if (parentFragment is RoomDetailsContainerFragment)
-                (parentFragment as RoomDetailsContainerFragment).changePollsViewPosition()
+                (parentFragment as RoomDetailsContainerFragment).changePollsViewPosition(
+                    if (replyToMessage.visibility == View.VISIBLE && scroll_to_bottom_container.visibility == View.VISIBLE) 2 else 1
+                )
         }
     }
 
@@ -1405,6 +1470,28 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         onReactionLikeToggledClicked(message)
     }
 
+    override fun onReplyToChatIntent(message: RoomChatMessage?) {
+        message?.let {
+            roomChatVieModel.setReplyToMessage(it)
+            replyToMessage.drawPreview(it,::hideReplyToMessagePreview)
+            replyToMessage.visibility = View.VISIBLE
+            reply_in_chat.setBackgroundColor(resources.getColor(R.color.turnipBlackBackground))
+
+            changePollsViewPosition()
+        }
+    }
+
+    private fun hideReplyToMessagePreview() {
+        replyToMessage.visibility = View.GONE
+        roomChatVieModel.setReplyToMessage(null)
+        reply_in_chat.setBackgroundColor(resources.getColor(R.color.transparent))
+
+        if(scroll_to_bottom_container.visibility != View.VISIBLE)
+            resetPollsViewPosition()
+        else
+            changePollsViewPosition()
+    }
+
     fun onReactionLikeToggledClicked(message: RoomChatMessage?) {
         if (message?.userReaction.isNullOrEmpty()) {
 
@@ -1511,6 +1598,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         character_count.text = "0/$CHAT_TEXT_MAX_COUNT"
         payments_text.text.clear()
         showEnterChatView()
+        hideReplyToMessagePreview()
     }
 
     private fun showSendChatView() {
@@ -1752,6 +1840,12 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
     override fun sendImageMessage(selectedMediaUri: String?, roomChatMessage: RoomChatMessage?) {
+        if(replyToMessage.visibility == View.VISIBLE) {
+            roomChatMessage?.replyToMessageId = roomChatVieModel.getReplyToMessage()?.pushKey
+            Handler(Looper.getMainLooper()).postDelayed({
+                scrollToLastMessage()
+            }, 500)
+        }
         roomChatEventTrackerHelper?.trackSendImageEvent(roomInfo)
         roomChatVieModel.sendImageMessage(
             args!!.roomID, roomInfo?.club?._id ?: "",
@@ -1764,15 +1858,24 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 deleted = false,
                 senderId = userId,
                 status = MessageStatus.SENDING.value,
-                role = roomInfo?.role ?: ""
+                role = roomInfo?.role ?: "",
+                replyToMessageId = roomChatMessage?.replyToMessageId
             ),
+            roomChatMessage?.replyToMessageId?.let { roomChatVieModel.getReplyToMessage() },
             ImageChatMessageData(),
             selectedMedia?.uri
         )
+        hideReplyToMessagePreview()
     }
 
     override fun sendVideoMessage(selectedMediaUri: String?, roomChatMessage: RoomChatMessage?) {
         val file = ScopeStoreUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
+        if(replyToMessage.visibility == View.VISIBLE) {
+            roomChatMessage?.replyToMessageId = roomChatVieModel.getReplyToMessage()?.pushKey
+            Handler(Looper.getMainLooper()).postDelayed({
+                scrollToLastMessage()
+            }, 500)
+        }
         val mimeTypes = RoomChatUtil.getSupportedVideoMimeTypes()
         if (mimeTypes.contains(file?.mimeType)) {
             roomChatVieModel.sendVideoFileMessage(
@@ -1786,8 +1889,10 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     deleted = false,
                     senderId = userId,
                     status = MessageStatus.SENDING.value,
-                    role = roomInfo?.role ?: ""
+                    role = roomInfo?.role ?: "",
+                    replyToMessageId = roomChatMessage?.replyToMessageId
                 ),
+                roomChatMessage?.replyToMessageId?.let{ roomChatVieModel.getReplyToMessage() },
                 VideoChatMessageData(
                     file?.name,
                     file?.length().toString(),
@@ -1797,7 +1902,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 file?.path
             )
             roomChatEventTrackerHelper?.trackSendFileEvent(roomInfo, file?.mimeType ?: "")
+            hideReplyToMessagePreview()
         }
     }
-
 }

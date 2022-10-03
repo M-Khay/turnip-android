@@ -197,8 +197,8 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         firebaseDatabaseManager.unsubscribeToRoomChat(channelKey, clubKey, childEventListener)
     }
 
-    override fun sendMessage(roomID: String?, clubId: String?, roomChatMessage: ChatMessage) {
-        firebaseDatabaseManager.sendMessage(roomID, clubId, roomChatMessage)
+    override fun sendMessage(roomID: String?, clubId: String?, roomChatMessage: ChatMessage) : Pair<String?, String?>? {
+        return firebaseDatabaseManager.sendMessage(roomID, clubId, roomChatMessage)
     }
 
 
@@ -523,5 +523,14 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         completionListener: ValueEventListener
     ) {
         firebaseDatabaseManager.fetchMessagesBeforePushKey(channelKey, clubKey, loadSize, pushKey, completionListener)
+    }
+
+    override fun fetchMessageFromPushKey(
+        channelKey: String,
+        clubKey: String,
+        pushKey: String,
+        childEventListener: OnCompleteListener<DataSnapshot>
+    ) {
+        firebaseDatabaseManager.fetchMessageFromPushKey(channelKey,clubKey, pushKey, childEventListener)
     }
 }

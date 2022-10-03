@@ -324,6 +324,7 @@
     <string name="chat_settings">Chat Settings</string>
     <string name="copy_chat">Copy</string>
     <string name="reaction_like_chat">Like</string>
+    <string name="reply_to_chat">Reply</string>
     <string name="delete_chat">Delete</string>
     <string name="save_file">Save</string>
     <string name="anyone_can_post">All Members can Post?</string>

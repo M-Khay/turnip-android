@@ -3,9 +3,11 @@ package gg.turnip.chat.ui.widgets
 import android.content.Context
 import android.os.Build
 import android.util.AttributeSet
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.databinding.DataBindingUtil
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
@@ -33,6 +35,10 @@ class OtherVideoFileMessageView @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyle: Int = R.attr.sb_message_file_style
 ) : GroupChannelMessageView(context, attrs, defStyle) {
+
+    companion object {
+        val TAG: String = OtherVideoFileMessageView::class.java.canonicalName
+    }
     private var binding: SbViewOtherFileVideoMessageComponentBinding? = null
     override fun getBinding(): SbViewOtherFileVideoMessageComponentBinding {
         return binding!!
@@ -57,7 +63,7 @@ class OtherVideoFileMessageView @JvmOverloads constructor(
         }
     }
 
-    override fun drawMessage(message: RoomChatMessage) {
+    override fun drawMessage(message: RoomChatMessage, replyToMessage: RoomChatMessage?) {
         var screenWidthDp = resources.displayMetrics.run { widthPixels }
         screenWidthDp -= 324
         val screenHeightDp = resources.displayMetrics.run { heightPixels }
@@ -88,6 +94,11 @@ class OtherVideoFileMessageView @JvmOverloads constructor(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 binding!!.videoView.background =
                     context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
+
+                if (!message.replyToMessageId.isNullOrEmpty()) {
+                    binding!!.replyToMessageView.background =
+                        context.getDrawable(R.drawable.chat_reply_bubble_background_black_with_grey_border_rounded)
+                }
             }
         } else {
             binding!!.userImage.visibility = View.VISIBLE
@@ -99,6 +110,13 @@ class OtherVideoFileMessageView @JvmOverloads constructor(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 binding!!.videoView.background =
                     context.getDrawable(R.drawable.chat_bubble_background_grey_black)
+
+                if (!message.replyToMessageId.isNullOrEmpty()) {
+                    binding!!.replyToMessageView.background =
+                        context.getDrawable(R.drawable.chat_reply_bubble_background_black_with_grey_border)
+                    binding!!.videoView.background =
+                        context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
+                }
             }
 
         }
@@ -194,6 +212,33 @@ class OtherVideoFileMessageView @JvmOverloads constructor(
         }
         binding!!.rvEmojiReactionList.visibility =
             if (message?.reactions != null) View.VISIBLE else View.GONE
+
+        binding?.let {
+            if (!message.replyToMessageId.isNullOrEmpty() && replyToMessage != null) {
+                Log.d(TAG, "reply message not null for message: $message")
+                it.replyToMessageView.run {
+                    drawPreview(replyToMessage)
+                    visibility = View.VISIBLE
+                    requestLayout()
+                    Log.d(
+                        TAG,
+                        "Enable Reply Highlight View for message: $message"
+                    )
+
+                    val layoutParams =
+                        binding!!.videoView.layoutParams as ConstraintLayout.LayoutParams
+                    layoutParams.topMargin = MessageCommonUtil.dpFormat(context, -8)
+                }
+            } else {
+                Log.d(
+                    TAG,
+                    "Disabled Reply Highlight View for message: $message"
+                )
+                it.replyToMessageView.visibility = View.GONE
+                val layoutParams = binding!!.videoView.layoutParams as ConstraintLayout.LayoutParams
+                layoutParams.topMargin = MessageCommonUtil.dpFormat(context, 0)
+            }
+        }
 
     }
 

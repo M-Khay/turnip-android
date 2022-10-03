@@ -33,6 +33,8 @@ class ChatsListAdapter :
     private var onItemDoubleTapListener: OnItemClickListener<RoomChatMessage>? = null
     private var emojiReactionClickListener: OnEmojiReactionClickListener? = null
     private var emojiReactionLongClickListener: OnEmojiReactionLongClickListener? = null
+    private var viewOriginalMessageClickListener: OnItemClickListener<String?>? = null
+
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MessageViewHolder {
 //        return ChatListItemViewHolder(
@@ -105,6 +107,18 @@ class ChatsListAdapter :
                                 messagePosition,
                                 getItem(messagePosition)
                             )
+                        }
+
+                        if (viewOriginalMessageClickListener != null && identifier == ClickableViewIdentifier.QuoteReply.name) {
+                            val message = getItem(messagePosition)
+                            if (message.deleted.not()) {
+                                viewOriginalMessageClickListener?.onItemClick(
+                                v,
+                                messagePosition,
+                                message.replyToMessageId
+                                )
+                            }
+
                         }
 
 
@@ -182,7 +196,16 @@ class ChatsListAdapter :
                 })
 
         }
-        holder.onBindViewHolder(prev, current)
+
+        if (current.replyToMessage != null && current.replyToMessage!!.deleted) {
+            current.replyToMessage = RoomChatMessage(sender = "User", message = "This message has been deleted")
+        }
+
+        holder.onBindViewHolder(
+            prev,
+            current,
+            current.replyToMessage
+        )
     }
 
     override fun getItemCount(): Int {
@@ -201,7 +224,6 @@ class ChatsListAdapter :
         return Collections.unmodifiableList(messageList)
     }
 
-
     fun onChatAdded(message: RoomChatMessage) {
         Log.d(TAG, "onChatAdded: $message ")
         if (messageList.isEmpty() || messageList[0].serverTimestamp < message.serverTimestamp
@@ -213,15 +235,23 @@ class ChatsListAdapter :
 
     fun onChatRemoved(message: RoomChatMessage) {
         Log.d(TAG, "onChatRemoved: $message")
-        val index = messageList.indexOfFirst { it.pushKey == message.pushKey }
+        val index = messageList.indexOfLast { it.pushKey == message.pushKey }
         if (index > -1) {
+            // update reply to message if any
+            messageList.forEachIndexed { i, roomChatMessage ->
+                if (roomChatMessage.replyToMessageId == message.pushKey) {
+                    messageList[i].replyToMessage = message
+                }
+            }
+
+            //remove message from list
             messageList.removeAt(index)
             notifyDataSetChanged()
         }
     }
 
     fun onChatUpdated(message: RoomChatMessage) {
-        val index = messageList.indexOfFirst { it.pushKey == message.pushKey }
+        val index = messageList.indexOfLast { it.pushKey == message.pushKey }
         if (index > -1) {
             messageList[index] = message
             notifyItemChanged(index)
@@ -271,6 +301,10 @@ class ChatsListAdapter :
         this.downloadClickListener = downloadClickListener
     }
 
+    fun setViewOriginalMessageClickListener(ClickListener: OnItemClickListener<String?>?) {
+        this.viewOriginalMessageClickListener = ClickListener
+    }
+
     /**
      * Register a callback to be invoked when the [MessageViewHolder.itemView] is long clicked and held.
      *
@@ -313,6 +347,10 @@ class ChatsListAdapter :
 
     fun setOnEmojiReactionClickListener(onEmojiReactionClickListener: OnEmojiReactionClickListener) {
         this.emojiReactionClickListener = onEmojiReactionClickListener
+    }
+
+    fun findIndexOfMessage(pushKey: String): Int {
+        return messageList.indexOfLast { it.pushKey == pushKey }
     }
 
     companion object {

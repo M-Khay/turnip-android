@@ -44,6 +44,20 @@
             app:layout_constraintStart_toEndOf="@id/userName"
             app:layout_constraintTop_toTopOf="@id/userName" />
 
+        <gg.turnip.chat.ui.widgets.ReplyToChatMessageView
+            android:id="@+id/replyToMessageView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constrainedWidth="true"
+            android:layout_marginStart="@dimen/eight_dp"
+            android:visibility="gone"
+            tools:visibility="visible"
+            android:layout_marginEnd="@dimen/forty_four_dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0"
+            app:layout_constraintStart_toEndOf="@id/guideline5"
+            app:layout_constraintTop_toBottomOf="@id/userName"/>
+
         <TextView
             android:id="@+id/message"
             style="@style/Rubik16spWhiteNormal"
@@ -62,7 +76,7 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0"
             app:layout_constraintStart_toEndOf="@id/guideline5"
-            app:layout_constraintTop_toBottomOf="@id/userName"
+            app:layout_constraintTop_toBottomOf="@id/replyToMessageView"
             tools:text="012678  asdf sadfasdfd asdfasdfasdfa asdf asdfasdas fsda" />
 
         <androidx.constraintlayout.widget.Guideline

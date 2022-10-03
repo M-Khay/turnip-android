@@ -16,7 +16,11 @@ public enum MessageType {
     VIEW_TYPE_TIME_LINE("time_line", 9),
     VIEW_TYPE_UNKNOWN_MESSAGE_ME("unknown", 10),
     VIEW_TYPE_UNKNOWN_MESSAGE_OTHER("unknown", 11),
-    VIEW_TYPE_POLL_SUMMARY("pollSummary", 12);
+    VIEW_TYPE_POLL_SUMMARY("pollSummary", 12),
+    VIEW_TYPE_USER_MESSAGE_OTHER_WITH_REPLY("chat", 13),
+    VIEW_TYPE_FILE_MESSAGE_OTHER_WITH_REPLY("file", 14),
+    VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER_WITH_REPLY("image", 15),
+    VIEW_TYPE_FILE_MESSAGE_VIDEO_OTHER_WITH_REPLY("video", 17);
 
     String type;
     int value;

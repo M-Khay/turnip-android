@@ -22,8 +22,8 @@
         android:layout_height="0dp"
         android:layout_marginTop="@dimen/twelve_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
-        android:layout_marginBottom="@dimen/eighty_six_dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_marginBottom="@dimen/four_dp"
+        app:layout_constraintBottom_toTopOf="@id/reply_in_chat_container"
         app:layout_constraintTop_toBottomOf="@id/pin_chat"
         android:visibility="gone"
         tools:visibility="visible"/>
@@ -44,11 +44,12 @@
         android:layout_width="@dimen/thirty_two_dp"
         android:layout_height="@dimen/thirty_two_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
-        android:layout_marginBottom="@dimen/eighty_four_dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_marginBottom="@dimen/fourteen_dp"
+        app:layout_constraintBottom_toTopOf="@id/reply_in_chat_container"
         app:layout_constraintEnd_toEndOf="parent"
         android:elevation="@dimen/four_dp"
         android:visibility="gone"
+        tools:visibility="visible"
         >
 
         <ImageView
@@ -77,7 +78,6 @@
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>
-
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/reply_in_chat_container"
         android:layout_width="match_parent"
@@ -89,6 +89,17 @@
         android:layout_height="wrap_content"
         app:layout_constraintBottom_toBottomOf="parent">
 
+        <gg.turnip.chat.ui.widgets.ReplyToChatPreviewMessageView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:layout_constraintBottom_toTopOf="@id/chat_text_container"
+            app:layout_constraintStart_toStartOf="parent"
+            android:padding="@dimen/sixteen_dp"
+            android:visibility="gone"
+            tools:visibility="visible"
+            android:id="@+id/replyToMessage"
+            />
+
         <LinearLayout
             android:id="@+id/slow_mode_alert"
             android:layout_width="match_parent"
@@ -97,6 +108,7 @@
             android:layout_marginBottom="@dimen/four_dp"
             android:background="@color/turnipGreyDarkest"
             app:layout_constraintBottom_toTopOf="@id/chat_text_container"
+            app:layout_constraintTop_toBottomOf="@id/replyToMessage"
             app:layout_constraintStart_toStartOf="parent">
 
             <TextView
@@ -119,6 +131,7 @@
             android:background="@color/turnipGreyDarkest"
             android:visibility="gone"
             app:layout_constraintBottom_toTopOf="@id/chat_text_container"
+            app:layout_constraintTop_toBottomOf="@id/replyToMessage"
             app:layout_constraintStart_toStartOf="parent"
             tools:visibility="visible">
 
@@ -228,8 +241,9 @@
                 style="@style/SpaceRegular12spGreyMedium"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:visibility="gone"
                 android:layout_marginRight="@dimen/eight_dp"
-                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintBottom_toTopOf="@id/reply_in_chat_container"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
@@ -264,7 +278,7 @@
                 android:paddingStart="@dimen/sixteen_dp"
                 android:paddingTop="@dimen/eight_dp"
                 android:paddingBottom="@dimen/eight_dp"
-                android:scrollbars="vertical"
+                android:scrollbars="none"
                 android:textColorHint="@color/turnipGreyMedium"
                 android:theme="@style/AppTheme"
                 app:layout_constraintBottom_toBottomOf="parent"

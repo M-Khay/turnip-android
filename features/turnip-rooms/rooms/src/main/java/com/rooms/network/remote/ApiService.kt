@@ -368,10 +368,19 @@ interface ApiService {
         @Path("pollId") pollId: String
     ): Response<Any>
 
-    @GET(ApiConstant.GET_ALL_ZAP_FOR_CLUB)
-    suspend fun getAllZapsForClub(
-        @Path("clubId") clubId: String
-    ): Response<ZapListForClubResponse>
+    @GET(ApiConstant.GET_ALL_ZAP_HOME)
+    suspend fun getAllZapsForHome(
+        @Query("limit") limit: Int,
+        @Query("startToken") startToken: String,
+    ): Response<ZapListForHome>
+
+
+    @GET(ApiConstant.GET_ALL_ZAP_EXPLORE)
+    suspend fun getAllZapsForExplore(
+        @Query("limit") limit: Int,
+        @Query("feedId") feedId: String,
+        @Query("startToken") startToken: String,
+    ): Response<ZapListForHome>
 
     @DELETE(ApiConstant.DELETE_ZAP)
     suspend fun deleteZap(

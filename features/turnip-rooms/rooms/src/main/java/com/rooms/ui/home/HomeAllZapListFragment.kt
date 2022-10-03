@@ -28,12 +28,12 @@ import com.example.rooms_ui.R
 import com.example.turnip_media_creator.api.MediaCreatorAPI
 import com.rooms.network.data.zap.AllReactionsOnZapResponse
 import com.rooms.network.data.zap.UsersZapReaction
-import com.rooms.network.data.zap.ZapListForClubResponse
+import com.rooms.network.data.zap.ZapListForHome
 import com.rooms.network.data.zap2.ZapDetails
 import com.rooms.network.data.zap2.reaction.ZapReactionResponse
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.room.chat.reactions.ViewAllReactionAdapter
-import com.rooms.ui.room.chat.reactions.ViewAllReactionsBottomSheet
+import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.FEED_TYPE
+import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.OnZapReactionClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
@@ -67,6 +67,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
     var adapter: ZapListAdapter? = null
 
     var forceRefresh: Boolean = false
+    var isFetchingMoreZaps: Boolean = false
     var firstVisibleInListview: Int = 0
 
 //    val arguments by navArgs<HomeAllZapListFragmentArgs>()
@@ -103,19 +104,24 @@ class HomeAllZapListFragment : BaseNavFragment() {
             .setInputData(workManagerData.build())
             .build()
 
-        workManager.getWorkInfoByIdLiveData(workRequest.id)
-            .observe(this.viewLifecycleOwner) { workInfo ->
-                if (workInfo != null) {
-                    val progress = workInfo.progress
-    //                        progress.
-                    val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
-                    if (value == 100) {
-                        forceRefresh = true
-                        allZapListViewMode.getAllZapList(arguments?.getString("clubId") ?: "")
+            workManager.getWorkInfoByIdLiveData(workRequest.id)
+                .observe(this.viewLifecycleOwner) { workInfo ->
+                    if (workInfo != null) {
+                        val progress = workInfo.progress
+//                        progress.
+                        val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
+                        if (value == 100) {
+                            forceRefresh = true
+                            allZapListViewMode.getAllZapList(
+                                arguments?.getSerializable(FEED_TYPE)?.let {
+                                    it as ZapFeedType
+                                } ?: ZapFeedType.HOME)
+                        }
                     }
                 }
-            }
-        workManager.enqueue(workRequest)
+            workManager.enqueue(workRequest)
+            return@registerImagePicker
+        }
     }
 
     var touchHelperCallback: ItemTouchHelper.SimpleCallback =
@@ -127,16 +133,8 @@ class HomeAllZapListFragment : BaseNavFragment() {
                 viewHolder: RecyclerView.ViewHolder,
                 target: RecyclerView.ViewHolder
             ): Boolean {
-                Log.d("Zappppp onMove", "swiped : $target ")
                 return false
             }
-
-//            override fun clearView(
-//                recyclerView: RecyclerView,
-//                viewHolder: RecyclerView.ViewHolder
-//            ) {
-//                super.clearView(recyclerView, viewHolder)
-//            }
 
             override fun getSwipeThreshold(viewHolder: RecyclerView.ViewHolder): Float {
                 return .1f
@@ -233,21 +231,10 @@ class HomeAllZapListFragment : BaseNavFragment() {
         }
         itemTouchHelper = ItemTouchHelper(touchHelperCallback)
         itemTouchHelper?.attachToRecyclerView(rvZaps)
-
-
-//       val args = HomeAllZapListFragmentArgs.fromBundle(requireArguments())
-        Log.d("clubId", arguments?.getString("clubId") ?: "")
-        allZapListViewMode.getAllZapList(arguments?.getString("clubId") ?: "")
-        if (arguments?.getString("clubId") == "62e3cdfe070c2400077b55ae") {
-            createZapFAB.visibility = View.GONE
-        }
+        allZapListViewMode.getAllZapList(arguments?.getSerializable(FEED_TYPE)?.let {
+            it as ZapFeedType
+        } ?: ZapFeedType.HOME)
         setupViews()
-//        rvZaps.addOnScrollListener(zapListViewScrollListener)
-        //get all zap list club Id -> 62b0469c77e3c90006d05b12
-        // getAllZapBack Kush ->  62cf232829be5d0007d720ed
-        //get all zap back with grand parent zap -> 62d15c6e3d4ecd00076cac44
-
-//        findNavController().navigate(ClubDetailsFragmentDirections.actionClubDetailsFragmentToAllZapBackListFragment("62d15c6e3d4ecd00076cac44","62b0469c77e3c90006d05b12"))
     }
 
     private fun setupViews() {
@@ -288,7 +275,24 @@ class HomeAllZapListFragment : BaseNavFragment() {
 
         zap_list_swipe_container.setOnRefreshListener {
             forceRefresh = true
-            allZapListViewMode.getAllZapList(arguments?.getString("clubId") ?: "")
+            allZapListViewMode.getAllZapList(arguments?.getSerializable(FEED_TYPE)?.let {
+                it as ZapFeedType
+            } ?: ZapFeedType.HOME)
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            rvZaps.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                    super.onScrolled(recyclerView, dx, dy)
+                    if (((rvZaps.layoutManager as LinearLayoutManager).findLastVisibleItemPosition() == allZapListViewMode.getLastFetchedZapListSize() - 2) && isFetchingMoreZaps.not()) {
+                        isFetchingMoreZaps = true
+                        allZapListViewMode.fetchMoreZaps(
+                            arguments?.getSerializable(FEED_TYPE)?.let {
+                                it as ZapFeedType
+                            } ?: ZapFeedType.HOME)
+                    }
+                }
+            })
         }
     }
 
@@ -299,15 +303,28 @@ class HomeAllZapListFragment : BaseNavFragment() {
     private fun wireObserver() {
         allZapListViewMode.allZapList.observe(viewLifecycleOwner) {
             when (it) {
-                is Success<ZapListForClubResponse> -> {
+                is Success<ZapListForHome> -> {
                     it.data.data.zaps.forEach {
                         Log.d("m", it._id)
                     }
+
                     zap_list_swipe_container.isRefreshing = false
                     rvZaps.pauseAllVideoPlayer()
                     rvZaps.resetVideoPlayer()
-                    (rvZaps.adapter as ZapListAdapter).setZapList(it.data.data.zaps, forceRefresh)
+                    val zapListViewUpdated = (rvZaps.adapter as ZapListAdapter).setZapList(
+                        it.data.data.zaps,
+                        forceRefresh
+                    )
+                    // only update these meta data if newly fetched zap list shown to user.
+                    if (zapListViewUpdated) {
+                        allZapListViewMode.setFetchedZapListMeta(
+                            it.data.data.zaps.size,
+                            it.data.data.nextToken,
+                            it.data.data.feedId
+                        )
+                    }
                     forceRefresh = false
+                    isFetchingMoreZaps = false
                     // this is done to make the first item start playing,
                     // since we listen to on scroll listener on recyclerview to play zap videos.
                     //  rvZaps.smoothScrollBy(0, 2)
@@ -317,11 +334,28 @@ class HomeAllZapListFragment : BaseNavFragment() {
                 }
             }
         }
+        allZapListViewMode.nextPageZapList.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<ZapListForHome> -> {
+                    rvZaps.pauseAllVideoPlayer()
+                    rvZaps.resetVideoPlayer()
+                    (rvZaps.adapter as ZapListAdapter).addNextPageZapList(it.data.data.zaps)
+                    allZapListViewMode.updateFetchedZapListMeta(
+                        it.data.data.zaps.size,
+                        it.data.data.nextToken,
+                        it.data.data.feedId
+                    )
+                    isFetchingMoreZaps = false
+                }
+            }
+        }
         allZapListViewMode.deleteZapResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ResponseBody> -> {
                     forceRefresh = true
-                    allZapListViewMode.getAllZapList(arguments?.getString("clubId") ?: "")
+                    allZapListViewMode.getAllZapList(arguments?.getSerializable(FEED_TYPE)?.let {
+                        it as ZapFeedType
+                    } ?: ZapFeedType.HOME)
                 }
             }
         }
@@ -336,19 +370,22 @@ class HomeAllZapListFragment : BaseNavFragment() {
         homeZapSharedViewModel.allReactionsOnZapResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<AllReactionsOnZapResponse> -> {
-                   Log.d("AlReactionsResponse",it.data.data.toString())
+                    Log.d("AlReactionsResponse", it.data.data.toString())
                     val allUserReactions = ArrayList(it.data.data)
-                    ViewAllZapReactionsBottomsheet.newInstance(selectedZapId,allUserReactions, object :
-                        ViewAllZapReactionAdapter.ItemClickListener {
-                        override fun removeReactionClicked(
-                            zapId:String?,
-                            usersZapReaction: UsersZapReaction
-                        ) {
-                            zapId?.let {
-                                homeZapSharedViewModel.deleteZapReaction(zapId)
+                    ViewAllZapReactionsBottomsheet.newInstance(
+                        selectedZapId,
+                        allUserReactions,
+                        object :
+                            ViewAllZapReactionAdapter.ItemClickListener {
+                            override fun removeReactionClicked(
+                                zapId: String?,
+                                usersZapReaction: UsersZapReaction
+                            ) {
+                                zapId?.let {
+                                    homeZapSharedViewModel.deleteZapReaction(zapId)
+                                }
                             }
-                        }
-                    }).show(childFragmentManager, tag)
+                        }).show(childFragmentManager, tag)
                     homeZapSharedViewModel._allReactionsOnZapResponse.value = null
                 }
 

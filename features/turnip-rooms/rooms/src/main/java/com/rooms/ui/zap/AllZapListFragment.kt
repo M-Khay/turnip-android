@@ -22,7 +22,7 @@ import com.example.rooms_ui.R
 import com.example.turnip_media_creator.api.MediaCreatorAPI
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
-import com.rooms.network.data.zap.ZapListForClubResponse
+import com.rooms.network.data.zap.ZapListForHome
 import com.rooms.network.data.zap2.ZapBackDetails
 import com.rooms.network.data.zap2.ZapDetails
 import com.rooms.ui.BaseNavFragment
@@ -207,7 +207,7 @@ open class AllZapListFragment : BaseNavFragment() {
     private fun wireObserver() {
         allZapListViewMode.allZapList.observe(viewLifecycleOwner) {
             when (it) {
-                is Success<ZapListForClubResponse> -> {
+                is Success<ZapListForHome> -> {
                     val zaps = it.data.data.zaps
 //                    .filter { it.type == "zapback" && it.contentType=="video" }
                     val zapsList = mutableListOf<ZapDetails>()

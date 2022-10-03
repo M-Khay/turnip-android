@@ -23,7 +23,7 @@
         android:layout_marginTop="@dimen/twelve_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:layout_marginBottom="@dimen/four_dp"
-        app:layout_constraintBottom_toTopOf="@id/reply_in_chat"
+        app:layout_constraintBottom_toTopOf="@id/reply_in_chat_container"
         app:layout_constraintTop_toBottomOf="@id/pin_chat"
         android:visibility="gone"
         tools:visibility="visible"/>
@@ -45,7 +45,7 @@
         android:layout_height="@dimen/thirty_two_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:layout_marginBottom="@dimen/fourteen_dp"
-        app:layout_constraintBottom_toTopOf="@id/reply_in_chat"
+        app:layout_constraintBottom_toTopOf="@id/reply_in_chat_container"
         app:layout_constraintEnd_toEndOf="parent"
         android:elevation="@dimen/four_dp"
         android:visibility="gone"
@@ -241,8 +241,9 @@
                 style="@style/SpaceRegular12spGreyMedium"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:visibility="gone"
                 android:layout_marginRight="@dimen/eight_dp"
-                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintBottom_toTopOf="@id/reply_in_chat_container"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 

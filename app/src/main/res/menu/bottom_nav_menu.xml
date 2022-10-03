@@ -12,7 +12,7 @@
         android:id="@+id/explore_zap"
         app:showAsAction="always"
 
-        android:icon="@drawable/bottom_navigation_zap_icon_selector"
+        android:icon="@drawable/bottom_navigation_zap_explore_icon_selector"
         android:title="@string/explore_zap_text" />
 
     <item

@@ -7,14 +7,16 @@
         android:orientation="horizontal"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="-8dp"
         >
 
         <ImageView
             android:id="@+id/ivEmoji"
-            android:layout_width="@dimen/thirty_two_dp"
-            android:layout_height="@dimen/thirty_two_dp"
+            android:layout_width="@dimen/fifty_six_dp"
+            android:layout_height="@dimen/fifty_six_dp"
             app:layout_constraintTop_toTopOf="parent"
             android:scaleType="fitXY"
+            android:padding="@dimen/eight_dp"
             android:gravity="center"
             android:src="@drawable/ic_zap_react_more_button"
             app:layout_constraintStart_toStartOf="parent"

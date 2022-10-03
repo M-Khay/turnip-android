@@ -17,7 +17,7 @@ import gg.turnip.streamer.utils.Log
 
 class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
 
-    private val zapList: MutableList<ZapDetails> = mutableListOf<ZapDetails>()
+    private val zapList: MutableSet<ZapDetails> = mutableSetOf<ZapDetails>()
 
     private var zapBackClickListener: OnItemClickListener<ZapDetails>? = null
     private var viewOriginalZapListener: OnItemClickListener<ZapDetails>? = null
@@ -123,7 +123,7 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                 this.topReactions = emptyList()
                 this.userReaction = UserZapReaction()
             }
-            holderOriginal.setEmojiReaction(zapList[position]?.reactions ?: emptyZapReactions,
+            holderOriginal.setEmojiReaction(zapList.elementAt(position)?.reactions ?: emptyZapReactions,
                 { view, reactionPosition, reactionKey ->
                     val zapPosition = holderOriginal.bindingAdapterPosition
                     val userReactionId: String? =
@@ -181,9 +181,9 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                 }
             )
         }
-        Log.d("ZappUrl", "thubnail  ${zapList[position].fileThumbnailUrl}")
-        Log.d("ZappUrl", "image  ${zapList[position].fileUrl}")
-        holderOriginal.bind(zapList[position])
+        Log.d("ZappUrl", "thubnail  ${zapList.elementAt(position).fileThumbnailUrl}")
+        Log.d("ZappUrl", "image  ${zapList.elementAt(position).fileUrl}")
+        holderOriginal.bind(zapList.elementAt(position))
     }
 
 //    private fun fetchZapReactions(zapDetails: ZapDetails) {
@@ -204,7 +204,7 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
     // Returns true if newly fetched zaplist is being shown to user, otherwise false.
     // Everytime we come to zaps home page we make api call but its not necessary that newly fetched zap list will be shown to user, for example
     // if the user goes inside some zaps to view zapbacks and come back to home page, older zap list will be visible.
-    fun setZapList(zapList: List<ZapDetails>, forceRefresh: Boolean = false): Boolean {
+    fun setFreshZapList(zapList: List<ZapDetails>, forceRefresh: Boolean = false): Boolean {
         if (this.zapList.isEmpty() || forceRefresh) {
             this.zapList.clear()
             this.zapList.addAll(zapList)
@@ -222,18 +222,18 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
     fun updateZap(zap: ZapDetails) {
         val index = zapList.indexOfFirst { it._id == zap._id }
         if (index > -1) {
-            zapList[index].reactions = zap.reactions
+            zapList.elementAt(index).reactions = zap.reactions
 //            zapList.set(index, zap)
             notifyItemChanged(index)
         }
     }
 
     override fun getItemViewType(position: Int): Int {
-        return ZapViewHolderFactory.getViewType(zapList[position])
+        return ZapViewHolderFactory.getViewType(zapList.elementAt(position))
     }
 
     fun getItem(position: Int): ZapDetails {
-        return zapList[position]
+        return zapList.elementAt(position)
     }
 
     fun setOnZapBackClickListener(zapBackClickListener: OnItemClickListener<ZapDetails>) {

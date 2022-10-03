@@ -1,6 +1,7 @@
 package com.rooms.ui.home
 
 import android.Manifest
+import android.app.Activity
 import android.graphics.Canvas
 import android.os.Build
 import android.os.Bundle
@@ -8,6 +9,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.ItemTouchHelper
@@ -23,6 +25,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
+import com.example.turnip_media_creator.api.MediaCreatorAPI
 import com.rooms.network.data.zap.AllReactionsOnZapResponse
 import com.rooms.network.data.zap.UsersZapReaction
 import com.rooms.network.data.zap.ZapListForHome
@@ -41,6 +44,8 @@ import com.rooms.ui.zap.viewHolder.ZapType
 import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.util.StorageUtils
+import com.rooms.util.StorageUtils.getImageIdForPath
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.Constants
@@ -49,6 +54,7 @@ import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
 import okhttp3.ResponseBody
+
 
 class HomeAllZapListFragment : BaseNavFragment() {
     val allZapListViewMode: HomeAllZapListViewModel by viewModels()
@@ -65,60 +71,85 @@ class HomeAllZapListFragment : BaseNavFragment() {
 
 //    val arguments by navArgs<HomeAllZapListFragmentArgs>()
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        imagePickerLauncher = registerImagePicker {
-            val firstImage = it.firstOrNull() ?: return@registerImagePicker
-            selectedMedia = firstImage
 
-            val file = StorageUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
-            val mimeTypes = listOf(
-                "video/mp4",
-                "video/quicktime",
-                "video/x-msvideo",
-                "video/x-ms-wmv"
-            )
+    private fun onImageSelected() {
+        val file = StorageUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
+        val mimeTypes = listOf(
+            "video/mp4",
+            "video/quicktime",
+            "video/x-msvideo",
+            "video/x-ms-wmv"
+        )
 
-            val workManager = WorkManager.getInstance(requireContext())
-            val workManagerData: Data.Builder = Data.Builder()
-            if (mimeTypes.contains(file?.mimeType)) {
-                workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "video")
-                workManagerData.putString("image_uri", file?.path)
+//        <<<<<<< HEAD
+//            } else {
+//                workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "image")
+//                workManagerData.putString("image_uri", selectedMedia?.uri.toString())
+//            }
+//            if (selectedZapId == null) {
+//                workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap")
+//            } else {
+//                workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap_back")
+//                workManagerData.putString(PARENT_ZAP_ID, selectedZapId)
+//                selectedZapId = null
+//            }
+//            workManagerData.putString("club_id", arguments?.getString("clubId") ?: "")
+//            val workRequest = OneTimeWorkRequest.Builder(UploadZapWorker::class.java)
+//                .setInputData(workManagerData.build())
+//                .build()
+//
+//            workManager.getWorkInfoByIdLiveData(workRequest.id)
+//                .observe(this.viewLifecycleOwner) { workInfo ->
+//                    if (workInfo != null) {
+//                        val progress = workInfo.progress
+////                        progress.
+//                        val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
+//                        if (value == 100) {
+//                            forceRefresh = true
+//                            allZapListViewMode.getAllZapList(
+//                                arguments?.getSerializable(FEED_TYPE)?.let {
+//                                    it as ZapFeedType
+//                                } ?: ZapFeedType.HOME)
+//                        }
+//        ====== =
+        val workManager = WorkManager.getInstance(requireContext())
+        val workManagerData: Data.Builder = Data.Builder()
+        if (mimeTypes.contains(file?.mimeType)) {
+            workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "video")
+            workManagerData.putString("image_uri", file?.path)
 
-            } else {
-                workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "image")
-                workManagerData.putString("image_uri", selectedMedia?.uri.toString())
-            }
-            if (selectedZapId == null) {
-                workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap")
-            } else {
-                workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap_back")
-                workManagerData.putString(PARENT_ZAP_ID, selectedZapId)
-                selectedZapId = null
-            }
-            workManagerData.putString("club_id", arguments?.getString("clubId") ?: "")
-            val workRequest = OneTimeWorkRequest.Builder(UploadZapWorker::class.java)
-                .setInputData(workManagerData.build())
-                .build()
+        } else {
+            workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "image")
+            workManagerData.putString("image_uri", selectedMedia?.uri.toString())
+        }
+        if (selectedZapId == null) {
+            workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap")
+        } else {
+            workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap_back")
+            workManagerData.putString(PARENT_ZAP_ID, selectedZapId)
+            selectedZapId = null
+        }
+        workManagerData.putString("club_id", arguments?.getString("clubId") ?: "")
+        val workRequest = OneTimeWorkRequest.Builder(UploadZapWorker::class.java)
+            .setInputData(workManagerData.build())
+            .build()
 
-            workManager.getWorkInfoByIdLiveData(workRequest.id)
-                .observe(this.viewLifecycleOwner) { workInfo ->
-                    if (workInfo != null) {
-                        val progress = workInfo.progress
+        workManager.getWorkInfoByIdLiveData(workRequest.id)
+            .observe(this.viewLifecycleOwner) { workInfo ->
+                if (workInfo != null) {
+                    val progress = workInfo.progress
 //                        progress.
-                        val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
-                        if (value == 100) {
-                            forceRefresh = true
-                            allZapListViewMode.getAllZapList(
-                                arguments?.getSerializable(FEED_TYPE)?.let {
-                                    it as ZapFeedType
-                                } ?: ZapFeedType.HOME)
-                        }
+                    val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
+                    if (value == 100) {
+                        forceRefresh = true
+                        allZapListViewMode.getFreshZapList(
+                            arguments?.getSerializable(FEED_TYPE)?.let {
+                                it as ZapFeedType
+                            } ?: ZapFeedType.HOME)
                     }
                 }
-            workManager.enqueue(workRequest)
-            return@registerImagePicker
-        }
+            }
+        workManager.enqueue(workRequest)
     }
 
     var touchHelperCallback: ItemTouchHelper.SimpleCallback =
@@ -228,7 +259,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
         }
         itemTouchHelper = ItemTouchHelper(touchHelperCallback)
         itemTouchHelper?.attachToRecyclerView(rvZaps)
-        allZapListViewMode.getAllZapList(arguments?.getSerializable(FEED_TYPE)?.let {
+        allZapListViewMode.getFreshZapList(arguments?.getSerializable(FEED_TYPE)?.let {
             it as ZapFeedType
         } ?: ZapFeedType.HOME)
         setupViews()
@@ -249,18 +280,30 @@ class HomeAllZapListFragment : BaseNavFragment() {
         // rvZaps.smoothScrollBy(0, 2)
     }
 
+    private val intentLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                val uri = result.data?.getStringExtra("uri")
+                Log.d(TAG, "uri: $uri")
+                uri?.let {
+                    selectedMedia = Image(getImageIdForPath(it), "zaps_file2", it)
+                    onImageSelected()
+                }
+            }
+        }
 
     private fun wireListener() {
         ivProfile.setOnClickListener {
             findNavController().navigate(R.id.action_homeAllZapListFragment_to_profileFragment)
         }
         createZapFAB.setOnClickListener {
-            openImagePickerView()
+            //openImagePickerView()
+            launchZapMediaCreator()
         }
 
         zap_list_swipe_container.setOnRefreshListener {
             forceRefresh = true
-            allZapListViewMode.getAllZapList(arguments?.getSerializable(FEED_TYPE)?.let {
+            allZapListViewMode.getFreshZapList(arguments?.getSerializable(FEED_TYPE)?.let {
                 it as ZapFeedType
             } ?: ZapFeedType.HOME)
         }
@@ -269,9 +312,12 @@ class HomeAllZapListFragment : BaseNavFragment() {
             rvZaps.addOnScrollListener(object : RecyclerView.OnScrollListener() {
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                     super.onScrolled(recyclerView, dx, dy)
-                    if (((rvZaps.layoutManager as LinearLayoutManager).findLastVisibleItemPosition() == allZapListViewMode.getLastFetchedZapListSize() - 2) && isFetchingMoreZaps.not()) {
+                    val visibleItemCount = rvZaps.layoutManager?.childCount
+                    val pastVisibleItem = (rvZaps.layoutManager as LinearLayoutManager).findFirstCompletelyVisibleItemPosition()
+                    val total = adapter?.itemCount!!
+                    if (((rvZaps.layoutManager as LinearLayoutManager).findLastVisibleItemPosition() == total- 2) && isFetchingMoreZaps.not()) {
                         isFetchingMoreZaps = true
-                        allZapListViewMode.fetchMoreZaps(
+                        allZapListViewMode.getMoreZapsForExistingZapList(
                             arguments?.getSerializable(FEED_TYPE)?.let {
                                 it as ZapFeedType
                             } ?: ZapFeedType.HOME)
@@ -279,6 +325,11 @@ class HomeAllZapListFragment : BaseNavFragment() {
                 }
             })
         }
+    }
+
+    fun launchZapMediaCreator() {
+        TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)
+            ?.launchZapMediaCreator(intentLauncher, requireActivity())
     }
 
     private fun wireObserver() {
@@ -292,7 +343,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
                     zap_list_swipe_container.isRefreshing = false
                     rvZaps.pauseAllVideoPlayer()
                     rvZaps.resetVideoPlayer()
-                    val zapListViewUpdated = (rvZaps.adapter as ZapListAdapter).setZapList(
+                    val zapListViewUpdated = (rvZaps.adapter as ZapListAdapter).setFreshZapList(
                         it.data.data.zaps,
                         forceRefresh
                     )
@@ -334,7 +385,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
             when (it) {
                 is Success<ResponseBody> -> {
                     forceRefresh = true
-                    allZapListViewMode.getAllZapList(arguments?.getSerializable(FEED_TYPE)?.let {
+                    allZapListViewMode.getFreshZapList(arguments?.getSerializable(FEED_TYPE)?.let {
                         it as ZapFeedType
                     } ?: ZapFeedType.HOME)
                 }
@@ -469,7 +520,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
 //            rvZaps.scrollToPosition(0)
 
             selectedZapId = data._id
-            openImagePickerView()
+            launchZapMediaCreator()
 
 
             // get upload Urls
@@ -477,7 +528,6 @@ class HomeAllZapListFragment : BaseNavFragment() {
             // after that create PostZapBackRequest and call method in view model.
         }
     }
-
 
     private fun openImagePickerView() {
         if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
@@ -527,5 +577,6 @@ class HomeAllZapListFragment : BaseNavFragment() {
     companion object {
         @JvmStatic
         fun newInstance() = HomeAllZapListFragment()
+        const val TAG = "HomeAllZapListFragment"
     }
 }

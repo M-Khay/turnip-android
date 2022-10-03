@@ -80,7 +80,7 @@ public class ZapAllEmojiReactionView extends FrameLayout {
     public void setEmojiUrl(String emojiUrl) {
         if (binding != null) {
             int emojiDrawable = ZapReactionUtil.INSTANCE.getZapReactionMap().get(emojiUrl).getReactionIconResource();
-            binding.ivEmoji.setBackgroundResource(emojiDrawable);
+            binding.ivEmoji.setImageResource(emojiDrawable);
 
         }
     }

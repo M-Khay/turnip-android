@@ -612,6 +612,8 @@ class TurnipZapbackView @JvmOverloads constructor(
     fun toggleAllReactionsList(zapReactionClickListener: OnItemClickListener<String>) {
         if (binding.rvAllEmojiReactionList.visibility == View.VISIBLE) {
             binding.rvAllEmojiReactionList.visibility = View.GONE
+            binding.allReactionListContainer.visibility = View.GONE
+
         } else {
             val allReactionsCount =
                 ZapReactionUtil.ZapReactionMap.toList().size
@@ -627,6 +629,7 @@ class TurnipZapbackView @JvmOverloads constructor(
 
             binding.rvAllEmojiReactionList.setReactionList(zapReactions)
             binding.rvAllEmojiReactionList.visibility = View.VISIBLE
+            binding.allReactionListContainer.visibility = View.VISIBLE
             binding.rvAllEmojiReactionList.setEmojiReactionClickListener(reactionClickListener)
             binding.rvAllEmojiReactionList.setReactionViewType(EmojiReactionListAdapter.VIEW_ZAP_ALL_EMOJI_REACTION)
         }
@@ -635,6 +638,8 @@ class TurnipZapbackView @JvmOverloads constructor(
     val reactionClickListener =
         OnItemClickListener<String> { view, position, reactionId ->
             binding.rvAllEmojiReactionList.visibility = View.GONE
+            binding.allReactionListContainer.visibility = View.GONE
+
             zapReactionClickListener?.onItemClick(view, position, reactionId)
         }
 

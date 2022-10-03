@@ -71,7 +71,7 @@ public class ZapEmojiReactionView extends FrameLayout {
             ZapReactionInfo zapReactionInfo = ZapReactionUtil.INSTANCE.getZapReactionMap().get(emojiUrl);
             if(zapReactionInfo!=null) {
                 int emojiDrawable = ZapReactionUtil.INSTANCE.getZapReactionMap().get(emojiUrl).getReactionIconResource();
-                binding.ivEmoji.setBackgroundResource(emojiDrawable);
+                binding.ivEmoji.setImageResource(emojiDrawable);
             }
         }
     }

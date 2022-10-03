@@ -179,7 +179,7 @@ class AllZapBackListFragment : BaseNavFragment() {
                         originalZapDetails.timestamp = it.timestamp
                         allZapBackList.add(originalZapDetails)
                     }
-                    (rvZaps.adapter as ZapListAdapter).setZapList(allZapBackList)
+                    (rvZaps.adapter as ZapListAdapter).setFreshZapList(allZapBackList)
                 }
             }
         }

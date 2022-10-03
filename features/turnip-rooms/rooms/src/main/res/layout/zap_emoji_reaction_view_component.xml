@@ -7,24 +7,28 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="@dimen/twelve_dp"
+        android:layout_marginTop="-8dp"
         android:orientation="horizontal">
 
 
         <ImageView
             android:id="@+id/ivEmoji"
-            android:layout_width="@dimen/thirty_two_dp"
-            android:layout_height="@dimen/thirty_two_dp"
+            android:layout_width="@dimen/fifty_six_dp"
+            android:layout_height="@dimen/fifty_six_dp"
             android:gravity="center"
+            android:padding="@dimen/eight_dp"
+            android:src="@drawable/ic_zap_react_more_button"
             android:scaleType="fitXY"
+
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
 
         <ImageView
             android:id="@+id/ivUser"
-            android:layout_width="@dimen/sixteen_dp"
-            android:layout_height="@dimen/sixteen_dp"
-            android:layout_marginStart="20dp"
+            android:layout_width="@dimen/twenty_dp"
+            android:layout_height="@dimen/twenty_dp"
+            android:layout_marginStart="36dp"
             android:layout_marginTop="@dimen/five_dp"
             android:background="@drawable/background_rounded_corner_16dp_with_border_new_grey_darkest"
             android:padding="@dimen/one_dp"
@@ -39,6 +43,9 @@
             android:layout_marginTop="@dimen/four_dp"
             android:gravity="center"
             android:maxLines="1"
+            android:text="012345678910"
+            android:ellipsize="end"
+            android:maxLength="10"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/ivUser" />

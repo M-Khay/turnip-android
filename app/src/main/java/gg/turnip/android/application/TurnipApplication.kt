@@ -8,6 +8,8 @@ import com.example.tunrip_mqtt.TurnipMQTTApiImpl
 import com.example.tunrip_mqtt.TurnipMqttAPI
 import com.example.turnip_audio.TurnipAudioApi
 import com.example.turnip_audio.TurnipAudioImpl
+import com.example.turnip_media_creator.api.MediaCreatorAPI
+import com.example.turnip_media_creator.api.MediaCreatorAPIImpl
 import com.facebook.stetho.Stetho
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.impl.TurnipRoomAPI
@@ -78,6 +80,7 @@ class TurnipApplication : Application() {
             setUpModuleAPI(InAppNotificationApi::class.java, InAppNotificationApiImpl())
             setUpModuleAPI(ScreenRecorderApi::class.java, ScreenRecorderApiImpl(applicationContext))
             setUpModuleAPI(TurnipMqttAPI::class.java,TurnipMQTTApiImpl())
+            setUpModuleAPI(MediaCreatorAPI::class.java,MediaCreatorAPIImpl())
         }
 
         if (BuildConfig.DEBUG) Stetho.initializeWithDefaults(this)

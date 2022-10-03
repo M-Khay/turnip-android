@@ -285,12 +285,22 @@
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/zap_options" />
 
-              <com.rooms.network.data.zap2.reaction.ZapEmojiReactionListView
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/allReactionListContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/background_rounded_corner_16dp_black_opacity_70"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    android:visibility="gone"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent">
+
+                <com.rooms.network.data.zap2.reaction.ZapEmojiReactionListView
                     android:id="@+id/rvAllEmojiReactionList"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:visibility="gone"
-
                     android:layout_marginTop="@dimen/eight_dp"
                     android:translationY="-2dp"
                     app:layout_constraintStart_toStartOf="parent"
@@ -298,6 +308,7 @@
                     app:layout_constraintTop_toTopOf="parent"
                     app:layout_constraintBottom_toBottomOf="parent" />
 
+                </androidx.constraintlayout.widget.ConstraintLayout>
             </androidx.constraintlayout.widget.ConstraintLayout>
 
         </androidx.constraintlayout.widget.ConstraintLayout>

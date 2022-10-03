@@ -37,6 +37,7 @@ import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 import com.rooms.ui.zap.viewHolder.ZapType
 import com.rooms.ui.zap.zapBack.AllZapBackListViewModel
+import com.rooms.util.RoomPrefsUtil
 import com.rooms.util.StorageUtils
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Success
@@ -52,7 +53,6 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
 
     val arguments: HomeAllZapBackListFragmentArgs by navArgs()
 
-    private var imagePickerLauncher: ImagePickerLauncher? = null
     private var selectedMedia: Image? = null
     private var selectedZap: ZapDetails? = null
 
@@ -77,7 +77,7 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
             workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "image")
             workManagerData.putString("image_uri", selectedMedia?.uri.toString())
         }
-        workManagerData.putString("club_id", arguments.clubId)
+        workManagerData.putString("club_id", RoomPrefsUtil.getPrimaryClubId())
         workManagerData.putString(PARENT_ZAP_ID, selectedZap?._id)
         workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap_back")
         val workRequest = OneTimeWorkRequest.Builder(UploadZapWorker::class.java)
@@ -257,7 +257,7 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == Activity.RESULT_OK) {
                 val uri = result.data?.getStringExtra("uri")
-                gg.turnip.streamer.utils.Log.d(HomeAllZapListFragment.TAG, "uri: $uri")
+                Log.d(TAG, "uri: $uri")
                 uri?.let {
                     selectedMedia = Image(StorageUtils.getImageIdForPath(it),"zaps_file2",it)
                     onImageSelected()
@@ -351,5 +351,9 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
         @JvmStatic
         fun newInstance() =
             HomeAllZapBackListFragment()
+
+        const val TAG = "HomeAllZapBackListFragment"
     }
+
+
 }

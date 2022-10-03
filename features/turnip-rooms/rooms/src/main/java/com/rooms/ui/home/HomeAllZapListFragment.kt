@@ -25,7 +25,6 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
-import com.example.turnip_media_creator.api.MediaCreatorAPI
 import com.rooms.network.data.zap.AllReactionsOnZapResponse
 import com.rooms.network.data.zap.UsersZapReaction
 import com.rooms.network.data.zap.ZapListForHome
@@ -43,18 +42,17 @@ import com.rooms.ui.zap.viewHolder.ZapBackViewHolder
 import com.rooms.ui.zap.viewHolder.ZapType
 import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
+import com.rooms.util.RoomPrefsUtil
 import com.rooms.util.StorageUtils
-import com.rooms.util.StorageUtils.getImageIdForPath
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.PermissionHelper
+import com.example.turnip_media_creator.api.MediaCreatorAPI
+import com.rooms.util.StorageUtils.getImageIdForPath
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
 import okhttp3.ResponseBody
-
 
 class HomeAllZapListFragment : BaseNavFragment() {
     val allZapListViewMode: HomeAllZapListViewModel by viewModels()
@@ -69,7 +67,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
     var isFetchingMoreZaps: Boolean = false
     var firstVisibleInListview: Int = 0
 
-//    val arguments by navArgs<HomeAllZapListFragmentArgs>()
+    private var selectedZap: ZapDetails? = null
 
 
     private fun onImageSelected() {
@@ -122,6 +120,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
             workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "image")
             workManagerData.putString("image_uri", selectedMedia?.uri.toString())
         }
+        workManagerData.putString("club_id", RoomPrefsUtil.getPrimaryClubId())
         if (selectedZapId == null) {
             workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap")
         } else {
@@ -129,7 +128,6 @@ class HomeAllZapListFragment : BaseNavFragment() {
             workManagerData.putString(PARENT_ZAP_ID, selectedZapId)
             selectedZapId = null
         }
-        workManagerData.putString("club_id", arguments?.getString("clubId") ?: "")
         val workRequest = OneTimeWorkRequest.Builder(UploadZapWorker::class.java)
             .setInputData(workManagerData.build())
             .build()
@@ -143,6 +141,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
                     if (value == 100) {
                         forceRefresh = true
                         allZapListViewMode.getFreshZapList(
+
                             arguments?.getSerializable(FEED_TYPE)?.let {
                                 it as ZapFeedType
                             } ?: ZapFeedType.HOME)
@@ -151,6 +150,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
             }
         workManager.enqueue(workRequest)
     }
+
 
     var touchHelperCallback: ItemTouchHelper.SimpleCallback =
         object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT) {
@@ -297,7 +297,6 @@ class HomeAllZapListFragment : BaseNavFragment() {
             findNavController().navigate(R.id.action_homeAllZapListFragment_to_profileFragment)
         }
         createZapFAB.setOnClickListener {
-            //openImagePickerView()
             launchZapMediaCreator()
         }
 
@@ -529,54 +528,26 @@ class HomeAllZapListFragment : BaseNavFragment() {
         }
     }
 
-    private fun openImagePickerView() {
-        if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
-                requireContext(),
-                listOf(
-                    Manifest.permission.READ_EXTERNAL_STORAGE,
-                    Manifest.permission.WRITE_EXTERNAL_STORAGE
-                )
-            )
-        ) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                PermissionHelper.requestPermissions(
-                    requireParentFragment().requireParentFragment(),
-                    listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
-                    PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
-                ) {
-                    PermissionConfirmationDialog.getInstance(
-                        "Require Read External Storage permission to let you select thumbnail image from your phone",
-                        it
-                    ).show(
-                        requireParentFragment().requireParentFragment().childFragmentManager,
-                        "Permission Dialog"
-                    )
-                }
-            }
-        } else {
-
-            imagePickerLauncher?.launch(
-                ImagePickerConfig {
-                    theme = R.style.ImageSelectorTheme
-                    mode = ImagePickerMode.SINGLE
-                    returnMode =
-                        ReturnMode.NONE // set whether pick action or camera action should return immediate result or not. Only works in single mode for image picker
-                    isFolderMode = true // set folder mode (false by default)
-                    folderTitle = "Folder" // folder selection title
-                    imageTitle = "Tap to select" // image selection title
-                    doneButtonText = "DONE"
-                    isShowCamera = false
-                    isIncludeVideo = true
-                    isIncludeAnimation = true
-                    // done button text
-                }
-            )
-        }
-    }
+//    private val intentLauncher =
+//        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+//            if (result.resultCode == Activity.RESULT_OK) {
+//                val uri = result.data?.getStringExtra("uri")
+//                android.util.Log.d(TAG, "uri: $uri")
+//                uri?.let {
+//                    selectedMedia = Image(StorageUtils.getImageIdForPath(it),"zaps_file2",it)
+//                    onImageSelected()
+//                }
+//            }
+//        }
+//
+//    fun launchZapMediaCreator() {
+//        TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)?.launchZapMediaCreator(intentLauncher,requireActivity())
+//    }
 
     companion object {
         @JvmStatic
         fun newInstance() = HomeAllZapListFragment()
+
         const val TAG = "HomeAllZapListFragment"
     }
 }

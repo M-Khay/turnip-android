@@ -4,6 +4,7 @@ import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.audit.AuditDataResponse
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.clubdetail.FollowRequestBody
 import com.rooms.network.data.clubsettings.*
 import com.rooms.network.data.createroom.CreateRoomResponse
 import com.rooms.network.data.donation.GetDonationResponse
@@ -25,6 +26,7 @@ import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.data.roomdetails.RoomStatsResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
+import com.rooms.network.remote.ApiConstant.FOLLOW_CLUB
 import com.rooms.network.remote.data.*
 import com.rooms.network.reportUser.ReportUserRequest
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
@@ -334,6 +336,12 @@ interface ApiService {
 
     @GET(ApiConstant.GET_MY_CLUBS)
     suspend fun getMyClubs() : Response<MyClubsResponse>
+
+    @POST(FOLLOW_CLUB)
+    suspend fun followClub(
+        @Path("clubId") clubId: String,
+        @Body followBody: FollowRequestBody,
+    ): Response<Any>
 
     @GET(ApiConstant.GET_ALL_NOTIFICATIONS)
     suspend fun getAllNotifications(): Response<Any>

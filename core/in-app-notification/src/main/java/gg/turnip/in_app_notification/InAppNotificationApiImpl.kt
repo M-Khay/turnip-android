@@ -30,11 +30,6 @@ class InAppNotificationApiImpl:InAppNotificationApi {
         inAppHeaderNotificationFragment.value.hideHeader()
     }
 
-
-    override fun updateInAppHeaderNotification() {
-
-    }
-
     override fun setupInAppFloatingNotification(view: View?) {
         inAppFloatingNotificationFragment.value.setupFloatingNotificationView(view)
     }

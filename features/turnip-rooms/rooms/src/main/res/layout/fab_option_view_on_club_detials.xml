@@ -8,7 +8,8 @@
     android:paddingLeft="@dimen/sixteen_dp"
     android:paddingTop="@dimen/twelve_dp"
     android:paddingRight="@dimen/sixteen_dp"
-    android:paddingBottom="@dimen/twenty_four_dp">
+    android:paddingBottom="@dimen/twenty_four_dp"
+    android:elevation="@dimen/eight_dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/chat_room"

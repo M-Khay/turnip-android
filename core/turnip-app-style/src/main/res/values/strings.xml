@@ -87,5 +87,6 @@
     <string name="raised_hand_count">Raised ✋🏼 to speak (%s)</string>
     <string name="x_votes">%s votes</string>
     <string name="error">Something went wrong!!</string>
+    <string name="follow">Follow</string>
 
 </resources>

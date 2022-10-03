@@ -15,6 +15,7 @@ import android.widget.ImageView
 import androidx.core.content.ContextCompat
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.GridLayoutManager.SpanSizeLookup
 import androidx.recyclerview.widget.SimpleItemAnimator
@@ -27,11 +28,13 @@ import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomMemberInfo
+import com.rooms.network.data.roomhome.RoomShortInfo
 import com.rooms.network.reportUser.ReportUserRequest
 import com.rooms.service.RoomService
 import com.rooms.service.event.*
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.*
+import com.rooms.ui.inAppNotification.InsideRoomHeaderNotificationView
 import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.onboarding.FEATURE_NAME
 import com.rooms.ui.onboarding.ShowFeatureCoachmark
@@ -54,6 +57,8 @@ import com.rooms.util.RoomPrefsUtil.getUserId
 import com.skydoves.balloon.Balloon
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
+import gg.turnip.in_app_notification.InAppNotificationApi
+import gg.turnip.platform.App
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.EventType
 import gg.turnip.realtime.TurnipRealTimeApi
@@ -502,8 +507,20 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         if (checkAudioPermission() && (event == null || !event.isJoined || event.channelKey != roomInfo?.agoraChannel)) {
             sharedViewModel.subscribeToSavedRoomChannels()
             joinChannel()
+            setUpHeaderNotification()
         }
         binding.controlsView.visibility = View.VISIBLE
+    }
+
+    private fun setUpHeaderNotification() {
+        roomInfo?.let {
+            val insideRoomNotificationView = InsideRoomHeaderNotificationView(requireContext(), RoomShortInfo(_id = it._id,
+                name = it.name,inviteDynamicLink = it.inviteDynamicLink,
+                thumbnailUrl = it.thumbnailUrl, agoraChannel = it.agoraChannel,
+                joined = true), it.club?._id ?: "")
+            val view = insideRoomNotificationView.getView(true)
+            App.getAPI(InAppNotificationApi::class.java)?.setupInAppHeaderNotification(view)
+        }
     }
 
     private fun subscribeToFirebaseDB() {

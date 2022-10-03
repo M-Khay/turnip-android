@@ -23,6 +23,10 @@
             app:destination="@id/roomDetailsContainerFragment"
             app:launchSingleTop="true" />
 
+        <action
+            android:id="@+id/action_roomsListFragment_to_inAppNotificationsFragment"
+            app:destination="@id/inAppNotificationsFragment" />
+
     </fragment>
 
     <fragment
@@ -396,6 +400,12 @@
             android:name="clubId"
             app:argType="string" />
     </fragment>
+
+    <fragment
+        android:id="@+id/inAppNotificationsFragment"
+        android:name="com.rooms.ui.inAppNotifications.InAppNotificationsFragment"
+        android:label="InAppNotificationsFragment"
+        tools:layout="@layout/fragment_inapp_notifications"/>
 
 
 </navigation>

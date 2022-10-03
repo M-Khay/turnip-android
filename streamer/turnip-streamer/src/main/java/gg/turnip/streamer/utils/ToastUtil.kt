@@ -110,29 +110,4 @@ class ToastUtil {
         x = 0
         y = 80
     }
-
-
-    fun viewGoneAnimator(view: View) {
-        view.animate()
-            .alpha(0f)
-            .setDuration(500)
-            .setListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator?) {
-                    view.visibility = View.GONE
-                    turnipToastShowing = false
-                    turnipToastView = null
-                }
-            })
-    }
-
-    fun viewVisibleAnimator(view: View) {
-        view.animate()
-            .alpha(1f)
-            .setDuration(1000)
-            .setListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator?) {
-                    view.visibility = View.VISIBLE
-                }
-            })
-    }
 }

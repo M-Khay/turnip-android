@@ -439,5 +439,8 @@ interface ApiService {
         @Path("clubId") clubId: String,
         @Body followBody: FollowRequestBody,
     ): Response<Any>
+
+    @GET(ApiConstant.GET_ALL_NOTIFICATIONS)
+    suspend fun getAllNotifications(): Response<Any>
 }
 

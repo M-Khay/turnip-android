@@ -20,7 +20,7 @@ import com.example.rooms_ui.R;
 import com.example.rooms_ui.databinding.ZapEmojiReactionViewComponentBinding;
 import com.rooms.network.data.zap.TopZapReactions;
 
-import gg.turnip.chat.ui.data.ZapReactionInfo;
+import com.rooms.network.data.zap.ZapReactionInfo;
 import com.rooms.util.ZapReactionUtil;
 
 

@@ -227,6 +227,22 @@ object UiUtil {
         }
     }
 
+    fun getTodayTimeStamp() : Long {
+        val cal = Calendar.getInstance()
+        cal.timeInMillis = System.currentTimeMillis()
+        cal[Calendar.HOUR_OF_DAY] = 0 //set hours to zero
+        cal[Calendar.MINUTE] = 0 // set minutes to zero
+        cal[Calendar.SECOND] = 0 //set seconds to zero
+        Log.i("Time", cal.time.toString())
+        return cal.timeInMillis
+    }
+
+    fun getWeekTimeStamp() : Long {
+        val cal = Calendar.getInstance()
+        cal.add(Calendar.DATE, -7)
+        return cal.timeInMillis
+    }
+
     object DateFormats{
         const val MONTH_DATE = "MMM dd"
         const val MILLISECONDS_FORMAT = "yyyy-MM-dd'T'HH:mm:ss"

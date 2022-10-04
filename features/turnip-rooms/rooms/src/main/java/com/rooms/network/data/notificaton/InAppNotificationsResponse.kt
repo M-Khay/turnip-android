@@ -1,0 +1,24 @@
+package com.rooms.network.data.notificaton
+
+import androidx.annotation.Keep
+import com.rooms.ui.inAppNotifications.ItemType
+
+@Keep
+data class InAppNotificationsResponse(val data: List<InAppNotificationItem>)
+
+@Keep
+data class InAppNotificationItem(
+    val id: String, val type: String, val title: String, val description: String,
+    val timestamp: Long,
+    val unread: Boolean,
+    val profileImageUrlList: List<String>,
+    val zapImageUrl: String?,
+    val zapReactionId: String?,
+    val chatReaction: String,
+    val action: String,
+    val deepLink: String,
+    val roomId: String,
+    val zapId: String,
+    val chatMessageId: String,
+    var itemType : ItemType?
+)

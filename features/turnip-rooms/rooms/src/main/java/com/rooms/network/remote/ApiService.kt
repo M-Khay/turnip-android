@@ -14,6 +14,7 @@ import com.rooms.network.data.createroom.CreateRoomResponse
 import com.rooms.network.data.donation.GetDonationResponse
 import com.rooms.network.data.donation.SendDonationRequest
 import com.rooms.network.data.editroom.*
+import com.rooms.network.data.notificaton.InAppNotificationsResponse
 import com.rooms.network.data.poll.AddPollData
 import com.rooms.network.data.poll.PollSummaryResponse
 import com.rooms.network.data.poll.SubmitPollResponseRequest
@@ -441,6 +442,6 @@ interface ApiService {
     ): Response<Any>
 
     @GET(ApiConstant.GET_ALL_NOTIFICATIONS)
-    suspend fun getAllNotifications(): Response<Any>
+    suspend fun getAllNotifications(): Response<InAppNotificationsResponse>
 }
 

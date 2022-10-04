@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.rooms.network.data.notificaton.InAppNotificationsResponse
 import com.rooms.network.remote.ApiClient
 import com.rooms.ui.auditLogs.AuditLogsViewModel
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
@@ -25,9 +26,9 @@ class InAppNotificationsViewModel(val context: Application) : AndroidViewModel(c
     private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
 
-    private val _allNotifications: MutableLiveData<StatefulResult<Any>> =
+    private val _allNotifications: MutableLiveData<StatefulResult<InAppNotificationsResponse>> =
         MutableLiveData()
-    val allNotifications: LiveData<StatefulResult<Any>> get() = _allNotifications
+    val allNotifications: LiveData<StatefulResult<InAppNotificationsResponse>> get() = _allNotifications
 
     fun fetchAllNotifications() {
         scope.launch(ApiConstant.context) {

@@ -5,9 +5,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.network.data.zap.AllReactionsOnZapResponse
-import com.rooms.network.data.zap2.reaction.PostZapReactionRequest
-import com.rooms.network.data.zap2.reaction.ZapReactionRequest
-import com.rooms.network.data.zap2.reaction.ZapReactionResponse
+import com.rooms.network.data.zap.reaction.PostZapReactionRequest
+import com.rooms.network.data.zap.reaction.ZapReactionRequest
+import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResult

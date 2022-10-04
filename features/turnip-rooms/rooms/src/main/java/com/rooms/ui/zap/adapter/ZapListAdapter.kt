@@ -5,9 +5,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.rooms.network.data.zap2.ZapBackDetails
-import com.rooms.network.data.zap2.ZapDetails
-import com.rooms.network.data.zap2.ZapReactions
+import com.rooms.network.data.zap.ZapBackDetails
+import com.rooms.network.data.zap.ZapDetails
+import com.rooms.network.data.zap.ZapReactions
 import com.rooms.ui.zap.ZapViewClickableIdentifiers
 import com.rooms.ui.zap.viewHolder.ZapBaseViewHolder
 import com.rooms.ui.zap.viewHolder.ZapHeaderViewHolder

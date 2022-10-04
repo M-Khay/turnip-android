@@ -24,10 +24,10 @@ import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.data.zap.PostNewZapRequest
 import com.rooms.network.data.zap.PostZapBackRequest
-import com.rooms.network.data.zap2.reaction.PostZapReactionRequest
+import com.rooms.network.data.zap.reaction.PostZapReactionRequest
 import com.rooms.network.data.zap.ZapBackUploadUrlRequest
-import com.rooms.network.data.zap2.ZapDesearializer
-import com.rooms.network.data.zap2.ZapDetails
+import com.rooms.network.data.zap.ZapDesearializer
+import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.remote.data.CreateNewClubRequest
 import com.rooms.network.remote.data.CreateNewRoomRequest
 import com.rooms.network.remote.data.FacebookAuthParam

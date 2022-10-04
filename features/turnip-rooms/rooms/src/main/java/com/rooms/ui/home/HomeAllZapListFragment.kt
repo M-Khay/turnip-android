@@ -30,8 +30,8 @@ import com.example.turnip_media_creator.api.MediaCreatorAPI
 import com.rooms.network.data.zap.AllReactionsOnZapResponse
 import com.rooms.network.data.zap.UsersZapReaction
 import com.rooms.network.data.zap.ZapListForHome
-import com.rooms.network.data.zap2.ZapDetails
-import com.rooms.network.data.zap2.reaction.ZapReactionResponse
+import com.rooms.network.data.zap.ZapDetails
+import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.FEED_TYPE
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType

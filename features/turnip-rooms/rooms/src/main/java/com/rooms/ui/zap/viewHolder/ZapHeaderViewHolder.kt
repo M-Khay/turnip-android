@@ -3,10 +3,8 @@ package com.rooms.ui.zap.viewHolder
 import android.view.View
 import androidx.databinding.ViewDataBinding
 import androidx.databinding.library.baseAdapters.BR
-import com.rooms.network.data.zap2.ZapDetails
-import com.rooms.network.data.zap2.ZapReactions
-import com.rooms.ui.zap.adapter.OnZapReactionClickListener
-import gg.turnip.chat.ui.data.Reactions
+import com.rooms.network.data.zap.ZapDetails
+import com.rooms.network.data.zap.ZapReactions
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
 

@@ -23,12 +23,12 @@ import com.google.android.exoplayer2.ui.PlayerView
 import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.database.DataSnapshot
+import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap2.*
 import com.rooms.util.DateTimeUtil
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
-import gg.turnip.chat.ui.data.Reactions
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
-import gg.turnip.chat.ui.util.ZapReactionUtil
+import com.rooms.util.ZapReactionUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.utils.Constants

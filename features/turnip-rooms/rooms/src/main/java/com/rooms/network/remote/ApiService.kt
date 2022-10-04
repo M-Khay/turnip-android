@@ -9,7 +9,6 @@ import com.rooms.network.data.clubsettings.UpdateClubBannerRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.clubdetail.FollowRequestBody
-import com.rooms.network.data.clubsettings.*
 import com.rooms.network.data.createroom.CreateRoomResponse
 import com.rooms.network.data.donation.GetDonationResponse
 import com.rooms.network.data.donation.SendDonationRequest
@@ -31,8 +30,8 @@ import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.data.zap.*
-import com.rooms.network.data.zap2.reaction.ZapReactionResponse
-import com.rooms.network.data.zap2.reaction.PostZapReactionRequest
+import com.rooms.network.data.zap.reaction.ZapReactionResponse
+import com.rooms.network.data.zap.reaction.PostZapReactionRequest
 import com.rooms.network.remote.ApiConstant.FOLLOW_CLUB
 import com.rooms.network.remote.data.*
 import com.rooms.network.reportUser.ReportUserRequest

@@ -6,7 +6,7 @@ import android.view.View
 import android.widget.FrameLayout
 import androidx.databinding.BindingAdapter
 import androidx.databinding.ViewDataBinding
-import com.rooms.network.data.zap2.ZapDetails
+import com.rooms.network.data.zap.ZapDetails
 
 abstract class TurnipZapBaseView(
     context: Context,

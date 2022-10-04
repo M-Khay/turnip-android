@@ -163,7 +163,7 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent">
 
-                    <com.rooms.network.data.zap2.reaction.ZapEmojiReactionListView
+                    <com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
                         android:id="@+id/rvAllEmojiReactionList"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -188,7 +188,7 @@
             </androidx.constraintlayout.widget.ConstraintLayout>
         </androidx.constraintlayout.widget.ConstraintLayout>
 
-        <com.rooms.network.data.zap2.reaction.ZapEmojiReactionListView
+        <com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
             android:id="@+id/rvZapEmojiReactionList"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

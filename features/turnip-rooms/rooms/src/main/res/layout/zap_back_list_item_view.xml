@@ -11,7 +11,7 @@
     <data>
         <variable
             name="zapDetails"
-            type="com.rooms.network.data.zap2.ZapDetails" />
+            type="com.rooms.network.data.zap.ZapDetails" />
     </data>
 
 </layout>

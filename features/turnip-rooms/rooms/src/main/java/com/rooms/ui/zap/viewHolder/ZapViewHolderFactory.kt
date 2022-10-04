@@ -4,7 +4,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.databinding.DataBindingUtil
 import com.example.rooms_ui.R
-import com.rooms.network.data.zap2.ZapDetails
+import com.rooms.network.data.zap.ZapDetails
 
 object ZapViewHolderFactory {
 

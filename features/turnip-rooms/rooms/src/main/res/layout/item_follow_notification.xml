@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="@dimen/sixteen_dp">
+
+    <LinearLayout
+        android:id="@+id/profile_image_container"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/user_image"
+            android:layout_width="@dimen/forty_dp"
+            android:layout_height="@dimen/forty_dp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/follow_btn"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:fontFamily="@font/rubik_medium"
+        android:gravity="center"
+        android:lineHeight="@dimen/twenty_dp"
+        android:paddingStart="@dimen/twelve_dp"
+        android:paddingEnd="@dimen/twelve_dp"
+        android:text="@string/follow_back"
+        android:textFontWeight="500"
+        android:textSize="@dimen/fourteen_sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/desc"
+        style="@style/RubikSemiBold14spWhite"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/four_dp"
+        android:layout_marginEnd="@dimen/four_dp"
+        app:layout_constraintEnd_toStartOf="@id/follow_btn"
+        app:layout_constraintStart_toEndOf="@id/profile_image_container"
+        app:layout_constraintTop_toTopOf="@id/profile_image_container" />
+
+    <TextView
+        android:id="@+id/time_passed"
+        style="@style/Rubik12spGreyMediumNormal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintStart_toStartOf="@id/desc"
+        app:layout_constraintTop_toBottomOf="@id/desc" />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

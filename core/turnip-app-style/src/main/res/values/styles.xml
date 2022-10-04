@@ -631,6 +631,8 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/fourteen_sp</item>
         <item name="android:fontFamily">@font/rubik_semibold</item>
+        <item name="android:lineHeight">@dimen/twenty_dp</item>
+        <item name="android:fontWeight">400</item>
     </style>
 
     <style name="RubikMedium14spWhite" parent="Rubik14spWhiteNormal">

@@ -1,11 +1,15 @@
 package com.rooms.util
 
 import android.text.format.DateFormat
+import com.turnipstyle.UiUtil.DateFormats.MILLISECONDS_FORMAT_2
 import gg.turnip.streamer.utils.Log
 import java.text.SimpleDateFormat
 import java.util.*
 
 object DateTimeUtil {
+
+
+
     var month = arrayOf(
         "Jan",
         "Feb",
@@ -55,11 +59,11 @@ object DateTimeUtil {
         "31st"
     )
 
-    fun getFormattedDateTimeAsDateAndTime(epochTime: String?): String? {
+    fun getFormattedDateTimeAsDateAndTime(epochTime: String?, format : String? = MILLISECONDS_FORMAT_2, locale : Locale? = Locale.ENGLISH): String? {
 
         try {
             epochTime?.let {
-                val simpleDateFormat = SimpleDateFormat("dd MMMM yyyy,HH:mm:ss", Locale.ENGLISH)
+                val simpleDateFormat = SimpleDateFormat(format,locale)
                 val formattedTimestamp =
                     simpleDateFormat.format(epochTime.toLong() * 1000L).split(",")
                 val formattedDate = formattedTimestamp[0]
@@ -99,7 +103,6 @@ object DateTimeUtil {
         }
         return epochTime
     }
-
 
     fun getFormattedDateAndTimeAsHoursAgo(neededTimeSeconds: Long?): String {
         val neededTimeInMilliseconds = neededTimeSeconds?.times(1000)
@@ -170,6 +173,5 @@ object DateTimeUtil {
         }
     return ""
     }
-
-
 }
+

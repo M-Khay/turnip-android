@@ -10,6 +10,7 @@ import android.widget.EditText
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.example.turnip_app_style.R
+import com.turnipstyle.UiUtil.DateFormats.MILLISECONDS_FORMAT
 import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.*
@@ -246,6 +247,27 @@ object UiUtil {
     object DateFormats{
         const val MONTH_DATE = "MMM dd"
         const val MILLISECONDS_FORMAT = "yyyy-MM-dd'T'HH:mm:ss"
+        const val MILLISECONDS_FORMAT_2 = "dd MMMM yyyy,HH:mm:ss"
+    }
+
+    fun getTimestampOfUTC(dateString: String): Long {
+        val sdf = SimpleDateFormat(MILLISECONDS_FORMAT, Locale.UK)
+        val date = sdf.parse(dateString)
+        return date!!.time
+    }
+
+    fun getTimeElapsedInString(timeStampMillis: Long): String {
+        return when (val minutesPassed: Long = (System.currentTimeMillis() - timeStampMillis) / 60000) {
+            in 0..59 -> {
+                "$minutesPassed m"
+            }
+            in 60..1440 -> {
+                "${minutesPassed / 60} h"
+            }
+            else -> {
+                "${minutesPassed / 1440} d"
+            }
+        }
     }
 
 }

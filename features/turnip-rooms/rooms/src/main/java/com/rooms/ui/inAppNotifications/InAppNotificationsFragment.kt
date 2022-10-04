@@ -1,7 +1,6 @@
 package com.rooms.ui.inAppNotifications
 
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -11,7 +10,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.rooms.network.data.notificaton.InAppNotificationItem
 import com.rooms.network.data.notificaton.InAppNotificationsResponse
+import com.rooms.network.data.notificaton.NotificationType
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.main.RoomSharedViewModel
 import com.turnipstyle.UiUtil.getTodayTimeStamp
 import com.turnipstyle.UiUtil.getWeekTimeStamp
 import gg.turnip.streamer.network.remote.Success
@@ -20,6 +21,8 @@ import kotlinx.android.synthetic.main.fragment_inapp_notifications.*
 class InAppNotificationsFragment : BaseNavFragment() {
 
     private val viewModel: InAppNotificationsViewModel by viewModels()
+    private val sharedViewModel: RoomSharedViewModel by viewModels()
+
 
     private var adapter: InAppNotificationsAdapter? = null
 
@@ -48,6 +51,14 @@ class InAppNotificationsFragment : BaseNavFragment() {
         viewModel.allNotifications.observe(viewLifecycleOwner) {
             if (it is Success<InAppNotificationsResponse>) {
                 populateNotifications(it.data.data)
+            }
+        }
+
+        sharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
+            when(it) {
+                is Success<Any> -> {
+                    viewModel.fetchAllNotifications()
+                }
             }
         }
     }
@@ -136,8 +147,12 @@ class InAppNotificationsFragment : BaseNavFragment() {
     private fun populateItemList(notificationsListToShow: MutableList<NotificationListItem>) {
 
             adapter = InAppNotificationsAdapter(requireContext(),notificationsListToShow
-            ) { parent, view, position, id ->
-                Log.d(TAG, "onItemClick: ")
+            ) { view,position,data ->
+                if (data.type ==  NotificationType.ZAPBACK.type || data.type == NotificationType.ZAP_REACTION.type) {
+                    findNavController().navigate(InAppNotificationsFragmentDirections.actionInAppNotificationsFragmentToAllZapBackListFragment(data.zapId!!))
+                } else if (data.type == NotificationType.FOLLOW.type) {
+                    sharedViewModel.followClub(data.roomId!!,true,requireContext())
+                }
             }
             notifications_rv.adapter = adapter
 

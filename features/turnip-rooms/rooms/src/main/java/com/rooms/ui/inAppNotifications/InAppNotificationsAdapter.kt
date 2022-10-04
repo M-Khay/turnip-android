@@ -4,7 +4,6 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.AdapterView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
@@ -15,18 +14,20 @@ import com.example.rooms_ui.R
 import com.rooms.network.data.notificaton.InAppNotificationItem
 import com.rooms.ui.main.BaseViewHolder
 import com.turnipstyle.UiUtil
+import gg.turnip.chat.ui.interfaces.OnItemClickListener
 
 class InAppNotificationsAdapter(val context: Context, val list : List<NotificationListItem> ,
-                                val itemClickListener : AdapterView.OnItemClickListener) :
+                                val itemClickListener : OnItemClickListener<InAppNotificationItem>
+) :
     RecyclerView.Adapter<BaseViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
         return if (viewType == NotificationItemType.BANNER_ITEM.type) {
             BannerNotificationViewHolder(LayoutInflater.from(context).inflate(R.layout.item_banner_view,parent,false), context)
         } else if (viewType == NotificationItemType.FOLLOW_ITEM.type) {
-            FollowNotificationViewHolder(LayoutInflater.from(context).inflate(R.layout.item_follow_notification,parent,false), context)
+            FollowNotificationViewHolder(LayoutInflater.from(context).inflate(R.layout.item_follow_notification,parent,false), context,itemClickListener)
         } else {
-            ZapNotificationViewHolder(LayoutInflater.from(context).inflate(R.layout.item_inapp_notification,parent,false), context)
+            ZapNotificationViewHolder(LayoutInflater.from(context).inflate(R.layout.item_inapp_notification,parent,false), context, itemClickListener)
         }
     }
 
@@ -48,7 +49,11 @@ enum class NotificationItemType(val type : Int){
 }
 
 
-class ZapNotificationViewHolder(val itemView : View, val context: Context) : BaseViewHolder(itemView) {
+class ZapNotificationViewHolder(
+    val itemView: View,
+    val context: Context,
+    val itemClickListener: OnItemClickListener<InAppNotificationItem>
+) : BaseViewHolder(itemView) {
 
     override fun bind(data: Any?) {
         if (data is InAppNotificationItem) {
@@ -64,11 +69,19 @@ class ZapNotificationViewHolder(val itemView : View, val context: Context) : Bas
 
             itemView.findViewById<TextView>(R.id.time_passed).text = UiUtil.getTimeElapsedInString(data.getTimeStampMillis())
 
+            itemView.setOnClickListener {
+                itemClickListener.onItemClick(itemView, 0, data)
+            }
+
         }
     }
 }
 
-class FollowNotificationViewHolder(val itemView : View, val context: Context) : BaseViewHolder(itemView) {
+class FollowNotificationViewHolder(
+    val itemView: View,
+    val context: Context,
+    val itemClickListener: OnItemClickListener<InAppNotificationItem>
+) : BaseViewHolder(itemView) {
 
     override fun bind(data: Any?) {
         if (data is InAppNotificationItem) {
@@ -77,6 +90,10 @@ class FollowNotificationViewHolder(val itemView : View, val context: Context) : 
             Glide.with(context).load(data.profileImageUrlList[0])
                 .transform(CircleCrop())
                 .into(itemView.findViewById(R.id.user_image))
+
+            itemView.findViewById<View>(R.id.follow_btn).setOnClickListener {
+                itemClickListener.onItemClick(itemView,0,data)
+            }
 
         }
     }
@@ -93,3 +110,4 @@ class BannerNotificationViewHolder(val itemView : View, val context: Context) : 
 
 
 data class NotificationListItem(val itemType : NotificationItemType, val data: Any?)
+

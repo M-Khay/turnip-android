@@ -35,6 +35,7 @@ import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
 import com.rooms.ui.zap.viewHolder.ZapType
 import com.rooms.ui.zap.worker.UploadZapWorker
+import com.rooms.util.RoomPrefsUtil
 import com.rooms.util.StorageUtils
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
@@ -136,7 +137,7 @@ open class AllZapListFragment : BaseNavFragment() {
             workManagerData.putString(PARENT_ZAP_ID, selectedZapId)
             selectedZapId = null
         }
-        workManagerData.putString("club_id", arguments?.getString("clubId") ?: "")
+        workManagerData.putString("club_id",RoomPrefsUtil.getPrimaryClubId())
         val workRequest = OneTimeWorkRequest.Builder(UploadZapWorker::class.java)
             .setInputData(workManagerData.build())
             .build()
@@ -148,7 +149,7 @@ open class AllZapListFragment : BaseNavFragment() {
                     //                        progress.
                     val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
                     if (value == 100) {
-                        allZapListViewMode.getAllZapList(arguments?.getString("clubId") ?: "")
+                        allZapListViewMode.getAllZapList(RoomPrefsUtil.getPrimaryClubId())
                     }
                 }
             }
@@ -169,8 +170,7 @@ open class AllZapListFragment : BaseNavFragment() {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             findNavController().navigate(
                 ClubDetailsFragmentDirections.actionClubDetailsFragmentToAllZapBackListFragment(
-                    data._id,
-                    clubDetails?._id!!
+                    data._id
                 )
             )
         }

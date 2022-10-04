@@ -28,3 +28,12 @@ data class InAppNotificationItem(
 ) {
     fun getTimeStampMillis() = getTimestampOfUTC(timestamp)
 }
+
+
+@Keep
+enum class NotificationType(val type : String) {
+    ZAPBACK("zapback"),
+    ZAP_REACTION("zapReaction"),
+    FOLLOW("follow"),
+    CHAT_REACTION("chatReaction")
+}

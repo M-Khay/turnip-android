@@ -238,8 +238,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             clubDetails?.let {
                 clubDetails!!.isFollowing = it.isFollowing.not()
                 updateNotificationIconVisibility(it)
-                viewModel.followClub(getSelectedClubId(),clubDetails!!.isFollowing,requireContext())
-
+                sharedViewModel.followClub(getSelectedClubId(),clubDetails!!.isFollowing,requireContext())
             }
         }
 
@@ -399,7 +398,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             }
         }
 
-        viewModel.followClubResponse.observe(viewLifecycleOwner) {
+        sharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
             when(it) {
                 is Success<Any> -> {
                     updateFollowButtonState()

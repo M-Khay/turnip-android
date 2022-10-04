@@ -396,16 +396,17 @@
         <action
             android:id="@+id/action_allZapBackListFragment_self"
             app:destination="@id/allZapBackListFragment" />
-        <argument
-            android:name="clubId"
-            app:argType="string" />
     </fragment>
 
     <fragment
         android:id="@+id/inAppNotificationsFragment"
         android:name="com.rooms.ui.inAppNotifications.InAppNotificationsFragment"
         android:label="InAppNotificationsFragment"
-        tools:layout="@layout/fragment_inapp_notifications"/>
+        tools:layout="@layout/fragment_inapp_notifications">
+        <action
+            android:id="@+id/action_inAppNotificationsFragment_to_allZapBackListFragment"
+            app:destination="@id/allZapBackListFragment" />
+    </fragment>
 
 
 </navigation>

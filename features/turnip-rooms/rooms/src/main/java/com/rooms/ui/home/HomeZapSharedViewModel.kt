@@ -17,14 +17,15 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.coroutines.CoroutineContext
 
-class HomeZapSharedViewModel (private val context: Application) : AndroidViewModel(context) {
+class HomeZapSharedViewModel(private val context: Application) : AndroidViewModel(context) {
 
     private val repository = ApiClient(context)
     private val parentJob = Job()
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
 
-   private val _zapReactionResponse: MutableLiveData<StatefulResult<ZapReactionResponse>> =
+    private var lastPostedZapId: String? = null
+    private val _zapReactionResponse: MutableLiveData<StatefulResult<ZapReactionResponse>> =
         MutableLiveData()
     val zapReactionResponse: LiveData<StatefulResult<ZapReactionResponse>> get() = _zapReactionResponse
 
@@ -32,10 +33,13 @@ class HomeZapSharedViewModel (private val context: Application) : AndroidViewMod
         MutableLiveData()
     val allReactionsOnZapResponse: LiveData<StatefulResult<AllReactionsOnZapResponse>> get() = _allReactionsOnZapResponse
 
-    fun postZapReaction(zapId: String, reactionId :String){
+    fun postZapReaction(zapId: String, reactionId: String) {
         scope.launch {
             StatefulResponseHandler(_zapReactionResponse) {
-                repository.postZapReaction(zapId, PostZapReactionRequest(ZapReactionRequest(reactionId)))
+                repository.postZapReaction(
+                    zapId,
+                    PostZapReactionRequest(ZapReactionRequest(reactionId))
+                )
             }.handleResponse(
                 context
             )
@@ -44,7 +48,7 @@ class HomeZapSharedViewModel (private val context: Application) : AndroidViewMod
     }
 
 
-    fun getAllReactionsOnZap(zapId: String){
+    fun getAllReactionsOnZap(zapId: String) {
         scope.launch {
             StatefulResponseHandler(_allReactionsOnZapResponse) {
                 repository.getAllReactionsOnZap(zapId)
@@ -55,7 +59,7 @@ class HomeZapSharedViewModel (private val context: Application) : AndroidViewMod
 
     }
 
-    fun deleteZapReaction(zapId: String){
+    fun deleteZapReaction(zapId: String) {
         scope.launch {
             StatefulResponseHandler(_zapReactionResponse) {
                 repository.deleteZapReaction(zapId)
@@ -65,4 +69,10 @@ class HomeZapSharedViewModel (private val context: Application) : AndroidViewMod
         }
 
     }
+
+    fun saveLastPostedZapId(id:String?){
+        lastPostedZapId = id
+    }
+
+    fun getLastPostedZapId()= lastPostedZapId
 }

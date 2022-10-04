@@ -38,8 +38,7 @@ object ApiConstant {
     const val CLIENT_RTMP_PUBLISH_DONE = "/api/v1/rtmp/publishdone"
 
     const val GET_UPLOAD_URL = "/api/v1/uploadUrl"
-    const val POST_ZAP_BACK = "/api/v1/zaps"
-    const val POST_NEW_ZAP = "/api/v1/zaps"
+
 
     //kyc
     const val REGISTER_KYC = "/api/v1/users/kyc"

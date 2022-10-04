@@ -47,9 +47,6 @@
         <argument
             android:name="zapId"
             app:argType="string" />
-        <argument
-            android:name="clubId"
-            app:argType="string" />
         <action
             android:id="@+id/action_homeAllZapBackListFragment_to_homeAllZapListInDepthOfZapFragment"
             app:destination="@id/homeAllZapListInDepthOfZapFragment" />

@@ -34,7 +34,6 @@ import com.google.firebase.database.DataSnapshot
 import com.rooms.network.data.zap2.*
 import com.rooms.ui.views.listeners.SwipeGestureListener
 import com.rooms.ui.views.listeners.SwipeListener
-import com.rooms.ui.zap.AllZapListFragment
 import com.rooms.util.DateTimeUtil
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
@@ -92,8 +91,8 @@ class TurnipZapbackView @JvmOverloads constructor(
             .circleCrop()
             .into(binding.userImage)
         zapBackDetails.parents?.let {
-            binding.zappedUsername.text = zapBackDetails.parents[0].userUsername
-            Glide.with(context).load(zapBackDetails.parents[0].userProfilePic)
+            binding.zappedUsername.text = zapBackDetails.parents?.get(0)?.userUsername
+            Glide.with(context).load(zapBackDetails.parents?.get(0)?.userProfilePic)
                 .circleCrop()
                 .into(binding.zappedUserImage)
         }
@@ -152,28 +151,28 @@ class TurnipZapbackView @JvmOverloads constructor(
     }
 
     private fun drawOriginalZap(zapBackDetails: ZapBackDetails) {
-        if (zapBackDetails.parents[0].deleted == true) {
+        if (zapBackDetails.parents?.get(0)?.deleted == true) {
             Glide.with(context).load(R.drawable.ic_deleted_zap_back)
                 .transform(RoundedCorners(48))
                 .into(binding.imageOriginalZap)
         } else {
-            when (zapBackDetails.parents[0].contentType) {
+            when (zapBackDetails.parents?.get(0)?.contentType) {
                 ZapContentType.IMAGE.value -> {
                     binding.VideoOriginalView.visibility = View.GONE
                     binding.ThumbnailImageOriginalZapView.visibility = View.GONE
                     binding.imageOriginalZap.visibility = View.VISIBLE
-                    Glide.with(context).load(zapBackDetails.parents[0].fileUrl)
+                    Glide.with(context).load(zapBackDetails.parents?.get(0)?.fileUrl)
                         .transform(CenterCrop(), RoundedCorners(48))
                         .thumbnail(
                             Glide.with(context)
-                                .load(zapBackDetails.parents[0].fileThumbnailUrl)
+                                .load(zapBackDetails.parents?.get(0)?.fileThumbnailUrl)
                                 .priority(Priority.IMMEDIATE)
                                 .transform(BlurTransformation(22), CenterCrop(), RoundedCorners(48))
                         )
                         .into(binding.imageOriginalZap)
                 }
                 ZapContentType.VIDEO.value -> {
-                    Glide.with(context).load(zapBackDetails.parents[0].fileUrl)
+                    Glide.with(context).load(zapBackDetails.parents?.get(0)?.fileUrl)
                         .transform(CenterCrop(), RoundedCorners(48))
                         .into(binding.ThumbnailImageOriginalZapView)
                     binding.ThumbnailImageOriginalZapView.visibility = View.VISIBLE
@@ -537,10 +536,6 @@ class TurnipZapbackView @JvmOverloads constructor(
         const val ZAP_BACK_SELECTED = 0
         const val ORIGINAL_ZAP_SELECTED = 1
 
-        @JvmStatic
-        fun newInstance() =
-            AllZapListFragment().apply {
-            }
     }
 
     override fun onSwipeLeft() {

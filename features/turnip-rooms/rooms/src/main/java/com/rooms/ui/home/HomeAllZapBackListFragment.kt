@@ -93,7 +93,7 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
                     if (value == 100) {
                         findNavController().navigate(
                             HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentSelf3(
-                                selectedZap?._id!!, selectedZap?.clubId!!
+                                selectedZap?._id!!
                             )
                         )
                     }
@@ -275,7 +275,7 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
             if (arguments.zapId != data._id)
                 findNavController().navigate(
                     HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentSelf3(
-                        data._id, data.clubId
+                        data._id
                     )
                 )
 
@@ -352,7 +352,7 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
         fun newInstance() =
             HomeAllZapBackListFragment()
 
-        const val TAG = "HomeAllZapBackListFragment"
+        const val TAG = "HomeAllZapBackList"
     }
 
 

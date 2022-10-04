@@ -477,10 +477,19 @@
         <item name="android:fontFamily">@font/space_semibold</item>
     </style>
 
+    <style name="RubikMedium14spTurnipGreyDarkest" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipGreyDarkest</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/fourteen_sp</item>
+        <item name="android:fontFamily">@font/rubik_medium</item>
+    </style>
+
     <style name="RubikMedium14spTurnipWhite" parent="SpaceSemiBold14spTurnipWhite">
         <item name="android:fontFamily">@font/rubik_medium</item>
         <item name="fontWeight">500</item>
     </style>
+
 
     <style name="SpaceBold18spGreyDarkest" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipGreyDarkest</item>
@@ -651,6 +660,15 @@
         <item name="android:fontWeight">400</item>
         <item name="android:lineHeight">@dimen/sixteen_dp</item>
     </style>
+    <style name="Rubik12spWhiteMediumNormal" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipWhite</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/twelve_sp</item>
+        <item name="android:fontFamily">@font/rubik_regular</item>
+        <item name="android:fontWeight">400</item>
+        <item name="android:lineHeight">@dimen/sixteen_dp</item>
+    </style>
 
     <style name="RubikMedium8spWhite" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipWhite</item>
@@ -677,7 +695,6 @@
  <style name="Rubik10spWhiteNormal" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipWhite</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/ten_sp</item>
         <item name="android:fontFamily">@font/rubik_regular</item>
     </style>

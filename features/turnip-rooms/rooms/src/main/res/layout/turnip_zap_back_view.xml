@@ -209,7 +209,7 @@
 
                 <TextView
                     android:id="@+id/date"
-                    style="@style/Rubik12spGreyMediumNormal"
+                    style="@style/Rubik12spWhiteMediumNormal"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:elevation="5dp"

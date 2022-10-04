@@ -83,7 +83,7 @@ class HomeAllZapListInDepthOfZapFragment : BaseNavFragment() {
                         if (value == 100) {
                             findNavController().navigate(
                                 HomeAllZapListInDepthOfZapFragmentDirections.actionHomeAllZapListInDepthOfZapFragmentToHomeAllZapBackListFragment(
-                                    selectedZap?._id!!, selectedZap?.clubId!!
+                                    selectedZap?._id!!
                                 )
                             )
                         }
@@ -274,7 +274,7 @@ class HomeAllZapListInDepthOfZapFragment : BaseNavFragment() {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             findNavController().navigate(
                 HomeAllZapListInDepthOfZapFragmentDirections.actionHomeAllZapListInDepthOfZapFragmentToHomeAllZapBackListFragment(
-                    data._id, data.clubId
+                    data._id
                 )
             )
 

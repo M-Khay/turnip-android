@@ -6,8 +6,7 @@
     android:paddingTop="@dimen/sixteen_dp"
     android:paddingEnd="@dimen/sixteen_dp"
     android:paddingStart="@dimen/sixteen_dp"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    tools:context="com.rooms.ui.zap.AllZapListFragment">
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <ImageView
         android:id="@+id/exit"

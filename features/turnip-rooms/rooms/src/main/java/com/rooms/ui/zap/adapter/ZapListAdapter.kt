@@ -58,12 +58,14 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                     if (viewOriginalZapListener != null && identifier == ZapViewClickableIdentifiers.ViewOriginal.name) {
                         if (getItem(zapPosition) is ZapBackDetails) {
 
-                            val item = (getItem(zapPosition) as ZapBackDetails).parents[0]
-                            viewOriginalZapListener?.onItemClick(
-                                view,
-                                zapPosition,
-                                item
-                            )
+                            val item = (getItem(zapPosition) as ZapBackDetails).parents?.get(0)
+                            item?.let {
+                                viewOriginalZapListener?.onItemClick(
+                                    view,
+                                    zapPosition,
+                                    item
+                                )
+                            }
                         }
                     }
                     if (viewZapBackClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapOptions.name) {
@@ -123,7 +125,8 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                 this.topReactions = emptyList()
                 this.userReaction = UserZapReaction()
             }
-            holderOriginal.setEmojiReaction(zapList.elementAt(position)?.reactions ?: emptyZapReactions,
+            holderOriginal.setEmojiReaction(zapList.elementAt(position)?.reactions
+                ?: emptyZapReactions,
                 { view, reactionPosition, reactionKey ->
                     val zapPosition = holderOriginal.bindingAdapterPosition
                     val userReactionId: String? =
@@ -215,8 +218,8 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
     }
 
     fun addNextPageZapList(zapList: List<ZapDetails>) {
-        this.zapList.addAll( zapList)
-        notifyItemInserted(this.zapList.size-zapList.size)
+        this.zapList.addAll(zapList)
+        notifyItemInserted(this.zapList.size - zapList.size)
     }
 
     fun updateZap(zap: ZapDetails) {

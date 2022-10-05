@@ -6,6 +6,7 @@ import com.example.tunrip_mqtt.VERSION
 
 @Keep
 data class ChatData(val type: ChatUpdateType,
+                    val userId: String?,
                     val profileId: String?,
                     val displayName: String?,
                     val profilePic: String?,

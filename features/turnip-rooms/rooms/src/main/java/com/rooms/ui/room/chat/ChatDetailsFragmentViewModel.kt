@@ -269,6 +269,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 roomID,
                 ChatData(
                     MessageType.from(roomChatMessage.type).toChatUpdateType(),
+                    RoomPrefsUtil.getPrimaryClubId(),
                     roomChatMessage.senderId,
                     roomChatMessage.sender,
                     roomChatMessage.profilePic,

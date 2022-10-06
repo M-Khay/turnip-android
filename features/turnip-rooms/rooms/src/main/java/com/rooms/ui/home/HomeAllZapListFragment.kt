@@ -1,10 +1,11 @@
 package com.rooms.ui.home
 
-import android.Manifest
 import android.app.Activity
 import android.graphics.Canvas
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -22,14 +23,15 @@ import com.anggrayudi.storage.file.mimeType
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
-import com.esafirm.imagepicker.features.*
+import com.esafirm.imagepicker.features.ImagePickerLauncher
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
+import com.example.turnip_media_creator.api.MediaCreatorAPI
 import com.rooms.network.data.zap.AllReactionsOnZapResponse
 import com.rooms.network.data.zap.UsersZapReaction
 import com.rooms.network.data.zap.ZapListForHome
-import com.rooms.network.data.zap2.ZapDetails
-import com.rooms.network.data.zap2.reaction.ZapReactionResponse
+import com.rooms.network.data.zap.ZapDetails
+import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.FEED_TYPE
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
@@ -44,11 +46,11 @@ import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.util.RoomPrefsUtil
 import com.rooms.util.StorageUtils
+import com.rooms.util.StorageUtils.getImageIdForPath
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
-import com.example.turnip_media_creator.api.MediaCreatorAPI
 import com.rooms.util.RoomCommonUtil
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
@@ -78,7 +80,6 @@ class HomeAllZapListFragment : BaseNavFragment() {
             "video/x-msvideo",
             "video/x-ms-wmv"
         )
-
         val workManager = WorkManager.getInstance(requireContext())
         val workManagerData: Data.Builder = Data.Builder()
         if (mimeTypes.contains(file?.mimeType)) {
@@ -105,14 +106,16 @@ class HomeAllZapListFragment : BaseNavFragment() {
             .observe(this.viewLifecycleOwner) { workInfo ->
                 if (workInfo != null) {
                     val progress = workInfo.progress
-                    //                        progress.
                     val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
+                    val postedZapID = progress.getString(UploadZapWorker.POSTED_ZAP_ID)
+                    Log.d("PostedZapDetails", "$value $postedZapID")
                     if (value == 100) {
+                        homeZapSharedViewModel.saveLastPostedZapId(postedZapID)
+                        zapPostedContainer.visibility = View.VISIBLE
+                        Handler(Looper.getMainLooper()).postDelayed({
+                            zapPostedContainer?.visibility = View.GONE
+                        }, 3000)
                         forceRefresh = true
-                        allZapListViewMode.getAllZapList(
-                            arguments?.getSerializable(FEED_TYPE)?.let {
-                                it as ZapFeedType
-                            } ?: ZapFeedType.HOME)
                     }
                 }
             }
@@ -141,11 +144,6 @@ class HomeAllZapListFragment : BaseNavFragment() {
                 val position = viewHolder.layoutPosition
                 itemTouchHelper?.attachToRecyclerView(null)
                 itemTouchHelper?.attachToRecyclerView(rvZaps)
-
-                Log.d("Zappppp", "swiped : $direction ")
-//                Handler(Looper.getMainLooper()).postDelayed(
-//                    {
-//                rvZaps.stopScroll()
                 val vh = rvZaps.findViewHolderForAdapterPosition(position)
                 when (direction) {
                     ItemTouchHelper.LEFT -> {
@@ -159,11 +157,6 @@ class HomeAllZapListFragment : BaseNavFragment() {
                         }
                     }
                 }
-//                viewHolder?.itemView?.rootView?.performClick()
-
-//            }, 5000
-//                )
-
             }
 
             override fun onChildDraw(
@@ -175,7 +168,6 @@ class HomeAllZapListFragment : BaseNavFragment() {
                 actionState: Int,
                 isCurrentlyActive: Boolean
             ) {
-
                 super.onChildDraw(
                     c,
                     recyclerView,
@@ -185,8 +177,6 @@ class HomeAllZapListFragment : BaseNavFragment() {
                     actionState,
                     true
                 )
-                val itemView: View = viewHolder.itemView
-
             }
 
 
@@ -227,7 +217,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
         }
         itemTouchHelper = ItemTouchHelper(touchHelperCallback)
         itemTouchHelper?.attachToRecyclerView(rvZaps)
-        allZapListViewMode.getAllZapList(arguments?.getSerializable(FEED_TYPE)?.let {
+        allZapListViewMode.getFreshZapList(arguments?.getSerializable(FEED_TYPE)?.let {
             it as ZapFeedType
         } ?: ZapFeedType.HOME)
         setupViews()
@@ -242,14 +232,28 @@ class HomeAllZapListFragment : BaseNavFragment() {
             .into(ivProfile as ImageView)
     }
 
-    override fun onResume() {
-        super.onResume()
-        //allZapListViewMode.getAllZapList(arguments?.getString("clubId") ?: "")
-        // rvZaps.smoothScrollBy(0, 2)
-    }
-
+    private val intentLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                val uri = result.data?.getStringExtra("uri")
+                Log.d(TAG, "uri: $uri")
+                uri?.let {
+                    selectedMedia = Image(getImageIdForPath(it), "zaps_file2", it)
+                    onImageSelected()
+                }
+            }
+        }
 
     private fun wireListener() {
+        zapPostedContainer.setOnClickListener {
+            homeZapSharedViewModel.getLastPostedZapId()?.let {
+                findNavController().navigate(
+                    HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapBackListFragment(
+                        it
+                    )
+                )
+            }
+        }
         ivProfile.setOnClickListener {
             findNavController().navigate(R.id.action_homeAllZapListFragment_to_profileFragment)
         }
@@ -259,7 +263,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
 
         zap_list_swipe_container.setOnRefreshListener {
             forceRefresh = true
-            allZapListViewMode.getAllZapList(arguments?.getSerializable(FEED_TYPE)?.let {
+            allZapListViewMode.getFreshZapList(arguments?.getSerializable(FEED_TYPE)?.let {
                 it as ZapFeedType
             } ?: ZapFeedType.HOME)
         }
@@ -268,9 +272,13 @@ class HomeAllZapListFragment : BaseNavFragment() {
             rvZaps.addOnScrollListener(object : RecyclerView.OnScrollListener() {
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                     super.onScrolled(recyclerView, dx, dy)
-                    if (((rvZaps.layoutManager as LinearLayoutManager).findLastVisibleItemPosition() == allZapListViewMode.getLastFetchedZapListSize() - 2) && isFetchingMoreZaps.not()) {
+                    val visibleItemCount = rvZaps.layoutManager?.childCount
+                    val pastVisibleItem =
+                        (rvZaps.layoutManager as LinearLayoutManager).findFirstCompletelyVisibleItemPosition()
+                    val total = adapter?.itemCount!!
+                    if (((rvZaps.layoutManager as LinearLayoutManager).findLastVisibleItemPosition() == total - 2) && isFetchingMoreZaps.not()) {
                         isFetchingMoreZaps = true
-                        allZapListViewMode.fetchMoreZaps(
+                        allZapListViewMode.getMoreZapsForExistingZapList(
                             arguments?.getSerializable(FEED_TYPE)?.let {
                                 it as ZapFeedType
                             } ?: ZapFeedType.HOME)
@@ -278,6 +286,11 @@ class HomeAllZapListFragment : BaseNavFragment() {
                 }
             })
         }
+    }
+
+    fun launchZapMediaCreator() {
+        TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)
+            ?.launchZapMediaCreator(intentLauncher, requireActivity())
     }
 
     private fun wireObserver() {
@@ -291,7 +304,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
                     zap_list_swipe_container.isRefreshing = false
                     rvZaps.pauseAllVideoPlayer()
                     rvZaps.resetVideoPlayer()
-                    val zapListViewUpdated = (rvZaps.adapter as ZapListAdapter).setZapList(
+                    val zapListViewUpdated = (rvZaps.adapter as ZapListAdapter).setFreshZapList(
                         it.data.data.zaps,
                         forceRefresh
                     )
@@ -333,7 +346,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
             when (it) {
                 is Success<ResponseBody> -> {
                     forceRefresh = true
-                    allZapListViewMode.getAllZapList(arguments?.getSerializable(FEED_TYPE)?.let {
+                    allZapListViewMode.getFreshZapList(arguments?.getSerializable(FEED_TYPE)?.let {
                         it as ZapFeedType
                     } ?: ZapFeedType.HOME)
                 }
@@ -388,11 +401,9 @@ class HomeAllZapListFragment : BaseNavFragment() {
 
     private val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-
             findNavController().navigate(
                 HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapBackListFragment(
                     data._id,
-                    RoomPrefsUtil.getPrimaryClubId()
                 )
             )
         }
@@ -477,21 +488,21 @@ class HomeAllZapListFragment : BaseNavFragment() {
         }
     }
 
-    private val intentLauncher =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode == Activity.RESULT_OK) {
-                val uri = result.data?.getStringExtra("uri")
-                android.util.Log.d(TAG, "uri: $uri")
-                uri?.let {
-                    selectedMedia = Image(StorageUtils.getImageIdForPath(it),"zaps_file2",it)
-                    onImageSelected()
-                }
-            }
-        }
-
-    fun launchZapMediaCreator() {
-        TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)?.launchZapMediaCreator(intentLauncher,requireActivity())
-    }
+//    private val intentLauncher =
+//        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+//            if (result.resultCode == Activity.RESULT_OK) {
+//                val uri = result.data?.getStringExtra("uri")
+//                android.util.Log.d(TAG, "uri: $uri")
+//                uri?.let {
+//                    selectedMedia = Image(StorageUtils.getImageIdForPath(it),"zaps_file2",it)
+//                    onImageSelected()
+//                }
+//            }
+//        }
+//
+//    fun launchZapMediaCreator() {
+//        TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)?.launchZapMediaCreator(intentLauncher,requireActivity())
+//    }
 
     companion object {
         @JvmStatic

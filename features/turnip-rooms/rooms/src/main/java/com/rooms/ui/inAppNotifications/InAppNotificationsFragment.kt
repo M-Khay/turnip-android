@@ -151,7 +151,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
                 if (data.type ==  NotificationType.ZAPBACK.type || data.type == NotificationType.ZAP_REACTION.type) {
                     findNavController().navigate(InAppNotificationsFragmentDirections.actionInAppNotificationsFragmentToAllZapBackListFragment(data.zapId!!))
                 } else if (data.type == NotificationType.FOLLOW.type) {
-                    sharedViewModel.followClub(data.profileList[0].profileId,true,requireContext())
+                    sharedViewModel.followClub(data.profileList[0].profileId,data.profileList[0].followed.not(),requireContext())
                 }
             }
             notifications_rv.adapter = adapter

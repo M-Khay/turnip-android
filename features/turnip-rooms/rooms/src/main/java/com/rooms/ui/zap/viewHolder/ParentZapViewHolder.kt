@@ -5,9 +5,9 @@ import androidx.databinding.ViewDataBinding
 import androidx.databinding.library.baseAdapters.BR
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.PlayerView
-import com.rooms.network.data.zap2.ZapDetails
-import com.rooms.network.data.zap2.ZapReactions
-import com.rooms.network.data.zap2.reaction.ZapEmojiReactionListView
+import com.rooms.network.data.zap.ZapDetails
+import com.rooms.network.data.zap.ZapReactions
+import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.zap.ZapViewClickableIdentifiers
 import com.rooms.ui.zap.widgets.TurnipParentZapView
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter

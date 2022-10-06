@@ -9,7 +9,6 @@ import com.rooms.network.data.clubsettings.UpdateClubBannerRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.clubdetail.FollowRequestBody
-import com.rooms.network.data.clubsettings.*
 import com.rooms.network.data.createroom.CreateRoomResponse
 import com.rooms.network.data.donation.GetDonationResponse
 import com.rooms.network.data.donation.SendDonationRequest
@@ -32,8 +31,8 @@ import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.data.zap.*
-import com.rooms.network.data.zap2.reaction.ZapReactionResponse
-import com.rooms.network.data.zap2.reaction.PostZapReactionRequest
+import com.rooms.network.data.zap.reaction.ZapReactionResponse
+import com.rooms.network.data.zap.reaction.PostZapReactionRequest
 import com.rooms.network.remote.ApiConstant.FOLLOW_CLUB
 import com.rooms.network.remote.data.*
 import com.rooms.network.reportUser.ReportUserRequest
@@ -278,14 +277,14 @@ interface ApiService {
     )
             : Response<ChatImageUploadUrlResponse>
 
-    @GET(gg.turnip.streamer.network.remote.ApiConstant.GET_UPLOAD_URL)
+    @GET(ApiConstant.GET_UPLOAD_URL)
     suspend fun getUploadUrl(
         @Query("mimeType") mimeType: String,
         @Query("size") size: Long,
         @Query("reason") reason: String
     ): Response<GetOverlayUrlResponse>
 
-    @GET(gg.turnip.streamer.network.remote.ApiConstant.GET_UPLOAD_URL)
+    @GET(ApiConstant.GET_UPLOAD_URL)
     suspend fun getUploadUrlForClubImage(
         @Query("mimeType") mimeType: String,
         @Query("size") size: Long,
@@ -294,7 +293,7 @@ interface ApiService {
 
     ): Response<GetOverlayUrlResponse>
 
-    @GET(gg.turnip.streamer.network.remote.ApiConstant.GET_UPLOAD_URL)
+    @GET(ApiConstant.GET_UPLOAD_URL)
     suspend fun getUploadUrlForRoomImage(
         @Query("mimeType") mimeType: String,
         @Query("size") size: Long,
@@ -302,7 +301,7 @@ interface ApiService {
         @Query("roomId") roomId: String
     ): Response<GetOverlayUrlResponse>
 
-    @GET(gg.turnip.streamer.network.remote.ApiConstant.GET_UPLOAD_URL)
+    @GET(ApiConstant.GET_UPLOAD_URL)
     suspend fun getUploadUrlForZapBack(
         @Query("mimeType") mimeType: String,
         @Query("size") size: Long,
@@ -310,15 +309,15 @@ interface ApiService {
         @Query("clubId") roomId: String
     ): Response<ZapImageUploadUrlResponse>
 
-    @POST(gg.turnip.streamer.network.remote.ApiConstant.POST_ZAP_BACK)
+    @POST(ApiConstant.POST_ZAP_BACK)
     suspend fun postZapBack(
         @Body postZapBackRequest: PostZapBackRequest
-    ): Response<ResponseBody>
+    ): Response<PostZapBackResponse>
 
-    @POST(gg.turnip.streamer.network.remote.ApiConstant.POST_NEW_ZAP)
+    @POST(ApiConstant.POST_NEW_ZAP)
     suspend fun postNewZap(
         @Body postNewZapRequest: PostNewZapRequest
-    ): Response<ResponseBody>
+    ): Response<PostNewZapResponse>
 
     @PUT
     suspend fun uploadImageChat(

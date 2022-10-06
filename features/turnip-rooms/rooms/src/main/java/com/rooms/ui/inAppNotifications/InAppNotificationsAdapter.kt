@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.content.res.ResourcesCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
@@ -98,25 +99,20 @@ class FollowNotificationViewHolder(
                 .transform(CircleCrop())
                 .into(itemView.findViewById(R.id.user_image))
 
-
-
             val followBtn = itemView.findViewById<TextView>(R.id.follow_btn)
-            if (profile.followed.not()) {
                 followBtn.setOnClickListener {
                     itemClickListener.onItemClick(itemView,0,data)
                 }
-            }
 
             if (profile.followed) {
                 followBtn.setTextColor(context.resources.getColor(R.color.turnipWhite))
                 followBtn.text = context.getText(R.string.following)
-                followBtn.background = context.resources.getDrawable(R.drawable.background_rounded_corner_gray_black_14dp)
+                followBtn.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_rounded_corner_gray_black_14dp,null)
             } else {
                 followBtn.setTextColor(context.resources.getColor(R.color.turnipGreyDarkest))
                 followBtn.text = context.getText(R.string.follow_back )
-                followBtn.background = context.resources.getDrawable(R.drawable.background_rounded_corner_white_14dp)
+                followBtn.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_rounded_corner_white_14dp,null)
             }
-
             itemView.findViewById<TextView>(R.id.time_passed).text = UiUtil.getTimeElapsedInString(data.timestamp)
 
         }

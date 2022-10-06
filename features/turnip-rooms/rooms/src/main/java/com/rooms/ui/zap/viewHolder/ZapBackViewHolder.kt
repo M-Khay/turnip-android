@@ -5,17 +5,14 @@ import androidx.databinding.ViewDataBinding
 import androidx.databinding.library.baseAdapters.BR
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.PlayerView
-import com.rooms.network.data.zap2.ZapDetails
-import com.rooms.network.data.zap2.ZapReactions
-import com.rooms.network.data.zap2.reaction.ZapEmojiReactionListView
+import com.rooms.network.data.zap.ZapDetails
+import com.rooms.network.data.zap.ZapReactions
+import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.zap.widgets.TurnipZapbackView
 import com.rooms.ui.zap.ZapViewClickableIdentifiers
-import com.rooms.ui.zap.adapter.OnZapReactionClickListener
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
-import gg.turnip.chat.ui.data.Reactions
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
-import gg.turnip.chat.ui.widgets.EmojiReactionListView
 import kotlinx.android.synthetic.main.turnip_zap_back_view.view.*
 
 

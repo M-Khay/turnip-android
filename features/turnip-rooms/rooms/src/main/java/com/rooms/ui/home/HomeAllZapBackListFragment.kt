@@ -15,18 +15,17 @@ import androidx.work.Data
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import com.anggrayudi.storage.file.mimeType
-import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
 import com.example.turnip_media_creator.api.MediaCreatorAPI
 import com.rooms.network.data.zap.AllReactionsOnZapResponse
 import com.rooms.network.data.zap.AllZapBackListResponse
 import com.rooms.network.data.zap.UsersZapReaction
-import com.rooms.network.data.zap2.reaction.ZapReactionResponse
-import com.rooms.network.data.zap2.ParentZapDetails
-import com.rooms.network.data.zap2.ZapBackDetails
-import com.rooms.network.data.zap2.ZapDetails
-import com.rooms.network.data.zap2.ZapHeaderDetails
+import com.rooms.network.data.zap.reaction.ZapReactionResponse
+import com.rooms.network.data.zap.ParentZapDetails
+import com.rooms.network.data.zap.ZapBackDetails
+import com.rooms.network.data.zap.ZapDetails
+import com.rooms.network.data.zap.ZapHeaderDetails
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
@@ -93,7 +92,7 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
                     if (value == 100) {
                         findNavController().navigate(
                             HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentSelf3(
-                                selectedZap?._id!!, selectedZap?.clubId!!
+                                selectedZap?._id!!
                             )
                         )
                     }
@@ -187,7 +186,7 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
                         originalZapDetails.reactions = it.reactions
                         allZapBackList.add(originalZapDetails)
                     }
-                    (rvZaps.adapter as ZapListAdapter).setZapList(allZapBackList,forceRefresh)
+                    (rvZaps.adapter as ZapListAdapter).setFreshZapList(allZapBackList,forceRefresh)
                     forceRefresh = false
                     rvZaps.smoothScrollBy(0, 5)
                 }
@@ -275,7 +274,7 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
             if (arguments.zapId != data._id)
                 findNavController().navigate(
                     HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentSelf3(
-                        data._id, data.clubId
+                        data._id
                     )
                 )
 
@@ -352,7 +351,7 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
         fun newInstance() =
             HomeAllZapBackListFragment()
 
-        const val TAG = "HomeAllZapBackListFragment"
+        const val TAG = "HomeAllZapBackList"
     }
 
 

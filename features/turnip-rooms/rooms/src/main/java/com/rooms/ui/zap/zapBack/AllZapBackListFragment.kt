@@ -19,10 +19,10 @@ import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
 import com.rooms.network.data.zap.AllZapBackListResponse
-import com.rooms.network.data.zap2.ParentZapDetails
-import com.rooms.network.data.zap2.ZapBackDetails
-import com.rooms.network.data.zap2.ZapDetails
-import com.rooms.network.data.zap2.ZapHeaderDetails
+import com.rooms.network.data.zap.ParentZapDetails
+import com.rooms.network.data.zap.ZapBackDetails
+import com.rooms.network.data.zap.ZapDetails
+import com.rooms.network.data.zap.ZapHeaderDetails
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
@@ -181,7 +181,7 @@ class AllZapBackListFragment : BaseNavFragment() {
                         originalZapDetails.timestamp = it.timestamp
                         allZapBackList.add(originalZapDetails)
                     }
-                    (rvZaps.adapter as ZapListAdapter).setZapList(allZapBackList)
+                    (rvZaps.adapter as ZapListAdapter).setFreshZapList(allZapBackList)
                 }
             }
         }

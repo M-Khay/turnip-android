@@ -1,63 +1,93 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/zap_list_swipe_container"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
 
 
-<androidx.constraintlayout.widget.ConstraintLayout
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/turnipGreyNewDarkest"
-    tools:context="com.rooms.ui.zap.AllZapListFragment">
-
-    <ImageView
-        android:layout_width="@dimen/eighty_eight_dp"
-        android:layout_height="@dimen/thirty_two_dp"
-        android:layout_marginTop="@dimen/twenty_dp"
-        android:id="@+id/logo_header"
-        android:layout_marginStart="@dimen/sixteen_dp"
-        android:src="@drawable/turnip_logo_header"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        />
-
-    <ImageView
-        android:id="@+id/ivProfile"
-        android:layout_width="@dimen/forty_dp"
-        android:layout_height="@dimen/forty_dp"
-        android:layout_marginTop="@dimen/sixteen_dp"
-        android:layout_marginEnd="@dimen/sixteen_dp"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/ic_profile_placeholder" />
-
-    <com.rooms.ui.views.recyclerView.TPRecyclerView
-        android:id="@+id/rvZaps"
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginStart="@dimen/sixteen_dp"
-        android:layout_marginTop="@dimen/twenty_dp"
-        android:layout_marginEnd="@dimen/sixteen_dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/logo_header" />
-
-    <ImageView
-        android:id="@+id/createZapFAB"
-        android:layout_width="wrap_content"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/twenty_four_dp"
-        android:src="@drawable/ic_create_zap"
-        />
+        android:layout_height="match_parent"
+        android:background="@color/turnipGreyNewDarkest">
 
 
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <ImageView
+            android:id="@+id/logo_header"
+            android:layout_width="@dimen/eighty_eight_dp"
+            android:layout_height="@dimen/thirty_two_dp"
+            android:layout_marginStart="@dimen/sixteen_dp"
+            android:layout_marginTop="@dimen/twenty_dp"
+            android:src="@drawable/turnip_logo_header"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageView
+            android:id="@+id/ivProfile"
+            android:layout_width="@dimen/forty_dp"
+            android:layout_height="@dimen/forty_dp"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:layout_marginEnd="@dimen/sixteen_dp"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/ic_profile_placeholder" />
+
+
+        <com.rooms.ui.views.recyclerView.TPRecyclerView
+            android:id="@+id/rvZaps"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginStart="@dimen/sixteen_dp"
+            android:layout_marginTop="@dimen/twenty_dp"
+            android:layout_marginEnd="@dimen/sixteen_dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/logo_header" />
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/zapPostedContainer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:background="@drawable/button_white_bg_rounded_16"
+            android:padding="@dimen/ten_dp"
+            android:layout_marginTop="@dimen/four_dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/rvZaps">
+
+            <ImageView
+                android:id="@+id/ivZapPosted"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:src="@drawable/ic_zap_icon_active"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <TextView
+                android:id="@+id/tvZapPosted"
+                android:layout_width="wrap_content"
+                android:layout_marginStart="@dimen/eight_dp"
+                android:layout_height="wrap_content"
+                style="@style/RubikMedium14spTurnipGreyDarkest"
+                android:text="You Posted a zap"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toEndOf="@id/ivZapPosted"
+                app:layout_constraintTop_toTopOf="parent" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+        <ImageView
+            android:id="@+id/createZapFAB"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/twenty_four_dp"
+            android:src="@drawable/ic_create_zap"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

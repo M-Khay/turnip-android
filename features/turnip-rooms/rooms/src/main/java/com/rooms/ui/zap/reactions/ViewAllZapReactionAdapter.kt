@@ -11,7 +11,7 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.example.rooms_ui.R
 import com.rooms.network.data.zap.UsersZapReaction
-import gg.turnip.chat.ui.util.ZapReactionUtil.ZapReactionMap
+import com.rooms.util.ZapReactionUtil.ZapReactionMap
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.item_view_all_zap_reaction_list.view.*

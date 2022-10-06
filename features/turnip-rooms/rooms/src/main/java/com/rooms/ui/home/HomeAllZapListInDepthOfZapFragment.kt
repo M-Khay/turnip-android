@@ -18,9 +18,9 @@ import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
 import com.rooms.network.data.zap.AllZapInDepthOfZapResponse
-import com.rooms.network.data.zap2.ParentZapDetails
-import com.rooms.network.data.zap2.ZapDetails
-import com.rooms.network.data.zap2.ZapHeaderDetails
+import com.rooms.network.data.zap.ParentZapDetails
+import com.rooms.network.data.zap.ZapDetails
+import com.rooms.network.data.zap.ZapHeaderDetails
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
@@ -84,7 +84,7 @@ class HomeAllZapListInDepthOfZapFragment : BaseNavFragment() {
                         if (value == 100) {
                             findNavController().navigate(
                                 HomeAllZapListInDepthOfZapFragmentDirections.actionHomeAllZapListInDepthOfZapFragmentToHomeAllZapBackListFragment(
-                                    selectedZap?._id!!, selectedZap?.clubId!!
+                                    selectedZap?._id!!
                                 )
                             )
                         }
@@ -175,7 +175,7 @@ class HomeAllZapListInDepthOfZapFragment : BaseNavFragment() {
                             allZapBackList.add(originalZapDetails)
                         }
                     }
-                    (rvZaps.adapter as ZapListAdapter).setZapList(allZapBackList)
+                    (rvZaps.adapter as ZapListAdapter).setFreshZapList(allZapBackList)
                     rvZaps.smoothScrollBy(0,1)
                 }
             }
@@ -275,7 +275,7 @@ class HomeAllZapListInDepthOfZapFragment : BaseNavFragment() {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             findNavController().navigate(
                 HomeAllZapListInDepthOfZapFragmentDirections.actionHomeAllZapListInDepthOfZapFragmentToHomeAllZapBackListFragment(
-                    data._id, data.clubId
+                    data._id
                 )
             )
 

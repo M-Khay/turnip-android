@@ -33,6 +33,7 @@ class UploadZapWorker(
     companion object {
         const val TAG = "UploadZapWorker"
         const val ARG_PROGRESS = "zap_upload_progress"
+        const val POSTED_ZAP_ID = "posted_zap_id"
         const val ARG_WORK_TYPE = "work_type"
         const val CLUB_ID = "club_id"
         const val PARENT_ZAP_ID = "parent_zap_id"
@@ -83,8 +84,8 @@ class UploadZapWorker(
         val notification = notificationBuilder.build()
         val foregroundInfo = ForegroundInfo(FileDownloadWorker.NOTIFICATION_ID, notification)
         setForeground(foregroundInfo)
-        when(contentType){
-            "video"->{
+        when (contentType) {
+            "video" -> {
                 result = scope.async {
                     getUploadUrlForzap(
                         appContext,
@@ -92,7 +93,7 @@ class UploadZapWorker(
                     )
                 }
             }
-            "image"->{
+            "image" -> {
                 result = scope.async {
                     getUploadUrlForzap(
                         appContext,
@@ -122,9 +123,9 @@ class UploadZapWorker(
                 response?.let {
                     Log.d("uploadZapWorker", it.toString())
                     val bitmap = fileUri
-                    var thumbnailBitmapFile : File? =null
-                    when(contentType){
-                        "video"->{
+                    var thumbnailBitmapFile: File? = null
+                    when (contentType) {
+                        "video" -> {
                             val highResThumbnailBitmapFile =
                                 ThumbnailUtils.createVideoThumbnail(
                                     fileUri!!,
@@ -146,13 +147,18 @@ class UploadZapWorker(
 //                             thumbnailBitmapFile =
 //                                RoomMediaUtil.scaleBitmap(Uri.parse(highResThumbnailBitmapFile!!), 1024 * 8, appContext)
                         }
-                        "image"->{
+                        "image" -> {
                             thumbnailBitmapFile =
                                 RoomMediaUtil.scaleBitmap(Uri.parse(bitmap!!), 1024 * 8, appContext)
                             imageUploadResult = scope.async {
                                 uploadImage(
                                     it.data?.uploadUrl ?: "",
-                                    File(RoomMediaUtil.getFilePath(Uri.parse(bitmap!!), appContext)),
+                                    File(
+                                        RoomMediaUtil.getFilePath(
+                                            Uri.parse(bitmap!!),
+                                            appContext
+                                        )
+                                    ),
                                     appContext
                                 )
                             }
@@ -181,7 +187,7 @@ class UploadZapWorker(
                             postZapBack(
                                 PostZapBackRequest(
                                     PostZapBackRequestBody(
-                                        contentType?:"",
+                                        contentType ?: "",
                                         it.data?.uploadUrl?.split("?")?.get(0),
                                         it.data?.uploadUrlThumbnail?.split("?")?.get(0),
                                         parentZapId = parentZapId
@@ -193,7 +199,7 @@ class UploadZapWorker(
                             postNewZap(
                                 PostNewZapRequest(
                                     PostNewZapRequestBody(
-                                        contentType?:"",
+                                        contentType ?: "",
                                         fileUrl = it.data?.uploadUrl?.split("?")?.get(0),
                                         fileThumbnailUrl = it.data?.uploadUrlThumbnail?.split("?")
                                             ?.get(0)
@@ -212,24 +218,30 @@ class UploadZapWorker(
     }
 
     private suspend fun postZapBack(postZapBackRequest: PostZapBackRequest, context: Context) {
-        val data = ResponseHandler(
+        val zapBackResponse = ResponseHandler(
             repository.postZapBack(
                 postZapBackRequest
             )
         ).handleResponse(context)
-        val lastUpdate = workDataOf(ARG_PROGRESS to 100)
+        val data = zapBackResponse as PostZapBackResponse
+        data.let {
+            val lastUpdate = workDataOf(ARG_PROGRESS to 100, POSTED_ZAP_ID to it.data._id)
+            setProgress(lastUpdate)
+        }
 
-        setProgress(lastUpdate)
         delay(1000)
     }
 
     private suspend fun postNewZap(postNewZapRequest: PostNewZapRequest, context: Context) {
-        ResponseHandler(
+        val postZapResponse = ResponseHandler(
             repository.postNewZap(
                 postNewZapRequest
             )
         ).handleResponse(context)
-        val lastUpdate = workDataOf(ARG_PROGRESS to 100)
+        val data = postZapResponse as PostNewZapResponse
+
+        val lastUpdate =
+            workDataOf(ARG_PROGRESS to 100, POSTED_ZAP_ID to data.data._id)
         setProgress(lastUpdate)
         delay(1000)
         setProgress(lastUpdate)

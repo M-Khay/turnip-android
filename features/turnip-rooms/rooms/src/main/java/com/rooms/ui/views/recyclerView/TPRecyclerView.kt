@@ -18,7 +18,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.AspectRatioFrameLayout
 import com.google.android.exoplayer2.ui.PlayerView
-import com.rooms.network.data.zap2.ZapDetails
+import com.rooms.network.data.zap.ZapDetails
 import com.rooms.ui.zap.viewHolder.ParentZapViewHolder
 import com.rooms.ui.zap.viewHolder.ZapBackViewHolder
 import com.rooms.ui.zap.viewHolder.ZapBaseViewHolder

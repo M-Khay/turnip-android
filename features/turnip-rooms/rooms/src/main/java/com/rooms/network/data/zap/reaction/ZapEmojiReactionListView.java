@@ -1,0 +1,143 @@
+package com.rooms.network.data.zap.reaction;
+
+import android.content.Context;
+import android.util.AttributeSet;
+import android.view.LayoutInflater;
+import android.widget.FrameLayout;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.databinding.DataBindingUtil;
+import androidx.recyclerview.widget.GridLayoutManager;
+
+import com.example.rooms_ui.R;
+import com.example.rooms_ui.databinding.ViewZapEmojiReactionListBinding;
+import com.rooms.network.data.zap.ZapReactions;
+
+import gg.turnip.chat.ui.interfaces.OnItemClickListener;
+import gg.turnip.chat.ui.interfaces.OnItemLongClickListener;
+
+public class ZapEmojiReactionListView extends FrameLayout {
+    private ViewZapEmojiReactionListBinding binding;
+    private ZapEmojiReactionListAdapter adapter;
+    private GridLayoutManager layoutManager;
+    private  int MAX_SPAN_SIZE = 6;
+
+    public ZapEmojiReactionListView(@NonNull Context context) {
+        this(context, null);
+    }
+
+    public ZapEmojiReactionListView(@NonNull Context context, @Nullable AttributeSet attrs) {
+        this(context, attrs, gg.turnip.chat.ui.R.attr.sb_emoji_reaction_style);
+    }
+
+    public ZapEmojiReactionListView(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
+        super(context, attrs, defStyleAttr);
+        init();
+    }
+
+    private void init() {
+        binding = DataBindingUtil.inflate(LayoutInflater.from(getContext()), R.layout.view_zap_emoji_reaction_list, this, true);
+        layoutManager = new GridLayoutManager(getContext(), MAX_SPAN_SIZE);
+        binding.rvEmojiReactionList.setLayoutManager(layoutManager);
+        adapter = new ZapEmojiReactionListAdapter();
+        binding.rvEmojiReactionList.setAdapter(adapter);
+    }
+
+    public void setReactionList(ZapReactions zapReactions) {
+        if (adapter != null) {
+            adapter.setReactionList(zapReactions);
+            resetSpanSize();
+        }
+    }
+
+    public void setMaxSpanSize(int spanSize){
+        MAX_SPAN_SIZE = spanSize;
+    }
+    private void resetSpanSize() {
+        int itemSize = adapter.getItemCount();
+        if (itemSize > 0) {
+            layoutManager.setSpanCount(Math.min(itemSize, MAX_SPAN_SIZE));
+        }
+    }
+
+    public void setEmojiReactionClickListener(@Nullable OnItemClickListener<String> emojiReactionClickListener) {
+        if (adapter != null) {
+            adapter.setEmojiReactionClickListener(emojiReactionClickListener);
+        }
+    }
+
+    public void setEmojiReactionLongClickListener(@Nullable OnItemLongClickListener<String> emojiReactionLongClickListener) {
+        if (adapter != null) {
+            adapter.setEmojiReactionLongClickListener(emojiReactionLongClickListener);
+        }
+    }
+
+    public void setMoreButtonClickListener(@Nullable OnClickListener moreButtonClickListener) {
+        if (adapter != null) {
+            adapter.setMoreReactionsButtonClickListener(moreButtonClickListener);
+        }
+    }
+
+    public void setReactionCountButtonClickListener(@Nullable OnClickListener totalReactionCountListener) {
+        if (adapter != null) {
+            adapter.setTotalReactionsButtonClickListener(totalReactionCountListener);
+        }
+    }
+
+    public void setUseMoreButton(boolean useMoreButton) {
+        if (adapter != null) {
+            adapter.setUseMoreButton(useMoreButton);
+        }
+    }
+    public void setShowTotalReactionCount(boolean showTotalReactionCount) {
+        if (adapter != null) {
+            adapter.setShowTotalReactionCount(showTotalReactionCount);
+        }
+    }
+
+
+
+    public void setReactionViewType(int reactionViewType) {
+        if (adapter != null) {
+            adapter.setReactionViewType(reactionViewType);
+        }
+    }
+    public boolean useMoreButton() {
+        if (adapter != null) {
+            return adapter.useMoreButton();
+        }
+        return true;
+    }
+
+    public void refresh() {
+        if (adapter != null) {
+            resetSpanSize();
+            adapter.notifyDataSetChanged();
+        }
+    }
+
+    @Override
+    public void setClickable(boolean clickable) {
+        super.setClickable(clickable);
+        if (adapter != null) {
+            adapter.setClickable(clickable);
+        }
+    }
+
+    @Override
+    public void setLongClickable(boolean clickable) {
+        super.setLongClickable(clickable);
+        if (adapter != null) {
+            adapter.setClickable(clickable);
+        }
+    }
+
+    public ZapEmojiReactionListView getLayout() {
+        return this;
+    }
+
+    public ViewZapEmojiReactionListBinding getBinding() {
+        return binding;
+    }
+}

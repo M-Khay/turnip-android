@@ -68,6 +68,9 @@ object ApiConstant {
     const val END_ROOM = "/api/v1/rooms/{roomId}/end"
     const val GET_ROOM_STATS = "/api/v1/rooms/{roomId}/stats"
 
+    const val POST_ZAP_BACK = "/api/v1/zaps"
+    const val POST_NEW_ZAP = "/api/v1/zaps"
+
     const val UPDATE_CLUB_NOTIFICATION  = "/api/v1/clubs/{clubId}/subscribe"
 
 

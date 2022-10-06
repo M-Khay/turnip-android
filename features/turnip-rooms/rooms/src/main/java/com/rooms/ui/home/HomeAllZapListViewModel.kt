@@ -6,7 +6,6 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.network.data.zap.ZapListForHome
 import com.rooms.network.remote.ApiClient
-import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -43,12 +42,12 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
 
 
 
-    fun getAllZapList(feedType: ZapFeedType) {
+    fun getFreshZapList(feedType: ZapFeedType) {
         when(feedType){
             ZapFeedType.HOME->{
                 scope.launch {
                     StatefulResponseHandler(_allZapList) {
-                        repository.getAllZapsForHome(10,fetchedZapToken?:"")
+                        repository.getAllZapsForHome(10,"")
                     }.handleResponse(
                         context
                     )
@@ -57,7 +56,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
             ZapFeedType.EXPLORE->{
                 scope.launch {
                     StatefulResponseHandler(_allZapList) {
-                        repository.getAllZapsForExplore(10,fetchedZapFeedId?:"",fetchedZapToken?:"")
+                        repository.getAllZapsForExplore(10,"","")
                     }.handleResponse(
                         context
                     )
@@ -69,7 +68,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
     }
 
 
-    fun fetchMoreZaps(feedType: ZapFeedType) {
+    fun getMoreZapsForExistingZapList(feedType: ZapFeedType) {
         when(feedType){
             ZapFeedType.HOME->{
                 scope.launch {

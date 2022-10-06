@@ -23,12 +23,11 @@ import com.google.android.exoplayer2.ui.PlayerView
 import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.database.DataSnapshot
-import com.rooms.network.data.zap2.*
+import com.rooms.network.data.zap.*
 import com.rooms.util.DateTimeUtil
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
-import gg.turnip.chat.ui.data.Reactions
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
-import gg.turnip.chat.ui.util.ZapReactionUtil
+import com.rooms.util.ZapReactionUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.utils.Constants
@@ -259,6 +258,7 @@ class TurnipParentZapView @JvmOverloads constructor(
     fun toggleAllReactionsList(zapReactionClickListener: OnItemClickListener<String>) {
         if (binding.rvAllEmojiReactionList.visibility == View.VISIBLE) {
             binding.rvAllEmojiReactionList.visibility = View.GONE
+            binding.allReactionListContainer.visibility = View.GONE
 
         } else {
 
@@ -273,6 +273,7 @@ class TurnipParentZapView @JvmOverloads constructor(
             binding.rvAllEmojiReactionList.setMaxSpanSize(4)
             binding.rvAllEmojiReactionList.setReactionList(zapReactions)
             binding.rvAllEmojiReactionList.visibility = View.VISIBLE
+            binding.allReactionListContainer.visibility = View.VISIBLE
             binding.rvAllEmojiReactionList.setEmojiReactionClickListener(reactionClickListener)
             binding.rvAllEmojiReactionList.setReactionViewType(EmojiReactionListAdapter.VIEW_ZAP_ALL_EMOJI_REACTION)
         }
@@ -281,6 +282,7 @@ class TurnipParentZapView @JvmOverloads constructor(
     val reactionClickListener =
         OnItemClickListener<String> { view, position, reactionId ->
             binding.rvAllEmojiReactionList.visibility = View.GONE
+            binding.allReactionListContainer.visibility = View.GONE
             zapReactionClickListener?.onItemClick(view, position, reactionId)
         }
 

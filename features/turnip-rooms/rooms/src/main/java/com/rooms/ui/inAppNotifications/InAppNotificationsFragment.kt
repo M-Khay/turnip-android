@@ -76,9 +76,9 @@ class InAppNotificationsFragment : BaseNavFragment() {
         data.forEach {
             if (it.unread) {
                 unread.add(it)
-            } else if (it.getTimeStampMillis() > todayTimestamp) {
+            } else if (it.timestamp > todayTimestamp) {
                 recent.add(it)
-            } else if (it.getTimeStampMillis() > weekTimestamp) {
+            } else if (it.timestamp > weekTimestamp) {
                 week.add(it)
             } else {
                 month.add(it)

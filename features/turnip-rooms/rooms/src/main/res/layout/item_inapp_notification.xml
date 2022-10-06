@@ -34,7 +34,7 @@
         app:layout_constraintEnd_toStartOf="@id/zap_image"
         android:layout_marginStart="@dimen/ten_dp"
         android:layout_marginEnd="@dimen/ten_dp"
-        style="@style/RubikSemiBold14spWhite"/>
+        style="@style/Rubik14spWhiteNormal"/>
 
     <TextView
         android:id="@+id/time_passed"

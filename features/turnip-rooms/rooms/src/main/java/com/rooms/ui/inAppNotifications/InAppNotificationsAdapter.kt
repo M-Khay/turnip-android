@@ -5,8 +5,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import androidx.core.content.res.ResourcesCompat
-import androidx.core.content.res.TypedArrayUtils.getText
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
@@ -16,6 +14,7 @@ import com.example.rooms_ui.R
 import com.rooms.network.data.notificaton.InAppNotificationItem
 import com.rooms.ui.main.BaseViewHolder
 import com.turnipstyle.UiUtil
+import com.turnipstyle.UiUtil.setHTMLToTextView
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import kotlinx.android.synthetic.main.fragment_club_details.*
 
@@ -60,7 +59,7 @@ class ZapNotificationViewHolder(
 
     override fun bind(data: Any?) {
         if (data is InAppNotificationItem) {
-            itemView.findViewById<TextView>(R.id.desc).text = data.title
+            setHTMLToTextView(data.title,itemView.findViewById(R.id.desc))
             Glide.with(context).load(data.profileList[0].profilePic)
                 .transform(CircleCrop())
                 .into(itemView.findViewById(R.id.user_image))
@@ -70,7 +69,7 @@ class ZapNotificationViewHolder(
 
             itemView.setBackgroundColor(context.resources.getColor(if (data.unread) R.color.turnipGreyDarkest else R.color.turnipGreyNewDarkest))
 
-            itemView.findViewById<TextView>(R.id.time_passed).text = UiUtil.getTimeElapsedInString(data.getTimeStampMillis())
+            itemView.findViewById<TextView>(R.id.time_passed).text = UiUtil.getTimeElapsedInString(data.timestamp)
 
             itemView.setOnClickListener {
                 itemClickListener.onItemClick(itemView, 0, data)
@@ -91,7 +90,7 @@ class FollowNotificationViewHolder(
 
             itemView.setBackgroundColor(context.resources.getColor(if (data.unread) R.color.turnipGreyDarkest else R.color.turnipGreyNewDarkest))
 
-            itemView.findViewById<TextView>(R.id.desc).text = data.title
+            setHTMLToTextView(data.title,itemView.findViewById(R.id.desc))
 
             val profile = data.profileList[0]
 
@@ -118,7 +117,7 @@ class FollowNotificationViewHolder(
                 followBtn.background = context.resources.getDrawable(R.drawable.background_rounded_corner_white_14dp)
             }
 
-            itemView.findViewById<TextView>(R.id.time_passed).text = UiUtil.getTimeElapsedInString(data.getTimeStampMillis())
+            itemView.findViewById<TextView>(R.id.time_passed).text = UiUtil.getTimeElapsedInString(data.timestamp)
 
         }
     }

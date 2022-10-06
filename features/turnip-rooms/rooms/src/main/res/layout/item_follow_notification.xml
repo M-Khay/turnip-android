@@ -36,11 +36,11 @@
 
     <TextView
         android:id="@+id/desc"
-        style="@style/RubikSemiBold14spWhite"
+        style="@style/Rubik14spWhiteNormal"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/four_dp"
-        android:layout_marginEnd="@dimen/four_dp"
+        android:layout_marginStart="@dimen/ten_dp"
+        android:layout_marginEnd="@dimen/ten_dp"
         app:layout_constraintEnd_toStartOf="@id/follow_btn"
         app:layout_constraintStart_toEndOf="@id/profile_image_container"
         app:layout_constraintTop_toTopOf="@id/profile_image_container" />

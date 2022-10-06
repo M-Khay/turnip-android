@@ -139,8 +139,13 @@ class ApiClient(context: Context) {
     suspend fun addOrEditRoomInfo(editRoomInfoRequest: EditRoomInfoRequest, roomId: String) =
         apiService.addOrEditRoomInfo(roomId, editRoomInfoRequest)
 
+
+    suspend fun getAllZapsForProfile(profileId:String) =
+        apiService.getAllZapsForProfile(profileId)
+
     suspend fun getAllZapsForHome(limit:Int, startToken: String) =
         apiService.getAllZapsForHome(limit, startToken)
+
   suspend fun getAllZapsForExplore(limit:Int ,feedId:String,startToken:String) =
         apiService.getAllZapsForExplore(limit,feedId,startToken)
 

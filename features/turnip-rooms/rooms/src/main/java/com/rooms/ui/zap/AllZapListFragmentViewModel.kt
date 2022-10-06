@@ -6,6 +6,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.network.data.zap.PostZapBackRequest
 import com.rooms.network.data.zap.ZapListForHome
+import com.rooms.network.data.zap.ZapListForProfileResponse
 import com.rooms.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -22,9 +23,9 @@ class AllZapListFragmentViewModel (private val context: Application) : AndroidVi
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
 
-    val _allZapList: MutableLiveData<StatefulResult<ZapListForHome>> =
+    val _allZapList: MutableLiveData<StatefulResult<ZapListForProfileResponse>> =
         MutableLiveData()
-    val allZapList: LiveData<StatefulResult<ZapListForHome>> get() = _allZapList
+    val allZapList: LiveData<StatefulResult<ZapListForProfileResponse>> get() = _allZapList
 
 
     val _deleteZapResponse: MutableLiveData<StatefulResult<ResponseBody>> =
@@ -33,13 +34,13 @@ class AllZapListFragmentViewModel (private val context: Application) : AndroidVi
 
 
 
-    fun getAllZapList( clubId: String) {
+    fun getAllZapList( profileId: String) {
         scope.launch {
-//            StatefulResponseHandler(_allZapList) {
-//                repository.getAllZapsForHome()
-//            }.handleResponse(
-//                context
-//            )
+            StatefulResponseHandler(_allZapList) {
+                repository.getAllZapsForProfile(profileId)
+            }.handleResponse(
+                context
+            )
         }
 
     }

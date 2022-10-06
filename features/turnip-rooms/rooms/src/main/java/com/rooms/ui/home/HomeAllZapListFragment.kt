@@ -400,6 +400,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
 
     private val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+            trackZapEvent("click_zap","home",position,data)
             findNavController().navigate(
                 HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapBackListFragment(
                     data._id,

@@ -442,6 +442,8 @@ interface ApiService {
     ): Response<Any>
 
     @GET(ApiConstant.GET_ALL_NOTIFICATIONS)
-    suspend fun getAllNotifications(): Response<InAppNotificationsResponse>
+    suspend fun getAllNotifications(
+        @Query("read") read: Boolean,
+        ): Response<InAppNotificationsResponse>
 }
 

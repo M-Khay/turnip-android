@@ -49,6 +49,7 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
 import com.example.turnip_media_creator.api.MediaCreatorAPI
+import com.rooms.util.RoomCommonUtil
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
 import okhttp3.ResponseBody
@@ -391,7 +392,7 @@ class HomeAllZapListFragment : BaseNavFragment() {
             findNavController().navigate(
                 HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapBackListFragment(
                     data._id,
-                    data.clubId
+                    RoomPrefsUtil.getPrimaryClubId()
                 )
             )
         }

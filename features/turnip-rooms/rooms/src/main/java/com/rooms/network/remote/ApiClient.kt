@@ -359,7 +359,7 @@ class ApiClient(context: Context) {
 
     suspend fun followClub(clubId : String,follow : Boolean) = apiService.followClub(clubId, FollowRequestBody((follow)))
 
-    suspend fun getAllNotifications() = apiService.getAllNotifications()
+    suspend fun getAllNotifications(read : Boolean) = apiService.getAllNotifications(read)
 
 }
 

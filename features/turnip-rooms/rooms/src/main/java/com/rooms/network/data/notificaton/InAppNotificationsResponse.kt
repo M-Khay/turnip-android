@@ -1,8 +1,6 @@
 package com.rooms.network.data.notificaton
 
 import androidx.annotation.Keep
-import com.rooms.ui.inAppNotifications.NotificationItemType
-import com.rooms.util.DateTimeUtil
 import com.turnipstyle.UiUtil.getTimestampOfUTC
 
 @Keep
@@ -16,7 +14,7 @@ data class InAppNotificationItem(
     val description: String?,
     val timestamp: String,
     val unread: Boolean,
-    val profileImageUrlList: List<String>,
+    val profileList: List<ProfileInfo>,
     val zapImageUrl: String?,
     val zapReactionId: String?,
     val chatReaction: String?,
@@ -29,9 +27,14 @@ data class InAppNotificationItem(
     fun getTimeStampMillis() = getTimestampOfUTC(timestamp)
 }
 
+@Keep
+data class ProfileInfo(
+    val followed: Boolean, val profileId: String, val profileName: String,
+    val profilePic: String, val _id: String
+)
 
 @Keep
-enum class NotificationType(val type : String) {
+enum class NotificationType(val type: String) {
     ZAPBACK("zapback"),
     ZAP_REACTION("zapReaction"),
     FOLLOW("follow"),

@@ -35,7 +35,7 @@ class InAppNotificationsViewModel(val context: Application) : AndroidViewModel(c
             try{
                 val data =
                     StatefulResponseHandler(_allNotifications) {
-                        repository.getAllNotifications()
+                        repository.getAllNotifications(read = true)
                     }.handleResponse(
                         context
                     )

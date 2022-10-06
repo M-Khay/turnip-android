@@ -27,6 +27,7 @@ import com.rooms.service.RoomService
 import com.rooms.ui.navcontainer.RoomContainerFragment
 import com.rooms.util.AudioRoomCommonUtils
 import com.skydoves.balloon.balloon
+import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.android.R
@@ -116,6 +117,10 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             Handler(Looper.getMainLooper()).postDelayed({
                 launchPageFromIntent(intent)
             }, 2000)
+        }
+
+        if (AuthUtils.isUserTokenPresent()) {
+            updateUserIdOnMixpanel()
         }
 
     }
@@ -237,11 +242,16 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                 saveMeResponse(it.data)
                 App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
                 App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
+                updateUserIdOnMixpanel()
             }
             is Failed -> {
                 hideShowLoader(false)
             }
         }
+    }
+
+    private fun updateUserIdOnMixpanel() {
+        AnalyticsApiImpl.setMixpanelUserID(Prefs.getString(Constants.USER_ID))
     }
 
     private fun saveMeResponse(meResponse: MeResponse) {

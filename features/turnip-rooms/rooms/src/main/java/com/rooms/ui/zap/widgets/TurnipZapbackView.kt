@@ -32,7 +32,6 @@ import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.database.DataSnapshot
 import com.rooms.network.data.zap.*
-import com.rooms.network.data.zap2.*
 import com.rooms.ui.views.listeners.SwipeGestureListener
 import com.rooms.ui.views.listeners.SwipeListener
 import com.rooms.util.DateTimeUtil

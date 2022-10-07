@@ -173,6 +173,9 @@ class ZapNotificationViewHolder(
             zapIV.setOnClickListener {
                 data.zapId?.let { id -> itemClickListener.openZap(id) }
             }
+            itemView.findViewById<View>(R.id.desc_container).setOnClickListener {
+                data.zapId?.let { id -> itemClickListener.openZap(id) }
+            }
 
             itemView.findViewById<View>(R.id.profile_image_container).setOnClickListener {
                     itemClickListener.openProfile(data.profileList[0].profileId)
@@ -201,6 +204,10 @@ class FollowNotificationViewHolder(
                 .into(itemView.findViewById(R.id.user_image))
 
             itemView.findViewById<View>(R.id.profile_image_container).setOnClickListener {
+                itemClickListener.openProfile(profile.profileId)
+            }
+
+            itemView.findViewById<View>(R.id.desc_container).setOnClickListener {
                 itemClickListener.openProfile(profile.profileId)
             }
 

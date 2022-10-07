@@ -112,7 +112,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
 
 
         data.forEach {
-            if (it.timestamp > recentTimestamp) {
+            if (it.unread) {
                 new.add(it)
             } else if (it.timestamp > todayTimestamp) {
                 today.add(it)

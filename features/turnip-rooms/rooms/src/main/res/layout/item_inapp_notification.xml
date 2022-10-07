@@ -31,16 +31,22 @@
         app:layout_constraintTop_toTopOf="@id/profile_image_container"
         app:layout_constraintEnd_toEndOf="parent"/>
 
-    <TextView
-        android:id="@+id/desc"
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/desc_container"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         app:layout_constraintTop_toTopOf="@id/profile_image_container"
         app:layout_constraintStart_toEndOf="@id/profile_image_container"
         app:layout_constraintEnd_toStartOf="@id/zap_image"
         android:layout_marginStart="@dimen/ten_dp"
-        android:layout_marginEnd="@dimen/ten_dp"
-        style="@style/Rubik14spWhiteNormal"/>
+        android:layout_marginEnd="@dimen/ten_dp">
+
+    <TextView
+        android:id="@+id/desc"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        style="@style/Rubik14spWhiteNormal"
+        app:layout_constraintTop_toTopOf="parent"/>
 
     <TextView
         android:id="@+id/time_passed"
@@ -50,5 +56,6 @@
         app:layout_constraintTop_toBottomOf="@id/desc"
         app:layout_constraintStart_toStartOf="@id/desc"/>
 
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

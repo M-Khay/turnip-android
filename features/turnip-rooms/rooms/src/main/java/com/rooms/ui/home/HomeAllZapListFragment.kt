@@ -221,6 +221,9 @@ class HomeAllZapListFragment : BaseNavFragment() {
             it as ZapFeedType
         } ?: ZapFeedType.HOME)
         setupViews()
+        ivNotifications.setOnClickListener {
+            findNavController().navigate(R.id.inAppNotifications)
+        }
     }
 
     private fun setupViews() {

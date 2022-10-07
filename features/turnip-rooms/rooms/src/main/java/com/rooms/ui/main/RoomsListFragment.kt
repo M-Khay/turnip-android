@@ -6,7 +6,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.Html
-import android.text.Spanned
 import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
@@ -14,7 +13,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
-import androidx.fragment.app.Fragment
+import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
@@ -72,7 +71,10 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
+import gg.turnip.platform.TurnipPlatformApi
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.realtime.TurnipRealTimeApi
+import gg.turnip.realtime.TurnipRealTimeApiImpl
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
@@ -257,10 +259,27 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         }
         room_list_swipe_container.setOnRefreshListener { fetchRoomsList() }
 
+        initNotificationsView()
+
+    }
+
+    private fun initNotificationsView() {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.fetchNotificationsCount(RoomPrefsUtil.getPrimaryClubId(),RoomPrefsUtil.getUserId()) { snapshot ->
+            if (snapshot.isSuccessful) {
+                snapshot.result?.getValue(Int::class.java)?.let {
+                    ivNotifications.setImageDrawable(
+                        ResourcesCompat.getDrawable(
+                            resources,
+                            if (it > 0) R.drawable.ic_notifications_unread else R.drawable.ic_notifications,null
+                        )
+                    )
+                }
+
+            }
+        }
         ivNotifications.setOnClickListener {
             findNavController().navigate(R.id.action_roomsListFragment_to_inAppNotificationsFragment)
         }
-
     }
 
 
@@ -686,7 +705,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     private fun setRoomListAdapter(roomListWithType: MutableList<RoomsListWithType>) {
         if (roomListAdapter == null) {
             roomListAdapter = RoomListAdapter(
-               context!!,
+               requireContext(),
                 roomListWithType,
                 this,
                 findNavController().currentDestination?.id,

@@ -132,8 +132,9 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
     private fun wireClickListener() {
         exit.setOnClickListener(object : View.OnClickListener {
             override fun onClick(v: View?) {
-                while (findNavController().currentDestination?.id != R.id.homeAllZapListFragment && findNavController().currentDestination?.id != R.id.inAppNotificationsFragment)
-                    findNavController().popBackStack()
+                findNavController().popBackStack()
+
+                //while (findNavController().currentDestination?.id != R.id.homeAllZapListFragment && findNavController().currentDestination?.id != R.id.inAppNotificationsFragment)
             }
 
         })

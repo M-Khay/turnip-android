@@ -5,6 +5,7 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -23,8 +24,6 @@ class InAppNotificationsFragment : BaseNavFragment() {
 
     private val viewModel: InAppNotificationsViewModel by viewModels()
     private val sharedViewModel: RoomSharedViewModel by viewModels()
-
-
     private var adapter: InAppNotificationsAdapter? = null
 
     override fun onCreateView(
@@ -55,19 +54,11 @@ class InAppNotificationsFragment : BaseNavFragment() {
         adapter = InAppNotificationsAdapter(requireContext(), mutableListOf(),
             object : OnNotificationClickListener {
                 override fun openProfile(id: String) {
-                    findNavController().navigate(
-                        InAppNotificationsFragmentDirections.actionInAppNotificationsFragmentToClubDetailsFragment(
-                            id
-                        )
-                    )
+                    findNavController().navigate( R.id.clubDetailsFragment, bundleOf("clubId" to id))
                 }
 
                 override fun openZap(zapId: String) {
-                    findNavController().navigate(
-                        InAppNotificationsFragmentDirections.actionInAppNotificationsFragmentToHomeAllZapBackListFragment2(
-                            zapId
-                        )
-                    )
+                    findNavController().navigate(R.id.homeAllZapBackListFragment, bundleOf( "zapId" to zapId))
                 }
 
                 override fun followUser(id: String, follow: Boolean) {

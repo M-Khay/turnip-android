@@ -405,31 +405,20 @@
         android:name="com.rooms.ui.inAppNotifications.InAppNotificationsFragment"
         android:label="InAppNotificationsFragment"
         tools:layout="@layout/fragment_inapp_notifications">
-
-
-        <action
-            android:id="@+id/action_inAppNotificationsFragment_to_allZapBackListFragment"
-            app:destination="@id/allZapBackListFragment"
-            />
-
-        <action
-            android:id="@+id/action_inAppNotificationsFragment_to_homeAllZapBackListFragment2"
-            app:destination="@id/homeAllZapBackListFragment2" />
-
-        <action
-            android:id="@+id/action_inAppNotificationsFragment_to_clubDetailsFragment"
-            app:destination="@id/clubDetailsFragment" />
-
-
     </fragment>
+
+
     <fragment
-        android:id="@+id/homeAllZapBackListFragment2"
+        android:id="@+id/homeAllZapBackListFragment"
         android:name="com.rooms.ui.home.HomeAllZapBackListFragment"
         android:label="HomeAllZapBackListFragment" >
 
         <argument
             android:name="zapId"
             app:argType="string" />
+
+
+
     </fragment>
 
 

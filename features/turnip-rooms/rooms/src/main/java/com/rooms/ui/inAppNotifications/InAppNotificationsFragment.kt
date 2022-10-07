@@ -15,6 +15,7 @@ import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.main.RoomSharedViewModel
 import com.turnipstyle.UiUtil.getTodayTimeStamp
 import com.turnipstyle.UiUtil.getWeekTimeStamp
+import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_inapp_notifications.*
 
@@ -49,6 +50,8 @@ class InAppNotificationsFragment : BaseNavFragment() {
 
         notifications_rv.layoutManager = LinearLayoutManager(requireContext())
 
+        swipe_refresh.setOnRefreshListener { fetchNotifications() }
+
         adapter = InAppNotificationsAdapter(requireContext(), mutableListOf(),
             object : OnNotificationClickListener {
                 override fun openProfile(id: String) {
@@ -78,28 +81,32 @@ class InAppNotificationsFragment : BaseNavFragment() {
 
     override fun onStart() {
         super.onStart()
-        viewModel.fetchAllNotifications()
+        fetchNotifications()
     }
 
     private fun wireObservers() {
         viewModel.allNotifications.observe(viewLifecycleOwner) {
             if (it is Success<InAppNotificationsResponse>) {
-                Log.d(TAG, "wireObservers: ${it.data.data}")
+                swipe_refresh.isRefreshing = false
                 if (adapter?.itemCount == 0) {
                     populateNotifications(it.data.data)
                 } else {
                     adapter!!.onListUpdated(it.data.data)
                 }
-            }
+            } else swipe_refresh.isRefreshing = it is Loading
         }
 
         sharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
             when(it) {
                 is Success<Any> -> {
-                    viewModel.fetchAllNotifications()
+                    fetchNotifications()
                 }
             }
         }
+    }
+
+    private fun fetchNotifications() {
+        viewModel.fetchAllNotifications()
     }
 
     private fun populateNotifications(data: List<InAppNotificationItem>) {

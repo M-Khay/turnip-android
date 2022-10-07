@@ -13,6 +13,7 @@ abstract class ZapBaseViewHolder(viewDataBinding: ViewDataBinding) :
     RecyclerView.ViewHolder(viewDataBinding.root) {
 
     var clickableViewMap: MutableMap<String, View> = ConcurrentHashMap()
+
     abstract fun getZapView(): View
     abstract fun pauseVideo()
     abstract fun bind(data: ZapDetails)
@@ -24,8 +25,7 @@ abstract class ZapBaseViewHolder(viewDataBinding: ViewDataBinding) :
         zapReactionLongClickListener: OnItemLongClickListener<String>,
         zapReactionCountClickListener: View.OnClickListener,
         zapUserReactionClickListener: OnItemClickListener<String>
-
-
     )
+    abstract fun closeAllOpenFloatingViews()
 }
 

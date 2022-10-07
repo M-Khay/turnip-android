@@ -317,4 +317,10 @@ class TurnipParentZapView @JvmOverloads constructor(
             })
         }
     }
+    fun closeAllOpenFloatingViews() {
+        binding.deleteZapContainer.visibility = View.GONE
+        binding.rvAllEmojiReactionList.visibility = View.GONE
+        binding.allReactionListContainer.visibility = View.GONE
+    }
+
 }

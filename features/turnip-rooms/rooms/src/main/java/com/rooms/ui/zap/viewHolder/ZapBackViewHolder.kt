@@ -78,6 +78,10 @@ class ZapBackViewHolder(viewDataBinding: ViewDataBinding) :
 
     }
 
+    override fun closeAllOpenFloatingViews() {
+        rootView.closeAllOpenFloatingViews()
+    }
+
     override fun getZapView(): View {
         return rootView.zapBackContainer
     }

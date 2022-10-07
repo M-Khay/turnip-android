@@ -54,6 +54,7 @@ import com.rooms.ui.room.report.ReportRoomOrClubBottomSheet
 import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.ui.widget.bannerView.TurnipBannerView
+import com.rooms.ui.zap.AllZapListFragment
 import com.rooms.util.Analytics
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.RoomCommonUtil
@@ -604,7 +605,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         clubDetailsFragmentList.clear()
         clubDetailsFragmentList.add(ClubRoomsListFragment.newInstance())
 //        if (clubDetails?._id == "60a6485b5464c1001a577e99" || clubDetails?._id == "62e3cdfe070c2400077b55ae") {
-            clubDetailsFragmentList.add(HomeAllZapListFragment.newInstance())
+            clubDetailsFragmentList.add(AllZapListFragment.newInstance())
             zapsListTitle.visibility = View.VISIBLE
 //        }
         if (clubDetails?.about?.banners?.isNotEmpty() == true) {

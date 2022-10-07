@@ -368,6 +368,12 @@ interface ApiService {
         @Path("pollId") pollId: String
     ): Response<Any>
 
+    @GET(ApiConstant.GET_ALL_ZAP_FOR_PROFILE)
+    suspend fun getAllZapsForProfile(
+        @Path("clubId") clubId: String,
+    ): Response<ZapListForProfileResponse>
+
+
     @GET(ApiConstant.GET_ALL_ZAP_HOME)
     suspend fun getAllZapsForHome(
         @Query("limit") limit: Int,

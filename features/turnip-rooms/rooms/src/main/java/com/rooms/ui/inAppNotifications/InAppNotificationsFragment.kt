@@ -1,6 +1,7 @@
 package com.rooms.ui.inAppNotifications
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -10,7 +11,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.rooms.network.data.notificaton.InAppNotificationItem
 import com.rooms.network.data.notificaton.InAppNotificationsResponse
-import com.rooms.network.data.notificaton.NotificationType
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.main.RoomSharedViewModel
 import com.turnipstyle.UiUtil.getTodayTimeStamp
@@ -41,16 +41,55 @@ class InAppNotificationsFragment : BaseNavFragment() {
             findNavController().popBackStack()
         }
 
+        initView()
+        wireObservers()
+    }
+
+    private fun initView() {
+
         notifications_rv.layoutManager = LinearLayoutManager(requireContext())
 
-        wireObservers()
+        adapter = InAppNotificationsAdapter(requireContext(), mutableListOf(),
+            object : OnNotificationClickListener {
+                override fun openProfile(id: String) {
+                    findNavController().navigate(
+                        InAppNotificationsFragmentDirections.actionInAppNotificationsFragmentToClubDetailsFragment(
+                            id
+                        )
+                    )
+                }
+
+                override fun openZap(zapId: String) {
+                    findNavController().navigate(
+                        InAppNotificationsFragmentDirections.actionInAppNotificationsFragmentToHomeAllZapBackListFragment2(
+                            zapId
+                        )
+                    )
+                }
+
+                override fun followUser(id: String, follow: Boolean) {
+                    sharedViewModel.followClub(id, follow, requireContext())
+                }
+            })
+
+
+        notifications_rv.adapter = adapter
+    }
+
+    override fun onStart() {
+        super.onStart()
         viewModel.fetchAllNotifications()
     }
 
     private fun wireObservers() {
         viewModel.allNotifications.observe(viewLifecycleOwner) {
             if (it is Success<InAppNotificationsResponse>) {
-                populateNotifications(it.data.data)
+                Log.d(TAG, "wireObservers: ${it.data.data}")
+                if (adapter?.itemCount == 0) {
+                    populateNotifications(it.data.data)
+                } else {
+                    adapter!!.onListUpdated(it.data.data)
+                }
             }
         }
 
@@ -64,20 +103,21 @@ class InAppNotificationsFragment : BaseNavFragment() {
     }
 
     private fun populateNotifications(data: List<InAppNotificationItem>) {
-        val unread: MutableList<InAppNotificationItem> = mutableListOf()
-        val recent: MutableList<InAppNotificationItem> = mutableListOf()
+        val new: MutableList<InAppNotificationItem> = mutableListOf()
+        val today: MutableList<InAppNotificationItem> = mutableListOf()
         val week: MutableList<InAppNotificationItem> = mutableListOf()
         val month: MutableList<InAppNotificationItem> = mutableListOf()
 
+        val recentTimestamp = getRecentNotificationTimestamp()
         val todayTimestamp = getTodayTimeStamp()
         val weekTimestamp = getWeekTimeStamp()
 
 
         data.forEach {
-            if (it.unread) {
-                unread.add(it)
+            if (it.timestamp > recentTimestamp) {
+                new.add(it)
             } else if (it.timestamp > todayTimestamp) {
-                recent.add(it)
+                today.add(it)
             } else if (it.timestamp > weekTimestamp) {
                 week.add(it)
             } else {
@@ -86,28 +126,28 @@ class InAppNotificationsFragment : BaseNavFragment() {
         }
 
         val notificationsListToShow: MutableList<NotificationListItem> = mutableListOf()
-        if (unread.isNotEmpty()) {
+        if (new.isNotEmpty()) {
             notificationsListToShow.add(
                 NotificationListItem(
                     itemType = NotificationItemType.BANNER_ITEM,
                     data = getString(R.string.new_camel_case)
                 )
             )
-            unread.forEach {
+            new.forEach {
                 notificationsListToShow.add( NotificationListItem(
                     if (it.zapId == null) NotificationItemType.FOLLOW_ITEM else NotificationItemType.ZAP_ITEM, it)
                 )
             }
         }
 
-        if (recent.isNotEmpty()) {
+        if (today.isNotEmpty()) {
             notificationsListToShow.add(
                 NotificationListItem(
                     itemType = NotificationItemType.BANNER_ITEM,
                     data = getString(R.string.today)
                 )
             )
-            recent.forEach {
+            today.forEach {
                 notificationsListToShow.add( NotificationListItem(
                     if (it.zapId == null) NotificationItemType.FOLLOW_ITEM else NotificationItemType.ZAP_ITEM, it)
                 )
@@ -144,18 +184,12 @@ class InAppNotificationsFragment : BaseNavFragment() {
         populateItemList(notificationsListToShow)
     }
 
+    private fun getRecentNotificationTimestamp(): Long {
+        return System.currentTimeMillis() - 10*60*1000
+    }
+
     private fun populateItemList(notificationsListToShow: MutableList<NotificationListItem>) {
-
-            adapter = InAppNotificationsAdapter(requireContext(),notificationsListToShow
-            ) { view,position,data ->
-                if (data.type ==  NotificationType.ZAPBACK.type || data.type == NotificationType.ZAP_REACTION.type) {
-                    findNavController().navigate(InAppNotificationsFragmentDirections.actionInAppNotificationsFragmentToAllZapBackListFragment(data.zapId!!))
-                } else if (data.type == NotificationType.FOLLOW.type) {
-                    sharedViewModel.followClub(data.profileList[0].profileId,data.profileList[0].followed.not(),requireContext())
-                }
-            }
-            notifications_rv.adapter = adapter
-
+        adapter?.onListFetched(notificationsListToShow)
     }
 
      val TAG = "InAppNotifications"

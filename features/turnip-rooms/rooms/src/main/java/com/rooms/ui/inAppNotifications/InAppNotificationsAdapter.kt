@@ -1,9 +1,11 @@
 package com.rooms.ui.inAppNotifications
 
 import android.content.Context
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.res.ResourcesCompat
 import androidx.recyclerview.widget.RecyclerView
@@ -13,14 +15,14 @@ import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.notificaton.InAppNotificationItem
+import com.rooms.network.data.notificaton.NotificationType
 import com.rooms.ui.main.BaseViewHolder
 import com.turnipstyle.UiUtil
 import com.turnipstyle.UiUtil.setHTMLToTextView
-import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import kotlinx.android.synthetic.main.fragment_club_details.*
 
-class InAppNotificationsAdapter(val context: Context, val list : List<NotificationListItem> ,
-                                val itemClickListener : OnItemClickListener<InAppNotificationItem>
+class InAppNotificationsAdapter(val context: Context, var list : MutableList<NotificationListItem> ,
+                                val itemClickListener : OnNotificationClickListener
 ) :
     RecyclerView.Adapter<BaseViewHolder>() {
 
@@ -35,13 +37,34 @@ class InAppNotificationsAdapter(val context: Context, val list : List<Notificati
     }
 
     override fun onBindViewHolder(holder: BaseViewHolder, position: Int) {
+        Log.d(TAG, "onBindViewHolder: $position")
         holder.bind(list[position].data)
     }
 
-    override fun getItemCount() = list.size
-
     override fun getItemViewType(position: Int): Int {
         return list[position].itemType.type
+    }
+
+    fun onListUpdated(data: List<InAppNotificationItem>) {
+        data.forEach { item ->
+            if (item.type == NotificationType.FOLLOW.type) {
+                val index = list.indexOfFirst { item.id == (it.data as? InAppNotificationItem)?.id}
+                if (index > -1) {
+                    list[index].data = item
+                    notifyItemChanged(index)
+                }
+            }
+        }
+    }
+
+    fun onListFetched(data: MutableList<NotificationListItem>) {
+        list.clear()
+        list.addAll(data)
+        notifyDataSetChanged()
+    }
+
+    override fun getItemCount(): Int {
+        return list.size
     }
 }
 
@@ -55,7 +78,7 @@ enum class NotificationItemType(val type : Int){
 class ZapNotificationViewHolder(
     val itemView: View,
     val context: Context,
-    val itemClickListener: OnItemClickListener<InAppNotificationItem>
+    val itemClickListener: OnNotificationClickListener
 ) : BaseViewHolder(itemView) {
 
     override fun bind(data: Any?) {
@@ -64,18 +87,24 @@ class ZapNotificationViewHolder(
             Glide.with(context).load(data.profileList[0].profilePic)
                 .transform(CircleCrop())
                 .into(itemView.findViewById(R.id.user_image))
+
+            val zapIV = itemView.findViewById<ImageView>(R.id.zap_image)
+
             Glide.with(context).load(data.zapImageUrl)
                 .transform(CenterCrop(), RoundedCorners(8))
-                .into(itemView.findViewById(R.id.zap_image))
+                .into(zapIV)
 
             itemView.setBackgroundColor(context.resources.getColor(if (data.unread) R.color.turnipGreyDarkest else R.color.turnipGreyNewDarkest))
 
             itemView.findViewById<TextView>(R.id.time_passed).text = UiUtil.getTimeElapsedInString(data.timestamp)
 
-            itemView.setOnClickListener {
-                itemClickListener.onItemClick(itemView, 0, data)
+            zapIV.setOnClickListener {
+                data.zapId?.let { id -> itemClickListener.openZap(id) }
             }
 
+            itemView.findViewById<View>(R.id.profile_image_container).setOnClickListener {
+                    itemClickListener.openProfile(data.profileList[0].profileId)
+            }
         }
     }
 }
@@ -83,7 +112,7 @@ class ZapNotificationViewHolder(
 class FollowNotificationViewHolder(
     val itemView: View,
     val context: Context,
-    val itemClickListener: OnItemClickListener<InAppNotificationItem>
+    val itemClickListener: OnNotificationClickListener
 ) : BaseViewHolder(itemView) {
 
     override fun bind(data: Any?) {
@@ -99,10 +128,15 @@ class FollowNotificationViewHolder(
                 .transform(CircleCrop())
                 .into(itemView.findViewById(R.id.user_image))
 
+            itemView.findViewById<View>(R.id.profile_image_container).setOnClickListener {
+                itemClickListener.openProfile(profile.profileId)
+            }
+
             val followBtn = itemView.findViewById<TextView>(R.id.follow_btn)
-                followBtn.setOnClickListener {
-                    itemClickListener.onItemClick(itemView,0,data)
-                }
+
+            followBtn.setOnClickListener {
+                itemClickListener.followUser(profile.profileId,profile.followed.not())
+            }
 
             if (profile.followed) {
                 followBtn.setTextColor(context.resources.getColor(R.color.turnipWhite))
@@ -128,6 +162,13 @@ class BannerNotificationViewHolder(val itemView : View, val context: Context) : 
     }
 }
 
+interface OnNotificationClickListener {
+    fun openProfile(id : String)
+    fun openZap(zapId : String)
+    fun followUser(id : String, follow : Boolean)
+}
 
-data class NotificationListItem(val itemType : NotificationItemType, val data: Any?)
+const val TAG = "InAppAdapter"
+
+data class NotificationListItem(val itemType : NotificationItemType, var data: Any?)
 

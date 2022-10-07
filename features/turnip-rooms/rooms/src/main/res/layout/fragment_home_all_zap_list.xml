@@ -35,7 +35,7 @@
             app:srcCompat="@drawable/ic_profile_placeholder" />
 
         <ImageView
-            android:id="@+id/ivNotifications"
+            android:id="@+id/ivNotificationsZap"
             android:layout_width="@dimen/forty_dp"
             android:layout_height="@dimen/forty_dp"
             android:layout_marginEnd="@dimen/sixteen_dp"

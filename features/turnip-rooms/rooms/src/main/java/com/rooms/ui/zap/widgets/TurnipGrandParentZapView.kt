@@ -70,7 +70,12 @@ class TurnipGrandParentZapView @JvmOverloads constructor(
     }
 
     fun showAllReactions(zapReactionClickListener: OnItemClickListener<String>) {
-        TODO("Not yet implemented")
+
+    }
+
+
+    fun closeAllOpenFloatingViews() {
+        binding.deletedZapView.visibility = View.GONE
     }
 
 

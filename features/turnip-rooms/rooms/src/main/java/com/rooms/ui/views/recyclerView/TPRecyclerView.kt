@@ -92,6 +92,7 @@ class TPRecyclerView : RecyclerView {
         when (event?.action) {
             MotionEvent.ACTION_DOWN -> {
                 rvZaps.stopScroll()
+                closeOpenFloatingViewsInEachRVItem()
 //                return super.onTouchEvent(event)
             }
 //            MotionEvent.ACTION_MOVE -> {
@@ -126,6 +127,20 @@ class TPRecyclerView : RecyclerView {
 
     }
 
+    private fun closeOpenFloatingViewsInEachRVItem() {
+        val firstVisiblePosition: Int =
+            (layoutManager as LinearLayoutManager?)?.findFirstVisibleItemPosition() ?: 0
+        val lastVisiblePosition: Int =
+            (layoutManager as LinearLayoutManager?)?.findLastVisibleItemPosition() ?: 0
+
+        for (i in firstVisiblePosition..lastVisiblePosition) {
+            val holder = findViewHolderForAdapterPosition(i)
+                val zapBaseViewHolder = holder as ZapBaseViewHolder?
+                holder?.closeAllOpenFloatingViews()
+        }
+
+    }
+
 
     private fun addCustomOnScrollListener() {
         addOnScrollListener(object : RecyclerView.OnScrollListener() {
@@ -134,6 +149,7 @@ class TPRecyclerView : RecyclerView {
                 when (scrollState) {
                     SCROLL_STATE_IDLE -> {
                         playAvailableVideos(newState)
+                        closeOpenFloatingViewsInEachRVItem()
                     }
                 }
             }

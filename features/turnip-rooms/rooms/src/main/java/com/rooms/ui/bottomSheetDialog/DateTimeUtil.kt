@@ -90,26 +90,4 @@ object DateTimeUtil {
 
         return null
     }
-
-    fun getDateTimeInUTC(epochTime: String): String {
-        try {
-            val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ", Locale.UK)
-            val netDate = Date(epochTime.toLong() * 1000)
-            return sdf.format(netDate)
-        } catch (e: Exception) {
-            Log.d("Exception", e.localizedMessage)
-        }
-        return epochTime
-    }
-
-    fun getDateStringInUTC(time: String): String {
-        try {
-            val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ", Locale.UK)
-            val sdf2 = SimpleDateFormat("MMM dd", Locale.UK)
-            return sdf2.format(sdf.format(time))
-        } catch (e: Exception) {
-            Log.d("Exception", e.localizedMessage)
-        }
-        return time
-    }
 }

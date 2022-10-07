@@ -742,6 +742,14 @@ class RealtimeDatabaseManager {
             .child(channelKey).ref.child("message").endBefore(null,pushKey).limitToLast(loadSize).addValueEventListener(completionListener)
     }
 
+    fun fetchNotificationsCount(
+        profileId: String,
+        userId: String,
+        listener: OnCompleteListener<DataSnapshot>
+    ) {
+        FirebaseDatabase.getInstance().reference.child("notifications").child(userId).child(profileId).child("count").get().addOnCompleteListener(listener)
+    }
+
     companion object {
         const val TAG = "RealtimeDatabaseManager"
     }

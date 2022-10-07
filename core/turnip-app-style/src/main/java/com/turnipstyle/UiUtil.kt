@@ -4,12 +4,15 @@ import android.content.Context
 import android.content.res.Resources
 import android.graphics.LinearGradient
 import android.graphics.Shader
+import android.text.Html
 import android.text.format.DateUtils
 import android.util.Log
 import android.widget.EditText
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.core.text.HtmlCompat
 import com.example.turnip_app_style.R
+import com.turnipstyle.UiUtil.DateFormats.MILLISECONDS_FORMAT
 import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.*
@@ -26,7 +29,7 @@ object UiUtil {
         minAge: Int,
         format: String,
         showError: Boolean,
-        ageError : String?
+        ageError: String?
     ): Boolean {
         val ageText = editText.text.toString()
         if (ageText.isEmpty() && showError) {
@@ -106,8 +109,13 @@ object UiUtil {
         return null
     }
 
-    fun editTextMatchValidation(textToMatch : String, editText: EditText, showError: Boolean, errorText: String?): Boolean {
-        val text : String = editText.text.toString()
+    fun editTextMatchValidation(
+        textToMatch: String,
+        editText: EditText,
+        showError: Boolean,
+        errorText: String?
+    ): Boolean {
+        val text: String = editText.text.toString()
         if (text != textToMatch) {
             if (showError) {
                 editText.error = errorText ?: ""
@@ -117,19 +125,23 @@ object UiUtil {
         return true
     }
 
-    fun changeDateFormat(dateToFormat : String, currentFormat : String, newFormat : String) : String {
+    fun changeDateFormat(dateToFormat: String, currentFormat: String, newFormat: String): String {
         try {
             val originalFormat: DateFormat = SimpleDateFormat(currentFormat, Locale.ENGLISH)
             val targetFormat: DateFormat = SimpleDateFormat(newFormat, Locale.ENGLISH)
             val date = originalFormat.parse(dateToFormat)
             return targetFormat.format(date!!)
-        } catch (e :Exception) {
+        } catch (e: Exception) {
             Log.e(TAG, "changeDateFormat: ", e)
         }
         return dateToFormat
     }
 
-    fun changeUTCDateFormat(dateToFormat : String, currentFormat : String, newFormat : String) : String {
+    fun changeUTCDateFormat(
+        dateToFormat: String,
+        currentFormat: String,
+        newFormat: String
+    ): String {
         try {
             val originalFormat: DateFormat = SimpleDateFormat(currentFormat, Locale.ENGLISH)
             originalFormat.timeZone = TimeZone.getTimeZone("UTC")
@@ -137,13 +149,13 @@ object UiUtil {
             targetFormat.timeZone = TimeZone.getTimeZone("Asia/Kolkata")
             val date = originalFormat.parse(dateToFormat)
             return targetFormat.format(date!!)
-        } catch (e :Exception) {
+        } catch (e: Exception) {
             Log.e(TAG, "changeDateFormat: ", e)
         }
         return dateToFormat
     }
 
-    fun editTextPanCardValidation(et : EditText, showError: Boolean, context: Context) : Boolean {
+    fun editTextPanCardValidation(et: EditText, showError: Boolean, context: Context): Boolean {
         val text = et.text
         if (text.length != 10) {
             if (showError) {
@@ -162,7 +174,7 @@ object UiUtil {
         return true
     }
 
-    fun editTextIFSCValidation(et: EditText,showError: Boolean,context: Context) : Boolean {
+    fun editTextIFSCValidation(et: EditText, showError: Boolean, context: Context): Boolean {
         val text = et.text
         if (text.length != 11) {
             if (showError) {
@@ -187,23 +199,30 @@ object UiUtil {
         return Resources.getSystem().getDisplayMetrics().heightPixels
     }
 
-    fun getShortDateFormatToShow(createdAt: String) : String {
+    fun getShortDateFormatToShow(createdAt: String): String {
         if (createdAt.isEmpty()) {
             return "dd MMM hh:mm a"
         }
         val originalFormat: DateFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.ENGLISH)
         originalFormat.timeZone = TimeZone.getTimeZone("UTC")
-        val isToday : Boolean = originalFormat.parse(createdAt)?.time?.let {
+        val isToday: Boolean = originalFormat.parse(createdAt)?.time?.let {
             DateUtils.isToday(it)
         } ?: false
-        return if (isToday)  "hh:mm a" else "dd MMM hh:mm a"
+        return if (isToday) "hh:mm a" else "dd MMM hh:mm a"
     }
 
 
-    fun setGradientTextToTextView(context : Context, tv : TextView, text : String, startColor : Int, endColor : Int) {
+    fun setGradientTextToTextView(
+        context: Context,
+        tv: TextView,
+        text: String,
+        startColor: Int,
+        endColor: Int
+    ) {
         tv.text = text
         val width = tv.paint.measureText(text)
-        tv.paint.shader = LinearGradient(0f, 0f, width, tv.textSize,
+        tv.paint.shader = LinearGradient(
+            0f, 0f, width, tv.textSize,
             intArrayOf(
                 ContextCompat.getColor(context, startColor),
                 ContextCompat.getColor(context, endColor)
@@ -213,7 +232,7 @@ object UiUtil {
         )
     }
 
-    fun getPresentationStringForCount(number : Int?) : String {
+    fun getPresentationStringForCount(number: Int?): String {
         return when {
             number == null -> {
                 "-"
@@ -227,10 +246,63 @@ object UiUtil {
         }
     }
 
-    object DateFormats{
+    fun getTodayTimeStamp(): Long {
+        val cal = Calendar.getInstance()
+        cal.timeInMillis = System.currentTimeMillis()
+        cal[Calendar.HOUR_OF_DAY] = 0 //set hours to zero
+        cal[Calendar.MINUTE] = 0 // set minutes to zero
+        cal[Calendar.SECOND] = 0 //set seconds to zero
+        Log.i("Time", cal.time.toString())
+        return cal.timeInMillis
+    }
+
+    fun getWeekTimeStamp(): Long {
+        val cal = Calendar.getInstance()
+        cal.add(Calendar.DATE, -7)
+        return cal.timeInMillis
+    }
+
+    object DateFormats {
         const val MONTH_DATE = "MMM dd"
         const val MILLISECONDS_FORMAT = "yyyy-MM-dd'T'HH:mm:ss"
+        const val MILLISECONDS_FORMAT_2 = "dd MMMM yyyy,HH:mm:ss"
     }
+
+    fun getTimestampOfUTC(dateString: String): Long {
+        val sdf = SimpleDateFormat(MILLISECONDS_FORMAT, Locale.UK)
+        val date = sdf.parse(dateString)
+        return date!!.time
+    }
+
+    fun getTimeElapsedInString(timeStampMillis: Long): String {
+        return when (val minutesPassed: Long =
+            (System.currentTimeMillis() - timeStampMillis) / 60000) {
+            in 0..59 -> {
+                "$minutesPassed m"
+            }
+            in 60..1440 -> {
+                "${minutesPassed / 60} h"
+            }
+            else -> {
+                "${minutesPassed / 1440} d"
+            }
+        }
+    }
+
+
+    fun getStringAsHTML(text: String?): String? {
+        try {
+            return text!!.replaceFirst("*", "<b>", true).replaceFirst("*", "</b>", true)
+        } catch (e: Exception) {
+            Log.e(TAG, "getStringAsHTML: ", e)
+        }
+        return text
+    }
+
+    fun setHTMLToTextView(text: String?, textView: TextView) {
+        textView.text = Html.fromHtml(getStringAsHTML(text), HtmlCompat.FROM_HTML_MODE_LEGACY)
+    }
+
 
 }
 

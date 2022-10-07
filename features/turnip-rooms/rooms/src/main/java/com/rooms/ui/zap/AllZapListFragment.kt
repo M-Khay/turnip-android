@@ -168,8 +168,7 @@ open class AllZapListFragment : BaseNavFragment() {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             findNavController().navigate(
                 ClubDetailsFragmentDirections.actionClubDetailsFragmentToAllZapBackListFragment(
-                    data._id,
-                    clubDetails?._id!!
+                    data._id
                 )
             )
         }

@@ -23,6 +23,10 @@
             app:destination="@id/roomDetailsContainerFragment"
             app:launchSingleTop="true" />
 
+        <action
+            android:id="@+id/action_roomsListFragment_to_inAppNotificationsFragment"
+            app:destination="@id/inAppNotificationsFragment" />
+
     </fragment>
 
     <fragment
@@ -392,9 +396,29 @@
         <action
             android:id="@+id/action_allZapBackListFragment_self"
             app:destination="@id/allZapBackListFragment" />
+    </fragment>
+
+
+
+    <fragment
+        android:id="@+id/inAppNotificationsFragment"
+        android:name="com.rooms.ui.inAppNotifications.InAppNotificationsFragment"
+        android:label="InAppNotificationsFragment"
+        tools:layout="@layout/fragment_inapp_notifications">
+    </fragment>
+
+
+    <fragment
+        android:id="@+id/homeAllZapBackListFragment"
+        android:name="com.rooms.ui.home.HomeAllZapBackListFragment"
+        android:label="HomeAllZapBackListFragment" >
+
         <argument
-            android:name="clubId"
+            android:name="zapId"
             app:argType="string" />
+
+
+
     </fragment>
 
 

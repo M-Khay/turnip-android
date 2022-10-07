@@ -64,10 +64,7 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
         MutableLiveData()
     val updateClubResponse: LiveData<StatefulResult<Any>> get() = _updateClubResponse
 
-    //follow club
-    private val _followClubResponse: MutableLiveData<StatefulResult<Any>> =
-        MutableLiveData()
-    val followClubResponse: LiveData<StatefulResult<Any>> get() = _followClubResponse
+
 
 
     fun getClubDetails(clubId: String) {
@@ -194,23 +191,6 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : updateClubSubscription")
-
-            }
-        }    }
-
-    fun followClub(clubId: String,follow : Boolean, context: Context) {
-        scope.launch(ApiConstant.context) {
-            try {
-                val data =
-                    StatefulResponseHandler(_followClubResponse) {
-                        repository.followClub(clubId, follow)
-                    }.handleResponse(
-                        context
-                    )
-                Log.d("follow club response", data.toString())
-            } catch (e: Exception) {
-                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
-                    ?.logExceptionWithMessage(e, "API : follow club")
 
             }
         }

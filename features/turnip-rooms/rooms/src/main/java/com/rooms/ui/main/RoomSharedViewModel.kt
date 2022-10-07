@@ -1,24 +1,37 @@
 package com.rooms.ui.main
 
 import android.app.Application
+import android.content.Context
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.appState.PusherEventListener
 import com.rooms.network.data.pusher.RoomPusherEvent
+import com.rooms.network.remote.ApiClient
 import com.rooms.util.LiveEvent
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.streamer.network.remote.ApiConstant
+import gg.turnip.streamer.network.remote.StatefulResponseHandler
+import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlin.coroutines.CoroutineContext
 
 class RoomSharedViewModel(val context: Application) : AndroidViewModel(context) {
 
     var pusherRoomEvent :MutableLiveData<LiveEvent<RoomPusherEvent>> = MutableLiveData(LiveEvent(
         RoomPusherEvent("","",0,null)
     ))
-    private var roomEventDisposable : Disposable
 
+    private var roomEventDisposable : Disposable
 
     init {
         Log.d(TAG, "RoomSharedViewModel : created ")
@@ -41,6 +54,33 @@ class RoomSharedViewModel(val context: Application) : AndroidViewModel(context) 
         val channels = Prefs.getStringSet(Constants.ROOM_PUSHER_CHANNELS,null)
         channels?.let {
             subscribeToRoomEvents(it)
+        }
+    }
+
+    private val repository = ApiClient(context)
+    private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
+    private val scope = CoroutineScope(coroutineContext)
+
+    //follow club
+    private val _followClubResponse: MutableLiveData<StatefulResult<Any>> =
+        MutableLiveData()
+    val followClubResponse: LiveData<StatefulResult<Any>> get() = _followClubResponse
+
+    fun followClub(clubId: String,follow : Boolean, context: Context) {
+        scope.launch(ApiConstant.context) {
+            try {
+                val data =
+                    StatefulResponseHandler(_followClubResponse) {
+                        repository.followClub(clubId, follow)
+                    }.handleResponse(
+                        context
+                    )
+                gg.turnip.streamer.utils.Log.d("follow club response", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : follow club")
+
+            }
         }
     }
 

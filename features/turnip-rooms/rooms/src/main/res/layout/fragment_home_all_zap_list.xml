@@ -34,6 +34,15 @@
             app:layout_constraintTop_toTopOf="parent"
             app:srcCompat="@drawable/ic_profile_placeholder" />
 
+        <ImageView
+            android:id="@+id/ivNotificationsZap"
+            android:layout_width="@dimen/forty_dp"
+            android:layout_height="@dimen/forty_dp"
+            android:layout_marginEnd="@dimen/sixteen_dp"
+            app:layout_constraintTop_toTopOf="@id/ivProfile"
+            app:srcCompat="@drawable/ic_notifications"
+            app:layout_constraintEnd_toStartOf="@id/ivProfile"
+            android:scaleType="fitXY"/>
 
         <com.rooms.ui.views.recyclerView.TPRecyclerView
             android:id="@+id/rvZaps"

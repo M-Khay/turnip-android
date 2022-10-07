@@ -11,6 +11,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.ItemTouchHelper
@@ -23,7 +24,6 @@ import com.anggrayudi.storage.file.mimeType
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
-import com.esafirm.imagepicker.features.ImagePickerLauncher
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
 import com.example.turnip_media_creator.api.MediaCreatorAPI
@@ -51,15 +51,16 @@ import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
+import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.ivProfile
 import okhttp3.ResponseBody
 
 class HomeAllZapListFragment : BaseNavFragment() {
     val allZapListViewMode: HomeAllZapListViewModel by viewModels()
     val homeZapSharedViewModel: HomeZapSharedViewModel by viewModels()
     var itemTouchHelper: ItemTouchHelper? = null
-    private var imagePickerLauncher: ImagePickerLauncher? = null
     private var selectedMedia: Image? = null
     private var selectedZapId: String? = null
     var adapter: ZapListAdapter? = null
@@ -220,6 +221,27 @@ class HomeAllZapListFragment : BaseNavFragment() {
             it as ZapFeedType
         } ?: ZapFeedType.HOME)
         setupViews()
+        initNotificationsView(ivNotificationsZap)
+    }
+
+    private fun initNotificationsView(view: ImageView) {
+        val resourceContext = requireContext().resources
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.fetchNotificationsCount(RoomPrefsUtil.getPrimaryClubId(),RoomPrefsUtil.getUserId()) { snapshot ->
+            if (snapshot.isSuccessful) {
+                snapshot.result?.getValue(Int::class.java)?.let {
+                    view.setImageDrawable(
+                        ResourcesCompat.getDrawable(
+                            resourceContext,
+                            if (it > 0) R.drawable.ic_notifications_unread else R.drawable.ic_notifications,null
+                        )
+                    )
+                }
+
+            }
+        }
+            view.setOnClickListener {
+            findNavController().navigate(R.id.inAppNotifications)
+        }
     }
 
     private fun setupViews() {

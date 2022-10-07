@@ -540,4 +540,12 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
     ) {
         firebaseDatabaseManager.fetchMessagesBeforePushKey(channelKey, clubKey, loadSize, pushKey, completionListener)
     }
+
+    override fun fetchNotificationsCount(
+        profileId: String,
+        userId: String,
+        listener: OnCompleteListener<DataSnapshot>
+    ) {
+        firebaseDatabaseManager.fetchNotificationsCount(profileId,userId,listener)
+    }
 }

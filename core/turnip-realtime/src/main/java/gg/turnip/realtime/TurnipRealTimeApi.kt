@@ -246,6 +246,8 @@ interface TurnipRealTimeApi {
         pushKey: String?,
         completionListener: ValueEventListener
     )
+
+    fun fetchNotificationsCount(profileId : String, userId : String, listener : OnCompleteListener<DataSnapshot>)
 }
 
 interface TurnipRealTimeEventListener {

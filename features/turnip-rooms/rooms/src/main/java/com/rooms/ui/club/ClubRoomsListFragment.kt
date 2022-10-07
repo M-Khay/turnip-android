@@ -3,6 +3,7 @@ package com.rooms.ui.club
 import android.content.Intent
 import android.os.Bundle
 import android.text.TextUtils
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -195,7 +196,7 @@ class ClubRoomsListFragment : Fragment(),
 
 
     fun launchRoomDetails(roomSelected: RoomSelected, isNewleyCreatedRoom: Boolean) {
-        if (findNavController().currentDestination?.id == R.id.clubDetailsFragment) {
+        try {
             val action =
                 ClubDetailsFragmentDirections.actionClubDetailsFragmentToRoomDetailsContainerFragment(
                     roomSelected._id,
@@ -206,6 +207,8 @@ class ClubRoomsListFragment : Fragment(),
                     roomSelected.clubId ?: ""
                 )
             findNavController().navigate(action)
+        } catch (e : Exception) {
+            Log.e(TAG, "launchRoomDetails: ", e)
         }
     }
 

@@ -29,6 +29,8 @@ import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
 import com.rooms.ui.zap.viewHolder.ZapType
+import com.rooms.util.RoomCommonUtil
+import com.rooms.util.RoomPrefsUtil
 import com.rooms.util.StorageUtils
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
@@ -72,7 +74,7 @@ class AllZapBackListFragment : BaseNavFragment() {
                 workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "image")
                 workManagerData.putString("image_uri", selectedMedia?.uri.toString())
             }
-            workManagerData.putString("club_id", arguments.clubId)
+            workManagerData.putString("club_id", RoomPrefsUtil.getPrimaryClubId())
             workManagerData.putString(PARENT_ZAP_ID, selectedZap?._id)
             workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap_back")
             val workRequest = OneTimeWorkRequest.Builder(UploadZapWorker::class.java)
@@ -88,7 +90,7 @@ class AllZapBackListFragment : BaseNavFragment() {
                         if (value == 100) {
                             findNavController().navigate(
                                 AllZapBackListFragmentDirections.actionAllZapBackListFragmentSelf(
-                                    selectedZap?._id!!,selectedZap?.clubId!!
+                                    selectedZap?._id!!
                                 )
                             )
                         }
@@ -264,7 +266,7 @@ class AllZapBackListFragment : BaseNavFragment() {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             findNavController().navigate(
                 AllZapBackListFragmentDirections.actionAllZapBackListFragmentSelf(
-                    data._id,data.clubId
+                    data._id
                 )
             )
 

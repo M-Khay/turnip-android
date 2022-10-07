@@ -47,7 +47,6 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
 
     }
 
-
     fun getAllReactionsOnZap(zapId: String) {
         scope.launch {
             StatefulResponseHandler(_allReactionsOnZapResponse) {

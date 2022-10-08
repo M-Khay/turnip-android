@@ -16,6 +16,7 @@ import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.main.RoomSharedViewModel
 import com.turnipstyle.UiUtil.getTodayTimeStamp
 import com.turnipstyle.UiUtil.getWeekTimeStamp
+import com.turnipstyle.UiUtil.getYesterdayTimestamp
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_inapp_notifications.*
@@ -103,11 +104,13 @@ class InAppNotificationsFragment : BaseNavFragment() {
     private fun populateNotifications(data: List<InAppNotificationItem>) {
         val new: MutableList<InAppNotificationItem> = mutableListOf()
         val today: MutableList<InAppNotificationItem> = mutableListOf()
+        val yesterday: MutableList<InAppNotificationItem> = mutableListOf()
         val week: MutableList<InAppNotificationItem> = mutableListOf()
         val month: MutableList<InAppNotificationItem> = mutableListOf()
 
-        val recentTimestamp = getRecentNotificationTimestamp()
         val todayTimestamp = getTodayTimeStamp()
+        val yesterdayTimestamp = getYesterdayTimestamp()
+
         val weekTimestamp = getWeekTimeStamp()
 
 
@@ -116,6 +119,8 @@ class InAppNotificationsFragment : BaseNavFragment() {
                 new.add(it)
             } else if (it.timestamp > todayTimestamp) {
                 today.add(it)
+            } else if (it.timestamp > yesterdayTimestamp) {
+                yesterday.add(it)
             } else if (it.timestamp > weekTimestamp) {
                 week.add(it)
             } else {
@@ -146,6 +151,20 @@ class InAppNotificationsFragment : BaseNavFragment() {
                 )
             )
             today.forEach {
+                notificationsListToShow.add( NotificationListItem(
+                    if (it.zapId == null) NotificationItemType.FOLLOW_ITEM else NotificationItemType.ZAP_ITEM, it)
+                )
+            }
+        }
+
+        if (yesterday.isNotEmpty()) {
+            notificationsListToShow.add(
+                NotificationListItem(
+                    itemType = NotificationItemType.BANNER_ITEM,
+                    data = getString(R.string.sb_text_yesterday)
+                )
+            )
+            yesterday.forEach {
                 notificationsListToShow.add( NotificationListItem(
                     if (it.zapId == null) NotificationItemType.FOLLOW_ITEM else NotificationItemType.ZAP_ITEM, it)
                 )

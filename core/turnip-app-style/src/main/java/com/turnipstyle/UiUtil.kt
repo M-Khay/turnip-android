@@ -256,6 +256,17 @@ object UiUtil {
         return cal.timeInMillis
     }
 
+    fun getYesterdayTimestamp(): Long {
+        val cal = Calendar.getInstance()
+        cal.timeInMillis = System.currentTimeMillis()
+        cal.add(Calendar.DATE,-1)
+        cal[Calendar.HOUR_OF_DAY] = 0 //set hours to zero
+        cal[Calendar.MINUTE] = 0 // set minutes to zero
+        cal[Calendar.SECOND] = 0 //set seconds to zero
+        Log.i("Time", cal.time.toString())
+        return cal.timeInMillis
+    }
+
     fun getWeekTimeStamp(): Long {
         val cal = Calendar.getInstance()
         cal.add(Calendar.DATE, -7)

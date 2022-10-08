@@ -102,7 +102,7 @@ interface TurnipRealTimeApi {
         childEventListener: ValueEventListener
     )
 
-    fun sendMessage(roomID: String?, clubId: String?, roomChatMessage: ChatMessage)
+    fun sendMessage(roomID: String?, clubId: String?, roomChatMessage: ChatMessage) : Pair<String?, String?>?
 
     fun sendImageMessage(
         roomID: String?,
@@ -245,6 +245,13 @@ interface TurnipRealTimeApi {
         loadSize: Int,
         pushKey: String?,
         completionListener: ValueEventListener
+    )
+
+    fun fetchMessageFromPushKey(
+        channelKey: String,
+        clubKey: String,
+        pushKey: String,
+        childEventListener: OnCompleteListener<DataSnapshot>
     )
 
     fun fetchNotificationsCount(profileId : String, userId : String, listener : OnCompleteListener<DataSnapshot>)

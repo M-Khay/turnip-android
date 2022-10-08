@@ -42,7 +42,7 @@ class MyFileMessageView @JvmOverloads constructor(
         }
     }
 
-    override fun drawMessage(message: RoomChatMessage) {
+    override fun drawMessage(message: RoomChatMessage, replyToMessage: RoomChatMessage?) {
     }
 
     init {

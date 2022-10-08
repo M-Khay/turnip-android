@@ -10,6 +10,7 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.databinding.DataBindingUtil
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.DataSource
@@ -38,6 +39,10 @@ class OtherImageFileMessageView @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyle: Int = R.attr.sb_message_file_style
 ) : GroupChannelMessageView(context, attrs, defStyle) {
+
+    companion object {
+        val TAG: String = OtherImageFileMessageView::class.java.name
+    }
     private var attached: Boolean = false
     private var binding: SbViewOtherFileImageMessageComponentBinding? = null
     override fun getBinding(): SbViewOtherFileImageMessageComponentBinding {
@@ -57,7 +62,7 @@ class OtherImageFileMessageView @JvmOverloads constructor(
         )
     }
 
-    override fun drawMessage(message: RoomChatMessage) {
+    override fun drawMessage(message: RoomChatMessage, replyToMessage: RoomChatMessage?) {
 //        binding!!.userName.text = message.sender
         MessageCommonUtil.getUserDisplayName(context,message.role,message.sender,binding?.userName!!)
 
@@ -93,8 +98,13 @@ class OtherImageFileMessageView @JvmOverloads constructor(
             layoutParams.topMargin = MessageCommonUtil.dpFormat(context,4)
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                binding!!.sentImageContainer.background = context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
                 binding!!.ivSentImage.background = context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
                 binding!!.ivThumbnailIcon.background = context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
+
+                if(!message.replyToMessageId.isNullOrEmpty()) {
+                    binding!!.replyToMessageView.background = context.getDrawable(R.drawable.chat_reply_bubble_background_black_with_grey_border_rounded)
+                }
             }
         }else{
             binding!!.userImage.visibility = View.VISIBLE
@@ -104,13 +114,49 @@ class OtherImageFileMessageView @JvmOverloads constructor(
             layoutParams.topMargin = MessageCommonUtil.dpFormat(context,12)
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                binding!!.sentImageContainer.background = context.getDrawable(R.drawable.chat_bubble_background_grey_black)
                 binding!!.ivSentImage.background = context.getDrawable(R.drawable.chat_bubble_background_grey_black)
                 binding!!.ivThumbnailIcon.background = context.getDrawable(R.drawable.chat_bubble_background_grey_black)
+
+                if(!message.replyToMessageId.isNullOrEmpty()) {
+                    binding!!.replyToMessageView.background = context.getDrawable(R.drawable.chat_reply_bubble_background_black_with_grey_border)
+
+                    binding!!.sentImageContainer.background = context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
+                    binding!!.ivSentImage.background = context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
+                    binding!!.ivThumbnailIcon.background = context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
+                }
             }
         }
 
         binding!!.ivSentImage.requestLayout();
         binding!!.ivThumbnailIcon.requestLayout();
+
+        binding?.let{
+            if(!message.replyToMessageId.isNullOrEmpty() && replyToMessage != null){
+                Log.d(OtherVideoFileMessageView.TAG, "reply message not null for message: $message")
+                it.replyToMessageView.run {
+                    drawPreview(replyToMessage)
+                    visibility = View.VISIBLE
+                    requestLayout()
+                    Log.d(
+                        OtherVideoFileMessageView.TAG,
+                        "Enable Reply Highlight View for message: $message"
+                    )
+                }
+
+                val layoutParams = binding!!.sentImageContainer.layoutParams as ConstraintLayout.LayoutParams
+                layoutParams.topMargin = MessageCommonUtil.dpFormat(context, -8)
+            } else {
+                Log.d(
+                    OtherVideoFileMessageView.TAG,
+                    "Disabled Reply Highlight View for message: $message"
+                )
+                val layoutParams = binding!!.sentImageContainer.layoutParams as ConstraintLayout.LayoutParams
+                layoutParams.topMargin = MessageCommonUtil.dpFormat(context, 0)
+
+                it.replyToMessageView.visibility = View.GONE
+            }
+        }
         Log.d(
             "OriginalSize ImageView",
             "${message.pushKey} ${binding!!.ivSentImage.width} ${binding!!.ivSentImage.height}"

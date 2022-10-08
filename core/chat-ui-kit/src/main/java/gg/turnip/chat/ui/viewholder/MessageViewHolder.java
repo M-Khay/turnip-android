@@ -35,6 +35,10 @@ public abstract class MessageViewHolder extends RecyclerView.ViewHolder {
     }
 
     public void onBindViewHolder(@Nullable RoomChatMessage prevMessage, @NonNull RoomChatMessage message) {
+        onBindViewHolder(prevMessage, message, message.getReplyToMessage());
+    }
+
+    public void onBindViewHolder(@Nullable RoomChatMessage prevMessage, @NonNull RoomChatMessage message, @Nullable RoomChatMessage replyToMessage) {
         if (prevMessage != null) {
             this.isNewDate = !DateUtils.hasSameDate(message.getServerTimestamp(), prevMessage.getServerTimestamp());
         } else {
@@ -45,7 +49,7 @@ public abstract class MessageViewHolder extends RecyclerView.ViewHolder {
         this.isPreviousMine =  MessageCommonUtil.isPreviousMessageMine(prevMessage,message);;
         this.isShowProfile = !isPreviousMine;
         message.setPreviousMine(isPreviousMine);
-        bind(message);
+        bind(message, replyToMessage);
         if (binding != null) {
             binding.executePendingBindings();
             binding.getRoot().requestLayout();
@@ -98,7 +102,14 @@ public abstract class MessageViewHolder extends RecyclerView.ViewHolder {
 //     * @param messageGroupType The type of message group UI.
      * @since 1.2.1
      */
-    abstract public void bind( @NonNull RoomChatMessage message);
+    public void bind( @NonNull RoomChatMessage message) {
+
+        //TODO: remove this signature method
+    }
+
+    public void bind( @NonNull RoomChatMessage message, @Nullable RoomChatMessage replyToMessage) {
+        bind(message);
+    }
 
     /**
      * Returns a Map containing views to register a click event with an identifier.

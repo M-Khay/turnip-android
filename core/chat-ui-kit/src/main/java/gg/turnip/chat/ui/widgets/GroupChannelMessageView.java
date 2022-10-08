@@ -23,11 +23,11 @@ public abstract class GroupChannelMessageView extends BaseMessageView {
         super(context, attrs, defStyleAttr);
     }
 
-    abstract public void drawMessage(RoomChatMessage message);
+    abstract public void drawMessage(RoomChatMessage message, @Nullable RoomChatMessage replyToMessage);
 
-    @BindingAdapter({"message"})
-    public static void drawMessageWithChannel(GroupChannelMessageView view, RoomChatMessage message) {
+    @BindingAdapter({"message","replyToMessage"})
+    public static void drawMessageWithChannel(GroupChannelMessageView view, RoomChatMessage message, RoomChatMessage replyToMessage) {
 //        view.setHighlightMessageInfo(highlightMessageInfo);
-        view.drawMessage( message);
+        view.drawMessage( message, replyToMessage);
     }
 }

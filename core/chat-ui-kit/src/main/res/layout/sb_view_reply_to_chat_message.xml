@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:maxHeight="@dimen/sixty_dp"
+    android:layout_marginEnd="@dimen/forty_four_dp"
+    android:minHeight="@dimen/one_hundred_fifty_two_dp"
+    android:background="@drawable/chat_reply_bubble_background_black_with_grey_border_rounded"
+    android:paddingStart="@dimen/eight_dp"
+    android:paddingTop="@dimen/eight_dp"
+    android:paddingEnd="@dimen/eight_dp"
+    android:paddingBottom="@dimen/sixteen_dp">
+
+    <ImageView
+        android:id="@+id/reply"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/four_dp"
+        android:clickable="false"
+        android:src="@drawable/ic_reply_to_chat_icon"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/userName"
+        style="@style/SpaceMedium12spGreyMediumNormal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/four_dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:maxWidth="@dimen/one_hundred_seventy_eight_dp"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toEndOf="@id/reply"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/thumbnail"
+        tools:text="Replying to David henry" />
+
+    <View
+        android:id="@+id/marker"
+        android:layout_width="@dimen/two_dp"
+        android:layout_height="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/eight_dp"
+        android:background="@color/gradient_end_blue"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/reply" />
+
+    <TextView
+        android:id="@+id/messageText"
+        style="@style/Rubik12spWhiteNormal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/four_dp"
+        android:layout_marginTop="@dimen/eight_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:ellipsize="end"
+        android:gravity="left"
+        android:maxLines="1"
+        app:layout_constrainedWidth="true"
+        app:layout_constraintEnd_toStartOf="@id/thumbnail"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toEndOf="@id/marker"
+        app:layout_constraintTop_toBottomOf="@id/reply"
+        tools:text="msg" />
+
+    <ImageView
+        android:id="@+id/thumbnail"
+        android:layout_width="@dimen/thirty_six_dp"
+        android:layout_height="@dimen/thirty_six_dp"
+        android:scaleType="fitCenter"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:src="@drawable/ic_profile_placeholder"
+        tools:visibility="visible" />
+</androidx.constraintlayout.widget.ConstraintLayout>

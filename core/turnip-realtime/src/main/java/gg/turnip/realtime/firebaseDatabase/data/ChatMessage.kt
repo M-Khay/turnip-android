@@ -22,6 +22,7 @@ data class ChatMessage(
     var objectProperties: ObjectProperties? = null,
     val role:String="",
     val reactions: HashMap<String,Int>? = null,
+    val replyToMessageId: String? = null
 )
 
 @Parcelize

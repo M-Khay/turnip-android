@@ -127,7 +127,7 @@ class TurnipParentZapView @JvmOverloads constructor(
     private fun drawOriginalZap(zapDetails: ParentZapDetails) {
         if (zapDetails.deleted == true) {
             Glide.with(context).load(R.drawable.ic_deleted_parent_zap)
-                .transform(RoundedCorners(48))
+                .transform(RoundedCorners(40))
                 .into(binding.deletedZapView)
             binding.deletedZapView.visibility = View.VISIBLE
             binding.imageOriginalZap.visibility = View.GONE
@@ -140,14 +140,14 @@ class TurnipParentZapView @JvmOverloads constructor(
             when (zapDetails.contentType) {
                 ZapContentType.IMAGE.value -> {
                     Glide.with(context).load(zapDetails.fileUrl)
-                        .transform(CenterCrop(), RoundedCorners(48))
+                        .transform(CenterCrop(), RoundedCorners(40))
                         .thumbnail(
                             Glide.with(context).load(zapDetails.fileThumbnailUrl)
                                 .priority(Priority.IMMEDIATE)
                                 .transform(
                                     BlurTransformation(25),
                                     CenterCrop(),
-                                    RoundedCorners(48)
+                                    RoundedCorners(40)
                                 )
                         )
                         .into(binding.imageOriginalZap)
@@ -158,7 +158,7 @@ class TurnipParentZapView @JvmOverloads constructor(
                 ZapContentType.VIDEO.value -> {
                     binding.ThumbnailImageOriginalZapView.visibility = View.VISIBLE
                     Glide.with(context).load(zapDetails.fileUrl)
-                        .transform(CenterCrop(), RoundedCorners(48))
+                        .transform(CenterCrop(), RoundedCorners(40))
                         .into(binding.ThumbnailImageOriginalZapView)
                     binding.mediaContainer.visibility = View.GONE
                     binding.ThumbnailImageOriginalZapView.visibility = View.VISIBLE
@@ -270,7 +270,7 @@ class TurnipParentZapView @JvmOverloads constructor(
             zapReactions.count = allReactionsCount
             zapReactions.topReactions = zapAllReactions.toMutableList()
             this.zapReactionClickListener = zapReactionClickListener
-            binding.rvAllEmojiReactionList.setMaxSpanSize(4)
+            binding.rvAllEmojiReactionList.setMaxSpanSize(3)
             binding.rvAllEmojiReactionList.setReactionList(zapReactions)
             binding.rvAllEmojiReactionList.visibility = View.VISIBLE
             binding.allReactionListContainer.visibility = View.VISIBLE

@@ -26,6 +26,7 @@ public class ZapEmojiReactionListAdapter extends BaseAdapter<TopZapReactions, Ba
     public static final int VIEW_ZAP_ALL_EMOJI_REACTION = 2;
     public static final int VIEW_EMOJI_REACTION_MORE = 3;
     public static final int VIEW_ZAP_EMOJI_REACTION_COUNT = 4;
+    public static final int MAX_REACTION_SHOWN_WITH_REACTION_COUNT = 3;
 
     private final List<TopZapReactions> reactionList = new ArrayList<>();
     private OnItemClickListener<String> emojiReactionClickListener;
@@ -89,7 +90,7 @@ public class ZapEmojiReactionListAdapter extends BaseAdapter<TopZapReactions, Ba
                         totalReactionsButtonClickListener.onClick(v);
                     }
                 });
-                ((ZapEmojiReactionCountViewHolder)holder).bindCountData(totalReactionCount-4);
+                ((ZapEmojiReactionCountViewHolder)holder).bindCountData(totalReactionCount- MAX_REACTION_SHOWN_WITH_REACTION_COUNT);
                 break;
             }
             default: {
@@ -134,9 +135,9 @@ public class ZapEmojiReactionListAdapter extends BaseAdapter<TopZapReactions, Ba
     @Override
     public int getItemCount() {
         if(showTotalReactionCount){
-            //show max 4 emojis, plus count emoji, and use more emoji if applicable.
-            if(totalReactionCount>4){
-                return 4 + (showTotalReactionCount?1:0)+(useMoreButton ? 1 : 0);
+            //show max 3 emojis, plus count emoji, and use more emoji if applicable.
+            if(totalReactionCount>MAX_REACTION_SHOWN_WITH_REACTION_COUNT){
+                return MAX_REACTION_SHOWN_WITH_REACTION_COUNT + (showTotalReactionCount?1:0)+(useMoreButton ? 1 : 0);
             }
         }
         return reactionList.size() + (useMoreButton ? 1 : 0);
@@ -165,7 +166,7 @@ public class ZapEmojiReactionListAdapter extends BaseAdapter<TopZapReactions, Ba
         if (useMoreButton && position == 0) {
             return VIEW_EMOJI_REACTION_MORE;
         }
-        if (showTotalReactionCount && position == 5) {
+        if (showTotalReactionCount && position == MAX_REACTION_SHOWN_WITH_REACTION_COUNT+1) {
             return VIEW_ZAP_EMOJI_REACTION_COUNT;
         }
         return reactionViewType;

@@ -70,9 +70,10 @@
                     android:layout_width="@dimen/thirty_two_dp"
                     android:layout_height="@dimen/thirty_two_dp"
                     android:layout_marginStart="@dimen/eight_dp"
-                    app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintBottom_toBottomOf="@id/date"
-                    app:layout_constraintTop_toTopOf="@id/name" />
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="@id/name"
+                    tools:ignore="ImageContrastCheck" />
 
                 <TextView
                     android:id="@+id/name"

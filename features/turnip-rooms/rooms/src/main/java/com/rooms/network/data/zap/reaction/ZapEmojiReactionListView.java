@@ -21,7 +21,7 @@ public class ZapEmojiReactionListView extends FrameLayout {
     private ViewZapEmojiReactionListBinding binding;
     private ZapEmojiReactionListAdapter adapter;
     private GridLayoutManager layoutManager;
-    private  int MAX_SPAN_SIZE = 6;
+    private  int MAX_SPAN_SIZE = 5;
 
     public ZapEmojiReactionListView(@NonNull Context context) {
         this(context, null);

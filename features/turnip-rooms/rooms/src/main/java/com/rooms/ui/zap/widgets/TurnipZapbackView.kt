@@ -620,7 +620,7 @@ class TurnipZapbackView @JvmOverloads constructor(
 //            val allReactions =
 //                ZapReactionUtil.ZapReactionMap.toList().map { Reactions(it.first, 0) }
             this.zapReactionClickListener = zapReactionClickListener
-            binding.rvAllEmojiReactionList.setMaxSpanSize(4)
+            binding.rvAllEmojiReactionList.setMaxSpanSize(3)
 
             binding.rvAllEmojiReactionList.setReactionList(zapReactions)
             binding.rvAllEmojiReactionList.visibility = View.VISIBLE

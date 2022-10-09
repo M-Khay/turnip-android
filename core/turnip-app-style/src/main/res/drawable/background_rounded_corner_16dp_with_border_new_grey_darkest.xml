@@ -2,7 +2,7 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <corners android:radius="@dimen/twenty_dp" />
+            <corners android:radius="@dimen/forty_dp" />
             <padding
                 android:bottom="2dp"
                 android:left="2dp"

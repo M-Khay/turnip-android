@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="-8dp"
-        android:layout_marginEnd="@dimen/twelve_dp"
+        android:layout_marginEnd="@dimen/four_dp"
         android:orientation="horizontal">
 
 
@@ -31,6 +31,7 @@
             android:layout_marginTop="@dimen/five_dp"
             android:background="@drawable/background_rounded_corner_16dp_with_border_new_grey_darkest"
             android:padding="@dimen/one_dp"
+            android:translationY="-8dp"
             app:layout_constraintBottom_toBottomOf="@id/ivEmoji"
             app:layout_constraintStart_toStartOf="parent" />
 
@@ -42,7 +43,7 @@
             android:layout_marginTop="@dimen/four_dp"
             android:gravity="center"
             android:singleLine="true"
-            android:text="01 2345__ 6as dv7 8910"
+            tools:text="01 2345__ 6as dv7 8910"
             app:layout_constraintEnd_toEndOf="@id/ivEmoji"
             app:layout_constraintStart_toStartOf="@id/ivEmoji"
             app:layout_constraintTop_toBottomOf="@id/ivUser" />

@@ -60,6 +60,7 @@ class ZapContainerFragment : Fragment() {
     companion object {
         const val FEED_TYPE = "feed_type"
        enum class ZapFeedType{
+           OPEN_EXPLORE,
            EXPLORE,
            HOME
        }

@@ -149,6 +149,9 @@ class ApiClient(context: Context) {
   suspend fun getAllZapsForExplore(limit:Int ,feedId:String,startToken:String) =
         apiService.getAllZapsForExplore(limit,feedId,startToken)
 
+    suspend fun getAllZapsForOpenExplore(limit:Int ,feedId:String,startToken:String) =
+        apiService.getAllZapsForOpenExplore(limit,feedId,startToken)
+
     suspend fun deleteZap(zapId: String) =
         apiService.deleteZap(zapId)
 

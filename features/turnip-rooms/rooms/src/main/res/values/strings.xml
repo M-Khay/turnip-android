@@ -105,8 +105,8 @@
     <string name="room_cover">Room Cover</string>
     <string name="posted_a_zap_text">posted a zap</string>
     <string name="club_cover_subtitle">Dimensions: 1080x360px | Size: 5mb max </string>
-    <string name="share_club_invite">Share Club Invite</string>
-    <string name="report_club">Report Club</string>
+    <string name="share_club_invite">Share Profile</string>
+    <string name="report_club">Report Profile</string>
     <string name="report_room">Report Room</string>
     <string name="share_room_invite">Share Room Invite</string>
     <string name="delete_club_permanently">Delete Club Permanently</string>
@@ -119,7 +119,7 @@
     <string name="remove_from_room">Remove %s From Room</string>
     <string name="remove_from_club">Remove %s From Club</string>
 
-    <string name="club_members">Club Members (%s)</string>
+    <string name="club_members">Followers (%s)</string>
     <string name="room_members">Participants (%s)</string>
     <string name="members">Members</string>
     <string name="owner">%s (Owner)</string>
@@ -166,7 +166,7 @@
     <string name="make_club_admin">Make Club Admin</string>
     <string name="make_room_admin">Make Club Admin</string>
     <string name="remove_club_admin">Dismiss as admin</string>
-    <string name="edit_club_details">Edit Club Details</string>
+    <string name="edit_club_details">Edit Profile</string>
     <string name="edit_room_details">Edit Room Details</string>
     <string name="exit_club_permanently">Exit Club Permanently</string>
 
@@ -314,6 +314,7 @@
     <string name="already_a_member">Already a member?</string>
     <string name="login_text">Login</string>
     <string name="room_page_signup_subtitle">Sign up to attend events, join clubs and personalise feed</string>
+    <string name="zap_explore_sigup_text">Psst... Zapping is fun with friends. Sign up now! 💥</string>
     <string name="incoming_payments_notify_text">All incoming payments in this room will go to the club owner’s bank account.</string>
     <string name="minium_payment_hint">Minimum amount ₹2 </string>
 

@@ -234,7 +234,7 @@
     <string name="delete_room_sure">Delete Room?</string>
     <string name="delete_club">Delete Club?</string>
     <string name="confirm_delete_club">You won’t be able to access the club once \n deleted. Are you sure?</string>
-    <string name="delete_club_confirm">Delete Club</string>
+    <string name="delete_club_confirm">Delete Profile</string>
     <string name="delete_room_confirm">Delete Room</string>
     <string name="confirm_muteUser">User will still be able to unmute</string>
     <string name="mute_user">Mute User</string>

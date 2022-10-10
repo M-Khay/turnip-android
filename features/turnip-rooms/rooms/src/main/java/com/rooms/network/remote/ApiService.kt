@@ -21,7 +21,7 @@ import com.rooms.network.data.registration.*
 import com.rooms.network.data.roomChat.ChatImageUploadUrlResponse
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
-import com.rooms.network.data.roomList.MyClubsResponse
+import gg.turnip.auth.network.data.MyClubsResponse
 import com.rooms.network.data.roomList.PersonalRoomListResponse
 import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomdetails.RoomDetailsResponse

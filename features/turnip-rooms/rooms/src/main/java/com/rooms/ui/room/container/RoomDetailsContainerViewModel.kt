@@ -28,10 +28,9 @@ import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.room.chat.ChatDetailsFragmentViewModel
 import com.rooms.util.KEY_ROOM_MEMBER_MAX_ITEMS
-import com.rooms.util.RoomPrefsUtil
-import com.rooms.util.RoomPrefsUtil.getPrimaryClubId
-import com.rooms.util.RoomPrefsUtil.getUID
+
 import com.rooms.util.RoomRemoteConfigHelper
+import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
@@ -353,7 +352,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
                 data?.let {
                     pollsList.add(data)
                     roomPollsInfo.postValue(pollsList)
-                    populateSelectedResponseForPollId(data._id,data.club,data.room,RoomPrefsUtil.getPrimaryClubId())
+                    populateSelectedResponseForPollId(data._id,data.club,data.room, AuthPrefsUtil.getPrimaryClubId())
                 }
                 Log.d(TAG, "onPollAdded:  $data")
             } catch (e: Exception) {
@@ -371,7 +370,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
                         pollsList[pollIndex] = info
                     }
                     roomPollsInfo.postValue(pollsList)
-                    populateSelectedResponseForPollId(data._id,data.club,data.room,RoomPrefsUtil.getPrimaryClubId())
+                    populateSelectedResponseForPollId(data._id,data.club,data.room,AuthPrefsUtil.getPrimaryClubId())
                 }
                 Log.d(TAG, "onPollDataChange:  $data")
             } catch (e: Exception) {
@@ -430,7 +429,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
     fun subscribeToFirebaseDB(channelKey: String?,clubId : String?,roomId: String? ,eventListener: MembersEventListener) {
         membersEventListener = eventListener
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToAudioRoomChild(
-            channelKey,MEMBER_LIMIT, getPrimaryClubId(),roomChildListener)
+            channelKey,MEMBER_LIMIT, AuthPrefsUtil.getPrimaryClubId(),roomChildListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeToWatchParty(channelKey,watchPartyListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.subscribeRoomToMemberCount(channelKey,memberCountListener)
     }
@@ -449,7 +448,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
 
     fun unsubscribeToFirebase(channelKey: String?, clubId : String?,roomId: String?) {
         Log.d(TAG, "unsubscribeToFirebase: ")
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToAudioRoomChild(channelKey,MEMBER_LIMIT,getPrimaryClubId(),roomChildListener)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToAudioRoomChild(channelKey,MEMBER_LIMIT,AuthPrefsUtil.getPrimaryClubId(),roomChildListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unsubscribeToWatchParty(channelKey,watchPartyListener)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.unSubscribeRoomToMemberCount(channelKey,memberCountListener)
     }
@@ -536,7 +535,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
             val data = snapshot.getValue(RoomMemberInfo::class.java)
             data?.let { info ->
                 Log.d(TAG, "onChildRemoved: $info")
-                if (info.agoraUid == getUID()) {
+                if (info.agoraUid == AuthPrefsUtil.getUID()) {
                     return
                 }
                 if (info.publisher) {

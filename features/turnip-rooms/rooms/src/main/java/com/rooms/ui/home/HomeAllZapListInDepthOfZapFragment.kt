@@ -27,8 +27,8 @@ import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
 import com.rooms.ui.zap.viewHolder.ZapType
-import com.rooms.util.RoomPrefsUtil
 import com.rooms.util.StorageUtils
+import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.PermissionHelper
@@ -220,7 +220,7 @@ class HomeAllZapListInDepthOfZapFragment : BaseNavFragment() {
 
     private val viewZapDepthClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            findNavController().navigate(HomeAllZapListInDepthOfZapFragmentDirections.actionHomeAllZapListInDepthOfZapFragmentSelf(data._id,RoomPrefsUtil.getPrimaryClubId()))
+            findNavController().navigate(HomeAllZapListInDepthOfZapFragmentDirections.actionHomeAllZapListInDepthOfZapFragmentSelf(data._id,AuthPrefsUtil.getPrimaryClubId()))
         }
     }
 

@@ -21,8 +21,8 @@ import com.rooms.network.remote.ApiClient
 import com.rooms.service.ChatFileUploadService
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.RoomMediaUtil
-import com.rooms.util.RoomPrefsUtil
 import com.rooms.util.toChatUpdateType
+import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.ui.data.UserReaction
 import gg.turnip.chat.ui.data.UserReactionValue
@@ -70,7 +70,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
     private var chatInputViewState: RoomChatFragment.ChatInputState =
         RoomChatFragment.ChatInputState.INITIALIZED
 
-    private val userId = RoomPrefsUtil.getPrimaryClubId()
+    private val userId = AuthPrefsUtil.getPrimaryClubId()
 
     private val roomChatChildListener: ChildEventListener = object : ChildEventListener {
         override fun onChildAdded(snapshot: DataSnapshot, previousChildName: String?) {
@@ -647,8 +647,8 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                         hashMapOf(
                             ":turnip_heart:" to gg.turnip.realtime.firebaseDatabase.data.UserReactionValue(
                                 ":turnip_heart:",
-                                RoomPrefsUtil.getPrimaryClubName(),
-                                RoomPrefsUtil.getPrimaryClubIcon()
+                                AuthPrefsUtil.getPrimaryClubName(),
+                                AuthPrefsUtil.getPrimaryClubIcon()
                             )
                         )
                     )

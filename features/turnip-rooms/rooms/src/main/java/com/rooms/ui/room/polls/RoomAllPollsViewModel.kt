@@ -13,7 +13,7 @@ import com.rooms.firebaseDatabase.data.PollInfoData
 import com.rooms.firebaseDatabase.data.UserOption
 import com.rooms.network.remote.ApiClient
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
-import com.rooms.util.RoomPrefsUtil
+import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.utils.Log
@@ -41,7 +41,7 @@ class RoomAllPollsViewModel(val context: Application) : AndroidViewModel(context
                 data?.let {
                     pollsList.add(data)
                     roomPollsInfo.postValue(pollsList)
-                    populateSelectedResponseForPollId(data._id,data.club,data.room, RoomPrefsUtil.getPrimaryClubId())
+                    populateSelectedResponseForPollId(data._id,data.club,data.room, AuthPrefsUtil.getPrimaryClubId())
                 }
                 Log.d(TAG, "onPollAdded:  $data")
             } catch (e: Exception) {
@@ -58,7 +58,7 @@ class RoomAllPollsViewModel(val context: Application) : AndroidViewModel(context
                         pollsList[pollIndex] = info
                     }
                     roomPollsInfo.postValue(pollsList)
-                    populateSelectedResponseForPollId(data._id,data.club,data.room, RoomPrefsUtil.getPrimaryClubId())
+                    populateSelectedResponseForPollId(data._id,data.club,data.room, AuthPrefsUtil.getPrimaryClubId())
                 }
                 Log.d(TAG, "onPollDataChange:  $data")
             } catch (e: Exception) {

@@ -6,7 +6,7 @@ import androidx.lifecycle.MutableLiveData
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
-import gg.turnip.streamer.utils.AuthUtils
+import gg.turnip.auth.util.AuthUtils
 import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.LiveEvent
 import retrofit2.Response

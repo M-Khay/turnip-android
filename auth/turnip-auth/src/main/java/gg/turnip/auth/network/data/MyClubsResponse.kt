@@ -1,4 +1,4 @@
-package com.rooms.network.data.roomList
+package gg.turnip.auth.network.data
 
 import androidx.annotation.Keep
 

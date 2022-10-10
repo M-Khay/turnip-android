@@ -1,27 +1,22 @@
-package com.rooms.util
+package gg.turnip.auth.util
 
 import android.util.Log
-import androidx.annotation.Keep
 import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
-import com.rooms.network.data.roomList.MyClubInfo
-import com.rooms.util.Constants.OWNED_CLUB_LIST
-import com.rooms.util.Constants.PRIMARY_CLUB_TOKEN
-import gg.turnip.streamer.utils.AuthUtils
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Constants.PRIMARY_CLUB
-import gg.turnip.streamer.utils.Constants.PRIMARY_CLUB_NAME
-import gg.turnip.streamer.utils.Constants.PRIMARY_CLUB_THUMBNAIL
-import gg.turnip.streamer.utils.Prefs
+import gg.turnip.auth.network.data.MyClubInfo
+import gg.turnip.auth.util.Constants.OWNED_CLUB_LIST
+import gg.turnip.auth.util.Constants.PRIMARY_CLUB
+import gg.turnip.auth.util.Constants.PRIMARY_CLUB_NAME
+import gg.turnip.auth.util.Constants.PRIMARY_CLUB_THUMBNAIL
+import gg.turnip.auth.util.Constants.PRIMARY_CLUB_TOKEN
 import java.lang.reflect.Type
 
 const val TAG = "RoomPrefsUtil"
 
-object RoomPrefsUtil {
+object AuthPrefsUtil {
 
     fun getUID() : Int= Prefs.getInt(Constants.ROOM_AGORA_UID)
     fun getUserId() : String = Prefs.getString(Constants.USER_ID, "") ?: ""
-    fun getUserToken() : String = AuthUtils.getAccessToken()
+    fun getUserToken() : String = getAccessToken()
 
     //profile v2
     fun getPrimaryClubId() : String = Prefs.getString(PRIMARY_CLUB)
@@ -35,7 +30,7 @@ object RoomPrefsUtil {
     fun getClubsList() : List<MyClubInfo> {
         try {
             val clubList = Prefs.getString(OWNED_CLUB_LIST)
-            val listType: Type = object : TypeToken<List<MyClubInfo>>() {}.type
+            val listType: Type = object : com.google.gson.reflect.TypeToken<List<MyClubInfo>>() {}.type
             return Gson().fromJson(clubList,listType)
         } catch (e : Exception) {
             Log.d(TAG, "getClubsList: ${e.localizedMessage}")
@@ -60,4 +55,11 @@ object RoomPrefsUtil {
         Prefs.putString(PRIMARY_CLUB_NAME,name)
         Prefs.putString(PRIMARY_CLUB_THUMBNAIL,thumbnailUrl)
     }
+
+    fun getAccessToken() = Prefs.getString(Constants.ACCESS_TOKEN)
+
+    fun isUserTokenPresent() =
+        Prefs.contains(Constants.ACCESS_TOKEN) && Prefs.getString(Constants.ACCESS_TOKEN)
+            .isNotEmpty()
+
 }

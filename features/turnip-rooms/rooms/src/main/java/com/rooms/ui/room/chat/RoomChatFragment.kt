@@ -478,6 +478,12 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     private fun scrollToChatItem(indexToScrollTo: Int) {
         val lastVisibleItem = chatsLayoutManager?.findLastVisibleItemPosition()
+        val firstVisibleItem = chatsLayoutManager?.findFirstCompletelyVisibleItemPosition()
+        firstVisibleItem?.takeIf { it <= indexToScrollTo && lastVisibleItem != null && indexToScrollTo <= lastVisibleItem }
+            ?.run {
+                //if item already visible
+                chatsListAdapter?.executePendingViewUpdated()
+            }
         if (lastVisibleItem != null && Math.abs(indexToScrollTo - lastVisibleItem) < SMOOTH_SCROLL_THRESHOLD) {
             chatsRV.smoothScrollToPosition(indexToScrollTo)
         } else {
@@ -1328,6 +1334,10 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                     super.onScrolled(recyclerView, dx, dy)
                     listScrolledUpdateView()
+                    //Handle Pending View update
+                    chatsListAdapter?.run {
+                        executePendingViewUpdated()
+                    }
                 }
             })
     }

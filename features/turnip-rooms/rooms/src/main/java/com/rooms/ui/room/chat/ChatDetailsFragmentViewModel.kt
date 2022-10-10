@@ -269,7 +269,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 roomID,
                 ChatData(
                     MessageType.from(roomChatMessage.type).toChatUpdateType(),
-                    RoomPrefsUtil.getPrimaryClubId(),
+                    RoomPrefsUtil.getUserId(),
                     roomChatMessage.senderId,
                     roomChatMessage.sender,
                     roomChatMessage.profilePic,
@@ -285,6 +285,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                         replyTo = replyToMessage?.let { ReplyMessage(
                             messageId = it.pushKey,
                             profileId = it.senderId,
+                            userId = "",
                             displayName = it.sender,
                             messageText = it.message,
                             profilePic = it.profilePic,

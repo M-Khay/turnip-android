@@ -21,6 +21,7 @@ import gg.turnip.chat.ui.interfaces.OnItemLongClickListener;
 import gg.turnip.chat.ui.widgets.EmojiReactionListView;
 import gg.turnip.chat.ui.widgets.OtherUserMessageView;
 import gg.turnip.chat.ui.widgets.ReplyToChatMessageView;
+import gg.turnip.streamer.utils.Log;
 
 public final class OtherUserMessageViewHolder extends GroupChannelMessageViewHolder {
     private final EmojiReactionListView emojiReactionListView;
@@ -29,6 +30,9 @@ public final class OtherUserMessageViewHolder extends GroupChannelMessageViewHol
     OtherUserMessageViewHolder(@NonNull ViewDataBinding binding) {
         super(binding);
         final OtherUserMessageView otherMessageView = ((SbViewOtherUserMessageBinding)binding).otherMessageView;
+        Log.d("OtherUserMessageViewHolder", "Highlight is set to :"+ isHighlightMessage());
+        otherMessageView.setHighlightMessage(isHighlightMessage());
+
         emojiReactionListView = otherMessageView.getBinding().rvEmojiReactionList;
         replyMessageView = otherMessageView.getBinding().replyToMessageView;
 
@@ -45,9 +49,11 @@ public final class OtherUserMessageViewHolder extends GroupChannelMessageViewHol
         } else {
             replyMessageView.setVisibility(View.GONE);
         }
+        Log.d("OtherUserMessageViewHolder", "Message id: "+message.getPushKey()+" and highlight state is:"+message.getHighlightMessage());
         binding.setVariable(BR.message, message);
         binding.setVariable(BR.replyToMessage, replyToMessage);
 //      binding.setVariable(BR.highlightInfo, highlight);
+//        resetHighlightMessage();
     }
 //
     @Override

@@ -19,6 +19,7 @@ public abstract class MessageViewHolder extends RecyclerView.ViewHolder {
     private boolean isNewDate = false;
     private boolean isPreviousMine = false;
     private boolean isShowProfile = true;
+    private boolean highlightMessage = false;
 
     /**
      * Constructor
@@ -34,6 +35,15 @@ public abstract class MessageViewHolder extends RecyclerView.ViewHolder {
         this.binding = binding;
     }
 
+    public void setHighlightMessage() {
+        highlightMessage = true;
+    }
+
+    public boolean isHighlightMessage(){ return highlightMessage; }
+
+    public void resetHighlightMessage() {
+        highlightMessage =false;
+    }
     public void onBindViewHolder(@Nullable RoomChatMessage prevMessage, @NonNull RoomChatMessage message) {
         onBindViewHolder(prevMessage, message, message.getReplyToMessage());
     }
@@ -49,6 +59,7 @@ public abstract class MessageViewHolder extends RecyclerView.ViewHolder {
         this.isPreviousMine =  MessageCommonUtil.isPreviousMessageMine(prevMessage,message);;
         this.isShowProfile = !isPreviousMine;
         message.setPreviousMine(isPreviousMine);
+//        message.setHighlightMessage(highlightMessage);
         bind(message, replyToMessage);
         if (binding != null) {
             binding.executePendingBindings();

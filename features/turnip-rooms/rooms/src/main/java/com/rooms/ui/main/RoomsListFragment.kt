@@ -33,8 +33,8 @@ import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
-import com.rooms.network.data.roomList.MyClubInfo
-import com.rooms.network.data.roomList.MyClubsResponse
+import gg.turnip.auth.network.data.MyClubInfo
+import gg.turnip.auth.network.data.MyClubsResponse
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomhome.*
 import com.rooms.service.RoomService
@@ -45,7 +45,6 @@ import com.rooms.ui.bottomSheetDialog.*
 import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.coachmark.ClubOnboardingCoachmark
 import com.rooms.ui.coachmark.RoomOnboardingCoachMark
-import com.rooms.ui.inAppNotification.InsideRoomHeaderNotificationView
 import com.rooms.ui.inAppNotification.LoginSuccessFloatingNotificationView
 import com.rooms.ui.onboarding.FEATURE_NAME
 import com.rooms.ui.onboarding.ShowFeatureCoachmark
@@ -68,13 +67,13 @@ import com.turnipstyle.data.AnnouncementType
 import com.turnipstyle.util.RandomUtils
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.AuthUtils
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
-import gg.turnip.platform.TurnipPlatformApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
-import gg.turnip.realtime.TurnipRealTimeApiImpl
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
@@ -190,7 +189,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         ivProfile.setOnClickListener {
             if (AuthUtils.isUserTokenPresent()) {
                 AnalyticsApiImpl.track(requireContext(), Constants.PROFILE)
-                openClubDetails(RoomPrefsUtil.getPrimaryClubId())
+                openClubDetails(AuthPrefsUtil.getPrimaryClubId())
             }
         }
         try_again_btn.setOnClickListener { fetchRoomsList() }
@@ -209,7 +208,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             dismissFab()
             CreateNewRoomDialogFragment.newInstance(
                 true,
-                RoomPrefsUtil.getPrimaryClubId(),
+                AuthPrefsUtil.getPrimaryClubId(),
                 emptyList(),
                 this,
                 com.rooms.network.data.roomdetails.RoomType.AUDIO
@@ -223,7 +222,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             dismissFab()
             CreateNewRoomDialogFragment.newInstance(
                 true,
-                RoomPrefsUtil.getPrimaryClubId(),
+                AuthPrefsUtil.getPrimaryClubId(),
                 emptyList(),
                 this,
                 com.rooms.network.data.roomdetails.RoomType.CHAT
@@ -264,7 +263,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     }
 
     private fun initNotificationsView() {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.fetchNotificationsCount(RoomPrefsUtil.getPrimaryClubId(),RoomPrefsUtil.getUserId()) { snapshot ->
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.fetchNotificationsCount(AuthPrefsUtil.getPrimaryClubId(),AuthPrefsUtil.getUserId()) { snapshot ->
             if (snapshot.isSuccessful) {
                 snapshot.result?.getValue(Int::class.java)?.let {
                     ivNotifications.setImageDrawable(
@@ -560,12 +559,12 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             setProfileIcon(null)
             return
         }
-        if (RoomPrefsUtil.getPrimaryClubId().isEmpty()) {
+        if (AuthPrefsUtil.getPrimaryClubId().isEmpty()) {
             val primary = myClubList[0]
             setProfileIcon(primary.thumbnailUrl)
             saveDefaultClub(primary)
         } else {
-            val primaryClub = myClubList.firstOrNull { it._id == RoomPrefsUtil.getPrimaryClubId() }
+            val primaryClub = myClubList.firstOrNull { it._id == AuthPrefsUtil.getPrimaryClubId() }
             if (primaryClub  == null) {
                 val primary = myClubList[0]
                 setProfileIcon(primary.thumbnailUrl)
@@ -575,7 +574,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                 saveDefaultClub(primaryClub)
             }
         }
-        RoomPrefsUtil.saveClubsList(myClubList)
+        AuthPrefsUtil.saveClubsList(myClubList)
         if (ShowFeatureCoachmark.showNewFeatureCoachmark(FEATURE_NAME.COACHMARK_PROFILE_ICON)) {
             val sourceString = "${getString(R.string.club_position_coachmark)}<b>${getString(R.string.explore_my_clubs)}</b>"
             showSimpleTextCoachmark(Html.fromHtml(sourceString),null,ivProfile)
@@ -583,7 +582,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     }
 
     fun saveDefaultClub(primary: MyClubInfo) {
-        RoomPrefsUtil.savePrimaryClub(primary)
+        AuthPrefsUtil.savePrimaryClub(primary)
     }
 
     private fun setProfileIcon(uri : String?) {

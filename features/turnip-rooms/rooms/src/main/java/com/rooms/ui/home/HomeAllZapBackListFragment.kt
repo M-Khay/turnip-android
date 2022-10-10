@@ -36,8 +36,8 @@ import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 import com.rooms.ui.zap.viewHolder.ZapType
 import com.rooms.ui.zap.zapBack.AllZapBackListViewModel
-import com.rooms.util.RoomPrefsUtil
 import com.rooms.util.StorageUtils
+import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
@@ -76,7 +76,7 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
             workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "image")
             workManagerData.putString("image_uri", selectedMedia?.uri.toString())
         }
-        workManagerData.putString("club_id", RoomPrefsUtil.getPrimaryClubId())
+        workManagerData.putString("club_id", AuthPrefsUtil.getPrimaryClubId())
         workManagerData.putString(PARENT_ZAP_ID, selectedZap?._id)
         workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap_back")
         val workRequest = OneTimeWorkRequest.Builder(UploadZapWorker::class.java)

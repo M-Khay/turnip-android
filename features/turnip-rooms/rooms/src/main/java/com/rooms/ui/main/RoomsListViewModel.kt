@@ -11,11 +11,10 @@ import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
-import com.rooms.network.data.roomList.MyClubsResponse
+import gg.turnip.auth.network.data.MyClubsResponse
 import com.rooms.network.data.roomhome.Club
 import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.remote.ApiClient
-import com.rooms.ui.auditLogs.AuditLogsViewModel
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.*

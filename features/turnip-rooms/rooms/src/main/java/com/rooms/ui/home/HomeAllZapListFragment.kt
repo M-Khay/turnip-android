@@ -47,14 +47,14 @@ import com.rooms.ui.zap.viewHolder.ZapBackViewHolder
 import com.rooms.ui.zap.viewHolder.ZapType
 import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
-import com.rooms.util.RoomPrefsUtil
 import com.rooms.util.StorageUtils
 import com.rooms.util.StorageUtils.getImageIdForPath
+import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.AuthUtils
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
@@ -95,7 +95,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
             workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "image")
             workManagerData.putString("image_uri", selectedMedia?.uri.toString())
         }
-        workManagerData.putString("club_id", RoomPrefsUtil.getPrimaryClubId())
+        workManagerData.putString("club_id", AuthPrefsUtil.getPrimaryClubId())
         if (selectedZapId == null) {
             workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap")
         } else {
@@ -223,18 +223,28 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
         itemTouchHelper = ItemTouchHelper(touchHelperCallback)
         itemTouchHelper?.attachToRecyclerView(rvZaps)
 
-        if (AuthUtils.isUserTokenPresent().not()) {
-          fetchZapForFeed()
-        }
-
+        fetchZapForFeed()
         setupViews()
         initNotificationsView(ivNotificationsZap)
     }
 
     private fun fetchZapForFeed() {
-        allZapListViewMode.getFreshZapList(arguments?.getSerializable(FEED_TYPE)?.let {
+        val feedtype = arguments?.getSerializable(FEED_TYPE)?.let {
             it as ZapFeedType
-        } ?: ZapFeedType.HOME)
+        }
+        when (feedtype) {
+            ZapFeedType.HOME -> {
+                if (AuthUtils.isUserTokenPresent()) {
+                    allZapListViewMode.getFreshZapList(ZapFeedType.HOME)
+                } else {
+                    showEmptyZapsFeedView()
+                }
+            }
+            ZapFeedType.EXPLORE -> {
+                allZapListViewMode.getFreshZapList(ZapFeedType.EXPLORE)
+            }
+        }
+
     }
 
     override fun onResume() {
@@ -242,12 +252,13 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
         UserStateManager.registerAppStateListener(this)
 
     }
+
     private fun initNotificationsView(view: ImageView) {
         val resourceContext = requireContext().resources
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.fetchNotificationsCount(
-                RoomPrefsUtil.getPrimaryClubId(),
-                RoomPrefsUtil.getUserId()
+                AuthPrefsUtil.getPrimaryClubId(),
+                AuthPrefsUtil.getUserId()
             ) { snapshot ->
                 if (snapshot.isSuccessful) {
                     snapshot.result?.getValue(Int::class.java)?.let {
@@ -269,11 +280,9 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
 
 
     private fun setupViews() {
-        if (AuthUtils.isUserTokenPresent().not()) {
-            showEmptyZapsFeedView()
-        }
 
-            Glide.with(requireContext()).load(Prefs.getString(Constants.PROFILE_PIC))
+
+        Glide.with(requireContext()).load(Prefs.getString(Constants.PROFILE_PIC))
             .fitCenter()
             .error(R.drawable.ic_profile_placeholder)
             .transform(CenterCrop(), RoundedCorners(40))
@@ -351,6 +360,10 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
                 is Success<ZapListForHome> -> {
                     rvZaps.visibility = View.VISIBLE
                     emptyZapsFeedView.visibility = View.GONE
+                    if (it.data.data.zaps.isNullOrEmpty()) {
+                        showEmptyZapsFeedView()
+                        return@observe
+                    }
                     zap_list_swipe_container.isRefreshing = false
                     rvZaps.pauseAllVideoPlayer()
                     rvZaps.resetVideoPlayer()
@@ -370,7 +383,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
                     isFetchingMoreZaps = false
                     //  rvZaps.smoothScrollBy(0, 2)
                 }
-                is Failed->{
+                is Failed -> {
                     zap_list_swipe_container.isRefreshing = false
                 }
                 else -> {
@@ -453,28 +466,44 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
 
     private val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            findNavController().navigate(
-                HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapBackListFragment(
-                    data._id,
+            if (AuthUtils.isUserTokenPresent()) {
+                findNavController().navigate(
+                    HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapBackListFragment(
+                        data._id,
+                    )
                 )
-            )
+            } else {
+                initiateLogin(false)
+            }
+
         }
     }
 
     private val viewZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            allZapListViewMode.deleteZap(data._id)
+            if (AuthUtils.isUserTokenPresent()) {
+                allZapListViewMode.deleteZap(data._id)
+
+            } else {
+                initiateLogin(false)
+            }
         }
     }
 
     private val viewZapDepthClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            findNavController().navigate(
-                HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapListInDepthOfZapFragment(
-                    data._id,
-                    data.clubId
+            if (AuthUtils.isUserTokenPresent()) {
+
+                findNavController().navigate(
+                    HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapListInDepthOfZapFragment(
+                        data._id,
+                        data.clubId
+                    )
                 )
-            )
+
+            } else {
+                initiateLogin(false)
+            }
         }
     }
 
@@ -485,16 +514,14 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
             data: ZapDetails,
             reactionKey: String
         ) {
-            Log.d(
-                "ReactionClicked",
-                "Zap info : $data , reaction info : $reactionKey reaction Position $position"
-            )
-
-            if (data?.reactions?.userReaction?.reactionId != reactionKey) {
-                homeZapSharedViewModel.postZapReaction(data._id, reactionKey)
+            if (AuthUtils.isUserTokenPresent()) {
+                if (data?.reactions?.userReaction?.reactionId != reactionKey) {
+                    homeZapSharedViewModel.postZapReaction(data._id, reactionKey)
+                } else {
+                    homeZapSharedViewModel.deleteZapReaction(data._id)
+                }
             } else {
-                homeZapSharedViewModel.deleteZapReaction(data._id)
-
+                initiateLogin(false)
             }
         }
     }
@@ -512,16 +539,25 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
             )
             // TODO,
             // remove this selectedZapId and rather get this in the api response
-            selectedZapId = data._id
-            homeZapSharedViewModel.getAllReactionsOnZap(data._id)
+            if (AuthUtils.isUserTokenPresent()) {
+                selectedZapId = data._id
+                homeZapSharedViewModel.getAllReactionsOnZap(data._id)
+
+            } else {
+                initiateLogin(false)
+            }
 
         }
     }
 
     private val zapBackClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            selectedZapId = data._id
-            launchZapMediaCreator()
+            if (AuthUtils.isUserTokenPresent()) {
+                selectedZapId = data._id
+                launchZapMediaCreator()
+            } else {
+                initiateLogin(false)
+            }
         }
     }
 

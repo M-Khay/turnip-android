@@ -12,7 +12,7 @@ import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.util.Constants
 import gg.turnip.streamer.network.remote.ResponseHandler
-import gg.turnip.streamer.utils.AuthUtils
+import gg.turnip.auth.util.AuthUtils
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.coroutines.*
 import kotlin.coroutines.CoroutineContext

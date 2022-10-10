@@ -1,6 +1,6 @@
 package com.rooms.util
 
-import gg.turnip.streamer.utils.AuthUtils
+import gg.turnip.auth.util.AuthUtils
 import gg.turnip.streamer.utils.Prefs
 
 object Constants {
@@ -12,7 +12,6 @@ object Constants {
     const val IS_CLUB_INVITE = "is_club_invite"
     const val ROOM_INFO_FIRST_VISIT = "room_info_first_Visit"
     const val PRIMARY_CLUB_TOKEN = "primary_club_token"
-    const val OWNED_CLUB_LIST = "owned_club_list"
 }
 
 object Analytics {

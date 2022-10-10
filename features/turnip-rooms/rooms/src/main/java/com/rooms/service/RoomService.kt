@@ -40,13 +40,13 @@ import com.rooms.ui.room.container.DEFAULT_MAX_ROOM_ITEMS
 import com.rooms.util.Analytics
 import com.rooms.util.AudioRoomCommonUtils.clientRole
 import com.rooms.util.KEY_ROOM_MEMBER_MAX_ITEMS
-import com.rooms.util.RoomPrefsUtil
 import com.rooms.util.RoomRemoteConfigHelper
 import com.turnip.rooms_api.RoomManager
 import com.turnip.rooms_api.RoomManager.Companion.AGORA_CLIENT_ROLE_AUDIENCE
 import com.turnip.rooms_api.listener.RoomAPIListener
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
+import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.chats_api.ChatsManagerApi
 import gg.turnip.chats_api.data.Message
 import gg.turnip.chats_api.data.UserInfo
@@ -280,7 +280,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         mClubId = data.club?._id ?: ""
         mJoinMuted = data.joinMuted
         val authToken = data.token
-        joinChannel(authToken, RoomPrefsUtil.getUID(), clientRole(data))
+        joinChannel(authToken, AuthPrefsUtil.getUID(), clientRole(data))
     }
 
     private fun joinChannel(authToken: String, uid: Int, role: Int) {
@@ -351,7 +351,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 }
                 EventType.ROOM_TOGGLE_AUDIENCE.eventName -> {
                     val self =
-                        it.payload?.members?.find { it.agoraUid == RoomPrefsUtil.getUID() }
+                        it.payload?.members?.find { it.agoraUid == AuthPrefsUtil.getUID() }
                     mRoomManager?.changeUserRole(
                         if (self?.publisher == true)
                             RoomManager.AGORA_CLIENT_ROLE_BROADCASTER
@@ -375,7 +375,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                     when (it.payload?.hasAudience) {
                         true -> {
                             val self = it.payload.speakers?.find { speakerId ->
-                                speakerId == RoomPrefsUtil.getUID()
+                                speakerId == AuthPrefsUtil.getUID()
                             }
                             if (self == null) {
                                 mRoomManager?.changeUserRole(AGORA_CLIENT_ROLE_AUDIENCE)
@@ -621,7 +621,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             ?.subscribeToAudioRoomChild(
                 mChannelKey,
                 MEMBER_LIMIT,
-                RoomPrefsUtil.getPrimaryClubId(),
+                AuthPrefsUtil.getPrimaryClubId(),
                 roomChildListener
             )
     }
@@ -647,7 +647,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         if (this::mChannelKey.isInitialized) {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
                 ?.unsubscribeToAudioRoomChild(mChannelKey,MEMBER_LIMIT,
-                    RoomPrefsUtil.getPrimaryClubId(),roomChildListener)
+                    AuthPrefsUtil.getPrimaryClubId(),roomChildListener)
             unSubscribeToChannelPusher()
             clearRoomInfo()
         }
@@ -870,7 +870,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 Property("club_id", mClubId),
                 Property("room_id", mRoomId),
                 Property("current_users", getMemberCount().toString()),
-                Property("user_id", RoomPrefsUtil.getUserId())
+                Property("user_id", AuthPrefsUtil.getUserId())
             )
             AnalyticsApiImpl.trackOnFirebase(
                 baseContext,

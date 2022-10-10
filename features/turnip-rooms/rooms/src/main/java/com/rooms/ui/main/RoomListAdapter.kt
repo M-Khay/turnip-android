@@ -12,7 +12,8 @@ import com.rooms.firebaseDatabase.data.PollInfoData
 import com.rooms.firebaseDatabase.data.UserOption
 import com.rooms.network.data.roomhome.RoomsActivity
 import com.rooms.ui.room.polls.PollSelectionListener
-import com.rooms.util.RoomPrefsUtil
+
+import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.utils.Log
@@ -153,7 +154,7 @@ class RoomListAdapter(
     private fun fetchPollResponseForPoll(info: PollInfoData) {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.getPollResponseForUser(
                 info._id, info.club,
-                info.room, RoomPrefsUtil.getPrimaryClubId(),pollResponseOnCompleteListener
+                info.room, AuthPrefsUtil.getPrimaryClubId(),pollResponseOnCompleteListener
             )
     }
 

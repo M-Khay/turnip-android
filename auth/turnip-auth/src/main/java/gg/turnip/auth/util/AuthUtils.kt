@@ -1,4 +1,4 @@
-package gg.turnip.streamer.utils
+package gg.turnip.auth.util
 
 object AuthUtils {
 

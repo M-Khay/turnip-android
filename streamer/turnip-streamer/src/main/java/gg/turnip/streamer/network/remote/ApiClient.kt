@@ -9,12 +9,11 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatReplyOverlay
 import gg.turnip.streamer.network.data.kyc.KYCMetaData
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.streamer.network.data.recording.CreateRecordingRequest
-import gg.turnip.streamer.network.data.recording.CreateRecordingRequestData
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerTwitchAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
-import gg.turnip.streamer.utils.AuthUtils
+import gg.turnip.auth.util.AuthUtils
 import gg.turnip.streamer.utils.Config
 import okhttp3.*
 import okhttp3.logging.HttpLoggingInterceptor

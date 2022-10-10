@@ -81,6 +81,7 @@ import com.rooms.worker.FileDownloadWorker.Companion.ARG_PROGRESS
 import com.rooms.worker.FileDownloadWorker.Companion.ARG_WORK_TYPE
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
+import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.chat.ui.data.Download
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.ui.util.FileUtil
@@ -156,8 +157,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     private var roomChatEventTrackerHelper: RoomChatEventTrackerHelper? = null
 
-    private var userName = RoomPrefsUtil.getPrimaryClubName()
-    private var profilePic: String = RoomPrefsUtil.getPrimaryClubIcon()
+    private var userName = AuthPrefsUtil.getPrimaryClubName()
+    private var profilePic: String = AuthPrefsUtil.getPrimaryClubIcon()
 
     override fun onAttach(context: Context) {
         super.onAttach(context)
@@ -322,7 +323,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         val properties = listOf(
                             Property("club_id", roomInfo?.club?._id ?: ""),
                             Property("room_id", roomInfo?._id ?: ""),
-                            Property("user_id", RoomPrefsUtil.getUserId())
+                            Property("user_id", AuthPrefsUtil.getUserId())
                         )
                         AnalyticsApiImpl.trackOnFirebase(
                             requireContext(),
@@ -1323,8 +1324,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
     private fun updateClubInfo() {
-        userName = RoomPrefsUtil.getPrimaryClubName()
-        profilePic = RoomPrefsUtil.getPrimaryClubIcon()
+        userName = AuthPrefsUtil.getPrimaryClubName()
+        profilePic = AuthPrefsUtil.getPrimaryClubIcon()
     }
 
 
@@ -1411,7 +1412,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     }
 
-    val userId = RoomPrefsUtil.getPrimaryClubId()
+    val userId = AuthPrefsUtil.getPrimaryClubId()
 
     override fun onPause() {
         super.onPause()

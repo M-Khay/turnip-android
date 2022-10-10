@@ -127,7 +127,7 @@ class TurnipParentZapView @JvmOverloads constructor(
     private fun drawOriginalZap(zapDetails: ParentZapDetails) {
         if (zapDetails.deleted == true) {
             Glide.with(context).load(R.drawable.ic_deleted_parent_zap)
-                .transform(RoundedCorners(28))
+                .transform(RoundedCorners(50))
                 .into(binding.deletedZapView)
             binding.deletedZapView.visibility = View.VISIBLE
             binding.imageOriginalZap.visibility = View.GONE
@@ -140,7 +140,7 @@ class TurnipParentZapView @JvmOverloads constructor(
             when (zapDetails.contentType) {
                 ZapContentType.IMAGE.value -> {
                     Glide.with(context).load(zapDetails.fileUrl)
-                        .transform(CenterCrop(), RoundedCorners(44))
+                        .transform(CenterCrop(), RoundedCorners(50))
                         .thumbnail(
                             Glide.with(context).load(zapDetails.fileThumbnailUrl)
                                 .priority(Priority.IMMEDIATE)

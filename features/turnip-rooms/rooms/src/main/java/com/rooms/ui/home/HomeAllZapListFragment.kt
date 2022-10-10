@@ -253,7 +253,6 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
     override fun onResume() {
         super.onResume()
         UserStateManager.registerAppStateListener(this)
-
     }
 
     private fun initNotificationsView(view: ImageView) {
@@ -457,9 +456,13 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
         super.onPause()
         rvZaps.pauseAllVideoPlayer()
         rvZaps.resetVideoPlayer()
-        UserStateManager.removeAppStateListener(this)
     }
 
+    override fun onStop() {
+        super.onStop()
+        // attach listener onPause, but remove it onStop only.
+        UserStateManager.removeAppStateListener(this)
+    }
     override fun onDestroy() {
         super.onDestroy()
         rvZaps?.releasePlayer()

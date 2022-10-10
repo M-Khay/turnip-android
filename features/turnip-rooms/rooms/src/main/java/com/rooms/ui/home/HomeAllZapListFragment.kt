@@ -60,6 +60,7 @@ import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.empty_zap_feed_view.*
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
+import kotlinx.android.synthetic.main.zaps_login_signup_footer_view.*
 import okhttp3.ResponseBody
 
 class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
@@ -234,14 +235,16 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
         }
         when (feedtype) {
             ZapFeedType.HOME -> {
-                if (AuthUtils.isUserTokenPresent()) {
+                if (AuthUtils.isUserLoggedIn()) {
                     allZapListViewMode.getFreshZapList(ZapFeedType.HOME)
-                } else {
-                    showEmptyZapsFeedView()
                 }
             }
             ZapFeedType.EXPLORE -> {
-                allZapListViewMode.getFreshZapList(ZapFeedType.EXPLORE)
+                if (AuthUtils.isUserLoggedIn()) {
+                    allZapListViewMode.getFreshZapList(ZapFeedType.EXPLORE)
+                }else {
+                    allZapListViewMode.getFreshZapList(ZapFeedType.OPEN_EXPLORE)
+                }
             }
         }
 
@@ -280,14 +283,14 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
 
 
     private fun setupViews() {
-
-
         Glide.with(requireContext()).load(Prefs.getString(Constants.PROFILE_PIC))
             .fitCenter()
             .error(R.drawable.ic_profile_placeholder)
             .transform(CenterCrop(), RoundedCorners(40))
             .placeholder(gg.turnip.streamer.R.drawable.ic_profile_placeholder)
             .into(ivProfile as ImageView)
+
+        manageLoginFlowOnZapsFeed()
     }
 
     private val intentLauncher =
@@ -304,6 +307,9 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
 
     private fun wireListener() {
         btnSignup.setOnClickListener {
+            initiateLogin(false)
+        }
+        tvSignupButton.setOnClickListener {
             initiateLogin(false)
         }
         zapPostedContainer.setOnClickListener {
@@ -358,12 +364,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
         allZapListViewMode.allZapList.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ZapListForHome> -> {
-                    rvZaps.visibility = View.VISIBLE
-                    emptyZapsFeedView.visibility = View.GONE
-                    if (it.data.data.zaps.isNullOrEmpty()) {
-                        showEmptyZapsFeedView()
-                        return@observe
-                    }
+                    manageLoginFlowOnZapsFeed()
                     zap_list_swipe_container.isRefreshing = false
                     rvZaps.pauseAllVideoPlayer()
                     rvZaps.resetVideoPlayer()
@@ -466,7 +467,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
 
     private val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            if (AuthUtils.isUserTokenPresent()) {
+            if (AuthUtils.isUserLoggedIn()) {
                 findNavController().navigate(
                     HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapBackListFragment(
                         data._id,
@@ -481,7 +482,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
 
     private val viewZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            if (AuthUtils.isUserTokenPresent()) {
+            if (AuthUtils.isUserLoggedIn()) {
                 allZapListViewMode.deleteZap(data._id)
 
             } else {
@@ -492,7 +493,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
 
     private val viewZapDepthClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            if (AuthUtils.isUserTokenPresent()) {
+            if (AuthUtils.isUserLoggedIn()) {
 
                 findNavController().navigate(
                     HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapListInDepthOfZapFragment(
@@ -514,7 +515,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
             data: ZapDetails,
             reactionKey: String
         ) {
-            if (AuthUtils.isUserTokenPresent()) {
+            if (AuthUtils.isUserLoggedIn()) {
                 if (data?.reactions?.userReaction?.reactionId != reactionKey) {
                     homeZapSharedViewModel.postZapReaction(data._id, reactionKey)
                 } else {
@@ -539,7 +540,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
             )
             // TODO,
             // remove this selectedZapId and rather get this in the api response
-            if (AuthUtils.isUserTokenPresent()) {
+            if (AuthUtils.isUserLoggedIn()) {
                 selectedZapId = data._id
                 homeZapSharedViewModel.getAllReactionsOnZap(data._id)
 
@@ -552,7 +553,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
 
     private val zapBackClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            if (AuthUtils.isUserTokenPresent()) {
+            if (AuthUtils.isUserLoggedIn()) {
                 selectedZapId = data._id
                 launchZapMediaCreator()
             } else {
@@ -561,10 +562,27 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
         }
     }
 
-    private fun showEmptyZapsFeedView() {
-        rvZaps.visibility = View.GONE
-        emptyZapsFeedView.visibility = View.VISIBLE
+    private fun manageLoginFlowOnZapsFeed() {
+        val feedtype = arguments?.getSerializable(FEED_TYPE)?.let {
+            it as ZapFeedType
+        }
+        if (!AuthUtils.isUserLoggedIn()) {
+            when (feedtype) {
+                ZapFeedType.HOME -> {
+                    emptyZapsFeedView.visibility = View.VISIBLE
+                    zap_login_signup_bottom_view.visibility = View.GONE
+                }
+                ZapFeedType.EXPLORE -> {
+                    emptyZapsFeedView.visibility = View.GONE
+                    zap_login_signup_bottom_view.visibility = View.VISIBLE
+                }
+            }
+        } else {
+            emptyZapsFeedView.visibility = View.GONE
+            zap_login_signup_bottom_view.visibility = View.GONE
+        }
     }
+
 
     private fun initiateLogin(isLoggingIn: Boolean) {
         val loginDialog = SignInDialogFragment.newInstance(isLoggingIn)

@@ -93,14 +93,23 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/twenty_four_dp"
             android:src="@drawable/ic_create_zap"
-            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/zap_login_signup_bottom_view" />
 
         <include
             android:id="@+id/emptyZapsFeedView"
+            layout="@layout/empty_zap_feed_view"
+            android:visibility="gone" />
+
+        <include
+            android:id="@+id/zap_login_signup_bottom_view"
+            layout="@layout/zaps_login_signup_footer_view"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
             android:visibility="gone"
-            layout="@layout/empty_zap_feed_view" />
+            app:layout_constraintBottom_toBottomOf="parent" />
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 

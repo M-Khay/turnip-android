@@ -109,6 +109,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
+                android:text="@string/club_members"
                 app:layout_constraintBottom_toBottomOf="@+id/members_icon"
                 app:layout_constraintStart_toEndOf="@+id/members_icon"
                 app:layout_constraintTop_toTopOf="@+id/members_icon" />
@@ -186,6 +187,7 @@
                 app:layout_constraintTop_toBottomOf="@+id/report_icon"
                 app:srcCompat="@drawable/ic_delete"
                 android:tint="@color/turnip_danger"
+                android:visibility="gone"
                 android:backgroundTint="@color/turnip_grey_darkest"/>
 
             <TextView
@@ -194,6 +196,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
+                android:visibility="gone"
                 android:text="@string/delete_club_confirm"
                 android:textColor="@color/turnip_danger"
                 app:layout_constraintBottom_toBottomOf="@+id/delete_icon"

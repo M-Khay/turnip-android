@@ -8,4 +8,10 @@ object AuthUtils {
 
     fun getAccessToken() = Prefs.getString(Constants.ACCESS_TOKEN)
     fun clearAccessToken() = Prefs.remove(Constants.ACCESS_TOKEN)
+
+    fun isUserLoggedIn() =
+        Prefs.contains(Constants.ACCESS_TOKEN) && Prefs.getString(Constants.ACCESS_TOKEN)
+            .isNotEmpty() &&  Prefs.contains(Constants.PRIMARY_CLUB_TOKEN) && Prefs.getString(Constants.PRIMARY_CLUB_TOKEN)
+            .isNotEmpty()
+
 }

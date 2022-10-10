@@ -344,10 +344,23 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
                     val total = adapter?.itemCount!!
                     if (((rvZaps.layoutManager as LinearLayoutManager).findLastVisibleItemPosition() == total - 2) && isFetchingMoreZaps.not()) {
                         isFetchingMoreZaps = true
-                        allZapListViewMode.getMoreZapsForExistingZapList(
-                            arguments?.getSerializable(FEED_TYPE)?.let {
-                                it as ZapFeedType
-                            } ?: ZapFeedType.HOME)
+                        val feedtype = arguments?.getSerializable(FEED_TYPE)?.let {
+                            it as ZapFeedType
+                        }
+                        when (feedtype) {
+                            ZapFeedType.HOME -> {
+                                if (AuthUtils.isUserLoggedIn()) {
+                                    allZapListViewMode.getMoreZapsForExistingZapList(ZapFeedType.HOME)
+                                }
+                            }
+                            ZapFeedType.EXPLORE -> {
+                                if (AuthUtils.isUserLoggedIn()) {
+                                    allZapListViewMode.getMoreZapsForExistingZapList(ZapFeedType.EXPLORE)
+                                }else {
+                                    allZapListViewMode.getMoreZapsForExistingZapList(ZapFeedType.OPEN_EXPLORE)
+                                }
+                            }
+                        }
                     }
                 }
             })

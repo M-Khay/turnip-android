@@ -15,6 +15,8 @@
     <string name="others_audio_room_title">Rooms you have access to</string>
     <string name="enter_button_text">Enter</string>
     <string name="claim_audio_room">Claim Room</string>
+    <string name="zaps_onboarding_title">Zaps are better with friends</string>
+    <string name="zaps_onboarding_sub_title">Zaps from your friends and people you follow will appear here. Start zapping!</string>
     <string name="claim_now_text">Claim Now</string>
     <string name="your_audio_room_title">Audio room</string>
     <string name="get_started_with_clubs_tex">Start Your Club</string>
@@ -36,6 +38,7 @@
     <string name="terms_and_condition_text">By signing up, you agree to the <a href="https://turnip.gg/terms">Terms  &amp; Conditions </a> and <a href="https://turnip.gg/privacy"> Privacy Policy</a></string>
     <string name="login_to_claim_club_sub_heading">You need to login first to see your clubs</string>
     <string name="signup_now">Signup now</string>
+    <string name="signup_text">Sign Up</string>
     <string name="room_switch_warning">You can only join one room at a time. On \n entering the new room, you will be removed \n from this room.</string>
     <string name="room_continue">Continue</string>
     <string name="leave_room_of">Leave %s?</string>

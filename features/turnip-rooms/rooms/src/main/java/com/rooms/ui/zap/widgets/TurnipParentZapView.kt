@@ -127,7 +127,7 @@ class TurnipParentZapView @JvmOverloads constructor(
     private fun drawOriginalZap(zapDetails: ParentZapDetails) {
         if (zapDetails.deleted == true) {
             Glide.with(context).load(R.drawable.ic_deleted_parent_zap)
-                .transform(RoundedCorners(40))
+                .transform(RoundedCorners(28))
                 .into(binding.deletedZapView)
             binding.deletedZapView.visibility = View.VISIBLE
             binding.imageOriginalZap.visibility = View.GONE
@@ -140,14 +140,14 @@ class TurnipParentZapView @JvmOverloads constructor(
             when (zapDetails.contentType) {
                 ZapContentType.IMAGE.value -> {
                     Glide.with(context).load(zapDetails.fileUrl)
-                        .transform(CenterCrop(), RoundedCorners(40))
+                        .transform(CenterCrop(), RoundedCorners(44))
                         .thumbnail(
                             Glide.with(context).load(zapDetails.fileThumbnailUrl)
                                 .priority(Priority.IMMEDIATE)
                                 .transform(
                                     BlurTransformation(25),
                                     CenterCrop(),
-                                    RoundedCorners(40)
+                                    RoundedCorners(48)
                                 )
                         )
                         .into(binding.imageOriginalZap)
@@ -158,7 +158,7 @@ class TurnipParentZapView @JvmOverloads constructor(
                 ZapContentType.VIDEO.value -> {
                     binding.ThumbnailImageOriginalZapView.visibility = View.VISIBLE
                     Glide.with(context).load(zapDetails.fileUrl)
-                        .transform(CenterCrop(), RoundedCorners(40))
+                        .transform(CenterCrop(), RoundedCorners(48))
                         .into(binding.ThumbnailImageOriginalZapView)
                     binding.mediaContainer.visibility = View.GONE
                     binding.ThumbnailImageOriginalZapView.visibility = View.VISIBLE

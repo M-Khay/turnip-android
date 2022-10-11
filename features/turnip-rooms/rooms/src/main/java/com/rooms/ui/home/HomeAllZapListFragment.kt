@@ -514,7 +514,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
                 findNavController().navigate(
                     HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapListInDepthOfZapFragment(
                         data._id,
-                        data.clubId
+                        data.profileId
                     )
                 )
 

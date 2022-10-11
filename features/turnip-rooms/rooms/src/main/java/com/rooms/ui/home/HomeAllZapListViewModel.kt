@@ -119,7 +119,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
     }
 
 
-    fun updateFetchedZapListMeta(fetchedZapListSize:Int, fetchedZapToken:String, fetchedZapFeedId:String?){
+    fun updateFetchedZapListMeta(fetchedZapListSize:Int, fetchedZapToken:String?, fetchedZapFeedId:String?){
         this.fetchedZapListSize += fetchedZapListSize
         this.fetchedZapToken = fetchedZapToken
         this. fetchedZapFeedId = fetchedZapFeedId

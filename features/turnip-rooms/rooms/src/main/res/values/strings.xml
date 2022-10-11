@@ -100,8 +100,8 @@
     <string name="create_personal_room_button_text">Start Room</string>
     <string name="create_personal_room_text">Create a personal room</string>
     <string name="create_a_new_room">Create a New Room</string>
-    <string name="club_name">Club Name</string>
-    <string name="club_cover">Club Cover</string>
+    <string name="club_name">Profile Name</string>
+    <string name="club_cover">Profile Cover</string>
     <string name="room_cover">Room Cover</string>
     <string name="posted_a_zap_text">posted a zap</string>
     <string name="club_cover_subtitle">Dimensions: 1080x360px | Size: 5mb max </string>

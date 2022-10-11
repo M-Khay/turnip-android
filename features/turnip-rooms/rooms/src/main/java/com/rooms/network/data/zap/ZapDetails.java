@@ -1,6 +1,7 @@
 package com.rooms.network.data.zap;
 
 import androidx.annotation.Keep;
+import androidx.annotation.Nullable;
 
 @Keep
 public class ZapDetails {
@@ -10,7 +11,7 @@ public class ZapDetails {
     public String profileId;
     public String fileUrl;
     public String fileThumbnailUrl;
-    public Integer zapBackCount;
+    @Nullable public Integer zapBackCount;
     public String type;
     public String userProfilePic;
     public String userUsername;
@@ -18,7 +19,7 @@ public class ZapDetails {
     public String createdAt;
     public String updatedAt;
     public Long timestamp;
-    public ZapReactions reactions;
+    @Nullable public ZapReactions reactions;
 }
 
 

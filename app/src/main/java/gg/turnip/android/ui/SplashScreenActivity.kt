@@ -41,8 +41,11 @@ class SplashScreenActivity : AppCompatActivity() {
 
     val branchDeepLinkListener =
         Branch.BranchReferralInitListener { _, _ ->
-            if (!OnBoardingActivity.isNewFeatureOnboardingRequired()) goToHome()
-            else goToOnBoarding()
+            // TODO remove this when merging with development
+            goToHome()
+            // TODO uncomment this in development.
+            // if (!OnBoardingActivity.isNewFeatureOnboardingRequired()) goToHome()
+            // else goToOnBoarding()
         }
 
 

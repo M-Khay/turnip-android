@@ -27,7 +27,7 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
     private var zapReactionClickListener: OnZapReactionClickListener<ZapDetails>? = null
     private var zapReactionCountClickListener: OnZapReactionClickListener<ZapDetails>? = null
 
-//    private val zapReactionsDataMap: MutableMap<String, ZapReactionsData> = mutableMapOf()
+//   private val zapReactionsDataMap: MutableMap<String, ZapReactionsData> = mutableMapOf()
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ZapBaseViewHolder {
         val inflater = LayoutInflater.from(parent.context)

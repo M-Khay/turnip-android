@@ -21,6 +21,6 @@ class MixpanelLogger {
     }
 
     companion object {
-        const val MIXPANEL_API_TOKEN = "fa45c697d1c664abb760166578f91f24"
+        const val MIXPANEL_API_TOKEN = "0a612681e09e484697bf9c26ed9d884f"
     }
 }

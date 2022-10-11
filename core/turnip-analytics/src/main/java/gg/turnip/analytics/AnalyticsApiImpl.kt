@@ -5,11 +5,14 @@ import android.util.Log
 import com.facebook.appevents.AppEventsLogger
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.analytics.ktx.logEvent
+import org.json.JSONObject
 import java.util.*
 
 object AnalyticsApiImpl : AnalyticsApi {
 
     var fbEventsLogger: AppEventsLogger? = null
+
+    val mixpanelLogger = MixpanelLogger()
 
 
     override fun register(context: Context) {
@@ -24,11 +27,12 @@ object AnalyticsApiImpl : AnalyticsApi {
 //        // Set the initialized instance as a globally accessible instance.
 //            //Analytics.setSingletonInstance(analytics)
 //        Log.e("AnalyticsApiImpl", "Initialize")
-
+        mixpanelLogger.createInstance(context)
     }
 
+
     override fun setScreen(context: Context, category: String, name: String) {
-        Log.e("AnalyticsApiImpl screen", category + " " + name)
+        Log.e("AnalyticsApiImpl screen", "$category $name")
         //Analytics.with(context).screen(category, name, null, null)
     }
 
@@ -123,6 +127,14 @@ object AnalyticsApiImpl : AnalyticsApi {
 
     override fun trackPurchaseOnFacebook(context: Context, amount: Int, currency: Currency) {
         getFBEventsLogger(context).logPurchase(amount.toBigDecimal(), currency)
+    }
+
+    override fun setMixpanelUserID(userId: String) {
+        mixpanelLogger.setUserId(userId)
+    }
+
+    override fun trackOnMixpanel(event: String, properties: JSONObject) {
+        mixpanelLogger.track(event,properties)
     }
 
     private fun trackOnFirebase(context: Context, name: String) {

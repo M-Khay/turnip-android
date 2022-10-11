@@ -1,6 +1,7 @@
 package gg.turnip.analytics
 
 import android.content.Context
+import org.json.JSONObject
 import java.util.*
 
 interface AnalyticsApi {
@@ -39,6 +40,9 @@ interface AnalyticsApi {
     fun trackOnFacebook(context: Context,name: String)
 
     fun trackPurchaseOnFacebook(context: Context, amount : Int,currency : Currency)
+
+    fun setMixpanelUserID(userId : String)
+    fun trackOnMixpanel(event : String, properties : JSONObject)
 }
 
 data class Trait(val key: String, val value: String)

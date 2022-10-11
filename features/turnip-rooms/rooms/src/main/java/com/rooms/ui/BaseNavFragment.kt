@@ -8,10 +8,13 @@ import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.example.rooms_ui.R
+import com.rooms.network.data.zap.ZapDetails
 import com.rooms.ui.coachmark.SimpleTextCoachmark
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.Coachmark
 import com.skydoves.balloon.balloon
+import gg.turnip.analytics.AnalyticsApiImpl
+import org.json.JSONObject
 
 
 open class BaseNavFragment : Fragment() {
@@ -52,5 +55,17 @@ open class BaseNavFragment : Fragment() {
                 AudioRoomCommonUtils.dpToPixel(8, requireContext())
             )
         }
+    }
+
+    fun trackZapEvent(event: String,feedType: String, index : Int, data: ZapDetails) {
+        val properties = JSONObject()
+        properties.put("zap_id",data._id)
+        properties.put("feed_type",feedType)
+        properties.put("feed_rank",index)
+        properties.put("current_zapback_count",data.zapBackCount)
+        properties.put("chain_length",if (data.zapBackCount > 0) "1" else "0")
+        properties.put("chain_position",if (data.zapBackCount > 0) "0" else "1")
+        properties.put("",data.reactions.count)
+        AnalyticsApiImpl.trackOnMixpanel(event,properties)
     }
 }

@@ -64,6 +64,7 @@ import gg.turnip.streamer.ui.coachmark.AudioIssueCoachmark
 import gg.turnip.streamer.utils.*
 import kotlinx.android.synthetic.main.activity_main.*
 import okhttp3.ResponseBody
+import org.json.JSONObject
 
 
 class HomeActivity : AppCompatActivity(), TurnipActivity {
@@ -138,7 +139,11 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             Property("user", AuthPrefsUtil.getUserId()),
 
         )
+        val mixPanelTrackerProperties = JSONObject()
+        mixPanelTrackerProperties.put("profile", AuthPrefsUtil.getProfileId())
+        mixPanelTrackerProperties.put("user", AuthPrefsUtil.getUserId())
         AnalyticsApiImpl.trackOnFirebase(applicationContext, ZAP_CLICK_FRIENDS_TAB,properties)
+        AnalyticsApiImpl.trackOnMixpanel( ZAP_CLICK_FRIENDS_TAB, mixPanelTrackerProperties)
 
     }
 
@@ -148,7 +153,11 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             Property("user", AuthPrefsUtil.getUserId()),
 
             )
+        val mixPanelTrackerProperties = JSONObject()
+        mixPanelTrackerProperties.put("profile", AuthPrefsUtil.getProfileId())
+        mixPanelTrackerProperties.put("user", AuthPrefsUtil.getUserId())
         AnalyticsApiImpl.trackOnFirebase(applicationContext, ZAP_CLICK_EXPLORE_TAB,properties)
+        AnalyticsApiImpl.trackOnMixpanel( ZAP_CLICK_EXPLORE_TAB, mixPanelTrackerProperties)
 
     }
 
@@ -463,7 +472,8 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         val adapter = HomeActivityAdapter(this)
         viewPager.adapter = adapter
         if (showBottomSheet && Prefs.getBoolean(Constants.IS_FIRST_TIME_USER) && resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
-            showWelcomeBottomSheet()
+            // TODO uncomment this in development.
+            // showWelcomeBottomSheet()
         }
         Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
         viewPager.isUserInputEnabled = false

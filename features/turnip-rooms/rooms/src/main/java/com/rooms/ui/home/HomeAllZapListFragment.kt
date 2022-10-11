@@ -38,10 +38,10 @@ import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapListForHome
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.main.RoomsListFragmentDirections
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.FEED_TYPE
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.signInDialog.SignInDialogFragment
+import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.OnZapReactionClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
@@ -82,6 +82,9 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
     var isFetchingMoreZaps: Boolean = false
     var firstVisibleInListview: Int = 0
 
+    private var selectedZap: ZapDetails? = null
+    private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
+
 
     private fun onImageSelected() {
         val file = StorageUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
@@ -120,7 +123,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
                     val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
                     val postedZapID = progress.getString(UploadZapWorker.POSTED_ZAP_ID)
                     Log.d("PostedZapDetails", "$value $postedZapID")
-                    if (value == 100) {
+                                      if (value == 100) {
                         homeZapSharedViewModel.saveLastPostedZapId(postedZapID)
                         zapPostedContainer.visibility = View.VISIBLE
                         Handler(Looper.getMainLooper()).postDelayed({
@@ -203,6 +206,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        zapEventTrackerHelper = ZapEventTrackerHelper(requireContext())
         rvZaps.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         if (adapter == null) {
@@ -247,7 +251,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
             ZapFeedType.EXPLORE -> {
                 if (AuthUtils.isUserLoggedIn()) {
                     allZapListViewMode.getFreshZapList(ZapFeedType.EXPLORE)
-                }else {
+                } else {
                     allZapListViewMode.getFreshZapList(ZapFeedType.OPEN_EXPLORE)
                 }
             }
@@ -293,7 +297,9 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
             .transform(CenterCrop(), RoundedCorners(40))
             .placeholder(gg.turnip.streamer.R.drawable.ic_profile_placeholder)
             .into(ivProfile as ImageView)
-
+        if(AuthUtils.isUserLoggedIn().not()){
+            zap_list_swipe_container.isEnabled = false
+        }
         manageLoginFlowOnZapsFeed()
     }
 
@@ -332,14 +338,17 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
             }
         }
         createZapFAB.setOnClickListener {
-            launchZapMediaCreator()
+            if (AuthUtils.isUserLoggedIn()) {
+                zapEventTrackerHelper?.trackCreateNewZap()
+                launchZapMediaCreator()
+            }else{
+                initiateLogin(false)
+            }
         }
 
         zap_list_swipe_container.setOnRefreshListener {
             forceRefresh = true
-            allZapListViewMode.getFreshZapList(arguments?.getSerializable(FEED_TYPE)?.let {
-                it as ZapFeedType
-            } ?: ZapFeedType.HOME)
+            fetchZapForFeed()
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -364,7 +373,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
                             ZapFeedType.EXPLORE -> {
                                 if (AuthUtils.isUserLoggedIn()) {
                                     allZapListViewMode.getMoreZapsForExistingZapList(ZapFeedType.EXPLORE)
-                                }else {
+                                } else {
                                     allZapListViewMode.getMoreZapsForExistingZapList(ZapFeedType.OPEN_EXPLORE)
                                 }
                             }
@@ -389,6 +398,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
             when (it) {
                 is Success<ZapListForHome> -> {
                     manageLoginFlowOnZapsFeed()
+                    zap_list_swipe_container.isEnabled = true
                     zap_list_swipe_container.isRefreshing = false
                     rvZaps.pauseAllVideoPlayer()
                     rvZaps.resetVideoPlayer()
@@ -396,6 +406,16 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
                         it.data.data.zaps,
                         forceRefresh
                     )
+
+                    val feedtype = arguments?.getSerializable(FEED_TYPE)?.let {
+                        it as ZapFeedType
+                    }
+                    when (feedtype) {
+                        ZapFeedType.HOME -> zapEventTrackerHelper?.trackOpenFriendsFeed()
+
+                        ZapFeedType.EXPLORE -> zapEventTrackerHelper?.trackOpenExploreFeed()
+                    }
+
                     // only update these meta data if newly fetched zap list shown to user.
                     if (zapListViewUpdated) {
                         allZapListViewMode.setFetchedZapListMeta(
@@ -492,6 +512,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
         // attach listener onPause, but remove it onStop only.
         UserStateManager.removeAppStateListener(this)
     }
+
     override fun onDestroy() {
         super.onDestroy()
         rvZaps?.releasePlayer()
@@ -499,8 +520,11 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
 
     private val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            trackZapEvent("click_zap","home",position,data)
             if (AuthUtils.isUserLoggedIn()) {
+                val feedtype = arguments?.getSerializable(FEED_TYPE)?.let {
+                    it as ZapFeedType
+                }
+                zapEventTrackerHelper?.trackClickZap(data, feedtype.toString(), position)
                 findNavController().navigate(
                     HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapBackListFragment(
                         data._id,
@@ -550,6 +574,15 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
         ) {
             if (AuthUtils.isUserLoggedIn()) {
                 if (data?.reactions?.userReaction?.reactionId != reactionKey) {
+                    val feedtype = arguments?.getSerializable(FEED_TYPE)?.let {
+                        it as ZapFeedType
+                    }
+                    zapEventTrackerHelper?.trackAddZapReaction(
+                        data,
+                        feedtype.toString(),
+                        position,
+                        reactionKey
+                    )
                     homeZapSharedViewModel.postZapReaction(data._id, reactionKey)
                 } else {
                     homeZapSharedViewModel.deleteZapReaction(data._id)
@@ -575,8 +608,16 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
             // remove this selectedZapId and rather get this in the api response
             if (AuthUtils.isUserLoggedIn()) {
                 selectedZapId = data._id
-                homeZapSharedViewModel.getAllReactionsOnZap(data._id)
 
+                homeZapSharedViewModel.getAllReactionsOnZap(data._id)
+                val feedtype = arguments?.getSerializable(FEED_TYPE)?.let {
+                    it as ZapFeedType
+                }
+                zapEventTrackerHelper?.trackClickViewZapReaction(
+                    data,
+                    feedtype.toString(),
+                    position,
+                )
             } else {
                 initiateLogin(false)
             }
@@ -587,6 +628,10 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
     private val zapBackClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             if (AuthUtils.isUserLoggedIn()) {
+                val feedtype = arguments?.getSerializable(FEED_TYPE)?.let {
+                    it as ZapFeedType
+                }
+                zapEventTrackerHelper?.trackAddZapBack(data, feedtype.toString(), position)
                 selectedZapId = data._id
                 launchZapMediaCreator()
             } else {

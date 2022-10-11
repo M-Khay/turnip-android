@@ -10,6 +10,7 @@ import com.rooms.network.data.zap.ZapReactions
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.zap.widgets.TurnipZapbackView
 import com.rooms.ui.zap.ZapViewClickableIdentifiers
+import gg.turnip.auth.util.AuthUtils
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
@@ -69,6 +70,12 @@ class ZapBackViewHolder(viewDataBinding: ViewDataBinding) :
         emojiReactionListView.setReactionList(zapReactions)
         emojiReactionListView.setEmojiReactionClickListener(zapUserReactionClickListener)
         emojiReactionListView.setMoreButtonClickListener {
+            // if user is not logged In, don't let him open the all reaction list view.
+            // and open signup bottom sheet.
+            if(AuthUtils.isUserLoggedIn().not()){
+                zapReactionCountClickListener.onClick(it)
+                return@setMoreButtonClickListener
+            }
             rootView.toggleAllReactionsList(zapReactionClickListener)
         }
         emojiReactionListView.setReactionCountButtonClickListener {

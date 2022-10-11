@@ -15,6 +15,8 @@ import androidx.work.*
 import com.example.rooms_ui.R
 import com.rooms.network.data.zap.*
 import com.rooms.network.remote.ApiClient
+import com.rooms.ui.zap.ZapEventTrackerHelper
+import com.rooms.ui.zap.viewHolder.ZapType
 import com.rooms.util.RoomMediaUtil
 import com.rooms.worker.FileDownloadWorker
 import gg.turnip.streamer.network.remote.ResponseHandler
@@ -53,6 +55,7 @@ class UploadZapWorker(
     private val scope = CoroutineScope(mCoroutineContext)
     private val mCoroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
     private val notificationManager = appContext.getSystemService(NotificationManager::class.java)
+    private var zapEventTrackerHelper : ZapEventTrackerHelper? = null
 
     val getUploadUrlForzap: LiveData<ZapImageUploadUrlResponse>
         get() = _getUploadUrlForzap
@@ -72,7 +75,7 @@ class UploadZapWorker(
     override suspend fun doWork(): Result {
         createNotificationChannel()
         repository = ApiClient(appContext.applicationContext)
-
+        zapEventTrackerHelper = ZapEventTrackerHelper(appContext)
         clubId = inputData.getString("club_id")
         fileUri = inputData.getString("image_uri")
         parentZapId = inputData.getString(PARENT_ZAP_ID)
@@ -225,6 +228,9 @@ class UploadZapWorker(
             )
         ).handleResponse(context)
         val data = zapBackResponse as PostZapBackResponse
+        val zapBackDetails = data.data as ZapBackDetails
+        zapEventTrackerHelper?.trackPostNewZap(zapBackDetails._id,ZapType.ZAPBACK.toString(),zapBackDetails.parentZapId)
+
         finalWorkUpdate = workDataOf(ARG_PROGRESS to 100, POSTED_ZAP_ID to data.data._id)
         finalWorkUpdate?.let {
             setProgress(it)
@@ -240,7 +246,8 @@ class UploadZapWorker(
             )
         ).handleResponse(context)
         val data = postZapResponse as PostNewZapResponse
-//        lastPostedZapId = data.data._id
+        zapEventTrackerHelper?.trackPostNewZap(data.data._id,ZapType.ORIGINAL.toString(),null)
+
         finalWorkUpdate =
             workDataOf(ARG_PROGRESS to 100, POSTED_ZAP_ID to data.data._id)
         finalWorkUpdate?.let {

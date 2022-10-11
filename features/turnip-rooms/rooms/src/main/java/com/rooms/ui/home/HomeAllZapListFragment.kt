@@ -256,7 +256,6 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
     override fun onResume() {
         super.onResume()
         UserStateManager.registerAppStateListener(this)
-
     }
 
     private fun initNotificationsView(view: ImageView) {
@@ -351,10 +350,23 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
                     val total = adapter?.itemCount!!
                     if (((rvZaps.layoutManager as LinearLayoutManager).findLastVisibleItemPosition() == total - 2) && isFetchingMoreZaps.not()) {
                         isFetchingMoreZaps = true
-                        allZapListViewMode.getMoreZapsForExistingZapList(
-                            arguments?.getSerializable(FEED_TYPE)?.let {
-                                it as ZapFeedType
-                            } ?: ZapFeedType.HOME)
+                        val feedtype = arguments?.getSerializable(FEED_TYPE)?.let {
+                            it as ZapFeedType
+                        }
+                        when (feedtype) {
+                            ZapFeedType.HOME -> {
+                                if (AuthUtils.isUserLoggedIn()) {
+                                    allZapListViewMode.getMoreZapsForExistingZapList(ZapFeedType.HOME)
+                                }
+                            }
+                            ZapFeedType.EXPLORE -> {
+                                if (AuthUtils.isUserLoggedIn()) {
+                                    allZapListViewMode.getMoreZapsForExistingZapList(ZapFeedType.EXPLORE)
+                                }else {
+                                    allZapListViewMode.getMoreZapsForExistingZapList(ZapFeedType.OPEN_EXPLORE)
+                                }
+                            }
+                        }
                     }
                 }
             })
@@ -467,9 +479,13 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
         super.onPause()
         rvZaps.pauseAllVideoPlayer()
         rvZaps.resetVideoPlayer()
-        UserStateManager.removeAppStateListener(this)
     }
 
+    override fun onStop() {
+        super.onStop()
+        // attach listener onPause, but remove it onStop only.
+        UserStateManager.removeAppStateListener(this)
+    }
     override fun onDestroy() {
         super.onDestroy()
         rvZaps?.releasePlayer()
@@ -509,7 +525,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
                 findNavController().navigate(
                     HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapListInDepthOfZapFragment(
                         data._id,
-                        data.clubId
+                        data.profileId
                     )
                 )
 

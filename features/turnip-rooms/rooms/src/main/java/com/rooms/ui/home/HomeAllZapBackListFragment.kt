@@ -159,7 +159,7 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
                         originalZapDetails._id = zapBackDetails._id
                         originalZapDetails.deleted = zapBackDetails.deleted
                         originalZapDetails.contentType = zapBackDetails.contentType
-                        originalZapDetails.clubId = zapBackDetails.clubId
+                        originalZapDetails.profileId = zapBackDetails.profileId
                         originalZapDetails.fileUrl = zapBackDetails.fileUrl
                         originalZapDetails.fileThumbnailUrl = zapBackDetails.fileThumbnailUrl
                         originalZapDetails.type = ZapType.ORIGINAL.type
@@ -180,7 +180,7 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
                         originalZapDetails._id = it._id
                         originalZapDetails.deleted = it.deleted
                         originalZapDetails.contentType = it.contentType
-                        originalZapDetails.clubId = it.clubId
+                        originalZapDetails.profileId = it.profileId
                         originalZapDetails.fileUrl = it.fileUrl
                         originalZapDetails.fileThumbnailUrl = it.fileThumbnailUrl
                         originalZapDetails.type = ZapType.ORIGINAL.type
@@ -291,7 +291,7 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
             findNavController().navigate(
                 HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentToHomeAllZapListInDepthOfZapFragment(
                     data._id,
-                    data.clubId
+                    data.profileId
                 )
             )
         }

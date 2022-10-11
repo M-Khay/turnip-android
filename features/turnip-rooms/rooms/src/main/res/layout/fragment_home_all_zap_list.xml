@@ -91,11 +91,11 @@
             android:id="@+id/createZapFAB"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/twenty_four_dp"
             android:src="@drawable/ic_create_zap"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@id/zap_login_signup_bottom_view" />
+            android:layout_marginBottom="@dimen/twenty_four_dp"
+            app:layout_constraintBottom_toTopOf="@id/zap_login_signup_bottom_view" />
 
         <include
             android:id="@+id/emptyZapsFeedView"

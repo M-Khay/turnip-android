@@ -75,6 +75,18 @@ object Analytics {
     const val TRACK_POLL_CARD_CLICK = "click_poll_card_home"
     const val TRACK_POLL_CARD_SHARE = "click_share_poll_card_home"
 
+    const val TRACK_ZAP_OPEN_FRIENDS_FEED = "open_friends_feed"
+    const val TRACK_ZAP_OPEN_EXPLORE_FEED = "open_explore_feed"
+    const val TRACK_CREATE_NEW_ZAP= "create_new_zap"
+    const val TRACK_POST_NEW_ZAP= "post_new_zap"
+    const val CLICK_ZAP= "click_zap"
+    const val ZAP_CLICK_ADD_REACTION= "click_add_reaction"
+    const val ZAP_ADD_REACTION= "click_add_reaction"
+    const val ZAP_CLICK_VIEW_REACTION= "click_view_reactions"
+    const val ZAP_ADD_ZAPBACK= "click_add_reaction"
+
+
+
 }
 
 object AnalyticsProperties {

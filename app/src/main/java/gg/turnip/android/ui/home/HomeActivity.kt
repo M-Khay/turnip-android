@@ -39,12 +39,15 @@ import gg.turnip.android.util.Constants.FCM_TOKEN
 import gg.turnip.api.StreamerApi
 import gg.turnip.android.util.Constants.INITIATED_AT
 import gg.turnip.android.util.Constants.TRACK_PN_CLICK
+import gg.turnip.android.util.Constants.ZAP_CLICK_EXPLORE_TAB
+import gg.turnip.android.util.Constants.ZAP_CLICK_FRIENDS_TAB
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.DownloadState
 import gg.turnip.app.update.UpdateType
 import gg.turnip.auth.helper.activity.SignInActivity
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.auth.util.Constants.PRIMARY_CLUB
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
@@ -86,9 +89,11 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             when (it.itemId) {
                 R.id.navigation_zap ->{
                     viewPager.setCurrentItem(0, false)
+                    trackClickZapFriendsFeed()
                     return@setOnNavigationItemSelectedListener true
                 }
                 R.id.explore_zap ->{
+                    trackClickZapExploreFeed()
                     viewPager.setCurrentItem(1, false)
                     return@setOnNavigationItemSelectedListener true
                 }
@@ -124,6 +129,26 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         if (AuthUtils.isUserTokenPresent()) {
             updateUserIdOnMixpanel()
         }
+
+    }
+
+    private fun trackClickZapFriendsFeed() {
+        val properties = listOf<Property>(
+            Property("profile", AuthPrefsUtil.getProfileId()),
+            Property("user", AuthPrefsUtil.getUserId()),
+
+        )
+        AnalyticsApiImpl.trackOnFirebase(applicationContext, ZAP_CLICK_FRIENDS_TAB,properties)
+
+    }
+
+    private fun trackClickZapExploreFeed() {
+        val properties = listOf<Property>(
+            Property("profile", AuthPrefsUtil.getProfileId()),
+            Property("user", AuthPrefsUtil.getUserId()),
+
+            )
+        AnalyticsApiImpl.trackOnFirebase(applicationContext, ZAP_CLICK_EXPLORE_TAB,properties)
 
     }
 

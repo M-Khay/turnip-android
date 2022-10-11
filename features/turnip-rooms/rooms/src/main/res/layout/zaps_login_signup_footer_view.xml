@@ -2,7 +2,6 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:paddingTop="@dimen/twelve_dp"
     android:layout_height="wrap_content"
     android:paddingBottom="@dimen/twelve_dp"
     android:background="@drawable/backgrond_gradient_start_grey_darkest_end_grey_darkest">
@@ -24,7 +23,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerHorizontal="true"
-        android:layout_marginTop="@dimen/seventy_eight_dp"
+        android:layout_marginTop="@dimen/fifty_six_dp"
         android:background="@drawable/background_rounded_corner_white_16dp"
         android:gravity="center"
         android:paddingStart="@dimen/sixteen_dp"

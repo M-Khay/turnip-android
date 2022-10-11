@@ -279,9 +279,9 @@ class TurnipZapbackView @JvmOverloads constructor(
 //    }
 
     private fun fetchZapBackCounts(data: ZapDetails) {
-        if (data.clubId != null && data._id != null)
+        if (data.profileId != null && data._id != null)
             TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.getZapBackCounts(
-                clubId = data.clubId, zapId = data._id,
+                clubId = data.profileId, zapId = data._id,
                 zapBackCountOnCompleteListener
             )
     }

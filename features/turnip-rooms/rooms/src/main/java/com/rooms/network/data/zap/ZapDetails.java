@@ -7,7 +7,7 @@ public class ZapDetails {
     public String _id;
     public Boolean deleted;
     public String contentType;
-    public String clubId;
+    public String profileId;
     public String fileUrl;
     public String fileThumbnailUrl;
     public Integer zapBackCount;

@@ -74,6 +74,10 @@ class ParentZapViewHolder(viewDataBinding: ViewDataBinding) :
         emojiReactionListView.setReactionViewType(EmojiReactionListAdapter.VIEW_ZAP_EMOJI_REACTION)
     }
 
+    override fun closeAllOpenFloatingViews() {
+      rootView.closeAllOpenFloatingViews()
+    }
+
 
     override fun getZapView(): View {
         return rootView

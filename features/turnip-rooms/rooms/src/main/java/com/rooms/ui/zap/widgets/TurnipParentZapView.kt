@@ -127,7 +127,7 @@ class TurnipParentZapView @JvmOverloads constructor(
     private fun drawOriginalZap(zapDetails: ParentZapDetails) {
         if (zapDetails.deleted == true) {
             Glide.with(context).load(R.drawable.ic_deleted_parent_zap)
-                .transform(RoundedCorners(48))
+                .transform(RoundedCorners(28))
                 .into(binding.deletedZapView)
             binding.deletedZapView.visibility = View.VISIBLE
             binding.imageOriginalZap.visibility = View.GONE
@@ -140,7 +140,7 @@ class TurnipParentZapView @JvmOverloads constructor(
             when (zapDetails.contentType) {
                 ZapContentType.IMAGE.value -> {
                     Glide.with(context).load(zapDetails.fileUrl)
-                        .transform(CenterCrop(), RoundedCorners(48))
+                        .transform(CenterCrop(), RoundedCorners(44))
                         .thumbnail(
                             Glide.with(context).load(zapDetails.fileThumbnailUrl)
                                 .priority(Priority.IMMEDIATE)
@@ -270,7 +270,7 @@ class TurnipParentZapView @JvmOverloads constructor(
             zapReactions.count = allReactionsCount
             zapReactions.topReactions = zapAllReactions.toMutableList()
             this.zapReactionClickListener = zapReactionClickListener
-            binding.rvAllEmojiReactionList.setMaxSpanSize(4)
+            binding.rvAllEmojiReactionList.setMaxSpanSize(3)
             binding.rvAllEmojiReactionList.setReactionList(zapReactions)
             binding.rvAllEmojiReactionList.visibility = View.VISIBLE
             binding.allReactionListContainer.visibility = View.VISIBLE
@@ -299,22 +299,28 @@ class TurnipParentZapView @JvmOverloads constructor(
             binding.reactionLottieAnimationView.playAnimation()
             binding.reactionLottieAnimationView.addAnimatorListener(object :
                 Animator.AnimatorListener {
-                override fun onAnimationStart(p0: Animator?) {
+                override fun onAnimationStart(animation: Animator) {
                 }
 
-                override fun onAnimationEnd(p0: Animator?) {
+                override fun onAnimationEnd(animation: Animator) {
                     binding.reactionLottieAnimationView.visibility = View.GONE
                     binding.reactionLottieAnimationView.removeAllAnimatorListeners()
                     onReactionClickListener.onItemClick(view, position, reactionId)
 
                 }
 
-                override fun onAnimationCancel(p0: Animator?) {
+                override fun onAnimationCancel(animation: Animator) {
                 }
 
-                override fun onAnimationRepeat(p0: Animator?) {
+                override fun onAnimationRepeat(animation: Animator) {
                 }
             })
         }
     }
+    fun closeAllOpenFloatingViews() {
+        binding.deleteZapContainer.visibility = View.GONE
+        binding.rvAllEmojiReactionList.visibility = View.GONE
+        binding.allReactionListContainer.visibility = View.GONE
+    }
+
 }

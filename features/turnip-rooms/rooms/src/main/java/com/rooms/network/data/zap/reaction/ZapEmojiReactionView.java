@@ -100,7 +100,7 @@ public class ZapEmojiReactionView extends FrameLayout {
 //            binding.ivUser.setVisibility(View.VISIBLE);
 //            binding.ivEmoji.setAlpha(.7f);
             Glide.with(getContext()).load(profilePicUrl)
-                    .transform(new CenterCrop(), new RoundedCorners(22))
+                    .transform(new CenterCrop(), new RoundedCorners(40))
                     .into(binding.ivUser);
 //        }else{
 //            binding.ivUser.setVisibility(View.GONE);

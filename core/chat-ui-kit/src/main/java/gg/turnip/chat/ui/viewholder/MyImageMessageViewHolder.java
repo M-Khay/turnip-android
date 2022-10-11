@@ -29,7 +29,7 @@ public final class MyImageMessageViewHolder extends GroupChannelMessageViewHolde
     }
 
     @Override
-    public void bind(@NonNull RoomChatMessage message) {
+    public void bind(@NonNull RoomChatMessage message, RoomChatMessage replyToMessage) {
         binding.setVariable(BR.message, message);
     }
 

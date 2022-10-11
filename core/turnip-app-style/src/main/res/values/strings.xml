@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="audio_access_needed">Audio Access Needed</string>
     <string name="give_access">Give Access</string>
     <string name="enable_now">Enable Now</string>
@@ -74,7 +74,10 @@
     <string name="verify_pan_card_text">💡 We will verify your PAN to enable secure withdrawls to your account.</string>
     <string name="kyc_note">If you are below 18 years, please enter details of your parent/guardian below.</string>
     <string name="dob_hint">DD/MM/YYYY</string>
-    <string name="payments_coming_soon_title">Payments coming soon...</string>
+    <style name="notifications">Notifications</style>
+
+
+    <string name="payments_coming_soon_title">Payments coming soon…</string>
     <string name="payments_coming_soon_sub_title">Accepting payments in a room is not yet available in your region. We will enable it soon.</string>
     <string name="message_deleted">This message was deleted</string>
 
@@ -85,5 +88,9 @@
     <string name="x_votes">%s votes</string>
     <string name="error">Something went wrong!!</string>
     <string name="follow">Follow</string>
+    <string name="new_camel_case">New</string>
+    <string name="today">Today</string>
+    <string name="this_week">This Week</string>
+    <string name="this_month">This Month</string>
 
 </resources>

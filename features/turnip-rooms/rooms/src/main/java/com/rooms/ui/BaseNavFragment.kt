@@ -63,6 +63,8 @@ open class BaseNavFragment : Fragment() {
         properties.put("feed_type",feedType)
         properties.put("feed_rank",index)
         properties.put("current_zapback_count",data.zapBackCount)
+        properties.put("chain_length",if (data.zapBackCount > 0) "1" else "0")
+        properties.put("chain_position",if (data.zapBackCount > 0) "0" else "1")
         properties.put("",data.reactions.count)
         AnalyticsApiImpl.trackOnMixpanel(event,properties)
     }

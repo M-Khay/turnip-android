@@ -943,8 +943,8 @@ class ChatFileUploadService : LifecycleService() {
                     requestObject?.objectKey,
                     status = "success",
                     objectProperties = roomChatMessage.objectProperties,
-                    role = roomChatMessage.role
-
+                    role = roomChatMessage.role,
+                    replyToMessageId = roomChatMessage.replyToMessageId
                 ),
                 imageChatMessageData
             )
@@ -986,8 +986,8 @@ class ChatFileUploadService : LifecycleService() {
                     requestObject?.objectKey,
                     status = "success",
                     objectProperties = roomChatMessage.objectProperties,
-                    role = roomChatMessage.role
-
+                    role = roomChatMessage.role,
+                    replyToMessageId = roomChatMessage.replyToMessageId
                 ),
                 fileChatMessageData
             )
@@ -1037,8 +1037,8 @@ class ChatFileUploadService : LifecycleService() {
                     requestObject?.objectKey,
                     status = "success",
                     objectProperties = roomChatMessage.objectProperties,
-                    role = roomChatMessage.role
-
+                    role = roomChatMessage.role,
+                    replyToMessageId = roomChatMessage.replyToMessageId
                 ),
                 videoChatMessageData
             )
@@ -1071,7 +1071,8 @@ class ChatFileUploadService : LifecycleService() {
                     requestObject?.objectKey,
                     status = MessageStatus.FAILED.value,
                     objectProperties = roomChatMessage.objectProperties,
-                    role = roomChatMessage.role
+                    role = roomChatMessage.role,
+                    replyToMessageId = roomChatMessage.replyToMessageId
 
                 ),
                 imageChatMessageData
@@ -1105,8 +1106,8 @@ class ChatFileUploadService : LifecycleService() {
                     requestObject?.objectKey,
                     status = MessageStatus.FAILED.value,
                     objectProperties = roomChatMessage.objectProperties,
-                    role = roomChatMessage.role
-
+                    role = roomChatMessage.role,
+                    replyToMessageId = roomChatMessage.replyToMessageId
                 ),
                 fileChatMessageData
             )
@@ -1139,7 +1140,8 @@ class ChatFileUploadService : LifecycleService() {
                     requestObject?.objectKey,
                     status = MessageStatus.FAILED.value,
                     objectProperties = roomChatMessage.objectProperties,
-                    role = roomChatMessage.role
+                    role = roomChatMessage.role,
+                    replyToMessageId = roomChatMessage.replyToMessageId
 
                 ),
                 videoChatMessageData
@@ -1175,7 +1177,8 @@ class ChatFileUploadService : LifecycleService() {
                     requestObject?.objectKey,
                     status = status,
                     objectProperties = roomChatMessage.objectProperties,
-                    role = roomChatMessage.role
+                    role = roomChatMessage.role,
+                    replyToMessageId = roomChatMessage.replyToMessageId
                 ),
                 imageChatMessageData
             )
@@ -1209,7 +1212,8 @@ class ChatFileUploadService : LifecycleService() {
                     requestObject?.objectKey,
                     status = status,
                     objectProperties = roomChatMessage.objectProperties,
-                    role = roomChatMessage.role
+                    role = roomChatMessage.role,
+                    replyToMessageId = roomChatMessage.replyToMessageId
 
                 ),
                 fileChatMessageData
@@ -1244,7 +1248,8 @@ class ChatFileUploadService : LifecycleService() {
                     requestObject?.objectKey,
                     status = status,
                     objectProperties = roomChatMessage.objectProperties,
-                    role = roomChatMessage.role
+                    role = roomChatMessage.role,
+                    replyToMessageId = roomChatMessage.replyToMessageId
 
                 ),
                 videoChatMessageData

@@ -39,7 +39,7 @@ import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.TurnipRealTimeApiImpl
 import gg.turnip.streamer.db.StreamerDatabaseClient
 import gg.turnip.streamer.impl.StreamerApiImpl
-import gg.turnip.streamer.utils.AuthUtils
+import gg.turnip.auth.util.AuthUtils
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.Analytics.LOW_MEMORY
 import gg.turnip.streamer.utils.Prefs
@@ -87,6 +87,14 @@ class TurnipApplication : Application() {
 
         //need to refactor it accordingly
         Prefs.Builder()
+            .setContext(this)
+            .setMode(ContextWrapper.MODE_PRIVATE)
+            .setPrefsName(BuildConfig.APPLICATION_ID)
+            .setUseDefaultSharedPreference(true)
+            .build()
+
+        //need to refactor it accordingly
+        gg.turnip.auth.util.Prefs.Builder()
             .setContext(this)
             .setMode(ContextWrapper.MODE_PRIVATE)
             .setPrefsName(BuildConfig.APPLICATION_ID)

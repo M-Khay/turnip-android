@@ -11,10 +11,7 @@ import android.provider.OpenableColumns
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.*
-import androidx.work.CoroutineWorker
-import androidx.work.ForegroundInfo
-import androidx.work.WorkerParameters
-import androidx.work.workDataOf
+import androidx.work.*
 import com.example.rooms_ui.R
 import com.rooms.network.data.zap.*
 import com.rooms.network.remote.ApiClient
@@ -39,8 +36,9 @@ class UploadZapWorker(
         const val PARENT_ZAP_ID = "parent_zap_id"
         const val FILE_URI = "file_uri"
         const val CONTENT_TYPE = "content_type"
-
     }
+
+    private var finalWorkUpdate: Data? = null
 
     private lateinit var imageUploadResult: Deferred<Unit>
     private lateinit var result: Deferred<Unit>
@@ -106,8 +104,11 @@ class UploadZapWorker(
 
 
         result.await()
-        Log.d("uploadZapWorker", "uploadZapWorker returned")
+        delay(2000)
+//        finalWorkUpdate?.let {
         return Result.success()
+//        }
+//        return Result.failure()
     }
 
 
@@ -224,12 +225,12 @@ class UploadZapWorker(
             )
         ).handleResponse(context)
         val data = zapBackResponse as PostZapBackResponse
-        data.let {
-            val lastUpdate = workDataOf(ARG_PROGRESS to 100, POSTED_ZAP_ID to it.data._id)
-            setProgress(lastUpdate)
+        finalWorkUpdate = workDataOf(ARG_PROGRESS to 100, POSTED_ZAP_ID to data.data._id)
+        finalWorkUpdate?.let {
+            setProgress(it)
         }
-
-        delay(1000)
+//        }
+//        delay(1000)
     }
 
     private suspend fun postNewZap(postNewZapRequest: PostNewZapRequest, context: Context) {
@@ -239,13 +240,15 @@ class UploadZapWorker(
             )
         ).handleResponse(context)
         val data = postZapResponse as PostNewZapResponse
-
-        val lastUpdate =
+//        lastPostedZapId = data.data._id
+        finalWorkUpdate =
             workDataOf(ARG_PROGRESS to 100, POSTED_ZAP_ID to data.data._id)
-        setProgress(lastUpdate)
-        delay(1000)
-        setProgress(lastUpdate)
-
+        finalWorkUpdate?.let {
+            setProgress(it)
+        }
+//        setProgress(lastUpdate)
+//        delay(1000)
+//        setProgress(lastUpdate)
 
     }
 

@@ -5,7 +5,7 @@ import android.os.Build
 import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
 import gg.turnip.android.network.data.SyncFCMTokenRequest
-import gg.turnip.streamer.utils.AuthUtils
+import gg.turnip.auth.util.AuthUtils
 import gg.turnip.streamer.utils.Config
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient

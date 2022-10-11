@@ -59,7 +59,7 @@ class PollSummaryMessageView  @JvmOverloads constructor(
         }
     }
 
-    override fun drawMessage(message: RoomChatMessage) {
+    override fun drawMessage(message: RoomChatMessage, replyToMessage: RoomChatMessage?) {
 
         if (message.type == ChatMessageType.POLL_SUMMARY.value && message.deleted.not() && message.objectKey.isNullOrEmpty().not() && message.clubId !=null && message.roomId != null) {
 

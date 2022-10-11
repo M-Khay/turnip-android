@@ -13,6 +13,7 @@ import com.rooms.network.data.createroom.CreateRoomResponse
 import com.rooms.network.data.donation.GetDonationResponse
 import com.rooms.network.data.donation.SendDonationRequest
 import com.rooms.network.data.editroom.*
+import com.rooms.network.data.notificaton.InAppNotificationsResponse
 import com.rooms.network.data.poll.AddPollData
 import com.rooms.network.data.poll.PollSummaryResponse
 import com.rooms.network.data.poll.SubmitPollResponseRequest
@@ -20,7 +21,7 @@ import com.rooms.network.data.registration.*
 import com.rooms.network.data.roomChat.ChatImageUploadUrlResponse
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
-import com.rooms.network.data.roomList.MyClubsResponse
+import gg.turnip.auth.network.data.MyClubsResponse
 import com.rooms.network.data.roomList.PersonalRoomListResponse
 import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
@@ -367,6 +368,12 @@ interface ApiService {
         @Path("pollId") pollId: String
     ): Response<Any>
 
+    @GET(ApiConstant.GET_ALL_ZAP_FOR_PROFILE)
+    suspend fun getAllZapsForProfile(
+        @Path("clubId") clubId: String,
+    ): Response<ZapListForProfileResponse>
+
+
     @GET(ApiConstant.GET_ALL_ZAP_HOME)
     suspend fun getAllZapsForHome(
         @Query("limit") limit: Int,
@@ -376,6 +383,13 @@ interface ApiService {
 
     @GET(ApiConstant.GET_ALL_ZAP_EXPLORE)
     suspend fun getAllZapsForExplore(
+        @Query("limit") limit: Int,
+        @Query("feedId") feedId: String,
+        @Query("startToken") startToken: String,
+    ): Response<ZapListForHome>
+
+    @GET(ApiConstant.GET_ALL_ZAP_OPEN_EXPLORE)
+    suspend fun getAllZapsForOpenExplore(
         @Query("limit") limit: Int,
         @Query("feedId") feedId: String,
         @Query("startToken") startToken: String,
@@ -438,5 +452,10 @@ interface ApiService {
         @Path("clubId") clubId: String,
         @Body followBody: FollowRequestBody,
     ): Response<Any>
+
+    @GET(ApiConstant.GET_ALL_NOTIFICATIONS)
+    suspend fun getAllNotifications(
+        @Query("read") read: Boolean,
+        ): Response<InAppNotificationsResponse>
 }
 

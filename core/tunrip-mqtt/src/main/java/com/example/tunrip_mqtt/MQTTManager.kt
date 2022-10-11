@@ -2,6 +2,7 @@ package com.example.tunrip_mqtt
 
 import android.content.Context
 import android.util.Log
+import com.example.tunrip_mqtt.data.ChatData
 import com.example.tunrip_mqtt.data.LobbyReactionData
 import com.google.gson.Gson
 import kotlinx.coroutines.CoroutineScope
@@ -11,6 +12,7 @@ import org.eclipse.paho.client.mqttv3.MqttCallback
 import java.util.*
 
 const val VERSION = "0.1"
+const val PLATFORM = "Android"
 
 object MQTTManager {
 
@@ -65,6 +67,23 @@ object MQTTManager {
 
                 override fun onFailure(asyncActionToken: IMqttToken?, exception: Throwable?) {
                     Log.d(TAG, "onFailure: publishReaction")
+                }
+
+            })
+        }
+    }
+
+    fun publishSentMessage(clubId: String, roomId: String, chatData: ChatData) {
+        if (mqttClient?.isConnected() == true) {
+            val topic = "/be/chat/$clubId/$roomId/"
+            val reactionString : String= Gson().toJson(chatData)
+            mqttClient?.publish(topic,reactionString,1, false,object : IMqttActionListener {
+                override fun onSuccess(asyncActionToken: IMqttToken?) {
+                    Log.d(TAG, "onSuccess: publishSentMessage $topic")
+                }
+
+                override fun onFailure(asyncActionToken: IMqttToken?, exception: Throwable?) {
+                    Log.d(TAG, "onFailure: publishSentMessage")
                 }
 
             })

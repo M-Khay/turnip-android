@@ -1,6 +1,7 @@
 package com.example.tunrip_mqtt
 
 import android.content.Context
+import com.example.tunrip_mqtt.data.ChatData
 import org.eclipse.paho.client.mqttv3.MqttCallback
 
 interface TurnipMqttAPI {
@@ -20,5 +21,7 @@ interface TurnipMqttAPI {
     )
 
     fun publishReaction(clubId: String, roomId: String,reaction : String, userId: String)
+
+    fun publishSentMessage(clubId: String, roomId: String,data: ChatData)
 
 }

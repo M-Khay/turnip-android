@@ -61,11 +61,11 @@ import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.Analytics
 import com.rooms.util.AudioRoomCommonUtils
-import com.rooms.util.RoomPrefsUtil
 import com.turnipstyle.util.RandomUtils
 import com.turnipstyle.util.RandomUtils.isLandscapeMode
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
+import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
 import gg.turnip.realtime.EventType
@@ -129,7 +129,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 val properties = listOf<Property>(
                     Property("club_id", roomInfo?.club?._id ?: ""),
                     Property("room_id", roomInfo?._id?:""),
-                    Property("user_id", RoomPrefsUtil.getUserId())
+                    Property("user_id", AuthPrefsUtil.getUserId())
                 )
                 AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.TA_LEAVE_CHATROOM, properties)
 
@@ -1098,11 +1098,11 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         roomInfo?.registrationDetails?.firstOrNull { it.type == "roomEntry" }
 
 
-    fun changePollsViewPosition(){
+    fun changePollsViewPosition(positionLevel: Int=1){
         poll_count_container?.let {
 
         val  layoutParams= poll_count_container.layoutParams as ConstraintLayout.LayoutParams
-        layoutParams.setMargins( 0, 0,  0,  dpFormat(136));
+        layoutParams.setMargins( 0, 0,  0,  dpFormat(if (positionLevel == 2) 196 else 136));
         poll_count_container.layoutParams = layoutParams;
 //        poll_count_container.y = 300f
         }

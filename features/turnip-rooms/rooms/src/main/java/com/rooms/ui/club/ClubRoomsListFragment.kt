@@ -16,15 +16,8 @@ import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomList.Room
-import com.rooms.network.data.roomhome.RoomShortInfo
-import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
-import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
-import com.rooms.ui.inAppNotification.InsideRoomHeaderNotificationView
 import com.rooms.ui.main.*
-import com.rooms.ui.room.polls.PollSelectionListener
 import com.rooms.util.AudioRoomCommonUtils
-import gg.turnip.in_app_notification.InAppNotificationApi
-import gg.turnip.platform.App
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -62,9 +55,9 @@ class ClubRoomsListFragment : Fragment(),
     private fun wireObservers() {
         clubDetailsViewModel.clubDetails.observe(viewLifecycleOwner, clubDetailsObserver)
 
-        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, Observer {
+        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner) {
             onPusherRoomEvent(it.getContentIfNotHandled())
-        })
+        }
     }
 
     private fun setRoomListToAdapter(roomListWithType: MutableList<RoomsListWithType>) {
@@ -172,41 +165,8 @@ class ClubRoomsListFragment : Fragment(),
             }
     }
 
-    override fun onRoomSelected(roomSelected: RoomSelected?, isNewleCreatedRoom: Boolean) {
-
-        roomSelected?.let {
-            if (AudioRoomCommonUtils.isInAnotherRoom(roomSelected.agoraChannel)) {
-                showSwitchChannelDialog(roomSelected, isNewleCreatedRoom)
-            } else
-                launchRoomDetails(roomSelected, isNewleCreatedRoom)
-        }
-    }
-
-
-    private fun showSwitchChannelDialog(roomSelected: RoomSelected, isNewleyCreatedRoom: Boolean) {
-        val dialog = RoomSwitchConfirmationDialogFragment.newInstance(roomSelected,
-            object : RoomSwitchConfirmationListener {
-                override fun onConfirmed(roomSelected: RoomSelected) {
-                    launchRoomDetails(roomSelected, isNewleyCreatedRoom)
-                }
-            })
-        dialog.show(childFragmentManager, "room_switch_confirmation")
-    }
-
-
-    fun launchRoomDetails(roomSelected: RoomSelected, isNewleyCreatedRoom: Boolean) {
-        if (findNavController().currentDestination?.id == R.id.clubDetailsFragment) {
-            val action =
-                ClubDetailsFragmentDirections.actionClubDetailsFragmentToRoomDetailsContainerFragment(
-                    roomSelected._id,
-                    roomSelected.name,
-                    roomSelected.agoraChannel,
-                    roomSelected.thumbnail_url,
-                    isNewleyCreatedRoom,
-                    roomSelected.clubId ?: ""
-                )
-            findNavController().navigate(action)
-        }
+    override fun onRoomSelected(roomSelected: RoomSelected?, isNewleyCreatedRoom: Boolean) {
+        (parentFragment as? ClubDetailsFragment)?.onRoomSelected(roomSelected, isNewleyCreatedRoom)
     }
 
     override fun onShareButtonClicked(roomName: String, inviteDynamicLink: String) {

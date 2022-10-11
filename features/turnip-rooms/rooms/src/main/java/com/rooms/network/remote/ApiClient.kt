@@ -35,7 +35,7 @@ import com.rooms.network.remote.data.GoogleAuthParam
 import com.rooms.network.reportUser.ReportUserRequest
 import com.rooms.util.Constants.PRIMARY_CLUB_TOKEN
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
-import gg.turnip.streamer.utils.AuthUtils
+import gg.turnip.auth.util.AuthUtils
 import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Prefs
 import okhttp3.*
@@ -139,10 +139,18 @@ class ApiClient(context: Context) {
     suspend fun addOrEditRoomInfo(editRoomInfoRequest: EditRoomInfoRequest, roomId: String) =
         apiService.addOrEditRoomInfo(roomId, editRoomInfoRequest)
 
+
+    suspend fun getAllZapsForProfile(profileId:String) =
+        apiService.getAllZapsForProfile(profileId)
+
     suspend fun getAllZapsForHome(limit:Int, startToken: String) =
         apiService.getAllZapsForHome(limit, startToken)
+
   suspend fun getAllZapsForExplore(limit:Int ,feedId:String,startToken:String) =
         apiService.getAllZapsForExplore(limit,feedId,startToken)
+
+    suspend fun getAllZapsForOpenExplore(limit:Int ,feedId:String,startToken:String) =
+        apiService.getAllZapsForOpenExplore(limit,feedId,startToken)
 
     suspend fun deleteZap(zapId: String) =
         apiService.deleteZap(zapId)
@@ -358,6 +366,8 @@ class ApiClient(context: Context) {
     suspend fun getMyClubs() = apiService.getMyClubs()
 
     suspend fun followClub(clubId : String,follow : Boolean) = apiService.followClub(clubId, FollowRequestBody((follow)))
+
+    suspend fun getAllNotifications(read : Boolean) = apiService.getAllNotifications(read)
 
 }
 

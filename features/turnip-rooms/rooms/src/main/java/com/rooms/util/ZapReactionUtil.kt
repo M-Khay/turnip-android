@@ -8,7 +8,7 @@ object ZapReactionUtil {
         "turnip_iss_vibe" to ZapReactionInfo(
             "turnip_iss_vibe",
             R.drawable.ic_zap_reaction_issa_vibe,
-            R.raw.zap_reaction_iss_vibe
+            R.raw.zap_reaction_issa_vibe
         ),
         "turnip_psyched" to ZapReactionInfo(
             "turnip_psyched",

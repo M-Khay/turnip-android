@@ -19,7 +19,7 @@ class ZapHeaderViewHolder (viewDataBinding: ViewDataBinding) :
 
     override fun showAllReactionsList(zapReactionClickListener: OnItemClickListener<String>,
     ) {
-        TODO("Not yet implemented")
+       // NA
     }
 
     override fun playReactionAnimation(
@@ -28,7 +28,7 @@ class ZapHeaderViewHolder (viewDataBinding: ViewDataBinding) :
         reactionPosition: Int,
         reactionClickListener: OnItemClickListener<String>
     ) {
-        TODO("Not yet implemented")
+        // NA
     }
 
     override fun setEmojiReaction(
@@ -40,6 +40,10 @@ class ZapHeaderViewHolder (viewDataBinding: ViewDataBinding) :
 
 
     ) {
+    }
+
+    override fun closeAllOpenFloatingViews() {
+        // NA
     }
 
     override fun getZapView(): View {

@@ -3,16 +3,12 @@ package com.rooms.ui.main
 import android.content.Context
 import android.view.View
 import com.bumptech.glide.Glide
-import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
-import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
-import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomhome.Club
 import com.rooms.util.Analytics
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
-import gg.turnip.streamer.utils.AuthUtils
 import kotlinx.android.synthetic.main.fragment_room_list_club_item_view.view.*
 
 

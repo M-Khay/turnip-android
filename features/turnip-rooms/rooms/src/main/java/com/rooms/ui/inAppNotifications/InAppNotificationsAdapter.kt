@@ -1,0 +1,253 @@
+package com.rooms.ui.inAppNotifications
+
+import android.content.Context
+import android.util.Log
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.RelativeLayout
+import android.widget.TextView
+import androidx.core.content.res.ResourcesCompat
+import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.CircleCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
+import com.example.rooms_ui.R
+import com.rooms.network.data.notificaton.InAppNotificationItem
+import com.rooms.network.data.notificaton.NotificationType
+import com.rooms.ui.main.BaseViewHolder
+import com.turnipstyle.UiUtil
+import com.turnipstyle.UiUtil.setHTMLToTextView
+import gg.turnip.streamer.utils.RandomUtils
+import gg.turnip.streamer.utils.RandomUtils.dpToPx
+import kotlinx.android.synthetic.main.fragment_club_details.*
+
+class InAppNotificationsAdapter(val context: Context, var list : MutableList<NotificationListItem> ,
+                                val itemClickListener : OnNotificationClickListener
+) :
+    RecyclerView.Adapter<BaseViewHolder>() {
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
+        return if (viewType == NotificationItemType.BANNER_ITEM.type) {
+            BannerNotificationViewHolder(LayoutInflater.from(context).inflate(R.layout.item_banner_view,parent,false), context)
+        } else if (viewType == NotificationItemType.FOLLOW_ITEM.type) {
+            FollowNotificationViewHolder(LayoutInflater.from(context).inflate(R.layout.item_follow_notification,parent,false), context,itemClickListener)
+        } else {
+            ZapNotificationViewHolder(LayoutInflater.from(context).inflate(R.layout.item_inapp_notification,parent,false), context, itemClickListener)
+        }
+    }
+
+    override fun onBindViewHolder(holder: BaseViewHolder, position: Int) {
+        Log.d(TAG, "onBindViewHolder: $position")
+        holder.bind(list[position].data)
+    }
+
+    override fun getItemViewType(position: Int): Int {
+        return list[position].itemType.type
+    }
+
+    fun onListUpdated(data: List<InAppNotificationItem>) {
+        data.forEach { item ->
+            if (item.type == NotificationType.FOLLOW.type) {
+                val index = list.indexOfFirst { item.id == (it.data as? InAppNotificationItem)?.id}
+                if (index > -1) {
+                    list[index].data = item
+                    notifyItemChanged(index)
+                }
+            }
+        }
+    }
+
+    fun onListFetched(data: MutableList<NotificationListItem>) {
+        list.clear()
+        list.addAll(data)
+        notifyDataSetChanged()
+    }
+
+    override fun getItemCount(): Int {
+        return list.size
+    }
+}
+
+enum class NotificationItemType(val type : Int){
+    BANNER_ITEM(0),
+    FOLLOW_ITEM(1),
+    ZAP_ITEM(2)
+}
+
+abstract class BaseNotificationViewHolder(itemView: View, var context: Context) : BaseViewHolder(itemView) {
+
+
+    fun setProfileForPeople(
+        data: InAppNotificationItem,
+        singleImageView: ImageView,
+        container: RelativeLayout
+    ) {
+        if (data.profileList.size == 1) {
+            singleImageView.visibility = View.VISIBLE
+            container.visibility = View.GONE
+            setProfileImage(data.profileList[0].profilePic, singleImageView)
+        } else if (data.profileList.size == 2) {
+            container.removeAllViews()
+            container.addView(getSplitScreenProfileIV(data.profileList[1].profilePic, false))
+            container.addView(getSplitScreenProfileIV(data.profileList[0].profilePic, true))
+            singleImageView.visibility = View.GONE
+            container.visibility = View.VISIBLE
+        } else if (data.profileList.size >= 3) {
+            container.removeAllViews()
+            container.addView(getSplitScreenProfileIV(data.profileList[0].profilePic, true))
+            container.addView(getEndAlignProfileIV(data.profileList[1].profilePic, true))
+            container.addView(getEndAlignProfileIV(data.profileList[2].profilePic, false))
+            singleImageView.visibility = View.GONE
+            container.visibility = View.VISIBLE
+        }
+    }
+
+    fun setProfileImage(url : String, view : ImageView) {
+        Glide.with(context).load(url)
+            .transform(CircleCrop())
+            .into(view)
+    }
+
+
+    fun getSplitScreenProfileIV(url : String,alignLeft : Boolean) : ImageView{
+        val imageView = ImageView(context)
+        val params = RelativeLayout.LayoutParams(
+            dpToPx(24f,context),
+            dpToPx(24f,context)
+        ).apply {
+            setMargins(if (alignLeft) 0 else dpToPx(16f, context),
+                dpToPx(8f, context), 0,0
+            )
+        }
+        imageView.layoutParams = params
+        setProfileImage(url,imageView)
+        return imageView
+    }
+
+    fun getEndAlignProfileIV(url : String,alignTop : Boolean) : ImageView{
+        val imageView = ImageView(context)
+        val params = RelativeLayout.LayoutParams(
+            dpToPx(16f,context),
+            dpToPx(16f,context)
+        ).apply {
+            setMargins(dpToPx(24f, context),
+                if (alignTop) dpToPx(3f, context) else dpToPx(20f, context), 0,0
+            )
+        }
+        imageView.layoutParams = params
+        setProfileImage(url,imageView)
+        return imageView
+    }
+
+}
+
+
+class ZapNotificationViewHolder(
+    val itemView: View,
+    context: Context,
+    val itemClickListener: OnNotificationClickListener
+) : BaseNotificationViewHolder(itemView,context) {
+
+    override fun bind(data: Any?) {
+        if (data is InAppNotificationItem) {
+            setHTMLToTextView(data.title,itemView.findViewById(R.id.desc))
+
+            val singleImageView = itemView.findViewById<ImageView>(R.id.user_image)
+            val container = itemView.findViewById<RelativeLayout>(R.id.profiles_collage)
+
+            setProfileForPeople(data, singleImageView, container)
+
+            val zapIV = itemView.findViewById<ImageView>(R.id.zap_image)
+
+            Glide.with(context).load(data.zapImageUrl)
+                .transform(CenterCrop(), RoundedCorners(8))
+                .into(zapIV)
+
+            itemView.setBackgroundColor(context.resources.getColor(if (data.unread) R.color.turnipGreyDarkest else R.color.turnipGreyNewDarkest))
+
+            itemView.findViewById<TextView>(R.id.time_passed).text = UiUtil.getTimeElapsedInString(data.timestamp)
+
+            zapIV.setOnClickListener {
+                data.zapId?.let { id -> itemClickListener.openZap(id) }
+            }
+            itemView.findViewById<View>(R.id.desc_container).setOnClickListener {
+                data.zapId?.let { id -> itemClickListener.openZap(id) }
+            }
+
+            itemView.findViewById<View>(R.id.profile_image_container).setOnClickListener {
+                    itemClickListener.openProfile(data.profileList[0].profileId)
+            }
+        }
+    }
+}
+
+class FollowNotificationViewHolder(
+    val itemView: View,
+    context: Context,
+    val itemClickListener: OnNotificationClickListener
+) : BaseNotificationViewHolder(itemView,context) {
+
+    override fun bind(data: Any?) {
+        if (data is InAppNotificationItem) {
+
+            itemView.setBackgroundColor(context.resources.getColor(if (data.unread) R.color.turnipGreyDarkest else R.color.turnipGreyNewDarkest))
+
+            setHTMLToTextView(data.title,itemView.findViewById(R.id.desc))
+
+            val profile = data.profileList[0]
+
+            Glide.with(context).load(profile.profilePic)
+                .transform(CircleCrop())
+                .into(itemView.findViewById(R.id.user_image))
+
+            itemView.findViewById<View>(R.id.profile_image_container).setOnClickListener {
+                itemClickListener.openProfile(profile.profileId)
+            }
+
+            itemView.findViewById<View>(R.id.desc_container).setOnClickListener {
+                itemClickListener.openProfile(profile.profileId)
+            }
+
+            val followBtn = itemView.findViewById<TextView>(R.id.follow_btn)
+
+            followBtn.setOnClickListener {
+                itemClickListener.followUser(profile.profileId,profile.followed.not())
+            }
+
+            if (profile.followed) {
+                followBtn.setTextColor(context.resources.getColor(R.color.turnipWhite))
+                followBtn.text = context.getText(R.string.following)
+                followBtn.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_rounded_corner_gray_black_14dp,null)
+            } else {
+                followBtn.setTextColor(context.resources.getColor(R.color.turnipGreyDarkest))
+                followBtn.text = context.getText(R.string.follow_back )
+                followBtn.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_rounded_corner_white_14dp,null)
+            }
+            itemView.findViewById<TextView>(R.id.time_passed).text = UiUtil.getTimeElapsedInString(data.timestamp)
+
+        }
+    }
+}
+
+class BannerNotificationViewHolder(val itemView : View, val context: Context) : BaseViewHolder(itemView) {
+
+    override fun bind(data: Any?) {
+        if (data is String) {
+            itemView.findViewById<TextView>(R.id.banner_title).text = data
+        }
+    }
+}
+
+interface OnNotificationClickListener {
+    fun openProfile(id : String)
+    fun openZap(zapId : String)
+    fun followUser(id : String, follow : Boolean)
+}
+
+const val TAG = "InAppAdapter"
+
+data class NotificationListItem(val itemType : NotificationItemType, var data: Any?)
+

@@ -30,6 +30,7 @@ public final class OtherVideoFileMessageViewHolder extends GroupChannelMessageVi
         clickableViewMap.put(ClickableViewIdentifier.Chat.name(), root.getBinding().message);
         clickableViewMap.put(ClickableViewIdentifier.Download.name(), root.getBinding().icDownloadFile);
         clickableViewMap.put(ClickableViewIdentifier.Retry.name(), root.getBinding().tvRetry);
+        clickableViewMap.put(ClickableViewIdentifier.QuoteReply.name(), root.getBinding().replyToMessageView);
     }
 
     @Override
@@ -43,8 +44,9 @@ public final class OtherVideoFileMessageViewHolder extends GroupChannelMessageVi
     }
 
     @Override
-    public void bind(@NonNull RoomChatMessage message) {
+    public void bind(@NonNull RoomChatMessage message,RoomChatMessage replyToMessage) {
         binding.setVariable(BR.message, message);
+        binding.setVariable(BR.replyToMessage, replyToMessage);
     }
 
     @Override

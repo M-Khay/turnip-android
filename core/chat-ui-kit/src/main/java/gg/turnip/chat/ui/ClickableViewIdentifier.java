@@ -9,4 +9,5 @@ public enum ClickableViewIdentifier {
     Retry,
     File,
     Download
+
 }

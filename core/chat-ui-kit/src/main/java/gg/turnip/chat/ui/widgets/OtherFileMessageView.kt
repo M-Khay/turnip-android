@@ -3,9 +3,11 @@ package gg.turnip.chat.ui.widgets
 import android.content.Context
 import android.os.Build
 import android.util.AttributeSet
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.databinding.DataBindingUtil
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
@@ -32,6 +34,10 @@ class OtherFileMessageView @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyle: Int = R.attr.sb_message_file_style
 ) : GroupChannelMessageView(context, attrs, defStyle) {
+    companion object {
+        val TAG: String = OtherFileMessageView::class.java.name
+    }
+
     private var binding: SbViewOtherFileMessageComponentBinding? = null
     override fun getBinding(): SbViewOtherFileMessageComponentBinding {
         return binding!!
@@ -56,7 +62,7 @@ class OtherFileMessageView @JvmOverloads constructor(
         }
     }
 
-    override fun drawMessage(message: RoomChatMessage) {
+    override fun drawMessage(message: RoomChatMessage, replyToMessage: RoomChatMessage?) {
         if(message.isPreviousMine){
             binding!!.userImage.visibility = View.INVISIBLE
             binding!!.userName.visibility = View.GONE
@@ -66,6 +72,11 @@ class OtherFileMessageView @JvmOverloads constructor(
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 binding!!.fileViewContainer.background = context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
+
+                if (!message.replyToMessageId.isNullOrEmpty()) {
+                    binding!!.replyToMessageView.background =
+                        context.getDrawable(R.drawable.chat_reply_bubble_background_black_with_grey_border_rounded)
+                }
             }
         }else{
             binding!!.userImage.visibility = View.VISIBLE
@@ -76,6 +87,14 @@ class OtherFileMessageView @JvmOverloads constructor(
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 binding!!.fileViewContainer.background = context.getDrawable(R.drawable.chat_bubble_background_grey_black)
+
+                if (!message.replyToMessageId.isNullOrEmpty()) {
+                    binding!!.replyToMessageView.background =
+                        context.getDrawable(R.drawable.chat_reply_bubble_background_black_with_grey_border)
+                    binding!!.fileViewContainer.background =
+                        context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
+                }
+
             }
         }
         Glide.with(binding!!.userImage.context).load(message.profilePic)
@@ -149,6 +168,34 @@ class OtherFileMessageView @JvmOverloads constructor(
             binding!!.fileViewContainer.visibility = View.VISIBLE
         }
         binding!!.rvEmojiReactionList.visibility = if(message?.reactions != null ) View.VISIBLE else View.GONE
+
+        binding?.let {
+            if (!message.replyToMessageId.isNullOrEmpty() && replyToMessage != null) {
+                Log.d(TAG, "reply message not null for message: $message")
+                it.replyToMessageView.run {
+                    drawPreview(replyToMessage)
+                    visibility = View.VISIBLE
+                    requestLayout()
+                    Log.d(
+                        TAG,
+                        "Enable Reply Highlight View for message: $message"
+                    )
+
+                    val layoutParams =
+                        binding!!.fileViewContainer.layoutParams as ConstraintLayout.LayoutParams
+                    layoutParams.topMargin = MessageCommonUtil.dpFormat(context, -8)
+                }
+            } else {
+                Log.d(
+                    TAG,
+                    "Disabled Reply Highlight View for message: $message"
+                )
+                it.replyToMessageView.visibility = View.GONE
+                val layoutParams = binding!!.fileViewContainer.layoutParams as ConstraintLayout.LayoutParams
+                layoutParams.topMargin = MessageCommonUtil.dpFormat(context, 0)
+            }
+        }
+
 
     }
 

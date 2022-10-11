@@ -57,9 +57,10 @@ object ApiConstant {
     const val GET_POLL_SUMMARY = "/api/v1/poll/{pollId}/summary"
     const val DELETE_POLL = "/api/v1/poll/{pollId}"
 
-//    const val GET_ALL_ZAP_FOR_CLUB = "/api/v1/clubs/{clubId}/zaps"
+    const val GET_ALL_ZAP_FOR_PROFILE = "/api/v1/clubs/{clubId}/zaps"
     const val GET_ALL_ZAP_HOME = "/api/v1/zaps/feed/friends"
     const val GET_ALL_ZAP_EXPLORE = "api/v1/zaps/feed/explore"
+    const val GET_ALL_ZAP_OPEN_EXPLORE = "api/v1/zaps/feed/open/explore"
     const val GET_ALL_ZAP_BACK_FOR_ZAP = "/api/v1/zaps/{zapId}/zapbacks"
     const val GET_ALL_ZAP_IN_DEPTH_OF_ZAP = "/api/v1/zaps/{zapId}/parents"
     const val GET_ALL_REACTIONS_ON_ZAP = "/api/v1/zaps/{zapId}/reaction"
@@ -81,6 +82,8 @@ object ApiConstant {
 
     const val GET_MY_CLUBS = "/api/v1/clubs/myClubs"
     const val FOLLOW_CLUB = "/api/v1/clubs/{clubId}/follow"
+
+    const val GET_ALL_NOTIFICATIONS = "/api/v1/inapp"
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()

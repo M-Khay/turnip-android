@@ -12,8 +12,6 @@
         android:layout_height="match_parent"
         android:background="@color/turnipGreyNewDarkest">
 
-
-
         <ImageView
             android:id="@+id/logo_header"
             android:layout_width="@dimen/eighty_eight_dp"
@@ -34,6 +32,15 @@
             app:layout_constraintTop_toTopOf="parent"
             app:srcCompat="@drawable/ic_profile_placeholder" />
 
+        <ImageView
+            android:id="@+id/ivNotificationsZap"
+            android:layout_width="@dimen/forty_dp"
+            android:layout_height="@dimen/forty_dp"
+            android:layout_marginEnd="@dimen/sixteen_dp"
+            android:scaleType="fitXY"
+            app:layout_constraintEnd_toStartOf="@id/ivProfile"
+            app:layout_constraintTop_toTopOf="@id/ivProfile"
+            app:srcCompat="@drawable/ic_notifications" />
 
         <com.rooms.ui.views.recyclerView.TPRecyclerView
             android:id="@+id/rvZaps"
@@ -50,10 +57,10 @@
             android:id="@+id/zapPostedContainer"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:visibility="gone"
+            android:layout_marginTop="@dimen/four_dp"
             android:background="@drawable/button_white_bg_rounded_16"
             android:padding="@dimen/ten_dp"
-            android:layout_marginTop="@dimen/four_dp"
+            android:visibility="gone"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="@id/rvZaps">
@@ -69,25 +76,41 @@
 
             <TextView
                 android:id="@+id/tvZapPosted"
-                android:layout_width="wrap_content"
-                android:layout_marginStart="@dimen/eight_dp"
-                android:layout_height="wrap_content"
                 style="@style/RubikMedium14spTurnipGreyDarkest"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/eight_dp"
                 android:text="You Posted a zap"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toEndOf="@id/ivZapPosted"
                 app:layout_constraintTop_toTopOf="parent" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
+
         <ImageView
             android:id="@+id/createZapFAB"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/twenty_four_dp"
             android:src="@drawable/ic_create_zap"
-            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/zap_login_signup_bottom_view" />
+
+        <include
+            android:id="@+id/emptyZapsFeedView"
+            layout="@layout/empty_zap_feed_view"
+            android:visibility="gone" />
+
+        <include
+            android:id="@+id/zap_login_signup_bottom_view"
+            layout="@layout/zaps_login_signup_footer_view"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+
 </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

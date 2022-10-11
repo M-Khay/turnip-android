@@ -14,8 +14,8 @@
 
         <ImageView
             android:id="@+id/ivEmoji"
-            android:layout_width="@dimen/forty_eight_dp"
-            android:layout_height="@dimen/forty_eight_dp"
+            android:layout_width="@dimen/eighty_dp"
+            android:layout_height="@dimen/eighty_dp"
             app:layout_constraintTop_toTopOf="parent"
             android:gravity="center"
             app:layout_constraintBottom_toBottomOf="parent"

@@ -43,6 +43,8 @@ import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.DownloadState
 import gg.turnip.app.update.UpdateType
 import gg.turnip.auth.helper.activity.SignInActivity
+import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.AuthUtils
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
@@ -278,6 +280,9 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             Constants.FEATURE_REGISTRATION,
             userData.featureFlags?.registration ?: false
         )
+        AuthPrefsUtil.saveClubsList(userData.clubs)
+        // by default use first club in list as primary club.
+        AuthPrefsUtil.savePrimaryClub(userData.clubs[0])
         TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
             ?.setUserId(userId)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.setCustomKey(
@@ -289,6 +294,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.setCustomKey(
             Pair(Constants.EMAIL, userData.email ?: "")
         )
+
         viewModel.updateOnMeDataSaved(true)
     }
 

@@ -116,7 +116,7 @@ class TurnipZapbackView @JvmOverloads constructor(
     private fun drawZapBack(zapBackDetails: ZapBackDetails) {
         if (zapBackDetails.deleted == true) {
             Glide.with(context).load(R.drawable.ic_deleted_zap_back)
-                .transform(RoundedCorners(48))
+                .transform(RoundedCorners(40))
                 .into(binding.ImageZapBackView)
             binding.postZapBack.visibility = View.GONE
 
@@ -127,11 +127,11 @@ class TurnipZapbackView @JvmOverloads constructor(
                     binding.VideoZapBackView.visibility = View.GONE
                     binding.ThumbnailImageZapBackView.visibility = View.GONE
                     Glide.with(context).load(zapBackDetails.fileUrl)
-                        .transform(CenterCrop(), RoundedCorners(48))
+                        .transform(CenterCrop(), RoundedCorners(40))
                         .thumbnail(
                             Glide.with(context).load(zapBackDetails.fileThumbnailUrl)
                                 .priority(Priority.IMMEDIATE)
-                                .transform(BlurTransformation(25), CenterCrop(), RoundedCorners(48))
+                                .transform(BlurTransformation(25), CenterCrop(), RoundedCorners(40))
                         )
 
                         .into(binding.ImageZapBackView)
@@ -141,7 +141,7 @@ class TurnipZapbackView @JvmOverloads constructor(
                     binding.ImageZapBackView.visibility = View.GONE
                     binding.ThumbnailImageZapBackView.visibility = View.VISIBLE
                     Glide.with(context).load(zapBackDetails.fileUrl)
-                        .transform(CenterCrop(), RoundedCorners(48))
+                        .transform(CenterCrop(), RoundedCorners(40))
                         .into(binding.ThumbnailImageZapBackView)
                 }
             }
@@ -153,7 +153,7 @@ class TurnipZapbackView @JvmOverloads constructor(
     private fun drawOriginalZap(zapBackDetails: ZapBackDetails) {
         if (zapBackDetails.parents?.get(0)?.deleted == true) {
             Glide.with(context).load(R.drawable.ic_deleted_zap_back)
-                .transform(RoundedCorners(48))
+                .transform(RoundedCorners(40))
                 .into(binding.imageOriginalZap)
         } else {
             when (zapBackDetails.parents?.get(0)?.contentType) {
@@ -162,18 +162,18 @@ class TurnipZapbackView @JvmOverloads constructor(
                     binding.ThumbnailImageOriginalZapView.visibility = View.GONE
                     binding.imageOriginalZap.visibility = View.VISIBLE
                     Glide.with(context).load(zapBackDetails.parents?.get(0)?.fileUrl)
-                        .transform(CenterCrop(), RoundedCorners(48))
+                        .transform(CenterCrop(), RoundedCorners(40))
                         .thumbnail(
                             Glide.with(context)
                                 .load(zapBackDetails.parents?.get(0)?.fileThumbnailUrl)
                                 .priority(Priority.IMMEDIATE)
-                                .transform(BlurTransformation(22), CenterCrop(), RoundedCorners(48))
+                                .transform(BlurTransformation(22), CenterCrop(), RoundedCorners(40))
                         )
                         .into(binding.imageOriginalZap)
                 }
                 ZapContentType.VIDEO.value -> {
                     Glide.with(context).load(zapBackDetails.parents?.get(0)?.fileUrl)
-                        .transform(CenterCrop(), RoundedCorners(48))
+                        .transform(CenterCrop(), RoundedCorners(40))
                         .into(binding.ThumbnailImageOriginalZapView)
                     binding.ThumbnailImageOriginalZapView.visibility = View.VISIBLE
                     binding.VideoOriginalView.visibility = View.GONE
@@ -620,7 +620,7 @@ class TurnipZapbackView @JvmOverloads constructor(
 //            val allReactions =
 //                ZapReactionUtil.ZapReactionMap.toList().map { Reactions(it.first, 0) }
             this.zapReactionClickListener = zapReactionClickListener
-            binding.rvAllEmojiReactionList.setMaxSpanSize(4)
+            binding.rvAllEmojiReactionList.setMaxSpanSize(3)
 
             binding.rvAllEmojiReactionList.setReactionList(zapReactions)
             binding.rvAllEmojiReactionList.visibility = View.VISIBLE
@@ -651,22 +651,29 @@ class TurnipZapbackView @JvmOverloads constructor(
             binding.reactionLottieAnimationView.playAnimation()
             binding.reactionLottieAnimationView.addAnimatorListener(object :
                 Animator.AnimatorListener {
-                override fun onAnimationStart(p0: Animator?) {
+                override fun onAnimationStart(animation: Animator) {
                 }
 
-                override fun onAnimationEnd(p0: Animator?) {
+                override fun onAnimationEnd(animation: Animator) {
                     binding.reactionLottieAnimationView.visibility = View.GONE
                     binding.reactionLottieAnimationView.removeAllAnimatorListeners()
-                    onReactionClickListener?.onItemClick(view, position, reactionId)
+                    onReactionClickListener.onItemClick(view, position, reactionId)
 
                 }
 
-                override fun onAnimationCancel(p0: Animator?) {
+                override fun onAnimationCancel(animation: Animator) {
                 }
 
-                override fun onAnimationRepeat(p0: Animator?) {
+                override fun onAnimationRepeat(animation: Animator) {
                 }
             })
         }
     }
+
+    fun closeAllOpenFloatingViews() {
+        binding.deleteZapContainer.visibility = View.GONE
+        binding.rvAllEmojiReactionList.visibility = View.GONE
+        binding.allReactionListContainer.visibility = View.GONE
+    }
+
 }

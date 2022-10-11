@@ -39,6 +39,11 @@
         <action
             android:id="@+id/action_homeAllZapListInDepthOfZapFragment_self"
             app:destination="@id/homeAllZapListInDepthOfZapFragment" />
+        <action
+            android:id="@+id/action_homeAllZapListInDepthOfZapFragment_to_inAppNotifications"
+            app:destination="@id/inAppNotifications" />
+
+
     </fragment>
     <fragment
         android:id="@+id/homeAllZapBackListFragment"
@@ -61,4 +66,58 @@
         android:id="@+id/profileFragment"
         android:name="gg.turnip.streamer.ui.user.ProfileFragment"
         android:label="ProfileFragment" />
+
+
+    <fragment
+        android:id="@+id/inAppNotifications"
+        android:name="com.rooms.ui.inAppNotifications.InAppNotificationsFragment"
+        android:label="InAppNotificationsFragment" >
+    </fragment>
+
+    <fragment
+        android:id="@+id/clubDetailsFragment"
+        android:name="com.rooms.ui.club.ClubDetailsFragment"
+        android:label="fragment_club_details"
+        tools:layout="@layout/fragment_club_details" >
+
+        <argument
+            android:name="clubId"
+            app:argType="string" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/roomDetailsContainerFragment"
+        android:name="com.rooms.ui.room.container.RoomDetailsContainerFragment"
+        android:label="RoomDetailsContainerFragment"
+        tools:layout="@layout/fragment_room_details_container">
+
+        <argument
+            android:name="roomID"
+            app:argType="string" />
+
+        <argument
+            android:name="channelName"
+            app:argType="string" />
+
+        <argument
+            android:name="channelKey"
+            app:argType="string" />
+
+        <argument
+            android:name="thumbnail"
+            app:argType="string" />
+
+        <argument
+            android:name="isNewelyCreatedRoom"
+            app:argType="boolean" />
+
+        <argument
+            android:name="clubId"
+            app:argType="string" />
+
+    </fragment>
+
+
+
 </navigation>

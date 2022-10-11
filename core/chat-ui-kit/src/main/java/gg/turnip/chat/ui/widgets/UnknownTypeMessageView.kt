@@ -51,7 +51,7 @@ class UnknownTypeMessageView @JvmOverloads constructor(
             )
         }
 
-        override fun drawMessage(message: RoomChatMessage) {
+        override fun drawMessage(message: RoomChatMessage, replyToMessage: RoomChatMessage?) {
             binding!!.userName.text = message.sender
             Glide.with(binding!!.userImage.context).load(message.profilePic)
                 .transform(CenterCrop(), RoundedCorners(40))

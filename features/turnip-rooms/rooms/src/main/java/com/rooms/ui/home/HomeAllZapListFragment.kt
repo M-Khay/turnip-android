@@ -12,6 +12,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.ItemTouchHelper
@@ -35,6 +36,7 @@ import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapListForHome
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.main.RoomsListFragmentDirections
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.FEED_TYPE
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.signInDialog.SignInDialogFragment
@@ -49,6 +51,7 @@ import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.util.StorageUtils
 import com.rooms.util.StorageUtils.getImageIdForPath
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -322,7 +325,10 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
             }
         }
         ivProfile.setOnClickListener {
-            findNavController().navigate(R.id.action_homeAllZapListFragment_to_profileFragment)
+            if (AuthUtils.isUserTokenPresent()) {
+                AnalyticsApiImpl.track(requireContext(), Constants.PROFILE)
+                openClubDetails(AuthPrefsUtil.getPrimaryClubId())
+            }
         }
         createZapFAB.setOnClickListener {
             launchZapMediaCreator()
@@ -353,6 +359,10 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
                 }
             })
         }
+    }
+
+    private fun openClubDetails(id: String?) {
+        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to id))
     }
 
     fun launchZapMediaCreator() {

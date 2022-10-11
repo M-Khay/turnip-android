@@ -86,5 +86,38 @@
 
     </fragment>
 
+    <fragment
+        android:id="@+id/roomDetailsContainerFragment"
+        android:name="com.rooms.ui.room.container.RoomDetailsContainerFragment"
+        android:label="RoomDetailsContainerFragment"
+        tools:layout="@layout/fragment_room_details_container">
+
+        <argument
+            android:name="roomID"
+            app:argType="string" />
+
+        <argument
+            android:name="channelName"
+            app:argType="string" />
+
+        <argument
+            android:name="channelKey"
+            app:argType="string" />
+
+        <argument
+            android:name="thumbnail"
+            app:argType="string" />
+
+        <argument
+            android:name="isNewelyCreatedRoom"
+            app:argType="boolean" />
+
+        <argument
+            android:name="clubId"
+            app:argType="string" />
+
+    </fragment>
+
+
 
 </navigation>

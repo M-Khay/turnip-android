@@ -988,21 +988,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     }
 
     override fun onClubSelected(clubSelected: ClubSelected?) {
-        if (clubSelected?._id == "") {
-            if (AuthUtils.isUserTokenPresent()) {
-                val action =
-                    RoomsListFragmentDirections.actionRoomsListFragmentToPersonalRoomListFragment(
-                        personalRoomList.toTypedArray(),
-                        ownedClubList.toTypedArray()
-                    )
-                findNavController().navigate(action)
-            } else {
-                initiateLogin(false)
-            }
-
-        } else {
-            openClubDetails(clubSelected?._id)
-        }
+        openClubDetails(clubSelected?._id)
     }
 
     private fun openClubDetails(id: String?) {

@@ -15,6 +15,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
@@ -747,7 +748,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
 
     fun launchRoomDetails(roomSelected: RoomSelected, isNewleyCreatedRoom: Boolean) {
-        if (findNavController().currentDestination?.id == R.id.clubDetailsFragment) {
+        try {
             val action =
                 ClubDetailsFragmentDirections.actionClubDetailsFragmentToRoomDetailsContainerFragment(
                     roomSelected._id,
@@ -758,6 +759,9 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                     roomSelected.clubId ?: ""
                 )
             findNavController().navigate(action)
+        } catch (e : Exception) {
+            findNavController().navigate(R.id.roomDetailsContainerFragment, bundleOf("roomID" to roomSelected._id,"channelName" to roomSelected.name,
+            "channelKey" to roomSelected.agoraChannel, "thumbnail" to roomSelected.thumbnail_url,"isNewelyCreatedRoom" to isNewleyCreatedRoom, "clubId" to roomSelected.clubId))
         }
     }
 

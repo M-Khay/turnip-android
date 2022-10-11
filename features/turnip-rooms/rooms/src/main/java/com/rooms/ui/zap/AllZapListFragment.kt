@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
@@ -166,11 +167,7 @@ open class AllZapListFragment : BaseNavFragment() {
 
     private val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            findNavController().navigate(
-                ClubDetailsFragmentDirections.actionClubDetailsFragmentToAllZapBackListFragment(
-                    data._id
-                )
-            )
+            findNavController().navigate(R.id.allZapBackListFragment, bundleOf("zapId" to data._id))
         }
     }
 

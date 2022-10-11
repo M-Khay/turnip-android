@@ -10,7 +10,7 @@ imglyConfig {
 
     pesdk {
         enabled true
-        licencePath null
+        licencePath ("pesdk_android_license")
         finalModule true
     }
 

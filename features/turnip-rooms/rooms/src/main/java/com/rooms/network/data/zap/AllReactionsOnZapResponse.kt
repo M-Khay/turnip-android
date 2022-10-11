@@ -14,4 +14,5 @@ data class UsersZapReaction(val _id: String,
                                      val profilePic: String,
                                      val reactionId: String,
                                      val updatedAt: String,
-                                     val username: String): Parcelable
+                                     val username: String,
+                            val profileId : String): Parcelable

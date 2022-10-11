@@ -60,6 +60,12 @@ class ViewAllZapReactionsBottomsheet : BottomSheetDialogFragment() {
                                 }
                             }
 
+                            override fun onProfileClick(profileId: String) {
+                                onItemClickListener?.onProfileClick(
+                                    profileId
+                                )
+                            }
+
                         })
                 adapter?.setReactionListItems(userReactionList)
                 val recyclerView = view.findViewById<RecyclerView>(R.id.rv_all_reactions)

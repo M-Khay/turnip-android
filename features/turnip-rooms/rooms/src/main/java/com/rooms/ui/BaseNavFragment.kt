@@ -37,8 +37,6 @@ open class BaseNavFragment : Fragment() {
             // Call finish() on your Activity
             requireActivity().finish()
         }
-
-
     }
 
     /**

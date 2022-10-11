@@ -78,6 +78,7 @@ open class AllZapListFragment : BaseNavFragment() {
         adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
         adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
         adapter.setOnZapOptionsClickListener(viewZapOptionsClickListener)
+        adapter.setOpenProfileClickListener(openProfileClickListener)
         wireObserver()
         wireListener()
         rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ZAPBACK.value,0)
@@ -174,6 +175,12 @@ open class AllZapListFragment : BaseNavFragment() {
     private val viewZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             allZapListViewMode.deleteZap(data._id)
+        }
+    }
+
+    private val openProfileClickListener = object : OnItemClickListener<String> {
+        override fun onItemClick(view: View?, position: Int, data: String) {
+            findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to  data))
         }
     }
 

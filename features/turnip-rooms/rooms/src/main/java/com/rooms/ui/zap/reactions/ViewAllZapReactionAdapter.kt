@@ -46,11 +46,17 @@ class ViewAllZapReactionAdapter(
     ) : RecyclerView.ViewHolder(view) {
 
         fun onBind(userReactionValue: UsersZapReaction,zapId: String?) {
+
+            val displayPic : ImageView = view.findViewById(R.id.display_pic)
             Glide.with(context)
                 .load(userReactionValue.profilePic)
                 .transform(CircleCrop())
                 .placeholder(R.drawable.ic_placeholder_room_club)
-                .into(view.findViewById(R.id.display_pic))
+                .into(displayPic)
+
+            displayPic.setOnClickListener {
+                itemClickListener?.onProfileClick(userReactionValue.profileId)
+            }
 
             view.findViewById<TextView>(R.id.tvUserName).text =
                 if (userReactionValue.userId == Prefs.getString(Constants.USER_ID)) "You" else context.getString(
@@ -83,6 +89,7 @@ class ViewAllZapReactionAdapter(
 
     interface ItemClickListener {
         fun removeReactionClicked(zapId:String?, userReactionValue: UsersZapReaction)
+        fun onProfileClick(profileId : String)
     }
 }
 

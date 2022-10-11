@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
@@ -121,7 +122,8 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
         adapter.setOnZapOptionsClickListener(viewZapOptionsClickListener)
         adapter.setOnZapDepthClickListener(viewZapDepthClickListener)
         adapter.setOnZapReactionClickListener(zapReactionClickListener)
-        adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
+        adapter.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
+        adapter.setOpenProfileClickListener(openProfileClickListener)
 
         wireObserver()
         wireClickListener()
@@ -227,6 +229,10 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
                             zapId?.let {
                                 homeZapSharedViewModel.deleteZapReaction(zapId)
                             }
+                        }
+
+                        override fun onProfileClick(profileId: String) {
+                            openProfile(profileId)
                         }
                     }).show(childFragmentManager, tag)
                 }
@@ -335,6 +341,16 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             allZapBackListViewModel.deleteZap(data._id)
         }
+    }
+
+    private val openProfileClickListener = object : OnItemClickListener<String> {
+        override fun onItemClick(view: View?, position: Int, data: String) {
+            openProfile(data)
+        }
+    }
+
+    private fun openProfile(data: String) {
+        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to data))
     }
 
 

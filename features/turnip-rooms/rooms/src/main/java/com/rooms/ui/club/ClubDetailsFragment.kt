@@ -325,17 +325,14 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     fun navigateToSettings() {
         delayedFetch = true
-        findNavController().navigate(ClubDetailsFragmentDirections.actionClubDetailsFragmentToClubSettingsFragment())
+        findNavController().navigate(R.id.clubSettingsFragment)
     }
 
     fun navigateToClubMembers() {
         clubDetails?.let {
             findNavController().navigate(
-                ClubDetailsFragmentDirections.actionClubDetailsFragmentToClubMembersFragment(
-                    it.userId,
-                    it._id,
-                    it.owner
-                )
+                R.id.clubMembersFragment,
+                bundleOf("memberId" to it.userId,"clubId" to it._id,"isOwner" to it.owner)
             )
         }
     }
@@ -828,12 +825,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     fun showAuditLogs() {
         clubDetails?._id?.let {
-            findNavController().navigate(
-                ClubDetailsFragmentDirections.actionClubDetailsFragmentToAuditLogFragment(
-                    it,
-                    true
-                )
-            )
+            findNavController().navigate(R.id.auditLogFragment, bundleOf("id" to it, "isClub" to true))
         }
     }
 

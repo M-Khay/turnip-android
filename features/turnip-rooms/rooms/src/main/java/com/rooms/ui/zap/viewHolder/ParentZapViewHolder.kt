@@ -25,6 +25,7 @@ class ParentZapViewHolder(viewDataBinding: ViewDataBinding) :
     init {
         clickableViewMap[ZapViewClickableIdentifiers.PostZapBack.name] = rootView.zap_back
         clickableViewMap[ZapViewClickableIdentifiers.ViewZapBack.name] = rootView.zapContainer
+        clickableViewMap[ZapViewClickableIdentifiers.ViewProfile.name] = rootView.userImage
         clickableViewMap[ZapViewClickableIdentifiers.ViewZapOptions.name] =
             rootView.deleteZapContainer
         emojiReactionListView = rootView.rvZapEmojiReactionList

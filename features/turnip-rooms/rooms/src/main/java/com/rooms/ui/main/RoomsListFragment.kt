@@ -258,8 +258,6 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         }
         room_list_swipe_container.setOnRefreshListener { fetchRoomsList() }
 
-        initNotificationsView()
-
     }
 
     private fun initNotificationsView() {
@@ -817,6 +815,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         } else {
             setProfileIcon(null)
         }
+        initNotificationsView()
     }
 
     private fun setupInAppHeaderNotification() {

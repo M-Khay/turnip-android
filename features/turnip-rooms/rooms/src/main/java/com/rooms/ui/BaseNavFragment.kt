@@ -37,8 +37,6 @@ open class BaseNavFragment : Fragment() {
             // Call finish() on your Activity
             requireActivity().finish()
         }
-
-
     }
 
     /**
@@ -62,10 +60,10 @@ open class BaseNavFragment : Fragment() {
         properties.put("zap_id",data._id)
         properties.put("feed_type",feedType)
         properties.put("feed_rank",index)
-        properties.put("current_zapback_count",data.zapBackCount)
-        properties.put("chain_length",if (data.zapBackCount > 0) "1" else "0")
-        properties.put("chain_position",if (data.zapBackCount > 0) "0" else "1")
-        properties.put("",data.reactions.count)
+        properties.put("current_zapback_count",data.zapBackCount ?: "0")
+        properties.put("chain_length",if ((data.zapBackCount ?: 0) > 0) "1" else "0")
+        properties.put("chain_position",if ((data.zapBackCount ?: 0) > 0) "0" else "1")
+        properties.put("",data.reactions?.count?: 0)
         AnalyticsApiImpl.trackOnMixpanel(event,properties)
     }
 }

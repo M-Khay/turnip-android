@@ -17,7 +17,7 @@ import gg.turnip.streamer.utils.Log
 
 class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
 
-    private val zapList: MutableSet<ZapDetails> = mutableSetOf<ZapDetails>()
+    private val zapList: MutableSet<ZapDetails> = mutableSetOf()
 
     private var zapBackClickListener: OnItemClickListener<ZapDetails>? = null
     private var viewOriginalZapListener: OnItemClickListener<ZapDetails>? = null
@@ -26,6 +26,7 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
     private var viewZapDepthClickListener: OnItemClickListener<ZapDetails>? = null
     private var zapReactionClickListener: OnZapReactionClickListener<ZapDetails>? = null
     private var zapReactionCountClickListener: OnZapReactionClickListener<ZapDetails>? = null
+    private var openProfileClickListener: OnItemClickListener<String>? = null
 
 //    private val zapReactionsDataMap: MutableMap<String, ZapReactionsData> = mutableMapOf()
 
@@ -83,6 +84,9 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
 
                             getItem(zapPosition)
                         )
+                    }
+                    if (viewZapDepthClickListener != null && identifier == ZapViewClickableIdentifiers.ViewProfile.name) {
+                        openProfileClickListener?.onItemClick(view,zapPosition,getItem(zapPosition).profileId)
                     }
                 }
             }
@@ -245,6 +249,10 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
 
     fun setViewOriginalZapListener(viewOriginalZapListener: OnItemClickListener<ZapDetails>) {
         this.viewOriginalZapListener = viewOriginalZapListener
+    }
+
+    fun setOpenProfileClickListener(profileClickListener: OnItemClickListener<String>) {
+        this.openProfileClickListener = profileClickListener
     }
 
     fun setViewZapBackClickListener(viewZapBackClickListener: OnItemClickListener<ZapDetails>) {

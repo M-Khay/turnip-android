@@ -10,6 +10,8 @@ import com.rooms.ui.zap.ZapViewClickableIdentifiers
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
 import kotlinx.android.synthetic.main.turnip_grand_parent_zap_view.view.*
+import kotlinx.android.synthetic.main.turnip_grand_parent_zap_view.view.userImage
+import kotlinx.android.synthetic.main.turnip_zap_back_view.view.*
 
 class GrandParentZapViewHolder(viewDataBinding: ViewDataBinding) :
     ZapBaseViewHolder(viewDataBinding) {
@@ -20,6 +22,7 @@ class GrandParentZapViewHolder(viewDataBinding: ViewDataBinding) :
     init {
 //        clickableViewMap.
         clickableViewMap[ZapViewClickableIdentifiers.ViewZapBack.name] = rootView.viewOriginal
+        clickableViewMap[ZapViewClickableIdentifiers.ViewProfile.name] = rootView.userImage
     }
 
 

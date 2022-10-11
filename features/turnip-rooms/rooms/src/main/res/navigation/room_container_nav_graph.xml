@@ -120,7 +120,7 @@
     <fragment
         android:id="@+id/clubSettingsFragment"
         android:name="com.rooms.ui.club.setting.ClubSettingsFragment"
-        android:label="ClubSettingsFragment"></fragment>
+        android:label="ClubSettingsFragment" />
 
     <fragment
         android:id="@+id/clubMembersFragment"

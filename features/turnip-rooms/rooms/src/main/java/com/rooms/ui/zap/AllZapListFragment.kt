@@ -21,20 +21,21 @@ import com.example.rooms_ui.R
 import com.example.turnip_media_creator.api.MediaCreatorAPI
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
-import com.rooms.network.data.zap.ZapBackDetails
-import com.rooms.network.data.zap.ZapDetails
-import com.rooms.network.data.zap.ZapListForHome
-import com.rooms.network.data.zap.ZapListForProfileResponse
+import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.club.ClubDetailsFragment
-import com.rooms.ui.club.ClubDetailsFragmentDirections
 import com.rooms.ui.club.ClubDetailsViewModel
-import com.rooms.ui.home.HomeAllZapListFragment
-import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
+import com.rooms.ui.home.HomeZapSharedViewModel
+import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.zap.adapter.OnItemClickListener
+import com.rooms.ui.zap.adapter.OnZapReactionClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
+import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
+import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 import com.rooms.ui.zap.viewHolder.ZapType
 import com.rooms.ui.zap.worker.UploadZapWorker
+import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.util.StorageUtils
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
@@ -43,12 +44,17 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
 import kotlinx.android.synthetic.main.fragment_zap.*
+import kotlinx.android.synthetic.main.fragment_zap.createZapFAB
+import kotlinx.android.synthetic.main.fragment_zap.rvZaps
 import okhttp3.ResponseBody
 
 open class AllZapListFragment : BaseNavFragment() {
 
     val allZapListViewMode: AllZapListFragmentViewModel by viewModels({ requireParentFragment() })
+    val homeZapSharedViewModel: HomeZapSharedViewModel by viewModels()
+    private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
 
     private val clubDetailsViewModel: ClubDetailsViewModel by viewModels(ownerProducer = { requireActivity() })
 
@@ -69,6 +75,7 @@ open class AllZapListFragment : BaseNavFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        zapEventTrackerHelper = ZapEventTrackerHelper(requireContext())
         rvZaps.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         val adapter = ZapListAdapter()
@@ -78,11 +85,13 @@ open class AllZapListFragment : BaseNavFragment() {
         adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
         adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
         adapter.setOnZapOptionsClickListener(viewZapOptionsClickListener)
-        adapter.setOpenProfileClickListener(openProfileClickListener)
+        adapter?.setOnZapReactionClickListener(zapReactionClickListener)
+        adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
+        adapter?.setOpenProfileClickListener(openProfileClickListener)
         wireObserver()
         wireListener()
-        rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ZAPBACK.value,0)
-        rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ORIGINAL.value,0)
+        rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ZAPBACK.value, 0)
+        rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ORIGINAL.value, 0)
 
 //        rvZaps.addOnScrollListener(zapListViewScrollListener)
         //get all zap list club Id -> 62b0469c77e3c90006d05b12
@@ -105,7 +114,7 @@ open class AllZapListFragment : BaseNavFragment() {
                 val uri = result.data?.getStringExtra("uri")
                 Log.d(TAG, "uri: $uri")
                 uri?.let {
-                    selectedMedia = Image(StorageUtils.getImageIdForPath(it),"zaps_file2",it)
+                    selectedMedia = Image(StorageUtils.getImageIdForPath(it), "zaps_file2", it)
                     onImageSelected()
                 }
             }
@@ -137,7 +146,7 @@ open class AllZapListFragment : BaseNavFragment() {
             workManagerData.putString(PARENT_ZAP_ID, selectedZapId)
             selectedZapId = null
         }
-        workManagerData.putString("club_id", clubDetails?._id?:"")
+        workManagerData.putString("club_id", clubDetails?._id ?: "")
         val workRequest = OneTimeWorkRequest.Builder(UploadZapWorker::class.java)
             .setInputData(workManagerData.build())
             .build()
@@ -149,7 +158,7 @@ open class AllZapListFragment : BaseNavFragment() {
                     //                        progress.
                     val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
                     if (value == 100) {
-                        allZapListViewMode.getAllZapList(clubDetails?._id?:"")
+                        allZapListViewMode.getAllZapList(clubDetails?._id ?: "")
                     }
                 }
             }
@@ -157,7 +166,8 @@ open class AllZapListFragment : BaseNavFragment() {
     }
 
     fun launchZapMediaCreator() {
-        TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)?.launchZapMediaCreator(intentLauncher,requireActivity())
+        TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)
+            ?.launchZapMediaCreator(intentLauncher, requireActivity())
     }
 
     private fun wireListener() {
@@ -178,9 +188,53 @@ open class AllZapListFragment : BaseNavFragment() {
         }
     }
 
+    private val zapReactionClickListener = object : OnZapReactionClickListener<ZapDetails> {
+        override fun onZapReactionClick(
+            view: View?,
+            position: Int,
+            data: ZapDetails,
+            reactionKey: String
+        ) {
+            if (data?.reactions?.userReaction?.reactionId != reactionKey) {
+                val feedtype = arguments?.getSerializable(ZapContainerFragment.FEED_TYPE)?.let {
+                    it as ZapContainerFragment.Companion.ZapFeedType
+                }
+                zapEventTrackerHelper?.trackAddZapReaction(
+                    data,
+                    feedtype.toString(),
+                    position,
+                    reactionKey
+                )
+                homeZapSharedViewModel.postZapReaction(data._id, reactionKey)
+            } else {
+                homeZapSharedViewModel.deleteZapReaction(data._id)
+            }
+        }
+    }
+
+    private val zapReactionCountClickListener = object : OnZapReactionClickListener<ZapDetails> {
+        override fun onZapReactionClick(
+            view: View?,
+            position: Int,
+            data: ZapDetails,
+            reactionKey: String
+        ) {
+            selectedZapId = data._id
+            homeZapSharedViewModel.getAllReactionsOnZap(data._id)
+            val feedtype = arguments?.getSerializable(ZapContainerFragment.FEED_TYPE)?.let {
+                it as ZapContainerFragment.Companion.ZapFeedType
+            }
+            zapEventTrackerHelper?.trackClickViewZapReaction(
+                data,
+                feedtype.toString(),
+                position,
+            )
+        }
+    }
+
     private val openProfileClickListener = object : OnItemClickListener<String> {
         override fun onItemClick(view: View?, position: Int, data: String) {
-            findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to  data))
+            findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to data))
         }
     }
 
@@ -217,7 +271,7 @@ open class AllZapListFragment : BaseNavFragment() {
 
                     (rvZaps.adapter as ZapListAdapter).setFreshZapList(zapsList)
                     rvZaps.setZapList(zapsList)
-                    rvZaps.smoothScrollBy(0,1)
+                    rvZaps.smoothScrollBy(0, 1)
                 }
             }
         }
@@ -231,37 +285,79 @@ open class AllZapListFragment : BaseNavFragment() {
                 }
             }
         }
-    }
 
-
-    override fun onPause() {
-        super.onPause()
-        rvZaps.resetVideoPlayer()
-        rvZaps.pauseAllVideoPlayer()
-    }
-
-
-    override fun onDestroy() {
-        super.onDestroy()
-        rvZaps?.releasePlayer()
-    }
-    private val clubDetailsObserver =
-        Observer<StatefulResult<LiveEvent<ClubDetailsResponse>>> { state ->
-            when (state) {
-                is Success<LiveEvent<ClubDetailsResponse>> -> {
-                    clubDetails = state.data.peekContent().data
-                    allZapListViewMode.getAllZapList(clubDetails?._id?:"")
-                }
-                is Loading -> {
-
-                }
-                is Failed -> {
-
+        homeZapSharedViewModel.zapReactionResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<ZapReactionResponse> -> {
+                    (rvZaps.adapter as ZapListAdapter).updateZap(it.data.data)
                 }
             }
-
-
         }
+        homeZapSharedViewModel.allReactionsOnZapResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<AllReactionsOnZapResponse> -> {
+                    Log.d("AlReactionsResponse", it.data.data.toString())
+                    val allUserReactions = ArrayList(it.data.data)
+                    ViewAllZapReactionsBottomsheet.newInstance(
+                        selectedZapId,
+                        allUserReactions,
+                        object :
+                            ViewAllZapReactionAdapter.ItemClickListener {
+                            override fun removeReactionClicked(
+                                zapId: String?,
+                                usersZapReaction: UsersZapReaction
+                            ) {
+                                zapId?.let {
+                                    homeZapSharedViewModel.deleteZapReaction(zapId)
+                                }
+                            }
+
+                            override fun onProfileClick(profileId: String) {
+                                openProfile(profileId)
+                            }
+                        }).show(childFragmentManager, tag)
+                    homeZapSharedViewModel._allReactionsOnZapResponse.value = null
+                }
+
+            }
+        }
+    }
+
+    private fun openProfile(profileId: String) {
+        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to profileId))
+    }
+
+
+
+override fun onPause() {
+    super.onPause()
+    rvZaps.resetVideoPlayer()
+    rvZaps.pauseAllVideoPlayer()
+}
+
+
+override fun onDestroy() {
+    super.onDestroy()
+    rvZaps?.releasePlayer()
+}
+
+private val clubDetailsObserver =
+    Observer<StatefulResult<LiveEvent<ClubDetailsResponse>>> { state ->
+        when (state) {
+            is Success<LiveEvent<ClubDetailsResponse>> -> {
+                clubDetails = state.data.peekContent().data
+                allZapListViewMode.getAllZapList(clubDetails?._id ?: "")
+            }
+            is Loading -> {
+
+            }
+            is Failed -> {
+
+            }
+        }
+
+
+    }
 
 //    var viewIsVisible = true
 //    var scrolledDistance: Int = 0

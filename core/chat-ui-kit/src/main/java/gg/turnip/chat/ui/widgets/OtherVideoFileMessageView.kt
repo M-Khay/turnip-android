@@ -116,7 +116,8 @@ class OtherVideoFileMessageView @JvmOverloads constructor(
                     binding!!.replyToMessageView.background =
                         context.getDrawable(R.drawable.chat_reply_bubble_background_black_with_grey_border)
                     binding!!.videoView.background =
-                        context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
+                        if (message.highlightMessage) context.getDrawable(R.drawable.chat_scroll_to_message_rounded_highlight) else
+                            context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
                 }
             }
 

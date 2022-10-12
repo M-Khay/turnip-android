@@ -78,7 +78,7 @@ class OtherUserMessageView @JvmOverloads constructor(
                 if (!message.replyToMessageId.isNullOrEmpty()) {
                     binding!!.replyToMessageView.background =
                         context.getDrawable(R.drawable.chat_reply_bubble_background_black_with_grey_border)
-                    binding!!.message.background =
+                    binding!!.message.background =if (message.highlightMessage) context.getDrawable(R.drawable.chat_scroll_to_message_rounded_highlight) else
                         context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
                 }
             }
@@ -136,8 +136,12 @@ class OtherUserMessageView @JvmOverloads constructor(
             Log.d(TAG, "Animation started")
             /*val animationDrawable = binding!!.message.background as AnimationDrawable
             animationDrawable.start()*/
-            val transitionDrawable = binding!!.message.background as TransitionDrawable
-            postDelayed({transitionDrawable.startTransition(800)}, 300)
+            try {
+                val transitionDrawable = binding!!.message.background as TransitionDrawable
+                postDelayed({transitionDrawable.startTransition(800)}, 300)
+            } catch (e: Exception) {
+                Log.d(TAG, e.message ?: "Crashed while animating")
+            }
         }
     }
 

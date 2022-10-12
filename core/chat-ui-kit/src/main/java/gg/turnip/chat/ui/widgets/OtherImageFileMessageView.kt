@@ -99,9 +99,18 @@ class OtherImageFileMessageView @JvmOverloads constructor(
             layoutParams.topMargin = MessageCommonUtil.dpFormat(context,4)
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                binding!!.sentImageContainer.background = if (message.highlightMessage) context.getDrawable(R.drawable.chat_scroll_to_message_rounded_highlight) else context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
-                binding!!.ivSentImage.background = if (message.highlightMessage) context.getDrawable(R.drawable.chat_scroll_to_message_rounded_highlight) else context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
-                binding!!.ivThumbnailIcon.background = if (message.highlightMessage) context.getDrawable(R.drawable.chat_scroll_to_message_rounded_highlight) else context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
+                binding!!.sentImageContainer.background =
+                    if (message.highlightMessage) context.getDrawable(R.drawable.chat_scroll_to_message_rounded_highlight) else context.getDrawable(
+                        R.drawable.background_rounded_corner_10dp_gray_black
+                    )
+                binding!!.ivSentImage.background =
+                    if (message.highlightMessage) context.getDrawable(R.drawable.chat_scroll_to_message_rounded_highlight) else context.getDrawable(
+                        R.drawable.background_rounded_corner_10dp_gray_black
+                    )
+                binding!!.ivThumbnailIcon.background =
+                    if (message.highlightMessage) context.getDrawable(R.drawable.chat_scroll_to_message_rounded_highlight) else context.getDrawable(
+                        R.drawable.background_rounded_corner_10dp_gray_black
+                    )
 
                 if(!message.replyToMessageId.isNullOrEmpty()) {
                     binding!!.replyToMessageView.background = context.getDrawable(R.drawable.chat_reply_bubble_background_black_with_grey_border_rounded)
@@ -122,9 +131,18 @@ class OtherImageFileMessageView @JvmOverloads constructor(
                 if(!message.replyToMessageId.isNullOrEmpty()) {
                     binding!!.replyToMessageView.background = context.getDrawable(R.drawable.chat_reply_bubble_background_black_with_grey_border)
 
-                    binding!!.sentImageContainer.background = context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
-                    binding!!.ivSentImage.background = context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
-                    binding!!.ivThumbnailIcon.background = context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
+                    binding!!.sentImageContainer.background =
+                        if (message.highlightMessage) context.getDrawable(R.drawable.chat_scroll_to_message_rounded_highlight) else context.getDrawable(
+                            R.drawable.background_rounded_corner_10dp_gray_black
+                        )
+                    binding!!.ivSentImage.background =
+                        if (message.highlightMessage) context.getDrawable(R.drawable.chat_scroll_to_message_rounded_highlight) else context.getDrawable(
+                            R.drawable.background_rounded_corner_10dp_gray_black
+                        )
+                    binding!!.ivThumbnailIcon.background =
+                        if (message.highlightMessage) context.getDrawable(R.drawable.chat_scroll_to_message_rounded_highlight) else context.getDrawable(
+                            R.drawable.background_rounded_corner_10dp_gray_black
+                        )
                 }
             }
         }

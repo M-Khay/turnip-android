@@ -123,7 +123,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
                     val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
                     val postedZapID = progress.getString(UploadZapWorker.POSTED_ZAP_ID)
                     Log.d("PostedZapDetails", "$value $postedZapID")
-                                      if (value == 100) {
+                    if (value == 100) {
                         homeZapSharedViewModel.saveLastPostedZapId(postedZapID)
                         zapPostedContainer.visibility = View.VISIBLE
                         Handler(Looper.getMainLooper()).postDelayed({
@@ -291,17 +291,19 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
     }
 
     private fun setupViews() {
-        Glide.with(requireContext()).load(AuthPrefsUtil.getPrimaryClubIcon())
-            .fitCenter()
-            .error(R.drawable.ic_profile_placeholder)
-            .transform(CenterCrop(), RoundedCorners(40))
-            .placeholder(gg.turnip.streamer.R.drawable.ic_profile_placeholder)
-            .into(ivProfile as ImageView)
-        if(AuthUtils.isUserLoggedIn().not()){
+        if (AuthPrefsUtil.getPrimaryClubId().isNotEmpty()) {
+            setProfileIcon(AuthPrefsUtil.getPrimaryClubIcon())
+        }else {
+            setProfileIcon(Prefs.getString(Constants.PROFILE_PIC))
+        }
+
+        if (AuthUtils.isUserLoggedIn().not()) {
             zap_list_swipe_container.isEnabled = false
         }
+
         manageLoginFlowOnZapsFeed()
     }
+
 
     private val intentLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -332,16 +334,17 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
             }
         }
         ivProfile.setOnClickListener {
-            if (AuthUtils.isUserTokenPresent()) {
                 AnalyticsApiImpl.track(requireContext(), Constants.PROFILE)
-                openClubDetails(AuthPrefsUtil.getPrimaryClubId())
-            }
+                if (AuthUtils.isUserLoggedIn())
+                    openClubDetails(AuthPrefsUtil.getPrimaryClubId())
+                else
+                    initiateLogin(false)
         }
         createZapFAB.setOnClickListener {
             if (AuthUtils.isUserLoggedIn()) {
                 zapEventTrackerHelper?.trackCreateNewZap()
                 launchZapMediaCreator()
-            }else{
+            } else {
                 initiateLogin(false)
             }
         }
@@ -507,9 +510,9 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
         rvZaps.resetVideoPlayer()
     }
 
-    override fun onStop() {
-        super.onStop()
-        // attach listener onPause, but remove it onStop only.
+    override fun onDestroyView() {
+        super.onDestroyView()
+        // Imp: attach listener onPause, but remove it onDestroyView only.
         UserStateManager.removeAppStateListener(this)
     }
 
@@ -647,7 +650,11 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
     }
 
     private fun openProfile(data: String) {
-        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to data))
+        if (AuthUtils.isUserLoggedIn()) {
+            findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to data))
+        } else {
+            initiateLogin(false)
+        }
     }
 
     private fun manageLoginFlowOnZapsFeed() {
@@ -677,6 +684,15 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
         loginDialog.show(childFragmentManager, "login_fragment")
     }
 
+    private fun setProfileIcon(profileIcon: String) {
+        Glide.with(requireContext()).load(profileIcon)
+            .fitCenter()
+            .error(R.drawable.ic_profile_placeholder)
+            .transform(CenterCrop(), RoundedCorners(40))
+            .placeholder(gg.turnip.streamer.R.drawable.ic_profile_placeholder)
+            .into(ivProfile as ImageView)    }
+
+
     companion object {
         @JvmStatic
         fun newInstance() = HomeAllZapListFragment()
@@ -686,5 +702,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
 
     override fun onLoginStateChanged() {
         fetchZapForFeed()
+        setupViews()
+
     }
 }

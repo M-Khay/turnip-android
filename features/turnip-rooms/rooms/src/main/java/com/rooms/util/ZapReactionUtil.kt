@@ -13,7 +13,7 @@ object ZapReactionUtil {
         "turnip_psyched" to ZapReactionInfo(
             "turnip_psyched",
             R.drawable.ic_zap_reaction_psyched,
-            R.raw.zap_reaction_psyched
+            R.raw.zap_reaction_psyched_sticker
         ),
         "turnip_yikes" to ZapReactionInfo(
             "turnip_yikes",
@@ -28,7 +28,7 @@ object ZapReactionUtil {
         "turnip_mind_blow" to ZapReactionInfo(
             "turnip_mind_blow",
             R.drawable.ic_zap_reaction_mind_blow,
-            R.raw.zap_reaction_mind_blow
+            R.raw.zap_reaction_mind_blown
         ),
         "turnip_noice" to ZapReactionInfo(
             "turnip_noice",

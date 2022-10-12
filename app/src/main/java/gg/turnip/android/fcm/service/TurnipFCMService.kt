@@ -32,6 +32,7 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.android.util.Constants.ATTRIBUTION_ROOM_LINK
 import gg.turnip.android.util.Constants.INITIATED_AT
+import java.util.UUID
 
 class TurnipFCMService : FirebaseMessagingService() {
 
@@ -105,7 +106,7 @@ class TurnipFCMService : FirebaseMessagingService() {
                 notificationBuilder.setChannelId(channelId)
             }
 
-            notificationManager.notify(1 /* ID of notification */, notificationBuilder.build())
+            notificationManager.notify(System.currentTimeMillis().toInt() /* ID of notification */, notificationBuilder.build())
 
         } catch (e: Exception) {
             Log.e(TAG, "sendNotification: ${e.localizedMessage}", e)

@@ -94,7 +94,7 @@ open class AllZapListFragment : BaseNavFragment() {
 
     override fun onResume() {
         super.onResume()
-        (parentFragment as ClubDetailsFragment).hideClubHeaders()
+        //(parentFragment as ClubDetailsFragment).hideClubHeaders()
 //        rvZaps.smoothScrollBy(0,1)
     }
 

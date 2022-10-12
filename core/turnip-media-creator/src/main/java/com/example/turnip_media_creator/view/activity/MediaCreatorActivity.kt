@@ -16,7 +16,9 @@ import ly.img.android.pesdk.assets.font.basic.FontPackBasic
 import ly.img.android.pesdk.assets.frame.basic.FramePackBasic
 import ly.img.android.pesdk.assets.sticker.emoticons.StickerPackEmoticons
 import ly.img.android.pesdk.assets.sticker.shapes.StickerPackShapes
+import ly.img.android.pesdk.backend.layer.TextGlLayer
 import ly.img.android.pesdk.backend.model.EditorSDKResult
+import ly.img.android.pesdk.backend.model.config.CropAspectAsset
 import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
 import ly.img.android.pesdk.kotlin_extension.configure
 import ly.img.android.pesdk.ui.activity.CameraPreviewBuilder
@@ -43,25 +45,35 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
     // If you have included our asset Packs and you want to use our default UI you also need to add them to the UI config,
     // otherwise they are only available for the backend link serialisation.
     // See the specific feature sections of our guides if you want to know how to add your own assets.
-    private fun createPESDKSettingsList() = PhotoEditorSettingsList(true)
-        .configure<UiConfigFilter> {
-            it.setFilterList(FilterPackBasic.getFilterPack())
-        }
-        .configure<UiConfigText> {
-            it.setFontList(FontPackBasic.getFontPack())
-        }
-        .configure<UiConfigFrame> {
-            it.setFrameList(FramePackBasic.getFramePack())
-        }
-        .configure<UiConfigSticker> {
-            it.setStickerLists(
-                StickerPackEmoticons.getStickerCategory(),
-                StickerPackShapes.getStickerCategory()
-            )
-        }
-        .configure<PhotoEditorSaveSettings> {
-            it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
-        }
+    private fun createPESDKSettingsList(): PhotoEditorSettingsList {
+
+        val settings = PhotoEditorSettingsList(true)
+            .configure<UiConfigFilter> {
+                it.setFilterList(FilterPackBasic.getFilterPack())
+            }
+            .configure<UiConfigText> {
+                it.setFontList(FontPackBasic.getFontPack())
+            }
+            .configure<UiConfigFrame> {
+                it.setFrameList(FramePackBasic.getFramePack())
+            }
+            .configure<UiConfigSticker> {
+                it.setStickerLists(
+                    StickerPackEmoticons.getStickerCategory(),
+                    StickerPackShapes.getStickerCategory()
+                )
+            }
+            .configure<PhotoEditorSaveSettings> {
+                it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
+            }
+        settings.config.getAssetMap(CropAspectAsset::class.java).clear().add(
+            // For this example, free crop is not added to ensure that the image has a suitable ratio.
+            // CropAspectAsset.FREE_CROP,
+            CropAspectAsset("my_crop_4_5", 4, 5, true)
+        )
+        TextGlLayer.ALLOW_SYSTEM_EMOJI = true
+        return settings
+    }
 
     override fun onStart() {
         super.onStart()

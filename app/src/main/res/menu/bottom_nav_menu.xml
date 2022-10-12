@@ -6,7 +6,7 @@
         android:id="@+id/navigation_zap"
         app:showAsAction="always"
         android:icon="@drawable/bottom_navigation_zap_icon_selector"
-        android:title="@string/zaps_text" />
+        android:title="@string/friends" />
 
     <item
         android:id="@+id/explore_zap"
@@ -15,17 +15,17 @@
         android:icon="@drawable/bottom_navigation_zap_explore_icon_selector"
         android:title="@string/explore_zap_text" />
 
-    <item
-        android:id="@+id/navigation_room"
-        app:showAsAction="always"
+<!--    <item-->
+<!--        android:id="@+id/navigation_room"-->
+<!--        app:showAsAction="always"-->
 
-        android:icon="@drawable/bottom_navigation_room_icon_selector"
-        android:title="@string/run_clubs" />
+<!--        android:icon="@drawable/bottom_navigation_room_icon_selector"-->
+<!--        android:title="@string/run_clubs" />-->
 
-    <item
-        android:id="@+id/navigation_streamer"
-        app:showAsAction="always"
-        android:icon="@drawable/bottom_navigation_stream_icon_selector"
-        android:title="@string/stream_now" />
+<!--    <item-->
+<!--        android:id="@+id/navigation_streamer"-->
+<!--        app:showAsAction="always"-->
+<!--        android:icon="@drawable/bottom_navigation_stream_icon_selector"-->
+<!--        android:title="@string/stream_now" />-->
 
 </menu>

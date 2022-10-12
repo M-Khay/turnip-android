@@ -36,6 +36,12 @@ class ChatsListAdapter :
     private var viewOriginalMessageClickListener: OnItemClickListener<String?>? = null
 
     private val viewUpdateQueue = mutableListOf<PendingViewUpdateRequest>()
+    private var recyclerView: RecyclerView? = null
+
+    override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
+        super.onAttachedToRecyclerView(recyclerView)
+        this.recyclerView = recyclerView
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MessageViewHolder {
 //        return ChatListItemViewHolder(
@@ -175,29 +181,6 @@ class ChatsListAdapter :
 
     }
 
-    override fun onBindViewHolder(
-        holder: MessageViewHolder,
-        position: Int,
-        payloads: MutableList<Any>
-    ) {
-        Log.d(TAG, "onBindViewHolder with Payload: ")
-        if (payloads.isNotEmpty()) {
-            for(payload in payloads) {
-                if(payload is PendingViewUpdateRequest) {
-                    when(payload) {
-                        is PendingViewUpdateRequest.HighlightRepliedMessage -> {
-                            if(getItem(position).pushKey == payload.messageId) {
-                                Log.d(TAG, "Setting highlight for message id: ${payload.messageId}")
-                                holder.setHighlightMessage()
-                            }
-                        }
-                    }
-                }
-            }
-        } else
-            super.onBindViewHolder(holder, position, payloads)
-    }
-
     override fun onBindViewHolder(holder: MessageViewHolder, position: Int) {
         var prev: RoomChatMessage? = null
         var next: RoomChatMessage? = null
@@ -297,7 +280,9 @@ class ChatsListAdapter :
                 is PendingViewUpdateRequest.HighlightRepliedMessage -> {
                     //Run animation
                     Log.d(TAG, "Notify pending view updates")
-                    notifyItemChanged(findIndexOfMessage(request.messageId))
+                    recyclerView?.post {
+                        notifyItemChanged(findIndexOfMessage(request.messageId))
+                    }
                 }
             }
         }

@@ -22,29 +22,35 @@
             android:id="@+id/action_homeAllZapListFragment_to_profileFragment"
             app:destination="@id/profileFragment" />
     </fragment>
+
     <fragment
         android:id="@+id/homeAllZapListInDepthOfZapFragment"
         android:name="com.rooms.ui.home.HomeAllZapListInDepthOfZapFragment"
         android:label="HomeAllZapListInDepthFragment"
         tools:layout="@layout/fragment_home_all_zap_list_in_depth_of_zap" >
+
         <argument
             android:name="zapId"
             app:argType="string" />
+
         <argument
             android:name="clubId"
             app:argType="string" />
+
         <action
             android:id="@+id/action_homeAllZapListInDepthOfZapFragment_to_homeAllZapBackListFragment"
             app:destination="@id/homeAllZapBackListFragment" />
+
         <action
             android:id="@+id/action_homeAllZapListInDepthOfZapFragment_self"
             app:destination="@id/homeAllZapListInDepthOfZapFragment" />
+
         <action
             android:id="@+id/action_homeAllZapListInDepthOfZapFragment_to_inAppNotifications"
             app:destination="@id/inAppNotifications" />
 
-
     </fragment>
+
     <fragment
         android:id="@+id/homeAllZapBackListFragment"
         android:name="com.rooms.ui.home.HomeAllZapBackListFragment"
@@ -62,11 +68,11 @@
             android:id="@+id/action_homeAllZapBackListFragment_to_homeAllZapListFragment"
             app:destination="@id/homeAllZapListFragment" />
     </fragment>
+
     <fragment
         android:id="@+id/profileFragment"
         android:name="gg.turnip.streamer.ui.user.ProfileFragment"
         android:label="ProfileFragment" />
-
 
     <fragment
         android:id="@+id/inAppNotifications"
@@ -115,6 +121,41 @@
         <argument
             android:name="clubId"
             app:argType="string" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/clubMembersFragment"
+        android:name="com.rooms.ui.club.setting.ClubMembersFragment"
+        android:label="ClubMembersFragment">
+
+        <argument
+            android:name="memberId"
+            app:argType="string" />
+
+        <argument
+            android:name="clubId"
+            app:argType="string" />
+
+        <argument
+            android:name="isOwner"
+            app:argType="boolean" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/clubSettingsFragment"
+        android:name="com.rooms.ui.club.setting.ClubSettingsFragment"
+        android:label="ClubSettingsFragment" />
+
+    <fragment
+        android:id="@+id/auditLogFragment"
+        android:name="com.rooms.ui.auditLogs.AuditLogFragment"
+        android:label="AuditLogFragment"
+        tools:layout="@layout/fragment_audit_logs">
+
+        <argument app:argType="string" android:name="id" app:nullable="false"/>
+        <argument app:argType="boolean" android:name="isClub" app:nullable="false"/>
 
     </fragment>
 

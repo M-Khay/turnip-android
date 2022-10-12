@@ -74,23 +74,6 @@ class VideoPlayerFragment : DialogFragment() {
 
     }
 
-    private val videoChatMessageData: OnCompleteListener<DataSnapshot?> =
-        OnCompleteListener<DataSnapshot?> { snapshot ->
-            try {
-                val data: RoomChatMessage? =
-                    snapshot.result?.getValue(RoomChatMessage::class.java)
-
-                if (data?.message?.isEmpty() == false) {
-                    mView?.message?.text = data.message
-                    mView?.message?.visibility = View.VISIBLE
-
-                }
-
-            } catch (e: Exception) {
-
-            }
-        }
-
     private fun initializePlayer() {
         videoPlayer = SimpleExoPlayer.Builder(requireContext()).build()
         video_player_view?.player = videoPlayer

@@ -28,6 +28,8 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
 import com.example.turnip_media_creator.api.MediaCreatorAPI
+import com.google.android.gms.tasks.OnCompleteListener
+import com.google.firebase.database.DataSnapshot
 import com.rooms.appState.AppEventListener
 import com.rooms.appState.UserStateManager
 import com.rooms.network.data.zap.AllReactionsOnZapResponse
@@ -54,6 +56,7 @@ import com.rooms.util.StorageUtils.getImageIdForPath
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.network.remote.Failed
@@ -63,6 +66,7 @@ import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.empty_zap_feed_view.*
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
+import kotlinx.android.synthetic.main.fragment_video_player.view.*
 import kotlinx.android.synthetic.main.zaps_login_signup_footer_view.*
 import okhttp3.ResponseBody
 
@@ -218,6 +222,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
         adapter?.setOnZapDepthClickListener(viewZapDepthClickListener)
         adapter?.setOnZapReactionClickListener(zapReactionClickListener)
         adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
+        adapter?.setOpenProfileClickListener(openProfileClickListener)
 
         wireObserver()
         wireListener()
@@ -231,7 +236,6 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
 
         fetchZapForFeed()
         setupViews()
-        initNotificationsView(ivNotificationsZap)
     }
 
     private fun fetchZapForFeed() {
@@ -258,6 +262,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
     override fun onResume() {
         super.onResume()
         UserStateManager.registerAppStateListener(this)
+        initNotificationsView(ivNotificationsZap)
     }
 
     private fun initNotificationsView(view: ImageView) {
@@ -284,7 +289,6 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
             findNavController().navigate(R.id.inAppNotifications)
         }
     }
-
 
     private fun setupViews() {
         if (AuthPrefsUtil.getPrimaryClubId().isNotEmpty()) {
@@ -486,6 +490,10 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
                                     homeZapSharedViewModel.deleteZapReaction(zapId)
                                 }
                             }
+
+                            override fun onProfileClick(profileId: String) {
+                                openProfile(profileId)
+                            }
                         }).show(childFragmentManager, tag)
                     homeZapSharedViewModel._allReactionsOnZapResponse.value = null
                 }
@@ -633,6 +641,16 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
                 initiateLogin(false)
             }
         }
+    }
+
+    private val openProfileClickListener = object : OnItemClickListener<String> {
+        override fun onItemClick(view: View?, position: Int, data: String) {
+            openProfile(data)
+        }
+    }
+
+    private fun openProfile(data: String) {
+        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to data))
     }
 
     private fun manageLoginFlowOnZapsFeed() {

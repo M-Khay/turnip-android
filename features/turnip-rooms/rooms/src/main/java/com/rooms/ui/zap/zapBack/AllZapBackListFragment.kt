@@ -7,6 +7,7 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
@@ -120,10 +121,17 @@ class AllZapBackListFragment : BaseNavFragment() {
         adapter.setOnZapBackClickListener(zapBackClickListener)
         adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
         adapter.setOnZapOptionsClickListener(viewZapOptionsClickListener)
+        adapter.setOpenProfileClickListener(openProfileClickListener)
         wireObserver()
         wireClickListener()
         val zapBackId = arguments.zapId
         allZapBackListViewModel.getAllZapBackForZap(zapBackId)
+    }
+
+    private val openProfileClickListener = object : OnItemClickListener<String> {
+        override fun onItemClick(view: View?, position: Int, data: String) {
+            findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to  data))
+        }
     }
 
     private fun wireClickListener() {

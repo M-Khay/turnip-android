@@ -28,7 +28,7 @@ class RoomChatEventTrackerHelper(context: Context) {
         }
     }
 
-    fun trackSendFileEvent(roomInfo: RoomInfo?,fileFormat: String) {
+    fun trackSendFileEvent(roomInfo: RoomInfo?,fileFormat: String, replyMessage: Boolean = false) {
         var eventName: String = Analytics.TA_SEND_FILE_CHATROOM
         if (roomInfo?.roomType == RoomType.AUDIO.value) {
             eventName = Analytics.TA_SEND_FILE_AUDIOROOM
@@ -38,7 +38,8 @@ class RoomChatEventTrackerHelper(context: Context) {
                 Property("club_id", it.club?._id ?: ""),
                 Property("room_id", it._id),
                 Property("file_format", fileFormat),
-                Property("user_role", roomInfo?.role ?: "")
+                Property("user_role", roomInfo?.role ?: ""),
+                Property("reply", replyMessage.toString())
 
             )
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, properties)
@@ -77,7 +78,7 @@ class RoomChatEventTrackerHelper(context: Context) {
 
     }
 
-    fun trackSendImageEvent(roomInfo: RoomInfo?) {
+    fun trackSendImageEvent(roomInfo: RoomInfo?,replyMessage: Boolean = false) {
         var eventName = Analytics.TA_SEND_IMAGE_CHAT_CHATROOM
         if (roomInfo?.roomType == RoomType.AUDIO.value) {
             eventName = Analytics.TA_SEND_IMAGE_CHAT_AUDIOROOM
@@ -87,7 +88,8 @@ class RoomChatEventTrackerHelper(context: Context) {
                 Property("club_id", it.club?._id ?: ""),
                 Property("room_id", it._id),
                 Property("image_count", 1.toString()),
-                Property("user_role", roomInfo?.role ?: "")
+                Property("user_role", roomInfo?.role ?: ""),
+                Property("reply", replyMessage.toString())
             )
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, properties)
         }
@@ -130,7 +132,7 @@ class RoomChatEventTrackerHelper(context: Context) {
     }
 
 
-    fun trackSendChatEvent(roomInfo: RoomInfo?, textSent: String) {
+    fun trackSendChatEvent(roomInfo: RoomInfo?, textSent: String, replyMessage: Boolean = false) {
         var eventName = Analytics.TA_SEND_TEXT_CHAT_CHATROOM
         if (roomInfo?.roomType == RoomType.AUDIO.value) {
             eventName = Analytics.TA_SEND_TEXT_CHAT_AUDIOROOM
@@ -140,7 +142,8 @@ class RoomChatEventTrackerHelper(context: Context) {
                 Property("club_id", it.club?._id ?: ""),
                 Property("room_id", it._id),
                 Property("char_count", textSent.length.toString()),
-                Property("user_role", roomInfo?.role ?: "")
+                Property("user_role", roomInfo?.role ?: ""),
+                Property("reply", replyMessage.toString())
 
             )
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, properties)
@@ -148,5 +151,40 @@ class RoomChatEventTrackerHelper(context: Context) {
 
     }
 
+    fun trackReplyToChatEvent(roomInfo: RoomInfo?, messageType: String?) {
+        var eventName = Analytics.TA_SEND_REPLY_CHAT_CHATROOM
+        if (roomInfo?.roomType == RoomType.AUDIO.value) {
+            eventName = Analytics.TA_SEND_REPLY_CHAT_AUDIOROOM
+        }
+        roomInfo?.let {
+            val properties = listOf<Property>(
+                Property("club_id", it.club?._id ?: ""),
+                Property("room_id", it._id),
+                Property("reply_message_type", messageType ?: ""),
+                Property("user_role", roomInfo?.role ?: ""),
+
+            )
+            AnalyticsApiImpl.trackOnFirebase(mContext, eventName, properties)
+        }
+
+    }
+
+    fun trackDismissReplyToChatEvent(roomInfo: RoomInfo?, messageType: String?) {
+        var eventName = Analytics.TA_SEND_DISMISS_REPLY_CHATROOM
+        if (roomInfo?.roomType == RoomType.AUDIO.value) {
+            eventName = Analytics.TA_SEND_DISMISS_REPLY_AUDIOROOM
+        }
+        roomInfo?.let {
+            val properties = listOf<Property>(
+                Property("club_id", it.club?._id ?: ""),
+                Property("room_id", it._id),
+                Property("reply_message_type", messageType ?: ""),
+                Property("user_role", roomInfo?.role ?: ""),
+
+                )
+            AnalyticsApiImpl.trackOnFirebase(mContext, eventName, properties)
+        }
+
+    }
 
 }

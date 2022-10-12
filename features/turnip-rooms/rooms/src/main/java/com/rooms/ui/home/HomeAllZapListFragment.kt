@@ -650,7 +650,11 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
     }
 
     private fun openProfile(data: String) {
-        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to data))
+        if (AuthUtils.isUserLoggedIn()) {
+            findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to data))
+        } else {
+            initiateLogin(false)
+        }
     }
 
     private fun manageLoginFlowOnZapsFeed() {

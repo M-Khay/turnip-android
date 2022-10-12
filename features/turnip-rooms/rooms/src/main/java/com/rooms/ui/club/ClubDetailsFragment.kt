@@ -601,7 +601,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun setupFragments() {
         clubDetailsFragmentList.clear()
-        clubDetailsFragmentList.add(ClubRoomsListFragment.newInstance())
+        //clubDetailsFragmentList.add(ClubRoomsListFragment.newInstance())
 //        if (clubDetails?._id == "60a6485b5464c1001a577e99" || clubDetails?._id == "62e3cdfe070c2400077b55ae") {
             clubDetailsFragmentList.add(AllZapListFragment.newInstance())
             zapsListTitle.visibility = View.VISIBLE
@@ -651,7 +651,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun showSelectedFragmentView(page: Int) {
         if (AudioRoomCommonUtils.hasCreateRoomPermissions(clubDetails?.permissions ?: emptyList()))
-            if (page == 0) {
+            //TODO
+            if (page == 0 && false) {
                 addNewRoomToClub.visibility = View.VISIBLE
             } else {
                 addNewRoomToClub.visibility = View.GONE
@@ -660,8 +661,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
 
     fun highlightSelectedPageHeader(selectedPage: Int) {
-        for (i in 0..3) {
-            headerList[i].isSelected = i == selectedPage
+        headerList.forEachIndexed { index, view ->
+            headerList[index].isSelected = index == selectedPage
         }
     }
 
@@ -670,19 +671,19 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             clubViewPager.currentItem = 0
         }
         zapsListTitle.setOnClickListener {
-            clubViewPager.currentItem = 1
+            clubViewPager.currentItem = 0
         }
         sneakPeakTitle.setOnClickListener {
-            clubViewPager.currentItem = 2
+            clubViewPager.currentItem = 1
         }
         leaderboardTitle.setOnClickListener {
-            clubViewPager.currentItem = 3
+            clubViewPager.currentItem = 2
         }
 
-        headerList.add(0, roomsListTitle)
-        headerList.add(1, zapsListTitle)
-        headerList.add(2, sneakPeakTitle)
-        headerList.add(3, leaderboardTitle)
+        //headerList.add( roomsListTitle)
+        headerList.add( zapsListTitle)
+        headerList.add( sneakPeakTitle)
+        headerList.add( leaderboardTitle)
     }
 
     fun refreshRoomList() {

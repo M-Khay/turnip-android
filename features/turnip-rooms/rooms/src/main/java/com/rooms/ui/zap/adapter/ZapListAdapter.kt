@@ -212,13 +212,10 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
     // Everytime we come to zaps home page we make api call but its not necessary that newly fetched zap list will be shown to user, for example
     // if the user goes inside some zaps to view zapbacks and come back to home page, older zap list will be visible.
     fun setFreshZapList(zapList: List<ZapDetails>, forceRefresh: Boolean = false): Boolean {
-        if (this.zapList.isEmpty() || forceRefresh) {
             this.zapList.clear()
             this.zapList.addAll(zapList)
             notifyDataSetChanged()
             return true
-        }
-        return false
     }
 
     fun addNextPageZapList(zapList: List<ZapDetails>) {

@@ -98,16 +98,16 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                     viewPager.setCurrentItem(1, false)
                     return@setOnNavigationItemSelectedListener true
                 }
-
-                R.id.navigation_room -> {
-                    viewPager.setCurrentItem(2, false)
-                    return@setOnNavigationItemSelectedListener true
-
-                }
-                R.id.navigation_streamer -> {
-                    viewPager.setCurrentItem(3, false)
-                    return@setOnNavigationItemSelectedListener true
-                }
+//
+//                R.id.navigation_room -> {
+//                    viewPager.setCurrentItem(2, false)
+//                    return@setOnNavigationItemSelectedListener true
+//
+//                }
+//                R.id.navigation_streamer -> {
+//                    viewPager.setCurrentItem(3, false)
+//                    return@setOnNavigationItemSelectedListener true
+//                }
             }
             false
         }
@@ -121,11 +121,11 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         }
         syncFirebaseToken()
 
-        if (intent?.data != null) {
-            Handler(Looper.getMainLooper()).postDelayed({
-                launchPageFromIntent(intent)
-            }, 2000)
-        }
+//        if (intent?.data != null) {
+//            Handler(Looper.getMainLooper()).postDelayed({
+//                launchPageFromIntent(intent)
+//            }, 2000)
+//        }
 
         if (AuthUtils.isUserTokenPresent()) {
             updateUserIdOnMixpanel()
@@ -344,64 +344,64 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-        launchPageFromIntent(intent)
+        //launchPageFromIntent(intent)
     }
 
-    private fun launchPageFromIntent(intent: Intent?) {
-        Log.d(TAG, "launchPageFromIntent: ${intent?.data}")
-        intent?.let {
-            when {
-                AudioRoomCommonUtils.isRoomDeeplink(intent) -> {
-                    viewPager.currentItem = 0
-                    bottomNavigationMenu.selectedItemId = R.id.navigation_room
-                    App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
-                    if (intent.getStringExtra(INITIATED_AT) == "PN") {
-                        AnalyticsApiImpl.trackOnFirebase(applicationContext, TRACK_PN_CLICK, listOf(
-                            Property(ATTRIBUTION_ROOM_LINK,intent.dataString ?: "")
-                        ))
-                    }
-                    supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)?.run {
-                        this as RoomContainerFragment
-                        onNewIntent(intent)
-                    }
-                }
-                isFromRoomNotification(intent) -> {
-                    viewPager.currentItem = 0
-                    bottomNavigationMenu.selectedItemId = R.id.navigation_room
-                    App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
-                    supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)?.run {
-                        this as RoomContainerFragment
-                        onNewIntent(intent)
-                    }
-                }
-                //when user has the app and  he clicks on a deeplink.
-                // when app in in background but running, this method is called from onNewIntent.. otherwise this method is called from onCreate.
-                //
-                //isFromBranchDeepLink()->{
-                //}
-                else -> {
-                    when (viewPager.currentItem) {
-                        0 -> {
-                            supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
-                                ?.run {
-                                    this as RoomContainerFragment
-                                    onNewIntent(intent)
-                                }
-                        }
-                        1 -> {
-                            supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
-                                ?.run {
-                                    this as StreamerNavHostFragment
-                                    onNewIntent(intent)
-                                }
-                        }
-                        else -> {
-                        }
-                    }
-                }
-            }
-        }
-    }
+//    private fun launchPageFromIntent(intent: Intent?) {
+//        Log.d(TAG, "launchPageFromIntent: ${intent?.data}")
+//        intent?.let {
+//            when {
+//                AudioRoomCommonUtils.isRoomDeeplink(intent) -> {
+//                    viewPager.currentItem = 0
+//                    bottomNavigationMenu.selectedItemId = R.id.navigation_room
+//                    App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
+//                    if (intent.getStringExtra(INITIATED_AT) == "PN") {
+//                        AnalyticsApiImpl.trackOnFirebase(applicationContext, TRACK_PN_CLICK, listOf(
+//                            Property(ATTRIBUTION_ROOM_LINK,intent.dataString ?: "")
+//                        ))
+//                    }
+//                    supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)?.run {
+//                        this as RoomContainerFragment
+//                        onNewIntent(intent)
+//                    }
+//                }
+//                isFromRoomNotification(intent) -> {
+//                    viewPager.currentItem = 0
+//                    bottomNavigationMenu.selectedItemId = R.id.navigation_room
+//                    App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
+//                    supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)?.run {
+//                        this as RoomContainerFragment
+//                        onNewIntent(intent)
+//                    }
+//                }
+//                //when user has the app and  he clicks on a deeplink.
+//                // when app in in background but running, this method is called from onNewIntent.. otherwise this method is called from onCreate.
+//                //
+//                //isFromBranchDeepLink()->{
+//                //}
+//                else -> {
+//                    when (viewPager.currentItem) {
+//                        0 -> {
+//                            supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
+//                                ?.run {
+//                                    this as RoomContainerFragment
+//                                    onNewIntent(intent)
+//                                }
+//                        }
+//                        1 -> {
+//                            supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
+//                                ?.run {
+//                                    this as StreamerNavHostFragment
+//                                    onNewIntent(intent)
+//                                }
+//                        }
+//                        else -> {
+//                        }
+//                    }
+//                }
+//            }
+//        }
+//    }
 
     private fun isFromRoomNotification(intent: Intent) =
         intent.getStringExtra(RoomService.ROOM_ID)?.isEmpty() == false

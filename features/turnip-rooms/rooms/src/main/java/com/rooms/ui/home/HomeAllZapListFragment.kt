@@ -295,6 +295,12 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
         if (AuthUtils.isUserLoggedIn().not()) {
             zap_list_swipe_container.isEnabled = false
         }
+        if (AuthUtils.isUserLoggedIn()) {
+            ivNotificationsZap.visibility = View.VISIBLE
+        }else{
+            ivNotificationsZap.visibility = View.GONE
+
+        }
 
         manageLoginFlowOnZapsFeed()
     }

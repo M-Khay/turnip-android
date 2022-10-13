@@ -21,7 +21,7 @@ class GrandParentZapViewHolder(viewDataBinding: ViewDataBinding) :
 
     init {
 //        clickableViewMap.
-        clickableViewMap[ZapViewClickableIdentifiers.ViewZapBack.name] = rootView.viewOriginal
+        clickableViewMap[ZapViewClickableIdentifiers.ViewZapBack.name] = rootView.parentZapContainer
         clickableViewMap[ZapViewClickableIdentifiers.ViewProfile.name] = rootView.userImage
     }
 

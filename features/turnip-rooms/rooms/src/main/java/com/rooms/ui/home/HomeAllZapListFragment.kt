@@ -37,7 +37,6 @@ import com.rooms.network.data.zap.ZapListForHome
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment
-import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.FEED_TYPE
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
@@ -79,7 +78,6 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
     var isFetchingMoreZaps: Boolean = false
     var firstVisibleInListview: Int = 0
 
-    private var selectedZap: ZapDetails? = null
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
 
 
@@ -232,8 +230,9 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
         itemTouchHelper?.attachToRecyclerView(rvZaps)
 
         fetchZapForFeed()
-        setupViews()
     }
+
+
 
     private fun fetchZapForFeed() {
         val feedtype = getFeedType()
@@ -258,6 +257,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
         super.onResume()
         UserStateManager.registerAppStateListener(this)
         initNotificationsView(ivNotificationsZap)
+        setupViews()
     }
 
     private fun initNotificationsView(view: ImageView) {
@@ -673,7 +673,8 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
             .error(R.drawable.ic_profile_placeholder)
             .transform(CenterCrop(), RoundedCorners(40))
             .placeholder(gg.turnip.streamer.R.drawable.ic_profile_placeholder)
-            .into(ivProfile as ImageView)    }
+            .into(ivProfile as ImageView)
+    }
 
 
     companion object {

@@ -26,7 +26,6 @@ import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
 import ly.img.android.pesdk.ui.activity.CameraPreviewBuilder
 import ly.img.android.pesdk.ui.model.state.*
 import ly.img.android.pesdk.ui.panels.item.*
-import ly.img.android.pesdk.ui.sticker.custom.CustomStickersFragment
 import ly.img.android.pesdk.ui.utils.PermissionRequest
 
 
@@ -84,16 +83,14 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
 
     private fun configureStickers(settings: PhotoEditorSettingsList) {
 
-
-        val stick = CustomStickerCategoryItem(
-            "turnip_custom",
-            CustomStickersFragment::class.java,
-            "Custom Stickers",
-            ImageSource.create(R.drawable.turnip_party)
-        )
+        val customStickerCategory = StickerCategoryItem(
+            "custom_sticker_category",
+            "Custom",
+            ImageSource.create(R.drawable.turnip_party),
+            getTurnipCustomStickers(settings))
 
         settings.configure<UiConfigSticker> {
-            it.setStickerLists(StickerCategoryItem("turnip_custom","turnip_custom",  ImageSource.create(R.drawable.turnip_party) ,getTurnipCustomStickers()))
+            it.setStickerLists(customStickerCategory)
         }
     }
 

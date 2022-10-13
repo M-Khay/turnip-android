@@ -28,6 +28,7 @@ import com.rooms.ui.club.ClubDetailsFragment
 import com.rooms.ui.club.ClubDetailsViewModel
 import com.rooms.ui.home.HomeZapSharedViewModel
 import com.rooms.ui.navcontainer.ZapContainerFragment
+import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType.PROFILE
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.OnZapReactionClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
@@ -44,6 +45,7 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
+import com.rooms.ui.zap.ZapEventTrackerHelper
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
 import kotlinx.android.synthetic.main.fragment_zap.*
 import kotlinx.android.synthetic.main.fragment_zap.createZapFAB
@@ -82,7 +84,6 @@ open class AllZapListFragment : BaseNavFragment() {
         rvZaps.adapter = adapter
         adapter.setOnZapBackClickListener(zapBackClickListener)
         adapter.setViewOriginalZapListener(viewOriginalZapClickListener)
-        adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
         adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
         adapter.setOnZapOptionsClickListener(viewZapOptionsClickListener)
         adapter?.setOnZapReactionClickListener(zapReactionClickListener)
@@ -172,12 +173,15 @@ open class AllZapListFragment : BaseNavFragment() {
 
     private fun wireListener() {
         createZapFAB.setOnClickListener {
+            zapEventTrackerHelper?.trackCreateNewZap()
             launchZapMediaCreator()
         }
     }
 
     private val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+            zapEventTrackerHelper?.trackClickZap(data, getFeedType().toString(), position)
+
             findNavController().navigate(R.id.allZapBackListFragment, bundleOf("zapId" to data._id))
         }
     }
@@ -196,12 +200,10 @@ open class AllZapListFragment : BaseNavFragment() {
             reactionKey: String
         ) {
             if (data?.reactions?.userReaction?.reactionId != reactionKey) {
-                val feedtype = arguments?.getSerializable(ZapContainerFragment.FEED_TYPE)?.let {
-                    it as ZapContainerFragment.Companion.ZapFeedType
-                }
+
                 zapEventTrackerHelper?.trackAddZapReaction(
                     data,
-                    feedtype.toString(),
+                    getFeedType().toString(),
                     position,
                     reactionKey
                 )
@@ -221,12 +223,9 @@ open class AllZapListFragment : BaseNavFragment() {
         ) {
             selectedZapId = data._id
             homeZapSharedViewModel.getAllReactionsOnZap(data._id)
-            val feedtype = arguments?.getSerializable(ZapContainerFragment.FEED_TYPE)?.let {
-                it as ZapContainerFragment.Companion.ZapFeedType
-            }
             zapEventTrackerHelper?.trackClickViewZapReaction(
                 data,
-                feedtype.toString(),
+                getFeedType().toString(),
                 position,
             )
         }
@@ -248,6 +247,7 @@ open class AllZapListFragment : BaseNavFragment() {
 //            userUpdatedZap.userId = Prefs.getString(USER_ID)
 //            (rvZaps.adapter as ZapListAdapter).addNewZap(userUpdatedZap)
 //            rvZaps.scrollToPosition(0)
+            zapEventTrackerHelper?.trackAddZapBack(data, getFeedType().toString(), position)
 
             selectedZapId = data._id
             launchZapMediaCreator()
@@ -268,7 +268,7 @@ open class AllZapListFragment : BaseNavFragment() {
 //                    .filter { it.type == "zapback" && it.contentType=="video" }
                     val zapsList = mutableListOf<ZapDetails>()
                     zapsList.addAll(zaps)
-
+                    zapEventTrackerHelper?.trackOpenProfileFeed()
                     (rvZaps.adapter as ZapListAdapter).setFreshZapList(zapsList)
                     rvZaps.setZapList(zapsList)
                     rvZaps.smoothScrollBy(0, 1)
@@ -318,7 +318,6 @@ open class AllZapListFragment : BaseNavFragment() {
                         }).show(childFragmentManager, tag)
                     homeZapSharedViewModel._allReactionsOnZapResponse.value = null
                 }
-
             }
         }
     }
@@ -414,7 +413,14 @@ private val clubDetailsObserver =
 
 //}
 
-companion object {
+
+    private fun getFeedType() : ZapContainerFragment.Companion.ZapFeedType? {
+        return PROFILE
+    }
+
+
+
+    companion object {
     @JvmStatic
     fun newInstance() =
         AllZapListFragment().apply {

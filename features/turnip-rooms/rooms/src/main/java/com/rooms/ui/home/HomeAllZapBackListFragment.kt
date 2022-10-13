@@ -28,6 +28,7 @@ import com.rooms.network.data.zap.ZapBackDetails
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapHeaderDetails
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.ui.zap.adapter.OnItemClickListener
@@ -50,6 +51,7 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
     private var selectedZapId: String? = null
     val allZapBackListViewModel: AllZapBackListViewModel by viewModels()
     val homeZapSharedViewModel: HomeZapSharedViewModel by viewModels()
+    private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
 
     val arguments: HomeAllZapBackListFragmentArgs by navArgs()
 
@@ -113,6 +115,9 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        zapEventTrackerHelper = ZapEventTrackerHelper(requireContext())
+
+
         rvZaps.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         val adapter = ZapListAdapter()
@@ -226,6 +231,7 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
                             zapId:String?,
                             usersZapReaction: UsersZapReaction
                         ) {
+
                             zapId?.let {
                                 homeZapSharedViewModel.deleteZapReaction(zapId)
                             }
@@ -257,6 +263,7 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
 //            rvZaps.scrollToPosition(0)
 
 //            selectedZapId = data._id
+            zapEventTrackerHelper?.trackAddZapBack(data, "zap_page", position)
             selectedZap = data
             launchZapMediaCreator()
         }
@@ -282,12 +289,15 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
     val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             // only navigate when user is clicking on some zap other then current zap whose zap back list is already showing.
-            if (arguments.zapId != data._id)
+
+            if (arguments.zapId != data._id) {
+                zapEventTrackerHelper?.trackClickZap(data, "zap_page", position)
                 findNavController().navigate(
                     HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentSelf3(
                         data._id
                     )
                 )
+            }
 
         }
     }
@@ -305,11 +315,9 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
 
     private val zapReactionClickListener = object : OnZapReactionClickListener<ZapDetails> {
         override fun onZapReactionClick(view: View?, position: Int, data: ZapDetails, reactionKey:String) {
-            gg.turnip.streamer.utils.Log.d(
-                "ReactionClicked",
-                "Zap info : $data , reaction info : $reactionKey reaction Position $position"
-            )
+
             if (data?.reactions?.userReaction?.reactionId != reactionKey) {
+                zapEventTrackerHelper?.trackAddZapReaction(data, "zap_page", position, reactionKey)
                 homeZapSharedViewModel.postZapReaction(data._id, reactionKey)
             } else {
                 homeZapSharedViewModel.deleteZapReaction(data._id)
@@ -325,9 +333,10 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
             data: ZapDetails,
             reactionKey: String
         ) {
-            gg.turnip.streamer.utils.Log.d(
-                "ReactionClicked",
-                "Zap info : $data , reaction info : $reactionKey reaction Position $position"
+            zapEventTrackerHelper?.trackClickViewZapReaction(
+                data,
+                "zap_page",
+                position,
             )
             // TODO,
             // remove this selectedZapId and rather get this in the api response

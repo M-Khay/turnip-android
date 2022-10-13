@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import com.example.rooms_ui.R;
 import com.example.rooms_ui.databinding.ViewZapEmojiReactionListBinding;
 import com.rooms.network.data.zap.ZapReactions;
+import com.rooms.ui.zap.ZapEventTrackerHelper;
 
 import gg.turnip.chat.ui.interfaces.OnItemClickListener;
 import gg.turnip.chat.ui.interfaces.OnItemLongClickListener;
@@ -22,6 +23,7 @@ public class ZapEmojiReactionListView extends FrameLayout {
     private ZapEmojiReactionListAdapter adapter;
     private GridLayoutManager layoutManager;
     private  int MAX_SPAN_SIZE = 5;
+    private ZapEventTrackerHelper zapEventTrackerHelper;
 
     public ZapEmojiReactionListView(@NonNull Context context) {
         this(context, null);
@@ -40,7 +42,7 @@ public class ZapEmojiReactionListView extends FrameLayout {
         binding = DataBindingUtil.inflate(LayoutInflater.from(getContext()), R.layout.view_zap_emoji_reaction_list, this, true);
         layoutManager = new GridLayoutManager(getContext(), MAX_SPAN_SIZE);
         binding.rvEmojiReactionList.setLayoutManager(layoutManager);
-
+        zapEventTrackerHelper = new ZapEventTrackerHelper(getContext());
 //        layoutManager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
 //            @Override
 //            public int getSpanSize(int position) {
@@ -54,6 +56,7 @@ public class ZapEmojiReactionListView extends FrameLayout {
 //            }
 //        });
         adapter = new ZapEmojiReactionListAdapter();
+        adapter.setZapEventTracker(zapEventTrackerHelper);
         binding.rvEmojiReactionList.setAdapter(adapter);
     }
 

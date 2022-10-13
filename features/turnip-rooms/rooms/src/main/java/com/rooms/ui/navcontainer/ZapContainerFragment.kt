@@ -54,7 +54,8 @@ class ZapContainerFragment(val feedType: ZapFeedType) : Fragment() {
        enum class ZapFeedType{
            OPEN_EXPLORE,
            EXPLORE,
-           HOME
+           HOME,
+           PROFILE
        }
         fun getInstance(feedType: ZapFeedType) = ZapContainerFragment(feedType)
     }

@@ -19,16 +19,19 @@ import com.anggrayudi.storage.file.mimeType
 import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
-import com.rooms.network.data.zap.AllZapBackListResponse
-import com.rooms.network.data.zap.ParentZapDetails
-import com.rooms.network.data.zap.ZapBackDetails
-import com.rooms.network.data.zap.ZapDetails
-import com.rooms.network.data.zap.ZapHeaderDetails
+import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.home.HomeZapSharedViewModel
+import com.rooms.ui.navcontainer.ZapContainerFragment
+import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.ui.zap.adapter.OnItemClickListener
+import com.rooms.ui.zap.adapter.OnZapReactionClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
+import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
+import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 import com.rooms.ui.zap.viewHolder.ZapType
 import com.rooms.util.StorageUtils
 import gg.turnip.auth.util.AuthPrefsUtil
@@ -37,12 +40,17 @@ import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.rvZaps
+import kotlinx.android.synthetic.main.fragment_zap.*
 import okhttp3.ResponseBody
 
 class AllZapBackListFragment : BaseNavFragment() {
 
     val allZapBackListViewModel: AllZapBackListViewModel by viewModels({ requireParentFragment() })
     val arguments: AllZapBackListFragmentArgs by navArgs()
+    val homeZapSharedViewModel: HomeZapSharedViewModel by viewModels()
+    private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
+
+    private var selectedZapId: String? = null
 
     private var imagePickerLauncher: ImagePickerLauncher? = null
     private var selectedMedia: Image? = null
@@ -114,13 +122,18 @@ class AllZapBackListFragment : BaseNavFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        zapEventTrackerHelper = ZapEventTrackerHelper(requireContext())
+
         rvZaps.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         val adapter = ZapListAdapter()
         rvZaps.adapter = adapter
         adapter.setOnZapBackClickListener(zapBackClickListener)
+        adapter.setViewOriginalZapListener(viewOriginalZapClickListener)
         adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
         adapter.setOnZapOptionsClickListener(viewZapOptionsClickListener)
+        adapter.setOnZapReactionClickListener(zapReactionClickListener)
+        adapter.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
         adapter.setOpenProfileClickListener(openProfileClickListener)
         wireObserver()
         wireClickListener()
@@ -133,6 +146,7 @@ class AllZapBackListFragment : BaseNavFragment() {
             findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to  data))
         }
     }
+
 
     private fun wireClickListener() {
         exit.setOnClickListener {
@@ -199,6 +213,43 @@ class AllZapBackListFragment : BaseNavFragment() {
                 }
             }
         }
+
+
+        homeZapSharedViewModel.zapReactionResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<ZapReactionResponse> -> {
+                    (rvZaps.adapter as ZapListAdapter).updateZap(it.data.data)
+                }
+            }
+        }
+        homeZapSharedViewModel.allReactionsOnZapResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<AllReactionsOnZapResponse> -> {
+                    gg.turnip.streamer.utils.Log.d("AlReactionsResponse", it.data.data.toString())
+                    val allUserReactions = ArrayList(it.data.data)
+                    ViewAllZapReactionsBottomsheet.newInstance(
+                        selectedZapId,
+                        allUserReactions,
+                        object :
+                            ViewAllZapReactionAdapter.ItemClickListener {
+                            override fun removeReactionClicked(
+                                zapId: String?,
+                                usersZapReaction: UsersZapReaction
+                            ) {
+                                zapId?.let {
+                                    homeZapSharedViewModel.deleteZapReaction(zapId)
+                                }
+                            }
+
+                            override fun onProfileClick(profileId: String) {
+                                openProfile(profileId)
+                            }
+                        }).show(childFragmentManager, tag)
+                    homeZapSharedViewModel._allReactionsOnZapResponse.value = null
+                }
+
+            }
+        }
     }
 
     val zapBackClickListener = object : OnItemClickListener<ZapDetails> {
@@ -217,6 +268,8 @@ class AllZapBackListFragment : BaseNavFragment() {
 //            rvZaps.scrollToPosition(0)
 
 //            selectedZapId = data._id
+            zapEventTrackerHelper?.trackAddZapBack(data, "zap_page", position)
+
             selectedZap = data
             openImagePicerView()
         }
@@ -271,21 +324,69 @@ class AllZapBackListFragment : BaseNavFragment() {
 
     val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            findNavController().navigate(
-                AllZapBackListFragmentDirections.actionAllZapBackListFragmentSelf(
-                    data._id
+            // only navigate when user is clicking on some zap other then current zap whose zap back list is already showing.
+            if (arguments.zapId != data._id) {
+                zapEventTrackerHelper?.trackClickZap(data, "zap_page", position)
+                findNavController().navigate(
+                    AllZapBackListFragmentDirections.actionAllZapBackListFragmentSelf(
+                        data._id
+                    )
                 )
-            )
+            }
 
         }
 
     }
+    private val zapReactionClickListener = object : OnZapReactionClickListener<ZapDetails> {
+        override fun onZapReactionClick(
+            view: View?,
+            position: Int,
+            data: ZapDetails,
+            reactionKey: String
+        ) {
+            if (data?.reactions?.userReaction?.reactionId != reactionKey) {
+                zapEventTrackerHelper?.trackAddZapReaction(
+                    data,
+                   "zap_page",
+                    position,
+                    reactionKey
+                )
+                homeZapSharedViewModel.postZapReaction(data._id, reactionKey)
+            } else {
+                homeZapSharedViewModel.deleteZapReaction(data._id)
+            }
+        }
+    }
+
+    private val zapReactionCountClickListener = object : OnZapReactionClickListener<ZapDetails> {
+        override fun onZapReactionClick(
+            view: View?,
+            position: Int,
+            data: ZapDetails,
+            reactionKey: String
+        ) {
+            selectedZapId = data._id
+            homeZapSharedViewModel.getAllReactionsOnZap(data._id)
+            zapEventTrackerHelper?.trackClickViewZapReaction(
+                data,
+                "zap_page",
+                position,
+            )
+        }
+    }
+
 
     private val viewZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             allZapBackListViewModel.deleteZap(data._id)
         }
     }
+
+    private fun openProfile(profileId: String) {
+        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to profileId))
+    }
+
+
 
     companion object {
         @JvmStatic

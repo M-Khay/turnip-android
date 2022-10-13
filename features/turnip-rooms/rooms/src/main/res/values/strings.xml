@@ -16,7 +16,9 @@
     <string name="enter_button_text">Enter</string>
     <string name="claim_audio_room">Claim Room</string>
     <string name="zaps_onboarding_title">Zaps are better with friends</string>
+    <string name="zaps_empty_feed_title">Zaps are better with friends</string>
     <string name="zaps_onboarding_sub_title">Zaps from your friends and people you follow will appear here. Start zapping!</string>
+    <string name="zaps_empty_feed_sub_title">Zaps from friends you follow will appear here. Make new friends and start zapping!</string>
     <string name="claim_now_text">Claim Now</string>
     <string name="your_audio_room_title">Audio room</string>
     <string name="get_started_with_clubs_tex">Start Your Club</string>
@@ -39,6 +41,7 @@
     <string name="login_to_claim_club_sub_heading">You need to login first to see your clubs</string>
     <string name="signup_now">Signup now</string>
     <string name="signup_text">Sign Up</string>
+    <string name="explore_text">Explore</string>
     <string name="room_switch_warning">You can only join one room at a time. On \n entering the new room, you will be removed \n from this room.</string>
     <string name="room_continue">Continue</string>
     <string name="leave_room_of">Leave %s?</string>
@@ -166,7 +169,7 @@
     <string name="make_club_admin">Make Club Admin</string>
     <string name="make_room_admin">Make Club Admin</string>
     <string name="remove_club_admin">Dismiss as admin</string>
-    <string name="edit_club_details">Edit Profile</string>
+    <string name="edit_club_details">Edit Details</string>
     <string name="edit_room_details">Edit Room Details</string>
     <string name="exit_club_permanently">Exit Club Permanently</string>
 
@@ -314,7 +317,8 @@
     <string name="already_a_member">Already a member?</string>
     <string name="login_text">Login</string>
     <string name="room_page_signup_subtitle">Sign up to attend events, join clubs and personalise feed</string>
-    <string name="zap_explore_sigup_text">Psst... Zapping is fun with friends. Sign up now! 💥</string>
+    <string name="zap_explore_sigup_text">Psst... Zapping is fun with friends.</string>
+    <string name="zap_explore_sigup_text_sub_title">Follow your friends to see their zaps here :)</string>
     <string name="incoming_payments_notify_text">All incoming payments in this room will go to the club owner’s bank account.</string>
     <string name="minium_payment_hint">Minimum amount ₹2 </string>
 

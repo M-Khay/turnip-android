@@ -2,6 +2,7 @@ package com.rooms.network.data.zap.reaction;
 
 import static androidx.recyclerview.widget.RecyclerView.NO_POSITION;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -9,10 +10,12 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.databinding.DataBindingUtil;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.rooms_ui.R;
 import com.rooms.network.data.zap.TopZapReactions;
 import com.rooms.network.data.zap.ZapReactions;
+import com.rooms.ui.zap.ZapEventTrackerHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,7 +42,12 @@ public class ZapEmojiReactionListAdapter extends BaseAdapter<TopZapReactions, Ba
     private int totalReactionCount = 0;
     private boolean clickable = true;
     private boolean longClickable = true;
+    private ZapEventTrackerHelper zapEventTrackerHelper;
 
+    @Override
+    public void onAttachedToRecyclerView(@NonNull RecyclerView recyclerView) {
+        super.onAttachedToRecyclerView(recyclerView);
+    }
 
     @NonNull
     @Override
@@ -55,7 +63,7 @@ public class ZapEmojiReactionListAdapter extends BaseAdapter<TopZapReactions, Ba
                         R.layout.zap_all_emoji_reaction_view, parent, false));
             }
             case VIEW_EMOJI_REACTION_MORE:{
-                return new EmojiReactionMoreViewHolder(inflater.inflate(R.layout.view_more_emoji_reaction,parent,false));
+                return new EmojiReactionMoreViewHolder(inflater.inflate(R.layout.zap_more_emoji_reaction_view,parent,false));
 
             }
             case VIEW_ZAP_EMOJI_REACTION_COUNT:{
@@ -76,6 +84,7 @@ public class ZapEmojiReactionListAdapter extends BaseAdapter<TopZapReactions, Ba
         switch (type){
             case VIEW_EMOJI_REACTION_MORE:{
                 holder.itemView.setOnClickListener(v -> {
+                    zapEventTrackerHelper.trackClickAddZapReaction();
                     int reactionPosition = holder.getAdapterPosition();
                     if (reactionPosition != NO_POSITION && moreReactionsButtonClickListener != null) {
                         moreReactionsButtonClickListener.onClick(v);
@@ -198,6 +207,11 @@ public class ZapEmojiReactionListAdapter extends BaseAdapter<TopZapReactions, Ba
 
     public void setTotalReactionsButtonClickListener(@Nullable View.OnClickListener totalReactionsButtonClickListener) {
         this.totalReactionsButtonClickListener = totalReactionsButtonClickListener;
+    }
+
+
+    public void setZapEventTracker(ZapEventTrackerHelper zapEventTrackerHelper) {
+        this.zapEventTrackerHelper = zapEventTrackerHelper;
     }
 
 

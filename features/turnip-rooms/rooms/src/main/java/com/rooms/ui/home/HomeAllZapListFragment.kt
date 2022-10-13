@@ -54,15 +54,16 @@ import com.rooms.util.StorageUtils.getImageIdForPath
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.empty_zap_feed_view.*
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
+import kotlinx.android.synthetic.main.login_zap_feed_view.*
 import kotlinx.android.synthetic.main.zaps_login_signup_footer_view.*
 import okhttp3.ResponseBody
 
@@ -288,15 +289,23 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
     private fun setupViews() {
         if (AuthPrefsUtil.getPrimaryClubId().isNotEmpty()) {
             setProfileIcon(AuthPrefsUtil.getPrimaryClubIcon())
-        }else {
-            setProfileIcon(Prefs.getString(Constants.PROFILE_PIC))
         }
-
         if (AuthUtils.isUserLoggedIn().not()) {
             zap_list_swipe_container.isEnabled = false
+            ivNotificationsZap.visibility = View.GONE
+        }else{
+            ivNotificationsZap.visibility = View.VISIBLE
         }
-
         manageLoginFlowOnZapsFeed()
+    }
+
+    private fun manageZapFeedView() {
+        if(adapter!!.itemCount <= 0){
+            emptyZapsFeedView.visibility = View.VISIBLE
+        }else{
+            emptyZapsFeedView.visibility = View.GONE
+
+        }
     }
 
 
@@ -328,6 +337,13 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
                 )
             }
         }
+
+        btnExplore.setOnClickListener {
+            (requireActivity() as TurnipActivity).switchBottomNaviationTab(
+                1
+            )
+        }
+
         ivProfile.setOnClickListener {
                 AnalyticsApiImpl.track(requireContext(), Constants.PROFILE)
                 if (AuthUtils.isUserLoggedIn())
@@ -393,7 +409,6 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
         allZapListViewMode.allZapList.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ZapListForHome> -> {
-                    manageLoginFlowOnZapsFeed()
                     zap_list_swipe_container.isEnabled = true
                     zap_list_swipe_container.isRefreshing = false
                     rvZaps.pauseAllVideoPlayer()
@@ -418,6 +433,8 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
                             it.data.data.feedId
                         )
                     }
+                    manageLoginFlowOnZapsFeed()
+                    manageZapFeedView()
                     forceRefresh = false
                     isFetchingMoreZaps = false
                     //  rvZaps.smoothScrollBy(0, 2)
@@ -643,16 +660,16 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
         if (!AuthUtils.isUserLoggedIn()) {
             when (feedtype) {
                 ZapFeedType.HOME -> {
-                    emptyZapsFeedView.visibility = View.VISIBLE
+                    loginZapsFeedView.visibility = View.VISIBLE
                     zap_login_signup_bottom_view.visibility = View.GONE
                 }
                 ZapFeedType.EXPLORE -> {
-                    emptyZapsFeedView.visibility = View.GONE
+                    loginZapsFeedView.visibility = View.GONE
                     zap_login_signup_bottom_view.visibility = View.VISIBLE
                 }
             }
         } else {
-            emptyZapsFeedView.visibility = View.GONE
+            loginZapsFeedView.visibility = View.GONE
             zap_login_signup_bottom_view.visibility = View.GONE
         }
     }

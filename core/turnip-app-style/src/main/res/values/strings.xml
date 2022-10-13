@@ -55,7 +55,7 @@
     <string name="personal_info_text">Personal Info.</string>
     <string name="submitting_note">By submitting, I hereby declare that the above information is correct and I bear the responsibility for the correctness of the above details.</string>
     <string name="submit_text">Submit.</string>
-    <string name="edit_profile_text">Edit Profile</string>
+    <string name="edit_profile_text">Edit Details</string>
     <string name="continue_text">Continue</string>
     <string name="stream_time_text">Stream Time</string>
     <string name="min_text">min</string>

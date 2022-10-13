@@ -218,6 +218,8 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
             return true
     }
 
+
+
     fun addNextPageZapList(zapList: List<ZapDetails>) {
         this.zapList.addAll(zapList)
         notifyItemInserted(this.zapList.size - zapList.size)

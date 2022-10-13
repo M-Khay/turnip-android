@@ -28,8 +28,6 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
 import com.example.turnip_media_creator.api.MediaCreatorAPI
-import com.google.android.gms.tasks.OnCompleteListener
-import com.google.firebase.database.DataSnapshot
 import com.rooms.appState.AppEventListener
 import com.rooms.appState.UserStateManager
 import com.rooms.network.data.zap.AllReactionsOnZapResponse
@@ -38,6 +36,7 @@ import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapListForHome
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.FEED_TYPE
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.signInDialog.SignInDialogFragment
@@ -56,7 +55,6 @@ import com.rooms.util.StorageUtils.getImageIdForPath
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
-import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.network.remote.Failed
@@ -66,7 +64,6 @@ import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.empty_zap_feed_view.*
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
-import kotlinx.android.synthetic.main.fragment_video_player.view.*
 import kotlinx.android.synthetic.main.zaps_login_signup_footer_view.*
 import okhttp3.ResponseBody
 
@@ -239,9 +236,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
     }
 
     private fun fetchZapForFeed() {
-        val feedtype = arguments?.getSerializable(FEED_TYPE)?.let {
-            it as ZapFeedType
-        }
+        val feedtype = getFeedType()
         when (feedtype) {
             ZapFeedType.HOME -> {
                 if (AuthUtils.isUserLoggedIn()) {
@@ -364,9 +359,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
                     val total = adapter?.itemCount!!
                     if (((rvZaps.layoutManager as LinearLayoutManager).findLastVisibleItemPosition() == total - 2) && isFetchingMoreZaps.not()) {
                         isFetchingMoreZaps = true
-                        val feedtype = arguments?.getSerializable(FEED_TYPE)?.let {
-                            it as ZapFeedType
-                        }
+                        val feedtype = getFeedType()
                         when (feedtype) {
                             ZapFeedType.HOME -> {
                                 if (AuthUtils.isUserLoggedIn()) {
@@ -410,9 +403,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
                         forceRefresh
                     )
 
-                    val feedtype = arguments?.getSerializable(FEED_TYPE)?.let {
-                        it as ZapFeedType
-                    }
+                    val feedtype = getFeedType()
                     when (feedtype) {
                         ZapFeedType.HOME -> zapEventTrackerHelper?.trackOpenFriendsFeed()
 
@@ -458,9 +449,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
             when (it) {
                 is Success<ResponseBody> -> {
                     forceRefresh = true
-                    allZapListViewMode.getFreshZapList(arguments?.getSerializable(FEED_TYPE)?.let {
-                        it as ZapFeedType
-                    } ?: ZapFeedType.HOME)
+                    allZapListViewMode.getFreshZapList(getFeedType() ?: ZapFeedType.HOME)
                 }
             }
         }
@@ -524,9 +513,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
     private val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             if (AuthUtils.isUserLoggedIn()) {
-                val feedtype = arguments?.getSerializable(FEED_TYPE)?.let {
-                    it as ZapFeedType
-                }
+                val feedtype = getFeedType()
                 zapEventTrackerHelper?.trackClickZap(data, feedtype.toString(), position)
                 findNavController().navigate(
                     HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapBackListFragment(
@@ -577,9 +564,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
         ) {
             if (AuthUtils.isUserLoggedIn()) {
                 if (data?.reactions?.userReaction?.reactionId != reactionKey) {
-                    val feedtype = arguments?.getSerializable(FEED_TYPE)?.let {
-                        it as ZapFeedType
-                    }
+                    val feedtype = getFeedType()
                     zapEventTrackerHelper?.trackAddZapReaction(
                         data,
                         feedtype.toString(),
@@ -613,9 +598,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
                 selectedZapId = data._id
 
                 homeZapSharedViewModel.getAllReactionsOnZap(data._id)
-                val feedtype = arguments?.getSerializable(FEED_TYPE)?.let {
-                    it as ZapFeedType
-                }
+                val feedtype = getFeedType()
                 zapEventTrackerHelper?.trackClickViewZapReaction(
                     data,
                     feedtype.toString(),
@@ -631,9 +614,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
     private val zapBackClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             if (AuthUtils.isUserLoggedIn()) {
-                val feedtype = arguments?.getSerializable(FEED_TYPE)?.let {
-                    it as ZapFeedType
-                }
+                val feedtype = getFeedType()
                 zapEventTrackerHelper?.trackAddZapBack(data, feedtype.toString(), position)
                 selectedZapId = data._id
                 launchZapMediaCreator()
@@ -658,9 +639,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
     }
 
     private fun manageLoginFlowOnZapsFeed() {
-        val feedtype = arguments?.getSerializable(FEED_TYPE)?.let {
-            it as ZapFeedType
-        }
+        val feedtype = getFeedType()
         if (!AuthUtils.isUserLoggedIn()) {
             when (feedtype) {
                 ZapFeedType.HOME -> {
@@ -676,6 +655,10 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
             emptyZapsFeedView.visibility = View.GONE
             zap_login_signup_bottom_view.visibility = View.GONE
         }
+    }
+
+    private fun getFeedType() : ZapFeedType? {
+        return (parentFragment?.parentFragment as? ZapContainerFragment)?.feedType
     }
 
 

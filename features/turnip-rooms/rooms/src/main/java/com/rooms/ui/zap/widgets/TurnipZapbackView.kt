@@ -127,7 +127,7 @@ class TurnipZapbackView @JvmOverloads constructor(
                     binding.VideoZapBackView.visibility = View.GONE
                     binding.ThumbnailImageZapBackView.visibility = View.GONE
                     Glide.with(context).load(zapBackDetails.fileUrl)
-                        .transform(CenterCrop(), RoundedCorners(40))
+                        .transform( RoundedCorners(40))
                         .thumbnail(
                             Glide.with(context).load(zapBackDetails.fileThumbnailUrl)
                                 .priority(Priority.IMMEDIATE)
@@ -162,7 +162,7 @@ class TurnipZapbackView @JvmOverloads constructor(
                     binding.ThumbnailImageOriginalZapView.visibility = View.GONE
                     binding.imageOriginalZap.visibility = View.VISIBLE
                     Glide.with(context).load(zapBackDetails.parents?.get(0)?.fileUrl)
-                        .transform(CenterCrop(), RoundedCorners(40))
+                        .transform( RoundedCorners(40))
                         .thumbnail(
                             Glide.with(context)
                                 .load(zapBackDetails.parents?.get(0)?.fileThumbnailUrl)

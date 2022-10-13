@@ -86,11 +86,11 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
         val customStickerCategory = StickerCategoryItem(
             "custom_sticker_category",
             "Custom",
-            ImageSource.create(R.drawable.turnip_party),
+            ImageSource.create(R.drawable.sticker_icon),
             getTurnipCustomStickers(settings))
 
         settings.configure<UiConfigSticker> {
-            it.setStickerLists(customStickerCategory)
+            it.setStickerLists(PersonalStickerAddItem(),customStickerCategory)
         }
     }
 

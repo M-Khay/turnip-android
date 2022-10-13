@@ -457,5 +457,10 @@ interface ApiService {
     suspend fun getAllNotifications(
         @Query("read") read: Boolean,
         ): Response<InAppNotificationsResponse>
+
+    @POST(ApiConstant.ENABLE_FEATURE)
+    suspend fun enabledFeature(
+        @Body request: EditFeatureRequest
+    ): Response<Any>
 }
 

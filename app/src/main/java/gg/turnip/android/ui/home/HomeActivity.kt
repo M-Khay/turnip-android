@@ -286,6 +286,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                 App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
                 App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
                 updateUserIdOnMixpanel()
+                viewModel.updateZapEnabled(this)
             }
             is Failed -> {
                 hideShowLoader(false)

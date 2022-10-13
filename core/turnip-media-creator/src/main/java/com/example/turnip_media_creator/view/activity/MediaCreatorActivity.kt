@@ -1,7 +1,6 @@
 package com.example.turnip_media_creator.view.activity
 
 import android.app.Activity
-import android.content.Context
 import android.content.Intent
 import android.database.Cursor
 import android.net.Uri
@@ -10,19 +9,23 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
 import com.example.turnip_media_creator.R
+import com.example.turnip_media_creator.view.AssetUtil.getFilterPackWithoutFolders
+import com.example.turnip_media_creator.view.AssetUtil.getFonts
+import com.example.turnip_media_creator.view.AssetUtil.getTurnipCustomStickers
 import ly.img.android.pesdk.PhotoEditorSettingsList
-import ly.img.android.pesdk.assets.filter.basic.FilterPackBasic
 import ly.img.android.pesdk.assets.font.basic.FontPackBasic
-import ly.img.android.pesdk.assets.frame.basic.FramePackBasic
 import ly.img.android.pesdk.assets.sticker.emoticons.StickerPackEmoticons
 import ly.img.android.pesdk.assets.sticker.shapes.StickerPackShapes
+import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.layer.TextGlLayer
 import ly.img.android.pesdk.backend.model.EditorSDKResult
 import ly.img.android.pesdk.backend.model.config.CropAspectAsset
+import ly.img.android.pesdk.backend.model.config.OverlayAsset
+import ly.img.android.pesdk.backend.model.constant.BlendMode
 import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
-import ly.img.android.pesdk.kotlin_extension.configure
 import ly.img.android.pesdk.ui.activity.CameraPreviewBuilder
 import ly.img.android.pesdk.ui.model.state.*
+import ly.img.android.pesdk.ui.panels.item.*
 import ly.img.android.pesdk.ui.utils.PermissionRequest
 
 
@@ -48,14 +51,8 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
     private fun createPESDKSettingsList(): PhotoEditorSettingsList {
 
         val settings = PhotoEditorSettingsList(true)
-            .configure<UiConfigFilter> {
-                it.setFilterList(FilterPackBasic.getFilterPack())
-            }
             .configure<UiConfigText> {
                 it.setFontList(FontPackBasic.getFontPack())
-            }
-            .configure<UiConfigFrame> {
-                it.setFrameList(FramePackBasic.getFramePack())
             }
             .configure<UiConfigSticker> {
                 it.setStickerLists(
@@ -63,9 +60,18 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
                     StickerPackShapes.getStickerCategory()
                 )
             }
+            .configure<UiConfigText> {
+                it.setFontList(getFonts())
+            }
             .configure<PhotoEditorSaveSettings> {
                 it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
             }
+            .configure<UiConfigFilter> {
+                it.setFilterList(getFilterPackWithoutFolders())
+            }
+
+        configureOverlay(settings)
+        configureStickers(settings)
         settings.config.getAssetMap(CropAspectAsset::class.java).clear().add(
             // For this example, free crop is not added to ensure that the image has a suitable ratio.
             // CropAspectAsset.FREE_CROP,
@@ -74,6 +80,34 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
         TextGlLayer.ALLOW_SYSTEM_EMOJI = true
         return settings
     }
+
+    private fun configureStickers(settings: PhotoEditorSettingsList) {
+
+        val customStickerCategory = StickerCategoryItem(
+            "custom_sticker_category",
+            "Custom",
+            ImageSource.create(R.drawable.turnip_party),
+            getTurnipCustomStickers(settings))
+
+        settings.configure<UiConfigSticker> {
+            it.setStickerLists(customStickerCategory)
+        }
+    }
+
+    private fun configureOverlay(settings: PhotoEditorSettingsList) {
+        settings.config.addAsset(OverlayAsset("turnip_overlay_1", R.drawable.turnip_overlay_1, BlendMode.NORMAL, 1f))
+        settings.config.addAsset(OverlayAsset("turnip_overlay_2", R.drawable.turnip_overlay_2, BlendMode.NORMAL, 1f))
+        settings.config.addAsset(OverlayAsset("turnip_overlay_3", R.drawable.turnip_overlay_3, BlendMode.NORMAL, 1f))
+
+        settings.configure<UiConfigOverlay> {
+            it.setOverlayList(arrayListOf(
+                OverlayItem("turnip_overlay_1", "pet", ImageSource.create(R.drawable.turnip_overlay_1)),
+                OverlayItem("turnip_overlay_2", "sunset", ImageSource.create(R.drawable.turnip_overlay_2)),
+                OverlayItem("turnip_overlay_3", "new", ImageSource.create(R.drawable.turnip_overlay_3))
+            ))
+        }
+    }
+
 
     override fun onStart() {
         super.onStart()

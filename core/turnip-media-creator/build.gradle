@@ -19,12 +19,12 @@ imglyConfig {
         // Add all the UI modules you  need
         include 'ui:core'
         include 'ui:text'
-        include 'ui:frame'
         include 'ui:brush'
+        include 'ui:overlay'
         include 'ui:camera'
         include 'ui:sticker'
         include 'ui:transform'
-
+        include  "ui:filter"
         // Add the serializer if you need
         include 'backend:serializer'
 

@@ -15,6 +15,8 @@ class ZapContainerFragment(val feedType: ZapFeedType) : Fragment() {
     private var navController: NavController? = null
     var navHostFragment : NavHostFragment? = null
 
+    constructor() : this(ZapFeedType.HOME)
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?

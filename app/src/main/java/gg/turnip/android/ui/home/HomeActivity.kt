@@ -242,6 +242,13 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
     }
 
+    override fun switchBottomNaviationTab(tabNumber: Int) {
+        viewPager.setCurrentItem(tabNumber, false)
+        bottomNavigationMenu.selectedItemId = R.id.navigation_zap
+
+    }
+
+
     private fun wireObserver() {
         viewModel.meResponse.observe(this, Observer {
             onMeDataReceived(it)

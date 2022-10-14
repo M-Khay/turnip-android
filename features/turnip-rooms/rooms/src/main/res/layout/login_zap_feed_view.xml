@@ -22,6 +22,7 @@
         android:id="@+id/tvZapOnboardingTitle"
         style="@style/RubikMedium20spTurnipWhite"
         android:layout_width="wrap_content"
+        android:gravity="center"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/sixteen_dp"
         android:text="@string/zaps_onboarding_title"
@@ -34,6 +35,7 @@
         android:id="@+id/tvZapOnboardingSubTitle"
         style="@style/Rubik14spGreyMediumNormal"
         android:layout_width="wrap_content"
+
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/four_dp"
         android:gravity="center"

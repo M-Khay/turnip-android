@@ -1,6 +1,7 @@
 package com.rooms.ui.zap
 
 import android.app.Activity
+import android.graphics.Canvas
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -10,7 +11,9 @@ import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import androidx.work.Data
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
@@ -46,6 +49,7 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 import com.rooms.ui.zap.ZapEventTrackerHelper
+import com.rooms.ui.zap.viewHolder.ZapBackViewHolder
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
 import kotlinx.android.synthetic.main.fragment_zap.*
 import kotlinx.android.synthetic.main.fragment_zap.createZapFAB
@@ -57,6 +61,7 @@ open class AllZapListFragment : BaseNavFragment() {
     val allZapListViewMode: AllZapListFragmentViewModel by viewModels({ requireParentFragment() })
     val homeZapSharedViewModel: HomeZapSharedViewModel by viewModels()
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
+    var itemTouchHelper: ItemTouchHelper? = null
 
     private val clubDetailsViewModel: ClubDetailsViewModel by viewModels(ownerProducer = { requireActivity() })
 
@@ -93,7 +98,8 @@ open class AllZapListFragment : BaseNavFragment() {
         wireListener()
         rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ZAPBACK.value, 0)
         rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ORIGINAL.value, 0)
-
+        itemTouchHelper = ItemTouchHelper(touchHelperCallback)
+        itemTouchHelper?.attachToRecyclerView(rvZaps)
 //        rvZaps.addOnScrollListener(zapListViewScrollListener)
         //get all zap list club Id -> 62b0469c77e3c90006d05b12
         // getAllZapBack Kush ->  62cf232829be5d0007d720ed
@@ -413,6 +419,64 @@ private val clubDetailsObserver =
 
 //}
 
+    var touchHelperCallback: ItemTouchHelper.SimpleCallback =
+        object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT) {
+
+
+            override fun onMove(
+                recyclerView: RecyclerView,
+                viewHolder: RecyclerView.ViewHolder,
+                target: RecyclerView.ViewHolder
+            ): Boolean {
+                return false
+            }
+
+            override fun getSwipeThreshold(viewHolder: RecyclerView.ViewHolder): Float {
+                return .1f
+            }
+
+
+            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
+                val position = viewHolder.layoutPosition
+                itemTouchHelper?.attachToRecyclerView(null)
+                itemTouchHelper?.attachToRecyclerView(rvZaps)
+                val vh = rvZaps.findViewHolderForAdapterPosition(position)
+                when (direction) {
+                    ItemTouchHelper.LEFT -> {
+                        if (vh is ZapBackViewHolder) {
+                            vh.swipeLeft()
+                        }
+                    }
+                    ItemTouchHelper.RIGHT -> {
+                        if (vh is ZapBackViewHolder) {
+                            vh.swipeRight()
+                        }
+                    }
+                }
+            }
+
+            override fun onChildDraw(
+                c: Canvas,
+                recyclerView: RecyclerView,
+                viewHolder: RecyclerView.ViewHolder,
+                dX: Float,
+                dY: Float,
+                actionState: Int,
+                isCurrentlyActive: Boolean
+            ) {
+                super.onChildDraw(
+                    c,
+                    recyclerView,
+                    viewHolder,
+                    0f,
+                    dY,
+                    actionState,
+                    true
+                )
+            }
+
+
+        }
 
     private fun getFeedType() : ZapContainerFragment.Companion.ZapFeedType? {
         return PROFILE

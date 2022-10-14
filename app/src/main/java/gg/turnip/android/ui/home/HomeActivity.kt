@@ -192,15 +192,15 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     }
 
     private fun showAudioIssueNudge() {
-        val showAudioIssueCoachmark =
-            Coachmark.shouldShowCoachmark(Coachmark.COACHMARK_1_AUDIO_ISSUES)
-
-        if (showAudioIssueCoachmark) {
-            val audioIssueCoachmark by balloon(AudioIssueCoachmark::class)
-            val cross: ImageView? = audioIssueCoachmark.getContentView().findViewById(R.id.cross)
-            cross?.setOnClickListener { audioIssueCoachmark.dismiss() }
-            audioIssueCoachmark.showAlignBottom(bottomNavigationMenu[0])
-        }
+//        val showAudioIssueCoachmark =
+//            Coachmark.shouldShowCoachmark(Coachmark.COACHMARK_1_AUDIO_ISSUES)
+//
+//        if (showAudioIssueCoachmark) {
+//            val audioIssueCoachmark by balloon(AudioIssueCoachmark::class)
+//            val cross: ImageView? = audioIssueCoachmark.getContentView().findViewById(R.id.cross)
+//            cross?.setOnClickListener { audioIssueCoachmark.dismiss() }
+//            audioIssueCoachmark.showAlignBottom(bottomNavigationMenu[0])
+//        }
     }
 
     private fun setUpInAppHeaderNotificationView() {

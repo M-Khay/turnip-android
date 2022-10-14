@@ -62,15 +62,15 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
                     )
                 }
             }
-            ZapFeedType.OPEN_EXPLORE->{
-                scope.launch {
-                    StatefulResponseHandler(_allZapList) {
-                        repository.getAllZapsForOpenExplore(10,"","")
-                    }.handleResponse(
-                        context
-                    )
-                }
-            }
+//            ZapFeedType.OPEN_EXPLORE->{
+//                scope.launch {
+//                    StatefulResponseHandler(_allZapList) {
+//                        repository.getAllZapsForOpenExplore(10,"","")
+//                    }.handleResponse(
+//                        context
+//                    )
+//                }
+//            }
         }
 
 
@@ -97,15 +97,15 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
                     )
                 }
             }
-            ZapFeedType.OPEN_EXPLORE->{
-                scope.launch {
-                    StatefulResponseHandler(_nextPageZapList) {
-                        repository.getAllZapsForOpenExplore(10,fetchedZapFeedId?:"",fetchedZapToken?:"")
-                    }.handleResponse(
-                        context
-                    )
-                }
-            }
+//            ZapFeedType.OPEN_EXPLORE->{
+//                scope.launch {
+//                    StatefulResponseHandler(_nextPageZapList) {
+//                        repository.getAllZapsForOpenExplore(10,fetchedZapFeedId?:"",fetchedZapToken?:"")
+//                    }.handleResponse(
+//                        context
+//                    )
+//                }
+//            }
 
         }
 

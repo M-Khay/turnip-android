@@ -244,11 +244,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
                 }
             }
             ZapFeedType.EXPLORE -> {
-                if (AuthUtils.isUserLoggedIn()) {
                     allZapListViewMode.getFreshZapList(ZapFeedType.EXPLORE)
-                } else {
-                    allZapListViewMode.getFreshZapList(ZapFeedType.OPEN_EXPLORE)
-                }
             }
         }
 
@@ -382,11 +378,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
                                 }
                             }
                             ZapFeedType.EXPLORE -> {
-                                if (AuthUtils.isUserLoggedIn()) {
                                     allZapListViewMode.getMoreZapsForExistingZapList(ZapFeedType.EXPLORE)
-                                } else {
-                                    allZapListViewMode.getMoreZapsForExistingZapList(ZapFeedType.OPEN_EXPLORE)
-                                }
                             }
                         }
                     }
@@ -417,10 +409,8 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
                         forceRefresh
                     )
 
-                    val feedtype = getFeedType()
-                    when (feedtype) {
+                    when (getFeedType()) {
                         ZapFeedType.HOME -> zapEventTrackerHelper?.trackOpenFriendsFeed()
-
                         ZapFeedType.EXPLORE -> zapEventTrackerHelper?.trackOpenExploreFeed()
                     }
 

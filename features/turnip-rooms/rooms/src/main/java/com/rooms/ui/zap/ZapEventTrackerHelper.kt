@@ -205,7 +205,6 @@ class ZapEventTrackerHelper(context: Context?) {
             val zapBackDetails = zapDetails as ZapBackDetails
             mixPanelTrackerProperties.put("chain_length", (zapBackDetails.parents + 1).toString())
             mixPanelTrackerProperties.put("chain_position", "0")
-
         }
         mixPanelTrackerProperties.put("current_reaction_count", zapDetails.reactions?.count)
         mixPanelTrackerProperties.put("current_zapback_count", zapDetails.zapBackCount)

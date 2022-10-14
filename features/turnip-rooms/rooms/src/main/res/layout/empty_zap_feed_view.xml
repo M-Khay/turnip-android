@@ -10,7 +10,7 @@
         android:id="@+id/ivEmptyZap"
         android:layout_width="@dimen/one_hundred_twenty_dp"
         android:layout_height="@dimen/one_hundred_twenty_dp"
-        android:src="@drawable/ic_empty_zap_view"
+        android:src="@drawable/ic_empty_zap_list"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

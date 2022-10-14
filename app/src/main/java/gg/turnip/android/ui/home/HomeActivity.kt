@@ -474,13 +474,16 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         }
 
     private fun initUI(showBottomSheet: Boolean, pendingDynamicLinkData: PendingDynamicLinkData?) {
-        val adapter = HomeActivityAdapter(this)
-        viewPager.adapter = adapter
+
+
+
         if (showBottomSheet && Prefs.getBoolean(Constants.IS_FIRST_TIME_USER) && resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
             // TODO uncomment this in development.
             // showWelcomeBottomSheet()
         }
         Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
+        val adapter = HomeActivityAdapter(this)
+        viewPager.adapter = adapter
         viewPager.isUserInputEnabled = false
     }
 

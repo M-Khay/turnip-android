@@ -51,6 +51,7 @@ import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.util.StorageUtils
 import com.rooms.util.StorageUtils.getImageIdForPath
+import com.turnipstyle.util.RandomUtils.isInternetAvailable
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
@@ -236,6 +237,9 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
 
 
     private fun fetchZapForFeed() {
+        if (!isInternetAvailable(requireActivity())) {
+            return
+        }
         val feedtype = getFeedType()
         when (feedtype) {
             ZapFeedType.HOME -> {

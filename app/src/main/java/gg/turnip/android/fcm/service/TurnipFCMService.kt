@@ -77,8 +77,12 @@ class TurnipFCMService : FirebaseMessagingService() {
             val body = message.data["description"]
             val action = message.data["action"]
             val deeplink = message.data["deepLink"]
+            val replyToMessageId = message.data["messageId"]
 
-            AnalyticsApiImpl.trackOnFirebase(applicationContext,Constants.TRACK_PN_RECEIVED, listOf(Property(ATTRIBUTION_ROOM_LINK,deeplink ?: "")))
+            AnalyticsApiImpl.trackOnFirebase(applicationContext,Constants.TRACK_PN_RECEIVED, listOf(
+                Property(ATTRIBUTION_ROOM_LINK,deeplink ?: ""),
+                Property("reply", (!replyToMessageId.isNullOrEmpty()).toString()),
+            ))
 
             val intent =  PendingIntent.getActivity(applicationContext, 0,
             getIntentForAction(deeplink, action), PendingIntent.FLAG_UPDATE_CURRENT)

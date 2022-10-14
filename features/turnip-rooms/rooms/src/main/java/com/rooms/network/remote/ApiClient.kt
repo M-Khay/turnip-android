@@ -22,12 +22,8 @@ import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomsettings.RoomImageUploadUrlRequest
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
-import com.rooms.network.data.zap.PostNewZapRequest
-import com.rooms.network.data.zap.PostZapBackRequest
+import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.PostZapReactionRequest
-import com.rooms.network.data.zap.ZapBackUploadUrlRequest
-import com.rooms.network.data.zap.ZapDesearializer
-import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.remote.data.CreateNewClubRequest
 import com.rooms.network.remote.data.CreateNewRoomRequest
 import com.rooms.network.remote.data.FacebookAuthParam
@@ -369,6 +365,7 @@ class ApiClient(context: Context) {
 
     suspend fun getAllNotifications(read : Boolean) = apiService.getAllNotifications(read)
 
+    suspend fun enabledFeature(request: EditFeatureRequest) = apiService.enabledFeature(request)
 }
 
 

@@ -24,6 +24,7 @@ imglyConfig {
         include 'ui:camera'
         include 'ui:sticker'
         include 'ui:transform'
+        include 'ui:text-design'
         include  "ui:filter"
         // Add the serializer if you need
         include 'backend:serializer'

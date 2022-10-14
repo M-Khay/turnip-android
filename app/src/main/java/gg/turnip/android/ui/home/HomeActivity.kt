@@ -47,7 +47,6 @@ import gg.turnip.app.update.UpdateType
 import gg.turnip.auth.helper.activity.SignInActivity
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
-import gg.turnip.auth.util.Constants.PRIMARY_CLUB
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
@@ -55,12 +54,10 @@ import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.BuildConfig
-import gg.turnip.streamer.StreamerNavHostFragment
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.ui.coachmark.AudioIssueCoachmark
 import gg.turnip.streamer.utils.*
 import kotlinx.android.synthetic.main.activity_main.*
 import okhttp3.ResponseBody
@@ -77,6 +74,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
         TurnipPlatformApiImpl.getApp().getAPI(AttributionApi::class.java)?.getFirebaseDynamicLink(
             this,
             dynamicLinkSuccessCallback,
@@ -466,9 +464,8 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     }
 
     private val dynamicLinkSuccessCallback =
-        OnSuccessListener<PendingDynamicLinkData> {
+        OnSuccessListener<PendingDynamicLinkData?> {
             initUI(true, it)
-
         }
 
     private val dynamicLinkFailureCallback =

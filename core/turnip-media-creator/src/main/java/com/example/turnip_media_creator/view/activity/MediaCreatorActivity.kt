@@ -11,6 +11,7 @@ import android.util.Log
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.view.AssetUtil.getFilterPackWithoutFolders
 import com.example.turnip_media_creator.view.AssetUtil.getFonts
+import com.example.turnip_media_creator.view.AssetUtil.getToolsList
 import com.example.turnip_media_creator.view.AssetUtil.getTurnipCustomStickers
 import ly.img.android.pesdk.PhotoEditorSettingsList
 import ly.img.android.pesdk.assets.font.basic.FontPackBasic
@@ -69,6 +70,9 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
             .configure<UiConfigFilter> {
                 it.setFilterList(getFilterPackWithoutFolders())
             }
+            .configure<UiConfigMainMenu> {
+                it.setToolList(getToolsList())
+            }
 
         configureOverlay(settings)
         configureStickers(settings)
@@ -78,6 +82,7 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
             CropAspectAsset("my_crop_4_5", 4, 5, false)
         )
         TextGlLayer.ALLOW_SYSTEM_EMOJI = true
+        TextGlLayer.BOUNDING_BOX_WIDTH_AUTO_FIT = false
         return settings
     }
 

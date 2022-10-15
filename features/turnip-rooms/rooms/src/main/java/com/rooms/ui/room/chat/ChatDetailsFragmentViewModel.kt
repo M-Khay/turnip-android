@@ -262,8 +262,8 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                                      clubId: String?,
                                      roomChatMessage: RoomChatMessage,
                                      replyToMessage: RoomChatMessage? = null,
-                                     reaction: String? = null,
-                                     messageType: String? = null
+                                     messageType: String? = null,
+                                     reaction: String? = null
     ) {
         if (clubId != null && roomID != null) {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)?.publishSentMessage(

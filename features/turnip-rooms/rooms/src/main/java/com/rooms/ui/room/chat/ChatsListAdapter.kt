@@ -233,6 +233,7 @@ class ChatsListAdapter :
         var updateRequest =
             viewUpdateQueue.takeIf { it.isNotEmpty() }?.filter { it.messageId == current.pushKey }
                 ?.takeIf { it.isNotEmpty() }?.get(0)
+        //reset the highlight flag to avoid animation being triggered multiple time for same message
         current.highlightMessage = false
         if (updateRequest is PendingViewUpdateRequest) {
             when (updateRequest) {
@@ -286,15 +287,6 @@ class ChatsListAdapter :
                 }
             }
         }
-       /* while (viewUpdateQueue.isNotEmpty()) {
-            when (val request = viewUpdateQueue.removeAt(0)) {
-                is PendingViewUpdateRequest.HighlightRepliedMessage -> {
-                    //Run animation
-                    Log.d(TAG, "Notify pending view updates")
-                    notifyItemChanged(findIndexOfMessage(request.messageId), request)
-                }
-            }
-        }*/
     }
 
     fun clearPendingViewUpdates() {

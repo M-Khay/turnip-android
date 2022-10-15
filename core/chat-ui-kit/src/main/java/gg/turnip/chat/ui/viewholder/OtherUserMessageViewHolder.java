@@ -30,9 +30,6 @@ public final class OtherUserMessageViewHolder extends GroupChannelMessageViewHol
     OtherUserMessageViewHolder(@NonNull ViewDataBinding binding) {
         super(binding);
         final OtherUserMessageView otherMessageView = ((SbViewOtherUserMessageBinding)binding).otherMessageView;
-        Log.d("OtherUserMessageViewHolder", "Highlight is set to :"+ isHighlightMessage());
-        otherMessageView.setHighlightMessage(isHighlightMessage());
-
         emojiReactionListView = otherMessageView.getBinding().rvEmojiReactionList;
         replyMessageView = otherMessageView.getBinding().replyToMessageView;
 

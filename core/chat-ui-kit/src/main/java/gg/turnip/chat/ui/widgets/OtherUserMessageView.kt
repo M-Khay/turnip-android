@@ -25,7 +25,6 @@ class OtherUserMessageView @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyle: Int = R.attr.sb_message_user_style
 ) : GroupChannelMessageView(context, attrs, defStyle) {
-    var highlightMessage: Boolean = false
     private var binding: SbViewOtherUserMessageComponentBinding? = null
     private val editedAppearance = 0
     override fun getBinding(): SbViewOtherUserMessageComponentBinding {

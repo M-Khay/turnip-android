@@ -255,20 +255,23 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
         )?.first
         //TODO: send message to MQTT
         roomChatMessage.pushKey = pushKey ?: ""
-        publishMessageToMQTT(roomID, clubId, roomChatMessage, replyToMessage)
+        publishMessageToMQTT(roomID, clubId, roomChatMessage, replyToMessage, ChatMessageType.CHAT.value)
     }
 
     private fun publishMessageToMQTT(roomID: String?,
                                      clubId: String?,
                                      roomChatMessage: RoomChatMessage,
                                      replyToMessage: RoomChatMessage? = null,
-                                     reaction: String? = null) {
+                                     messageType: String? = null,
+                                     reaction: String? = null
+    ) {
         if (clubId != null && roomID != null) {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)?.publishSentMessage(
                 clubId,
                 roomID,
                 ChatData(
-                    MessageType.from(roomChatMessage.type).toChatUpdateType(),
+                    messageType,
+                    RoomPrefsUtil.getUserId(),
                     roomChatMessage.senderId,
                     roomChatMessage.sender,
                     roomChatMessage.profilePic,
@@ -284,6 +287,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                         replyTo = replyToMessage?.let { ReplyMessage(
                             messageId = it.pushKey,
                             profileId = it.senderId,
+                            userId = "",
                             displayName = it.sender,
                             messageText = it.message,
                             profilePic = it.profilePic,
@@ -383,7 +387,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
             )
 
             roomChatMessage.pushKey = imageMessageKeys.first ?: ""
-            publishMessageToMQTT(roomID, clubId, roomChatMessage, replyToMessage)
+            publishMessageToMQTT(roomID, clubId, roomChatMessage, replyToMessage, ChatMessageType.IMAGE.value)
         }
     }
 
@@ -438,7 +442,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
             )
 
             roomChatMessage.pushKey = imageMessageKeys.first ?: ""
-            publishMessageToMQTT(roomID, clubId, roomChatMessage, replyToMessage)
+            publishMessageToMQTT(roomID, clubId, roomChatMessage, replyToMessage, ChatMessageType.FILE.value)
         }
     }
 
@@ -492,7 +496,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
             )
 
             roomChatMessage.pushKey = imageMessageKeys.first ?: ""
-            publishMessageToMQTT(roomID, clubId, roomChatMessage, replyToMessage)
+            publishMessageToMQTT(roomID, clubId, roomChatMessage, replyToMessage, ChatMessageType.VIDEO.value)
         }
     }
 

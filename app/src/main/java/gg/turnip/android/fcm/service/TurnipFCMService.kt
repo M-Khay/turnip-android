@@ -32,6 +32,7 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.android.util.Constants.ATTRIBUTION_ROOM_LINK
 import gg.turnip.android.util.Constants.INITIATED_AT
+import java.util.UUID
 
 class TurnipFCMService : FirebaseMessagingService() {
 
@@ -76,8 +77,12 @@ class TurnipFCMService : FirebaseMessagingService() {
             val body = message.data["description"]
             val action = message.data["action"]
             val deeplink = message.data["deepLink"]
+            val replyToMessageId = message.data["messageId"]
 
-            AnalyticsApiImpl.trackOnFirebase(applicationContext,Constants.TRACK_PN_RECEIVED, listOf(Property(ATTRIBUTION_ROOM_LINK,deeplink ?: "")))
+            AnalyticsApiImpl.trackOnFirebase(applicationContext,Constants.TRACK_PN_RECEIVED, listOf(
+                Property(ATTRIBUTION_ROOM_LINK,deeplink ?: ""),
+                Property("reply", (!replyToMessageId.isNullOrEmpty()).toString()),
+            ))
 
             val intent =  PendingIntent.getActivity(applicationContext, 0,
             getIntentForAction(deeplink, action), PendingIntent.FLAG_UPDATE_CURRENT)
@@ -105,7 +110,7 @@ class TurnipFCMService : FirebaseMessagingService() {
                 notificationBuilder.setChannelId(channelId)
             }
 
-            notificationManager.notify(1 /* ID of notification */, notificationBuilder.build())
+            notificationManager.notify(System.currentTimeMillis().toInt() /* ID of notification */, notificationBuilder.build())
 
         } catch (e: Exception) {
             Log.e(TAG, "sendNotification: ${e.localizedMessage}", e)

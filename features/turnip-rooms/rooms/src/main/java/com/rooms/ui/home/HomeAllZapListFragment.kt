@@ -1,6 +1,7 @@
 package com.rooms.ui.home
 
 import android.app.Activity
+import android.content.Intent
 import android.graphics.Canvas
 import android.os.Build
 import android.os.Bundle
@@ -36,6 +37,7 @@ import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapListForHome
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.main.RoomsListFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.signInDialog.SignInDialogFragment
@@ -252,6 +254,12 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
             }
         }
 
+    }
+
+    fun onNewIntent(intent: Intent?) {
+        intent?.let {
+            val data = intent.dataString
+        }
     }
 
     override fun onResume() {

@@ -8,6 +8,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.clubdetail.ClubMemberResponse
 import com.rooms.network.data.clubsettings.*
 import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.remote.ApiClient
@@ -39,6 +40,10 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
     private val _clubMembers: MutableLiveData<StatefulResult<RoomMembersResponse>> =
         MutableLiveData()
     val clubMembers: LiveData<StatefulResult<RoomMembersResponse>> get() = _clubMembers
+
+    private val _followMembers: MutableLiveData<StatefulResult<ClubMemberResponse>> =
+        MutableLiveData()
+    val followMembers: LiveData<StatefulResult<ClubMemberResponse>> get() = _followMembers
 
     private val _clubDeleteResponse: MutableLiveData<StatefulResult<Any>> =
         MutableLiveData()
@@ -158,7 +163,39 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
         }
     }
 
+    fun fetchFollowers(roomId: String, context: Context) {
+        scope.launch(ApiConstant.context) {
+            try {
+                val data =
+                    StatefulResponseHandler(_followMembers) {
+                        repository.getFollowers(roomId)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("fetchFollowers", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : followers")
+            }
+        }
+    }
 
+    fun fetchFollowings(id: String, context: Context) {
+        scope.launch(ApiConstant.context) {
+            try {
+                val data =
+                    StatefulResponseHandler(_followMembers) {
+                        repository.getFollowings(id)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("fetchFollowers", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : following")
+            }
+        }
+    }
 
     fun updateRole(clubId: String, userId: String, request: UpdateClubDetailsRequest) {
         scope.launch(ApiConstant.context) {

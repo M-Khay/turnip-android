@@ -86,6 +86,9 @@ object ApiConstant {
     const val GET_ALL_NOTIFICATIONS = "/api/v1/inapp"
     const val ENABLE_FEATURE = "/api/v1/users/edit_features"
 
+    const val GET_FOLLOWERS = "/api/v1/clubs/{clubId}/followers"
+    const val GET_FOLLOWING = "/api/v1/clubs/{clubId}/following"
+
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()
     }

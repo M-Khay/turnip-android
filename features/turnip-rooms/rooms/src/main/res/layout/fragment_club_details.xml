@@ -172,7 +172,7 @@
                     tools:visibility="visible" />
 
                 <LinearLayout
-                    android:id="@+id/member_count_container"
+                    android:id="@+id/followers_container"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/sixteen_dp"
@@ -201,14 +201,14 @@
                 </LinearLayout>
 
                 <LinearLayout
-                    android:id="@+id/total_visit_container"
+                    android:id="@+id/following_container"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/thirty_two_dp"
                     android:orientation="vertical"
                     android:visibility="gone"
-                    app:layout_constraintStart_toEndOf="@id/member_count_container"
-                    app:layout_constraintTop_toTopOf="@id/member_count_container"
+                    app:layout_constraintStart_toEndOf="@id/followers_container"
+                    app:layout_constraintTop_toTopOf="@id/followers_container"
                     tools:visibility="visible">
 
                     <TextView
@@ -373,7 +373,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/member_count_container"
+            app:layout_constraintTop_toBottomOf="@id/followers_container"
             app:layout_constraintVertical_bias=".4" />
 
         <include

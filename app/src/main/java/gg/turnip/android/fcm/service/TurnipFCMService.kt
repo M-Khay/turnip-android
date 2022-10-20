@@ -32,6 +32,8 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.android.util.Constants.ATTRIBUTION_ROOM_LINK
 import gg.turnip.android.util.Constants.INITIATED_AT
+import gg.turnip.streamer.data.InAppAction
+import gg.turnip.streamer.utils.Constants.ACTION
 
 class TurnipFCMService : FirebaseMessagingService() {
 
@@ -75,7 +77,7 @@ class TurnipFCMService : FirebaseMessagingService() {
             val title = message.data["title"]
             val body = message.data["description"]
             val action = message.data["action"]
-            val deeplink = message.data["deepLink"]
+            val deeplink = message.data["deepLink"] ?: message.data["zapId"] ?: message.data["profileId"] ?: ""
 
             AnalyticsApiImpl.trackOnFirebase(applicationContext,Constants.TRACK_PN_RECEIVED, listOf(Property(ATTRIBUTION_ROOM_LINK,deeplink ?: "")))
 
@@ -116,17 +118,21 @@ class TurnipFCMService : FirebaseMessagingService() {
 
     private fun getIntentForAction(deeplink: String?, action: String?) : Intent {
         val intent = Intent(applicationContext, HomeActivity::class.java)
-        if (action == "openRoom") {
+        if (action == InAppAction.OPEN_ROOM.action ||
+            action == InAppAction.OPEN_ZAP.action ||
+            action == InAppAction.OPEN_PROFILE.action) {
             intent.apply {
-                data = Uri.parse(deeplink)
+                deeplink?.let {
+                    data = Uri.parse(it)
+                }
                 setAction(Intent.ACTION_MAIN)
                 addCategory(Intent.CATEGORY_LAUNCHER)
                 putExtra(INITIATED_AT,"PN")
+                putExtra(ACTION,action)
             }
         }
         return intent
     }
-
 
     companion object {
         const val TAG = "TurnipFCMService"

@@ -174,6 +174,10 @@ class ApiClient(context: Context) {
 
     suspend fun getClubMembers(clubId: String) = apiService.getClubMembers(clubId)
 
+    suspend fun getFollowers(clubId: String) = apiService.getFollowers(clubId)
+
+    suspend fun getFollowings(clubId: String) = apiService.getFollowing(clubId)
+
     suspend fun createNewRoom(createNewRoomRequest: CreateNewRoomRequest) =
         apiService.createNewRoom(createNewRoomRequest)
 

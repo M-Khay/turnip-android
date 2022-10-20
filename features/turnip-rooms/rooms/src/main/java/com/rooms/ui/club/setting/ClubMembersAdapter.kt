@@ -9,14 +9,14 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.rooms.network.data.clubdetail.FollowMember
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.ui.main.BaseViewHolder
-import com.rooms.util.AudioRoomCommonUtils
-import kotlinx.android.synthetic.main.item_members_list_view.view.*
+import kotlinx.android.synthetic.main.item_follow_member.view.*
 
 class ClubMembersAdapter(
     val context: Context,
-    private var membersList: MutableList<RoomMemberInfo>,
+    private var membersList: MutableList<FollowMember>,
     private var isOwner: Boolean,
     private val eventListener: ClubMemberEventListener
 ) :
@@ -24,7 +24,7 @@ class ClubMembersAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
         val itemView = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_members_list_view, parent, false)
+            .inflate(R.layout.item_follow_member, parent, false)
         return ClubMemberViewHolder(itemView, context, isOwner, eventListener)
     }
 
@@ -36,7 +36,7 @@ class ClubMembersAdapter(
         return membersList.size
     }
 
-    fun updateMembersView(members: MutableList<RoomMemberInfo>) {
+    fun updateMembersView(members:List<FollowMember>) {
         membersList.clear()
         membersList.addAll(members)
         notifyDataSetChanged()
@@ -55,25 +55,10 @@ class ClubMembersAdapter(
 
 
         override fun bind(data: Any?) {
-            if (data is RoomMemberInfo) {
+            if (data is FollowMember) {
 
-                view.speaker_state.visibility = View.GONE
-
-                AudioRoomCommonUtils.setRoomDisplayName(
-                    context,
-                    data.role,
-                    data.firstName,
-                    view.tvUserName,
-                    null
-                )
-                if (AudioRoomCommonUtils.isOwner(data.role) || (!isOwner && AudioRoomCommonUtils.isAdmin(data.role))) {
-                    view.remove.visibility = View.GONE
-                } else {
-                    view.remove.setOnClickListener {
-                        listener.onOptionsClicked(user = data)
-                    }
-                }
-                Glide.with(context).load(data.profilePicUrl)
+                view.tvUserName.text = data.name
+                Glide.with(context).load(data.thumbnailUrl)
                     .error(Glide.with(context).load(R.drawable.room_member_placeholder)
                         .transform(CenterCrop(), RoundedCorners(48)))
                     .transform(CenterCrop(), RoundedCorners(48))

@@ -30,6 +30,8 @@
 
     <style name="MyBottomNavigationView" parent="TextAppearance.MaterialComponents.Caption">
         <item name="android:textSize">2sp</item>
+        <item name="android:gravity">bottom</item>
+        <item name="android:layout_gravity">bottom</item>
     </style>
 
     <!--    nomeculature -->
@@ -975,9 +977,8 @@
     <style name="Widget.BottomNavigationView" parent="Widget.Design.BottomNavigationView">
         <item name="fontFamily">@font/space_bold</item>
         <item name="android:textColor">@color/turnip_white</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_width">wrap_content</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:gravity">bottom</item>
         <item name="android:textSize">@dimen/twenty_four_dp</item>
     </style>
 

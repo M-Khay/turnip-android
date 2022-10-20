@@ -26,12 +26,15 @@
         <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/bottomNavigationMenu"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="60dp"
             app:labelVisibilityMode="labeled"
-            android:background="@color/colorPrimaryDark"
-            app:itemIconSize="44dp"
-            app:itemTextAppearanceActive="@style/Space16spWhiteBold"
-            app:itemTextAppearanceInactive="@style/Space16spWhiteBold"
+            app:itemIconSize="24dp"
+            android:paddingTop="4dp"
+            app:itemRippleColor="@null"
+            android:layout_gravity="bottom"
+            android:background="@drawable/background_bottom_navigation_view"
+            app:itemTextAppearanceActive="@style/Space12spWhiteBold"
+            app:itemTextAppearanceInactive="@style/SpaceRegular12spGreyMedium"
             app:itemTextColor="@drawable/bottom_navigation_view_text_selector"
             app:layout_constraintBottom_toBottomOf="parent"
             app:menu="@menu/bottom_nav_menu" />
@@ -40,10 +43,11 @@
             android:id="@+id/viewPager"
             android:layout_width="0dp"
             android:layout_height="0dp"
+            android:layout_marginBottom="10dp"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintBottom_toTopOf="@id/bottomNavigationMenu"
+            app:layout_constraintBottom_toBottomOf="@id/bottomNavigationMenu"
             />
 
         <androidx.fragment.app.FragmentContainerView

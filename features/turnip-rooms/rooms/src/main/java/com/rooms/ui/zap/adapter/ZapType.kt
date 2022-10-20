@@ -1,4 +1,4 @@
-package com.rooms.ui.zap.viewHolder
+package com.rooms.ui.zap.adapter
 
 enum class ZapType(var type: String, var value: Int) {
     UNKNOWN("unknown", 0),

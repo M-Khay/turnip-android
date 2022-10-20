@@ -44,6 +44,7 @@ import com.rooms.ui.club.bottomsheet.ClubSelectBottomsheet
 import com.rooms.ui.club.dialog.ClubOptionsDialog
 import com.rooms.ui.club.setting.ClubAdminDialogFragment
 import com.rooms.ui.coachmark.ClubNotificationOnboardingCoachMark
+import com.rooms.ui.zap.home.HomeAllZapListFragment
 import com.rooms.ui.inAppNotification.SuccessFloatingNotificationView
 import com.rooms.ui.main.RoomSelected
 import com.rooms.ui.main.RoomSharedViewModel

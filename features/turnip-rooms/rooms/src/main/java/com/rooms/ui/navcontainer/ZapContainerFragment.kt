@@ -11,9 +11,7 @@ import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
-import androidx.navigation.fragment.findNavController
 import com.example.rooms_ui.R
-import com.rooms.ui.home.HomeAllZapListFragment
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.data.InAppAction
 import gg.turnip.streamer.utils.Constants

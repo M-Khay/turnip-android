@@ -5,6 +5,7 @@ import android.view.ViewGroup
 import androidx.databinding.DataBindingUtil
 import com.example.rooms_ui.R
 import com.rooms.network.data.zap.ZapDetails
+import com.rooms.ui.zap.adapter.ZapType
 
 object ZapViewHolderFactory {
 

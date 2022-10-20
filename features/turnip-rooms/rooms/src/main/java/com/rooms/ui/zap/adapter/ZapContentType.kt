@@ -1,4 +1,4 @@
-package com.rooms.ui.zap.widgets
+package com.rooms.ui.zap.adapter
 
 enum class ZapContentType(val value:String) {
     VIDEO("video"),

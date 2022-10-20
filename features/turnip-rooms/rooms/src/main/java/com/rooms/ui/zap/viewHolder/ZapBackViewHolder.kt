@@ -9,7 +9,7 @@ import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapReactions
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.zap.widgets.TurnipZapbackView
-import com.rooms.ui.zap.ZapViewClickableIdentifiers
+import com.rooms.ui.zap.adapter.ZapViewClickableIdentifiers
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener

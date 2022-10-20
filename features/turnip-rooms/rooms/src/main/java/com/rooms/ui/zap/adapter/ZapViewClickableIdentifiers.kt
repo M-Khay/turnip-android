@@ -1,4 +1,4 @@
-package com.rooms.ui.zap
+package com.rooms.ui.zap.adapter
 
 enum class ZapViewClickableIdentifiers {
     PostZapBack,

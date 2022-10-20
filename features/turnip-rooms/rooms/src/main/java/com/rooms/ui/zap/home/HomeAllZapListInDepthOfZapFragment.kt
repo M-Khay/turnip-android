@@ -1,4 +1,4 @@
-package com.rooms.ui.home
+package com.rooms.ui.zap.home
 
 import android.Manifest
 import android.os.Build
@@ -26,7 +26,7 @@ import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
-import com.rooms.ui.zap.viewHolder.ZapType
+import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.util.StorageUtils
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.Success
@@ -220,7 +220,12 @@ class HomeAllZapListInDepthOfZapFragment : BaseNavFragment() {
 
     private val viewZapDepthClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            findNavController().navigate(HomeAllZapListInDepthOfZapFragmentDirections.actionHomeAllZapListInDepthOfZapFragmentSelf(data._id,AuthPrefsUtil.getPrimaryClubId()))
+            findNavController().navigate(
+                HomeAllZapListInDepthOfZapFragmentDirections.actionHomeAllZapListInDepthOfZapFragmentSelf(
+                    data._id,
+                    AuthPrefsUtil.getPrimaryClubId()
+                )
+            )
         }
     }
 

@@ -34,6 +34,7 @@ import com.google.firebase.database.DataSnapshot
 import com.rooms.network.data.zap.*
 import com.rooms.ui.views.listeners.SwipeGestureListener
 import com.rooms.ui.views.listeners.SwipeListener
+import com.rooms.ui.zap.adapter.ZapContentType
 import com.rooms.util.DateTimeUtil
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener

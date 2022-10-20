@@ -8,10 +8,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.rooms.network.data.zap.ZapBackDetails
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapReactions
-import com.rooms.ui.zap.ZapViewClickableIdentifiers
 import com.rooms.ui.zap.viewHolder.ZapBaseViewHolder
 import com.rooms.ui.zap.viewHolder.ZapHeaderViewHolder
-import com.rooms.ui.zap.viewHolder.ZapType
 import com.rooms.ui.zap.viewHolder.ZapViewHolderFactory
 import gg.turnip.streamer.utils.Log
 

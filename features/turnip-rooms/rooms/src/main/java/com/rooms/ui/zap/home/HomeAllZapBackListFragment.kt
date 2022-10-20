@@ -1,4 +1,4 @@
-package com.rooms.ui.home
+package com.rooms.ui.zap.home
 
 import android.app.Activity
 import android.os.Bundle
@@ -36,7 +36,7 @@ import com.rooms.ui.zap.adapter.OnZapReactionClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
-import com.rooms.ui.zap.viewHolder.ZapType
+import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.ui.zap.zapBack.AllZapBackListViewModel
 import com.rooms.util.StorageUtils
 import gg.turnip.auth.util.AuthPrefsUtil

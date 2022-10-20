@@ -22,8 +22,7 @@ import com.example.rooms_ui.R
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.home.HomeZapSharedViewModel
-import com.rooms.ui.navcontainer.ZapContainerFragment
+import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
@@ -32,7 +31,7 @@ import com.rooms.ui.zap.adapter.OnZapReactionClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
-import com.rooms.ui.zap.viewHolder.ZapType
+import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.util.StorageUtils
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.Success
@@ -40,7 +39,6 @@ import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.rvZaps
-import kotlinx.android.synthetic.main.fragment_zap.*
 import okhttp3.ResponseBody
 
 class AllZapBackListFragment : BaseNavFragment() {

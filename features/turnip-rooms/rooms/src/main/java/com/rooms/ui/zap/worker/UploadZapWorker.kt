@@ -16,7 +16,7 @@ import com.example.rooms_ui.R
 import com.rooms.network.data.zap.*
 import com.rooms.network.remote.ApiClient
 import com.rooms.ui.zap.ZapEventTrackerHelper
-import com.rooms.ui.zap.viewHolder.ZapType
+import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.util.RoomMediaUtil
 import com.rooms.worker.FileDownloadWorker
 import gg.turnip.streamer.network.remote.ResponseHandler
@@ -229,7 +229,8 @@ class UploadZapWorker(
         ).handleResponse(context)
         val data = zapBackResponse as PostZapBackResponse
         val zapBackDetails = data.data as ZapBackDetails
-        zapEventTrackerHelper?.trackPostNewZap(zapBackDetails._id,ZapType.ZAPBACK.toString(),zapBackDetails.parentZapId)
+        zapEventTrackerHelper?.trackPostNewZap(zapBackDetails._id,
+            ZapType.ZAPBACK.toString(),zapBackDetails.parentZapId)
 
         finalWorkUpdate = workDataOf(ARG_PROGRESS to 100, POSTED_ZAP_ID to data.data._id)
         finalWorkUpdate?.let {
@@ -246,7 +247,7 @@ class UploadZapWorker(
             )
         ).handleResponse(context)
         val data = postZapResponse as PostNewZapResponse
-        zapEventTrackerHelper?.trackPostNewZap(data.data._id,ZapType.ORIGINAL.toString(),null)
+        zapEventTrackerHelper?.trackPostNewZap(data.data._id, ZapType.ORIGINAL.toString(),null)
 
         finalWorkUpdate =
             workDataOf(ARG_PROGRESS to 100, POSTED_ZAP_ID to data.data._id)

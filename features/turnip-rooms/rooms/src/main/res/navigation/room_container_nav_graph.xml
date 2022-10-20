@@ -391,7 +391,7 @@
 
     <fragment
         android:id="@+id/homeAllZapBackListFragment"
-        android:name="com.rooms.ui.home.HomeAllZapBackListFragment"
+        android:name="com.rooms.ui.zap.home.HomeAllZapBackListFragment"
         android:label="HomeAllZapBackListFragment" >
 
         <argument

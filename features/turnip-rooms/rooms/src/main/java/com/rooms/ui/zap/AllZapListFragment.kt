@@ -27,9 +27,8 @@ import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.club.ClubDetailsFragment
 import com.rooms.ui.club.ClubDetailsViewModel
-import com.rooms.ui.home.HomeZapSharedViewModel
+import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType.PROFILE
 import com.rooms.ui.zap.adapter.OnItemClickListener
@@ -37,7 +36,7 @@ import com.rooms.ui.zap.adapter.OnZapReactionClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
-import com.rooms.ui.zap.viewHolder.ZapType
+import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.util.StorageUtils
@@ -48,10 +47,7 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
-import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.viewHolder.ZapBackViewHolder
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
-import kotlinx.android.synthetic.main.fragment_zap.*
 import kotlinx.android.synthetic.main.fragment_zap.createZapFAB
 import kotlinx.android.synthetic.main.fragment_zap.rvZaps
 import okhttp3.ResponseBody

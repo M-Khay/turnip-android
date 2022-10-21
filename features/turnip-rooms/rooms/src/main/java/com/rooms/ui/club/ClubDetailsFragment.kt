@@ -568,6 +568,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             following_container.setOnClickListener {
                 navigateToClubMembers(true)
             }
+
+            followers_container.setOnClickListener {
+                navigateToClubMembers(false)
+            }
         }
     }
 

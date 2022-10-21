@@ -5,8 +5,8 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -15,14 +15,11 @@ import com.rooms.network.data.clubdetail.ClubMemberResponse
 import com.rooms.network.data.clubdetail.FollowMember
 import com.rooms.network.data.clubdetail.FollowersListItem
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
-import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.club.ClubDetailsViewModel
-import com.rooms.ui.settings.ClubOptionsBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
-import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_club_members.*
 
@@ -33,6 +30,10 @@ class ClubMembersFragment : BaseNavFragment() {
     private var mMembersViewAdapter: ClubMembersAdapter? = null
     private var followMembers : FollowersListItem? = null
     private val args : ClubMembersFragmentArgs by navArgs()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -50,34 +51,32 @@ class ClubMembersFragment : BaseNavFragment() {
 
         textView11.text = if (args.showFollowing) getString(R.string.following) else getString(R.string.followers)
 
-        if (args.showFollowing) {
-            viewModel.fetchFollowings(args.clubId,requireContext())
-        } else {
-            viewModel.fetchFollowers(args.clubId, requireContext())
-        }
-        //viewModel.fetchMemberList(args.clubId,requireContext())
-
         wireObservers()
-        populateMembers()
+
+        if (args.showFollowing) {
+            viewModel.fetchFollowings(args.clubId,0, requireContext())
+        } else {
+            viewModel.fetchFollowers(args.clubId, 0, requireContext())
+        }
     }
 
     private fun wireObservers() {
 
         viewModel.memberRemoveResponse.observe(
-            viewLifecycleOwner,
-            Observer<StatefulResult<Any>> { state ->
-                when (state) {
-                    is Success<Any> -> {
-                        viewModel.fetchMemberList(args.clubId,requireContext())
-                    }
-                    is Loading -> {
-                        Log.d(RoomSettingsFragment.TAG, "member remove Loading ")
-                    }
-                    is Failed -> {
-                        Log.d(RoomSettingsFragment.TAG,"error api failed")
-                    }
+            viewLifecycleOwner
+        ) { state ->
+            when (state) {
+                is Success<Any> -> {
+                    viewModel.fetchMemberList(args.clubId, requireContext())
                 }
-            })
+                is Loading -> {
+                    Log.d(RoomSettingsFragment.TAG, "member remove Loading ")
+                }
+                is Failed -> {
+                    Log.d(RoomSettingsFragment.TAG, "error api failed")
+                }
+            }
+        }
 
 
         viewModel.followMembers.observe(viewLifecycleOwner) {
@@ -100,9 +99,8 @@ class ClubMembersFragment : BaseNavFragment() {
                 requireContext(), getMembers(),args.isOwner,object :
 
                     ClubMembersAdapter.ClubMemberEventListener{
-                    override fun onOptionsClicked(user: RoomMemberInfo) {
-                        val dialog = ClubOptionsBottomSheet.newInstance(user,args.isOwner)
-                        dialog.show(childFragmentManager, "club_option_bottom_sheet")
+                    override fun onItemClicked(user: FollowMember) {
+                        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to user._id))
                     }
                 }
             )
@@ -114,7 +112,7 @@ class ClubMembersFragment : BaseNavFragment() {
 
     private fun getMembers(): MutableList<FollowMember> {
         val list : MutableList<FollowMember> = mutableListOf()
-        followMembers?.following?.let {
+        followMembers?.profiles?.let {
             it.forEach { member ->
                 list.add(member)
             }

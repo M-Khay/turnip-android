@@ -43,7 +43,7 @@ class ClubMembersAdapter(
     }
 
     interface ClubMemberEventListener {
-        fun onOptionsClicked(user: RoomMemberInfo)
+        fun onItemClicked(user: FollowMember)
     }
 
     class ClubMemberViewHolder(
@@ -63,6 +63,9 @@ class ClubMembersAdapter(
                         .transform(CenterCrop(), RoundedCorners(48)))
                     .transform(CenterCrop(), RoundedCorners(48))
                     .into(view.display_pic)
+                itemView.setOnClickListener {
+                    listener.onItemClicked(data)
+                }
             }
         }
     }

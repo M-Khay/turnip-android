@@ -467,11 +467,15 @@ interface ApiService {
     @GET(ApiConstant.GET_FOLLOWERS)
     suspend fun getFollowers(
         @Path("clubId") clubId: String,
+        @Query("page") index: Int,
+        @Query("limit") limit: Int = 100
     ): Response<ClubMemberResponse>
 
     @GET(ApiConstant.GET_FOLLOWING)
     suspend fun getFollowing(
         @Path("clubId") clubId: String,
+        @Query("page") index: Int,
+        @Query("limit") limit: Int = 100
     ): Response<ClubMemberResponse>
 }
 

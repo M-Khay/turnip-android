@@ -6,7 +6,6 @@ import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.viewModelScope
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubdetail.ClubMemberResponse
 import com.rooms.network.data.clubsettings.*
@@ -14,8 +13,6 @@ import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.remote.ApiClient
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
-import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
 import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
@@ -23,7 +20,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import java.io.File
 import kotlin.coroutines.CoroutineContext
 
 class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context) {
@@ -163,12 +159,12 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
         }
     }
 
-    fun fetchFollowers(roomId: String, context: Context) {
+    fun fetchFollowers(roomId: String, index : Int, context: Context) {
         scope.launch(ApiConstant.context) {
             try {
                 val data =
                     StatefulResponseHandler(_followMembers) {
-                        repository.getFollowers(roomId)
+                        repository.getFollowers(roomId,index)
                     }.handleResponse(
                         context
                     )
@@ -180,12 +176,12 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
         }
     }
 
-    fun fetchFollowings(id: String, context: Context) {
+    fun fetchFollowings(id: String, index : Int, context: Context) {
         scope.launch(ApiConstant.context) {
             try {
                 val data =
                     StatefulResponseHandler(_followMembers) {
-                        repository.getFollowings(id)
+                        repository.getFollowings(id,index)
                     }.handleResponse(
                         context
                     )

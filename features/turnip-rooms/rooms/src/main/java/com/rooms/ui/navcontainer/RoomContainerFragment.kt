@@ -13,6 +13,7 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import com.example.rooms_ui.R
+import com.rooms.appState.RoomLifecycleObserver
 import com.rooms.service.RoomService
 import com.rooms.ui.main.RoomsListFragment
 import com.rooms.ui.main.RoomsListFragmentDirections
@@ -35,6 +36,12 @@ class RoomContainerFragment : Fragment(), ActivityCompat.OnRequestPermissionsRes
     private val viewModel: StreamerSharedViewModel by activityViewModels()
     private var mNavController: NavController? = null
     var navHostFragment : NavHostFragment? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        lifecycle.addObserver(RoomLifecycleObserver(requireContext()))
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?

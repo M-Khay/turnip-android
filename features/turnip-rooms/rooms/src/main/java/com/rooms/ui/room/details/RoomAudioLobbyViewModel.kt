@@ -236,6 +236,7 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
 
         override fun messageArrived(topic: String?, message: MqttMessage?) {
 
+            Log.d(TAG, "messageArrived: $message")
             try {
                 val messageData = message.toString()
                 val data = Gson().fromJson(messageData, ReactionsDataReceived::class.java)

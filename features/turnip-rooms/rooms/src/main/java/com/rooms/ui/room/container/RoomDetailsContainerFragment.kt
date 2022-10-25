@@ -86,6 +86,7 @@ import kotlinx.android.synthetic.main.fragment_room_details_container.*
 import kotlinx.android.synthetic.main.internal_notification_view.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 
@@ -557,6 +558,12 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             }
         }
 
+        lifecycleScope.launchWhenStarted {
+            roomDetailsContainerViewModel.onlineMemberCount.collectLatest { onlineMembers ->
+                member_online.text = "$onlineMembers here"
+            }
+        }
+
     }
 
     private fun showRoomInfoOnce() {
@@ -568,6 +575,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             leave.visibility = View.GONE
             room_ended_tv.visibility = View.VISIBLE
             member_count.visibility = View.GONE
+            member_online.visibility = View.GONE
         } else {
             //leave.visibility = if (roomInfo?.roomType == RoomType.CHAT.value) View.GONE else View.VISIBLE
         }
@@ -646,7 +654,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 } else {
                     leave.visibility = View.GONE
                 }
-                dot.visibility = if (roomInfo?.isRoomEnded() == true) View.VISIBLE else View.GONE
+//                dot.visibility = if (roomInfo?.isRoomEnded() == true) View.VISIBLE else View.GONE
             }
             roomDetailsFragmentList.add(RoomChatFragment.newInstance(mRoomDetailsArgs))
 
@@ -820,6 +828,10 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
         if (roomInfo?.roomType == RoomType.CHAT.value) {
             member_count.visibility = View.GONE
+            member_online.visibility = View.VISIBLE
+        } else {
+            member_count.visibility = View.VISIBLE
+            member_online.visibility = View.GONE
         }
     }
 

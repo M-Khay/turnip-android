@@ -58,6 +58,7 @@ class MQTTClient {
             try {
                 connect(userName,token,callback, object : IMqttActionListener {
                     override fun onSuccess(asyncActionToken: IMqttToken?) {
+                        Log.e(TAG, "onSuccess: subscribe: $topic" )
                         subscribeOnConnected(topic)
                     }
 
@@ -108,6 +109,7 @@ class MQTTClient {
             message.payload = msg.toByteArray()
             message.qos = qos
             message.isRetained = retained
+            Log.d(TAG, "Publish: topic: $topic, data: ${msg}")
             client?.publish(topic, message)
         } catch (e: MqttException) {
             e.printStackTrace()

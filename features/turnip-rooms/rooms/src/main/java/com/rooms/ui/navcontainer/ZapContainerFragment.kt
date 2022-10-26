@@ -49,7 +49,7 @@ class ZapContainerFragment(val feedType: ZapFeedType) : Fragment() {
                     {navController?.navigate(R.id.clubDetailsFragment, bundleOf("clubId" to it))},1000
                 )
             }
-        } else if (intent?.getStringExtra(Constants.ACTION) == InAppAction.OPEN_PROFILE.action) {
+        } else if (intent?.getStringExtra(Constants.ACTION) == InAppAction.OPEN_ZAP.action) {
             intent.dataString?.let {
                 Handler(Looper.getMainLooper()).postDelayed(
                     {navController?.navigate(R.id.allZapBackListFragment, bundleOf("zapId" to it))},1000

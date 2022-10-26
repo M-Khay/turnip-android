@@ -12,7 +12,8 @@ import java.util.concurrent.ConcurrentHashMap
 abstract class ZapBaseViewHolder(viewDataBinding: ViewDataBinding) :
     RecyclerView.ViewHolder(viewDataBinding.root) {
 
-    var clickableViewMap: MutableMap<String, View> = ConcurrentHashMap()
+    //list for multiple views to have same listener/action
+    var clickableViewMap: MutableMap<String, Any> = ConcurrentHashMap()
 
     abstract fun getZapView(): View
     abstract fun pauseVideo()

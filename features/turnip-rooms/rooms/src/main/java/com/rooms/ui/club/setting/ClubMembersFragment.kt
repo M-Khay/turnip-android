@@ -31,10 +31,6 @@ class ClubMembersFragment : BaseNavFragment() {
     private var followMembers : FollowersListItem? = null
     private val args : ClubMembersFragmentArgs by navArgs()
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-    }
-
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -46,11 +42,9 @@ class ClubMembersFragment : BaseNavFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        members_recycler_view.layoutManager = LinearLayoutManager(requireContext())
+        initAdapter()
         back_icon.setOnClickListener { findNavController().popBackStack() }
-
         textView11.text = if (args.showFollowing) getString(R.string.following) else getString(R.string.followers)
-
         wireObservers()
 
         if (args.showFollowing) {
@@ -58,6 +52,20 @@ class ClubMembersFragment : BaseNavFragment() {
         } else {
             viewModel.fetchFollowers(args.clubId, 0, requireContext())
         }
+    }
+
+    private fun initAdapter() {
+        members_recycler_view.layoutManager = LinearLayoutManager(requireContext())
+        mMembersViewAdapter = ClubMembersAdapter(
+            requireContext(), mutableListOf() ,args.isOwner,object :
+
+                ClubMembersAdapter.ClubMemberEventListener{
+                override fun onItemClicked(user: FollowMember) {
+                    findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to user._id))
+                }
+            }
+        )
+        members_recycler_view.adapter = mMembersViewAdapter
     }
 
     private fun wireObservers() {
@@ -94,20 +102,7 @@ class ClubMembersFragment : BaseNavFragment() {
     }
 
     private fun populateMembers() {
-        if (mMembersViewAdapter == null) {
-            mMembersViewAdapter = ClubMembersAdapter(
-                requireContext(), getMembers(),args.isOwner,object :
-
-                    ClubMembersAdapter.ClubMemberEventListener{
-                    override fun onItemClicked(user: FollowMember) {
-                        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to user._id))
-                    }
-                }
-            )
-            members_recycler_view.adapter = mMembersViewAdapter
-        } else {
-            mMembersViewAdapter?.updateMembersView(getMembers())
-        }
+        mMembersViewAdapter?.updateMembersView(getMembers())
     }
 
     private fun getMembers(): MutableList<FollowMember> {

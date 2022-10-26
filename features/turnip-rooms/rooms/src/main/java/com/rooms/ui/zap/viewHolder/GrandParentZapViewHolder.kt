@@ -19,9 +19,8 @@ class GrandParentZapViewHolder(viewDataBinding: ViewDataBinding) :
     val rootView: TurnipGrandParentZapView = binding.root as TurnipGrandParentZapView
 
     init {
-//        clickableViewMap.
         clickableViewMap[ZapViewClickableIdentifiers.ViewZapBack.name] = rootView.parentZapContainer
-        clickableViewMap[ZapViewClickableIdentifiers.ViewProfile.name] = rootView.userImage
+        clickableViewMap[ZapViewClickableIdentifiers.ViewProfile.name] = listOf(rootView.userImage,rootView.name)
     }
 
 

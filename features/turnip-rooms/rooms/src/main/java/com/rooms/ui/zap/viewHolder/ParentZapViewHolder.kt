@@ -15,6 +15,9 @@ import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
 import kotlinx.android.synthetic.main.tp_parent_zap_view.view.*
+import kotlinx.android.synthetic.main.tp_parent_zap_view.view.name
+import kotlinx.android.synthetic.main.tp_parent_zap_view.view.userImage
+import kotlinx.android.synthetic.main.turnip_grand_parent_zap_view.view.*
 
 class ParentZapViewHolder(viewDataBinding: ViewDataBinding) :
     ZapBaseViewHolder(viewDataBinding) {
@@ -26,7 +29,7 @@ class ParentZapViewHolder(viewDataBinding: ViewDataBinding) :
     init {
         clickableViewMap[ZapViewClickableIdentifiers.PostZapBack.name] = rootView.zap_back
         clickableViewMap[ZapViewClickableIdentifiers.ViewZapBack.name] = rootView.zapContainer
-        clickableViewMap[ZapViewClickableIdentifiers.ViewProfile.name] = rootView.userImage
+        clickableViewMap[ZapViewClickableIdentifiers.ViewProfile.name] = listOf(rootView.userImage,rootView.name)
         clickableViewMap[ZapViewClickableIdentifiers.ViewZapOptions.name] =
             rootView.deleteZapContainer
         emojiReactionListView = rootView.rvZapEmojiReactionList

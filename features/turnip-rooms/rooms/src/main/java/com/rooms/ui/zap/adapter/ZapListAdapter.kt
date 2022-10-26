@@ -37,60 +37,87 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
         )
         val views = viewHolderOriginal.clickableViewMap
         for ((identifier, value) in views) {
-            value.setOnClickListener { view ->
-                val zapPosition = viewHolderOriginal.adapterPosition
-                if (zapPosition != RecyclerView.NO_POSITION) {
-                    if (zapBackClickListener != null && identifier == ZapViewClickableIdentifiers.PostZapBack.name) {
-                        zapBackClickListener?.onItemClick(
-                            view,
-                            zapPosition,
-                            getItem(zapPosition)
-                        )
-                    }
-                    if (viewZapBackClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapBack.name) {
-                        viewZapBackClickListener?.onItemClick(
-                            view,
-                            zapPosition,
-                            getItem(zapPosition)
-                        )
-                    }
-                    if (viewOriginalZapListener != null && identifier == ZapViewClickableIdentifiers.ViewOriginal.name) {
-                        if (getItem(zapPosition) is ZapBackDetails) {
-
-                            val item = (getItem(zapPosition) as ZapBackDetails).parents?.get(0)
-                            item?.let {
-                                viewOriginalZapListener?.onItemClick(
-                                    view,
-                                    zapPosition,
-                                    item
-                                )
-                            }
-                        }
-                    }
-                    if (viewZapBackClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapOptions.name) {
-                        viewZapOptionsClickListener?.onItemClick(
-                            view,
-                            zapPosition,
-                            getItem(zapPosition)
-                        )
-                    }
-
-                    if (viewZapDepthClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapDepth.name) {
-                        viewZapDepthClickListener?.onItemClick(
-                            view,
-                            zapPosition,
-
-                            getItem(zapPosition)
-                        )
-                    }
-                    if (viewZapDepthClickListener != null && identifier == ZapViewClickableIdentifiers.ViewProfile.name) {
-                        openProfileClickListener?.onItemClick(view,zapPosition,getItem(zapPosition).profileId)
+            if (value is View) {
+                setClickListenerForViewItem(value, viewHolderOriginal, identifier)
+            } else if (value is List<*>) {
+                value.forEach {  listItem ->
+                    if (listItem is View) {
+                        setClickListenerForViewItem(listItem, viewHolderOriginal, identifier)
                     }
                 }
             }
 
         }
         return viewHolderOriginal
+    }
+
+    private fun setClickListenerForViewItem(
+        value: View,
+        viewHolderOriginal: ZapBaseViewHolder,
+        identifier: String
+    ) {
+        value.setOnClickListener { view ->
+            val zapPosition = viewHolderOriginal.adapterPosition
+            if (zapPosition != RecyclerView.NO_POSITION) {
+                if (zapBackClickListener != null && identifier == ZapViewClickableIdentifiers.PostZapBack.name) {
+                    zapBackClickListener?.onItemClick(
+                        view,
+                        zapPosition,
+                        getItem(zapPosition)
+                    )
+                }
+                if (viewZapBackClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapBack.name) {
+                    viewZapBackClickListener?.onItemClick(
+                        view,
+                        zapPosition,
+                        getItem(zapPosition)
+                    )
+                }
+                if (viewOriginalZapListener != null && identifier == ZapViewClickableIdentifiers.ViewOriginal.name) {
+                    if (getItem(zapPosition) is ZapBackDetails) {
+
+                        val item = (getItem(zapPosition) as ZapBackDetails).parents?.get(0)
+                        item?.let {
+                            viewOriginalZapListener?.onItemClick(
+                                view,
+                                zapPosition,
+                                item
+                            )
+                        }
+                    }
+                }
+                if (viewZapBackClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapOptions.name) {
+                    viewZapOptionsClickListener?.onItemClick(
+                        view,
+                        zapPosition,
+                        getItem(zapPosition)
+                    )
+                }
+
+                if (viewZapDepthClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapDepth.name) {
+                    viewZapDepthClickListener?.onItemClick(
+                        view,
+                        zapPosition,
+
+                        getItem(zapPosition)
+                    )
+                }
+                if (viewZapDepthClickListener != null && identifier == ZapViewClickableIdentifiers.ViewProfile.name) {
+                    openProfileClickListener?.onItemClick(
+                        view,
+                        zapPosition,
+                        getItem(zapPosition).profileId
+                    )
+                }
+                if (viewZapDepthClickListener != null && identifier == ZapViewClickableIdentifiers.ViewParentProfile.name) {
+                    val item = getItem(zapPosition)
+                    (item as? ZapBackDetails)?.parents?.get(0)?.profileId?.let {
+                        openProfileClickListener?.onItemClick(view, zapPosition, it)
+                    }
+
+                }
+            }
+        }
     }
 
 
@@ -210,12 +237,11 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
     // Everytime we come to zaps home page we make api call but its not necessary that newly fetched zap list will be shown to user, for example
     // if the user goes inside some zaps to view zapbacks and come back to home page, older zap list will be shown.
     fun setFreshZapList(zapList: List<ZapDetails>, forceRefresh: Boolean = false): Boolean {
-            this.zapList.clear()
-            this.zapList.addAll(zapList)
-            notifyDataSetChanged()
-            return true
+        this.zapList.clear()
+        this.zapList.addAll(zapList)
+        notifyDataSetChanged()
+        return true
     }
-
 
 
     fun addNextPageZapList(zapList: List<ZapDetails>) {

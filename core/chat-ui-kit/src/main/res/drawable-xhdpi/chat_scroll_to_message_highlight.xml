@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+<animation-list xmlns:android="http://schemas.android.com/apk/res/android"
+    android:oneshot="true">
+    <item android:drawable="@drawable/chat_bubble_background_grey_black" android:duration="300" />
+    <item android:drawable="@drawable/chat_bubble_background_turnip_brand_mono_darkest" android:duration="800" />
+    <item android:drawable="@drawable/chat_bubble_background_grey_black" android:duration="300" />
+</animation-list>-->
+
+<transition xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/chat_bubble_background_turnip_brand_mono_darkest" />
+    <item android:drawable="@drawable/chat_bubble_background_grey_black" />
+</transition>

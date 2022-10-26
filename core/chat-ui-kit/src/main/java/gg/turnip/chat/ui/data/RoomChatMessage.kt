@@ -30,7 +30,8 @@ data class RoomChatMessage(
     val reactions: HashMap<String,Int>? = null,
     var userReaction : HashMap<String,UserReactionValue>? = null,
     var replyToMessageId: String? = null,
-    var replyToMessage : RoomChatMessage? = null
+    var replyToMessage : RoomChatMessage? = null,
+    var highlightMessage: Boolean = false
 ) : Serializable
 
 

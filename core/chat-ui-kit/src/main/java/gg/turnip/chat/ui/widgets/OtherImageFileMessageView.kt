@@ -3,6 +3,7 @@ package gg.turnip.chat.ui.widgets
 import android.app.Activity
 import android.content.Context
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.TransitionDrawable
 import android.os.Build
 import android.os.Looper
 import android.util.AttributeSet
@@ -98,9 +99,18 @@ class OtherImageFileMessageView @JvmOverloads constructor(
             layoutParams.topMargin = MessageCommonUtil.dpFormat(context,4)
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                binding!!.sentImageContainer.background = context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
-                binding!!.ivSentImage.background = context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
-                binding!!.ivThumbnailIcon.background = context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
+                binding!!.sentImageContainer.background =
+                    if (message.highlightMessage) context.getDrawable(R.drawable.chat_scroll_to_message_rounded_highlight) else context.getDrawable(
+                        R.drawable.background_rounded_corner_10dp_gray_black
+                    )
+                binding!!.ivSentImage.background =
+                    if (message.highlightMessage) context.getDrawable(R.drawable.chat_scroll_to_message_rounded_highlight) else context.getDrawable(
+                        R.drawable.background_rounded_corner_10dp_gray_black
+                    )
+                binding!!.ivThumbnailIcon.background =
+                    if (message.highlightMessage) context.getDrawable(R.drawable.chat_scroll_to_message_rounded_highlight) else context.getDrawable(
+                        R.drawable.background_rounded_corner_10dp_gray_black
+                    )
 
                 if(!message.replyToMessageId.isNullOrEmpty()) {
                     binding!!.replyToMessageView.background = context.getDrawable(R.drawable.chat_reply_bubble_background_black_with_grey_border_rounded)
@@ -114,16 +124,25 @@ class OtherImageFileMessageView @JvmOverloads constructor(
             layoutParams.topMargin = MessageCommonUtil.dpFormat(context,12)
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                binding!!.sentImageContainer.background = context.getDrawable(R.drawable.chat_bubble_background_grey_black)
-                binding!!.ivSentImage.background = context.getDrawable(R.drawable.chat_bubble_background_grey_black)
-                binding!!.ivThumbnailIcon.background = context.getDrawable(R.drawable.chat_bubble_background_grey_black)
+                binding!!.sentImageContainer.background = if(message.highlightMessage) context.getDrawable(R.drawable.chat_scroll_to_message_highlight) else context.getDrawable(R.drawable.chat_bubble_background_grey_black)
+                binding!!.ivSentImage.background = if (message.highlightMessage) context.getDrawable(R.drawable.chat_scroll_to_message_rounded_highlight) else context.getDrawable(R.drawable.chat_bubble_background_grey_black)
+                binding!!.ivThumbnailIcon.background = if (message.highlightMessage) context.getDrawable(R.drawable.chat_scroll_to_message_rounded_highlight) else context.getDrawable(R.drawable.chat_bubble_background_grey_black)
 
                 if(!message.replyToMessageId.isNullOrEmpty()) {
                     binding!!.replyToMessageView.background = context.getDrawable(R.drawable.chat_reply_bubble_background_black_with_grey_border)
 
-                    binding!!.sentImageContainer.background = context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
-                    binding!!.ivSentImage.background = context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
-                    binding!!.ivThumbnailIcon.background = context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
+                    binding!!.sentImageContainer.background =
+                        if (message.highlightMessage) context.getDrawable(R.drawable.chat_scroll_to_message_rounded_highlight) else context.getDrawable(
+                            R.drawable.background_rounded_corner_10dp_gray_black
+                        )
+                    binding!!.ivSentImage.background =
+                        if (message.highlightMessage) context.getDrawable(R.drawable.chat_scroll_to_message_rounded_highlight) else context.getDrawable(
+                            R.drawable.background_rounded_corner_10dp_gray_black
+                        )
+                    binding!!.ivThumbnailIcon.background =
+                        if (message.highlightMessage) context.getDrawable(R.drawable.chat_scroll_to_message_rounded_highlight) else context.getDrawable(
+                            R.drawable.background_rounded_corner_10dp_gray_black
+                        )
                 }
             }
         }
@@ -226,7 +245,23 @@ class OtherImageFileMessageView @JvmOverloads constructor(
         binding!!.timeStamp.text = DateTimeUtil.getChatMessageTimeStamp(message.clientTimestamp)
         binding!!.rvEmojiReactionList.visibility = if(message?.reactions != null ) View.VISIBLE else View.GONE
 
+        animateHighLight(message.highlightMessage)
+    }
 
+    private fun animateHighLight(animate: Boolean) {
+        if (animate) {
+            Log.d(OtherUserMessageView.TAG, "Animation started")
+            /*val animationDrawable = binding!!.message.background as AnimationDrawable
+            animationDrawable.start()*/
+            val transitionDrawable = binding!!.sentImageContainer.background as TransitionDrawable
+            val transitionDrawable2 = binding!!.ivSentImage.background as TransitionDrawable
+            val transitionDrawable3 = binding!!.ivThumbnailIcon.background as TransitionDrawable
+            postDelayed({
+                transitionDrawable.startTransition(800)
+                transitionDrawable2.startTransition(800)
+                transitionDrawable3.startTransition(800)
+            }, 300)
+        }
     }
 
     private val imageDataValueEventListener: ValueEventListener = object : ValueEventListener {

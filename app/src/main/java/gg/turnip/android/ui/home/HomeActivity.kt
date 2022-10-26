@@ -1,18 +1,15 @@
 package gg.turnip.android.ui.home
 
+import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.provider.Settings
 import android.view.View
-import android.widget.ImageView
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.get
 import androidx.lifecycle.Observer
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.android.gms.tasks.OnFailureListener
@@ -23,22 +20,16 @@ import com.google.gson.Gson
 import com.rooms.impl.TurnipRoomAPI
 import com.rooms.network.remote.data.MeData
 import com.rooms.network.remote.data.MeResponse
-import com.rooms.service.RoomService
 import com.rooms.ui.navcontainer.RoomContainerFragment
-import com.rooms.util.AudioRoomCommonUtils
-import com.skydoves.balloon.balloon
-import gg.turnip.analytics.AnalyticsApi
+import com.rooms.ui.navcontainer.ZapContainerFragment
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.android.R
 import gg.turnip.android.`attribution-partner`.AttributionApi
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
-import gg.turnip.android.util.Constants.ATTRIBUTION_ROOM_LINK
 import gg.turnip.android.util.Constants.FCM_TOKEN
 import gg.turnip.api.StreamerApi
-import gg.turnip.android.util.Constants.INITIATED_AT
-import gg.turnip.android.util.Constants.TRACK_PN_CLICK
 import gg.turnip.android.util.Constants.ZAP_CLICK_EXPLORE_TAB
 import gg.turnip.android.util.Constants.ZAP_CLICK_FRIENDS_TAB
 import gg.turnip.app.update.AppUpdateApi
@@ -55,10 +46,12 @@ import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.data.InAppAction
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.*
+import gg.turnip.streamer.utils.Constants.ACTION
 import kotlinx.android.synthetic.main.activity_main.*
 import okhttp3.ResponseBody
 import org.json.JSONObject
@@ -70,6 +63,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
     private var appUpdateType: UpdateType = UpdateType.APP_STORE
     private var firebaseToken: String? = null
+    private var fragmentsAdapter : HomeActivityAdapter? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -96,16 +90,16 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                     viewPager.setCurrentItem(1, false)
                     return@setOnNavigationItemSelectedListener true
                 }
-//
-//                R.id.navigation_room -> {
-//                    viewPager.setCurrentItem(2, false)
-//                    return@setOnNavigationItemSelectedListener true
-//
-//                }
-//                R.id.navigation_streamer -> {
-//                    viewPager.setCurrentItem(3, false)
-//                    return@setOnNavigationItemSelectedListener true
-//                }
+
+                R.id.navigation_room -> {
+                    viewPager.setCurrentItem(2, false)
+                    return@setOnNavigationItemSelectedListener true
+
+                }
+                R.id.navigation_streamer -> {
+                    viewPager.setCurrentItem(3, false)
+                    return@setOnNavigationItemSelectedListener true
+                }
             }
             false
         }
@@ -132,17 +126,15 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     }
 
     private fun trackClickZapFriendsFeed() {
-        val properties = listOf<Property>(
+        val properties = listOf(
             Property("profile", AuthPrefsUtil.getProfileId()),
             Property("user", AuthPrefsUtil.getUserId()),
-
         )
         val mixPanelTrackerProperties = JSONObject()
         mixPanelTrackerProperties.put("profile", AuthPrefsUtil.getProfileId())
         mixPanelTrackerProperties.put("user", AuthPrefsUtil.getUserId())
         AnalyticsApiImpl.trackOnFirebase(applicationContext, ZAP_CLICK_FRIENDS_TAB,properties)
         AnalyticsApiImpl.trackOnMixpanel( ZAP_CLICK_FRIENDS_TAB, mixPanelTrackerProperties)
-
     }
 
     private fun trackClickZapExploreFeed() {
@@ -272,6 +264,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                     Prefs.putString(FCM_TOKEN, firebaseToken ?: "")
                     viewModel.syncFirebaseToken.postValue(null)
                 }
+                else -> {}
             }
         })
     }
@@ -289,6 +282,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             is Failed -> {
                 hideShowLoader(false)
             }
+            else -> {}
         }
     }
 
@@ -310,7 +304,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         Prefs.putString(Constants.USER_ID, userId)
         Prefs.putString(Constants.FIRST_NAME, userData.firstName ?: "")
         Prefs.putString(Constants.LAST_NAME, userData.lastName ?: "")
-        Prefs.putString(Constants.USER_NAME, userData.firstName + " " + userData.lastName ?: "")
+        Prefs.putString(Constants.USER_NAME, (userData.firstName + " " + userData.lastName))
         Prefs.putString(Constants.PROFILE_PIC, userData.profilePicUrl ?: "")
         Prefs.putString(Constants.EMAIL, userData.email ?: "")
         Prefs.putBoolean(Constants.NEW_USER, userData.newUser)
@@ -348,69 +342,36 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         }
     }
 
+    @SuppressLint("MissingSuperCall")
     override fun onNewIntent(intent: Intent?) {
+        val action : String? = intent?.getStringExtra(ACTION)
+        action.let {
+            when(it) {
+                InAppAction.OPEN_ROOM.action -> {
+                    if (bottomNavigationMenu.selectedItemId != R.id.navigation_room) {
+                        bottomNavigationMenu.selectedItemId = R.id.navigation_room
+                    }
+
+                        supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
+                            ?.run {
+                                (this as? RoomContainerFragment)?.onNewIntent(intent)
+                            }
+                }
+                InAppAction.OPEN_ZAP.action, InAppAction.OPEN_PROFILE.action -> {
+                    if (bottomNavigationMenu.selectedItemId != R.id.navigation_zap) {
+                        bottomNavigationMenu.selectedItemId = R.id.navigation_zap
+                    }
+
+                        supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
+                            ?.run {
+                                (this as? ZapContainerFragment)?.onNewIntent(intent)
+                            }
+                }
+                else -> {}
+            }
+        }
         super.onNewIntent(intent)
-        //launchPageFromIntent(intent)
     }
-
-//    private fun launchPageFromIntent(intent: Intent?) {
-//        Log.d(TAG, "launchPageFromIntent: ${intent?.data}")
-//        intent?.let {
-//            when {
-//                AudioRoomCommonUtils.isRoomDeeplink(intent) -> {
-//                    viewPager.currentItem = 0
-//                    bottomNavigationMenu.selectedItemId = R.id.navigation_room
-//                    App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
-//                    if (intent.getStringExtra(INITIATED_AT) == "PN") {
-//                        AnalyticsApiImpl.trackOnFirebase(applicationContext, TRACK_PN_CLICK, listOf(
-//                            Property(ATTRIBUTION_ROOM_LINK,intent.dataString ?: "")
-//                        ))
-//                    }
-//                    supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)?.run {
-//                        this as RoomContainerFragment
-//                        onNewIntent(intent)
-//                    }
-//                }
-//                isFromRoomNotification(intent) -> {
-//                    viewPager.currentItem = 0
-//                    bottomNavigationMenu.selectedItemId = R.id.navigation_room
-//                    App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
-//                    supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)?.run {
-//                        this as RoomContainerFragment
-//                        onNewIntent(intent)
-//                    }
-//                }
-//                //when user has the app and  he clicks on a deeplink.
-//                // when app in in background but running, this method is called from onNewIntent.. otherwise this method is called from onCreate.
-//                //
-//                //isFromBranchDeepLink()->{
-//                //}
-//                else -> {
-//                    when (viewPager.currentItem) {
-//                        0 -> {
-//                            supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
-//                                ?.run {
-//                                    this as RoomContainerFragment
-//                                    onNewIntent(intent)
-//                                }
-//                        }
-//                        1 -> {
-//                            supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
-//                                ?.run {
-//                                    this as StreamerNavHostFragment
-//                                    onNewIntent(intent)
-//                                }
-//                        }
-//                        else -> {
-//                        }
-//                    }
-//                }
-//            }
-//        }
-//    }
-
-    private fun isFromRoomNotification(intent: Intent) =
-        intent.getStringExtra(RoomService.ROOM_ID)?.isEmpty() == false
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
@@ -482,8 +443,8 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             // showWelcomeBottomSheet()
         }
         Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
-        val adapter = HomeActivityAdapter(this)
-        viewPager.adapter = adapter
+        fragmentsAdapter = HomeActivityAdapter(this)
+        viewPager.adapter = fragmentsAdapter
         viewPager.isUserInputEnabled = false
     }
 
@@ -514,14 +475,14 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             AlertDialog.Builder(this, gg.turnip.streamer.R.style.AlertDialogTheme)
 //                .setTitle(this.getString(R.string.stop_streaming))
                 .setMessage("Turnip just downloaded an update.")
-                .setPositiveButton("Reload",
-                    DialogInterface.OnClickListener { dialog, which ->
-                        TurnipPlatformApiImpl.getApp()
-                            .getAPI<AppUpdateApi>(AppUpdateApi::class.java)?.run {
-                                restartApp()
-                                unRegisterFlexibleUpdateListener()
-                            }
-                    }) // A null listener allows the button to dismiss the dialog and take no further action.
+                .setPositiveButton("Reload"
+                ) { dialog, which ->
+                    TurnipPlatformApiImpl.getApp()
+                        .getAPI<AppUpdateApi>(AppUpdateApi::class.java)?.run {
+                            restartApp()
+                            unRegisterFlexibleUpdateListener()
+                        }
+                } // A null listener allows the button to dismiss the dialog and take no further action.
                 .setNegativeButton(android.R.string.no, null)
                 .create()
                 .show()

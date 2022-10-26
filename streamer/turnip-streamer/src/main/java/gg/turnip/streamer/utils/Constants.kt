@@ -169,6 +169,8 @@ object Constants {
     const val SELECT_TWITCH_ACCOUNT = "Select Twitch account"
     const val CLOSE_TWITCH_BOTTOMSHEET = "Close Twitch bottomsheet"
 
+    const val ACTION = "action"
+    const val DEEPLINK = "deeplink"
     const val LOGOUT = "Logout"
     const val INSALL_ATTRIBUTE = "Install Attributed"
     const val SOURCE = "source" // FB, Google

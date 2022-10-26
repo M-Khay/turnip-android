@@ -95,7 +95,7 @@ class ClubOptionsDialog( private val clubDetails: ClubDetails, private val membe
         }
 
         club_members.setOnClickListener {
-            (parentFragment as? ClubDetailsFragment)?.navigateToClubMembers()
+            (parentFragment as? ClubDetailsFragment)?.navigateToClubMembers(true)
             dismiss()
         }
 

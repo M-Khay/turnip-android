@@ -4,6 +4,7 @@ import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.audit.AuditDataResponse
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.clubdetail.ClubMemberResponse
 import com.rooms.network.data.clubsettings.ClubNotificationsRequest
 import com.rooms.network.data.clubsettings.UpdateClubBannerRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
@@ -462,5 +463,19 @@ interface ApiService {
     suspend fun enabledFeature(
         @Body request: EditFeatureRequest
     ): Response<Any>
+
+    @GET(ApiConstant.GET_FOLLOWERS)
+    suspend fun getFollowers(
+        @Path("clubId") clubId: String,
+        @Query("page") index: Int,
+        @Query("limit") limit: Int = 100
+    ): Response<ClubMemberResponse>
+
+    @GET(ApiConstant.GET_FOLLOWING)
+    suspend fun getFollowing(
+        @Path("clubId") clubId: String,
+        @Query("page") index: Int,
+        @Query("limit") limit: Int = 100
+    ): Response<ClubMemberResponse>
 }
 

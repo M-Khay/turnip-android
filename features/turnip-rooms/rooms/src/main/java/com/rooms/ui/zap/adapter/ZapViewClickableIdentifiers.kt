@@ -6,7 +6,8 @@ enum class ZapViewClickableIdentifiers {
     ViewZapBack,
     ViewZapOptions,
     ViewZapDepth,
-    ViewProfile
+    ViewProfile,
+    ViewParentProfile
 }
 
 

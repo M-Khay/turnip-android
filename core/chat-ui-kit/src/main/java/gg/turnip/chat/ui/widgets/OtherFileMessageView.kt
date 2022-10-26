@@ -1,6 +1,7 @@
 package gg.turnip.chat.ui.widgets
 
 import android.content.Context
+import android.graphics.drawable.TransitionDrawable
 import android.os.Build
 import android.util.AttributeSet
 import android.util.Log
@@ -63,36 +64,44 @@ class OtherFileMessageView @JvmOverloads constructor(
     }
 
     override fun drawMessage(message: RoomChatMessage, replyToMessage: RoomChatMessage?) {
-        if(message.isPreviousMine){
+        if (message.isPreviousMine) {
             binding!!.userImage.visibility = View.INVISIBLE
             binding!!.userName.visibility = View.GONE
             binding!!.timeStamp.visibility = View.GONE
-            val layoutParams =   binding!!.messageParentView.layoutParams as FrameLayout.LayoutParams
-            layoutParams.topMargin = MessageCommonUtil.dpFormat(context,4)
+            val layoutParams = binding!!.messageParentView.layoutParams as FrameLayout.LayoutParams
+            layoutParams.topMargin = MessageCommonUtil.dpFormat(context, 4)
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                binding!!.fileViewContainer.background = context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
+                binding!!.fileViewContainer.background =
+                    if (message.highlightMessage) context.getDrawable(R.drawable.chat_scroll_to_message_rounded_highlight) else context.getDrawable(
+                        R.drawable.background_rounded_corner_10dp_gray_black
+                    )
 
                 if (!message.replyToMessageId.isNullOrEmpty()) {
                     binding!!.replyToMessageView.background =
                         context.getDrawable(R.drawable.chat_reply_bubble_background_black_with_grey_border_rounded)
                 }
             }
-        }else{
+        } else {
             binding!!.userImage.visibility = View.VISIBLE
             binding!!.userName.visibility = View.VISIBLE
             binding!!.timeStamp.visibility = View.VISIBLE
-            val layoutParams =   binding!!.messageParentView.layoutParams as FrameLayout.LayoutParams
-            layoutParams.topMargin = MessageCommonUtil.dpFormat(context,12)
+            val layoutParams = binding!!.messageParentView.layoutParams as FrameLayout.LayoutParams
+            layoutParams.topMargin = MessageCommonUtil.dpFormat(context, 12)
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                binding!!.fileViewContainer.background = context.getDrawable(R.drawable.chat_bubble_background_grey_black)
+                binding!!.fileViewContainer.background =
+                    if (message.highlightMessage) context.getDrawable(R.drawable.chat_scroll_to_message_highlight) else context.getDrawable(
+                        R.drawable.chat_bubble_background_grey_black
+                    )
 
                 if (!message.replyToMessageId.isNullOrEmpty()) {
                     binding!!.replyToMessageView.background =
                         context.getDrawable(R.drawable.chat_reply_bubble_background_black_with_grey_border)
                     binding!!.fileViewContainer.background =
-                        context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
+                        if (message.highlightMessage) context.getDrawable(R.drawable.chat_scroll_to_message_rounded_highlight) else context.getDrawable(
+                            R.drawable.background_rounded_corner_10dp_gray_black
+                        )
                 }
 
             }
@@ -106,19 +115,23 @@ class OtherFileMessageView @JvmOverloads constructor(
             .into(binding!!.userImage)
 
 
-
 //        binding?.userName?.text = message.sender
-        MessageCommonUtil.getUserDisplayName(context,message.role,message.sender,binding?.userName!!)
+        MessageCommonUtil.getUserDisplayName(
+            context,
+            message.role,
+            message.sender,
+            binding?.userName!!
+        )
 
         binding?.timeStamp?.text = DateTimeUtil.getChatMessageTimeStamp(message.clientTimestamp)
-        if(!message.deleted)
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-            ?.getFileMessageData(
-                message.roomId,
-                message.clubId,
-                message.objectKey,
-                fileDataValueEventListener
-            )
+        if (!message.deleted)
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+                ?.getFileMessageData(
+                    message.roomId,
+                    message.clubId,
+                    message.objectKey,
+                    fileDataValueEventListener
+                )
 
         // don't show download sign for my own message.
         if (message.senderId == Prefs.getString(Constants.USER_ID))
@@ -133,7 +146,7 @@ class OtherFileMessageView @JvmOverloads constructor(
             MessageStatus.SUCCESS.value -> {
                 binding?.pbFileLoading?.visibility = View.GONE
             }
-            MessageStatus.FAILED.value->{
+            MessageStatus.FAILED.value -> {
                 binding?.pbFileLoading?.visibility = View.GONE
                 binding?.icDownloadFile?.visibility = View.GONE
                 binding!!.tvRetry.visibility = View.VISIBLE
@@ -167,7 +180,8 @@ class OtherFileMessageView @JvmOverloads constructor(
             binding!!.message.visibility = View.GONE
             binding!!.fileViewContainer.visibility = View.VISIBLE
         }
-        binding!!.rvEmojiReactionList.visibility = if(message?.reactions != null ) View.VISIBLE else View.GONE
+        binding!!.rvEmojiReactionList.visibility =
+            if (message?.reactions != null) View.VISIBLE else View.GONE
 
         binding?.let {
             if (!message.replyToMessageId.isNullOrEmpty() && replyToMessage != null) {
@@ -191,12 +205,23 @@ class OtherFileMessageView @JvmOverloads constructor(
                     "Disabled Reply Highlight View for message: $message"
                 )
                 it.replyToMessageView.visibility = View.GONE
-                val layoutParams = binding!!.fileViewContainer.layoutParams as ConstraintLayout.LayoutParams
+                val layoutParams =
+                    binding!!.fileViewContainer.layoutParams as ConstraintLayout.LayoutParams
                 layoutParams.topMargin = MessageCommonUtil.dpFormat(context, 0)
             }
         }
 
+        animateHighLight(message.highlightMessage)
+    }
 
+    private fun animateHighLight(animate: Boolean) {
+        if (animate) {
+            Log.d(OtherUserMessageView.TAG, "Animation started")
+            /*val animationDrawable = binding!!.message.background as AnimationDrawable
+            animationDrawable.start()*/
+            val transitionDrawable = binding!!.fileViewContainer.background as TransitionDrawable
+            postDelayed({ transitionDrawable.startTransition(800) }, 300)
+        }
     }
 
     private val fileDataValueEventListener: ValueEventListener = object : ValueEventListener {

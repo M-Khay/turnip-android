@@ -1,14 +1,20 @@
 package com.rooms.ui.navcontainer
 
+import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import com.example.rooms_ui.R
 import gg.turnip.platform.TurnipActivity
+import gg.turnip.streamer.data.InAppAction
+import gg.turnip.streamer.utils.Constants
 
 class ZapContainerFragment(val feedType: ZapFeedType) : Fragment() {
 
@@ -16,6 +22,7 @@ class ZapContainerFragment(val feedType: ZapFeedType) : Fragment() {
     var navHostFragment : NavHostFragment? = null
 
     constructor() : this(ZapFeedType.HOME)
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -28,6 +35,27 @@ class ZapContainerFragment(val feedType: ZapFeedType) : Fragment() {
         navController = navHostFragment?.navController
         wireNavControllerListener(navController)
         return view
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        onNewIntent(requireActivity().intent)
+    }
+
+    fun onNewIntent(intent: Intent?) {
+        if (intent?.getStringExtra(Constants.ACTION) == InAppAction.OPEN_PROFILE.action) {
+            intent.dataString?.let {
+                Handler(Looper.getMainLooper()).postDelayed(
+                    {navController?.navigate(R.id.clubDetailsFragment, bundleOf("clubId" to it))},1000
+                )
+            }
+        } else if (intent?.getStringExtra(Constants.ACTION) == InAppAction.OPEN_ZAP.action) {
+            intent.dataString?.let {
+                Handler(Looper.getMainLooper()).postDelayed(
+                    {navController?.navigate(R.id.allZapBackListFragment, bundleOf("zapId" to it))},1000
+                )
+            }
+        }
     }
 
     private fun wireNavControllerListener(navController: NavController?) {

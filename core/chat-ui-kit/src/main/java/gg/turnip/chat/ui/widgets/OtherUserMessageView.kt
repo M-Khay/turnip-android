@@ -1,6 +1,8 @@
 package gg.turnip.chat.ui.widgets
 
 import android.content.Context
+import android.graphics.drawable.AnimationDrawable
+import android.graphics.drawable.TransitionDrawable
 import android.os.Build
 import android.util.AttributeSet
 import android.util.Log
@@ -46,6 +48,7 @@ class OtherUserMessageView @JvmOverloads constructor(
     }
 
     override fun drawMessage(message: RoomChatMessage, replyToMessage: RoomChatMessage?) {
+//        Log.d(TAG, "Hilightmessage: $highlightMessage")
         if (message.isPreviousMine) {
             binding!!.userImage.visibility = View.GONE
             binding!!.userName.visibility = View.GONE
@@ -54,7 +57,7 @@ class OtherUserMessageView @JvmOverloads constructor(
             layoutParams.topMargin = MessageCommonUtil.dpFormat(context, 4)
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                binding!!.message.background =
+                binding!!.message.background =if (message.highlightMessage) context.getDrawable(R.drawable.chat_scroll_to_message_rounded_highlight) else
                     context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
                 if (!message.replyToMessageId.isNullOrEmpty()) {
                     binding!!.replyToMessageView.background =
@@ -69,12 +72,12 @@ class OtherUserMessageView @JvmOverloads constructor(
             layoutParams.topMargin = MessageCommonUtil.dpFormat(context, 12)
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                binding!!.message.background =
+                binding!!.message.background = if(message.highlightMessage) context.getDrawable(R.drawable.chat_scroll_to_message_highlight) else
                     context.getDrawable(R.drawable.chat_bubble_background_grey_black)
                 if (!message.replyToMessageId.isNullOrEmpty()) {
                     binding!!.replyToMessageView.background =
                         context.getDrawable(R.drawable.chat_reply_bubble_background_black_with_grey_border)
-                    binding!!.message.background =
+                    binding!!.message.background =if (message.highlightMessage) context.getDrawable(R.drawable.chat_scroll_to_message_rounded_highlight) else
                         context.getDrawable(R.drawable.background_rounded_corner_10dp_gray_black)
                 }
             }
@@ -120,6 +123,23 @@ class OtherUserMessageView @JvmOverloads constructor(
                 it.replyToMessageView.visibility = View.GONE
                 val layoutParams = binding!!.message.layoutParams as ConstraintLayout.LayoutParams
                 layoutParams.topMargin = MessageCommonUtil.dpFormat(context, 0)
+            }
+        }
+
+        Log.d(TAG, "MessageView  id: ${message.pushKey} | highlight state: ${message.highlightMessage}")
+        animateHighLight(message.highlightMessage)
+    }
+
+    private fun animateHighLight(animate: Boolean) {
+        if(animate) {
+            Log.d(TAG, "Animation started")
+            /*val animationDrawable = binding!!.message.background as AnimationDrawable
+            animationDrawable.start()*/
+            try {
+                val transitionDrawable = binding!!.message.background as TransitionDrawable
+                postDelayed({transitionDrawable.startTransition(800)}, 300)
+            } catch (e: Exception) {
+                Log.d(TAG, e.message ?: "Crashed while animating")
             }
         }
     }

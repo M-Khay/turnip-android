@@ -34,6 +34,13 @@ class ChatsListAdapter :
     private var emojiReactionLongClickListener: OnEmojiReactionLongClickListener? = null
     private var viewOriginalMessageClickListener: OnItemClickListener<String?>? = null
 
+    private val viewUpdateQueue = mutableListOf<PendingViewUpdateRequest>()
+    private var recyclerView: RecyclerView? = null
+
+    override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
+        super.onAttachedToRecyclerView(recyclerView)
+        this.recyclerView = recyclerView
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MessageViewHolder {
         val inflater = LayoutInflater.from(parent.context)
@@ -77,14 +84,36 @@ class ChatsListAdapter :
 
                         if (viewOriginalMessageClickListener != null && identifier == ClickableViewIdentifier.QuoteReply.name) {
                             val message = getItem(messagePosition)
-                            if (message.deleted.not()) {
-                                viewOriginalMessageClickListener?.onItemClick(
-                                v,
-                                messagePosition,
-                                message.replyToMessageId
-                                )
-                            }
+                            message.replyToMessageId?.let { replyToMessageId ->
+                                Log.d(TAG, "set highlight request for messageid: $replyToMessageId")
+                                replyToMessageId.takeIf {
+                                    //Add only single type update request for specific messageId
+                                    viewUpdateQueue.filter { it.messageId == replyToMessageId }
+                                        ?.let {
+                                            var found: Boolean = false
+                                            for (request in it) {
+                                                if (request is PendingViewUpdateRequest.HighlightRepliedMessage)
+                                                    found = true
+                                            }
+                                            !found
+                                        }
+                                }?.let {
+                                    viewUpdateQueue.add(
+                                        PendingViewUpdateRequest.HighlightRepliedMessage(
+                                            it
+                                        )
+                                    )
+                                }
 
+
+                                if (message.deleted.not()) {
+                                    viewOriginalMessageClickListener?.onItemClick(
+                                        v,
+                                        messagePosition,
+                                        replyToMessageId
+                                    )
+                                }
+                            }
                         }
 
 
@@ -158,6 +187,27 @@ class ChatsListAdapter :
             current.replyToMessage = RoomChatMessage(sender = "User", message = "This message has been deleted")
         }
 
+        var updateRequest =
+            viewUpdateQueue.takeIf { it.isNotEmpty() }?.filter { it.messageId == current.pushKey }
+                ?.takeIf { it.isNotEmpty() }?.get(0)
+        //reset the highlight flag to avoid animation being triggered multiple time for same message
+        current.highlightMessage = false
+        if (updateRequest is PendingViewUpdateRequest) {
+            when (updateRequest) {
+                is PendingViewUpdateRequest.HighlightRepliedMessage -> {
+                    current.highlightMessage = current.pushKey == updateRequest.messageId
+                    if (current.highlightMessage) {
+                        viewUpdateQueue.indexOfFirst { current.pushKey == it.messageId }
+                            ?.takeIf { it > -1 }?.let {
+                            viewUpdateQueue.removeAt(it)
+                        }
+                    }
+                    Log.d(TAG, "Message id: ${current.pushKey} and update request id: ${updateRequest.messageId} highlight set to: ${current.highlightMessage}")
+                }
+            }
+        }
+
+        Log.d(TAG, "Before binding Message id: ${current.pushKey} highlight: ${current.highlightMessage}")
         holder.onBindViewHolder(
             prev,
             current,
@@ -175,6 +225,25 @@ class ChatsListAdapter :
 
     override fun getItems(): MutableList<RoomChatMessage> {
         return Collections.unmodifiableList(messageList)
+    }
+
+    fun executePendingViewUpdated() {
+        Log.d(TAG, "Execution pending view updates")
+        viewUpdateQueue.takeIf { it.isNotEmpty() }?.get(0)?.let { request ->
+            when (request) {
+                is PendingViewUpdateRequest.HighlightRepliedMessage -> {
+                    //Run animation
+                    Log.d(TAG, "Notify pending view updates")
+                    recyclerView?.post {
+                        notifyItemChanged(findIndexOfMessage(request.messageId))
+                    }
+                }
+            }
+        }
+    }
+
+    fun clearPendingViewUpdates() {
+        viewUpdateQueue.clear()
     }
 
     fun onChatAdded(message: RoomChatMessage) {
@@ -278,6 +347,10 @@ class ChatsListAdapter :
 
     companion object {
         const val TAG = "ChatsListAdapter"
+
+        sealed class PendingViewUpdateRequest(val messageId: String) {
+            class HighlightRepliedMessage(messageId: String): PendingViewUpdateRequest(messageId)
+        }
     }
 
 }

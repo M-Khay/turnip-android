@@ -28,6 +28,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.clubdetail.ClubMemberResponse
 import com.rooms.network.data.clubsettings.NotificationType
 import com.rooms.network.data.pusher.RoomPusherEvent
 import gg.turnip.auth.network.data.MyClubInfo
@@ -329,11 +330,11 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         findNavController().navigate(R.id.clubSettingsFragment)
     }
 
-    fun navigateToClubMembers() {
+    fun navigateToClubMembers(showFollowing: Boolean) {
         clubDetails?.let {
             findNavController().navigate(
                 R.id.clubMembersFragment,
-                bundleOf("memberId" to it.userId,"clubId" to it._id,"isOwner" to it.owner)
+                bundleOf("memberId" to it.userId,"clubId" to it._id,"isOwner" to it.owner, "showFollowing" to showFollowing)
             )
         }
     }
@@ -560,9 +561,17 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
             updateNotificationIcon(it.notificationSubscriptionType)
             updateFollowButtonState()
-            member_count_container.visibility = View.VISIBLE
-            total_visit_container.visibility = View.VISIBLE
+            followers_container.visibility = View.VISIBLE
+            following_container.visibility = View.VISIBLE
             follow_container.visibility = View.VISIBLE
+
+            following_container.setOnClickListener {
+                navigateToClubMembers(true)
+            }
+
+            followers_container.setOnClickListener {
+                navigateToClubMembers(false)
+            }
         }
     }
 
@@ -797,16 +806,16 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         clubImage.visibility = View.GONE
         clubName.visibility = View.GONE
         clubDescriptionTv.visibility = View.GONE
-        member_count_container.visibility = View.GONE
-        total_visit_container.visibility = View.GONE
+        followers_container.visibility = View.GONE
+        following_container.visibility = View.GONE
     }
 
     fun showClubHeaders(){
         clubImage.visibility = View.VISIBLE
         clubName.visibility = View.VISIBLE
         clubDescriptionTv.visibility = View.VISIBLE
-        member_count_container.visibility = View.VISIBLE
-        total_visit_container.visibility = View.VISIBLE
+        following_container.visibility = View.VISIBLE
+        followers_container.visibility = View.VISIBLE
     }
 
     private fun dismissFab() {

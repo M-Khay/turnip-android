@@ -1,3 +1,4 @@
 <resources>
     <dimen name="audio_room_footer_padding">-16dp</dimen>
+    <dimen name="overlap_pager_margin">-240dp</dimen>
 </resources>

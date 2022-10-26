@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.rooms.network.data.zap.ZapBackDetails
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapReactions
+import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
 import com.rooms.ui.zap.viewHolder.ZapBaseViewHolder
 import com.rooms.ui.zap.viewHolder.ZapHeaderViewHolder
 import com.rooms.ui.zap.viewHolder.ZapViewHolderFactory
@@ -36,6 +37,12 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
             ZapType.from(viewType)
         )
         val views = viewHolderOriginal.clickableViewMap
+        if (viewHolderOriginal is TurnipZapBackViewHolder) {
+            // apply zapBackClick listener on ViewPager items
+            (viewHolderOriginal as TurnipZapBackViewHolder).setZapBackClickListenerOnViewPager(
+                viewZapBackClickListener!!
+            )
+        }
         for ((identifier, value) in views) {
             value.setOnClickListener { view ->
                 val zapPosition = viewHolderOriginal.adapterPosition
@@ -53,6 +60,7 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                             zapPosition,
                             getItem(zapPosition)
                         )
+
                     }
                     if (viewOriginalZapListener != null && identifier == ZapViewClickableIdentifiers.ViewOriginal.name) {
                         if (getItem(zapPosition) is ZapBackDetails) {
@@ -67,7 +75,7 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                             }
                         }
                     }
-                    if (viewZapBackClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapOptions.name) {
+                    if (viewZapOptionsClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapOptions.name) {
                         viewZapOptionsClickListener?.onItemClick(
                             view,
                             zapPosition,
@@ -185,6 +193,7 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                     }
                 }
             )
+
         }
         Log.d("ZappUrl", "thubnail  ${zapList.elementAt(position).fileThumbnailUrl}")
         Log.d("ZappUrl", "image  ${zapList.elementAt(position).fileUrl}")

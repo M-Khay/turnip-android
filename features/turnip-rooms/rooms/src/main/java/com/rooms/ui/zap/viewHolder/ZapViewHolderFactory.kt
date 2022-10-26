@@ -16,7 +16,7 @@ object ZapViewHolderFactory {
     ): ZapBaseViewHolder {
         val holderOriginal: ZapBaseViewHolder = when (viewType) {
                 ZapType.ORIGINAL -> ParentZapViewHolder(DataBindingUtil.inflate(inflater, R.layout.zap_list_view_item,parent,false))
-                ZapType.ZAPBACK -> ZapBackViewHolder(DataBindingUtil.inflate(inflater, R.layout.zap_back_list_item_view,parent,false))
+                ZapType.ZAPBACK -> TurnipZapBackViewHolder(DataBindingUtil.inflate(inflater, R.layout.zap_back_list_item_view,parent,false))
                 ZapType.GRAND_PARENT -> GrandParentZapViewHolder(DataBindingUtil.inflate(inflater, R.layout.grand_parent_list_item_view,parent,false))
                 ZapType.HEADER -> ZapHeaderViewHolder(DataBindingUtil.inflate(inflater, R.layout.zap_header_list_item_view,parent,false))
 

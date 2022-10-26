@@ -1,7 +1,6 @@
 package com.rooms.ui.zap.home
 
 import android.app.Activity
-import android.graphics.Canvas
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -45,12 +44,12 @@ import com.rooms.ui.zap.adapter.OnZapReactionClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
-import com.rooms.ui.zap.viewHolder.ZapBackViewHolder
 import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.util.StorageUtils
 import com.rooms.util.StorageUtils.getImageIdForPath
+import com.rooms.util.enforceSingleScrollDirection
 import com.turnipstyle.util.RandomUtils.isInternetAvailable
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.util.AuthPrefsUtil
@@ -134,65 +133,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
     }
 
 
-    var touchHelperCallback: ItemTouchHelper.SimpleCallback =
-        object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT) {
-
-
-            override fun onMove(
-                recyclerView: RecyclerView,
-                viewHolder: RecyclerView.ViewHolder,
-                target: RecyclerView.ViewHolder
-            ): Boolean {
-                return false
-            }
-
-            override fun getSwipeThreshold(viewHolder: RecyclerView.ViewHolder): Float {
-                return .1f
-            }
-
-
-            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
-                val position = viewHolder.layoutPosition
-                itemTouchHelper?.attachToRecyclerView(null)
-                itemTouchHelper?.attachToRecyclerView(rvZaps)
-                val vh = rvZaps.findViewHolderForAdapterPosition(position)
-                when (direction) {
-                    ItemTouchHelper.LEFT -> {
-                        if (vh is ZapBackViewHolder) {
-                            vh.swipeLeft()
-                        }
-                    }
-                    ItemTouchHelper.RIGHT -> {
-                        if (vh is ZapBackViewHolder) {
-                            vh.swipeRight()
-                        }
-                    }
-                }
-            }
-
-            override fun onChildDraw(
-                c: Canvas,
-                recyclerView: RecyclerView,
-                viewHolder: RecyclerView.ViewHolder,
-                dX: Float,
-                dY: Float,
-                actionState: Int,
-                isCurrentlyActive: Boolean
-            ) {
-                super.onChildDraw(
-                    c,
-                    recyclerView,
-                    viewHolder,
-                    0f,
-                    dY,
-                    actionState,
-                    true
-                )
-            }
-
-
-        }
-
+//
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -228,9 +169,8 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
         rvZaps.apply {
             fixSwipeToRefresh(zap_list_swipe_container)
         }
-        itemTouchHelper = ItemTouchHelper(touchHelperCallback)
-        itemTouchHelper?.attachToRecyclerView(rvZaps)
 
+        rvZaps.enforceSingleScrollDirection()
         fetchZapForFeed()
     }
 

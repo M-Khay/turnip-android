@@ -17,18 +17,18 @@ import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
 import kotlinx.android.synthetic.main.turnip_zap_back_view.view.*
 
 
-class ZapBackViewHolder(viewDataBinding: ViewDataBinding) :
+class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding) :
     ZapBaseViewHolder(viewDataBinding) {
 
-    private val emojiReactionListView: ZapEmojiReactionListView
+    private val emojiReactionListView: ZapEmojiReactionListView?
     val binding: ViewDataBinding = viewDataBinding
     val rootView: TurnipZapbackView = binding.root as TurnipZapbackView
 
     init {
         clickableViewMap[ZapViewClickableIdentifiers.PostZapBack.name] = rootView.postZapBack
-        clickableViewMap[ZapViewClickableIdentifiers.ViewZapBack.name] = rootView.zapBackContainer
-        clickableViewMap[ZapViewClickableIdentifiers.ViewOriginal.name] =
-            rootView.originZapContainer
+        clickableViewMap[ZapViewClickableIdentifiers.ViewZapBack.name] = rootView.zapBackViewPager
+////        clickableViewMap[ZapViewClickableIdentifiers.ViewOriginal.name] =
+////            rootView.originZapContainer
         clickableViewMap[ZapViewClickableIdentifiers.ViewZapOptions.name] =
             rootView.deleteZapContainer
         emojiReactionListView = rootView.rvZapEmojiReactionList
@@ -65,11 +65,11 @@ class ZapBackViewHolder(viewDataBinding: ViewDataBinding) :
         zapUserReactionClickListener: OnItemClickListener<String>
 
     ) {
-        emojiReactionListView.setUseMoreButton(true)
-        emojiReactionListView.setShowTotalReactionCount(true)
-        emojiReactionListView.setReactionList(zapReactions)
-        emojiReactionListView.setEmojiReactionClickListener(zapUserReactionClickListener)
-        emojiReactionListView.setMoreButtonClickListener {
+        emojiReactionListView?.setUseMoreButton(true)
+        emojiReactionListView?.setShowTotalReactionCount(true)
+        emojiReactionListView?.setReactionList(zapReactions)
+        emojiReactionListView?.setEmojiReactionClickListener(zapUserReactionClickListener)
+        emojiReactionListView?.setMoreButtonClickListener {
             // if user is not logged In, don't let him open the all reaction list view.
             // and open signup bottom sheet.
             if(AuthUtils.isUserLoggedIn().not()){
@@ -78,11 +78,11 @@ class ZapBackViewHolder(viewDataBinding: ViewDataBinding) :
             }
             rootView.toggleAllReactionsList(zapReactionClickListener)
         }
-        emojiReactionListView.setReactionCountButtonClickListener {
+        emojiReactionListView?.setReactionCountButtonClickListener {
             zapReactionCountClickListener.onClick(it)
         }
-        emojiReactionListView.setEmojiReactionLongClickListener(zapReactionLongClickListener)
-        emojiReactionListView.setReactionViewType(EmojiReactionListAdapter.VIEW_ZAP_EMOJI_REACTION)
+        emojiReactionListView?.setEmojiReactionLongClickListener(zapReactionLongClickListener)
+        emojiReactionListView?.setReactionViewType(EmojiReactionListAdapter.VIEW_ZAP_EMOJI_REACTION)
 
     }
 
@@ -91,7 +91,7 @@ class ZapBackViewHolder(viewDataBinding: ViewDataBinding) :
     }
 
     override fun getZapView(): View {
-        return rootView.zapBackContainer
+        return rootView
     }
 
 
@@ -129,4 +129,7 @@ class ZapBackViewHolder(viewDataBinding: ViewDataBinding) :
         rootView.onSwipeLeft()
     }
 
+    fun setZapBackClickListenerOnViewPager(viewZapBackClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>) {
+        rootView.setZapBackClickListenerOnViewPager(viewZapBackClickListener)
+    }
 }

@@ -271,7 +271,7 @@ class ChatDetailsFragmentViewModel(val context: Application) : AndroidViewModel(
                 roomID,
                 ChatData(
                     messageType,
-                    RoomPrefsUtil.getUserId(),
+                    AuthPrefsUtil.getUserId(),
                     roomChatMessage.senderId,
                     roomChatMessage.sender,
                     roomChatMessage.profilePic,

@@ -558,9 +558,16 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
             }
         }
 
-        lifecycleScope.launchWhenStarted {
+        viewLifecycleOwner.lifecycleScope.launchWhenStarted {
             roomDetailsContainerViewModel.onlineMemberCount.collectLatest { onlineMembers ->
-                member_online.text = "$onlineMembers here"
+                if (onlineMembers > 0) {
+                    member_online.visibility = View.VISIBLE
+                    dot.visibility = View.VISIBLE
+                    member_online.text = "$onlineMembers here"
+                } else {
+                    member_online.visibility = View.GONE
+                    dot.visibility = View.GONE
+                }
             }
         }
 
@@ -654,7 +661,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 } else {
                     leave.visibility = View.GONE
                 }
-//                dot.visibility = if (roomInfo?.isRoomEnded() == true) View.VISIBLE else View.GONE
+                dot.visibility = if (roomInfo?.isRoomEnded() == true) View.VISIBLE else View.GONE
             }
             roomDetailsFragmentList.add(RoomChatFragment.newInstance(mRoomDetailsArgs))
 
@@ -828,11 +835,11 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
 
         if (roomInfo?.roomType == RoomType.CHAT.value) {
             member_count.visibility = View.GONE
-            member_online.visibility = View.VISIBLE
-        } else {
+//            member_online.visibility = View.VISIBLE
+        } /*else {
             member_count.visibility = View.VISIBLE
             member_online.visibility = View.GONE
-        }
+        }*/
     }
 
     private fun fetchRoomDetails() {

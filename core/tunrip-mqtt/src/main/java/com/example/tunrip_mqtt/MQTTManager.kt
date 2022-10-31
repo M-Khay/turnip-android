@@ -97,7 +97,7 @@ object MQTTManager {
     fun emitHeartBeat(context: Context,
                       userName: String,
                       token: String,data: HeartBeatData) {
-        if (mqttClient?.isConnected() == true) {
+        if (true || mqttClient?.isConnected() == true) {
             val topic = Topic.HeartBeat.topic
             val heartBeatData : String= Gson().toJson(data)
             mqttClient?.publish(topic,heartBeatData,1, false,object : IMqttActionListener {
@@ -110,7 +110,7 @@ object MQTTManager {
                 }
 
             })
-        } else {
+        } /*else {
             getClient().connect(userName, token, object : MqttCallback {
                 override fun connectionLost(cause: Throwable?) {
                 }
@@ -129,7 +129,7 @@ object MQTTManager {
                 }
             }, context)
             Log.d(TAG, " emitRoomHeartBeat mqtt not connected")
-        }
+        }*/
     }
 
     fun subscribeForRoomMetaData(

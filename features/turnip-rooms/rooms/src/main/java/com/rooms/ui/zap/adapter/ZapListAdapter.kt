@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.rooms.network.data.zap.ZapBackDetails
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapReactions
+import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
 import com.rooms.ui.zap.viewHolder.ZapBaseViewHolder
 import com.rooms.ui.zap.viewHolder.ZapHeaderViewHolder
 import com.rooms.ui.zap.viewHolder.ZapViewHolderFactory
@@ -36,11 +37,17 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
             ZapType.from(viewType)
         )
         val views = viewHolderOriginal.clickableViewMap
+        if (viewHolderOriginal is TurnipZapBackViewHolder) {
+            // apply zapBackClick listener on ViewPager items
+            (viewHolderOriginal as TurnipZapBackViewHolder).setZapBackClickListenerOnViewPager(
+                viewZapBackClickListener!!
+            )
+        }
         for ((identifier, value) in views) {
             if (value is View) {
                 setClickListenerForViewItem(value, viewHolderOriginal, identifier)
             } else if (value is List<*>) {
-                value.forEach {  listItem ->
+                value.forEach { listItem ->
                     if (listItem is View) {
                         setClickListenerForViewItem(listItem, viewHolderOriginal, identifier)
                     }
@@ -86,7 +93,7 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                         }
                     }
                 }
-                if (viewZapBackClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapOptions.name) {
+                if (viewZapOptionsClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapOptions.name) {
                     viewZapOptionsClickListener?.onItemClick(
                         view,
                         zapPosition,
@@ -212,6 +219,7 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                     }
                 }
             )
+
         }
         Log.d("ZappUrl", "thubnail  ${zapList.elementAt(position).fileThumbnailUrl}")
         Log.d("ZappUrl", "image  ${zapList.elementAt(position).fileUrl}")

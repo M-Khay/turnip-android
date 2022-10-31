@@ -20,7 +20,7 @@ import com.google.android.exoplayer2.ui.AspectRatioFrameLayout
 import com.google.android.exoplayer2.ui.PlayerView
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.ui.zap.viewHolder.ParentZapViewHolder
-import com.rooms.ui.zap.viewHolder.ZapBackViewHolder
+import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
 import com.rooms.ui.zap.viewHolder.ZapBaseViewHolder
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_zap.view.*
@@ -93,7 +93,7 @@ class TPRecyclerView : RecyclerView {
             MotionEvent.ACTION_DOWN -> {
                 rvZaps.stopScroll()
                 closeOpenFloatingViewsInEachRVItem()
-//                return super.onTouchEvent(event)
+                return true
             }
 //            MotionEvent.ACTION_MOVE -> {
 //                if (anchorX == 0F || anchorY == 0F) {
@@ -118,14 +118,14 @@ class TPRecyclerView : RecyclerView {
 //
 //            }
 //
-//        }
+        }
 //        if (horizontalScrollEnabled.not())
 //            return super.onTouchEvent(event)
 //        return false
-        }
         return super.onTouchEvent(event)
 
     }
+
 
     private fun closeOpenFloatingViewsInEachRVItem() {
         val firstVisiblePosition: Int =
@@ -210,7 +210,7 @@ class TPRecyclerView : RecyclerView {
                                     val overlapArea = x_overlap * y_overlap
                                     val percent = overlapArea / rect_parent_area * 100.0f
                                     val isAZapViewHolder =
-                                        (zapBaseViewHolder is ZapBackViewHolder) || (zapBaseViewHolder is ParentZapViewHolder)
+                                        (zapBaseViewHolder is TurnipZapBackViewHolder) || (zapBaseViewHolder is ParentZapViewHolder)
 
                                     if (!foundFirstVideo && percent >= visiblePercent && isAZapViewHolder) {
                                         foundFirstVideo = true
@@ -257,8 +257,8 @@ class TPRecyclerView : RecyclerView {
                                                 )
 
                                             }
-                                            is ZapBackViewHolder -> {
-                                                (holder as ZapBackViewHolder?)?.removeZapBackVideoView(
+                                            is TurnipZapBackViewHolder -> {
+                                                (holder as TurnipZapBackViewHolder?)?.removeZapBackVideoView(
                                                     zapbackOriginalZapPlayerView!!,
                                                     zapbackZapPlayerView!!,
                                                 )
@@ -322,8 +322,8 @@ class TPRecyclerView : RecyclerView {
                 )
 
             }
-            is ZapBackViewHolder -> {
-                (holder as ZapBackViewHolder?)?.addZapBackVideoView(
+            is TurnipZapBackViewHolder -> {
+                (holder as TurnipZapBackViewHolder?)?.addZapBackVideoView(
                     zapbackOriginalZapPlayerView!!,
                     zapbackZapPlayerView!!,
                     zapbackOriginalZapVideoPlayer!!,
@@ -343,8 +343,8 @@ class TPRecyclerView : RecyclerView {
                     originaZapPlayerView!!,
                 )
             }
-            is ZapBackViewHolder -> {
-                (holder as ZapBackViewHolder?)?.removeZapBackVideoView(
+            is TurnipZapBackViewHolder -> {
+                (holder as TurnipZapBackViewHolder?)?.removeZapBackVideoView(
                     zapbackOriginalZapPlayerView!!,
                     zapbackZapPlayerView!!,
                 )

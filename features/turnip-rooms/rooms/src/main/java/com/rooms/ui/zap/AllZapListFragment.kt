@@ -47,7 +47,9 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
-import com.rooms.ui.zap.viewHolder.ZapBackViewHolder
+import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
+import com.rooms.util.enforceSingleScrollDirection
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
 import kotlinx.android.synthetic.main.fragment_zap.createZapFAB
 import kotlinx.android.synthetic.main.fragment_zap.rvZaps
 import okhttp3.ResponseBody
@@ -94,14 +96,9 @@ open class AllZapListFragment : BaseNavFragment() {
         wireListener()
         rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ZAPBACK.value, 0)
         rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ORIGINAL.value, 0)
-        itemTouchHelper = ItemTouchHelper(touchHelperCallback)
-        itemTouchHelper?.attachToRecyclerView(rvZaps)
-//        rvZaps.addOnScrollListener(zapListViewScrollListener)
-        //get all zap list club Id -> 62b0469c77e3c90006d05b12
-        // getAllZapBack Kush ->  62cf232829be5d0007d720ed
-        //get all zap back with grand parent zap -> 62d15c6e3d4ecd00076cac44
 
-//        findNavController().navigate(ClubDetailsFragmentDirections.actionClubDetailsFragmentToAllZapBackListFragment("62d15c6e3d4ecd00076cac44","62b0469c77e3c90006d05b12"))
+        rvZaps.enforceSingleScrollDirection()
+
     }
 
     override fun onResume() {
@@ -439,12 +436,12 @@ private val clubDetailsObserver =
                 val vh = rvZaps.findViewHolderForAdapterPosition(position)
                 when (direction) {
                     ItemTouchHelper.LEFT -> {
-                        if (vh is ZapBackViewHolder) {
+                        if (vh is TurnipZapBackViewHolder) {
                             vh.swipeLeft()
                         }
                     }
                     ItemTouchHelper.RIGHT -> {
-                        if (vh is ZapBackViewHolder) {
+                        if (vh is TurnipZapBackViewHolder) {
                             vh.swipeRight()
                         }
                     }

@@ -867,7 +867,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             val properties = listOf(
                 Property("club_id", roomInfo?.club?._id ?: ""),
                 Property("room_id", roomInfo?._id ?: ""),
-                Property("user_id", RoomPrefsUtil.getUserId())
+                Property("user_id", AuthPrefsUtil.getUserId())
             )
             AnalyticsApiImpl.trackOnFirebase(
                 requireContext(),

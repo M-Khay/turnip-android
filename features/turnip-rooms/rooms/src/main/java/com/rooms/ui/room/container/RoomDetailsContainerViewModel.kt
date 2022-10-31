@@ -103,9 +103,6 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
 
     val roomStatusEvent: MutableLiveData<RoomEvent> = MutableLiveData()
 
-    private val _testToast: MutableLiveData<String> = MutableLiveData()
-    val testToast: LiveData<String> = _testToast
-
     val watchPartyFirebaseDBData: MutableLiveData<WatchPartyResponse?> = MutableLiveData()
 //    val roomFirebaseDBData: MutableLiveData<RoomInfoResponse> = MutableLiveData()
 
@@ -682,12 +679,12 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
 
                 override fun messageArrived(topic: String?, message: MqttMessage?) {
 
-                    Log.d(TAG, "messageArrived: $message")
-                    _testToast.value = message.toString()
+                    Log.d(TAG, "topic: $topic | messageArrived: $message")
 
                     try {
                         val messageData = message.toString()
                         val data = Gson().fromJson(messageData, RoomMetaData::class.java)
+                        Log.d(TAG, "topic: $topic | messageArrivedData: $data")
                         _onlineMemberCount.value = data.online
                     } catch (e : Exception) {
                         Log.e(TAG, "messageArrived: ", e)
@@ -702,7 +699,6 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
     }
 
     fun unSubscribeToRoomMetaData(clubId: String, roomId: String) {
-        App.getAPI(TurnipMqttAPI::class.java)?.unSubscribeForAudioRoomReactions(roomId, clubId)
         App.getAPI(TurnipMqttAPI::class.java)?.unSubscribeForRoomMetaData(roomId)
     }
 

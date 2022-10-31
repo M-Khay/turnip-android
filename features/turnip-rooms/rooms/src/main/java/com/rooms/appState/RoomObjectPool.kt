@@ -16,6 +16,10 @@ object RoomObjectPool {
     }
 
     fun getRoomInfo(): RoomInfo? = roomInfo
+
+    fun clearRoomInfo() {
+        this.roomInfo = null
+    }
 }
 
 fun RoomInfo.cache() {

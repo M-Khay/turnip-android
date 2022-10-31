@@ -46,6 +46,7 @@ import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textview.MaterialTextView
+import com.rooms.appState.RoomObjectPool
 import com.rooms.database.ChatFilesSaved
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.data.pusher.RoomPusherEvent
@@ -1190,9 +1191,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     var chatSavedFiles: List<ChatFilesSaved>? = null
 
     private fun wireObserver() {
-        roomContainerViewModel.testToast.observe(viewLifecycleOwner) {
-            view?.let { view-> Snackbar.make(view, it, Snackbar.LENGTH_LONG) }
-        }
 
         TurnipRoomDatabaseClient.instance.chatFilesSavedDao()
             .getAllFilesObserver(args?.roomID ?: "")
@@ -1340,6 +1338,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     override fun onDestroy() {
         super.onDestroy()
+        RoomObjectPool.clearRoomInfo()
         unSubscribeToFirebaseForChat()
         unSubscribeToOnlineMembersUpdate()
     }

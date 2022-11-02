@@ -34,7 +34,7 @@ object RoomJobManager {
         CoroutineScope(Executors.newSingleThreadExecutor().asCoroutineDispatcher() + parentJob)
     private val jobMap = ConcurrentHashMap<JOB_TYPE, Job>()
 
-    private val HEARTBEAT_INTERVAL = /*RoomRemoteConfigHelper.getLong(ROOM_HEARTBEAT_INTERVAL) ?:*/  5000L
+    private val HEARTBEAT_INTERVAL = RoomRemoteConfigHelper.getLong(ROOM_HEARTBEAT_INTERVAL)?.takeIf { it > 0 } ?:  5000L
 
     fun closeAllJobs() {
         Log.d(TAG, "emitRoomHeartBeat canceled")
@@ -53,7 +53,7 @@ object RoomJobManager {
             Log.d(TAG, "emitRoomHeartBeat job not present starting coroutine")
             //start the coroutine
             val job = scope.launch {
-                Log.d(TAG, "emitRoomHeartBeat started")
+                Log.d(TAG, "emitRoomHeartBeat started with delay interval:$HEARTBEAT_INTERVAL")
                 while (isActive) {
                     Log.d(TAG, "emitRoomHeartBeat iteration")
                     val roomEvent = getCurrentJoinedRoomInfo()

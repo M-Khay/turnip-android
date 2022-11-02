@@ -13,6 +13,27 @@ private const val TURNIP_HOST = "ssl://blackbird.turnip.gg:8883"
 class MQTTClient {
 
     private var client : MqttAndroidClient? = null
+    private val topicCallbackMap = mutableMapOf<String, MqttCallback>()
+
+    private val mqttCallback: MqttCallback = object: MqttCallback {
+        override fun connectionLost(cause: Throwable?) {
+            for(callback in topicCallbackMap.values) {
+                callback.connectionLost(cause)
+            }
+        }
+
+        override fun messageArrived(topic: String?, message: MqttMessage?) {
+            topicCallbackMap[topic]?.run {
+                messageArrived(topic, message)
+            }
+        }
+
+        override fun deliveryComplete(token: IMqttDeliveryToken?) {
+            for(callback in topicCallbackMap.values) {
+                callback.deliveryComplete(token)
+            }
+        }
+    }
 
     fun connect(username:   String,
                 password:   String,
@@ -52,12 +73,14 @@ class MQTTClient {
         context: Context
     ) {
         Log.d(TAG, "subscribe: $topic")
+        topicCallbackMap.put(topic, callback)
         if (client?.isConnected == true) {
             subscribeOnConnected(topic)
         } else {
             try {
-                connect(userName,token,callback, object : IMqttActionListener {
+                connect(userName,token,mqttCallback, object : IMqttActionListener {
                     override fun onSuccess(asyncActionToken: IMqttToken?) {
+                        Log.e(TAG, "onSuccess: subscribe: $topic" )
                         subscribeOnConnected(topic)
                     }
 
@@ -88,6 +111,7 @@ class MQTTClient {
     fun unsubscribe(topic: String, cbUnsubscribe:  IMqttActionListener) {
         Log.d(TAG, "unsubscribe: $topic")
         try {
+            topicCallbackMap.remove(topic)
             if (isConnected()) {
                 client?.unsubscribe(topic)
             }
@@ -108,6 +132,7 @@ class MQTTClient {
             message.payload = msg.toByteArray()
             message.qos = qos
             message.isRetained = retained
+            Log.d(TAG, "Publish: topic: $topic, data: ${msg}")
             client?.publish(topic, message)
         } catch (e: MqttException) {
             e.printStackTrace()

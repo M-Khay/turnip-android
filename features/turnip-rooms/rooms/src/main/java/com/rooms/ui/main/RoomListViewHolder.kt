@@ -36,6 +36,7 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.RandomUtils.dpToPx
+import kotlinx.android.synthetic.main.fragment_chat_room_with_club_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.live
 import kotlinx.android.synthetic.main.fragment_room_list_header_item.view.*
 import kotlinx.android.synthetic.main.item_home_poll_item.view.*
@@ -154,6 +155,7 @@ class ChatRoomsWithClubViewHolder(
             updateRoomName(data.name)
             updateClubName(data.club?.name)
             updateMemberCountText(data.unReadChatCount)
+            updateOnlineMemberCount(data.memberCount)
             updateRoomCoverImageChatRoom(data.details?.coverImageUrl)
             //updateEventDetailsView(data.details,data.registrationDetails)
             setUpOnClickListenerChat(itemSelectedListener,shortInfo!!, data.club?._id, currentDestinationId, shareRoomIconSelectedListener)
@@ -165,10 +167,23 @@ class ChatRoomsWithClubViewHolder(
             updateRoomName(data.name)
             updateClubName(data.club?.name)
             updateMemberCountText(data.unReadChatCount)
+            updateOnlineMemberCount(data.memberCount)
             updateRoomCoverImageChatRoom(data.details?.coverImageUrl)
             //updateEventDetailsView(data.details,data.registrationDetails)
             setUpOnClickListenerChat(itemSelectedListener,shortInfo, data.club?._id, currentDestinationId, shareRoomIconSelectedListener)
             //updateCardTags(data.watchParty,data.activePollList)
+        }
+    }
+
+    private fun updateOnlineMemberCount(count: Int?) {
+        count?.takeIf { it > 0 } ?.let {
+            itemView.dot.visibility = itemView.room_member_count.visibility
+            itemView.dot.visibility = if(itemView.room_member_count.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+            itemView.member_online.visibility = View.VISIBLE
+            itemView.member_online.text = "$count here"
+        } ?: run {
+            itemView.dot.visibility = View.GONE
+            itemView.member_online.visibility = View.GONE
         }
     }
 }
@@ -418,6 +433,7 @@ class ChatRoomsWithoutClubViewHolder(
             loadThumbnail(data.thumbnailUrl)
             updateRoomName(data.name)
             updateMemberCountText(data.unReadChatCount)
+            updateOnlineMemberCount(data.memberCount)
             updateRoomCoverImageChatRoom(data.details?.coverImageUrl)
             //updateRegistrationDetailsWithoutClub(data.registrationDetails)
             setUpOnClickListenerChat(itemSelectedListener,shortInfo!!, data.club?._id, currentDestinationId, shareRoomIconSelectedListener)
@@ -428,11 +444,24 @@ class ChatRoomsWithoutClubViewHolder(
             loadThumbnail(data.thumbnailUrl)
             updateRoomName(data.name)
             updateMemberCountText(data.unReadChatCount)
+            updateOnlineMemberCount(data.memberCount)
             updateRoomCoverImageChatRoom(data.details?.coverImageUrl)
             //updateRegistrationDetailsWithoutClub(data.registrationDetails)
             setUpOnClickListenerChat(itemSelectedListener,shortInfo, data.club?._id, currentDestinationId, shareRoomIconSelectedListener)
             //updateCardTags(data.watchParty,data.activePollList)
             updateViewForStatus(data.status, data.endedAt, context)
+        }
+    }
+
+    private fun updateOnlineMemberCount(count: Int?) {
+        count?.takeIf { it > 0 } ?.let {
+            itemView.dot.visibility = itemView.room_member_count.visibility
+            itemView.dot.visibility = if(itemView.room_member_count.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+            itemView.member_online.visibility = View.VISIBLE
+            itemView.member_online.text = "$count here"
+        } ?: run {
+            itemView.dot.visibility = View.GONE
+            itemView.member_online.visibility = View.GONE
         }
     }
 }

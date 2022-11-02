@@ -44,7 +44,9 @@ import com.anggrayudi.storage.file.mimeType
 import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
+import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textview.MaterialTextView
+import com.rooms.appState.RoomObjectPool
 import com.rooms.database.ChatFilesSaved
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.data.pusher.RoomPusherEvent
@@ -274,8 +276,21 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
+        subscribeToOnlineMembersUpdate()
         // Inflate the layout for this fragment
         return inflater.inflate(R.layout.fragment_room_chat, container, false)
+    }
+
+    private fun subscribeToOnlineMembersUpdate() {
+        args?.let {
+            roomContainerViewModel.subscribeToRoomMetaData(requireContext(), it.clubId, it.roomID)
+        }
+    }
+
+    private fun unSubscribeToOnlineMembersUpdate() {
+        args?.let {
+            roomContainerViewModel.unSubscribeToRoomMetaData(it.clubId, it.roomID)
+        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -1176,6 +1191,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     var chatSavedFiles: List<ChatFilesSaved>? = null
 
     private fun wireObserver() {
+
         TurnipRoomDatabaseClient.instance.chatFilesSavedDao()
             .getAllFilesObserver(args?.roomID ?: "")
             .observe(viewLifecycleOwner) {
@@ -1322,7 +1338,9 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     override fun onDestroy() {
         super.onDestroy()
+        RoomObjectPool.clearRoomInfo()
         unSubscribeToFirebaseForChat()
+        unSubscribeToOnlineMembersUpdate()
     }
 
     // Scroll listener.

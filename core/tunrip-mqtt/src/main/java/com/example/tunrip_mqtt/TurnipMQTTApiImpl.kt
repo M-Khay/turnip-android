@@ -2,6 +2,7 @@ package com.example.tunrip_mqtt
 
 import android.content.Context
 import com.example.tunrip_mqtt.data.ChatData
+import com.example.tunrip_mqtt.data.HeartBeatData
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -30,5 +31,31 @@ class TurnipMQTTApiImpl : TurnipMqttAPI {
 
     override fun publishSentMessage(clubId: String, roomId: String,data: ChatData) {
         MQTTManager.publishSentMessage(clubId, roomId, data)
+    }
+
+    override fun emitHeartBeat(
+        context: Context,
+        userName: String,
+        token: String,
+        data: HeartBeatData
+    ) {
+        MQTTManager.emitHeartBeat(context = context,
+            userName = userName,
+            token = token,
+            data)
+    }
+
+    override fun subscribeForRoomMetaData(
+        context: Context,
+        userName: String,
+        token: String,
+        roomId: String,
+        callback: MqttCallback
+    ) {
+        MQTTManager.subscribeForRoomMetaData(context, userName, token, roomId, callback)
+    }
+
+    override fun unSubscribeForRoomMetaData(roomId: String) {
+        MQTTManager.unSubscribeForRoomMetaData(roomId)
     }
 }

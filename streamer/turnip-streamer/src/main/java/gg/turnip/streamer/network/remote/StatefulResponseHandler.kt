@@ -5,6 +5,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.MutableLiveData
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import gg.turnip.streamer.network.processor.ResponseProcessor
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.utils.AuthUtils
 import gg.turnip.streamer.utils.Config
@@ -13,12 +14,15 @@ import retrofit2.Response
 
 class StatefulResponseHandler<out T >(private val taskStatefulResult : MutableLiveData<StatefulResult<T>>, private val task : suspend () -> Response<T>) {
 
-     suspend fun handleResponse(context: Context) {
+     suspend fun handleResponse(context: Context, processorList: List<ResponseProcessor<T>> = listOf()) {
         taskStatefulResult.postValue(Loading(true))
         val response = task.invoke()
         when (response.code()) {
             200 -> {
                response.body()?.let {
+                   for(processor in processorList) {
+                       processor.process(it)
+                   }
                 taskStatefulResult.postValue( Success(it,false))
                }
 

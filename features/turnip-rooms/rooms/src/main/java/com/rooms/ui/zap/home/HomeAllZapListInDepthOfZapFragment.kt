@@ -25,6 +25,7 @@ import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.ui.zap.adapter.OnItemClickListener
+import com.rooms.ui.zap.adapter.PreCachingLayoutManager
 import com.rooms.ui.zap.adapter.ZapListAdapter
 import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.util.StorageUtils
@@ -111,7 +112,7 @@ class HomeAllZapListInDepthOfZapFragment : BaseNavFragment() {
         super.onViewCreated(view, savedInstanceState)
         allZapListInDepthOfZapViewModel.getAllZapInDepthOf(arguments.zapId)
         rvZaps.layoutManager =
-            LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
+            PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         val adapter = ZapListAdapter()
         rvZaps.adapter = adapter
         adapter.setOnZapBackClickListener(zapBackClickListener)

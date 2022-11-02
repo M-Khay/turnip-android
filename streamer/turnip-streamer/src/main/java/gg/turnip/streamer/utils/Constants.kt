@@ -188,6 +188,7 @@ object Constants {
     const val IS_CUSTOM_BANNER_URI_GIF = "is_custom_banner_uri_gif"
 //    const val ROOM_AGORA_UID = "agoraUid"
     const val FEATURE_REGISTRATION = "FEATURE_REGISTRATION"
+    const val FEATURE_ZAPS = "FEATURE_ZAPS"
     const val KYC_STATUS = "kycStatus"
     const val KYC_DETAILS = "kycDetails"
     const val ROOM_PUSHER_CHANNELS = "roomPusherChannel"

@@ -29,14 +29,11 @@ import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapHeaderDetails
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
+import com.rooms.ui.zap.adapter.*
 import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
-import com.rooms.ui.zap.adapter.OnItemClickListener
-import com.rooms.ui.zap.adapter.OnZapReactionClickListener
-import com.rooms.ui.zap.adapter.ZapListAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
-import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.ui.zap.zapBack.AllZapBackListViewModel
 import com.rooms.util.StorageUtils
 import gg.turnip.auth.util.AuthPrefsUtil
@@ -119,7 +116,7 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
 
 
         rvZaps.layoutManager =
-            LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
+            PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         val adapter = ZapListAdapter()
         rvZaps.adapter = adapter
         adapter.setOnZapBackClickListener(zapBackClickListener)

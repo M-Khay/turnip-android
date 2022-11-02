@@ -31,12 +31,9 @@ import com.rooms.ui.club.ClubDetailsViewModel
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType.PROFILE
-import com.rooms.ui.zap.adapter.OnItemClickListener
-import com.rooms.ui.zap.adapter.OnZapReactionClickListener
-import com.rooms.ui.zap.adapter.ZapListAdapter
+import com.rooms.ui.zap.adapter.*
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
-import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.util.StorageUtils
@@ -82,7 +79,7 @@ open class AllZapListFragment : BaseNavFragment() {
         super.onViewCreated(view, savedInstanceState)
         zapEventTrackerHelper = ZapEventTrackerHelper(requireContext())
         rvZaps.layoutManager =
-            LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
+            PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         val adapter = ZapListAdapter()
         rvZaps.adapter = adapter
         adapter.setOnZapBackClickListener(zapBackClickListener)

@@ -42,7 +42,7 @@ data class KYCInfo(val pan : String,val panName : String,val phone : String, val
 
 @Keep
 @Parcelize
-data class FeatureFlags(val registration: Boolean):Parcelable
+data class FeatureFlags(val registration: Boolean, val zaps : Boolean):Parcelable
 
 data class SocialInfo(
     val paytm: String?,

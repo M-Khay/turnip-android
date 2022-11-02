@@ -10,6 +10,7 @@ import android.provider.Settings
 import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.forEach
 import androidx.lifecycle.Observer
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.android.gms.tasks.OnFailureListener
@@ -52,6 +53,7 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.Constants.ACTION
+import gg.turnip.streamer.utils.Constants.FEATURE_ZAPS
 import kotlinx.android.synthetic.main.activity_main.*
 import okhttp3.ResponseBody
 import org.json.JSONObject
@@ -76,6 +78,12 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         )
 
         wireObserver()
+
+        if (Prefs.getBoolean(FEATURE_ZAPS).not()) {
+            bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = false
+            bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = false
+        }
+
         bottomNavigationMenu.itemIconTintList = null
         bottomNavigationMenu.setOnNavigationItemSelectedListener {
 
@@ -313,6 +321,10 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         Prefs.putBoolean(
             Constants.FEATURE_REGISTRATION,
             userData.featureFlags?.registration ?: false
+        )
+        Prefs.putBoolean(
+            Constants.FEATURE_ZAPS,
+            userData.featureFlags?.zaps ?: false
         )
         AuthPrefsUtil.saveClubsList(userData.clubs)
         // by default use first club in list as primary club.

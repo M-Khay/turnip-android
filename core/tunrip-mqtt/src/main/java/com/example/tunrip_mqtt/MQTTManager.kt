@@ -97,7 +97,7 @@ object MQTTManager {
     fun emitHeartBeat(context: Context,
                       userName: String,
                       token: String,data: HeartBeatData) {
-        if (true || mqttClient?.isConnected() == true) {
+        if (mqttClient?.isConnected() == true) {
             val topic = Topic.HeartBeat.topic
             val heartBeatData : String= Gson().toJson(data)
             mqttClient?.publish(topic,heartBeatData,1, false,object : IMqttActionListener {

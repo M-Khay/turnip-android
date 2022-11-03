@@ -22,6 +22,7 @@ import com.rooms.network.data.zap.ParentZapDetails
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapHeaderDetails
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.ui.zap.adapter.OnItemClickListener
@@ -36,65 +37,13 @@ import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list_in_depth_of_zap.*
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list_in_depth_of_zap.rvZaps
 
-class HomeAllZapListInDepthOfZapFragment : BaseNavFragment() {
+class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
 
-    private var imagePickerLauncher: ImagePickerLauncher? = null
-    private var selectedMedia: Image? = null
     private var selectedZap: ZapDetails? = null
 
     private val allZapListInDepthOfZapViewModel: HomeAllZapInDepthOfZapViewModel by viewModels({ requireParentFragment() })
     private val arguments: HomeAllZapListInDepthOfZapFragmentArgs by navArgs()
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        imagePickerLauncher = registerImagePicker {
-            val firstImage = it.firstOrNull() ?: return@registerImagePicker
-            selectedMedia = firstImage
-
-            val file = StorageUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
-            val mimeTypes = listOf(
-                "video/mp4",
-                "video/quicktime",
-                "video/x-msvideo",
-                "video/x-ms-wmv"
-            )
-
-            val workManager = WorkManager.getInstance(requireContext())
-            val workManagerData: Data.Builder = Data.Builder()
-            if(mimeTypes.contains(file?.mimeType)){
-                workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "video")
-                workManagerData.putString("image_uri", file?.path)
-
-            }else{
-                workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "image")
-                workManagerData.putString("image_uri", selectedMedia?.uri.toString())
-            }
-            workManagerData.putString("club_id", arguments.clubId)
-            workManagerData.putString(PARENT_ZAP_ID, selectedZap?._id)
-            workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap_back")
-            val workRequest = OneTimeWorkRequest.Builder(UploadZapWorker::class.java)
-                .setInputData(workManagerData.build())
-                .build()
-
-            workManager.getWorkInfoByIdLiveData(workRequest.id)
-                .observe(this.viewLifecycleOwner) { workInfo ->
-                    if (workInfo != null) {
-                        val progress = workInfo.progress
-//                        progress.
-                        val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
-                        if (value == 100) {
-                            findNavController().navigate(
-                                HomeAllZapListInDepthOfZapFragmentDirections.actionHomeAllZapListInDepthOfZapFragmentToHomeAllZapBackListFragment(
-                                    selectedZap?._id!!
-                                )
-                            )
-                        }
-                    }
-                }
-            workManager.enqueue(workRequest)
-            return@registerImagePicker
-        }
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -127,6 +76,14 @@ class HomeAllZapListInDepthOfZapFragment : BaseNavFragment() {
         exit.setOnClickListener {
             findNavController().popBackStack()
         }
+    }
+
+    override fun onZapUploaded() {
+        findNavController().navigate(
+            HomeAllZapListInDepthOfZapFragmentDirections.actionHomeAllZapListInDepthOfZapFragmentToHomeAllZapBackListFragment(
+                selectedZap?._id!!
+            )
+        )
     }
 
     private fun wireObserver() {
@@ -213,7 +170,7 @@ class HomeAllZapListInDepthOfZapFragment : BaseNavFragment() {
 
 //            selectedZapId = data._id
             selectedZap = data
-            openImagePicerView()
+            launchZapMediaCreator()
         }
 
     }
@@ -229,53 +186,6 @@ class HomeAllZapListInDepthOfZapFragment : BaseNavFragment() {
             )
         }
     }
-
-
-    private fun openImagePicerView() {
-        if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
-                requireContext(),
-                listOf(
-                    Manifest.permission.READ_EXTERNAL_STORAGE,
-                    Manifest.permission.WRITE_EXTERNAL_STORAGE
-                )
-            )
-        ) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                PermissionHelper.requestPermissions(
-                    requireParentFragment().requireParentFragment(),
-                    listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
-                    PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
-                ) {
-                    PermissionConfirmationDialog.getInstance(
-                        "Require Read External Storage permission to let you select thumbnail image from your phone",
-                        it
-                    ).show(
-                        requireParentFragment().requireParentFragment().childFragmentManager,
-                        "Permission Dialog"
-                    )
-                }
-            }
-        } else {
-            imagePickerLauncher?.launch(
-                ImagePickerConfig {
-                    theme = R.style.ImageSelectorTheme
-                    mode = ImagePickerMode.SINGLE
-                    returnMode =
-                        ReturnMode.NONE // set whether pick action or camera action should return immediate result or not. Only works in single mode for image picker
-                    isFolderMode = true // set folder mode (false by default)
-                    folderTitle = "Folder" // folder selection title
-                    imageTitle = "Tap to select" // image selection title
-                    doneButtonText = "DONE"
-                    isShowCamera = false
-                    isIncludeVideo = true
-                    isIncludeAnimation = true
-
-                    // done button text
-                }
-            )
-        }
-    }
-
 
     val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {

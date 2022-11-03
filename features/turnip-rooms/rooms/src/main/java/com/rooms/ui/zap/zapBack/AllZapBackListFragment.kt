@@ -1,7 +1,5 @@
 package com.rooms.ui.zap.zapBack
 
-import android.Manifest
-import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -12,100 +10,26 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.work.Data
-import androidx.work.OneTimeWorkRequest
-import androidx.work.WorkManager
-import com.anggrayudi.storage.file.mimeType
-import com.esafirm.imagepicker.features.*
-import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
-import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.zap.home.HomeZapSharedViewModel
+import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.*
-import com.rooms.ui.zap.worker.UploadZapWorker
-import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
-import com.rooms.util.StorageUtils
-import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
-import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.rvZaps
 import okhttp3.ResponseBody
 
-class AllZapBackListFragment : BaseNavFragment() {
+class AllZapBackListFragment : BaseZapFragment() {
 
     val allZapBackListViewModel: AllZapBackListViewModel by viewModels({ requireParentFragment() })
     val arguments: AllZapBackListFragmentArgs by navArgs()
-    val homeZapSharedViewModel: HomeZapSharedViewModel by viewModels()
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
 
-    private var selectedZapId: String? = null
-
-    private var imagePickerLauncher: ImagePickerLauncher? = null
-    private var selectedMedia: Image? = null
     private var selectedZap: ZapDetails? = null
-
-
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        imagePickerLauncher = registerImagePicker {
-            val firstImage = it.firstOrNull() ?: return@registerImagePicker
-            selectedMedia = firstImage
-
-            val file = StorageUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
-            val mimeTypes = listOf(
-                "video/mp4",
-                "video/quicktime",
-                "video/x-msvideo",
-                "video/x-ms-wmv"
-            )
-
-            val workManager = WorkManager.getInstance(requireContext())
-            val workManagerData: Data.Builder = Data.Builder()
-            if(mimeTypes.contains(file?.mimeType)){
-                workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "video")
-                workManagerData.putString("image_uri", file?.path)
-
-            }else{
-                workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "image")
-                workManagerData.putString("image_uri", selectedMedia?.uri.toString())
-            }
-            workManagerData.putString("club_id", AuthPrefsUtil.getPrimaryClubId())
-            workManagerData.putString(PARENT_ZAP_ID, selectedZap?._id)
-            workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap_back")
-            val workRequest = OneTimeWorkRequest.Builder(UploadZapWorker::class.java)
-                .setInputData(workManagerData.build())
-                .build()
-
-            workManager.getWorkInfoByIdLiveData(workRequest.id)
-                .observe(this.viewLifecycleOwner) { workInfo ->
-                    if (workInfo != null) {
-                        val progress = workInfo.progress
-//                        progress.
-                        val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
-                        if (value == 100) {
-                            findNavController().navigate(
-                                AllZapBackListFragmentDirections.actionAllZapBackListFragmentSelf(
-                                    selectedZap?._id!!
-                                )
-                            )
-                        }
-                    }
-                }
-            workManager.enqueue(workRequest)
-            return@registerImagePicker
-        }
-
-
-    }
-
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -148,6 +72,13 @@ class AllZapBackListFragment : BaseNavFragment() {
             findNavController().popBackStack()
         }
     }
+
+    override fun onZapUploaded() {
+        findNavController().navigate(
+            AllZapBackListFragmentDirections.actionAllZapBackListFragmentSelf(
+                selectedZap?._id!!
+            )
+        )    }
 
     private fun wireObserver() {
         allZapBackListViewModel.allZapBackList.observe(viewLifecycleOwner) {
@@ -266,56 +197,10 @@ class AllZapBackListFragment : BaseNavFragment() {
             zapEventTrackerHelper?.trackAddZapBack(data, "zap_page", position)
 
             selectedZap = data
-            openImagePicerView()
+            launchZapMediaCreator()
         }
 
     }
-
-    private fun openImagePicerView() {
-        if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
-                requireContext(),
-                listOf(
-                    Manifest.permission.READ_EXTERNAL_STORAGE,
-                    Manifest.permission.WRITE_EXTERNAL_STORAGE
-                )
-            )
-        ) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                PermissionHelper.requestPermissions(
-                    requireParentFragment().requireParentFragment(),
-                    listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
-                    PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
-                ) {
-                    PermissionConfirmationDialog.getInstance(
-                        "Require Read External Storage permission to let you select thumbnail image from your phone",
-                        it
-                    ).show(
-                        requireParentFragment().requireParentFragment().childFragmentManager,
-                        "Permission Dialog"
-                    )
-                }
-            }
-        } else {
-            imagePickerLauncher?.launch(
-                ImagePickerConfig {
-                    theme = R.style.ImageSelectorTheme
-                    mode = ImagePickerMode.SINGLE
-                    returnMode =
-                        ReturnMode.NONE // set whether pick action or camera action should return immediate result or not. Only works in single mode for image picker
-                    isFolderMode = true // set folder mode (false by default)
-                    folderTitle = "Folder" // folder selection title
-                    imageTitle = "Tap to select" // image selection title
-                    doneButtonText = "DONE"
-                    isShowCamera = false
-                    isIncludeVideo = true
-                    isIncludeAnimation = true
-
-                    // done button text
-                }
-            )
-        }
-    }
-
 
     val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {

@@ -79,7 +79,7 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
         settings.config.getAssetMap(CropAspectAsset::class.java).clear().add(
             // For this example, free crop is not added to ensure that the image has a suitable ratio.
             // CropAspectAsset.FREE_CROP,
-            CropAspectAsset("my_crop_4_5", 4, 5, false)
+            CropAspectAsset("my_crop_4_5", 3, 4, false)
         )
         TextGlLayer.ALLOW_SYSTEM_EMOJI = true
         TextGlLayer.BOUNDING_BOX_WIDTH_AUTO_FIT = false

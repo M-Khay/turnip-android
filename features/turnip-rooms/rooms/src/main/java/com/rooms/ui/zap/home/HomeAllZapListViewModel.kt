@@ -8,7 +8,9 @@ import com.rooms.network.data.zap.ZapListForHome
 import com.rooms.network.remote.ApiClient
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
+import gg.turnip.streamer.network.remote.StatefulResponseHandlerWithLiveEvent
 import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.utils.LiveEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -23,9 +25,9 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
 
-    val _allZapList: MutableLiveData<StatefulResult<ZapListForHome>> =
+    var _allZapList: MutableLiveData<StatefulResult<LiveEvent<ZapListForHome>>> =
         MutableLiveData()
-    val allZapList: LiveData<StatefulResult<ZapListForHome>> get() = _allZapList
+    val allZapList: LiveData<StatefulResult<LiveEvent<ZapListForHome>>> get() = _allZapList
 
     val _nextPageZapList: MutableLiveData<StatefulResult<ZapListForHome>> =
         MutableLiveData()
@@ -46,7 +48,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
         when(feedType){
             ZapFeedType.HOME->{
                 scope.launch {
-                    StatefulResponseHandler(_allZapList) {
+                    StatefulResponseHandlerWithLiveEvent(_allZapList) {
                         repository.getAllZapsForHome(10,"")
                     }.handleResponse(
                         context
@@ -55,7 +57,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
             }
             ZapFeedType.EXPLORE->{
                 scope.launch {
-                    StatefulResponseHandler(_allZapList) {
+                    StatefulResponseHandlerWithLiveEvent(_allZapList) {
                         repository.getAllZapsForExplore(10,"","")
                     }.handleResponse(
                         context

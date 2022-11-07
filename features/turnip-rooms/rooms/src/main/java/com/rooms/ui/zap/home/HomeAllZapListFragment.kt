@@ -58,6 +58,7 @@ import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.empty_zap_feed_view.*
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
@@ -176,6 +177,11 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
 
     private fun fetchZapForFeed() {
         if (!isInternetAvailable(requireActivity())) {
+            return
+        }
+        // if recyclerview has already got some items in the list, don't fetch fresh list again.
+        // New data will be loaded when user scrolls to bottom of list
+        if (rvZaps.layoutManager?.itemCount?.compareTo(0) != 0) {
             return
         }
         val feedtype = getFeedType()
@@ -347,31 +353,35 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
     }
 
     private fun wireObserver() {
-        allZapListViewMode.allZapList.observe(viewLifecycleOwner) {
+        allZapListViewMode.allZapList.observe(viewLifecycleOwner) { it ->
             when (it) {
-                is Success<ZapListForHome> -> {
+                is Success<LiveEvent<ZapListForHome>> -> {
                     zap_list_swipe_container.isEnabled = true
                     zap_list_swipe_container.isRefreshing = false
                     rvZaps.pauseAllVideoPlayer()
                     rvZaps.resetVideoPlayer()
-                    val zapListViewUpdated = (rvZaps.adapter as ZapListAdapter).setFreshZapList(
-                        it.data.data.zaps,
-                        forceRefresh
-                    )
-
-                    when (getFeedType()) {
-                        ZapFeedType.HOME -> zapEventTrackerHelper?.trackOpenFriendsFeed()
-                        ZapFeedType.EXPLORE -> zapEventTrackerHelper?.trackOpenExploreFeed()
-                    }
-
-                    // only update these meta data if newly fetched zap list shown to user.
-                    if (zapListViewUpdated) {
-                        allZapListViewMode.setFetchedZapListMeta(
-                            it.data.data.zaps.size,
-                            it.data.data.nextToken,
-                            it.data.data.feedId
+                    val getZapListData = it.data.getContentIfNotHandled()?.data
+                    getZapListData?.let {
+                        val zapListViewUpdated = (rvZaps.adapter as ZapListAdapter).setFreshZapList(
+                            it.zaps,
+                            forceRefresh
                         )
+
+                        when (getFeedType()) {
+                            ZapFeedType.HOME -> zapEventTrackerHelper?.trackOpenFriendsFeed()
+                            ZapFeedType.EXPLORE -> zapEventTrackerHelper?.trackOpenExploreFeed()
+                        }
+
+                        // only update these meta data if newly fetched zap list shown to user.
+                        if (zapListViewUpdated) {
+                            allZapListViewMode.setFetchedZapListMeta(
+                                it.zaps.size,
+                                it.nextToken,
+                                it.feedId
+                            )
+                        }
                     }
+
                     manageLoginFlowOnZapsFeed()
                     manageZapFeedView()
                     forceRefresh = false
@@ -434,6 +444,7 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
                                     homeZapSharedViewModel.deleteZapReaction(zapId)
                                 }
                             }
+
                             override fun onProfileClick(profileId: String) {
                                 openProfile(profileId)
                             }

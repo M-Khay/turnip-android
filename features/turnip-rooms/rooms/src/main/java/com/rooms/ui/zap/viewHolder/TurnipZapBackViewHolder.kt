@@ -125,14 +125,6 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding) :
 
     }
 
-    fun swipeRight() {
-        rootView.onSwipeRight()
-    }
-
-    fun swipeLeft() {
-        rootView.onSwipeLeft()
-    }
-
     fun setZapBackClickListenerOnViewPager(viewZapBackClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>) {
         rootView.setZapBackClickListenerOnViewPager(viewZapBackClickListener)
     }

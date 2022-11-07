@@ -21,36 +21,7 @@ abstract class TurnipZapBaseView(
     abstract fun drawZap(zapDetails: ZapDetails)
 
 
-//    fun getOriginalZapVideoPlayer(): SimpleExoPlayer {
-//        if (originalZapVideoPlayer == null) {
-//            originalZapVideoPlayer = SimpleExoPlayer.Builder(this.context).build()
-//            return originalZapVideoPlayer as SimpleExoPlayer
-//        }
-//        return originalZapVideoPlayer as SimpleExoPlayer
-//    }
-//
-//    fun getZapBackZapVideoPlayer(): SimpleExoPlayer {
-//        if (zapBackZapVideoPlayer == null) {
-//            zapBackZapVideoPlayer = SimpleExoPlayer.Builder(this.context).build()
-//            return zapBackZapVideoPlayer as SimpleExoPlayer
-//        }
-//        return zapBackZapVideoPlayer as SimpleExoPlayer
-//    }
-//
-//    fun getZapBackOriginalZapVideoPlayer(): SimpleExoPlayer {
-//        if (zapBackOriginalZapVideoPlayer == null) {
-//            zapBackOriginalZapVideoPlayer = SimpleExoPlayer.Builder(this.context).build()
-//            return zapBackOriginalZapVideoPlayer as SimpleExoPlayer
-//        }
-//        return zapBackOriginalZapVideoPlayer as SimpleExoPlayer
-//    }
-
     companion object {
-//
-//       private var originalZapVideoPlayer: SimpleExoPlayer? = null
-//        private var zapBackZapVideoPlayer: SimpleExoPlayer? = null
-//        private var zapBackOriginalZapVideoPlayer: SimpleExoPlayer? = null
-
         @JvmStatic
         @BindingAdapter("zapDetails")
         fun draw(turnipZapBaseView: TurnipZapBaseView, zapDetails: ZapDetails) {

@@ -199,7 +199,7 @@ class TurnipParentZapView @JvmOverloads constructor(
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                             binding.zapBackCount.setTextAppearance(R.style.Rubik14spWhiteNormal)
                         }
-                        binding.zapBackCount.text = " ${info.zapBackCount}"
+                        binding.zapBackCount.text = resources.getString(R.string.zapping_this_text, info.zapBackCount)
                         binding.zapBackCount.setCompoundDrawablesWithIntrinsicBounds(
                             R.drawable.ic_zap_icon_active,
                             0,

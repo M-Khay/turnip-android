@@ -21,7 +21,13 @@ class CoverTransformer(scale: Float, pagerMargin: Float, spaceValue: Float, rota
     }
 
     override fun transformPage(page: View, position: Float) {
+
         Log.d(TAG, "position:$position")
+        if(position<=0.5f){
+            page.elevation=10f
+        }else{
+            page.elevation=-10f*position
+        }
         if (rotationY != 0f) {
             val realRotationY = Math.min(rotationY, Math.abs(position * rotationY))
             page.rotationY = if (position < 0f) realRotationY else -realRotationY

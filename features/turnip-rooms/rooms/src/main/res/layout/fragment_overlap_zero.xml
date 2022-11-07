@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <RelativeLayout
+        android:id="@+id/containerView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+  >
+
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/zapBackContainer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/ThumbnailImageZapBackView"
+                android:layout_width="240dp"
+                android:layout_height="0dp"
+                android:adjustViewBounds="true"
+                android:visibility="gone"
+                app:layout_constraintDimensionRatio="4:5"
+                app:layout_constraintStart_toStartOf="parent"
+                tools:src="@drawable/dummy" />
+
+            <ImageView
+                android:id="@+id/ImageZapBackView"
+                android:layout_width="240dp"
+                android:layout_height="0dp"
+                android:adjustViewBounds="true"
+
+                android:scaleType="fitXY"
+                app:layout_constraintDimensionRatio="4:5"
+                app:layout_constraintStart_toStartOf="parent"
+                tools:src="@drawable/dummy" />
+
+            <!-- <com.google.android.exoplayer2.ui.PlayerView
+                 android:id="@+id/VideoZapBackView"
+                 android:layout_width="240dp"
+                 android:layout_height="0dp"
+                 app:controller_layout_id="@layout/zap_video_player_controller_view"
+                 android:adjustViewBounds="true"
+                 app:auto_show="false"
+                 android:visibility="gone"
+                 app:layout_constraintDimensionRatio="h,1:1"
+                 app:layout_constraintStart_toStartOf="parent"/>-->
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </RelativeLayout>
+</FrameLayout>

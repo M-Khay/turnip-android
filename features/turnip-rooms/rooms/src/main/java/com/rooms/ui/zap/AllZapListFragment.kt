@@ -1,7 +1,6 @@
 package com.rooms.ui.zap
 
 import android.app.Activity
-import android.graphics.Canvas
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -13,12 +12,11 @@ import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import androidx.work.Data
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import com.anggrayudi.storage.file.mimeType
-import com.esafirm.imagepicker.features.*
+import com.esafirm.imagepicker.features.ImagePickerLauncher
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
 import com.example.turnip_media_creator.api.MediaCreatorAPI
@@ -28,18 +26,19 @@ import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.club.ClubDetailsViewModel
-import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType.PROFILE
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.OnZapReactionClickListener
 import com.rooms.ui.zap.adapter.ZapListAdapter
+import com.rooms.ui.zap.adapter.ZapType
+import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
-import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.util.StorageUtils
+import com.rooms.util.enforceSingleScrollDirection
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -47,11 +46,7 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
-import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
-import com.rooms.util.enforceSingleScrollDirection
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
-import kotlinx.android.synthetic.main.fragment_zap.createZapFAB
-import kotlinx.android.synthetic.main.fragment_zap.rvZaps
+import kotlinx.android.synthetic.main.fragment_zap.*
 import okhttp3.ResponseBody
 
 open class AllZapListFragment : BaseNavFragment() {
@@ -326,163 +321,48 @@ open class AllZapListFragment : BaseNavFragment() {
     }
 
 
-
-override fun onPause() {
-    super.onPause()
-    rvZaps.resetVideoPlayer()
-    rvZaps.pauseAllVideoPlayer()
-}
-
-
-override fun onDestroy() {
-    super.onDestroy()
-    rvZaps?.releasePlayer()
-}
-
-private val clubDetailsObserver =
-    Observer<StatefulResult<LiveEvent<ClubDetailsResponse>>> { state ->
-        when (state) {
-            is Success<LiveEvent<ClubDetailsResponse>> -> {
-                clubDetails = state.data.peekContent().data
-                allZapListViewMode.getAllZapList(clubDetails?._id ?: "")
-            }
-            is Loading -> {
-
-            }
-            is Failed -> {
-
-            }
-        }
-
-
+    override fun onPause() {
+        super.onPause()
+        rvZaps.resetVideoPlayer()
+        rvZaps.pauseAllVideoPlayer()
     }
 
-//    var viewIsVisible = true
-//    var scrolledDistance: Int = 0
-//    private val HIDE_THRESHOLD = 500
-//    val zapListViewScrollListener = object : RecyclerView.OnScrollListener() {
-//        override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-//            super.onScrolled(recyclerView, dx, dy)
-//            super.onScrolled(recyclerView, dx, dy);
 
-//            if ((viewIsVisible && dy > 0) || (!viewIsVisible && dy < 0)) {
-//                scrolledDistance += dy;
-//            }
+    override fun onDestroy() {
+        super.onDestroy()
+        rvZaps?.releasePlayer()
+    }
 
+    private val clubDetailsObserver =
+        Observer<StatefulResult<LiveEvent<ClubDetailsResponse>>> { state ->
+            when (state) {
+                is Success<LiveEvent<ClubDetailsResponse>> -> {
+                    clubDetails = state.data.peekContent().data
+                    allZapListViewMode.getAllZapList(clubDetails?._id ?: "")
+                }
+                is Loading -> {
 
-//            when {
-//                dy < -50 && !viewIsVisible -> {
-//                    viewIsVisible = true
-//                    (parentFragment as ClubDetailsFragment).showClubHeaders()
-//                    println("Scrolled Downwards")
-//                }
-//                dy > 50 && viewIsVisible-> {
-//                    viewIsVisible = false
-//                    (parentFragment as ClubDetailsFragment).hideClubHeaders()
-//                    println("Scrolled Upwards")
-//                }
-//                else -> {
-//                    println("No Vertical Scrolled")
-//                }
-//            val currentFirstVisible: Int =
-//                (rvZaps.layoutManager as LinearLayoutManager).findFirstVisibleItemPosition()
-//            if (currentFirstVisible > firstVisibleInListview) {
-//                (parentFragment as ClubDetailsFragment).hideClubHeaders()
-//            } else if(currentFirstVisible < firstVisibleInListview) {
-//                (parentFragment as ClubDetailsFragment).showClubHeaders()
-//            }
-//            firstVisibleInListview = currentFirstVisible
-//        }
-//    }
+                }
+                is Failed -> {
 
-//    override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-//        super.onScrollStateChanged(recyclerView!!, newState)
-//            if(newState == RecyclerView.SCROLL_STATE_IDLE || newState == RecyclerView.SCROLL_STATE_SETTLING){
-//                if (scrolledDistance > HIDE_THRESHOLD && viewIsVisible) {
-//                    (parentFragment as ClubDetailsFragment).hideClubHeaders()
-//                    viewIsVisible = false;
-//                    scrolledDistance = 0;
-//                } else if (scrolledDistance < -HIDE_THRESHOLD && !viewIsVisible) {
-//                    (parentFragment as ClubDetailsFragment).showClubHeaders()
-//                    viewIsVisible = true;
-//                    scrolledDistance = 0;
-//                }
-//            }
-//    }
-
-//}
-
-    var touchHelperCallback: ItemTouchHelper.SimpleCallback =
-        object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT) {
-
-
-            override fun onMove(
-                recyclerView: RecyclerView,
-                viewHolder: RecyclerView.ViewHolder,
-                target: RecyclerView.ViewHolder
-            ): Boolean {
-                return false
-            }
-
-            override fun getSwipeThreshold(viewHolder: RecyclerView.ViewHolder): Float {
-                return .1f
-            }
-
-
-            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
-                val position = viewHolder.layoutPosition
-                itemTouchHelper?.attachToRecyclerView(null)
-                itemTouchHelper?.attachToRecyclerView(rvZaps)
-                val vh = rvZaps.findViewHolderForAdapterPosition(position)
-                when (direction) {
-                    ItemTouchHelper.LEFT -> {
-                        if (vh is TurnipZapBackViewHolder) {
-                            vh.swipeLeft()
-                        }
-                    }
-                    ItemTouchHelper.RIGHT -> {
-                        if (vh is TurnipZapBackViewHolder) {
-                            vh.swipeRight()
-                        }
-                    }
                 }
             }
 
-            override fun onChildDraw(
-                c: Canvas,
-                recyclerView: RecyclerView,
-                viewHolder: RecyclerView.ViewHolder,
-                dX: Float,
-                dY: Float,
-                actionState: Int,
-                isCurrentlyActive: Boolean
-            ) {
-                super.onChildDraw(
-                    c,
-                    recyclerView,
-                    viewHolder,
-                    0f,
-                    dY,
-                    actionState,
-                    true
-                )
-            }
-
 
         }
 
-    private fun getFeedType() : ZapContainerFragment.Companion.ZapFeedType? {
+
+    private fun getFeedType(): ZapContainerFragment.Companion.ZapFeedType? {
         return PROFILE
     }
 
 
-
     companion object {
-    @JvmStatic
-    fun newInstance() =
-        AllZapListFragment().apply {
-        }
+        @JvmStatic
+        fun newInstance() =
+            AllZapListFragment().apply {
+            }
 
-    const val TAG = "AllZapListFragment"
-}
+        const val TAG = "AllZapListFragment"
+    }
 }

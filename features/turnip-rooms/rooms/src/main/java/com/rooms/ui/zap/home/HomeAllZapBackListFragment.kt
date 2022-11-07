@@ -153,7 +153,6 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
             when (it) {
                 is Success<AllZapBackListResponse> -> {
                     val allZapBackList = mutableListOf<ZapDetails>()
-                    Log.d("Zapss", it.data.data.toString())
                     if (it.data.data.zaps.parentZap is ParentZapDetails) {
                         allZapBackList.add(it.data.data.zaps.parentZap)
                     } else {

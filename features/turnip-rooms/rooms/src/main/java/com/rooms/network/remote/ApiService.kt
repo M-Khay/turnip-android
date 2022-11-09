@@ -38,6 +38,7 @@ import com.rooms.network.remote.ApiConstant.FOLLOW_CLUB
 import com.rooms.network.remote.data.*
 import com.rooms.network.reportUser.ReportUserRequest
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
+import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
@@ -477,5 +478,11 @@ interface ApiService {
         @Query("page") index: Int,
         @Query("limit") limit: Int = 100
     ): Response<ClubMemberResponse>
+
+    @GET(gg.turnip.streamer.network.remote.ApiConstant.ME_DATA)
+    suspend fun getMeData(
+        @Header("Token") accessToken: String,
+        @Query("userCountry") userCountry: String
+    ): Response<MeResponse>
 }
 

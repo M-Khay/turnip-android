@@ -79,11 +79,6 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
         wireObserver()
 
-        if (Prefs.getBoolean(FEATURE_ZAPS).not()) {
-            bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = false
-            bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = false
-        }
-
         bottomNavigationMenu.itemIconTintList = null
         bottomNavigationMenu.setOnNavigationItemSelectedListener {
 
@@ -129,8 +124,17 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
         if (AuthUtils.isUserTokenPresent()) {
             updateUserIdOnMixpanel()
+            viewModel.getMeData(AuthUtils.getAccessToken(),this)
         }
 
+        updateTabsVisibility()
+
+    }
+
+    private fun updateTabsVisibility() {
+        val showZapsTab = Prefs.getBoolean(FEATURE_ZAPS)
+        bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = showZapsTab
+        bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = showZapsTab
     }
 
     private fun trackClickZapFriendsFeed() {
@@ -285,6 +289,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                 App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
                 App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
                 updateUserIdOnMixpanel()
+                updateTabsVisibility()
                 viewModel.updateZapEnabled(this)
             }
             is Failed -> {
@@ -323,7 +328,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             userData.featureFlags?.registration ?: false
         )
         Prefs.putBoolean(
-            Constants.FEATURE_ZAPS,
+            FEATURE_ZAPS,
             userData.featureFlags?.zaps ?: false
         )
         AuthPrefsUtil.saveClubsList(userData.clubs)

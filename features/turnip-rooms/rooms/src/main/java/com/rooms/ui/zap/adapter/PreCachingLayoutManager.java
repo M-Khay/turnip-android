@@ -6,7 +6,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 public class PreCachingLayoutManager extends LinearLayoutManager {
-    private static final int DEFAULT_EXTRA_LAYOUT_SPACE = 7000;
+    private static final int DEFAULT_EXTRA_LAYOUT_SPACE = 5000;
     private int extraLayoutSpace = -1;
     private Context context;
 

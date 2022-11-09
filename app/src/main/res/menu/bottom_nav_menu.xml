@@ -6,7 +6,8 @@
         android:id="@+id/navigation_zap"
         app:showAsAction="always"
         android:icon="@drawable/bottom_navigation_friends_zap_icon_selector"
-        android:title="@string/friends" />
+        android:title="@string/friends"
+        android:visibility="gone"/>
 
     <item
         android:id="@+id/explore_zap"

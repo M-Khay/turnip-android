@@ -2,6 +2,7 @@ package gg.turnip.android.ui.home
 
 import android.app.Activity
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -12,8 +13,12 @@ import com.rooms.network.remote.data.FacebookAuthParam
 import com.rooms.network.remote.data.GoogleAuthParam
 import com.rooms.network.remote.data.MeResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.utils.UserUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -72,4 +77,11 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun getMeData(accessToken: String, context : Context ) {
+        scope.launch(ApiConstant.context) {
+            StatefulResponseHandler(_meResponse) {
+                repository.getMeData(accessToken, UserUtil.getUserCountry(context))
+            }.handleResponse(context)
+        }
+    }
 }

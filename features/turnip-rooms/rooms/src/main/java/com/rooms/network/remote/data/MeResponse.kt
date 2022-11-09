@@ -2,7 +2,6 @@ package com.rooms.network.remote.data
 
 import androidx.annotation.Keep
 import gg.turnip.auth.network.data.MyClubInfo
-import gg.turnip.auth.network.data.MyClubsResponse
 import gg.turnip.streamer.ui.streamSetup.gameSelect.FeatureFlags
 
 @Keep

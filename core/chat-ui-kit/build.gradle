@@ -44,7 +44,7 @@ dependencies {
 
     implementation project(':core:turnip-app-style')
 
-    implementation 'com.github.bumptech.glide:glide:4.11.0'
+    implementation 'com.github.bumptech.glide:glide:4.14.2'
     implementation project(path: ':core:turnip-platform')
     implementation project(path: ':core:turnip-realtime')
     implementation 'com.google.firebase:firebase-database-ktx:20.0.3'

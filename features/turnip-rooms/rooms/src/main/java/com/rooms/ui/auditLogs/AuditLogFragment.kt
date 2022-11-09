@@ -50,7 +50,7 @@ class AuditLogFragment : BaseNavFragment() {
     }
 
     private fun initObservers() {
-        viewModel.auditLogs.observe(viewLifecycleOwner,{
+        viewModel.auditLogs.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<AuditDataResponse> -> {
                     populateAuditData(it.data.data)
@@ -59,7 +59,7 @@ class AuditLogFragment : BaseNavFragment() {
 
                 }
             }
-        })
+        }
 
     }
 

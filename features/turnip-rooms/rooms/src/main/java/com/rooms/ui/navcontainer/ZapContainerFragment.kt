@@ -11,6 +11,8 @@ import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
+import com.bumptech.glide.Glide
+import com.bumptech.glide.MemoryCategory
 import com.example.rooms_ui.R
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.data.InAppAction
@@ -76,6 +78,16 @@ class ZapContainerFragment(val feedType: ZapFeedType) : Fragment() {
                 }
             }
     }
+
+//    override fun onStart() {
+//        super.onStart()
+//        Glide.get(requireContext()).setMemoryCategory(MemoryCategory.HIGH);
+//    }
+//
+//    override fun onStop() {
+//        super.onStop()
+//        Glide.get(requireContext()).setMemoryCategory(MemoryCategory.NORMAL);
+//    }
 
     companion object {
         const val FEED_TYPE = "feed_type"

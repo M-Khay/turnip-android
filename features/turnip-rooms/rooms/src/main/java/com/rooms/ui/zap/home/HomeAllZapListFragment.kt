@@ -243,7 +243,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 //                    val pastVisibleItem =
 //                        (rvZaps.layoutManager as LinearLayoutManager).findFirstCompletelyVisibleItemPosition()
                     val total = adapter?.itemCount!!
-                    if (((rvZaps.layoutManager as LinearLayoutManager).findLastVisibleItemPosition() == total - 2) && isFetchingMoreZaps.not()) {
+                    if (((rvZaps.layoutManager as LinearLayoutManager).findLastVisibleItemPosition() >= total - 5) && isFetchingMoreZaps.not()) {
                         isFetchingMoreZaps = true
                         val feedtype = getFeedType()
                         when (feedtype) {

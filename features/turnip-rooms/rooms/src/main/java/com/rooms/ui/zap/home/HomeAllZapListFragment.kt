@@ -179,9 +179,9 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
         if (!isInternetAvailable(requireActivity())) {
             return
         }
-        // if recyclerview has already got some items in the list, don't fetch fresh list again.
+        // if recyclerview has already got some items in the list, don't fetch fresh list again unless its a force refresh.
         // New data will be loaded when user scrolls to bottom of list
-        if (rvZaps.layoutManager?.itemCount?.compareTo(0) != 0) {
+        if (rvZaps.layoutManager?.itemCount?.compareTo(0) != 0 && forceRefresh.not()) {
             return
         }
         val feedtype = getFeedType()
@@ -254,7 +254,6 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
             emptyZapsFeedView.visibility = View.VISIBLE
         } else {
             emptyZapsFeedView.visibility = View.GONE
-
         }
     }
 
@@ -358,6 +357,8 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
                 is Success<LiveEvent<ZapListForHome>> -> {
                     zap_list_swipe_container.isEnabled = true
                     zap_list_swipe_container.isRefreshing = false
+                    forceRefresh = false
+                    isLoadingMoreZaps = false
                     rvZaps.pauseAllVideoPlayer()
                     rvZaps.resetVideoPlayer()
                     val getZapListData = it.data.getContentIfNotHandled()?.data
@@ -366,12 +367,10 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
                             it.zaps,
                             forceRefresh
                         )
-
                         when (getFeedType()) {
                             ZapFeedType.HOME -> zapEventTrackerHelper?.trackOpenFriendsFeed()
                             ZapFeedType.EXPLORE -> zapEventTrackerHelper?.trackOpenExploreFeed()
                         }
-
                         // only update these meta data if newly fetched zap list shown to user.
                         if (zapListViewUpdated) {
                             allZapListViewMode.setFetchedZapListMeta(
@@ -381,11 +380,8 @@ class HomeAllZapListFragment : BaseNavFragment(), AppEventListener {
                             )
                         }
                     }
-
                     manageLoginFlowOnZapsFeed()
                     manageZapFeedView()
-                    forceRefresh = false
-                    isLoadingMoreZaps = false
                     //  rvZaps.smoothScrollBy(0, 2)
                 }
                 is Failed -> {

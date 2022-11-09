@@ -11,6 +11,7 @@ import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.GridLayoutManager
 import com.bumptech.glide.Glide
 import com.bumptech.glide.Priority
+import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
@@ -142,6 +143,7 @@ class TurnipParentZapView @JvmOverloads constructor(
                 ZapContentType.IMAGE.value -> {
                     Glide.with(context).load(zapDetails.fileUrl)
                         .transform(RoundedCorners(50))
+                        .diskCacheStrategy(DiskCacheStrategy.ALL)
                         .thumbnail(
                             Glide.with(context).load(zapDetails.fileThumbnailUrl)
                                 .priority(Priority.IMMEDIATE)

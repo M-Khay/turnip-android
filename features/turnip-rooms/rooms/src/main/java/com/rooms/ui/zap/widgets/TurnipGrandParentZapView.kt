@@ -6,6 +6,8 @@ import android.view.LayoutInflater
 import android.view.View
 import androidx.databinding.DataBindingUtil
 import com.bumptech.glide.Glide
+import com.bumptech.glide.Priority
+import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
@@ -13,6 +15,7 @@ import com.example.rooms_ui.databinding.TurnipGrandParentZapViewBinding
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.util.DateTimeUtil
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
+import jp.wasabeef.glide.transformations.BlurTransformation
 
 class TurnipGrandParentZapView @JvmOverloads constructor(
     context: Context,
@@ -50,8 +53,19 @@ class TurnipGrandParentZapView @JvmOverloads constructor(
         Glide.with(context).load(originalZapDetails.userProfilePic)
             .circleCrop()
             .into(binding.userImage)
+
         Glide.with(context).load(originalZapDetails.fileUrl)
             .transform(CenterCrop(), RoundedCorners(48))
+            .diskCacheStrategy(DiskCacheStrategy.ALL)
+            .thumbnail(
+                Glide.with(context).load(zapDetails.fileThumbnailUrl)
+                    .priority(Priority.IMMEDIATE)
+                    .transform(
+                        BlurTransformation(25),
+                        CenterCrop(),
+                        RoundedCorners(48)
+                    )
+            )
             .into(binding.imageOriginalZap)
 
         if (originalZapDetails.deleted == false) {

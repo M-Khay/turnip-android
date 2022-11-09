@@ -133,6 +133,7 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
     }
 
     override fun onBindViewHolder(holderOriginal: ZapBaseViewHolder, position: Int) {
+        Log.d("ZapListAdapter", "onBindViewHolder: $position")
         if (holderOriginal !is ZapHeaderViewHolder) {
 //            val detailsFetched = zapReactionsDataMap[zapList[position]._id]
 //            fetchZapReactions(zapList[position])

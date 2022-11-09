@@ -20,6 +20,7 @@ import androidx.viewpager.widget.PagerAdapter
 import androidx.viewpager.widget.ViewPager
 import com.bumptech.glide.Glide
 import com.bumptech.glide.Priority
+import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
@@ -528,9 +529,11 @@ class TurnipZapbackView @JvmOverloads constructor(
                     }
                 }
             when (position) {
+
                 0 -> {
                     Glide.with(mContext).load(zapBackDetails.fileUrl)
                         .transform(RoundedCorners(40))
+                        .diskCacheStrategy(DiskCacheStrategy.ALL)
                         .thumbnail(
                             Glide.with(mContext).load(zapBackDetails.fileThumbnailUrl)
                                 .priority(Priority.IMMEDIATE)
@@ -541,6 +544,7 @@ class TurnipZapbackView @JvmOverloads constructor(
                 else -> {
                     Glide.with(mContext).load(zapBackDetails.parents[finalPosition].fileUrl)
                         .transform(RoundedCorners(40))
+                        .diskCacheStrategy(DiskCacheStrategy.ALL)
                         .thumbnail(
                             Glide.with(mContext)
                                 .load(zapBackDetails.parents[finalPosition].fileThumbnailUrl)

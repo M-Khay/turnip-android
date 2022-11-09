@@ -1,24 +1,16 @@
 package com.rooms.ui.zap.home
 
-import android.app.Activity
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.work.Data
-import androidx.work.OneTimeWorkRequest
-import androidx.work.WorkManager
-import com.anggrayudi.storage.file.mimeType
-import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
-import com.example.turnip_media_creator.api.MediaCreatorAPI
 import com.rooms.network.data.zap.AllReactionsOnZapResponse
 import com.rooms.network.data.zap.AllZapBackListResponse
 import com.rooms.network.data.zap.UsersZapReaction
@@ -27,83 +19,25 @@ import com.rooms.network.data.zap.ParentZapDetails
 import com.rooms.network.data.zap.ZapBackDetails
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapHeaderDetails
-import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
-import com.rooms.ui.zap.worker.UploadZapWorker
-import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
-import com.rooms.ui.zap.adapter.OnItemClickListener
-import com.rooms.ui.zap.adapter.OnZapReactionClickListener
-import com.rooms.ui.zap.adapter.ZapListAdapter
+import com.rooms.ui.zap.adapter.*
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
-import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.ui.zap.zapBack.AllZapBackListViewModel
-import com.rooms.util.StorageUtils
-import gg.turnip.auth.util.AuthPrefsUtil
-import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.rvZaps
 import okhttp3.ResponseBody
 
-class HomeAllZapBackListFragment : BaseNavFragment() {
+class HomeAllZapBackListFragment : BaseZapFragment() {
 
-    private var selectedZapId: String? = null
     val allZapBackListViewModel: AllZapBackListViewModel by viewModels()
-    val homeZapSharedViewModel: HomeZapSharedViewModel by viewModels()
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
 
     val arguments: HomeAllZapBackListFragmentArgs by navArgs()
 
-    private var selectedMedia: Image? = null
     private var selectedZap: ZapDetails? = null
-
-    private var forceRefresh : Boolean = false
-
-    private fun onImageSelected() {
-        val file = StorageUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
-        val mimeTypes = listOf(
-            "video/mp4",
-            "video/quicktime",
-            "video/x-msvideo",
-            "video/x-ms-wmv"
-        )
-
-        val workManager = WorkManager.getInstance(requireContext())
-        val workManagerData: Data.Builder = Data.Builder()
-        if (mimeTypes.contains(file?.mimeType)) {
-            workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "video")
-            workManagerData.putString("image_uri", file?.path)
-
-        } else {
-            workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "image")
-            workManagerData.putString("image_uri", selectedMedia?.uri.toString())
-        }
-        workManagerData.putString("club_id", AuthPrefsUtil.getPrimaryClubId())
-        workManagerData.putString(PARENT_ZAP_ID, selectedZap?._id)
-        workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap_back")
-        val workRequest = OneTimeWorkRequest.Builder(UploadZapWorker::class.java)
-            .setInputData(workManagerData.build())
-            .build()
-
-        workManager.getWorkInfoByIdLiveData(workRequest.id)
-            .observe(this.viewLifecycleOwner) { workInfo ->
-                if (workInfo != null) {
-                    val progress = workInfo.progress
-    //                        progress.
-                    val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
-                    if (value == 100) {
-                        findNavController().navigate(
-                            HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentSelf3(
-                                selectedZap?._id!!
-                            )
-                        )
-                    }
-                }
-            }
-        workManager.enqueue(workRequest)
-    }
-
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -119,7 +53,7 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
 
 
         rvZaps.layoutManager =
-            LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
+            PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         val adapter = ZapListAdapter()
         rvZaps.adapter = adapter
         adapter.setOnZapBackClickListener(zapBackClickListener)
@@ -148,8 +82,16 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
 
     }
 
+    override fun onZapUploaded() {
+        findNavController().navigate(
+            HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentSelf3(
+                selectedZap?._id!!
+            )
+        )
+    }
+
     private fun wireObserver() {
-        allZapBackListViewModel.allZapBackList.observe(viewLifecycleOwner) {
+        allZapBackListViewModel.allZapBackList.observe(viewLifecycleOwner) { it ->
             when (it) {
                 is Success<AllZapBackListResponse> -> {
                     val allZapBackList = mutableListOf<ZapDetails>()
@@ -267,22 +209,6 @@ class HomeAllZapBackListFragment : BaseNavFragment() {
             launchZapMediaCreator()
         }
 
-    }
-
-    private val intentLauncher =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode == Activity.RESULT_OK) {
-                val uri = result.data?.getStringExtra("uri")
-                Log.d(TAG, "uri: $uri")
-                uri?.let {
-                    selectedMedia = Image(StorageUtils.getImageIdForPath(it),"zaps_file2",it)
-                    onImageSelected()
-                }
-            }
-        }
-
-    fun launchZapMediaCreator() {
-        TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)?.launchZapMediaCreator(intentLauncher,requireActivity())
     }
 
     val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {

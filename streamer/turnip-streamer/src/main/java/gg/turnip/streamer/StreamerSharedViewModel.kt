@@ -824,6 +824,10 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             Constants.FEATURE_REGISTRATION,
             userData.featureFlags?.registration ?: false
         )
+        Prefs.putBoolean(
+            Constants.FEATURE_ZAPS,
+            userData.featureFlags?.zaps ?: false
+        )
         storeKYCData(userData)
 
         TurnipPlatformApiImpl.getApp()

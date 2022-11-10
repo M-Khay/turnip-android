@@ -60,73 +60,11 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     val allZapListViewMode: HomeAllZapListViewModel by viewModels()
     var itemTouchHelper: ItemTouchHelper? = null
     var adapter: ZapListAdapter? = null
-
-//<<<<<<< HEAD
-//    var forceRefresh: Boolean = false
-//    var firstVisibleInListview: Int = 0
-//    private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
-//    var rvZapLayoutManager: LinearLayoutManager? = null
-//
-//    private fun onImageSelected() {
-//        val file = StorageUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
-//        val mimeTypes = listOf(
-//            "video/mp4",
-//            "video/quicktime",
-//            "video/x-msvideo",
-//            "video/x-ms-wmv"
-//        )
-//        val workManager = WorkManager.getInstance(requireContext())
-//        val workManagerData: Data.Builder = Data.Builder()
-//        if (mimeTypes.contains(file?.mimeType)) {
-//            workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "video")
-//            workManagerData.putString("image_uri", file?.path)
-//
-//        } else {
-//            workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "image")
-//            workManagerData.putString("image_uri", selectedMedia?.uri.toString())
-//        }
-//        workManagerData.putString("club_id", AuthPrefsUtil.getPrimaryClubId())
-//        if (selectedZapId == null) {
-//            workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap")
-//        } else {
-//            workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap_back")
-//            workManagerData.putString(PARENT_ZAP_ID, selectedZapId)
-//            selectedZapId = null
-//        }
-//        val workRequest = OneTimeWorkRequest.Builder(UploadZapWorker::class.java)
-//            .setInputData(workManagerData.build())
-//            .build()
-//
-//        workManager.getWorkInfoByIdLiveData(workRequest.id)
-//            .observe(this.viewLifecycleOwner) { workInfo ->
-//                if (workInfo != null) {
-//                    val progress = workInfo.progress
-//                    val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
-//                    val postedZapID = progress.getString(UploadZapWorker.POSTED_ZAP_ID)
-//                    Log.d("PostedZapDetails", "$value $postedZapID")
-//                    if (value == 100) {
-//                        homeZapSharedViewModel.saveLastPostedZapId(postedZapID)
-//                        zapPostedContainer.visibility = View.VISIBLE
-//                        Handler(Looper.getMainLooper()).postDelayed({
-//                            zapPostedContainer?.visibility = View.GONE
-//                        }, 3000)
-//                        forceRefresh = true
-//                    }
-//                }
-//            }
-//        workManager.enqueue(workRequest)
-//    }
-//
-//
-//    //
-//=======
     var isFetchingMoreZaps: Boolean = false
     var firstVisibleInListview: Int = 0
 
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
 
-//
-//>>>>>>> origin/task/zap_optimizations
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?

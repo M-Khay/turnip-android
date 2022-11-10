@@ -333,7 +333,9 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         )
         AuthPrefsUtil.saveClubsList(userData.clubs)
         // by default use first club in list as primary club.
-        AuthPrefsUtil.savePrimaryClub(userData.clubs[0])
+        if (AuthPrefsUtil.getPrimaryClubId().isEmpty()) {
+            AuthPrefsUtil.savePrimaryClub(userData.clubs[0])
+        }
         TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
             ?.setUserId(userId)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.setCustomKey(

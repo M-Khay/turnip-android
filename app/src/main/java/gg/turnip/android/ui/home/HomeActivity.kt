@@ -2,7 +2,6 @@ package gg.turnip.android.ui.home
 
 import android.annotation.SuppressLint
 import android.app.AlertDialog
-import android.content.DialogInterface
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
@@ -10,7 +9,6 @@ import android.provider.Settings
 import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.forEach
 import androidx.lifecycle.Observer
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.android.gms.tasks.OnFailureListener
@@ -30,9 +28,9 @@ import gg.turnip.android.`attribution-partner`.AttributionApi
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
 import gg.turnip.android.util.Constants.FCM_TOKEN
-import gg.turnip.api.StreamerApi
 import gg.turnip.android.util.Constants.ZAP_CLICK_EXPLORE_TAB
 import gg.turnip.android.util.Constants.ZAP_CLICK_FRIENDS_TAB
+import gg.turnip.api.StreamerApi
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.DownloadState
 import gg.turnip.app.update.UpdateType
@@ -51,9 +49,13 @@ import gg.turnip.streamer.data.InAppAction
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.utils.*
+import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.ACTION
+import gg.turnip.streamer.utils.Constants.FEATURE_ROOMS
+import gg.turnip.streamer.utils.Constants.FEATURE_STREAMER
 import gg.turnip.streamer.utils.Constants.FEATURE_ZAPS
+import gg.turnip.streamer.utils.Log
+import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.activity_main.*
 import okhttp3.ResponseBody
 import org.json.JSONObject
@@ -132,9 +134,18 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     }
 
     private fun updateTabsVisibility() {
-        val showZapsTab = Prefs.getBoolean(FEATURE_ZAPS)
-        bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = showZapsTab
-        bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = showZapsTab
+        if (Prefs.getBoolean(FEATURE_ZAPS).not()) {
+            bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = false
+            bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = false
+            bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
+        } else {
+            bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = true
+            bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = true
+        }
+        bottomNavigationMenu.menu.findItem(R.id.navigation_room).isVisible =
+            Prefs.getBoolean(FEATURE_ROOMS)
+        bottomNavigationMenu.menu.findItem(R.id.navigation_streamer).isVisible =
+            Prefs.getBoolean(FEATURE_STREAMER)
     }
 
     private fun trackClickZapFriendsFeed() {
@@ -290,7 +301,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                 App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
                 updateUserIdOnMixpanel()
                 updateTabsVisibility()
-                viewModel.updateZapEnabled(this)
+                //viewModel.updateZapEnabled(this)
             }
             is Failed -> {
                 hideShowLoader(false)
@@ -330,6 +341,14 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         Prefs.putBoolean(
             FEATURE_ZAPS,
             userData.featureFlags?.zaps ?: false
+        )
+        Prefs.putBoolean(
+            FEATURE_ROOMS,
+            userData.featureFlags?.rooms ?: true
+        )
+        Prefs.putBoolean(
+            FEATURE_STREAMER,
+            userData.featureFlags?.streamer ?: true
         )
         AuthPrefsUtil.saveClubsList(userData.clubs)
         // by default use first club in list as primary club.

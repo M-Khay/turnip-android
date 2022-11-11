@@ -75,7 +75,10 @@ import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Constants.FEATURE_ROOMS
+import gg.turnip.streamer.utils.Constants.FEATURE_ZAPS
 import gg.turnip.streamer.utils.LiveEvent
+import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.empty_club_view_with_button.*
 import kotlinx.android.synthetic.main.fragment_club_details.*
 import kotlinx.android.synthetic.main.fragment_club_details.back_icon
@@ -611,11 +614,17 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun setupFragments() {
         clubDetailsFragmentList.clear()
-        //clubDetailsFragmentList.add(ClubRoomsListFragment.newInstance())
-//        if (clubDetails?._id == "60a6485b5464c1001a577e99" || clubDetails?._id == "62e3cdfe070c2400077b55ae") {
+
+        if (Prefs.getBoolean(FEATURE_ROOMS)) {
+            clubDetailsFragmentList.add(ClubRoomsListFragment.newInstance())
+            roomsListTitle.visibility = View.VISIBLE
+        }
+
+        if (Prefs.getBoolean(FEATURE_ZAPS)) {
             clubDetailsFragmentList.add(AllZapListFragment.newInstance())
             zapsListTitle.visibility = View.VISIBLE
-//        }
+        }
+
         if (clubDetails?.about?.banners?.isNotEmpty() == true) {
             clubDetailsFragmentList.add(SneakPeakFragment.newInstance())
             sneakPeakTitle.text = clubDetails?.about?.title
@@ -623,6 +632,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         } else {
             sneakPeakTitle.visibility = View.GONE
         }
+
+
         if (clubDetails?.leaderBoard?.boards?.isNotEmpty() == true) {
             clubDetailsFragmentList.add(LeaderboardFragment.newInstance())
             leaderboardTitle.visibility = View.VISIBLE

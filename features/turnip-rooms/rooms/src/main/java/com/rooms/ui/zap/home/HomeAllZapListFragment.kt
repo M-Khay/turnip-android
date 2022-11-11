@@ -115,7 +115,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     private fun fetchZapForFeed() {
-        if (!isInternetAvailable(requireActivity())) {
+        if (!isInternetAvailable(requireActivity()) && isAdded && isResumed) {
             return
         }
         // if recyclerview has already got some items in the list, don't fetch fresh list again unless its a force refresh.

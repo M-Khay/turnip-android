@@ -344,11 +344,11 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         )
         Prefs.putBoolean(
             FEATURE_ROOMS,
-            userData.featureFlags?.rooms ?: true
+            userData.featureFlags?.rooms ?: false
         )
         Prefs.putBoolean(
             FEATURE_STREAMER,
-            userData.featureFlags?.streamer ?: true
+            userData.featureFlags?.streams ?: false
         )
         AuthPrefsUtil.saveClubsList(userData.clubs)
         // by default use first club in list as primary club.

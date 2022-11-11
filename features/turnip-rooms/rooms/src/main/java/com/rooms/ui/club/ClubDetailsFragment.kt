@@ -643,8 +643,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
         val adapter = ContainerFragmentPagerAdapter(this, clubDetailsFragmentList)
         clubViewPager.adapter = adapter
+
         clubViewPager.isUserInputEnabled = false
         clubViewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
                 when (position) {
@@ -693,16 +695,16 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             clubViewPager.currentItem = 0
         }
         zapsListTitle.setOnClickListener {
-            clubViewPager.currentItem = 0
-        }
-        sneakPeakTitle.setOnClickListener {
             clubViewPager.currentItem = 1
         }
-        leaderboardTitle.setOnClickListener {
+        sneakPeakTitle.setOnClickListener {
             clubViewPager.currentItem = 2
         }
+        leaderboardTitle.setOnClickListener {
+            clubViewPager.currentItem = 3
+        }
 
-        //headerList.add( roomsListTitle)
+        headerList.add( roomsListTitle)
         headerList.add( zapsListTitle)
         headerList.add( sneakPeakTitle)
         headerList.add( leaderboardTitle)

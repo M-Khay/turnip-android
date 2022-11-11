@@ -834,7 +834,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         )
         Prefs.putBoolean(
             Constants.FEATURE_STREAMER,
-            userData.featureFlags?.streamer ?: true
+            userData.featureFlags?.streams ?: true
         )
         storeKYCData(userData)
 

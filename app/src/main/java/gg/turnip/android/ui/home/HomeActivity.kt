@@ -21,6 +21,7 @@ import com.rooms.network.remote.data.MeData
 import com.rooms.network.remote.data.MeResponse
 import com.rooms.ui.navcontainer.RoomContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment
+import com.turnipstyle.util.RandomUtils.isInternetAvailable
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.android.R
@@ -118,13 +119,8 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         }
         syncFirebaseToken()
 
-//        if (intent?.data != null) {
-//            Handler(Looper.getMainLooper()).postDelayed({
-//                launchPageFromIntent(intent)
-//            }, 2000)
-//        }
 
-        if (AuthUtils.isUserTokenPresent()) {
+        if (AuthUtils.isUserTokenPresent() && isInternetAvailable(this)) {
             updateUserIdOnMixpanel()
             viewModel.getMeData(AuthUtils.getAccessToken(),this)
         }

@@ -258,7 +258,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 }
 
                 override fun isLastPage(): Boolean {
-                    // not yet implemented the functionality
+                   if(allZapListViewMode.getLastFetchedZapToken().isNullOrEmpty()){
+                       return true
+                   }
                     return false
                 }
 

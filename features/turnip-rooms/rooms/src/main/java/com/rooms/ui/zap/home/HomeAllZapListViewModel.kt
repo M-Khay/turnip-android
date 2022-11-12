@@ -41,7 +41,6 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
     private var fetchedZapListSize: Int = 0
     private var fetchedZapToken: String? = null
     private var fetchedZapFeedId: String? = null
-    private var endOfZapFeedReached: Boolean = false
 
 
     fun getFreshZapList(feedType: ZapFeedType) {
@@ -69,7 +68,6 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
 
 
     fun getMoreZapsForExistingZapList(feedType: ZapFeedType) {
-        if (endOfZapFeedReached.not()) {
             when (feedType) {
                 ZapFeedType.HOME -> {
                     scope.launch {
@@ -94,22 +92,17 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
                     }
                 }
             }
-        }
-
-
     }
 
     fun setFetchedZapListMeta(
         fetchedZapListSize: Int,
-        fetchedZapToken: String,
+        fetchedZapToken: String?,
         fetchedZapFeedId: String?
     ) {
         this.fetchedZapListSize += fetchedZapListSize
         this.fetchedZapToken = fetchedZapToken
         this.fetchedZapFeedId = fetchedZapFeedId
-        if (fetchedZapToken.isNullOrEmpty()) {
-            endOfZapFeedReached = true
-        }
+
     }
 
 
@@ -117,6 +110,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
 
 
     fun getLastFetchedZapListSize() = fetchedZapListSize
+    fun getLastFetchedZapToken() = fetchedZapToken
 
     fun deleteZap(zapId: String) {
         scope.launch {

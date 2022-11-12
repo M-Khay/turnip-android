@@ -243,6 +243,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             rvZaps.addOnScrollListener(object : PaginationScrollListener(rvZapLayoutManager!!) {
                 override fun loadMoreItems() {
+
+                    if (isInternetAvailable(requireContext()).not()) {
+                        return
+                    }
                     isLoadingMoreZaps = true
                     when (getFeedType()) {
                         ZapFeedType.HOME -> {

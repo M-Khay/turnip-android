@@ -24,6 +24,7 @@ import com.rooms.network.remote.data.MeData
 import com.rooms.network.remote.data.MeResponse
 import com.rooms.ui.navcontainer.RoomContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment
+import com.turnipstyle.util.RandomUtils.isInternetAvailable
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.android.R
@@ -55,6 +56,8 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.ACTION
+import gg.turnip.streamer.utils.Constants.FEATURE_ROOMS
+import gg.turnip.streamer.utils.Constants.FEATURE_STREAMER
 import gg.turnip.streamer.utils.Constants.FEATURE_ZAPS
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
@@ -121,13 +124,8 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         }
         syncFirebaseToken()
 
-//        if (intent?.data != null) {
-//            Handler(Looper.getMainLooper()).postDelayed({
-//                launchPageFromIntent(intent)
-//            }, 2000)
-//        }
 
-        if (AuthUtils.isUserTokenPresent()) {
+        if (AuthUtils.isUserTokenPresent() && isInternetAvailable(this)) {
             updateUserIdOnMixpanel()
             viewModel.getMeData(AuthUtils.getAccessToken(), this)
         }
@@ -137,9 +135,18 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     }
 
     private fun updateTabsVisibility() {
-        val showZapsTab = Prefs.getBoolean(FEATURE_ZAPS)
-        bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = showZapsTab
-        bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = showZapsTab
+        if (Prefs.getBoolean(FEATURE_ZAPS).not()) {
+            bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = false
+            bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = false
+            bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
+        } else {
+            bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = true
+            bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = true
+        }
+        bottomNavigationMenu.menu.findItem(R.id.navigation_room).isVisible =
+            Prefs.getBoolean(FEATURE_ROOMS)
+        bottomNavigationMenu.menu.findItem(R.id.navigation_streamer).isVisible =
+            Prefs.getBoolean(FEATURE_STREAMER)
     }
 
     private fun trackClickZapFriendsFeed() {
@@ -296,7 +303,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                 updateUserIdOnMixpanel()
                 updateUserProfileOnMixPanel()
                 updateTabsVisibility()
-                viewModel.updateZapEnabled(this)
+                //viewModel.updateZapEnabled(this)
             }
             is Failed -> {
                 hideShowLoader(false)
@@ -331,213 +338,223 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         AnalyticsApiImpl.setMixPanelUserPropertyOnce(userProperties)
     }
 
-private fun saveMeResponse(meResponse: MeResponse) {
-    storeUserDataToPreference(meResponse.data)
-    TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-        ?.loginWithFirebaseApp(meResponse.data.firebaseToken)
-    Prefs.putString(
-        Constants.STREAMING_ACCOUNTS,
-        Gson().toJson(meResponse.data.streamingAccounts)
-    )
-}
-
-//TODO move to central Prefs Util
-private fun storeUserDataToPreference(userData: MeData) {
-    val userId = userData._id ?: ""
-    Prefs.putString(Constants.ACCESS_TOKEN, userData.accessToken)
-    Prefs.putString(Constants.USER_ID, userId)
-    Prefs.putString(Constants.FIRST_NAME, userData.firstName ?: "")
-    Prefs.putString(Constants.LAST_NAME, userData.lastName ?: "")
-    Prefs.putString(Constants.USER_NAME, (userData.firstName + " " + userData.lastName))
-    Prefs.putString(Constants.PROFILE_PIC, userData.profilePicUrl ?: "")
-    Prefs.putString(Constants.EMAIL, userData.email ?: "")
-    Prefs.putBoolean(Constants.NEW_USER, userData.newUser)
-    Prefs.putString(Constants.FIREBASE_AUTH, userData.firebaseToken)
-    storeKYCData(userData)
-    Prefs.putBoolean(
-        Constants.FEATURE_REGISTRATION,
-        userData.featureFlags?.registration ?: false
-    )
-    Prefs.putBoolean(
-        FEATURE_ZAPS,
-        userData.featureFlags?.zaps ?: false
-    )
-    AuthPrefsUtil.saveClubsList(userData.clubs)
-    // by default use first club in list as primary club.
-    if (AuthPrefsUtil.getPrimaryClubId().isEmpty()) {
-        AuthPrefsUtil.savePrimaryClub(userData.clubs[0])
+    private fun saveMeResponse(meResponse: MeResponse) {
+        storeUserDataToPreference(meResponse.data)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.loginWithFirebaseApp(meResponse.data.firebaseToken)
+        Prefs.putString(
+            Constants.STREAMING_ACCOUNTS,
+            Gson().toJson(meResponse.data.streamingAccounts)
+        )
     }
-    TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
-        ?.setUserId(userId)
-    TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.setCustomKey(
-        Pair(Constants.FIRST_NAME, userData.firstName ?: "")
-    )
-    TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.setCustomKey(
-        Pair(Constants.LAST_NAME, userData.lastName ?: "")
-    )
-    TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.setCustomKey(
-        Pair(Constants.EMAIL, userData.email ?: "")
-    )
 
-    viewModel.updateOnMeDataSaved(true)
-}
+    private fun storeUserDataToPreference(userData: MeData) {
+        val userId = userData._id ?: ""
+        Prefs.putString(Constants.ACCESS_TOKEN, userData.accessToken)
+        Prefs.putString(Constants.USER_ID, userId)
+        Prefs.putString(Constants.FIRST_NAME, userData.firstName ?: "")
+        Prefs.putString(Constants.LAST_NAME, userData.lastName ?: "")
+        Prefs.putString(Constants.USER_NAME, (userData.firstName + " " + userData.lastName))
+        Prefs.putString(Constants.PROFILE_PIC, userData.profilePicUrl ?: "")
+        Prefs.putString(Constants.EMAIL, userData.email ?: "")
+        Prefs.putBoolean(Constants.NEW_USER, userData.newUser)
+        Prefs.putString(Constants.FIREBASE_AUTH, userData.firebaseToken)
+        storeKYCData(userData)
+        Prefs.putBoolean(
+            Constants.FEATURE_REGISTRATION,
+            userData.featureFlags?.registration ?: false
+        )
+        Prefs.putBoolean(
+            FEATURE_ZAPS,
+            userData.featureFlags?.zaps ?: false
+        )
+        Prefs.putBoolean(
+            FEATURE_ROOMS,
+            userData.featureFlags?.rooms ?: false
+        )
+        Prefs.putBoolean(
+            FEATURE_STREAMER,
+            userData.featureFlags?.streams ?: false
+        )
+        AuthPrefsUtil.saveClubsList(userData.clubs)
+        // by default use first club in list as primary club.
+        if (AuthPrefsUtil.getPrimaryClubId().isEmpty()) {
+            AuthPrefsUtil.savePrimaryClub(userData.clubs[0])
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                ?.setUserId(userId)
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                ?.setCustomKey(
+                    Pair(Constants.FIRST_NAME, userData.firstName ?: "")
+                )
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                ?.setCustomKey(
+                    Pair(Constants.LAST_NAME, userData.lastName ?: "")
+                )
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                ?.setCustomKey(
+                    Pair(Constants.EMAIL, userData.email ?: "")
+                )
 
-private fun storeKYCData(userData: MeData) {
-    try {
-        Prefs.putString(Constants.KYC_STATUS, userData.kycStatus ?: "")
-        val kycDetails = Gson().toJson(userData.kycDetails)
-        Prefs.putString(Constants.KYC_DETAILS, kycDetails)
-    } catch (e: Exception) {
-        Log.e(TAG, "storeKYCData: ", e)
-    }
-}
-
-@SuppressLint("MissingSuperCall")
-override fun onNewIntent(intent: Intent?) {
-    val action: String? = intent?.getStringExtra(ACTION)
-    action.let {
-        when (it) {
-            InAppAction.OPEN_ROOM.action -> {
-                if (bottomNavigationMenu.selectedItemId != R.id.navigation_room) {
-                    bottomNavigationMenu.selectedItemId = R.id.navigation_room
-                }
-
-                supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
-                    ?.run {
-                        (this as? RoomContainerFragment)?.onNewIntent(intent)
-                    }
-            }
-            InAppAction.OPEN_ZAP.action, InAppAction.OPEN_PROFILE.action -> {
-                if (bottomNavigationMenu.selectedItemId != R.id.navigation_zap) {
-                    bottomNavigationMenu.selectedItemId = R.id.navigation_zap
-                }
-
-                supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
-                    ?.run {
-                        (this as? ZapContainerFragment)?.onNewIntent(intent)
-                    }
-            }
-            else -> {}
+            viewModel.updateOnMeDataSaved(true)
         }
     }
-    super.onNewIntent(intent)
-}
 
-override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-    super.onActivityResult(requestCode, resultCode, data)
+    private fun storeKYCData(userData: MeData) {
+        try {
+            Prefs.putString(Constants.KYC_STATUS, userData.kycStatus ?: "")
+            val kycDetails = Gson().toJson(userData.kycDetails)
+            Prefs.putString(Constants.KYC_DETAILS, kycDetails)
+        } catch (e: Exception) {
+            Log.e(TAG, "storeKYCData: ", e)
+        }
+    }
 
-    when (requestCode) {
-        SignInActivity.RC_SIGN_IN -> {
-            val token = data?.getStringExtra(SignInActivity.ACCESS_TOKEN)
-            token?.let {
-                val type = data.getStringExtra("type")
-                if (type == SignInActivity.GOOGLE_SIGN_IN) {
-                    onGoogleAccessToken(it)
-                } else if (type == SignInActivity.FB_SIGN_IN) {
-                    onFBAccessToken(it)
+    @SuppressLint("MissingSuperCall")
+    override fun onNewIntent(intent: Intent?) {
+        val action: String? = intent?.getStringExtra(ACTION)
+        action.let {
+            when (it) {
+                InAppAction.OPEN_ROOM.action -> {
+                    if (bottomNavigationMenu.selectedItemId != R.id.navigation_room) {
+                        bottomNavigationMenu.selectedItemId = R.id.navigation_room
+                    }
+
+                    supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
+                        ?.run {
+                            (this as? RoomContainerFragment)?.onNewIntent(intent)
+                        }
                 }
+                InAppAction.OPEN_ZAP.action, InAppAction.OPEN_PROFILE.action -> {
+                    if (bottomNavigationMenu.selectedItemId != R.id.navigation_zap) {
+                        bottomNavigationMenu.selectedItemId = R.id.navigation_zap
+                    }
+
+                    supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
+                        ?.run {
+                            (this as? ZapContainerFragment)?.onNewIntent(intent)
+                        }
+                }
+                else -> {}
             }
         }
-        APP_UPDATE_REQUEST_CODE -> TurnipPlatformApiImpl.getApp()
-            .getAPI<AppUpdateApi>(AppUpdateApi::class.java)
-            ?.handleUpdateResponse(
-                this,
-                APP_UPDATE_REQUEST_CODE,
-                resultCode,
-                inAppUpdateCallback
-            ) { versionCode ->
-                updateChecked = true
-                Prefs.putInt(Constants.UPDATE_VERSION_CODE, versionCode)
+        super.onNewIntent(intent)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        when (requestCode) {
+            SignInActivity.RC_SIGN_IN -> {
+                val token = data?.getStringExtra(SignInActivity.ACCESS_TOKEN)
+                token?.let {
+                    val type = data.getStringExtra("type")
+                    if (type == SignInActivity.GOOGLE_SIGN_IN) {
+                        onGoogleAccessToken(it)
+                    } else if (type == SignInActivity.FB_SIGN_IN) {
+                        onFBAccessToken(it)
+                    }
+                }
             }
+            APP_UPDATE_REQUEST_CODE -> TurnipPlatformApiImpl.getApp()
+                .getAPI<AppUpdateApi>(AppUpdateApi::class.java)
+                ?.handleUpdateResponse(
+                    this,
+                    APP_UPDATE_REQUEST_CODE,
+                    resultCode,
+                    inAppUpdateCallback
+                ) { versionCode ->
+                    updateChecked = true
+                    Prefs.putInt(Constants.UPDATE_VERSION_CODE, versionCode)
+                }
+        }
+
     }
 
-}
 
-
-private fun hideShowLoader(show: Boolean) {
-    homeProgressBar.visibility = if (show) View.VISIBLE else View.GONE
-}
-
-private fun onFBAccessToken(token: String) {
-    hideShowLoader(true)
-    viewModel.syncFBAccessToken(token, this)
-}
-
-private fun onGoogleAccessToken(token: String) {
-    hideShowLoader(true)
-    viewModel.syncGoogleAccessToken(token, this)
-}
-
-
-companion object {
-    const val TAG = "HomeActivity"
-    const val APP_UPDATE_REQUEST_CODE = 3
-}
-
-private val dynamicLinkSuccessCallback =
-    OnSuccessListener<PendingDynamicLinkData?> {
-        initUI(true, it)
+    private fun hideShowLoader(show: Boolean) {
+        homeProgressBar.visibility = if (show) View.VISIBLE else View.GONE
     }
 
-private val dynamicLinkFailureCallback =
-    OnFailureListener {
-        initUI(false, null)
+    private fun onFBAccessToken(token: String) {
+        hideShowLoader(true)
+        viewModel.syncFBAccessToken(token, this)
     }
 
-private fun initUI(showBottomSheet: Boolean, pendingDynamicLinkData: PendingDynamicLinkData?) {
-
-
-    if (showBottomSheet && Prefs.getBoolean(Constants.IS_FIRST_TIME_USER) && resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
-        // TODO uncomment this in development.
-        // showWelcomeBottomSheet()
+    private fun onGoogleAccessToken(token: String) {
+        hideShowLoader(true)
+        viewModel.syncGoogleAccessToken(token, this)
     }
-    Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
-    fragmentsAdapter = HomeActivityAdapter(this)
-    viewPager.adapter = fragmentsAdapter
-    viewPager.isUserInputEnabled = false
-}
 
-private fun showWelcomeBottomSheet() {
-    WelcomeDialogFragment().show(supportFragmentManager, WelcomeDialogFragment().tag)
-}
 
-fun checkForUpdate() {
-    if (!BuildConfig.DEBUG && (!updateChecked || appUpdateType == UpdateType.BLOCKING)) {
-        TurnipPlatformApiImpl.getApp()
-            .getAPI<AppUpdateApi>(AppUpdateApi::class.java)
-            ?.checkForUpdate(
-                this,
-                APP_UPDATE_REQUEST_CODE,
-                Prefs.getInt(Constants.UPDATE_VERSION_CODE),
-                inAppUpdateCallback
-            )
+    companion object {
+        const val TAG = "HomeActivity"
+        const val APP_UPDATE_REQUEST_CODE = 3
     }
-}
 
-private var updateChecked = false
+    private val dynamicLinkSuccessCallback =
+        OnSuccessListener<PendingDynamicLinkData?> {
+            initUI(true, it)
+        }
 
-private val inAppUpdateCallback = fun(state: DownloadState, updateType: UpdateType) {
-    appUpdateType = updateType
+    private val dynamicLinkFailureCallback =
+        OnFailureListener {
+            initUI(false, null)
+        }
 
-    if (appUpdateType == UpdateType.NON_BLOCKING && state == DownloadState.DOWNLOADED) {
+    private fun initUI(showBottomSheet: Boolean, pendingDynamicLinkData: PendingDynamicLinkData?) {
 
-        AlertDialog.Builder(this, gg.turnip.streamer.R.style.AlertDialogTheme)
+
+        if (showBottomSheet && Prefs.getBoolean(Constants.IS_FIRST_TIME_USER) && resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
+            // TODO uncomment this in development.
+            // showWelcomeBottomSheet()
+        }
+        Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
+        fragmentsAdapter = HomeActivityAdapter(this)
+        viewPager.adapter = fragmentsAdapter
+        viewPager.isUserInputEnabled = false
+    }
+
+    private fun showWelcomeBottomSheet() {
+        WelcomeDialogFragment().show(supportFragmentManager, WelcomeDialogFragment().tag)
+    }
+
+    fun checkForUpdate() {
+        if (!BuildConfig.DEBUG && (!updateChecked || appUpdateType == UpdateType.BLOCKING)) {
+            TurnipPlatformApiImpl.getApp()
+                .getAPI<AppUpdateApi>(AppUpdateApi::class.java)
+                ?.checkForUpdate(
+                    this,
+                    APP_UPDATE_REQUEST_CODE,
+                    Prefs.getInt(Constants.UPDATE_VERSION_CODE),
+                    inAppUpdateCallback
+                )
+        }
+    }
+
+    private var updateChecked = false
+
+    private val inAppUpdateCallback = fun(state: DownloadState, updateType: UpdateType) {
+        appUpdateType = updateType
+
+        if (appUpdateType == UpdateType.NON_BLOCKING && state == DownloadState.DOWNLOADED) {
+
+            AlertDialog.Builder(this, gg.turnip.streamer.R.style.AlertDialogTheme)
 //                .setTitle(this.getString(R.string.stop_streaming))
-            .setMessage("Turnip just downloaded an update.")
-            .setPositiveButton(
-                "Reload"
-            ) { dialog, which ->
-                TurnipPlatformApiImpl.getApp()
-                    .getAPI<AppUpdateApi>(AppUpdateApi::class.java)?.run {
-                        restartApp()
-                        unRegisterFlexibleUpdateListener()
-                    }
-            } // A null listener allows the button to dismiss the dialog and take no further action.
-            .setNegativeButton(android.R.string.no, null)
-            .create()
-            .show()
+                .setMessage("Turnip just downloaded an update.")
+                .setPositiveButton(
+                    "Reload"
+                ) { dialog, which ->
+                    TurnipPlatformApiImpl.getApp()
+                        .getAPI<AppUpdateApi>(AppUpdateApi::class.java)?.run {
+                            restartApp()
+                            unRegisterFlexibleUpdateListener()
+                        }
+                } // A null listener allows the button to dismiss the dialog and take no further action.
+                .setNegativeButton(android.R.string.no, null)
+                .create()
+                .show()
+        }
     }
-}
 
 
 }

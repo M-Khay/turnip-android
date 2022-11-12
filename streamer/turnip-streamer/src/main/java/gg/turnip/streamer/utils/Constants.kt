@@ -190,6 +190,8 @@ object Constants {
 //    const val ROOM_AGORA_UID = "agoraUid"
     const val FEATURE_REGISTRATION = "FEATURE_REGISTRATION"
     const val FEATURE_ZAPS = "FEATURE_ZAPS"
+    const val FEATURE_ROOMS = "FEATURE_ROOMS"
+    const val FEATURE_STREAMER = "FEATURE_STREAMER"
     const val KYC_STATUS = "kycStatus"
     const val KYC_DETAILS = "kycDetails"
     const val ROOM_PUSHER_CHANNELS = "roomPusherChannel"

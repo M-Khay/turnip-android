@@ -165,7 +165,7 @@ interface ApiService {
     suspend fun updateClubDetails(
         @Path("clubId") roomId: String,
         @Body updateClubInfoRequest: UpdateClubInfoRequest
-    ): Response<Any>
+    ): Response<ClubDetailsResponse>
 
     @PATCH(ApiConstant.UPDATE_CLUB_DETAILS)
     suspend fun updateClubBanner(

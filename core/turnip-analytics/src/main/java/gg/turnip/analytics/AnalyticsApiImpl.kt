@@ -117,7 +117,7 @@ object AnalyticsApiImpl : AnalyticsApi {
             property.forEach {
                 param(it.key, it.value)
             }
-            param("timestamp",System.currentTimeMillis())
+            param("timestamp", System.currentTimeMillis())
         }
     }
 
@@ -133,8 +133,20 @@ object AnalyticsApiImpl : AnalyticsApi {
         mixpanelLogger.setUserId(userId)
     }
 
+    override fun setMixPanelUserProperty(userPropertyMap: Map<String, String?>) {
+        mixpanelLogger.setUserProperties(userPropertyMap)
+
+    }
+
+    // only to be done once when the user logs in.
+    override fun setMixPanelUserPropertyOnce(userPropertyMap: Map<String, String?>) {
+        mixpanelLogger.setUserPropertiesOnce(userPropertyMap)
+
+    }
+
+
     override fun trackOnMixpanel(event: String, properties: JSONObject) {
-        mixpanelLogger.track(event,properties)
+        mixpanelLogger.track(event, properties)
     }
 
     private fun trackOnFirebase(context: Context, name: String) {

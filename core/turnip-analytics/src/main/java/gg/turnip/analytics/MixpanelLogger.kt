@@ -16,6 +16,14 @@ class MixpanelLogger {
         mMixpanel?.identify(userId)
     }
 
+    fun setUserProperties(userProperties :Map<String, String?>){
+        mMixpanel?.people?.setMap(userProperties)
+    }
+
+    fun setUserPropertiesOnce(userProperties :Map<String, String?>){
+        mMixpanel?.people?.setOnceMap(userProperties)
+    }
+
     fun track(event : String, properties : JSONObject) {
         mMixpanel?.track(event,properties)
     }

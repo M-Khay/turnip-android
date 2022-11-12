@@ -14,6 +14,7 @@ object Constants {
     const val ACCESS_TOKEN = "access_token"
     const val SELECTED_PACKAGE_NAME = "selectedGamePackageName"
     const val USER_ID = "user_id"
+    const val USER_IP_ADDRESS = "ip_address"
     const val FIRST_NAME = "first_name"
     const val LAST_NAME = "last_name"
     const val USER_NAME = "user_name"

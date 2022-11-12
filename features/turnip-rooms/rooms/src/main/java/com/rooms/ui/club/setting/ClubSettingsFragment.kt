@@ -1,6 +1,7 @@
 package com.rooms.ui.club.setting
 
 import android.Manifest
+import android.net.ConnectivityManager
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -8,6 +9,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import androidx.core.os.ConfigurationCompat
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
@@ -26,15 +28,19 @@ import com.rooms.ui.club.ClubDetailsViewModel
 import com.rooms.ui.widget.bannerView.TurnipBannerView
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.RoomCommonUtil
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
+import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.PermissionHelper
+import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_club_settings.*
 import java.io.File
+import java.util.*
 
 class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.CreateNewRoomListener {
 
@@ -105,12 +111,6 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         tvEditBanner.setOnClickListener {
             iv_club_cover.onBannerImageClicked()
         }
-//
-//      club_name.setOnFocusChangeListener { v, hasFocus ->
-//            if (!hasFocus) {
-//                updateClubDetailsAndGoBack()
-//            }
-//        }
     }
 
     private fun updateClubDetailsAndGoBack() {
@@ -201,12 +201,12 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
         clubSettingViewModel.clubDetailsUpdateResponse.observe(
             viewLifecycleOwner,
-            Observer<StatefulResult<Any>> { state ->
+            Observer<StatefulResult<ClubDetailsResponse>> { state ->
                 when (state) {
-                    is Success<Any> -> {
+                    is Success<ClubDetailsResponse> -> {
 //                        viewModel.getClubDetails(clubDetails!!._id)
+                        updateUserProfileOnMixPanel(state.data.data.name)
                         findNavController().popBackStack()
-
                     }
                     is Loading -> {
                         Log.d(RoomSettingsFragment.TAG, "club delete Loading ")
@@ -261,4 +261,19 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     override fun startClubCreationFlow() {
         // Not required.
     }
+
+    private fun updateUserProfileOnMixPanel(userName:String) {
+        val userFirstName = userName.substringBeforeLast(" ")
+        var userLastName = userName.substringAfterLast(" ")
+        if (userLastName == userFirstName) {
+            userLastName = ""
+        }
+        val userId = Prefs.getString(Constants.USER_ID)
+        val userProperties = mutableMapOf<String, String?>()
+        userProperties[Constants.FIRST_NAME] = userFirstName
+        userProperties[Constants.LAST_NAME] = userLastName
+        userProperties[Constants.USER_ID] = userId
+        AnalyticsApiImpl.setMixPanelUserProperty(userProperties)
+    }
+
 }

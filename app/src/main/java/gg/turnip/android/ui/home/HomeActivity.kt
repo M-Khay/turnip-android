@@ -318,7 +318,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
     private fun updateUserProfileOnMixPanel() {
         val currentLocale: Locale? = ConfigurationCompat.getLocales(resources.configuration).get(0)
-        val userName: String = Prefs.getString(gg.turnip.auth.util.Constants.PRIMARY_CLUB_NAME)
+        val userName: String = Prefs.getString(Constants.PRIMARY_CLUB_NAME)
         val userFirstName = userName.substringBeforeLast(" ")
         var userLastName = userName.substringAfterLast(" ")
         if (userLastName == userFirstName) {
@@ -328,6 +328,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         val userProperties = mutableMapOf<String, String?>()
         userProperties[Constants.FIRST_NAME] = userFirstName
         userProperties[Constants.LAST_NAME] = userLastName
+        userProperties[Constants.EMAIL] =Prefs.getString(Constants.EMAIL)
         userProperties[Constants.USER_ID] = userId
         userProperties[Constants.LANGUAGE] = currentLocale?.language
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {

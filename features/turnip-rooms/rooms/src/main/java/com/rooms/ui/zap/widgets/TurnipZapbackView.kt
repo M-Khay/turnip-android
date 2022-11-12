@@ -8,7 +8,6 @@ import android.content.res.Resources
 import android.graphics.Point
 import android.os.Build
 import android.util.AttributeSet
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -96,12 +95,9 @@ class TurnipZapbackView @JvmOverloads constructor(
         else {
             binding.zapOptions.visibility = View.GONE
         }
-
-
         setZapBackViewContinerDimension()
         wireClickListener(zapBackDetails)
         drawZapBackCarouselView(zapBackDetails)
-
         binding.zapBackCount.visibility = View.GONE
         fetchZapBackCounts(zapBackDetails)
     }
@@ -124,7 +120,7 @@ class TurnipZapbackView @JvmOverloads constructor(
     private fun drawZapBackCarouselView(zapBackDetails: ZapBackDetails) {
         pagerAdapter =
             MyFragmentPagerAdapter(
-                context, zapBackDetails, viewZapBackClickListener
+                context, zapBackDetails, viewZapBackClickListener,zapBackViewPager
             )
         pagerAdapter?.let {
             zapBackViewPager.offscreenPageLimit = it.count
@@ -132,9 +128,7 @@ class TurnipZapbackView @JvmOverloads constructor(
             zapBackViewPager.clipChildren = false
         }
 
-        CoverFlow.Builder().with(
-            zapBackViewPager
-        )
+        CoverFlow.Builder().with(zapBackViewPager)
             .scale(.4f)
             .pagerMargin(resources.getDimensionPixelSize(R.dimen.overlap_pager_margin).toFloat())
             .spaceSize(0f)
@@ -335,29 +329,13 @@ class TurnipZapbackView @JvmOverloads constructor(
         override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
             when (playbackState) {
                 Player.STATE_BUFFERING -> {
-//                    if (progressBar != null) {
-//                        progressBar.setVisibility(VISIBLE)
-//                    }
                 }
                 Player.STATE_ENDED -> {
-//                    Log.d(
-//                        com.example.exoplayer.utils.ExoPlayerRecyclerView.TAG,
-//                        "onPlayerStateChanged: Video ended."
-//                    )
                     originalZapVideoPlayer?.seekTo(0)
                 }
                 Player.STATE_IDLE -> {}
                 Player.STATE_READY -> {
-                    Log.e(
-                        "VideoPlayer",
-                        "OriginalZapVideo onPlayerStateChanged: Ready to play."
-                    )
-//                    if (progressBar != null) {
-//                        progressBar.setVisibility(GONE)
-//                    }
-//                    if (!isVideoViewAdded) {
                     startShowingVideo()
-//                    }
                 }
                 else -> {}
             }
@@ -384,29 +362,13 @@ class TurnipZapbackView @JvmOverloads constructor(
         override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
             when (playbackState) {
                 Player.STATE_BUFFERING -> {
-//                    if (progressBar != null) {
-//                        progressBar.setVisibility(VISIBLE)
-//                    }
                 }
                 Player.STATE_ENDED -> {
-//                    Log.d(
-//                        com.example.exoplayer.utils.ExoPlayerRecyclerView.TAG,
-//                        "onPlayerStateChanged: Video ended."
-//                    )
                     originalZapVideoPlayer?.seekTo(0)
                 }
                 Player.STATE_IDLE -> {}
                 Player.STATE_READY -> {
-                    Log.e(
-                        "VideoPlayer",
-                        "OriginalZapVideo onPlayerStateChanged: Ready to play."
-                    )
-//                    if (progressBar != null) {
-//                        progressBar.setVisibility(GONE)
-//                    }
-//                    if (!isVideoViewAdded) {
                     startShowingVideo()
-//                    }
                 }
                 else -> {}
             }
@@ -500,11 +462,11 @@ class TurnipZapbackView @JvmOverloads constructor(
         binding.allReactionListContainer.visibility = View.GONE
     }
 
-    public class MyFragmentPagerAdapter(
+    class MyFragmentPagerAdapter(
         val mContext: Context,
         val zapBackDetails: ZapBackDetails,
-        val viewZapBackClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?
-
+        val viewZapBackClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
+        val viewPager: ViewPager
     ) :
         PagerAdapter() {
         private var zapBackImageView: ImageView? = null
@@ -529,52 +491,66 @@ class TurnipZapbackView @JvmOverloads constructor(
                     }
                 }
             when (position) {
-
                 0 -> {
-                    Glide.with(mContext).load(zapBackDetails.fileUrl)
-                        .transform(RoundedCorners(40))
-                        .diskCacheStrategy(DiskCacheStrategy.ALL)
-                        .thumbnail(
-                            Glide.with(mContext).load(zapBackDetails.fileThumbnailUrl)
-                                .priority(Priority.IMMEDIATE)
-                                .transform(BlurTransformation(25), CenterCrop(), RoundedCorners(40))
-                        )
-                        .into(layout.ImageZapBackView)
+                    if(zapBackDetails.deleted==false) {
+                        Glide.with(mContext).load(zapBackDetails.fileUrl)
+                            .transform(RoundedCorners(40))
+                            .diskCacheStrategy(DiskCacheStrategy.ALL)
+                            .thumbnail(
+                                Glide.with(mContext).load(zapBackDetails.fileThumbnailUrl)
+                                    .priority(Priority.IMMEDIATE)
+                                    .transform(
+                                        BlurTransformation(25),
+                                        CenterCrop(),
+                                        RoundedCorners(40)
+                                    )
+                            )
+                            .into(layout.ImageZapBackView)
+                    }else{
+                        Glide.with(mContext).load(R.drawable.ic_deleted_zap_back)
+                            .transform(RoundedCorners(50))
+                            .into(layout.ImageZapBackView)
+                    }
                 }
                 else -> {
-                    Glide.with(mContext).load(zapBackDetails.parents[finalPosition].fileUrl)
-                        .transform(RoundedCorners(40))
-                        .diskCacheStrategy(DiskCacheStrategy.ALL)
-                        .thumbnail(
-                            Glide.with(mContext)
-                                .load(zapBackDetails.parents[finalPosition].fileThumbnailUrl)
-                                .priority(Priority.IMMEDIATE)
-                                .transform(BlurTransformation(25), CenterCrop(), RoundedCorners(40))
-                        )
+                    if(zapBackDetails.parents[finalPosition].deleted == false) {
+                        Glide.with(mContext).load(zapBackDetails.parents[finalPosition].fileUrl)
+                            .transform(RoundedCorners(40))
+                            .diskCacheStrategy(DiskCacheStrategy.ALL)
+                            .thumbnail(
+                                Glide.with(mContext)
+                                    .load(zapBackDetails.parents[finalPosition].fileThumbnailUrl)
+                                    .priority(Priority.IMMEDIATE)
+                                    .transform(
+                                        BlurTransformation(25),
+                                        CenterCrop(),
+                                        RoundedCorners(40)
+                                    )
+                            )
 
-                        .into(layout.ImageZapBackView)
+                            .into(layout.ImageZapBackView)
+                    }else{
+                        Glide.with(mContext).load(R.drawable.ic_deleted_zap_back)
+                            .transform(RoundedCorners(50))
+                            .into(layout.ImageZapBackView)
+                    }
                 }
             }
             zapBackImageView = layout.ImageZapBackView
             layout.ImageZapBackView.setOnClickListener {
                 viewZapBackClickListener?.let { at ->
-                    if (position == 0) {
-                        at.onItemClick(it, finalPosition, zapBackDetails)
-                    } else {
-                        at.onItemClick(it, finalPosition, zapBackDetails.parents[finalPosition])
+                    if(viewPager.currentItem == position) {
+                        if (position == 0) {
+                            at.onItemClick(it, finalPosition, zapBackDetails)
+                        } else {
+                            at.onItemClick(it, finalPosition, zapBackDetails.parents[finalPosition])
+                        }
                     }
                 }
             }
             container.addView(layout)
             setZapBackViewContinerDimension(layout)
             return layout
-        }
-
-        fun applyElevationToItem(container: ViewGroup, position: Int, elevation: Float) {
-            val view = container.getChildAt(position)
-            view.elevation = elevation
-            view.invalidate()
-            container.addView(view)
         }
 
         override fun isViewFromObject(view: View, `object`: Any): Boolean {
@@ -594,17 +570,14 @@ class TurnipZapbackView @JvmOverloads constructor(
             return view
         }
 
-
         private fun setZapBackViewContinerDimension(view: View) {
             val density = Resources.getSystem().displayMetrics.density
             val windowManager = mContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-
             val display = windowManager.getDefaultDisplay();
             val size = Point();
             display.getSize(size);
             var width = size.x
             width = (width - 32 * density).toInt()
-
             val initialZapBackWidth = (width * zapBackWidthToScreenPercent).toInt()
             view.ImageZapBackView.layoutParams.width = initialZapBackWidth
             view.ImageZapBackView.layoutParams.height =

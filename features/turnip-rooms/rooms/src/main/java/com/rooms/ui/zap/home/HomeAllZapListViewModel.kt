@@ -38,97 +38,85 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
         MutableLiveData()
     val deleteZapResponse: LiveData<StatefulResult<ResponseBody>> get() = _deleteZapResponse
 
-    private var fetchedZapListSize : Int = 0
-    private var fetchedZapToken : String? =null
-    private var fetchedZapFeedId : String? =null
-
+    private var fetchedZapListSize: Int = 0
+    private var fetchedZapToken: String? = null
+    private var fetchedZapFeedId: String? = null
+    private var endOfZapFeedReached: Boolean = false
 
 
     fun getFreshZapList(feedType: ZapFeedType) {
-        when(feedType){
-            ZapFeedType.HOME->{
+        when (feedType) {
+            ZapFeedType.HOME -> {
                 scope.launch {
                     StatefulResponseHandlerWithLiveEvent(_allZapList) {
-                        repository.getAllZapsForHome(10,"")
+                        repository.getAllZapsForHome(10, "")
                     }.handleResponse(
                         context
                     )
                 }
             }
-            ZapFeedType.EXPLORE->{
+            ZapFeedType.EXPLORE -> {
                 scope.launch {
                     StatefulResponseHandlerWithLiveEvent(_allZapList) {
-                        repository.getAllZapsForExplore(10,"","")
+                        repository.getAllZapsForExplore(10, "", "")
                     }.handleResponse(
                         context
                     )
                 }
             }
-//            ZapFeedType.OPEN_EXPLORE->{
-//                scope.launch {
-//                    StatefulResponseHandler(_allZapList) {
-//                        repository.getAllZapsForOpenExplore(10,"","")
-//                    }.handleResponse(
-//                        context
-//                    )
-//                }
-//            }
         }
-
-
     }
 
 
     fun getMoreZapsForExistingZapList(feedType: ZapFeedType) {
-        when(feedType){
-            ZapFeedType.HOME->{
-                scope.launch {
-                    StatefulResponseHandler(_nextPageZapList) {
-                        repository.getAllZapsForHome(10,fetchedZapToken?:"")
-                    }.handleResponse(
-                        context
-                    )
+        if (endOfZapFeedReached.not()) {
+            when (feedType) {
+                ZapFeedType.HOME -> {
+                    scope.launch {
+                        StatefulResponseHandler(_nextPageZapList) {
+                            repository.getAllZapsForHome(10, fetchedZapToken ?: "")
+                        }.handleResponse(
+                            context
+                        )
+                    }
+                }
+                ZapFeedType.EXPLORE -> {
+                    scope.launch {
+                        StatefulResponseHandler(_nextPageZapList) {
+                            repository.getAllZapsForExplore(
+                                10,
+                                fetchedZapFeedId ?: "",
+                                fetchedZapToken ?: ""
+                            )
+                        }.handleResponse(
+                            context
+                        )
+                    }
                 }
             }
-            ZapFeedType.EXPLORE->{
-                scope.launch {
-                    StatefulResponseHandler(_nextPageZapList) {
-                        repository.getAllZapsForExplore(10,fetchedZapFeedId?:"",fetchedZapToken?:"")
-                    }.handleResponse(
-                        context
-                    )
-                }
-            }
-//            ZapFeedType.OPEN_EXPLORE->{
-//                scope.launch {
-//                    StatefulResponseHandler(_nextPageZapList) {
-//                        repository.getAllZapsForOpenExplore(10,fetchedZapFeedId?:"",fetchedZapToken?:"")
-//                    }.handleResponse(
-//                        context
-//                    )
-//                }
-//            }
-
         }
 
 
     }
 
-    fun setFetchedZapListMeta(fetchedZapListSize:Int, fetchedZapToken:String, fetchedZapFeedId:String?){
-        this.fetchedZapListSize = fetchedZapListSize
-        this.fetchedZapToken = fetchedZapToken
-        this. fetchedZapFeedId = fetchedZapFeedId
-    }
-
-
-    fun updateFetchedZapListMeta(fetchedZapListSize:Int, fetchedZapToken:String?, fetchedZapFeedId:String?){
+    fun setFetchedZapListMeta(
+        fetchedZapListSize: Int,
+        fetchedZapToken: String,
+        fetchedZapFeedId: String?
+    ) {
         this.fetchedZapListSize += fetchedZapListSize
         this.fetchedZapToken = fetchedZapToken
-        this. fetchedZapFeedId = fetchedZapFeedId
+        this.fetchedZapFeedId = fetchedZapFeedId
+        if (fetchedZapToken.isNullOrEmpty()) {
+            endOfZapFeedReached = true
+        }
     }
 
 
-    fun getLastFetchedZapListSize()= fetchedZapListSize
+
+
+
+    fun getLastFetchedZapListSize() = fetchedZapListSize
 
     fun deleteZap(zapId: String) {
         scope.launch {

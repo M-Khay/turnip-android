@@ -320,7 +320,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     rvZaps.pauseAllVideoPlayer()
                     rvZaps.resetVideoPlayer()
                     (rvZaps.adapter as ZapListAdapter).addNextPageZapList(it.data.data.zaps)
-                    allZapListViewMode.updateFetchedZapListMeta(
+                    allZapListViewMode.setFetchedZapListMeta(
                         it.data.data.zaps.size,
                         it.data.data.nextToken,
                         it.data.data.feedId

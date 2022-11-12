@@ -82,7 +82,6 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                 }
                 if (viewOriginalZapListener != null && identifier == ZapViewClickableIdentifiers.ViewOriginal.name) {
                     if (getItem(zapPosition) is ZapBackDetails) {
-
                         val item = (getItem(zapPosition) as ZapBackDetails).parents?.get(0)
                         item?.let {
                             viewOriginalZapListener?.onItemClick(

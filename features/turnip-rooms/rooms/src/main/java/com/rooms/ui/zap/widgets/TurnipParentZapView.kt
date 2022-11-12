@@ -132,8 +132,9 @@ class TurnipParentZapView @JvmOverloads constructor(
                 .transform(RoundedCorners(50))
                 .into(binding.deletedZapView)
             binding.deletedZapView.visibility = View.VISIBLE
-            binding.imageOriginalZap.visibility = View.GONE
-            binding.ThumbnailImageOriginalZapView.visibility = View.GONE
+//            binding.imageOriginalZap.visibility = View.GONE
+            binding.zapContainer.visibility = View.GONE
+//            binding.ThumbnailImageOriginalZapView.visibility = View.GONE
             binding.mediaContainer.visibility = View.GONE
             binding.zapBack.visibility = View.GONE
         } else {

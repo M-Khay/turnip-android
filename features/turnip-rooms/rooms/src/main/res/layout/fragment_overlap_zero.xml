@@ -1,15 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    xmlns:tools="http://schemas.android.com/tools">
+    android:layout_height="match_parent">
 
     <RelativeLayout
         android:id="@+id/containerView"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-  >
+        android:layout_height="match_parent">
 
 
         <androidx.constraintlayout.widget.ConstraintLayout
@@ -35,7 +34,6 @@
                 android:layout_width="240dp"
                 android:layout_height="0dp"
                 android:adjustViewBounds="true"
-
                 android:scaleType="fitXY"
                 app:layout_constraintDimensionRatio="4:5"
                 app:layout_constraintStart_toStartOf="parent"

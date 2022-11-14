@@ -600,8 +600,16 @@
         <item name="android:textSize">@dimen/sixteen_sp</item>
         <item name="android:fontFamily">@font/rubik_medium</item>
     </style>
+    <style name="RubikMedium16spWhite" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipWhite</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/sixteen_sp</item>
+        <item name="android:fontFamily">@font/rubik_medium</item>
+    </style>
   <style name="Rubik16spWhiteNormal" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipWhite</item>
+        <item name="android:textColorHint">@color/turnip_grey_med</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/sixteen_sp</item>

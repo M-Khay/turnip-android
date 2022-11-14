@@ -39,9 +39,10 @@
             android:layout_marginEnd="@dimen/sixteen_dp"
             android:scaleType="fitXY"
             android:visibility="gone"
+            android:background="@color/white"
             app:layout_constraintEnd_toStartOf="@id/ivProfile"
             app:layout_constraintTop_toTopOf="@id/ivProfile"
-            app:srcCompat="@drawable/ic_notifications" />
+            app:srcCompat="@drawable/icon_search" />
 
         <com.rooms.ui.views.recyclerView.TPRecyclerView
             android:id="@+id/rvZaps"

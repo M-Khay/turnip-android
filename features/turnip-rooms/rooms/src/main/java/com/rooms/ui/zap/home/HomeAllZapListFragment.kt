@@ -152,26 +152,26 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     private fun initNotificationsView(view: ImageView) {
         val resourceContext = requireContext().resources
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-            ?.fetchNotificationsCount(
-                AuthPrefsUtil.getPrimaryClubId(),
-                AuthPrefsUtil.getUserId()
-            ) { snapshot ->
-                if (snapshot.isSuccessful) {
-                    snapshot.result?.getValue(Int::class.java)?.let {
-                        view.setImageDrawable(
-                            ResourcesCompat.getDrawable(
-                                resourceContext,
-                                if (it > 0) R.drawable.ic_notifications_unread else R.drawable.ic_notifications,
-                                null
-                            )
-                        )
-                    }
-
-                }
-            }
+//        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+//            ?.fetchNotificationsCount(
+//                AuthPrefsUtil.getPrimaryClubId(),
+//                AuthPrefsUtil.getUserId()
+//            ) { snapshot ->
+//                if (snapshot.isSuccessful) {
+//                    snapshot.result?.getValue(Int::class.java)?.let {
+//                        view.setImageDrawable(
+//                            ResourcesCompat.getDrawable(
+//                                resourceContext,
+//                                if (it > 0) R.drawable.ic_notifications_unread else R.drawable.ic_notifications,
+//                                null
+//                            )
+//                        )
+//                    }
+//
+//                }
+//            }
         view.setOnClickListener {
-            findNavController().navigate(R.id.inAppNotifications)
+            findNavController().navigate(R.id.action_homeAllZapListFragment_to_profileSearchFragment)
         }
     }
 

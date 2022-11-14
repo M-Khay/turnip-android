@@ -20,7 +20,7 @@
     <item
         android:id="@+id/notification"
         app:showAsAction="always"
-        android:icon="@drawable/bottom_navigation_zap_explore_icon_selector"
+        android:icon="@drawable/ic_notifications_unread"
         android:title="@string/notification_text" />
 
     <item

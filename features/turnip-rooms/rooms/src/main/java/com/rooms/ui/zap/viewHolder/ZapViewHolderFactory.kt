@@ -8,7 +8,6 @@ import com.rooms.network.data.zap.ZapDetails
 import com.rooms.ui.zap.adapter.ZapType
 
 object ZapViewHolderFactory {
-
     fun createViewHolder(
         inflater: LayoutInflater,
         parent: ViewGroup,

@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/zap_container_nav_graph"
-    app:startDestination="@id/homeAllZapListFragment">
+  >
 
     <fragment
         android:id="@+id/homeAllZapListFragment"
@@ -139,6 +139,10 @@
 
         <argument
             android:name="isOwner"
+            app:argType="boolean" />
+
+        <argument
+            android:name="showFollowing"
             app:argType="boolean" />
 
     </fragment>

@@ -101,14 +101,18 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                     viewPager.setCurrentItem(1, false)
                     return@setOnNavigationItemSelectedListener true
                 }
+                R.id.notification -> {
+                    viewPager.setCurrentItem(2, false)
+                    return@setOnNavigationItemSelectedListener true
+                }
 
                 R.id.navigation_room -> {
-                    viewPager.setCurrentItem(2, false)
+                    viewPager.setCurrentItem(3, false)
                     return@setOnNavigationItemSelectedListener true
 
                 }
                 R.id.navigation_streamer -> {
-                    viewPager.setCurrentItem(3, false)
+                    viewPager.setCurrentItem(4, false)
                     return@setOnNavigationItemSelectedListener true
                 }
             }
@@ -138,10 +142,12 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         if (Prefs.getBoolean(FEATURE_ZAPS).not()) {
             bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = false
             bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = false
+            bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = false
             bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
         } else {
             bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = true
             bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = true
+            bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = true
         }
         bottomNavigationMenu.menu.findItem(R.id.navigation_room).isVisible =
             Prefs.getBoolean(FEATURE_ROOMS)

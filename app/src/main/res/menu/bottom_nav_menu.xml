@@ -16,6 +16,13 @@
         android:icon="@drawable/bottom_navigation_zap_explore_icon_selector"
         android:title="@string/explore_zap_text" />
 
+
+    <item
+        android:id="@+id/notification"
+        app:showAsAction="always"
+        android:icon="@drawable/bottom_navigation_zap_explore_icon_selector"
+        android:title="@string/notification_text" />
+
     <item
         android:id="@+id/navigation_room"
         app:showAsAction="always"

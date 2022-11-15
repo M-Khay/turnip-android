@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.net.ConnectivityManager
 import android.os.Build
+import com.google.firebase.database.DataSnapshot
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
@@ -86,10 +87,9 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         )
 
         wireObserver()
-
+        setupBottomNavigationNotificaitonIcon()
         bottomNavigationMenu.itemIconTintList = null
         bottomNavigationMenu.setOnNavigationItemSelectedListener {
-
             when (it.itemId) {
                 R.id.navigation_zap -> {
                     viewPager.setCurrentItem(0, false)
@@ -118,7 +118,6 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             }
             false
         }
-
         try {
             setUpInAppHeaderNotificationView()
             setUpInAppFloatingNotificationView()
@@ -127,15 +126,32 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                 ?.logExceptionWithMessage(ise, "HomeActivity OnCreate()")
         }
         syncFirebaseToken()
-
-
         if (AuthUtils.isUserTokenPresent() && isInternetAvailable(this)) {
             updateUserIdOnMixpanel()
             viewModel.getMeData(AuthUtils.getAccessToken(), this)
         }
-
         updateTabsVisibility()
 
+    }
+
+    private fun setupBottomNavigationNotificaitonIcon() {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.fetchNotificationsCount(
+                AuthPrefsUtil.getPrimaryClubId(),
+                AuthPrefsUtil.getUserId()
+            ) { snapshot ->
+                if (snapshot.isSuccessful) {
+                    snapshot.result?.getValue(Int::class.java)?.let {
+                                if (it > 0){
+                                    bottomNavigationMenu.menu.findItem(R.id.notification).icon  =resources.getDrawable(R.drawable.bottom_navigation_notification_icon_active)
+                                } else{
+                                    bottomNavigationMenu.menu.findItem(R.id.notification).icon  =resources.getDrawable(R.drawable.bottom_navigation_notification_icon_inactive)
+                                }
+
+                    }
+
+                }
+            }
     }
 
     private fun updateTabsVisibility() {

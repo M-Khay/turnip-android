@@ -59,22 +59,58 @@ class ProfileSearchFragment : BaseNavFragment() {
         wireListener()
     }
 
+    private fun setupUI() {
+        searchTextView.requestFocus()
+        val inputMethodManager =
+            context?.getSystemService(Activity.INPUT_METHOD_SERVICE) as InputMethodManager
+        inputMethodManager.showSoftInput(searchTextView, InputMethodManager.SHOW_IMPLICIT)
+    }
+
     private fun wireListener() {
         searchTextView.textChanges().debounce(400)
             .onEach {
                 if (it.isNullOrEmpty().not()) {
-                    profileSearchViewModel.getProfileListForSearchText(it.toString())
+                    profileSearchViewModel.getProfileListForSearchText(it.toString().trim())
+                } else {
+                    resetSearchListView()
                 }
             }
             .launchIn(lifecycleScope)
+
         searchCancel.setOnClickListener {
             resetSearchListView()
-
         }
+
         cancelSearch.setOnClickListener {
             closeSearchListView()
         }
+    }
 
+    private fun wireObserver() {
+        profileSearchViewModel.profileList.observe(viewLifecycleOwner) { it ->
+            when (it) {
+                is Success<LiveEvent<SearchProfileResponse>> -> {
+                    searchHeader.visibility = View.VISIBLE
+                    emptySearchView.visibility = View.GONE
+                    searchProgressBar.visibility = View.GONE
+                    val searchedProfiles = it.data.getContentIfNotHandled()?.profiles
+                    if (searchedProfiles?.size!! > 0) {
+                      showAllResultsState(searchedProfiles)
+                    }else{
+                        showNoResultsState()
+                    }
+                }
+                is Loading -> {
+                    searchProgressBar.visibility = View.VISIBLE
+                }
+                is Failed -> {
+                    searchProgressBar.visibility = View.GONE
+                }
+                else -> {
+
+                }
+            }
+        }
     }
 
     private fun closeSearchListView() {
@@ -92,38 +128,25 @@ class ProfileSearchFragment : BaseNavFragment() {
         emptySearchView.visibility = View.VISIBLE
     }
 
-    private fun setupUI() {
-        searchTextView.requestFocus()
-        val inputMethodManager =
-            context?.getSystemService(Activity.INPUT_METHOD_SERVICE) as InputMethodManager
-        inputMethodManager.showSoftInput(searchTextView, InputMethodManager.SHOW_IMPLICIT)
+    private fun showNoResultsState() {
+        searchHeader.visibility = View.VISIBLE
+        noResultsTV.visibility = View.VISIBLE
+        adapter?.clearSearchResults()
+        noResultsTV.text = "No results found for \"${searchTextView.text.trim()}\""
     }
-    private val onProfileIconClickListener= object : OnItemClickListener<Profile>{
+
+    private fun showAllResultsState(searchedProfiles: List<Profile>) {
+        adapter?.setSearchedProfileList(searchedProfiles)
+        noResultsTV.visibility = View.GONE
+        noResultsTV.text = "No results found"
+    }
+
+    private val onProfileIconClickListener = object : OnItemClickListener<Profile> {
         override fun onItemClick(view: View?, position: Int, data: Profile) {
-            findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to data.profileId))
-        }
-    }
-
-
-    private fun wireObserver() {
-        profileSearchViewModel.profileList.observe(viewLifecycleOwner) { it ->
-            when (it) {
-                is Success<LiveEvent<SearchProfileResponse>> -> {
-                    searchHeader.visibility = View.VISIBLE
-                    emptySearchView.visibility = View.GONE
-                    searchProgressBar.visibility = View.GONE
-                    adapter?.setSearchedProfileList(it.data.getContentIfNotHandled()?.profiles)
-                }
-                is Loading -> {
-                    searchProgressBar.visibility = View.VISIBLE
-                }
-                is Failed -> {
-                    searchProgressBar.visibility = View.GONE
-                }
-                else -> {
-
-                }
-            }
+            findNavController().navigate(
+                R.id.clubDetailsFragment,
+                bundleOf("clubId" to data.profileId)
+            )
         }
     }
 

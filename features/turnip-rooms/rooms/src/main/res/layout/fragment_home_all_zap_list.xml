@@ -33,16 +33,15 @@
             app:srcCompat="@drawable/ic_profile_placeholder" />
 
         <ImageView
-            android:id="@+id/ivNotificationsZap"
+            android:id="@+id/ivSearchProfile"
             android:layout_width="@dimen/forty_dp"
             android:layout_height="@dimen/forty_dp"
             android:layout_marginEnd="@dimen/sixteen_dp"
             android:scaleType="fitXY"
             android:visibility="gone"
-            android:background="@color/white"
             app:layout_constraintEnd_toStartOf="@id/ivProfile"
             app:layout_constraintTop_toTopOf="@id/ivProfile"
-            app:srcCompat="@drawable/icon_search" />
+            app:srcCompat="@drawable/ic_search_profile_with_background" />
 
         <com.rooms.ui.views.recyclerView.TPRecyclerView
             android:id="@+id/rvZaps"

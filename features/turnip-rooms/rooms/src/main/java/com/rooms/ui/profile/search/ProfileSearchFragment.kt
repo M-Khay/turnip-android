@@ -17,6 +17,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.data.profile.Profile
 import com.rooms.network.data.profile.SearchProfileResponse
 import com.rooms.ui.BaseNavFragment
@@ -27,13 +28,18 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import kotlinx.android.synthetic.main.fragment_profile_search.*
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.*
+import kotlin.coroutines.CoroutineContext
 
 class ProfileSearchFragment : BaseNavFragment() {
     var adapter: ProfileSearchListAdapter? = null
     val profileSearchViewModel: ProfileSearchViewModel by viewModels()
+
+    private val parentJob = Job()
+    private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
+    private val scope = CoroutineScope(coroutineContext)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,12 +60,20 @@ class ProfileSearchFragment : BaseNavFragment() {
         adapter = ProfileSearchListAdapter()
         adapter?.setOnProfileClickListener(onProfileIconClickListener)
         rvProfileList.adapter = adapter
+
         setupUI()
         wireObserver()
         wireListener()
     }
 
     private fun setupUI() {
+        scope.launch {
+            val recentlySearchedProfile = TurnipRoomDatabaseClient.instance.searchedProfileDao()
+                .getRecentlySearedProfileList()
+            Dispatchers.Main {
+               showAllResultsState(recentlySearchedProfile)
+            }
+        }
         searchTextView.requestFocus()
         val inputMethodManager =
             context?.getSystemService(Activity.INPUT_METHOD_SERVICE) as InputMethodManager
@@ -90,13 +104,11 @@ class ProfileSearchFragment : BaseNavFragment() {
         profileSearchViewModel.profileList.observe(viewLifecycleOwner) { it ->
             when (it) {
                 is Success<LiveEvent<SearchProfileResponse>> -> {
-                    searchHeader.visibility = View.VISIBLE
-                    emptySearchView.visibility = View.GONE
-                    searchProgressBar.visibility = View.GONE
-                    val searchedProfiles = it.data.getContentIfNotHandled()?.profiles
-                    if (searchedProfiles?.size!! > 0) {
-                      showAllResultsState(searchedProfiles)
-                    }else{
+
+                    val searchedProfiles = it.data.peekContent().profiles
+                    if (searchedProfiles.isNotEmpty()) {
+                        showAllResultsState(searchedProfiles)
+                    } else {
                         showNoResultsState()
                     }
                 }
@@ -137,12 +149,18 @@ class ProfileSearchFragment : BaseNavFragment() {
 
     private fun showAllResultsState(searchedProfiles: List<Profile>) {
         adapter?.setSearchedProfileList(searchedProfiles)
+        searchHeader.visibility = View.VISIBLE
+        emptySearchView.visibility = View.GONE
+        searchProgressBar.visibility = View.GONE
         noResultsTV.visibility = View.GONE
         noResultsTV.text = "No results found"
     }
 
     private val onProfileIconClickListener = object : OnItemClickListener<Profile> {
         override fun onItemClick(view: View?, position: Int, data: Profile) {
+            scope.launch {
+                TurnipRoomDatabaseClient.instance.searchedProfileDao().insertSearchedProfile(data)
+            }
             findNavController().navigate(
                 R.id.clubDetailsFragment,
                 bundleOf("clubId" to data.profileId)

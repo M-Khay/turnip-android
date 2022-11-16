@@ -24,14 +24,18 @@ class ProfileSearchViewModel(private val context: Application) : AndroidViewMode
         MutableLiveData()
     val profileList: LiveData<StatefulResult<LiveEvent<SearchProfileResponse>>> get() = _profileList
     var job: Job? = null
+    private var lastSearchedText: String = ""
     fun getProfileListForSearchText(searchText: String) {
-        job?.cancel()
-        job = scope.launch {
-            StatefulResponseHandlerWithLiveEvent(_profileList) {
-                repository.getProfileListForSearchText(searchText)
-            }.handleResponse(
-                context
-            )
+        if (lastSearchedText != searchText) {
+            lastSearchedText = searchText
+            job?.cancel()
+            job = scope.launch {
+                StatefulResponseHandlerWithLiveEvent(_profileList) {
+                    repository.getProfileListForSearchText(searchText)
+                }.handleResponse(
+                    context
+                )
+            }
         }
     }
 }

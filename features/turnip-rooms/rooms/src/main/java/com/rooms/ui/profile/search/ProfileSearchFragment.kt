@@ -59,21 +59,15 @@ class ProfileSearchFragment : BaseNavFragment() {
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         adapter = ProfileSearchListAdapter()
         adapter?.setOnProfileClickListener(onProfileIconClickListener)
+        adapter?.setOnRemoveProfileClickListener(onRemoveProfileClickListener)
         rvProfileList.adapter = adapter
-
         setupUI()
         wireObserver()
         wireListener()
     }
 
     private fun setupUI() {
-        scope.launch {
-            val recentlySearchedProfile = TurnipRoomDatabaseClient.instance.searchedProfileDao()
-                .getRecentlySearedProfileList()
-            Dispatchers.Main {
-               showAllResultsState(recentlySearchedProfile)
-            }
-        }
+        showLastSearchedResultsState()
         searchTextView.requestFocus()
         val inputMethodManager =
             context?.getSystemService(Activity.INPUT_METHOD_SERVICE) as InputMethodManager
@@ -83,7 +77,7 @@ class ProfileSearchFragment : BaseNavFragment() {
     private fun wireListener() {
         searchTextView.textChanges().debounce(400)
             .onEach {
-                if (it.isNullOrEmpty().not()) {
+                if (it.isNullOrBlank().not()) {
                     profileSearchViewModel.getProfileListForSearchText(it.toString().trim())
                 } else {
                     resetSearchListView()
@@ -98,16 +92,22 @@ class ProfileSearchFragment : BaseNavFragment() {
         cancelSearch.setOnClickListener {
             closeSearchListView()
         }
+        clearRecentSearch.setOnClickListener {
+            scope.launch {
+                TurnipRoomDatabaseClient.instance.searchedProfileDao()
+                    .deleteAllSearchedProfiles()
+                showLastSearchedResultsState()
+            }
+        }
     }
 
     private fun wireObserver() {
         profileSearchViewModel.profileList.observe(viewLifecycleOwner) { it ->
             when (it) {
                 is Success<LiveEvent<SearchProfileResponse>> -> {
-
                     val searchedProfiles = it.data.peekContent().profiles
                     if (searchedProfiles.isNotEmpty()) {
-                        showAllResultsState(searchedProfiles)
+                        showFreshSearchedResultsState(searchedProfiles)
                     } else {
                         showNoResultsState()
                     }
@@ -125,35 +125,84 @@ class ProfileSearchFragment : BaseNavFragment() {
         }
     }
 
-    private fun closeSearchListView() {
-        searchTextView.text.clear()
-        adapter?.clearSearchResults()
-        emptySearchView.visibility = View.VISIBLE
-        val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as
-                InputMethodManager
-        imm.hideSoftInputFromWindow(view?.windowToken, 0)
-    }
-
-    private fun resetSearchListView() {
-        searchTextView.text.clear()
-        adapter?.clearSearchResults()
-        emptySearchView.visibility = View.VISIBLE
-    }
-
     private fun showNoResultsState() {
         searchHeader.visibility = View.VISIBLE
+        searchProgressBar.visibility = View.GONE
         noResultsTV.visibility = View.VISIBLE
         adapter?.clearSearchResults()
         noResultsTV.text = "No results found for \"${searchTextView.text.trim()}\""
     }
 
-    private fun showAllResultsState(searchedProfiles: List<Profile>) {
+    private fun resetSearchListView() {
+        searchTextView.text.clear()
+        adapter?.clearSearchResults()
+        showLastSearchedResultsState()
+    }
+
+    private fun closeSearchListView() {
+        searchTextView.text.clear()
+        adapter?.clearSearchResults()
+        showLastSearchedResultsState()
+        val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as
+                InputMethodManager
+        imm.hideSoftInputFromWindow(view?.windowToken, 0)
+        findNavController().popBackStack()
+    }
+
+
+    private fun showFreshSearchedResultsState(searchedProfiles: List<Profile>) {
         adapter?.setSearchedProfileList(searchedProfiles)
+        setupSearchResultView()
+    }
+
+    private fun showLastSearchedResultsState() {
+        scope.launch {
+            val recentlySearchedProfile = TurnipRoomDatabaseClient.instance.searchedProfileDao()
+                .getRecentlySearedProfileList().reversed()
+
+            Dispatchers.Main {
+                when (recentlySearchedProfile.size) {
+                    0 -> {
+                        setupEmptySearchView()
+                    }
+                    else -> {
+                        setupSavedSearchResultView()
+                        adapter?.setLastSearchedProfileList(recentlySearchedProfile)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun setupEmptySearchView() {
+        searchHeader.visibility = View.GONE
+        clearRecentSearch.visibility = View.GONE
+        searchProgressBar.visibility = View.GONE
+        noResultsTV.visibility = View.GONE
+        noResultsTV.text = "No results found"
+        emptySearchView.visibility = View.VISIBLE
+    }
+
+    private fun setupSearchResultView() {
         searchHeader.visibility = View.VISIBLE
+        clearRecentSearch.visibility = View.GONE
+        searchHeader.text = "Top Results"
         emptySearchView.visibility = View.GONE
         searchProgressBar.visibility = View.GONE
         noResultsTV.visibility = View.GONE
         noResultsTV.text = "No results found"
+    }
+
+    private fun setupSavedSearchResultView() {
+        if (adapter?.getIsFreshResultShowing() == false) {
+            searchHeader.visibility = View.VISIBLE
+            clearRecentSearch.visibility = View.VISIBLE
+            searchHeader.text = "Recent Searches"
+            emptySearchView.visibility = View.GONE
+            searchProgressBar.visibility = View.GONE
+            noResultsTV.visibility = View.GONE
+            noResultsTV.text = "No results found"
+        }
     }
 
     private val onProfileIconClickListener = object : OnItemClickListener<Profile> {
@@ -165,6 +214,16 @@ class ProfileSearchFragment : BaseNavFragment() {
                 R.id.clubDetailsFragment,
                 bundleOf("clubId" to data.profileId)
             )
+        }
+    }
+
+    private val onRemoveProfileClickListener = object : OnItemClickListener<Profile> {
+        override fun onItemClick(view: View?, position: Int, data: Profile) {
+            scope.launch {
+                TurnipRoomDatabaseClient.instance.searchedProfileDao()
+                    .deleteSearchedProfiles(data.profileId)
+                showLastSearchedResultsState()
+            }
         }
     }
 

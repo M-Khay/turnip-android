@@ -12,9 +12,18 @@
         style="@style/RubikMedium16spWhite"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/top_results_text"
         android:visibility="gone"
         app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/clearRecentSearch"
+        style="@style/RubikMedium16spWhite"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        android:text="Clear"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <TextView

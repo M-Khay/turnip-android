@@ -17,4 +17,11 @@ interface SearchedProfileDao {
 
     @Query("Select * FROM searched_profile_table")
     fun getRecentlySearedProfileList():List<Profile>
+
+    @Query("DELETE FROM searched_profile_table")
+    fun deleteAllSearchedProfiles()
+
+    @Query("DELETE FROM searched_profile_table WHERE profileId==:profileId")
+    fun deleteSearchedProfiles(profileId :String)
+
 }

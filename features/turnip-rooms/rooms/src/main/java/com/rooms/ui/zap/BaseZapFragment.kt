@@ -1,27 +1,34 @@
 package com.rooms.ui.zap
 
 import android.app.Activity
+import android.os.Bundle
+import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.viewModels
 import androidx.work.*
 import com.anggrayudi.storage.file.mimeType
 import com.esafirm.imagepicker.model.Image
 import com.example.turnip_media_creator.api.MediaCreatorAPI
+import com.example.turnip_media_creator.data.CustomZapAsset
+import com.example.turnip_media_creator.data.CustomZapAssetsResponse
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.util.StorageUtils
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
 
 open class BaseZapFragment : BaseNavFragment() {
 
-    val homeZapSharedViewModel: HomeZapSharedViewModel by viewModels()
+    val homeZapSharedViewModel: HomeZapSharedViewModel by viewModels(ownerProducer = {requireActivity()})
     var selectedMedia: Image? = null
     var selectedZapId: String? = null
     var forceRefresh: Boolean = false
     var isLoadingMoreZaps: Boolean = false
+    var stickers: List<CustomZapAsset>? = null
+    var overlays: List<CustomZapAsset>? = null
 
 
     val intentLauncher =
@@ -36,9 +43,46 @@ open class BaseZapFragment : BaseNavFragment() {
             }
         }
 
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        homeZapSharedViewModel.getCustomStickers()
+//        homeZapSharedViewModel.getCustomOverlays()
+        wireObservers()
+    }
+
+    private fun wireObservers() {
+        homeZapSharedViewModel.customStickers.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<CustomZapAssetsResponse> -> {
+                    stickers = it.data.data.stickers
+                }
+                else -> {
+                    //do nothing
+                }
+            }
+        }
+
+        homeZapSharedViewModel.customOverlays.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<CustomZapAssetsResponse> -> {
+                    overlays = it.data.data.stickers
+                }
+                else -> {
+                    //do nothing
+                }
+            }
+        }
+    }
+
     fun launchZapMediaCreator() {
         TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)
-            ?.launchZapMediaCreator(intentLauncher, requireActivity())
+            ?.launchZapMediaCreator(
+                intentLauncher,
+                stickers ?: emptyList(),
+                overlays ?: emptyList(),
+                requireActivity()
+            )
     }
 
     fun onImageSelected() {

@@ -89,6 +89,9 @@ object ApiConstant {
     const val GET_FOLLOWERS = "/api/v1/clubs/{clubId}/followers"
     const val GET_FOLLOWING = "/api/v1/clubs/{clubId}/following"
 
+    const val GET_STICKERS = "/api/v1/stickers"
+    const val GET_OVERLAYS = "/api/v1/overlays"
+
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()
     }

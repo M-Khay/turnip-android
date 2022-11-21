@@ -9,10 +9,13 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
 import com.example.turnip_media_creator.R
-import com.example.turnip_media_creator.view.AssetUtil.getFilterPackWithoutFolders
-import com.example.turnip_media_creator.view.AssetUtil.getFonts
-import com.example.turnip_media_creator.view.AssetUtil.getToolsList
+import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.view.AssetUtil.getTurnipCustomStickers
+import com.example.turnip_media_creator.view.getFilterPackWithoutFolders
+import com.example.turnip_media_creator.view.getFonts
+import com.example.turnip_media_creator.view.getToolsList
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import ly.img.android.pesdk.PhotoEditorSettingsList
 import ly.img.android.pesdk.assets.font.basic.FontPackBasic
 import ly.img.android.pesdk.assets.sticker.emoticons.StickerPackEmoticons
@@ -28,7 +31,10 @@ import ly.img.android.pesdk.ui.activity.CameraPreviewBuilder
 import ly.img.android.pesdk.ui.model.state.*
 import ly.img.android.pesdk.ui.panels.item.*
 import ly.img.android.pesdk.ui.utils.PermissionRequest
+import java.lang.reflect.Type
 
+const val STICKERS = "stickers"
+const val OVERLAYS = "overlays"
 
 class MediaCreatorActivity : Activity(), PermissionRequest.Response {
 
@@ -88,11 +94,15 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
 
     private fun configureStickers(settings: PhotoEditorSettingsList) {
 
+        val stickerString = intent.getStringExtra(STICKERS)
+        val listType: Type = object : TypeToken<List<CustomZapAsset?>?>() {}.type
+        val stickers : List<CustomZapAsset> =  Gson().fromJson(stickerString,listType)
+
         val customStickerCategory = StickerCategoryItem(
             "custom_sticker_category",
             "Custom",
             ImageSource.create(R.drawable.sticker_icon),
-            getTurnipCustomStickers(settings))
+            getTurnipCustomStickers(settings,stickers))
 
         settings.configure<UiConfigSticker> {
             it.setStickerLists(PersonalStickerAddItem(),customStickerCategory)
@@ -100,6 +110,7 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
     }
 
     private fun configureOverlay(settings: PhotoEditorSettingsList) {
+        ImageSource.create()
         settings.config.addAsset(OverlayAsset("turnip_overlay_1", R.drawable.turnip_overlay_1, BlendMode.NORMAL, 1f))
         settings.config.addAsset(OverlayAsset("turnip_overlay_2", R.drawable.turnip_overlay_2, BlendMode.NORMAL, 1f))
         settings.config.addAsset(OverlayAsset("turnip_overlay_3", R.drawable.turnip_overlay_3, BlendMode.NORMAL, 1f))

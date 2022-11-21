@@ -104,6 +104,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
         rvZaps.enforceSingleScrollDirection()
         fetchZapForFeed()
+
     }
 
     override fun onZapUploaded() {

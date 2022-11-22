@@ -40,6 +40,9 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
     val _customOverlays : MutableLiveData<StatefulResult<CustomZapAssetsResponse>> = MutableLiveData()
     val customOverlays : LiveData<StatefulResult<CustomZapAssetsResponse>> get() = _customOverlays
 
+    var fetchedCustomAssets = false
+
+
     fun postZapReaction(zapId: String, reactionId: String) {
         scope.launch {
             StatefulResponseHandler(_zapReactionResponse) {

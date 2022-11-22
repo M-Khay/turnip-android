@@ -562,5 +562,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     override fun onLoginStateChanged() {
         fetchZapForFeed()
         setupViews()
+        fetchStickersOverlays()
     }
 }

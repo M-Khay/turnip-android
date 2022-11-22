@@ -217,7 +217,7 @@ object AssetUtil {
          val files = getAllOverlaysDownloaded()
          files?.let { allFiles ->
              overlays.forEach { asset ->
-                 allFiles.firstOrNull { it.name.contains(asset.tag) }?.let { file ->
+                 allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
                      customOverlaysList.add(getOverlayItemForFile(settings,asset.tag,file))
                  }
              }

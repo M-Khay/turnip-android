@@ -1,6 +1,8 @@
 package com.rooms.ui.zap
 
+import android.Manifest
 import android.app.Activity
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
@@ -20,7 +22,9 @@ import com.rooms.worker.ImageAssetDownloadWorker
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.Log
+import gg.turnip.streamer.utils.PermissionHelper
 
 open class BaseZapFragment : BaseNavFragment() {
 
@@ -31,7 +35,6 @@ open class BaseZapFragment : BaseNavFragment() {
     var isLoadingMoreZaps: Boolean = false
     var stickers: List<CustomZapAsset>? = null
     var overlays: List<CustomZapAsset>? = null
-    var fetchedCustomAssets = false
 
     val intentLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -45,15 +48,26 @@ open class BaseZapFragment : BaseNavFragment() {
             }
         }
 
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        if (fetchedCustomAssets.not()) {
+        wireObservers()
+        Log.d(TAG, "onViewCreated: ")
+    }
+
+    override fun onStart() {
+        super.onStart()
+        Log.d(TAG, "onStart: ")
+        fetchStickersOverlays()
+    }
+
+     fun fetchStickersOverlays() {
+         Log.d(TAG, "fetchStickersOverlays: 1 ")
+        if (homeZapSharedViewModel.fetchedCustomAssets.not() && AuthPrefsUtil.isUserTokenPresent()) {
+            Log.d(TAG, "fetchStickersOverlays: 2 ")
             homeZapSharedViewModel.getCustomStickers()
             homeZapSharedViewModel.getCustomOverlays()
-            fetchedCustomAssets = true
+            homeZapSharedViewModel.fetchedCustomAssets = true
         }
-        wireObservers()
     }
 
     private fun wireObservers() {
@@ -87,7 +101,7 @@ open class BaseZapFragment : BaseNavFragment() {
         val list = getAllOverlaysDownloaded()
         val fileNames: MutableList<String> = mutableListOf()
         list?.forEach {
-            fileNames.add(it.name)
+            fileNames.add(it.name.split(".")[0])
         }
         overlayList.forEach {
             if (fileNames.contains(it.tag).not()) {
@@ -104,13 +118,37 @@ open class BaseZapFragment : BaseNavFragment() {
     }
 
     fun launchZapMediaCreator() {
-        TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)
-            ?.launchZapMediaCreator(
-                intentLauncher,
-                stickers ?: emptyList(),
-                overlays ?: emptyList(),
-                requireActivity()
-            )
+        if (isMediaPermissionGranted()) {
+            TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)
+                ?.launchZapMediaCreator(
+                    intentLauncher,
+                    stickers ?: emptyList(),
+                    overlays ?: emptyList(),
+                    requireActivity()
+                )
+        }
+    }
+
+    private fun isMediaPermissionGranted(): Boolean {
+        if (PermissionHelper.hasPermissionsGranted(requireContext(), listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE))) {
+            return true
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            PermissionHelper.requestPermissions(
+                requireParentFragment().requireParentFragment(),
+                listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
+                PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
+            ) {
+                PermissionConfirmationDialog.getInstance(
+                    "Require Read External Storage permission to let you select  image from your phone",
+                    it
+                ).show(
+                    requireParentFragment().requireParentFragment().childFragmentManager,
+                    "Permission Dialog"
+                )
+            }
+        }
+        return false
     }
 
     fun onImageSelected() {

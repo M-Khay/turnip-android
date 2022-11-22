@@ -11,10 +11,12 @@ import com.esafirm.imagepicker.model.Image
 import com.example.turnip_media_creator.api.MediaCreatorAPI
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
+import com.example.turnip_media_creator.view.AssetUtil.getAllOverlaysDownloaded
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.util.StorageUtils
+import com.rooms.worker.ImageAssetDownloadWorker
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Success
@@ -29,7 +31,7 @@ open class BaseZapFragment : BaseNavFragment() {
     var isLoadingMoreZaps: Boolean = false
     var stickers: List<CustomZapAsset>? = null
     var overlays: List<CustomZapAsset>? = null
-
+    var fetchedCustomAssets = false
 
     val intentLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -46,8 +48,11 @@ open class BaseZapFragment : BaseNavFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        homeZapSharedViewModel.getCustomStickers()
-//        homeZapSharedViewModel.getCustomOverlays()
+        if (fetchedCustomAssets.not()) {
+            homeZapSharedViewModel.getCustomStickers()
+            homeZapSharedViewModel.getCustomOverlays()
+            fetchedCustomAssets = true
+        }
         wireObservers()
     }
 
@@ -66,11 +71,34 @@ open class BaseZapFragment : BaseNavFragment() {
         homeZapSharedViewModel.customOverlays.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<CustomZapAssetsResponse> -> {
-                    overlays = it.data.data.stickers
+                    overlays = it.data.data.overlays
+                    overlays?.let {
+                        downloadOverlaysIfNotAlready(it)
+                    }
                 }
                 else -> {
                     //do nothing
                 }
+            }
+        }
+    }
+
+    private fun downloadOverlaysIfNotAlready(overlayList: List<CustomZapAsset>) {
+        val list = getAllOverlaysDownloaded()
+        val fileNames: MutableList<String> = mutableListOf()
+        list?.forEach {
+            fileNames.add(it.name)
+        }
+        overlayList.forEach {
+            if (fileNames.contains(it.tag).not()) {
+                val workManager = WorkManager.getInstance(requireContext())
+                val workManagerData: Data.Builder = Data.Builder()
+                workManagerData.putString("url", it.url)
+                workManagerData.putString("tag", it.tag)
+                val workRequest = OneTimeWorkRequest.Builder(ImageAssetDownloadWorker::class.java)
+                    .setInputData(workManagerData.build())
+                    .build()
+                workManager.enqueue(workRequest)
             }
         }
     }

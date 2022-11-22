@@ -19,7 +19,7 @@ class MediaCreatorAPIImpl : MediaCreatorAPI {
     ) {
         val intent = Intent(context,MediaCreatorActivity::class.java)
         intent.putExtra(STICKERS, Gson().toJson(stickers))
-        intent.putExtra(OVERLAYS,Gson().toJson(stickers))
+        intent.putExtra(OVERLAYS,Gson().toJson(overlays))
         intentLauncher.launch(intent)
     }
 

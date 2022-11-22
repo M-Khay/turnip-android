@@ -1,14 +1,23 @@
 package com.example.turnip_media_creator.view
 
 import android.net.Uri
+import android.os.Environment
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
+import com.example.turnip_media_creator.view.activity.OVERLAYS
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import ly.img.android.pesdk.PhotoEditorSettingsList
 import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
+import ly.img.android.pesdk.backend.model.config.OverlayAsset
+import ly.img.android.pesdk.backend.model.constant.BlendMode
+import ly.img.android.pesdk.ui.model.state.UiConfigOverlay
 import ly.img.android.pesdk.ui.panels.*
 import ly.img.android.pesdk.ui.panels.item.*
 import ly.img.android.pesdk.ui.utils.DataSourceIdItemList
+import java.io.File
+import java.lang.reflect.Type
 
 object AssetUtil {
 
@@ -17,7 +26,7 @@ object AssetUtil {
         stickers: List<CustomZapAsset>
     ): List<ImageStickerItem> {
         val customStickersList = mutableListOf<ImageStickerItem>()
-        stickers?.forEach {
+        stickers.forEach {
             customStickersList.add(getStickerItemFromURL(settings,it))
         }
         val staticStickers =  listOf(
@@ -190,6 +199,59 @@ object AssetUtil {
         customStickersList.addAll(staticStickers)
         return customStickersList
     }
+
+
+    fun getAllOverlaysDownloaded(): Array<File>? {
+        val path: String = getZapOverlayDirectory()
+        val directory = File(path)
+        val files: Array<File>? = directory?.listFiles()
+        return files
+    }
+
+     fun getZapOverlayDirectory() =
+        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + "Turnip_Zap_Overlays")
+            .toString()
+
+     fun configureOverlay(settings: PhotoEditorSettingsList, overlays: List<CustomZapAsset>) {
+         val customOverlaysList = mutableListOf<OverlayItem>()
+         val files = getAllOverlaysDownloaded()
+         files?.let { allFiles ->
+             overlays.forEach { asset ->
+                 allFiles.firstOrNull { it.name.contains(asset.tag) }?.let { file ->
+                     customOverlaysList.add(getOverlayItemForFile(settings,asset.tag,file))
+                 }
+             }
+         }
+
+         val staticOverlays = arrayListOf(
+             getOverlayItemForID("turnip_overlay_1",R.drawable.turnip_overlay_1,settings),
+             getOverlayItemForID("turnip_overlay_2",R.drawable.turnip_overlay_2,settings),
+             getOverlayItemForID("turnip_overlay_3",R.drawable.turnip_overlay_3,settings),
+             getOverlayItemForID("overlay_game_mode",R.drawable.overlay_game_mode,settings),
+             getOverlayItemForID("overlay_new_zap",R.drawable.overlay_new_zap,settings),
+             getOverlayItemForID("overlay_now_playing",R.drawable.overlay_now_playing,settings),
+             getOverlayItemForID("overlay_sweat_it_out",R.drawable.overlay_sweat_it_out,settings),
+             getOverlayItemForID("overlay_view_of_the_day",R.drawable.overlay_view_of_the_day,settings),
+         )
+         staticOverlays.addAll(customOverlaysList)
+
+        settings.configure<UiConfigOverlay> {
+            it.setOverlayList(staticOverlays)
+        }
+    }
+
+    fun getOverlayItemForID(name: String, id: Int, settings: PhotoEditorSettingsList): OverlayItem {
+        settings.config.addAsset(OverlayAsset(name, id,BlendMode.NORMAL,1f))
+        return OverlayItem(
+            name, name, ImageSource.create(id)
+        )
+    }
+
+    fun getOverlayItemForFile(settings: PhotoEditorSettingsList, name: String, file: File): OverlayItem {
+        val imageSource = ImageSource.create(file)
+        settings.config.addAsset(OverlayAsset(name,imageSource,BlendMode.NORMAL,1f))
+        return OverlayItem(name,name,imageSource)
+    }
 }
 
 private fun getStickerItemFromURL(settings: PhotoEditorSettingsList, asset: CustomZapAsset): ImageStickerItem {
@@ -292,9 +354,6 @@ fun getFilterPackWithoutFolders(): DataSourceIdItemList<AbstractIdItem> {
 }
 
 fun getToolsList(): ArrayList<ToolItem> {
-
-    val tools = listOf(
-
         return arrayListOf(
             ToolItem(
                 TransformToolPanel.TOOL_ID,
@@ -332,6 +391,4 @@ fun getToolsList(): ArrayList<ToolItem> {
                 ImageSource.create(ly.img.android.pesdk.ui.R.drawable.imgly_icon_tool_overlay)
             )
         )
-    )
-
 }

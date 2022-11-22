@@ -10,6 +10,7 @@ import android.provider.MediaStore
 import android.util.Log
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
+import com.example.turnip_media_creator.view.AssetUtil.configureOverlay
 import com.example.turnip_media_creator.view.AssetUtil.getTurnipCustomStickers
 import com.example.turnip_media_creator.view.getFilterPackWithoutFolders
 import com.example.turnip_media_creator.view.getFonts
@@ -24,8 +25,6 @@ import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.layer.TextGlLayer
 import ly.img.android.pesdk.backend.model.EditorSDKResult
 import ly.img.android.pesdk.backend.model.config.CropAspectAsset
-import ly.img.android.pesdk.backend.model.config.OverlayAsset
-import ly.img.android.pesdk.backend.model.constant.BlendMode
 import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
 import ly.img.android.pesdk.ui.activity.CameraPreviewBuilder
 import ly.img.android.pesdk.ui.model.state.*
@@ -80,7 +79,7 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
                 it.setToolList(getToolsList())
             }
 
-        configureOverlay(settings)
+        configureZapOverlays(settings)
         configureStickers(settings)
         settings.config.getAssetMap(CropAspectAsset::class.java).clear().add(
             // For this example, free crop is not added to ensure that the image has a suitable ratio.
@@ -90,6 +89,14 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
         TextGlLayer.ALLOW_SYSTEM_EMOJI = true
         TextGlLayer.BOUNDING_BOX_WIDTH_AUTO_FIT = false
         return settings
+    }
+
+    private fun configureZapOverlays(settings: PhotoEditorSettingsList) {
+
+        val overlayString = intent.getStringExtra(OVERLAYS)
+        val listType: Type = object : TypeToken<List<CustomZapAsset?>?>() {}.type
+        val overlays : List<CustomZapAsset> =  Gson().fromJson(overlayString,listType)
+        configureOverlay(settings,overlays)
     }
 
     private fun configureStickers(settings: PhotoEditorSettingsList) {
@@ -106,32 +113,6 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
 
         settings.configure<UiConfigSticker> {
             it.setStickerLists(PersonalStickerAddItem(),customStickerCategory)
-        }
-    }
-
-    private fun configureOverlay(settings: PhotoEditorSettingsList) {
-        ImageSource.create()
-        settings.config.addAsset(OverlayAsset("turnip_overlay_1", R.drawable.turnip_overlay_1, BlendMode.NORMAL, 1f))
-        settings.config.addAsset(OverlayAsset("turnip_overlay_2", R.drawable.turnip_overlay_2, BlendMode.NORMAL, 1f))
-        settings.config.addAsset(OverlayAsset("turnip_overlay_3", R.drawable.turnip_overlay_3, BlendMode.NORMAL, 1f))
-        settings.config.addAsset(OverlayAsset("overlay_game_mode", R.drawable.overlay_game_mode, BlendMode.NORMAL, 1f))
-        settings.config.addAsset(OverlayAsset("overlay_new_zap", R.drawable.overlay_new_zap, BlendMode.NORMAL, 1f))
-        settings.config.addAsset(OverlayAsset("overlay_now_playing", R.drawable.overlay_now_playing, BlendMode.NORMAL, 1f))
-        settings.config.addAsset(OverlayAsset("overlay_now_watching", R.drawable.overlay_now_watching, BlendMode.NORMAL, 1f))
-        settings.config.addAsset(OverlayAsset("overlay_sweat_it_out", R.drawable.overlay_sweat_it_out, BlendMode.NORMAL, 1f))
-        settings.config.addAsset(OverlayAsset("overlay_view_of_the_day", R.drawable.overlay_view_of_the_day, BlendMode.NORMAL, 1f))
-
-        settings.configure<UiConfigOverlay> {
-            it.setOverlayList(arrayListOf(
-                OverlayItem("turnip_overlay_1", "pet", ImageSource.create(R.drawable.turnip_overlay_1)),
-                OverlayItem("turnip_overlay_2", "sunset", ImageSource.create(R.drawable.turnip_overlay_2)),
-                OverlayItem("turnip_overlay_3", "new", ImageSource.create(R.drawable.turnip_overlay_3)),
-                OverlayItem("overlay_game_mode", "new", ImageSource.create(R.drawable.overlay_game_mode)),
-                OverlayItem("overlay_new_zap", "new", ImageSource.create(R.drawable.overlay_new_zap)),
-                OverlayItem("overlay_now_playing", "new", ImageSource.create(R.drawable.overlay_now_playing)),
-                OverlayItem("overlay_sweat_it_out", "new", ImageSource.create(R.drawable.overlay_sweat_it_out)),
-                OverlayItem("overlay_view_of_the_day", "new", ImageSource.create(R.drawable.overlay_view_of_the_day)),
-            ))
         }
     }
 

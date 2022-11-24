@@ -141,6 +141,9 @@
             android:name="isOwner"
             app:argType="boolean" />
 
+        <argument
+            android:name="showFollowing"
+            app:argType="boolean" />
     </fragment>
 
     <fragment

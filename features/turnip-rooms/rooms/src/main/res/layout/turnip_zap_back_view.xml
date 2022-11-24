@@ -28,7 +28,7 @@
 
             <TextView
                 android:id="@+id/name"
-                style="@style/RubikSemiBold14spWhite"
+                style="@style/RubikMedium14spWhite"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/eight_dp"
@@ -84,26 +84,6 @@
                 app:layout_constraintTop_toBottomOf="@id/name"
                 tools:text="1 day ago" />
 
-            <ImageView
-                android:id="@+id/zap_options"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:elevation="5dp"
-                android:src="@drawable/ic_zap_options"
-                android:visibility="gone"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                />
-
-            <include
-                android:id="@+id/deleteZapContainer"
-                layout="@layout/delete_zap_layout"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:elevation="5dp"
-                android:visibility="gone"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/zap_options" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -341,6 +321,27 @@
             android:layout_marginTop="@dimen/ten_dp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/zapImageContainer" />
+
+        <ImageView
+            android:id="@+id/zap_options"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:elevation="5dp"
+            android:src="@drawable/ic_zap_options"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            />
+
+        <include
+            android:id="@+id/deleteZapContainer"
+            layout="@layout/delete_zap_layout"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:elevation="5dp"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/zap_options" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

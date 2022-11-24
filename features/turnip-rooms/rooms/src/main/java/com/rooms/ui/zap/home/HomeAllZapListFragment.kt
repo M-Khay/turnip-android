@@ -9,6 +9,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import androidx.activity.OnBackPressedCallback
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
@@ -47,7 +48,6 @@ import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
-import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.empty_zap_feed_view.*
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
 import kotlinx.android.synthetic.main.login_zap_feed_view.*
@@ -55,7 +55,7 @@ import kotlinx.android.synthetic.main.zaps_login_signup_footer_view.*
 import okhttp3.ResponseBody
 
 class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
-    private  var rvZapLayoutManager: PreCachingLayoutManager? = null
+    private var rvZapLayoutManager: PreCachingLayoutManager? = null
 
     val allZapListViewMode: HomeAllZapListViewModel by viewModels()
     var itemTouchHelper: ItemTouchHelper? = null
@@ -64,6 +64,29 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     var firstVisibleInListview: Int = 0
 
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
+
+    // Does not reply on BaseFragment to handle backpress on zaps home and explore page.
+    val callback: OnBackPressedCallback =
+        object : OnBackPressedCallback(true /* enabled by default */) {
+            override fun handleOnBackPressed() {
+                val feedtype = getFeedType()
+                when (feedtype) {
+                    ZapFeedType.HOME -> {
+                        onBackPressed()
+                    }
+                    ZapFeedType.EXPLORE -> {
+                        (requireActivity() as TurnipActivity).switchBottomNaviationTab(
+                            0
+                        )
+                    }
+                }
+            }
+        }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -104,7 +127,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
         rvZaps.enforceSingleScrollDirection()
         fetchZapForFeed()
+
     }
+
 
     override fun onZapUploaded() {
         zapPostedContainer.visibility = View.VISIBLE
@@ -115,23 +140,25 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     private fun fetchZapForFeed() {
-        if (!isInternetAvailable(requireActivity()) || isAdded.not()) {
-            return
-        }
-        // if recyclerview has already got some items in the list, don't fetch fresh list again unless its a force refresh.
-        // New data will be loaded when user scrolls to bottom of list
-        if (rvZaps.layoutManager?.itemCount?.compareTo(0) != 0 && forceRefresh.not()) {
-            return
-        }
-        val feedtype = getFeedType()
-        when (feedtype) {
-            ZapFeedType.HOME -> {
-                if (AuthUtils.isUserLoggedIn()) {
-                    allZapListViewMode.getFreshZapList(ZapFeedType.HOME)
-                }
+        activity?.let {
+            if (!isInternetAvailable(requireActivity()) || isAdded.not()) {
+                return
             }
-            ZapFeedType.EXPLORE -> {
-                allZapListViewMode.getFreshZapList(ZapFeedType.EXPLORE)
+            // if recyclerview has already got some items in the list, don't fetch fresh list again unless its a force refresh.
+            // New data will be loaded when user scrolls to bottom of list
+            if (rvZaps.layoutManager?.itemCount?.compareTo(0) != 0 && forceRefresh.not()) {
+                return
+            }
+            val feedtype = getFeedType()
+            when (feedtype) {
+                ZapFeedType.HOME -> {
+                    if (AuthUtils.isUserLoggedIn()) {
+                        allZapListViewMode.getFreshZapList(ZapFeedType.HOME)
+                    }
+                }
+                ZapFeedType.EXPLORE -> {
+                    allZapListViewMode.getFreshZapList(ZapFeedType.EXPLORE)
+                }
             }
         }
 
@@ -148,7 +175,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         UserStateManager.registerAppStateListener(this)
         initNotificationsView(ivNotificationsZap)
         setupViews()
+        requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
     }
+
 
     private fun initNotificationsView(view: ImageView) {
         val resourceContext = requireContext().resources
@@ -262,9 +291,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 }
 
                 override fun isLastPage(): Boolean {
-                   if(allZapListViewMode.getLastFetchedZapToken().isNullOrEmpty()){
-                       return true
-                   }
+                    if (allZapListViewMode.getLastFetchedZapToken().isNullOrEmpty()) {
+                        return true
+                    }
                     return false
                 }
 

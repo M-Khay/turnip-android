@@ -22,6 +22,7 @@ import com.rooms.ui.zap.adapter.*
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 import com.rooms.util.enforceSingleScrollDirection
+import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -72,6 +73,14 @@ open class AllZapListFragment : BaseZapFragment() {
 
         rvZaps.enforceSingleScrollDirection()
 
+    }
+
+    private fun setupUI() {
+        if (clubDetails?.userId == AuthPrefsUtil.getUserId()) {
+            createZapFAB.visibility = View.VISIBLE
+        } else {
+            createZapFAB.visibility = View.GONE
+        }
     }
 
     override fun onZapUploaded() {
@@ -251,6 +260,7 @@ open class AllZapListFragment : BaseZapFragment() {
                 is Success<LiveEvent<ClubDetailsResponse>> -> {
                     clubDetails = state.data.peekContent().data
                     allZapListViewMode.getAllZapList(clubDetails?._id ?: "")
+                    setupUI()
                 }
                 is Loading -> {
 

@@ -168,6 +168,7 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                     val userReactionId: String? =
                         getItem(zapPosition)?.reactions?.userReaction?.reactionId
                     if (userReactionId != reactionKey) {
+
                         holderOriginal.playReactionAnimation(
                             reactionKey,
                             view,
@@ -329,7 +330,6 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
 //    }
 
     private val onZapReactionItemCLickListener = object : OnZapReactionClickListener<ZapDetails> {
-
         override fun onZapReactionClick(
             view: View?,
             position: Int,

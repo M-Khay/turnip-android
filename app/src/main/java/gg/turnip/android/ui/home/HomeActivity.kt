@@ -70,7 +70,6 @@ import java.util.*
 class HomeActivity : AppCompatActivity(), TurnipActivity {
     private val viewModel: HomeViewModel by viewModels()
     private val streamerSharedViewModel: StreamerSharedViewModel by viewModels()
-
     private var appUpdateType: UpdateType = UpdateType.APP_STORE
     private var firebaseToken: String? = null
     private var fragmentsAdapter: HomeActivityAdapter? = null
@@ -84,12 +83,9 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             dynamicLinkSuccessCallback,
             dynamicLinkFailureCallback
         )
-
         wireObserver()
-
         bottomNavigationMenu.itemIconTintList = null
         bottomNavigationMenu.setOnNavigationItemSelectedListener {
-
             when (it.itemId) {
                 R.id.navigation_zap -> {
                     viewPager.setCurrentItem(0, false)
@@ -101,7 +97,6 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                     viewPager.setCurrentItem(1, false)
                     return@setOnNavigationItemSelectedListener true
                 }
-
                 R.id.navigation_room -> {
                     viewPager.setCurrentItem(2, false)
                     return@setOnNavigationItemSelectedListener true
@@ -123,15 +118,11 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                 ?.logExceptionWithMessage(ise, "HomeActivity OnCreate()")
         }
         syncFirebaseToken()
-
-
         if (AuthUtils.isUserTokenPresent() && isInternetAvailable(this)) {
             updateUserIdOnMixpanel()
             viewModel.getMeData(AuthUtils.getAccessToken(), this)
         }
-
         updateTabsVisibility()
-
     }
 
     private fun updateTabsVisibility() {

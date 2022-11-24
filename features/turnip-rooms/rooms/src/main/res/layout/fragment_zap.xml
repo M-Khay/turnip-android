@@ -21,6 +21,7 @@
             app:layout_constraintEnd_toEndOf="parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/twenty_four_dp"
+            android:visibility="gone"
             android:src="@drawable/ic_create_zap"
              />
 

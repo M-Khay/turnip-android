@@ -140,28 +140,25 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     private fun fetchZapForFeed() {
-        activity?.let {
-            if (!isInternetAvailable(requireActivity()) || isAdded.not()) {
-                return
-            }
-            // if recyclerview has already got some items in the list, don't fetch fresh list again unless its a force refresh.
-            // New data will be loaded when user scrolls to bottom of list
-            if (rvZaps.layoutManager?.itemCount?.compareTo(0) != 0 && forceRefresh.not()) {
-                return
-            }
-            val feedtype = getFeedType()
-            when (feedtype) {
-                ZapFeedType.HOME -> {
-                    if (AuthUtils.isUserLoggedIn()) {
-                        allZapListViewMode.getFreshZapList(ZapFeedType.HOME)
-                    }
+        if (!isInternetAvailable(requireActivity()) || isAdded.not()) {
+            return
+        }
+        // if recyclerview has already got some items in the list, don't fetch fresh list again unless its a force refresh.
+        // New data will be loaded when user scrolls to bottom of list
+        if (rvZaps.layoutManager?.itemCount?.compareTo(0) != 0 && forceRefresh.not()) {
+            return
+        }
+        val feedtype = getFeedType()
+        when (feedtype) {
+            ZapFeedType.HOME -> {
+                if (AuthUtils.isUserLoggedIn()) {
+                    allZapListViewMode.getFreshZapList(ZapFeedType.HOME)
                 }
-                ZapFeedType.EXPLORE -> {
-                    allZapListViewMode.getFreshZapList(ZapFeedType.EXPLORE)
-                }
+            }
+            ZapFeedType.EXPLORE -> {
+                allZapListViewMode.getFreshZapList(ZapFeedType.EXPLORE)
             }
         }
-
     }
 
     fun onNewIntent(intent: Intent?) {
@@ -416,7 +413,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        // Imp: attach listener onPause, but remove it onDestroyView only.
+        // Imp: attach listener onResume, but remove it onDestroyView only.
         UserStateManager.removeAppStateListener(this)
     }
 
@@ -573,7 +570,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     private fun setProfileIcon(profileIcon: String) {
-        Glide.with(requireContext()).load(profileIcon)
+        Glide.with(requireActivity()).load(profileIcon)
             .fitCenter()
             .error(R.drawable.ic_profile_placeholder)
             .transform(CenterCrop(), RoundedCorners(40))
@@ -588,7 +585,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     override fun onLoginStateChanged() {
-        fetchZapForFeed()
-        setupViews()
+        if (this.isAdded) {
+            fetchZapForFeed()
+            setupViews()
+        }
     }
 }

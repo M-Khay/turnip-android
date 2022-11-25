@@ -83,7 +83,6 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             dynamicLinkSuccessCallback,
             dynamicLinkFailureCallback
         )
-        wireObserver()
         bottomNavigationMenu.itemIconTintList = null
         bottomNavigationMenu.setOnNavigationItemSelectedListener {
             when (it.itemId) {
@@ -485,17 +484,15 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
     private val dynamicLinkSuccessCallback =
         OnSuccessListener<PendingDynamicLinkData?> {
-            initUI(true, it)
+            startApp(true, it)
         }
 
     private val dynamicLinkFailureCallback =
         OnFailureListener {
-            initUI(false, null)
+            startApp(false, null)
         }
 
-    private fun initUI(showBottomSheet: Boolean, pendingDynamicLinkData: PendingDynamicLinkData?) {
-
-
+    private fun startApp(showBottomSheet: Boolean, pendingDynamicLinkData: PendingDynamicLinkData?) {
         if (showBottomSheet && Prefs.getBoolean(Constants.IS_FIRST_TIME_USER) && resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
             // TODO uncomment this in development.
             // showWelcomeBottomSheet()
@@ -504,6 +501,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         fragmentsAdapter = HomeActivityAdapter(this)
         viewPager.adapter = fragmentsAdapter
         viewPager.isUserInputEnabled = false
+        wireObserver()
     }
 
     private fun showWelcomeBottomSheet() {

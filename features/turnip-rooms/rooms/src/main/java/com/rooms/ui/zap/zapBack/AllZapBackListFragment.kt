@@ -29,8 +29,6 @@ class AllZapBackListFragment : BaseZapFragment() {
     val arguments: AllZapBackListFragmentArgs by navArgs()
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
 
-    private var selectedZap: ZapDetails? = null
-
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -73,10 +71,10 @@ class AllZapBackListFragment : BaseZapFragment() {
         }
     }
 
-    override fun onZapUploaded() {
+    override fun onZapUploaded(postedZapId: String) {
         findNavController().navigate(
             AllZapBackListFragmentDirections.actionAllZapBackListFragmentSelf(
-                selectedZap?._id!!
+               postedZapId
             )
         )    }
 
@@ -173,6 +171,7 @@ class AllZapBackListFragment : BaseZapFragment() {
                             }
                         }).show(childFragmentManager, tag)
                     homeZapSharedViewModel._allReactionsOnZapResponse.value = null
+                    selectedZapId = null
                 }
 
             }
@@ -196,8 +195,7 @@ class AllZapBackListFragment : BaseZapFragment() {
 
 //            selectedZapId = data._id
             zapEventTrackerHelper?.trackAddZapBack(data, "zap_page", position)
-
-            selectedZap = data
+            selectedZapId = data._id
             launchZapMediaCreator()
         }
 

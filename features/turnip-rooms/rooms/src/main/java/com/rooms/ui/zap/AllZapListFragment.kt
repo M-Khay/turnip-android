@@ -83,7 +83,7 @@ open class AllZapListFragment : BaseZapFragment() {
         }
     }
 
-    override fun onZapUploaded() {
+    override fun onZapUploaded(postedZapId: String) {
         allZapListViewMode.getAllZapList(clubDetails?._id ?: "")
     }
 

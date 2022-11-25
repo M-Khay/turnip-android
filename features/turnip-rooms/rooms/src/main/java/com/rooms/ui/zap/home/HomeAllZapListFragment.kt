@@ -131,7 +131,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
 
-    override fun onZapUploaded() {
+    override fun onZapUploaded(postedZapId: String) {
         zapPostedContainer.visibility = View.VISIBLE
         Handler(Looper.getMainLooper()).postDelayed({
             zapPostedContainer?.visibility = View.GONE

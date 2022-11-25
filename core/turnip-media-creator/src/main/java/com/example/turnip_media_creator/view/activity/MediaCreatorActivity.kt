@@ -100,26 +100,27 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
     }
 
     private fun configureOverlay(settings: PhotoEditorSettingsList) {
-        settings.config.addAsset(OverlayAsset("turnip_overlay_1", R.drawable.turnip_overlay_1, BlendMode.NORMAL, 1f))
-        settings.config.addAsset(OverlayAsset("turnip_overlay_2", R.drawable.turnip_overlay_2, BlendMode.NORMAL, 1f))
-        settings.config.addAsset(OverlayAsset("turnip_overlay_3", R.drawable.turnip_overlay_3, BlendMode.NORMAL, 1f))
-        settings.config.addAsset(OverlayAsset("overlay_game_mode", R.drawable.overlay_game_mode, BlendMode.NORMAL, 1f))
-        settings.config.addAsset(OverlayAsset("overlay_new_zap", R.drawable.overlay_new_zap, BlendMode.NORMAL, 1f))
+        settings.config.addAsset(OverlayAsset("overlay_dizzy_frame", R.drawable.overlay_dizzy_frames, BlendMode.NORMAL, 1f))
+        settings.config.addAsset(OverlayAsset("turnip_overlay_game_mode_on", R.drawable.overlay_game_mode_on, BlendMode.NORMAL, 1f))
         settings.config.addAsset(OverlayAsset("overlay_now_playing", R.drawable.overlay_now_playing, BlendMode.NORMAL, 1f))
-        settings.config.addAsset(OverlayAsset("overlay_now_watching", R.drawable.overlay_now_watching, BlendMode.NORMAL, 1f))
+        settings.config.addAsset(OverlayAsset("turnip_overlay_pets_pastel", R.drawable.overlay_pets_pastel, BlendMode.NORMAL, 1f))
+        settings.config.addAsset(OverlayAsset("overlay_sunset", R.drawable.overlay_sunset, BlendMode.NORMAL, 1f))
         settings.config.addAsset(OverlayAsset("overlay_sweat_it_out", R.drawable.overlay_sweat_it_out, BlendMode.NORMAL, 1f))
-        settings.config.addAsset(OverlayAsset("overlay_view_of_the_day", R.drawable.overlay_view_of_the_day, BlendMode.NORMAL, 1f))
+        settings.config.addAsset(OverlayAsset("overlay_view_of_the_day", R.drawable.overlay_view_for_the_day, BlendMode.NORMAL, 1f))
+        settings.config.addAsset(OverlayAsset("overlay_now_watching", R.drawable.overlay_watching_now, BlendMode.NORMAL, 1f))
+        settings.config.addAsset(OverlayAsset("turnip_overlay_zap_it", R.drawable.overlay_zap_it, BlendMode.NORMAL, 1f))
 
         settings.configure<UiConfigOverlay> {
             it.setOverlayList(arrayListOf(
-                OverlayItem("turnip_overlay_1", "pet", ImageSource.create(R.drawable.turnip_overlay_1)),
-                OverlayItem("turnip_overlay_2", "sunset", ImageSource.create(R.drawable.turnip_overlay_2)),
-                OverlayItem("turnip_overlay_3", "new", ImageSource.create(R.drawable.turnip_overlay_3)),
-                OverlayItem("overlay_game_mode", "new", ImageSource.create(R.drawable.overlay_game_mode)),
-                OverlayItem("overlay_new_zap", "new", ImageSource.create(R.drawable.overlay_new_zap)),
+                OverlayItem("overlay_dizzy_frame", "new", ImageSource.create(R.drawable.overlay_dizzy_frames)),
+                OverlayItem("turnip_overlay_game_mode_on", "new", ImageSource.create(R.drawable.overlay_game_mode_on)),
                 OverlayItem("overlay_now_playing", "new", ImageSource.create(R.drawable.overlay_now_playing)),
+                OverlayItem("turnip_overlay_pets_pastel", "new", ImageSource.create(R.drawable.overlay_pets_pastel)),
+                OverlayItem("overlay_sunset", "new", ImageSource.create(R.drawable.overlay_sunset)),
                 OverlayItem("overlay_sweat_it_out", "new", ImageSource.create(R.drawable.overlay_sweat_it_out)),
-                OverlayItem("overlay_view_of_the_day", "new", ImageSource.create(R.drawable.overlay_view_of_the_day)),
+                OverlayItem("overlay_view_of_the_day", "new", ImageSource.create(R.drawable.overlay_view_for_the_day)),
+                OverlayItem("overlay_now_watching", "new", ImageSource.create(R.drawable.overlay_watching_now)),
+                OverlayItem("turnip_overlay_zap_it", "new", ImageSource.create(R.drawable.overlay_zap_it)),
             ))
         }
     }

@@ -106,6 +106,7 @@ class AllZapBackListFragment : BaseZapFragment() {
                         originalZapDetails.userUsername = zapBackDetails.userUsername
                         originalZapDetails.userId = zapBackDetails.userId
                         originalZapDetails.timestamp = zapBackDetails.timestamp
+                        originalZapDetails.reactions = zapBackDetails.reactions
                         allZapBackList.add(originalZapDetails)
                     }
                     val zapHeaderDetails = ZapHeaderDetails()

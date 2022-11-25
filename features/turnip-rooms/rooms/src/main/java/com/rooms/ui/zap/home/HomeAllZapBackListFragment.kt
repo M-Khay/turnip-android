@@ -102,6 +102,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                         val grandParentZap = zapBackDetails.parentZapDetails
                         grandParentZap.type = ZapType.GRAND_PARENT.type
                         allZapBackList.add(grandParentZap)
+
                         val originalZapDetails =
                             ParentZapDetails()
                         originalZapDetails._id = zapBackDetails._id

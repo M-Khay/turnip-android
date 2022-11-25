@@ -400,6 +400,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                             }
                         }).show(childFragmentManager, tag)
                     homeZapSharedViewModel._allReactionsOnZapResponse.value = null
+                    selectedZapId = null
                 }
             }
         }

@@ -231,6 +231,7 @@ open class AllZapListFragment : BaseZapFragment() {
                                 openProfile(profileId)
                             }
                         }).show(childFragmentManager, tag)
+                    selectedZapId = null
                     homeZapSharedViewModel._allReactionsOnZapResponse.value = null
                 }
             }

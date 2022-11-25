@@ -8,6 +8,7 @@
         android:id="@+id/parentZapContainer"
         android:layout_height="wrap_content"
         android:background="@color/turnipGreyDarkest"
+        android:layout_marginBottom="@dimen/twenty_four_dp"
         android:padding="@dimen/sixteen_dp">
 
         <ImageView

@@ -309,15 +309,9 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     private fun updateUserProfileOnMixPanel() {
         val currentLocale: Locale? = ConfigurationCompat.getLocales(resources.configuration).get(0)
         val userName: String = Prefs.getString(Constants.PRIMARY_CLUB_NAME)
-        val userFirstName = userName.substringBeforeLast(" ")
-        var userLastName = userName.substringAfterLast(" ")
-        if (userLastName == userFirstName) {
-            userLastName = ""
-        }
         val userId = Prefs.getString(Constants.USER_ID)
         val userProperties = mutableMapOf<String, String?>()
-        userProperties[Constants.FIRST_NAME] = userFirstName
-        userProperties[Constants.LAST_NAME] = userLastName
+        userProperties[Constants.NAME] = userName
         userProperties[Constants.EMAIL] =Prefs.getString(Constants.EMAIL)
         userProperties[Constants.USER_ID] = userId
         userProperties[Constants.LANGUAGE] = currentLocale?.language

@@ -263,15 +263,9 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun updateUserProfileOnMixPanel(userName:String) {
-        val userFirstName = userName.substringBeforeLast(" ")
-        var userLastName = userName.substringAfterLast(" ")
-        if (userLastName == userFirstName) {
-            userLastName = ""
-        }
         val userId = Prefs.getString(Constants.USER_ID)
         val userProperties = mutableMapOf<String, String?>()
-        userProperties[Constants.FIRST_NAME] = userFirstName
-        userProperties[Constants.LAST_NAME] = userLastName
+        userProperties[Constants.NAME] = userName
         userProperties[Constants.USER_ID] = userId
         AnalyticsApiImpl.setMixPanelUserProperty(userProperties)
     }

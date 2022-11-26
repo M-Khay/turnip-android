@@ -121,7 +121,19 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             updateUserIdOnMixpanel()
             viewModel.getMeData(AuthUtils.getAccessToken(), this)
         }
-        updateTabsVisibility()
+        setupTabs()
+    }
+
+    // TODO
+    // move these values on Remote Config or behind an API call,
+    // so to handle logout state and how tabs should look for particular user.
+    private fun setupTabs() {
+        // For Zap's alpha release just make two zap tab's visible in logout state.
+        bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = true
+        bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = true
+        bottomNavigationMenu.menu.findItem(R.id.navigation_room).isVisible = false
+        bottomNavigationMenu.menu.findItem(R.id.navigation_streamer).isVisible = false
+
     }
 
     private fun updateTabsVisibility() {
@@ -137,6 +149,8 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             Prefs.getBoolean(FEATURE_ROOMS)
         bottomNavigationMenu.menu.findItem(R.id.navigation_streamer).isVisible =
             Prefs.getBoolean(FEATURE_STREAMER)
+
+
     }
 
     private fun trackClickZapFriendsFeed() {

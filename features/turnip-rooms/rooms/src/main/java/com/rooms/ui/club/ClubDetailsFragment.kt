@@ -494,7 +494,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 //                    }
                     updateNotificationIconVisibility(it)
                     if (it._id == AuthPrefsUtil.getPrimaryClubId()) {
-                        AuthPrefsUtil.updateClubNameProfile(it.name,it.thumbnailUrl)
+                        AuthPrefsUtil.updateClubInfo(it.name,it.thumbnailUrl,it.clubToken)
                     }
                 }
 

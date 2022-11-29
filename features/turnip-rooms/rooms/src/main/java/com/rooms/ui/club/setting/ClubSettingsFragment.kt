@@ -206,7 +206,7 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                     is Success<ClubDetailsResponse> -> {
 //                        viewModel.getClubDetails(clubDetails!!._id)
                         updateUserProfileOnMixPanel(state.data.data.name)
-                        AuthPrefsUtil.updateClubInfo(state.data.data.name,state.data.data.thumbnailUrl,state.data.data.clubToken!!)
+                        AuthPrefsUtil.updateClubInfo(state.data.data.name,state.data.data.thumbnailUrl,state.data.data.clubToken)
                         findNavController().popBackStack()
                     }
                     is Loading -> {

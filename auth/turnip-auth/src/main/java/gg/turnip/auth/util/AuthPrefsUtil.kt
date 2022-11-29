@@ -14,26 +14,27 @@ const val TAG = "RoomPrefsUtil"
 
 object AuthPrefsUtil {
 
-    fun getUID() : Int= Prefs.getInt(Constants.ROOM_AGORA_UID)
-    fun getUserId() : String = Prefs.getString(Constants.USER_ID, "") ?: ""
-    fun getProfileId() : String = Prefs.getString(Constants.PRIMARY_CLUB_TOKEN, "") ?: ""
-    fun getUserToken() : String = getAccessToken()
+    fun getUID(): Int = Prefs.getInt(Constants.ROOM_AGORA_UID)
+    fun getUserId(): String = Prefs.getString(Constants.USER_ID, "") ?: ""
+    fun getProfileId(): String = Prefs.getString(Constants.PRIMARY_CLUB_TOKEN, "") ?: ""
+    fun getUserToken(): String = getAccessToken()
 
     //profile v2
-    fun getPrimaryClubId() : String = Prefs.getString(PRIMARY_CLUB)
-    fun getPrimaryClubName() : String = Prefs.getString(PRIMARY_CLUB_NAME)
-    fun getPrimaryClubIcon() : String = Prefs.getString(PRIMARY_CLUB_THUMBNAIL)
+    fun getPrimaryClubId(): String = Prefs.getString(PRIMARY_CLUB)
+    fun getPrimaryClubName(): String = Prefs.getString(PRIMARY_CLUB_NAME)
+    fun getPrimaryClubIcon(): String = Prefs.getString(PRIMARY_CLUB_THUMBNAIL)
 
     fun saveClubsList(ownedClubList: List<MyClubInfo>) {
         Prefs.putString(OWNED_CLUB_LIST, Gson().toJson(ownedClubList))
     }
 
-    fun getClubsList() : List<MyClubInfo> {
+    fun getClubsList(): List<MyClubInfo> {
         try {
             val clubList = Prefs.getString(OWNED_CLUB_LIST)
-            val listType: Type = object : com.google.gson.reflect.TypeToken<List<MyClubInfo>>() {}.type
-            return Gson().fromJson(clubList,listType)
-        } catch (e : Exception) {
+            val listType: Type =
+                object : com.google.gson.reflect.TypeToken<List<MyClubInfo>>() {}.type
+            return Gson().fromJson(clubList, listType)
+        } catch (e: Exception) {
             Log.d(TAG, "getClubsList: ${e.localizedMessage}")
         }
 
@@ -45,23 +46,25 @@ object AuthPrefsUtil {
     }
 
     fun savePrimaryClub(info: MyClubInfo) {
-        Prefs.putString(PRIMARY_CLUB,info._id)
-        Prefs.putString(PRIMARY_CLUB_NAME,info.name)
-        Prefs.putString(PRIMARY_CLUB_THUMBNAIL,info.thumbnailUrl)
+        Prefs.putString(PRIMARY_CLUB, info._id)
+        Prefs.putString(PRIMARY_CLUB_NAME, info.name)
+        Prefs.putString(PRIMARY_CLUB_THUMBNAIL, info.thumbnailUrl)
         Prefs.putString(PRIMARY_CLUB_TOKEN, info.clubToken)
         Prefs.putInt(Constants.ROOM_AGORA_UID, info.agoraUid)
     }
 
 
     fun updateClubNameProfile(name: String, thumbnailUrl: String) {
-        Prefs.putString(PRIMARY_CLUB_NAME,name)
-        Prefs.putString(PRIMARY_CLUB_THUMBNAIL,thumbnailUrl)
+        Prefs.putString(PRIMARY_CLUB_NAME, name)
+        Prefs.putString(PRIMARY_CLUB_THUMBNAIL, thumbnailUrl)
     }
 
-    fun updateClubInfo(name: String, thumbnailUrl: String, clubToken:String) {
-        Prefs.putString(PRIMARY_CLUB_NAME,name)
-        Prefs.putString(PRIMARY_CLUB_THUMBNAIL,thumbnailUrl)
-        Prefs.putString(PRIMARY_CLUB_TOKEN, clubToken)
+    fun updateClubInfo(name: String, thumbnailUrl: String, clubToken: String?) {
+        Prefs.putString(PRIMARY_CLUB_NAME, name)
+        Prefs.putString(PRIMARY_CLUB_THUMBNAIL, thumbnailUrl)
+        clubToken?.let {
+            Prefs.putString(PRIMARY_CLUB_TOKEN, it)
+        }
     }
 
     fun getAccessToken() = Prefs.getString(Constants.ACCESS_TOKEN)

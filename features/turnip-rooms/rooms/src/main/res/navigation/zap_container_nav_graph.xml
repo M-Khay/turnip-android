@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/zap_container_nav_graph"
-    app:startDestination="@id/homeAllZapListFragment">
+    app:startDestination="@id/profileSearchFragment">
 
     <fragment
         android:id="@+id/homeAllZapListFragment"
@@ -21,6 +21,9 @@
         <action
             android:id="@+id/action_homeAllZapListFragment_to_profileFragment"
             app:destination="@id/profileFragment" />
+        <action
+            android:id="@+id/action_homeAllZapListFragment_to_profileSearchFragment"
+            app:destination="@id/profileSearchFragment" />
     </fragment>
 
     <fragment
@@ -173,10 +176,11 @@
             android:id="@+id/action_allZapBackListFragment_self"
             app:destination="@id/allZapBackListFragment" />
     </fragment>
-
-
-
-
+    <fragment
+        android:id="@+id/profileSearchFragment"
+        android:name="com.rooms.ui.profile.search.ProfileSearchFragment"
+        android:label="fragment_profile_search"
+        tools:layout="@layout/fragment_profile_search" />
 
 
 </navigation>

@@ -42,8 +42,6 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.platform.TurnipActivity
-import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
@@ -139,7 +137,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     private fun fetchZapForFeed() {
-        if (!isInternetAvailable(requireActivity()) || isAdded.not()) {
+        if (isAdded.not() || !isInternetAvailable(requireActivity()) ) {
             return
         }
         // if recyclerview has already got some items in the list, don't fetch fresh list again unless its a force refresh.
@@ -169,36 +167,11 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     override fun onResume() {
         super.onResume()
         UserStateManager.registerAppStateListener(this)
-        initNotificationsView(ivNotificationsZap)
         setupViews()
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
     }
 
 
-    private fun initNotificationsView(view: ImageView) {
-        val resourceContext = requireContext().resources
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-            ?.fetchNotificationsCount(
-                AuthPrefsUtil.getPrimaryClubId(),
-                AuthPrefsUtil.getUserId()
-            ) { snapshot ->
-                if (snapshot.isSuccessful) {
-                    snapshot.result?.getValue(Int::class.java)?.let {
-                        view.setImageDrawable(
-                            ResourcesCompat.getDrawable(
-                                resourceContext,
-                                if (it > 0) R.drawable.ic_notifications_unread else R.drawable.ic_notifications,
-                                null
-                            )
-                        )
-                    }
-
-                }
-            }
-        view.setOnClickListener {
-            findNavController().navigate(R.id.inAppNotifications)
-        }
-    }
 
     private fun setupViews() {
         if (AuthPrefsUtil.getPrimaryClubId().isNotEmpty()) {
@@ -206,11 +179,11 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         }
         if (AuthUtils.isUserLoggedIn().not()) {
             zap_list_swipe_container.isEnabled = false
-            ivNotificationsZap.visibility = View.GONE
             createZapFAB.visibility = View.GONE
+            ivSearchProfile.visibility = View.GONE
         } else {
-            ivNotificationsZap.visibility = View.VISIBLE
             createZapFAB.visibility = View.VISIBLE
+            ivSearchProfile.visibility = View.VISIBLE
         }
         manageLoginFlowOnZapsFeed()
     }
@@ -299,6 +272,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     return isLoadingMoreZaps
                 }
             })
+        }
+        ivSearchProfile?.setOnClickListener {
+            findNavController().navigate(R.id.action_homeAllZapListFragment_to_profileSearchFragment)
         }
     }
 

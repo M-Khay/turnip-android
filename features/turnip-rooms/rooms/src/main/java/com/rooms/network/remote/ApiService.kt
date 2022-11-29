@@ -18,6 +18,7 @@ import com.rooms.network.data.notificaton.InAppNotificationsResponse
 import com.rooms.network.data.poll.AddPollData
 import com.rooms.network.data.poll.PollSummaryResponse
 import com.rooms.network.data.poll.SubmitPollResponseRequest
+import com.rooms.network.data.profile.SearchProfileResponse
 import com.rooms.network.data.registration.*
 import com.rooms.network.data.roomChat.ChatImageUploadUrlResponse
 import com.rooms.network.data.roomInvite.JoinRoomResponse
@@ -389,6 +390,11 @@ interface ApiService {
         @Query("feedId") feedId: String,
         @Query("startToken") startToken: String,
     ): Response<ZapListForHome>
+
+    @GET(ApiConstant.GET_PROFILE_LIST_FOR_SEARCH_TEXT)
+    suspend fun getProfileListForSearchText(
+        @Query("text") searchText: String,
+    ): Response<SearchProfileResponse>
 
     @GET(ApiConstant.GET_ALL_ZAP_OPEN_EXPLORE)
     suspend fun getAllZapsForOpenExplore(

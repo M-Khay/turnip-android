@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.net.ConnectivityManager
 import android.os.Build
+import com.google.firebase.database.DataSnapshot
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
@@ -86,9 +87,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             dynamicLinkFailureCallback
         )
         bottomNavigationMenu.itemIconTintList = null
-
-
-
+        setupBottomNavigationNotificaitonIcon()
         bottomNavigationMenu.setOnNavigationItemSelectedListener {
             when (it.itemId) {
                 R.id.navigation_zap -> {
@@ -101,19 +100,23 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                     viewPager.setCurrentItem(1, false)
                     return@setOnNavigationItemSelectedListener true
                 }
-                R.id.navigation_room -> {
+                R.id.notification -> {
                     viewPager.setCurrentItem(2, false)
+                    return@setOnNavigationItemSelectedListener true
+                }
+
+                R.id.navigation_room -> {
+                    viewPager.setCurrentItem(3, false)
                     return@setOnNavigationItemSelectedListener true
 
                 }
                 R.id.navigation_streamer -> {
-                    viewPager.setCurrentItem(3, false)
+                    viewPager.setCurrentItem(4, false)
                     return@setOnNavigationItemSelectedListener true
                 }
             }
             false
         }
-
         try {
             setUpInAppHeaderNotificationView()
             setUpInAppFloatingNotificationView()
@@ -142,17 +145,38 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             bottomNavigationMenu.background =
                 resources.getDrawable(R.drawable.background_bottomnav_menu_logedout_state)
         }
+    }
 
+    private fun setupBottomNavigationNotificaitonIcon() {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.fetchNotificationsCount(
+                AuthPrefsUtil.getPrimaryClubId(),
+                AuthPrefsUtil.getUserId()
+            ) { snapshot ->
+                if (snapshot.isSuccessful) {
+                    snapshot.result?.getValue(Int::class.java)?.let {
+                                if (it > 0){
+                                    bottomNavigationMenu.menu.findItem(R.id.notification).icon  =resources.getDrawable(R.drawable.bottom_navigation_notification_icon_active)
+                                } else{
+                                    bottomNavigationMenu.menu.findItem(R.id.notification).icon  =resources.getDrawable(R.drawable.bottom_navigation_notification_icon_inactive)
+                                }
+
+                    }
+
+                }
+            }
     }
 
     private fun updateTabsVisibility() {
         if (Prefs.getBoolean(FEATURE_ZAPS).not()) {
             bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = false
             bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = false
+            bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = false
             bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
         } else {
             bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = true
             bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = true
+            bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = true
         }
         bottomNavigationMenu.menu.findItem(R.id.navigation_room).isVisible =
             Prefs.getBoolean(FEATURE_ROOMS)

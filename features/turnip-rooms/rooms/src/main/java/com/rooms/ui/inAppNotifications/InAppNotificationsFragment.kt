@@ -37,11 +37,6 @@ class InAppNotificationsFragment : BaseNavFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
-        back_icon.setOnClickListener {
-            findNavController().popBackStack()
-        }
-
         initView()
         wireObservers()
     }

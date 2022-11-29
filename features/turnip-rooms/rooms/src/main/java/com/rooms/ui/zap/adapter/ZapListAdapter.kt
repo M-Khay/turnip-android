@@ -132,28 +132,6 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
 
     override fun onBindViewHolder(holderOriginal: ZapBaseViewHolder, position: Int) {
         if (holderOriginal !is ZapHeaderViewHolder) {
-//            val detailsFetched = zapReactionsDataMap[zapList[position]._id]
-//            fetchZapReactions(zapList[position])
-//            val allReactions = mutableListOf<ZapReactionsData>()
-//            detailsFetched?.let {
-//                zapList[position].zapAllReactions = detailsFetched.reactions
-//                val currentZap = zapList[position]
-//                allReactions.addAll(
-//                    zapList[position].zapAllReactions.toList()
-//                        .map {
-//                            Reactions(
-//                                it.first,
-//                                it.second,
-//                                UserReactionValue(
-//                                    currentZap.userId,
-//                                    currentZap?.userReaction?.reactionId ?: "",
-//                                    currentZap.userUsername,
-//                                    Prefs.getString(Constants.PROFILE_PIC)
-//                                )
-//                            )
-//                        }.filter { it.count > 0 }
-//                )
-//            }
             val emptyZapReactions = ZapReactions().apply {
                 this.count = 0
                 this.topReactions = emptyList()
@@ -222,15 +200,6 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
         holderOriginal.bind(zapList.elementAt(position))
     }
 
-//    private fun fetchZapReactions(zapDetails: ZapDetails) {
-//        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.getAllReactionsOnZap(
-//            zapDetails.clubId, zapDetails._id,
-//            zapAllReactionCompleteListener
-//
-//        )
-//    }
-
-
     override fun getItemCount(): Int {
         return zapList.size
     }
@@ -257,7 +226,6 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
         val index = zapList.indexOfFirst { it._id == zap._id }
         if (index > -1) {
             zapList.elementAt(index).reactions = zap.reactions
-//            zapList.set(index, zap)
             notifyItemChanged(index)
         }
     }
@@ -301,28 +269,6 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
     fun setOnZapReactionCountzClickListener(zapReactionCountClickListener: OnZapReactionClickListener<ZapDetails>) {
         this.zapReactionCountClickListener = zapReactionCountClickListener
     }
-
-//    private val zapAllReactionCompleteListener: OnCompleteListener<DataSnapshot> =
-//        OnCompleteListener<DataSnapshot> { zapReactionData ->
-//            try {
-//                Log.d(TAG, "poll info: $zapReactionData")
-//                zapReactionData.result?.getValue(ZapReactionsData::class.java)?.let { info ->
-//                    if (info != zapReactionsDataMap[info._id]) {
-//                        zapReactionsDataMap[info._id] = info
-//                        notifyOnZapReactionFetched(info)
-//                    }
-//                }
-//            } catch (e: java.lang.Exception) {
-//                Log.e(TAG, "populateSelectedResponseForPollId: ", e)
-//            }
-//        }
-
-//    private fun notifyOnZapReactionFetched(info: ZapReactionsData) {
-//        val index = zapList.indexOfFirst { it._id == info._id }
-//        if (index > -1) {
-//            notifyItemChanged(index)
-//        }
-//    }
 
     private val onZapReactionItemCLickListener = object : OnZapReactionClickListener<ZapDetails> {
         override fun onZapReactionClick(

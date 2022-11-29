@@ -29,6 +29,7 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.android.R
 import gg.turnip.android.`attribution-partner`.AttributionApi
+import gg.turnip.android.network.data.EditFeatureResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
 import gg.turnip.android.util.Constants.FCM_TOKEN
@@ -54,6 +55,7 @@ import gg.turnip.streamer.data.InAppAction
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.ui.streamSetup.gameSelect.FeatureFlags
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.ACTION
 import gg.turnip.streamer.utils.Constants.FEATURE_ROOMS
@@ -84,6 +86,9 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             dynamicLinkFailureCallback
         )
         bottomNavigationMenu.itemIconTintList = null
+
+
+
         bottomNavigationMenu.setOnNavigationItemSelectedListener {
             when (it.itemId) {
                 R.id.navigation_zap -> {
@@ -133,6 +138,10 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = true
         bottomNavigationMenu.menu.findItem(R.id.navigation_room).isVisible = false
         bottomNavigationMenu.menu.findItem(R.id.navigation_streamer).isVisible = false
+        if (AuthPrefsUtil.isUserTokenPresent().not()) {
+            bottomNavigationMenu.background =
+                resources.getDrawable(R.drawable.background_bottomnav_menu_logedout_state)
+        }
 
     }
 
@@ -149,8 +158,10 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             Prefs.getBoolean(FEATURE_ROOMS)
         bottomNavigationMenu.menu.findItem(R.id.navigation_streamer).isVisible =
             Prefs.getBoolean(FEATURE_STREAMER)
-
-
+        if (AuthPrefsUtil.isUserTokenPresent()) {
+            bottomNavigationMenu.background =
+                resources.getDrawable(R.drawable.background_bottom_navigation_view)
+        }
     }
 
     private fun trackClickZapFriendsFeed() {
@@ -295,6 +306,17 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                 else -> {}
             }
         })
+
+        viewModel.zapResponse.observe(this, Observer {
+            when (it) {
+                is Success<EditFeatureResponse?> -> {
+                    saveFeatureFlags(it.data?.data?.featureFlags)
+                    updateTabsVisibility()
+                }
+                is Failed -> {
+                }
+            }
+        })
     }
 
     private fun onMeDataReceived(it: StatefulResult<MeResponse>) {
@@ -306,8 +328,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                 App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
                 updateUserIdOnMixpanel()
                 updateUserProfileOnMixPanel()
-                updateTabsVisibility()
-                //viewModel.updateZapEnabled(this)
+                viewModel.updateZapEnabled(this)
             }
             is Failed -> {
                 hideShowLoader(false)
@@ -326,7 +347,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         val userId = Prefs.getString(Constants.USER_ID)
         val userProperties = mutableMapOf<String, String?>()
         userProperties[Constants.NAME] = userName
-        userProperties[Constants.EMAIL] =Prefs.getString(Constants.EMAIL)
+        userProperties[Constants.EMAIL] = Prefs.getString(Constants.EMAIL)
         userProperties[Constants.USER_ID] = userId
         userProperties[Constants.LANGUAGE] = currentLocale?.language
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -359,22 +380,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         Prefs.putBoolean(Constants.NEW_USER, userData.newUser)
         Prefs.putString(Constants.FIREBASE_AUTH, userData.firebaseToken)
         storeKYCData(userData)
-        Prefs.putBoolean(
-            Constants.FEATURE_REGISTRATION,
-            userData.featureFlags?.registration ?: false
-        )
-        Prefs.putBoolean(
-            FEATURE_ZAPS,
-            userData.featureFlags?.zaps ?: false
-        )
-        Prefs.putBoolean(
-            FEATURE_ROOMS,
-            userData.featureFlags?.rooms ?: false
-        )
-        Prefs.putBoolean(
-            FEATURE_STREAMER,
-            userData.featureFlags?.streams ?: false
-        )
+        saveFeatureFlags(userData.featureFlags)
         AuthPrefsUtil.saveClubsList(userData.clubs)
         // by default use first club in list as primary club.
         if (AuthPrefsUtil.getPrimaryClubId().isEmpty()) {
@@ -396,6 +402,25 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
             viewModel.updateOnMeDataSaved(true)
         }
+    }
+
+    private fun saveFeatureFlags(featureFlags: FeatureFlags?) {
+        Prefs.putBoolean(
+            Constants.FEATURE_REGISTRATION,
+            featureFlags?.registration ?: false
+        )
+        Prefs.putBoolean(
+            FEATURE_ZAPS,
+            featureFlags?.zaps ?: false
+        )
+        Prefs.putBoolean(
+            FEATURE_ROOMS,
+            featureFlags?.rooms ?: false
+        )
+        Prefs.putBoolean(
+            FEATURE_STREAMER,
+            featureFlags?.streams ?: false
+        )
     }
 
     private fun storeKYCData(userData: MeData) {
@@ -500,7 +525,10 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             startApp(false, null)
         }
 
-    private fun startApp(showBottomSheet: Boolean, pendingDynamicLinkData: PendingDynamicLinkData?) {
+    private fun startApp(
+        showBottomSheet: Boolean,
+        pendingDynamicLinkData: PendingDynamicLinkData?
+    ) {
         if (showBottomSheet && Prefs.getBoolean(Constants.IS_FIRST_TIME_USER) && resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
             // TODO uncomment this in development.
             // showWelcomeBottomSheet()

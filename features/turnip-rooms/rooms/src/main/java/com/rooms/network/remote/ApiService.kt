@@ -460,11 +460,6 @@ interface ApiService {
         @Query("read") read: Boolean,
         ): Response<InAppNotificationsResponse>
 
-    @POST(ApiConstant.ENABLE_FEATURE)
-    suspend fun enabledFeature(
-        @Body request: EditFeatureRequest
-    ): Response<Any>
-
     @GET(ApiConstant.GET_FOLLOWERS)
     suspend fun getFollowers(
         @Path("clubId") clubId: String,

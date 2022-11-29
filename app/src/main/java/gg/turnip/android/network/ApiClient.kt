@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
+import com.rooms.network.data.zap.EditFeatureRequest
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.streamer.utils.Config
@@ -88,5 +89,7 @@ class ApiClient(context: Context) {
     }
 
     suspend fun syncFCMToken(fcmTokenRequest: SyncFCMTokenRequest) = apiService.syncFCMToken(fcmTokenRequest)
+    suspend fun enabledFeature(request: EditFeatureRequest) = apiService.enabledFeature(request)
+
 
 }

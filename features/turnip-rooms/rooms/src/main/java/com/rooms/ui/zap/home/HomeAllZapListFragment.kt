@@ -124,7 +124,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         rvZaps.apply {
             fixSwipeToRefresh(zap_list_swipe_container)
         }
-
         rvZaps.enforceSingleScrollDirection()
         fetchZapForFeed()
 

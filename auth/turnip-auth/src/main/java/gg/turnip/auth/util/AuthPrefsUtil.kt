@@ -52,9 +52,16 @@ object AuthPrefsUtil {
         Prefs.putInt(Constants.ROOM_AGORA_UID, info.agoraUid)
     }
 
+
     fun updateClubNameProfile(name: String, thumbnailUrl: String) {
         Prefs.putString(PRIMARY_CLUB_NAME,name)
         Prefs.putString(PRIMARY_CLUB_THUMBNAIL,thumbnailUrl)
+    }
+
+    fun updateClubInfo(name: String, thumbnailUrl: String, clubToken:String) {
+        Prefs.putString(PRIMARY_CLUB_NAME,name)
+        Prefs.putString(PRIMARY_CLUB_THUMBNAIL,thumbnailUrl)
+        Prefs.putString(PRIMARY_CLUB_TOKEN, clubToken)
     }
 
     fun getAccessToken() = Prefs.getString(Constants.ACCESS_TOKEN)

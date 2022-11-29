@@ -716,7 +716,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             shareClubInviteLink.type = "text/*"
             shareClubInviteLink.putExtra(
                 Intent.EXTRA_TEXT,
-                "Join Club ${clubDetails?.name} @ ${clubDetails?.inviteDynamicLink}"
+                "Follow ${clubDetails?.name} @ ${clubDetails?.inviteDynamicLink}"
             )
             val intent =
                 Intent.createChooser(shareClubInviteLink, "Invite friends to your club")

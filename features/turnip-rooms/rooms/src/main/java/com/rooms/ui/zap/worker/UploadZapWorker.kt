@@ -104,14 +104,9 @@ class UploadZapWorker(
 
             }
         }
-
-
         result.await()
         delay(2000)
-//        finalWorkUpdate?.let {
         return Result.success()
-//        }
-//        return Result.failure()
     }
 
 
@@ -148,8 +143,6 @@ class UploadZapWorker(
                                     appContext
                                 )
                             }
-//                             thumbnailBitmapFile =
-//                                RoomMediaUtil.scaleBitmap(Uri.parse(highResThumbnailBitmapFile!!), 1024 * 8, appContext)
                         }
                         "image" -> {
                             thumbnailBitmapFile =
@@ -181,11 +174,8 @@ class UploadZapWorker(
                         }
                     }
 
-
-
                     imageUploadResult.await()
                     thumbnailUploadResult.await()
-
                     when (workType) {
                         "post_zap_back" -> {
                             postZapBack(
@@ -236,8 +226,6 @@ class UploadZapWorker(
         finalWorkUpdate?.let {
             setProgress(it)
         }
-//        }
-//        delay(1000)
     }
 
     private suspend fun postNewZap(postNewZapRequest: PostNewZapRequest, context: Context) {
@@ -254,10 +242,6 @@ class UploadZapWorker(
         finalWorkUpdate?.let {
             setProgress(it)
         }
-//        setProgress(lastUpdate)
-//        delay(1000)
-//        setProgress(lastUpdate)
-
     }
 
     suspend fun uploadThumbnailImage(

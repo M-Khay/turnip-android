@@ -95,35 +95,8 @@ class TPRecyclerView : RecyclerView {
                 closeOpenFloatingViewsInEachRVItem()
                 return true
             }
-//            MotionEvent.ACTION_MOVE -> {
-//                if (anchorX == 0F || anchorY == 0F) {
-//                    anchorX = event.x
-//                    anchorY = event.y
-//                }
-//                Log.d("Value", "Y : ${abs(event.y - anchorY)} , X : ${abs(event.x - anchorX)} ")
-//                if (abs(event.y - anchorY) < minYDistance) {
-//                    if (abs(event.x - anchorX) > minXDistance) {
-//                        horizontalScrollEnabled = true
-//                        stopScroll()
-//                        return false
-//                    }
-//                    return true
-//                }
-//            }
-//            else -> {
-//                anchorX = 0F
-//                anchorY = 0F
-//                horizontalScrollEnabled = false
-//                Log.d("Value Anchor Reset ", " Anchor Y :  $anchorY , X : $anchorX ")
-//
-//            }
-//
         }
-//        if (horizontalScrollEnabled.not())
-//            return super.onTouchEvent(event)
-//        return false
         return super.onTouchEvent(event)
-
     }
 
 

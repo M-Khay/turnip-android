@@ -1,5 +1,7 @@
 package gg.turnip.android.network
 
+import com.rooms.network.data.zap.EditFeatureRequest
+import gg.turnip.android.network.data.EditFeatureResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.util.ApiConstant
 import okhttp3.ResponseBody
@@ -14,6 +16,12 @@ interface ApiService {
     suspend fun syncFCMToken(
         @Body fcmTokenRequest: SyncFCMTokenRequest
     ): Response<ResponseBody>
+
+
+    @POST(ApiConstant.ENABLE_FEATURE)
+    suspend fun enabledFeature(
+        @Body request: EditFeatureRequest
+    ): Response<EditFeatureResponse>
 
 }
 

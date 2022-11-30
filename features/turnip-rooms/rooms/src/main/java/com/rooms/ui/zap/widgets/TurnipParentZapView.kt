@@ -310,7 +310,6 @@ class TurnipParentZapView @JvmOverloads constructor(
                     binding.reactionLottieAnimationView.visibility = View.GONE
                     binding.reactionLottieAnimationView.removeAllAnimatorListeners()
                     onReactionClickListener.onItemClick(view, position, reactionId)
-
                 }
 
                 override fun onAnimationCancel(animation: Animator) {

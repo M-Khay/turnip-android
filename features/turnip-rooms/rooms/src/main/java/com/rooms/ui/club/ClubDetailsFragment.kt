@@ -494,7 +494,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 //                    }
                     updateNotificationIconVisibility(it)
                     if (it._id == AuthPrefsUtil.getPrimaryClubId()) {
-                        AuthPrefsUtil.updateClubNameProfile(it.name,it.thumbnailUrl)
+                        AuthPrefsUtil.updateClubInfo(it.name,it.thumbnailUrl,it.clubToken)
                     }
                 }
 
@@ -614,7 +614,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun setupFragments() {
         clubDetailsFragmentList.clear()
-
         if (Prefs.getBoolean(FEATURE_ROOMS)) {
             clubDetailsFragmentList.add(ClubRoomsListFragment.newInstance())
             roomsListTitle.visibility = View.VISIBLE
@@ -624,7 +623,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             clubDetailsFragmentList.add(AllZapListFragment.newInstance())
             zapsListTitle.visibility = View.VISIBLE
         }
-
         if (clubDetails?.about?.banners?.isNotEmpty() == true) {
             clubDetailsFragmentList.add(SneakPeakFragment.newInstance())
             sneakPeakTitle.text = clubDetails?.about?.title
@@ -632,7 +630,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         } else {
             sneakPeakTitle.visibility = View.GONE
         }
-
 
         if (clubDetails?.leaderBoard?.boards?.isNotEmpty() == true) {
             clubDetailsFragmentList.add(LeaderboardFragment.newInstance())
@@ -643,7 +640,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
         val adapter = ContainerFragmentPagerAdapter(this, clubDetailsFragmentList)
         clubViewPager.adapter = adapter
-
         clubViewPager.isUserInputEnabled = false
         clubViewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
 
@@ -654,7 +650,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                         highlightSelectedPageHeader(0)
                         showSelectedFragmentView(0)
                     }
-
                     1 -> {
                         highlightSelectedPageHeader(1)
                         showSelectedFragmentView(1)
@@ -721,7 +716,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             shareClubInviteLink.type = "text/*"
             shareClubInviteLink.putExtra(
                 Intent.EXTRA_TEXT,
-                "Join Club ${clubDetails?.name} @ ${clubDetails?.inviteDynamicLink}"
+                "Follow ${clubDetails?.name} @ ${clubDetails?.inviteDynamicLink}"
             )
             val intent =
                 Intent.createChooser(shareClubInviteLink, "Invite friends to your club")

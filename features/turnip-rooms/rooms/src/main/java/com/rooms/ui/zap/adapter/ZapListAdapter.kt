@@ -12,7 +12,6 @@ import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
 import com.rooms.ui.zap.viewHolder.ZapBaseViewHolder
 import com.rooms.ui.zap.viewHolder.ZapHeaderViewHolder
 import com.rooms.ui.zap.viewHolder.ZapViewHolderFactory
-import gg.turnip.streamer.utils.Log
 
 class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
 
@@ -27,7 +26,7 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
     private var zapReactionCountClickListener: OnZapReactionClickListener<ZapDetails>? = null
     private var openProfileClickListener: OnItemClickListener<String>? = null
 
-//   private val zapReactionsDataMap: MutableMap<String, ZapReactionsData> = mutableMapOf()
+//  private val zapReactionsDataMap: MutableMap<String, ZapReactionsData> = mutableMapOf()
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ZapBaseViewHolder {
         val inflater = LayoutInflater.from(parent.context)
@@ -132,7 +131,6 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
     }
 
     override fun onBindViewHolder(holderOriginal: ZapBaseViewHolder, position: Int) {
-        Log.d("ZapListAdapter", "onBindViewHolder: $position")
         if (holderOriginal !is ZapHeaderViewHolder) {
             val emptyZapReactions = ZapReactions().apply {
                 this.count = 0

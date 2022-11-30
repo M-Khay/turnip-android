@@ -56,49 +56,54 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination:Start
     }
 
     fun onNewIntent(intent: Intent?) {
-        if (intent?.getStringExtra(Constants.ACTION) == InAppAction.OPEN_PROFILE.action) {
-            intent.dataString?.let {
-                Handler(Looper.getMainLooper()).postDelayed(
-                    {navController?.navigate(R.id.clubDetailsFragment, bundleOf("clubId" to it))},1000
-                )
-            }
-        } else if (intent?.getStringExtra(Constants.ACTION) == InAppAction.OPEN_ZAP.action) {
-            intent.dataString?.let {
-                Handler(Looper.getMainLooper()).postDelayed(
-                    {navController?.navigate(R.id.allZapBackListFragment, bundleOf("zapId" to it))},1000
-                )
+        // only consume push notification newIntent() call from HomeActivity when its the first tab here when FeedType == Home.
+        // since both explore and home use the same ZapContainerFragment, push notification newIntent is consumed at two places otherwise.
+        if (feedType == ZapFeedType.HOME) {
+            if (intent?.getStringExtra(Constants.ACTION) == InAppAction.OPEN_PROFILE.action) {
+                intent.dataString?.let {
+                    Handler(Looper.getMainLooper()).postDelayed(
+                        {
+                            navController?.navigate(
+                                R.id.clubDetailsFragment,
+                                bundleOf("clubId" to it)
+                            )
+                        },
+                        1000
+                    )
+                }
+            } else if (intent?.getStringExtra(Constants.ACTION) == InAppAction.OPEN_ZAP.action) {
+                intent.dataString?.let {
+                    Handler(Looper.getMainLooper()).postDelayed(
+                        {
+                            navController?.navigate(
+                                R.id.homeAllZapBackListFragment,
+                                bundleOf("zapId" to it)
+                            )
+                        }, 1000
+                    )
+                }
             }
         }
     }
 
     private fun wireNavControllerListener(navController: NavController?) {
-
-            navController?.addOnDestinationChangedListener { controller, destination, arguments ->
-                when (destination.id) {
-                    R.id.homeAllZapListFragment, R.id.inAppNotifications -> {
-                        if(navHostFragment?.childFragmentManager?.fragments?.isNotEmpty() == true) {
-                            if (navHostFragment?.childFragmentManager?.fragments?.get(0)?.isVisible == true)
-                                (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(true)
-                        }
-                    }
-                    else -> {
-                        (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
-                            false
-                        )
+        navController?.addOnDestinationChangedListener { controller, destination, arguments ->
+            when (destination.id) {
+                R.id.homeAllZapListFragment, R.id.inAppNotifications -> {
+                    if(navHostFragment?.childFragmentManager?.fragments?.isNotEmpty() == true) {
+                        if (navHostFragment?.childFragmentManager?.fragments?.get(0)?.isVisible == true)
+                            (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(true)
                     }
                 }
-            }
-    }
 
-//    override fun onStart() {
-//        super.onStart()
-//        Glide.get(requireContext()).setMemoryCategory(MemoryCategory.HIGH);
-//    }
-//
-//    override fun onStop() {
-//        super.onStop()
-//        Glide.get(requireContext()).setMemoryCategory(MemoryCategory.NORMAL);
-//    }
+                else -> {
+                    (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
+                        false
+                    )
+                }
+            }
+        }
+    }
 
     companion object {
         const val FEED_TYPE = "feed_type"

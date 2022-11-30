@@ -4,6 +4,7 @@
         android:startColor="#11151a"
         android:centerColor="#9e131920"
         android:endColor="#0017202a"
+        android:centerY=".8"
         android:angle="90"/>
 
 </shape>

@@ -9,6 +9,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import androidx.activity.OnBackPressedCallback
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -51,7 +53,7 @@ import kotlinx.android.synthetic.main.zaps_login_signup_footer_view.*
 import okhttp3.ResponseBody
 
 class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
-    private  var rvZapLayoutManager: PreCachingLayoutManager? = null
+    private var rvZapLayoutManager: PreCachingLayoutManager? = null
 
     val allZapListViewMode: HomeAllZapListViewModel by viewModels()
     var itemTouchHelper: ItemTouchHelper? = null
@@ -60,6 +62,29 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     var firstVisibleInListview: Int = 0
 
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
+
+    // Does not reply on BaseFragment to handle backpress on zaps home and explore page.
+    val callback: OnBackPressedCallback =
+        object : OnBackPressedCallback(true /* enabled by default */) {
+            override fun handleOnBackPressed() {
+                val feedtype = getFeedType()
+                when (feedtype) {
+                    ZapFeedType.HOME -> {
+                        onBackPressed()
+                    }
+                    ZapFeedType.EXPLORE -> {
+                        (requireActivity() as TurnipActivity).switchBottomNaviationTab(
+                            0
+                        )
+                    }
+                }
+            }
+        }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -97,12 +122,13 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         rvZaps.apply {
             fixSwipeToRefresh(zap_list_swipe_container)
         }
-
         rvZaps.enforceSingleScrollDirection()
         fetchZapForFeed()
+
     }
 
-    override fun onZapUploaded() {
+
+    override fun onZapUploaded(postedZapId: String) {
         zapPostedContainer.visibility = View.VISIBLE
         Handler(Looper.getMainLooper()).postDelayed({
             zapPostedContainer?.visibility = View.GONE
@@ -130,7 +156,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 allZapListViewMode.getFreshZapList(ZapFeedType.EXPLORE)
             }
         }
-
     }
 
     fun onNewIntent(intent: Intent?) {
@@ -143,6 +168,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         super.onResume()
         UserStateManager.registerAppStateListener(this)
         setupViews()
+        requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
     }
 
 
@@ -152,8 +178,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         }
         if (AuthUtils.isUserLoggedIn().not()) {
             zap_list_swipe_container.isEnabled = false
+            createZapFAB.visibility = View.GONE
             ivSearchProfile.visibility = View.GONE
         } else {
+            createZapFAB.visibility = View.VISIBLE
             ivSearchProfile.visibility = View.VISIBLE
         }
         manageLoginFlowOnZapsFeed()
@@ -233,9 +261,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 }
 
                 override fun isLastPage(): Boolean {
-                   if(allZapListViewMode.getLastFetchedZapToken().isNullOrEmpty()){
-                       return true
-                   }
+                    if (allZapListViewMode.getLastFetchedZapToken().isNullOrEmpty()) {
+                        return true
+                    }
                     return false
                 }
 
@@ -362,7 +390,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        // Imp: attach listener onPause, but remove it onDestroyView only.
+        // Imp: attach listener onResume, but remove it onDestroyView only.
         UserStateManager.removeAppStateListener(this)
     }
 
@@ -519,7 +547,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     private fun setProfileIcon(profileIcon: String) {
-        Glide.with(requireContext()).load(profileIcon)
+        Glide.with(requireActivity()).load(profileIcon)
             .fitCenter()
             .error(R.drawable.ic_profile_placeholder)
             .transform(CenterCrop(), RoundedCorners(40))
@@ -534,7 +562,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     override fun onLoginStateChanged() {
-        fetchZapForFeed()
-        setupViews()
+        if (this.isAdded) {
+            fetchZapForFeed()
+            setupViews()
+        }
     }
 }

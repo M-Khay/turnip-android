@@ -8,12 +8,17 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubdetail.ClubMemberResponse
-import com.rooms.network.data.clubsettings.*
+import com.rooms.network.data.clubsettings.ClubNotificationsRequest
+import com.rooms.network.data.clubsettings.NotificationType
+import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.remote.ApiClient
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.streamer.network.remote.*
+import gg.turnip.streamer.network.remote.ApiConstant
+import gg.turnip.streamer.network.remote.StatefulResponseHandler
+import gg.turnip.streamer.network.remote.StatefulResponseHandlerWithLiveEvent
+import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.CoroutineScope
@@ -66,19 +71,16 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
     val updateClubResponse: LiveData<StatefulResult<Any>> get() = _updateClubResponse
 
 
-
-
     fun getClubDetails(clubId: String) {
         scope.launch(ApiConstant.context) {
-            try{
-
-            val data =
-                StatefulResponseHandlerWithLiveEvent(_clubDetails) {
-                    repository.getClubDetails(clubId)
-                }.handleResponse(
-                    context
-                )
-            Log.d("getClubDetails", data.toString())
+            try {
+                val data =
+                    StatefulResponseHandlerWithLiveEvent(_clubDetails) {
+                        repository.getClubDetails(clubId)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("getClubDetails", data.toString())
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : api/v1/clubs/{clubId}")
@@ -89,14 +91,14 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
 
     fun deleteClub(clubId: String, context: Activity) {
         scope.launch(ApiConstant.context) {
-            try{
-            val data =
-                StatefulResponseHandler(_clubDeleteResponse) {
-                    repository.deleteClub(clubId)
-                }.handleResponse(
-                    context
-                )
-            Log.d("deleteClub", data.toString())
+            try {
+                val data =
+                    StatefulResponseHandler(_clubDeleteResponse) {
+                        repository.deleteClub(clubId)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("deleteClub", data.toString())
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : api/v1/clubs/{clubId}")
@@ -105,16 +107,16 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
         }
     }
 
-    fun removeMember(clubId: String,userId: String, context: Context) {
+    fun removeMember(clubId: String, userId: String, context: Context) {
         scope.launch(ApiConstant.context) {
-            try{
-            val data =
-                StatefulResponseHandler(_memberRemoveResponse) {
-                    repository.removeUserFromClub(clubId,userId)
-                }.handleResponse(
-                    context
-                )
-            Log.d("removeMember", data.toString())
+            try {
+                val data =
+                    StatefulResponseHandler(_memberRemoveResponse) {
+                        repository.removeUserFromClub(clubId, userId)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("removeMember", data.toString())
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API :/api/v1/clubs/{clubId}/members/{userId}")
@@ -125,14 +127,14 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
 
     fun leaveClub(clubId: String, context: Context) {
         scope.launch(ApiConstant.context) {
-            try{
-            val data =
-                StatefulResponseHandler(_memberRemoveResponse) {
-                    repository.leaveClub(clubId)
-                }.handleResponse(
-                    context
-                )
-            Log.d("leaveClub", data.toString())
+            try {
+                val data =
+                    StatefulResponseHandler(_memberRemoveResponse) {
+                        repository.leaveClub(clubId)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("leaveClub", data.toString())
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API /api/v1/clubs/{clubId}/leave")
@@ -159,12 +161,12 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
         }
     }
 
-    fun fetchFollowers(roomId: String, index : Int, context: Context) {
+    fun fetchFollowers(roomId: String, index: Int, context: Context) {
         scope.launch(ApiConstant.context) {
             try {
                 val data =
                     StatefulResponseHandler(_followMembers) {
-                        repository.getFollowers(roomId,index)
+                        repository.getFollowers(roomId, index)
                     }.handleResponse(
                         context
                     )
@@ -176,12 +178,12 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
         }
     }
 
-    fun fetchFollowings(id: String, index : Int, context: Context) {
+    fun fetchFollowings(id: String, index: Int, context: Context) {
         scope.launch(ApiConstant.context) {
             try {
                 val data =
                     StatefulResponseHandler(_followMembers) {
-                        repository.getFollowings(id,index)
+                        repository.getFollowings(id, index)
                     }.handleResponse(
                         context
                     )
@@ -195,17 +197,20 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
 
     fun updateRole(clubId: String, userId: String, request: UpdateClubDetailsRequest) {
         scope.launch(ApiConstant.context) {
-            try{
-            val data =
-                StatefulResponseHandler(_memberRemoveResponse) {
-                    repository.makeUserAsAdmin(clubId,userId,request)
-                }.handleResponse(
-                    context
-                )
-            Log.d("updateRole", data.toString())
+            try {
+                val data =
+                    StatefulResponseHandler(_memberRemoveResponse) {
+                        repository.makeUserAsAdmin(clubId, userId, request)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("updateRole", data.toString())
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
-                    ?.logExceptionWithMessage(e, "API : /api/v1/clubs/{clubId}/members/{memberId}/roles")
+                    ?.logExceptionWithMessage(
+                        e,
+                        "API : /api/v1/clubs/{clubId}/members/{memberId}/roles"
+                    )
 
             }
         }
@@ -216,7 +221,10 @@ class ClubDetailsViewModel(val context: Application) : AndroidViewModel(context)
             try {
                 val data =
                     StatefulResponseHandler(_updateClubResponse) {
-                        repository.updateClubSubscription(_id, ClubNotificationsRequest(currentSelection.name))
+                        repository.updateClubSubscription(
+                            _id,
+                            ClubNotificationsRequest(currentSelection.name)
+                        )
                     }.handleResponse(
                         context
                     )

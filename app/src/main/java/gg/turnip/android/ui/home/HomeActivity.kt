@@ -6,14 +6,15 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.net.ConnectivityManager
 import android.os.Build
-import com.google.firebase.database.DataSnapshot
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.os.ConfigurationCompat
+import androidx.core.view.get
 import androidx.lifecycle.Observer
+import androidx.viewpager2.widget.ViewPager2
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
@@ -65,6 +66,7 @@ import gg.turnip.streamer.utils.Constants.FEATURE_ZAPS
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.activity_main.*
+import kotlinx.android.synthetic.main.activity_main.viewPager
 import okhttp3.ResponseBody
 import org.json.JSONObject
 import java.util.*
@@ -88,6 +90,15 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         )
         bottomNavigationMenu.itemIconTintList = null
         setupBottomNavigationNotificaitonIcon()
+        viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageSelected(position: Int) {
+                super.onPageSelected(position)
+                when (position) {
+                    0 -> bottomNavigationMenu.selectedItemId = R.id.navigation_zap
+                    1 -> bottomNavigationMenu.selectedItemId = R.id.explore_zap
+                }
+            }
+        })
         bottomNavigationMenu.setOnNavigationItemSelectedListener {
             when (it.itemId) {
                 R.id.navigation_zap -> {
@@ -155,11 +166,13 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             ) { snapshot ->
                 if (snapshot.isSuccessful) {
                     snapshot.result?.getValue(Int::class.java)?.let {
-                                if (it > 0){
-                                    bottomNavigationMenu.menu.findItem(R.id.notification).icon  =resources.getDrawable(R.drawable.bottom_navigation_notification_icon_active)
-                                } else{
-                                    bottomNavigationMenu.menu.findItem(R.id.notification).icon  =resources.getDrawable(R.drawable.bottom_navigation_notification_icon_inactive)
-                                }
+                        if (it > 0) {
+                            bottomNavigationMenu.menu.findItem(R.id.notification).icon =
+                                resources.getDrawable(R.drawable.bottom_navigation_notification_icon_active)
+                        } else {
+                            bottomNavigationMenu.menu.findItem(R.id.notification).icon =
+                                resources.getDrawable(R.drawable.bottom_navigation_notification_icon_inactive)
+                        }
 
                     }
 
@@ -270,7 +283,6 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                 fragmentTransaction.commitAllowingStateLoss()
             }
         }
-
     }
 
     private fun setUpInAppFloatingNotificationView() {
@@ -285,19 +297,15 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                 )
                 fragmentTransaction.commitAllowingStateLoss()
             }
-
         }
-
     }
 
     override fun toggleBottomNavigationViewVisibility(visibility: Boolean) {
         bottomNavigationMenu.visibility = if (visibility) View.VISIBLE else View.GONE
-
     }
 
     override fun switchBottomNaviationTab(tabNumber: Int) {
         viewPager.setCurrentItem(tabNumber, false)
-        bottomNavigationMenu.selectedItemId = R.id.navigation_zap
 
     }
 

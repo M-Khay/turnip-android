@@ -3,7 +3,8 @@
     package="gg.turnip.payments">
 
     <application>
-        <activity android:name=".activity.TurnipPaymentsActivity" />
+        <activity android:name=".activity.TurnipPaymentsActivity"
+            android:exported="true"/>
     </application>
 
 </manifest>

@@ -87,7 +87,7 @@ class TurnipFCMService : FirebaseMessagingService() {
             ))
 
             val intent =  PendingIntent.getActivity(applicationContext, 0,
-            getIntentForAction(deeplink, action), PendingIntent.FLAG_UPDATE_CURRENT)
+            getIntentForAction(deeplink, action),PendingIntent.FLAG_IMMUTABLE or  PendingIntent.FLAG_UPDATE_CURRENT)
 
         val defaultSoundUri: Uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
         val notificationBuilder: NotificationCompat.Builder = NotificationCompat.Builder(this,CHANNEL_ID_WATCH_PARTY )

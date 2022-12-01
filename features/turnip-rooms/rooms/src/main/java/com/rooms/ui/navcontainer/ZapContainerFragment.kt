@@ -23,7 +23,6 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination:Start
 
     constructor() : this(ZapFeedType.HOME, StartDestination.DEFAULT)
 
-
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -95,7 +94,6 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination:Start
                             (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(true)
                     }
                 }
-
                 else -> {
                     (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
                         false

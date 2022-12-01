@@ -171,7 +171,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
     }
 
-
     private fun setupViews() {
         if (AuthPrefsUtil.getPrimaryClubId().isNotEmpty()) {
             setProfileIcon(AuthPrefsUtil.getPrimaryClubIcon())

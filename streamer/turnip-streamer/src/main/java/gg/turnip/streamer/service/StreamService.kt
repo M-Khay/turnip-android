@@ -1033,13 +1033,13 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
 
         PendingIntent.getService(this, 0, Intent(this, StreamService::class.java).apply {
             action = Action.NOTIFICATION_ACTION_FOR_STREAMING.name
-        }, PendingIntent.FLAG_UPDATE_CURRENT)
+        }, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
     private fun getPendingIntentForRecordingNotification() =
 
         PendingIntent.getService(this, 0, Intent(this, StreamService::class.java).apply {
             action = Action.NOTIFICATION_ACTION_FOR_RECORDING.name
-        }, PendingIntent.FLAG_UPDATE_CURRENT)
+        }, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
     private fun prepareNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

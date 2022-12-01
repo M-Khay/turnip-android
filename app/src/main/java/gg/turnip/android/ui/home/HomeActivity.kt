@@ -14,6 +14,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.get
 import androidx.lifecycle.Observer
+import androidx.viewpager2.widget.ViewPager2
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
@@ -57,6 +58,7 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.ui.coachmark.AudioIssueCoachmark
 import gg.turnip.streamer.utils.*
 import kotlinx.android.synthetic.main.activity_main.*
+import kotlinx.android.synthetic.main.activity_main.viewPager
 import okhttp3.ResponseBody
 
 
@@ -167,7 +169,6 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                 fragmentTransaction.commitAllowingStateLoss()
             }
         }
-
     }
 
     private fun setUpInAppFloatingNotificationView() {
@@ -182,14 +183,11 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                 )
                 fragmentTransaction.commitAllowingStateLoss()
             }
-
         }
-
     }
 
     override fun toggleBottomNavigationViewVisibility(visibility: Boolean) {
         bottomNavigationMenu.visibility = if (visibility) View.VISIBLE else View.GONE
-
     }
 
     private fun wireObserver() {

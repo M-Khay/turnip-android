@@ -573,7 +573,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
     private fun getPendingIntentForAction(actionType: String) =
         PendingIntent.getService(this, 0, Intent(this, RoomService::class.java).apply {
             action = actionType
-        }, PendingIntent.FLAG_UPDATE_CURRENT)
+        },PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
 
     // use this method to update the Notification's UI
@@ -603,7 +603,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         intent.putExtra(THUMBNAIL, mThumnailUrl)
         intent.putExtra(CHANNEL_NAME, mChannelName)
         intent.putExtra(CHANNEL_KEY, mChannelKey)
-        return PendingIntent.getActivity(baseContext, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT)
+        return PendingIntent.getActivity(baseContext, 0, intent,PendingIntent.FLAG_IMMUTABLE or  PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
     override fun onChannelJoinSuccess(metadata: String) {

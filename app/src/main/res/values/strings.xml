@@ -24,6 +24,7 @@
     <string name="run_clubs">Clubs</string>
     <string name="zaps_text">Zaps</string>
     <string name="explore_zap_text">Explore</string>
+    <string name="notification_text">Notification</string>
     <string name="facebook_client_token">4e7dabb4811ccbbb6e6e7c7b0f1559c4</string>
 
 </resources>

@@ -6,7 +6,6 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -33,7 +32,7 @@
             app:srcCompat="@drawable/ic_profile_placeholder" />
 
         <ImageView
-            android:id="@+id/ivNotificationsZap"
+            android:id="@+id/ivSearchProfile"
             android:layout_width="@dimen/forty_dp"
             android:layout_height="@dimen/forty_dp"
             android:layout_marginEnd="@dimen/sixteen_dp"
@@ -41,7 +40,7 @@
             android:visibility="gone"
             app:layout_constraintEnd_toStartOf="@id/ivProfile"
             app:layout_constraintTop_toTopOf="@id/ivProfile"
-            app:srcCompat="@drawable/ic_notifications" />
+            app:srcCompat="@drawable/ic_search_profile_with_background" />
 
         <com.rooms.ui.views.recyclerView.TPRecyclerView
             android:id="@+id/rvZaps"
@@ -96,7 +95,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/twenty_four_dp"
             android:src="@drawable/ic_create_zap"
-            app:layout_constraintBottom_toTopOf="@id/zap_login_signup_bottom_view"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
 
@@ -124,8 +123,9 @@
             android:id="@+id/zap_login_signup_bottom_view"
             layout="@layout/zaps_login_signup_footer_view"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            app:layout_constraintBottom_toBottomOf="parent" />
+            android:layout_height="100dp"
+            android:layout_marginBottom="@dimen/forty_dp"
+            app:layout_constraintBottom_toTopOf="@id/createZapFAB" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

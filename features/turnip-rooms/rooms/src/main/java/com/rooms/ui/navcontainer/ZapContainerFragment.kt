@@ -11,30 +11,40 @@ import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
-import com.bumptech.glide.Glide
-import com.bumptech.glide.MemoryCategory
 import com.example.rooms_ui.R
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.data.InAppAction
 import gg.turnip.streamer.utils.Constants
 
-class ZapContainerFragment(val feedType: ZapFeedType) : Fragment() {
+class ZapContainerFragment(val feedType: ZapFeedType, val startDestination:StartDestination) : Fragment() {
 
     private var navController: NavController? = null
-    var navHostFragment : NavHostFragment? = null
+    var navHostFragment: NavHostFragment? = null
 
-    constructor() : this(ZapFeedType.HOME)
-
+    constructor() : this(ZapFeedType.HOME, StartDestination.DEFAULT)
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
         val view = inflater.inflate(R.layout.fragment_zap_container, container, false)
-
         navHostFragment =
-            childFragmentManager.findFragmentById(R.id.zap_nav_host_container) as NavHostFragment?
+            childFragmentManager.findFragmentById(R.id.zap_nav_host_container) as NavHostFragment
+        val navInflater = navHostFragment?.navController?.navInflater
+        val navGraph = navInflater?.inflate(R.navigation.zap_container_nav_graph).also {
+            it?.setStartDestination(R.id.homeAllZapListFragment)
+        }
+        when(startDestination){
+            StartDestination.DEFAULT -> {
+                navGraph?.setStartDestination( R.id.homeAllZapListFragment)
+            }
+            StartDestination.NOTIFICATION->{
+                navGraph?.setStartDestination( R.id.inAppNotifications)
+
+            }
+        }
         navController = navHostFragment?.navController
+        navController?.setGraph(navGraph!!,null)
         wireNavControllerListener(navController)
         return view
     }
@@ -45,57 +55,66 @@ class ZapContainerFragment(val feedType: ZapFeedType) : Fragment() {
     }
 
     fun onNewIntent(intent: Intent?) {
-        if (intent?.getStringExtra(Constants.ACTION) == InAppAction.OPEN_PROFILE.action) {
-            intent.dataString?.let {
-                Handler(Looper.getMainLooper()).postDelayed(
-                    {navController?.navigate(R.id.clubDetailsFragment, bundleOf("clubId" to it))},1000
-                )
-            }
-        } else if (intent?.getStringExtra(Constants.ACTION) == InAppAction.OPEN_ZAP.action) {
-            intent.dataString?.let {
-                Handler(Looper.getMainLooper()).postDelayed(
-                    {navController?.navigate(R.id.allZapBackListFragment, bundleOf("zapId" to it))},1000
-                )
+        // only consume push notification newIntent() call from HomeActivity when its the first tab here when FeedType == Home.
+        // since both explore and home use the same ZapContainerFragment, push notification newIntent is consumed at two places otherwise.
+        if (feedType == ZapFeedType.HOME) {
+            if (intent?.getStringExtra(Constants.ACTION) == InAppAction.OPEN_PROFILE.action) {
+                intent.dataString?.let {
+                    Handler(Looper.getMainLooper()).postDelayed(
+                        {
+                            navController?.navigate(
+                                R.id.clubDetailsFragment,
+                                bundleOf("clubId" to it)
+                            )
+                        },
+                        1000
+                    )
+                }
+            } else if (intent?.getStringExtra(Constants.ACTION) == InAppAction.OPEN_ZAP.action) {
+                intent.dataString?.let {
+                    Handler(Looper.getMainLooper()).postDelayed(
+                        {
+                            navController?.navigate(
+                                R.id.homeAllZapBackListFragment,
+                                bundleOf("zapId" to it)
+                            )
+                        }, 1000
+                    )
+                }
             }
         }
     }
 
     private fun wireNavControllerListener(navController: NavController?) {
-
-            navController?.addOnDestinationChangedListener { controller, destination, arguments ->
-                when (destination.id) {
-                    R.id.homeAllZapListFragment -> {
+        navController?.addOnDestinationChangedListener { controller, destination, arguments ->
+            when (destination.id) {
+                R.id.homeAllZapListFragment, R.id.inAppNotifications -> {
+                    if(navHostFragment?.childFragmentManager?.fragments?.isNotEmpty() == true) {
                         if (navHostFragment?.childFragmentManager?.fragments?.get(0)?.isVisible == true)
-                            (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
-                                true
-                            )
-                    }
-                    else -> {
-                        (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
-                            false
-                        )
+                            (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(true)
                     }
                 }
+                else -> {
+                    (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
+                        false
+                    )
+                }
             }
+        }
     }
-
-//    override fun onStart() {
-//        super.onStart()
-//        Glide.get(requireContext()).setMemoryCategory(MemoryCategory.HIGH);
-//    }
-//
-//    override fun onStop() {
-//        super.onStop()
-//        Glide.get(requireContext()).setMemoryCategory(MemoryCategory.NORMAL);
-//    }
 
     companion object {
         const val FEED_TYPE = "feed_type"
-       enum class ZapFeedType{
-           EXPLORE,
-           HOME,
-           PROFILE
-       }
-        fun getInstance(feedType: ZapFeedType) = ZapContainerFragment(feedType)
+        enum class ZapFeedType {
+            EXPLORE,
+            HOME,
+            PROFILE
+        }
+        enum class StartDestination {
+            DEFAULT,
+            NOTIFICATION,
+        }
+
+        fun getInstance(feedType: ZapFeedType,startDestination: StartDestination) = ZapContainerFragment(feedType,startDestination)
     }
 }

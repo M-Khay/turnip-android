@@ -60,6 +60,7 @@ object ApiConstant {
     const val GET_ALL_ZAP_FOR_PROFILE = "/api/v1/clubs/{clubId}/zaps"
     const val GET_ALL_ZAP_HOME = "/api/v1/zaps/feed/friends"
     const val GET_ALL_ZAP_EXPLORE = "api/v1/zaps/feed/explore"
+    const val GET_PROFILE_LIST_FOR_SEARCH_TEXT = "api/v1/search/profile"
     const val GET_ALL_ZAP_OPEN_EXPLORE = "api/v1/zaps/feed/open/explore"
     const val GET_ALL_ZAP_BACK_FOR_ZAP = "/api/v1/zaps/{zapId}/zapbacks"
     const val GET_ALL_ZAP_IN_DEPTH_OF_ZAP = "/api/v1/zaps/{zapId}/parents"
@@ -84,7 +85,6 @@ object ApiConstant {
     const val FOLLOW_CLUB = "/api/v1/clubs/{clubId}/follow"
 
     const val GET_ALL_NOTIFICATIONS = "/api/v1/inapp"
-    const val ENABLE_FEATURE = "/api/v1/users/edit_features"
 
     const val GET_FOLLOWERS = "/api/v1/clubs/{clubId}/followers"
     const val GET_FOLLOWING = "/api/v1/clubs/{clubId}/following"

@@ -93,6 +93,7 @@ class FileDownloadWorker(
                 val foregroundInfo = ForegroundInfo(NOTIFICATION_ID, notification)
                 setForeground(foregroundInfo)
                 val chatFilesSaved = ChatFilesSaved(pushKey?:"",roomId,DownloadState.DOWNLOADING.value,"")
+
                 TurnipRoomDatabaseClient.instance.chatFilesSavedDao().insertNewMessage(chatFilesSaved)
 
                 result = scope.async {

@@ -29,6 +29,7 @@ import com.rooms.ui.widget.bannerView.TurnipBannerView
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.RoomCommonUtil
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -168,7 +169,6 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         clubSettingViewModel.uploadImageUrl.observe(viewLifecycleOwner) {
             val selectedProfilePic =  File(selectedImage?.path)
             clubSettingViewModel.uploadClubImage(it.data?.uploadUrl,selectedProfilePic)
-
         }
 
         clubSettingViewModel.imageUploadResult.observe(viewLifecycleOwner){
@@ -206,6 +206,7 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                     is Success<ClubDetailsResponse> -> {
 //                        viewModel.getClubDetails(clubDetails!!._id)
                         updateUserProfileOnMixPanel(state.data.data.name)
+                        AuthPrefsUtil.updateClubInfo(state.data.data.name,state.data.data.thumbnailUrl,state.data.data.clubToken)
                         findNavController().popBackStack()
                     }
                     is Loading -> {
@@ -263,15 +264,9 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun updateUserProfileOnMixPanel(userName:String) {
-        val userFirstName = userName.substringBeforeLast(" ")
-        var userLastName = userName.substringAfterLast(" ")
-        if (userLastName == userFirstName) {
-            userLastName = ""
-        }
         val userId = Prefs.getString(Constants.USER_ID)
         val userProperties = mutableMapOf<String, String?>()
-        userProperties[Constants.FIRST_NAME] = userFirstName
-        userProperties[Constants.LAST_NAME] = userLastName
+        userProperties[Constants.NAME] = userName
         userProperties[Constants.USER_ID] = userId
         AnalyticsApiImpl.setMixPanelUserProperty(userProperties)
     }

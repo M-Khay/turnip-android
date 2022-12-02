@@ -12,6 +12,7 @@ import com.rooms.network.remote.ApiConstant
 import com.rooms.network.remote.data.FacebookAuthParam
 import com.rooms.network.remote.data.GoogleAuthParam
 import com.rooms.network.remote.data.MeResponse
+import gg.turnip.android.network.data.EditFeatureResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -33,7 +34,8 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
     private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
     private val _meResponse: MutableLiveData<StatefulResult<MeResponse>> = MutableLiveData()
-    private val _zapResponse: MutableLiveData<StatefulResult<Any>> = MutableLiveData()
+    private var _zapResponse: MutableLiveData<StatefulResult<EditFeatureResponse>> = MutableLiveData()
+    val zapResponse: MutableLiveData<StatefulResult<EditFeatureResponse>> =_zapResponse
     val syncFirebaseToken: MutableLiveData<StatefulResult<ResponseBody>> = MutableLiveData()
     val meResponse: LiveData<StatefulResult<MeResponse>> get() = _meResponse
     var meDataSaved = MutableLiveData<Boolean?>()
@@ -72,7 +74,7 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
     fun updateZapEnabled(activity : Activity) {
         scope.launch(ApiConstant.context) {
             StatefulResponseHandler(_zapResponse) {
-                repository.enabledFeature(EditFeatureRequest(true))
+                homeRepository.enabledFeature(EditFeatureRequest(true))
             }.handleResponse(activity)
         }
     }

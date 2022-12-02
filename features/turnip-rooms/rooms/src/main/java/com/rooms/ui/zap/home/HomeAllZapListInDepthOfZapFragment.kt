@@ -78,7 +78,7 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
         }
     }
 
-    override fun onZapUploaded() {
+    override fun onZapUploaded(postedZapId: String) {
         findNavController().navigate(
             HomeAllZapListInDepthOfZapFragmentDirections.actionHomeAllZapListInDepthOfZapFragmentToHomeAllZapBackListFragment(
                 selectedZap?._id!!

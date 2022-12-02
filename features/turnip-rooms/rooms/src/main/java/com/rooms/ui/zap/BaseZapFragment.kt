@@ -197,14 +197,16 @@ open class BaseZapFragment : BaseNavFragment() {
                     Log.d("PostedZapDetails", "$value $postedZapID")
                     if (value == 100) {
                         homeZapSharedViewModel.saveLastPostedZapId(postedZapID)
-                        onZapUploaded()
+                        postedZapID?.let {
+                            onZapUploaded(it)
+                        }
                     }
                 }
             }
         workManager.enqueue(workRequest)
     }
 
-    open fun onZapUploaded() {
+    open fun onZapUploaded(postedZapID: String) {
         //define in the respective class
     }
 

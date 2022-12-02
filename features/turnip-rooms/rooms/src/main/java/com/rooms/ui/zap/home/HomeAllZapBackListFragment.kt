@@ -1,7 +1,6 @@
 package com.rooms.ui.zap.home
 
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -11,14 +10,8 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
-import com.rooms.network.data.zap.AllReactionsOnZapResponse
-import com.rooms.network.data.zap.AllZapBackListResponse
-import com.rooms.network.data.zap.UsersZapReaction
+import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
-import com.rooms.network.data.zap.ParentZapDetails
-import com.rooms.network.data.zap.ZapBackDetails
-import com.rooms.network.data.zap.ZapDetails
-import com.rooms.network.data.zap.ZapHeaderDetails
 import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.*
@@ -27,7 +20,6 @@ import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 import com.rooms.ui.zap.zapBack.AllZapBackListViewModel
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
-import kotlinx.android.synthetic.main.fragment_all_zap_back_list.rvZaps
 import okhttp3.ResponseBody
 
 class HomeAllZapBackListFragment : BaseZapFragment() {
@@ -36,8 +28,6 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
 
     val arguments: HomeAllZapBackListFragmentArgs by navArgs()
-
-    private var selectedZap: ZapDetails? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -74,20 +64,18 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         exit.setOnClickListener(object : View.OnClickListener {
             override fun onClick(v: View?) {
                 findNavController().popBackStack()
-
                 //while (findNavController().currentDestination?.id != R.id.homeAllZapListFragment && findNavController().currentDestination?.id != R.id.inAppNotificationsFragment)
             }
-
         })
 
     }
 
-    override fun onZapUploaded() {
-        findNavController().navigate(
-            HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentSelf3(
-                selectedZap?._id!!
+    override fun onZapUploaded(postedZapId :String) {
+            findNavController().navigate(
+                HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentSelf3(
+                    postedZapId
+                )
             )
-        )
     }
 
     private fun wireObserver() {
@@ -102,6 +90,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                         val grandParentZap = zapBackDetails.parentZapDetails
                         grandParentZap.type = ZapType.GRAND_PARENT.type
                         allZapBackList.add(grandParentZap)
+
                         val originalZapDetails =
                             ParentZapDetails()
                         originalZapDetails._id = zapBackDetails._id
@@ -139,7 +128,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                         originalZapDetails.reactions = it.reactions
                         allZapBackList.add(originalZapDetails)
                     }
-                    (rvZaps.adapter as ZapListAdapter).setFreshZapList(allZapBackList,forceRefresh)
+                    (rvZaps.adapter as ZapListAdapter).setFreshZapList(allZapBackList, forceRefresh)
                     forceRefresh = false
                     rvZaps.smoothScrollBy(0, 5)
                 }
@@ -164,24 +153,28 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         homeZapSharedViewModel.allReactionsOnZapResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<AllReactionsOnZapResponse> -> {
-                    gg.turnip.streamer.utils.Log.d("AlReactionsResponse",it.data.data.toString())
+                    gg.turnip.streamer.utils.Log.d("AlReactionsResponse", it.data.data.toString())
                     val allUserReactions = ArrayList(it.data.data)
-                    ViewAllZapReactionsBottomsheet.newInstance(selectedZapId,allUserReactions, object :
-                        ViewAllZapReactionAdapter.ItemClickListener {
-                        override fun removeReactionClicked(
-                            zapId:String?,
-                            usersZapReaction: UsersZapReaction
-                        ) {
-
-                            zapId?.let {
-                                homeZapSharedViewModel.deleteZapReaction(zapId)
+                    ViewAllZapReactionsBottomsheet.newInstance(
+                        selectedZapId,
+                        allUserReactions,
+                        object :
+                            ViewAllZapReactionAdapter.ItemClickListener {
+                            override fun removeReactionClicked(
+                                zapId: String?,
+                                usersZapReaction: UsersZapReaction
+                            ) {
+                                zapId?.let {
+                                    homeZapSharedViewModel.deleteZapReaction(zapId)
+                                }
                             }
-                        }
 
-                        override fun onProfileClick(profileId: String) {
-                            openProfile(profileId)
-                        }
-                    }).show(childFragmentManager, tag)
+                            override fun onProfileClick(profileId: String) {
+                                openProfile(profileId)
+                            }
+                        }).show(childFragmentManager, tag)
+                    homeZapSharedViewModel._allReactionsOnZapResponse.value = null
+                    selectedZapId = null
                 }
             }
         }
@@ -205,7 +198,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
 
 //            selectedZapId = data._id
             zapEventTrackerHelper?.trackAddZapBack(data, "zap_page", position)
-            selectedZap = data
+            selectedZapId = data._id
             launchZapMediaCreator()
         }
 
@@ -214,7 +207,6 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
     val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             // only navigate when user is clicking on some zap other then current zap whose zap back list is already showing.
-
             if (arguments.zapId != data._id) {
                 zapEventTrackerHelper?.trackClickZap(data, "zap_page", position)
                 findNavController().navigate(
@@ -239,7 +231,12 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
     }
 
     private val zapReactionClickListener = object : OnZapReactionClickListener<ZapDetails> {
-        override fun onZapReactionClick(view: View?, position: Int, data: ZapDetails, reactionKey:String) {
+        override fun onZapReactionClick(
+            view: View?,
+            position: Int,
+            data: ZapDetails,
+            reactionKey: String
+        ) {
 
             if (data?.reactions?.userReaction?.reactionId != reactionKey) {
                 zapEventTrackerHelper?.trackAddZapReaction(data, "zap_page", position, reactionKey)

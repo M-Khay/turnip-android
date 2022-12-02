@@ -15,7 +15,7 @@
         app:defaultNavHost="true"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:navGraph="@navigation/zap_container_nav_graph" />
+       />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -146,6 +146,9 @@ class ApiClient(context: Context) {
   suspend fun getAllZapsForExplore(limit:Int ,feedId:String,startToken:String) =
         apiService.getAllZapsForExplore(limit,feedId,startToken)
 
+    suspend fun getProfileListForSearchText(searchText:String) =
+        apiService.getProfileListForSearchText(searchText)
+
     suspend fun getAllZapsForOpenExplore(limit:Int ,feedId:String,startToken:String) =
         apiService.getAllZapsForOpenExplore(limit,feedId,startToken)
 
@@ -370,9 +373,9 @@ class ApiClient(context: Context) {
 
     suspend fun getAllNotifications(read : Boolean) = apiService.getAllNotifications(read)
 
-    suspend fun enabledFeature(request: EditFeatureRequest) = apiService.enabledFeature(request)
-
     suspend fun getMeData(accessToken :String,userCountry:String) = apiService.getMeData(accessToken, userCountry)
+
+    suspend fun enabledFeature(request: EditFeatureRequest) = apiService.enabledFeature(request)
 
     suspend fun getStickers() = apiService.getStickers()
 

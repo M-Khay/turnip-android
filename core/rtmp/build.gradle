@@ -5,7 +5,8 @@ android {
 
   defaultConfig {
     minSdkVersion 16
-    targetSdkVersion 30
+    targetSdkVersion rootProject.targetSdk
+
   }
   buildTypes {
     release {

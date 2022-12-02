@@ -17,7 +17,6 @@ data class ChatFilesSaved(
     @ColumnInfo(name = "downloadState")
     val downloadState: String,
 
-
     @ColumnInfo(name = "localUri")
     val localUri: String
 

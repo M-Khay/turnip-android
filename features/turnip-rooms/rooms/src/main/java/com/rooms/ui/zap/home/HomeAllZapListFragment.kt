@@ -9,6 +9,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import androidx.activity.OnBackPressedCallback
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
@@ -41,13 +42,10 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.platform.TurnipActivity
-import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
-import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.empty_zap_feed_view.*
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
 import kotlinx.android.synthetic.main.login_zap_feed_view.*
@@ -55,7 +53,7 @@ import kotlinx.android.synthetic.main.zaps_login_signup_footer_view.*
 import okhttp3.ResponseBody
 
 class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
-    private  var rvZapLayoutManager: PreCachingLayoutManager? = null
+    private var rvZapLayoutManager: PreCachingLayoutManager? = null
 
     val allZapListViewMode: HomeAllZapListViewModel by viewModels()
     var itemTouchHelper: ItemTouchHelper? = null
@@ -64,6 +62,29 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     var firstVisibleInListview: Int = 0
 
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
+
+    // Does not reply on BaseFragment to handle backpress on zaps home and explore page.
+    val callback: OnBackPressedCallback =
+        object : OnBackPressedCallback(true /* enabled by default */) {
+            override fun handleOnBackPressed() {
+                val feedtype = getFeedType()
+                when (feedtype) {
+                    ZapFeedType.HOME -> {
+                        onBackPressed()
+                    }
+                    ZapFeedType.EXPLORE -> {
+                        (requireActivity() as TurnipActivity).switchBottomNaviationTab(
+                            0
+                        )
+                    }
+                }
+            }
+        }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -101,13 +122,13 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         rvZaps.apply {
             fixSwipeToRefresh(zap_list_swipe_container)
         }
-
         rvZaps.enforceSingleScrollDirection()
         fetchZapForFeed()
 
     }
 
-    override fun onZapUploaded() {
+
+    override fun onZapUploaded(postedZapId: String) {
         zapPostedContainer.visibility = View.VISIBLE
         Handler(Looper.getMainLooper()).postDelayed({
             zapPostedContainer?.visibility = View.GONE
@@ -135,7 +156,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 allZapListViewMode.getFreshZapList(ZapFeedType.EXPLORE)
             }
         }
-
     }
 
     fun onNewIntent(intent: Intent?) {
@@ -147,33 +167,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     override fun onResume() {
         super.onResume()
         UserStateManager.registerAppStateListener(this)
-        initNotificationsView(ivNotificationsZap)
         setupViews()
-    }
-
-    private fun initNotificationsView(view: ImageView) {
-        val resourceContext = requireContext().resources
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-            ?.fetchNotificationsCount(
-                AuthPrefsUtil.getPrimaryClubId(),
-                AuthPrefsUtil.getUserId()
-            ) { snapshot ->
-                if (snapshot.isSuccessful) {
-                    snapshot.result?.getValue(Int::class.java)?.let {
-                        view.setImageDrawable(
-                            ResourcesCompat.getDrawable(
-                                resourceContext,
-                                if (it > 0) R.drawable.ic_notifications_unread else R.drawable.ic_notifications,
-                                null
-                            )
-                        )
-                    }
-
-                }
-            }
-        view.setOnClickListener {
-            findNavController().navigate(R.id.inAppNotifications)
-        }
+        requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
     }
 
     private fun setupViews() {
@@ -182,9 +177,11 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         }
         if (AuthUtils.isUserLoggedIn().not()) {
             zap_list_swipe_container.isEnabled = false
-            ivNotificationsZap.visibility = View.GONE
+            createZapFAB.visibility = View.GONE
+            ivSearchProfile.visibility = View.GONE
         } else {
-            ivNotificationsZap.visibility = View.VISIBLE
+            createZapFAB.visibility = View.VISIBLE
+            ivSearchProfile.visibility = View.VISIBLE
         }
         manageLoginFlowOnZapsFeed()
     }
@@ -263,9 +260,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 }
 
                 override fun isLastPage(): Boolean {
-                   if(allZapListViewMode.getLastFetchedZapToken().isNullOrEmpty()){
-                       return true
-                   }
+                    if (allZapListViewMode.getLastFetchedZapToken().isNullOrEmpty()) {
+                        return true
+                    }
                     return false
                 }
 
@@ -273,6 +270,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     return isLoadingMoreZaps
                 }
             })
+        }
+        ivSearchProfile?.setOnClickListener {
+            findNavController().navigate(R.id.action_homeAllZapListFragment_to_profileSearchFragment)
         }
     }
 
@@ -375,6 +375,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                             }
                         }).show(childFragmentManager, tag)
                     homeZapSharedViewModel._allReactionsOnZapResponse.value = null
+                    selectedZapId = null
                 }
             }
         }
@@ -388,7 +389,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        // Imp: attach listener onPause, but remove it onDestroyView only.
+        // Imp: attach listener onResume, but remove it onDestroyView only.
         UserStateManager.removeAppStateListener(this)
     }
 
@@ -545,7 +546,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     private fun setProfileIcon(profileIcon: String) {
-        Glide.with(requireContext()).load(profileIcon)
+        Glide.with(requireActivity()).load(profileIcon)
             .fitCenter()
             .error(R.drawable.ic_profile_placeholder)
             .transform(CenterCrop(), RoundedCorners(40))
@@ -560,8 +561,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     override fun onLoginStateChanged() {
-        fetchZapForFeed()
-        setupViews()
-        fetchStickersOverlays()
+        if (this.isAdded) {
+            fetchZapForFeed()
+            setupViews()
+            fetchStickersOverlays()
+        }
     }
 }

@@ -375,8 +375,6 @@ class ApiClient(context: Context) {
 
     suspend fun getMeData(accessToken :String,userCountry:String) = apiService.getMeData(accessToken, userCountry)
 
-    suspend fun enabledFeature(request: EditFeatureRequest) = apiService.enabledFeature(request)
-
     suspend fun getStickers() = apiService.getStickers()
 
     suspend fun getOverlays() = apiService.getOverlays()

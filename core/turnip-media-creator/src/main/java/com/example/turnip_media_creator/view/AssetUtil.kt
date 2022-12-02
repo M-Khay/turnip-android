@@ -4,9 +4,6 @@ import android.net.Uri
 import android.os.Environment
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
-import com.example.turnip_media_creator.view.activity.OVERLAYS
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import ly.img.android.pesdk.PhotoEditorSettingsList
 import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
@@ -17,7 +14,6 @@ import ly.img.android.pesdk.ui.panels.*
 import ly.img.android.pesdk.ui.panels.item.*
 import ly.img.android.pesdk.ui.utils.DataSourceIdItemList
 import java.io.File
-import java.lang.reflect.Type
 
 object AssetUtil {
 
@@ -224,14 +220,15 @@ object AssetUtil {
          }
 
          val staticOverlays = arrayListOf(
-             getOverlayItemForID("turnip_overlay_1",R.drawable.turnip_overlay_1,settings),
-             getOverlayItemForID("turnip_overlay_2",R.drawable.turnip_overlay_2,settings),
-             getOverlayItemForID("turnip_overlay_3",R.drawable.turnip_overlay_3,settings),
-             getOverlayItemForID("overlay_game_mode",R.drawable.overlay_game_mode,settings),
-             getOverlayItemForID("overlay_new_zap",R.drawable.overlay_new_zap,settings),
              getOverlayItemForID("overlay_now_playing",R.drawable.overlay_now_playing,settings),
              getOverlayItemForID("overlay_sweat_it_out",R.drawable.overlay_sweat_it_out,settings),
-             getOverlayItemForID("overlay_view_of_the_day",R.drawable.overlay_view_of_the_day,settings),
+             getOverlayItemForID("overlay_dizzy_frame",R.drawable.overlay_dizzy_frames,settings),
+             getOverlayItemForID("turnip_overlay_game_mode_on",R.drawable.overlay_game_mode_on,settings),
+             getOverlayItemForID("overlay_pets_pastel",R.drawable.overlay_pets_pastel,settings),
+             getOverlayItemForID("overlay_sunset",R.drawable.overlay_sunset,settings),
+             getOverlayItemForID("overlay_view_for_the_day",R.drawable.overlay_view_for_the_day,settings),
+             getOverlayItemForID("overlay_watching_now",R.drawable.overlay_watching_now,settings),
+             getOverlayItemForID("overlay_zap_it",R.drawable.overlay_zap_it,settings),
          )
          staticOverlays.addAll(customOverlaysList)
 

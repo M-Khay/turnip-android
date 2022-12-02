@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/swipe_refresh"
@@ -11,19 +10,6 @@
         android:layout_height="match_parent"
         android:background="@color/turnipGreyNewDarkest">
 
-
-
-        <TextView
-            style="@style/SpaceSemiBold20spWhiteBold"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Notifications"
-            android:id="@+id/header"
-            app:layout_constraintBottom_toBottomOf="@id/back_icon"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/notifications_rv"
             android:layout_width="match_parent"
@@ -31,7 +17,7 @@
             android:layout_marginTop="@dimen/sixteen_dp"
             android:background="@color/turnipGreyNewDarkest"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/header" />
+            app:layout_constraintTop_toTopOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

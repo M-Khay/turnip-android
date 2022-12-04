@@ -28,7 +28,6 @@ object AssetUtil {
         return customStickersList
     }
 
-
     fun getAllOverlaysDownloaded(): Array<File>? {
         val path: String = getZapOverlayDirectory()
         val directory = File(path)
@@ -62,7 +61,7 @@ object AssetUtil {
              getOverlayItemForID("overlay_watching_now",R.drawable.overlay_watching_now,settings),
              getOverlayItemForID("overlay_zap_it",R.drawable.overlay_zap_it,settings),
          )
-         staticOverlays.addAll(customOverlaysList)
+         staticOverlays.addAll(0,customOverlaysList)
 
         settings.configure<UiConfigOverlay> {
             it.setOverlayList(staticOverlays)

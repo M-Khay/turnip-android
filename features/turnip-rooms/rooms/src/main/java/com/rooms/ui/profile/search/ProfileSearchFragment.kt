@@ -140,9 +140,6 @@ class ProfileSearchFragment : BaseNavFragment() {
     }
 
     private fun closeSearchListView() {
-        searchTextView.text.clear()
-        adapter?.clearSearchResults()
-        showLastSearchedResultsState()
         val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as
                 InputMethodManager
         imm.hideSoftInputFromWindow(view?.windowToken, 0)

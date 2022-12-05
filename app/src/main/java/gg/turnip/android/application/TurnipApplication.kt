@@ -14,6 +14,7 @@ import com.facebook.stetho.Stetho
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.impl.TurnipRoomAPI
 import com.rooms.impl.TurnipRoomAPIImpl
+import gg.turnip.streamer.network.remote.InternetService
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.BuildConfig
@@ -107,6 +108,7 @@ class TurnipApplication : Application() {
 
         setUpAnalytics()
         loggedInSessionCount()
+        InternetService.initializeWithApplicationContext(applicationContext)
 
         //if (BuildConfig.DEBUG)
         //    Branch.enableTestMode()

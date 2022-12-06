@@ -555,6 +555,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         if (this.isAdded) {
             fetchZapForFeed()
             setupViews()
+            fetchStickersOverlays()
         }
     }
 }

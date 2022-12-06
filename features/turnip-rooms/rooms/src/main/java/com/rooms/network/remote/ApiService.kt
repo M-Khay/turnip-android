@@ -1,5 +1,7 @@
 package com.rooms.network.remote
 
+import com.example.turnip_media_creator.data.CustomZapAsset
+import com.example.turnip_media_creator.data.CustomZapAssetsResponse
 import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.audit.AuditDataResponse
@@ -39,7 +41,6 @@ import com.rooms.network.remote.ApiConstant.FOLLOW_CLUB
 import com.rooms.network.remote.data.*
 import com.rooms.network.reportUser.ReportUserRequest
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
-import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
@@ -485,5 +486,11 @@ interface ApiService {
         @Header("Token") accessToken: String,
         @Query("userCountry") userCountry: String
     ): Response<MeResponse>
+
+    @GET(ApiConstant.GET_STICKERS)
+    suspend fun getStickers(): Response<CustomZapAssetsResponse>
+
+    @GET(ApiConstant.GET_OVERLAYS)
+    suspend fun getOverlays(): Response<CustomZapAssetsResponse>
 }
 

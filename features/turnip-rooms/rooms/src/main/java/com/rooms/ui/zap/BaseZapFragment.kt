@@ -1,28 +1,40 @@
 package com.rooms.ui.zap
 
+import android.Manifest
 import android.app.Activity
+import android.os.Build
+import android.os.Bundle
+import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.viewModels
 import androidx.work.*
 import com.anggrayudi.storage.file.mimeType
 import com.esafirm.imagepicker.model.Image
 import com.example.turnip_media_creator.api.MediaCreatorAPI
+import com.example.turnip_media_creator.data.CustomZapAsset
+import com.example.turnip_media_creator.data.CustomZapAssetsResponse
+import com.example.turnip_media_creator.view.AssetUtil.getAllOverlaysDownloaded
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.util.StorageUtils
+import com.rooms.worker.ImageAssetDownloadWorker
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.Log
+import gg.turnip.streamer.utils.PermissionHelper
 
 open class BaseZapFragment : BaseNavFragment() {
 
-    val homeZapSharedViewModel: HomeZapSharedViewModel by viewModels()
+    val homeZapSharedViewModel: HomeZapSharedViewModel by viewModels(ownerProducer = {requireActivity()})
     var selectedMedia: Image? = null
     var selectedZapId: String? = null
     var forceRefresh: Boolean = false
     var isLoadingMoreZaps: Boolean = false
-
+    var stickers: List<CustomZapAsset>? = null
+    var overlays: List<CustomZapAsset>? = null
 
     val intentLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -41,9 +53,107 @@ open class BaseZapFragment : BaseNavFragment() {
             }
         }
 
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        wireObservers()
+        Log.d(TAG, "onViewCreated: ")
+    }
+
+    override fun onStart() {
+        super.onStart()
+        Log.d(TAG, "onStart: ")
+        fetchStickersOverlays()
+    }
+
+     fun fetchStickersOverlays() {
+         Log.d(TAG, "fetchStickersOverlays: 1 ")
+        if (homeZapSharedViewModel.fetchedCustomAssets.not() && AuthPrefsUtil.isUserTokenPresent()) {
+            Log.d(TAG, "fetchStickersOverlays: 2 ")
+            homeZapSharedViewModel.getCustomStickers()
+            homeZapSharedViewModel.getCustomOverlays()
+            homeZapSharedViewModel.fetchedCustomAssets = true
+        }
+    }
+
+    private fun wireObservers() {
+        homeZapSharedViewModel.customStickers.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<CustomZapAssetsResponse> -> {
+                    stickers = it.data.data.stickers
+                }
+                else -> {
+                    //do nothing
+                }
+            }
+        }
+
+        homeZapSharedViewModel.customOverlays.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<CustomZapAssetsResponse> -> {
+                    overlays = it.data.data.overlays
+                    overlays?.let {
+                        downloadOverlaysIfNotAlready(it)
+                    }
+                }
+                else -> {
+                    //do nothing
+                }
+            }
+        }
+    }
+
+    private fun downloadOverlaysIfNotAlready(overlayList: List<CustomZapAsset>) {
+        val list = getAllOverlaysDownloaded()
+        val fileNames: MutableList<String> = mutableListOf()
+        list?.forEach {
+            fileNames.add(it.name.split(".")[0])
+        }
+        overlayList.forEach {
+            if (fileNames.contains(it.tag).not()) {
+                val workManager = WorkManager.getInstance(requireContext())
+                val workManagerData: Data.Builder = Data.Builder()
+                workManagerData.putString("url", it.url)
+                workManagerData.putString("tag", it.tag)
+                val workRequest = OneTimeWorkRequest.Builder(ImageAssetDownloadWorker::class.java)
+                    .setInputData(workManagerData.build())
+                    .build()
+                workManager.enqueue(workRequest)
+            }
+        }
+    }
+
     fun launchZapMediaCreator() {
-        TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)
-            ?.launchZapMediaCreator(intentLauncher, requireActivity())
+        if (isMediaPermissionGranted()) {
+            TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)
+                ?.launchZapMediaCreator(
+                    intentLauncher,
+                    stickers ?: emptyList(),
+                    overlays ?: emptyList(),
+                    requireActivity()
+                )
+        }
+    }
+
+    private fun isMediaPermissionGranted(): Boolean {
+        if (PermissionHelper.hasPermissionsGranted(requireContext(), listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE))) {
+            return true
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            PermissionHelper.requestPermissions(
+                requireParentFragment().requireParentFragment(),
+                listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
+                PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
+            ) {
+                PermissionConfirmationDialog.getInstance(
+                    "Require Read External Storage permission to let you select  image from your phone",
+                    it
+                ).show(
+                    requireParentFragment().requireParentFragment().childFragmentManager,
+                    "Permission Dialog"
+                )
+            }
+        }
+        return false
     }
 
     fun onImageSelected() {

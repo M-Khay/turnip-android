@@ -201,7 +201,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = true
         }
         bottomNavigationMenu.menu.findItem(R.id.navigation_room).isVisible =
-            Prefs.getBoolean(FEATURE_ROOMS)
+            Prefs.getBoolean(FEATURE_ROOMS) || true
         bottomNavigationMenu.menu.findItem(R.id.navigation_streamer).isVisible =
             Prefs.getBoolean(FEATURE_STREAMER)
         if (AuthPrefsUtil.isUserTokenPresent()) {

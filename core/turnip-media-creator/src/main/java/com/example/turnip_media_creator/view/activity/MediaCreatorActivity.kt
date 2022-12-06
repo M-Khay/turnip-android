@@ -9,10 +9,14 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
 import com.example.turnip_media_creator.R
-import com.example.turnip_media_creator.view.AssetUtil.getFilterPackWithoutFolders
-import com.example.turnip_media_creator.view.AssetUtil.getFonts
-import com.example.turnip_media_creator.view.AssetUtil.getToolsList
+import com.example.turnip_media_creator.data.CustomZapAsset
+import com.example.turnip_media_creator.view.AssetUtil.configureOverlay
 import com.example.turnip_media_creator.view.AssetUtil.getTurnipCustomStickers
+import com.example.turnip_media_creator.view.getFilterPackWithoutFolders
+import com.example.turnip_media_creator.view.getFonts
+import com.example.turnip_media_creator.view.getToolsList
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import ly.img.android.pesdk.PhotoEditorSettingsList
 import ly.img.android.pesdk.assets.font.basic.FontPackBasic
 import ly.img.android.pesdk.assets.sticker.emoticons.StickerPackEmoticons
@@ -21,14 +25,15 @@ import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.layer.TextGlLayer
 import ly.img.android.pesdk.backend.model.EditorSDKResult
 import ly.img.android.pesdk.backend.model.config.CropAspectAsset
-import ly.img.android.pesdk.backend.model.config.OverlayAsset
-import ly.img.android.pesdk.backend.model.constant.BlendMode
 import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
 import ly.img.android.pesdk.ui.activity.CameraPreviewBuilder
 import ly.img.android.pesdk.ui.model.state.*
 import ly.img.android.pesdk.ui.panels.item.*
 import ly.img.android.pesdk.ui.utils.PermissionRequest
+import java.lang.reflect.Type
 
+const val STICKERS = "stickers"
+const val OVERLAYS = "overlays"
 
 class MediaCreatorActivity : Activity(), PermissionRequest.Response {
 
@@ -74,7 +79,7 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
                 it.setToolList(getToolsList())
             }
 
-        configureOverlay(settings)
+        configureZapOverlays(settings)
         configureStickers(settings)
         settings.config.getAssetMap(CropAspectAsset::class.java).clear().add(
             // For this example, free crop is not added to ensure that the image has a suitable ratio.
@@ -86,42 +91,28 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
         return settings
     }
 
+    private fun configureZapOverlays(settings: PhotoEditorSettingsList) {
+
+        val overlayString = intent.getStringExtra(OVERLAYS)
+        val listType: Type = object : TypeToken<List<CustomZapAsset?>?>() {}.type
+        val overlays : List<CustomZapAsset> =  Gson().fromJson(overlayString,listType)
+        configureOverlay(settings,overlays)
+    }
+
     private fun configureStickers(settings: PhotoEditorSettingsList) {
+
+        val stickerString = intent.getStringExtra(STICKERS)
+        val listType: Type = object : TypeToken<List<CustomZapAsset?>?>() {}.type
+        val stickers : List<CustomZapAsset> =  Gson().fromJson(stickerString,listType)
 
         val customStickerCategory = StickerCategoryItem(
             "custom_sticker_category",
             "Custom",
             ImageSource.create(R.drawable.sticker_icon),
-            getTurnipCustomStickers(settings))
+            getTurnipCustomStickers(settings,stickers))
 
         settings.configure<UiConfigSticker> {
             it.setStickerLists(PersonalStickerAddItem(),customStickerCategory)
-        }
-    }
-
-    private fun configureOverlay(settings: PhotoEditorSettingsList) {
-        settings.config.addAsset(OverlayAsset("overlay_dizzy_frame", R.drawable.overlay_dizzy_frames, BlendMode.NORMAL, 1f))
-        settings.config.addAsset(OverlayAsset("turnip_overlay_game_mode_on", R.drawable.overlay_game_mode_on, BlendMode.NORMAL, 1f))
-        settings.config.addAsset(OverlayAsset("overlay_now_playing", R.drawable.overlay_now_playing, BlendMode.NORMAL, 1f))
-        settings.config.addAsset(OverlayAsset("turnip_overlay_pets_pastel", R.drawable.overlay_pets_pastel, BlendMode.NORMAL, 1f))
-        settings.config.addAsset(OverlayAsset("overlay_sunset", R.drawable.overlay_sunset, BlendMode.NORMAL, 1f))
-        settings.config.addAsset(OverlayAsset("overlay_sweat_it_out", R.drawable.overlay_sweat_it_out, BlendMode.NORMAL, 1f))
-        settings.config.addAsset(OverlayAsset("overlay_view_of_the_day", R.drawable.overlay_view_for_the_day, BlendMode.NORMAL, 1f))
-        settings.config.addAsset(OverlayAsset("overlay_now_watching", R.drawable.overlay_watching_now, BlendMode.NORMAL, 1f))
-        settings.config.addAsset(OverlayAsset("turnip_overlay_zap_it", R.drawable.overlay_zap_it, BlendMode.NORMAL, 1f))
-
-        settings.configure<UiConfigOverlay> {
-            it.setOverlayList(arrayListOf(
-                OverlayItem("overlay_dizzy_frame", "new", ImageSource.create(R.drawable.overlay_dizzy_frames)),
-                OverlayItem("turnip_overlay_game_mode_on", "new", ImageSource.create(R.drawable.overlay_game_mode_on)),
-                OverlayItem("overlay_now_playing", "new", ImageSource.create(R.drawable.overlay_now_playing)),
-                OverlayItem("turnip_overlay_pets_pastel", "new", ImageSource.create(R.drawable.overlay_pets_pastel)),
-                OverlayItem("overlay_sunset", "new", ImageSource.create(R.drawable.overlay_sunset)),
-                OverlayItem("overlay_sweat_it_out", "new", ImageSource.create(R.drawable.overlay_sweat_it_out)),
-                OverlayItem("overlay_view_of_the_day", "new", ImageSource.create(R.drawable.overlay_view_for_the_day)),
-                OverlayItem("overlay_now_watching", "new", ImageSource.create(R.drawable.overlay_watching_now)),
-                OverlayItem("turnip_overlay_zap_it", "new", ImageSource.create(R.drawable.overlay_zap_it)),
-            ))
         }
     }
 

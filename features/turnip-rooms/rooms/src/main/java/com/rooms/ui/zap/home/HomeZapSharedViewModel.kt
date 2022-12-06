@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.network.data.zap.AllReactionsOnZapResponse
+import com.example.turnip_media_creator.data.CustomZapAssetsResponse
 import com.rooms.network.data.zap.reaction.PostZapReactionRequest
 import com.rooms.network.data.zap.reaction.ZapReactionRequest
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
@@ -32,6 +33,15 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
     val _allReactionsOnZapResponse: MutableLiveData<StatefulResult<AllReactionsOnZapResponse>> =
         MutableLiveData()
     val allReactionsOnZapResponse: LiveData<StatefulResult<AllReactionsOnZapResponse>> get() = _allReactionsOnZapResponse
+
+    val _customStickers : MutableLiveData<StatefulResult<CustomZapAssetsResponse>> = MutableLiveData()
+    val customStickers : LiveData<StatefulResult<CustomZapAssetsResponse>> get() = _customStickers
+
+    val _customOverlays : MutableLiveData<StatefulResult<CustomZapAssetsResponse>> = MutableLiveData()
+    val customOverlays : LiveData<StatefulResult<CustomZapAssetsResponse>> get() = _customOverlays
+
+    var fetchedCustomAssets = false
+
 
     fun postZapReaction(zapId: String, reactionId: String) {
         scope.launch {
@@ -67,6 +77,26 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
             )
         }
 
+    }
+
+    fun getCustomStickers() {
+        scope.launch {
+            StatefulResponseHandler(_customStickers) {
+                repository.getStickers()
+            }.handleResponse(
+                context
+            )
+        }
+    }
+
+    fun getCustomOverlays() {
+        scope.launch {
+            StatefulResponseHandler(_customOverlays) {
+                repository.getOverlays()
+            }.handleResponse(
+                context
+            )
+        }
     }
 
     fun saveLastPostedZapId(id:String?){

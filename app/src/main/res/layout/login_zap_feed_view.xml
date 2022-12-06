@@ -7,6 +7,22 @@
     android:padding="@dimen/twenty_four_dp">
 
     <ImageView
+        android:id="@+id/logo_header"
+        android:layout_width="@dimen/eighty_eight_dp"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:src="@drawable/turnip_logo_header"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageView
+        android:id="@+id/ivProfile"
+        android:layout_width="@dimen/forty_dp"
+        android:layout_height="@dimen/forty_dp"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_profile_placeholder" />
+
+    <ImageView
         android:id="@+id/ivEmptyZap"
         android:layout_width="@dimen/one_hundred_twenty_dp"
         android:layout_height="@dimen/one_hundred_twenty_dp"

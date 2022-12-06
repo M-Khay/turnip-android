@@ -12,7 +12,6 @@ import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.os.ConfigurationCompat
-import androidx.core.view.get
 import androidx.lifecycle.Observer
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.gms.tasks.OnCompleteListener
@@ -26,6 +25,7 @@ import com.rooms.network.remote.data.MeData
 import com.rooms.network.remote.data.MeResponse
 import com.rooms.ui.navcontainer.RoomContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment
+import com.rooms.ui.signInDialog.SignInDialogFragment
 import com.turnipstyle.util.RandomUtils.isInternetAvailable
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
@@ -66,10 +66,12 @@ import gg.turnip.streamer.utils.Constants.FEATURE_ZAPS
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.activity_main.*
-import kotlinx.android.synthetic.main.activity_main.viewPager
+import kotlinx.android.synthetic.main.login_zap_feed_view.*
+import kotlinx.android.synthetic.main.login_zap_feed_view.ivProfile
 import okhttp3.ResponseBody
 import org.json.JSONObject
 import java.util.*
+import kotlin.collections.set
 
 
 class HomeActivity : AppCompatActivity(), TurnipActivity {
@@ -89,7 +91,6 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             dynamicLinkFailureCallback
         )
         bottomNavigationMenu.itemIconTintList = null
-        setupBottomNavigationNotificaitonIcon()
         viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
@@ -112,6 +113,8 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                     return@setOnNavigationItemSelectedListener true
                 }
                 R.id.notification -> {
+                    bottomNavigationMenu.menu.findItem(R.id.notification).icon =
+                        resources.getDrawable(R.drawable.bottom_navigation_notification_icon_inactive)
                     viewPager.setCurrentItem(2, false)
                     return@setOnNavigationItemSelectedListener true
                 }
@@ -140,6 +143,13 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             updateUserIdOnMixpanel()
             viewModel.getMeData(AuthUtils.getAccessToken(), this)
         }
+        setupView()
+    }
+
+    private fun setupView() {
+        if (!AuthUtils.isUserLoggedIn()) {
+            loginZapsFeedView.visibility = View.VISIBLE
+        }
         setupTabs()
     }
 
@@ -150,6 +160,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         // For Zap's alpha release just make two zap tab's visible in logout state.
         bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = true
         bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = true
+        bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = true
         bottomNavigationMenu.menu.findItem(R.id.navigation_room).isVisible = false
         bottomNavigationMenu.menu.findItem(R.id.navigation_streamer).isVisible = false
         if (AuthPrefsUtil.isUserTokenPresent().not()) {
@@ -173,9 +184,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                             bottomNavigationMenu.menu.findItem(R.id.notification).icon =
                                 resources.getDrawable(R.drawable.bottom_navigation_notification_icon_inactive)
                         }
-
                     }
-
                 }
             }
     }
@@ -343,12 +352,20 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             when (it) {
                 is Success<EditFeatureResponse?> -> {
                     saveFeatureFlags(it.data?.data?.featureFlags)
-                    updateTabsVisibility()
+                    updateViewsAfterMeDataReceived()
                 }
                 is Failed -> {
                 }
             }
         })
+    }
+
+    private fun updateViewsAfterMeDataReceived() {
+        if (AuthUtils.isUserLoggedIn()) {
+            loginZapsFeedView.visibility = View.GONE
+        }
+        setupBottomNavigationNotificaitonIcon()
+        updateTabsVisibility()
     }
 
     private fun onMeDataReceived(it: StatefulResult<MeResponse>) {
@@ -570,10 +587,25 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         viewPager.adapter = fragmentsAdapter
         viewPager.isUserInputEnabled = false
         wireObserver()
+        wireListener()
+    }
+
+    private fun wireListener() {
+        btnSignup.setOnClickListener {
+            initiateLogin(false)
+        }
+        ivProfile.setOnClickListener {
+            initiateLogin(false)
+        }
     }
 
     private fun showWelcomeBottomSheet() {
         WelcomeDialogFragment().show(supportFragmentManager, WelcomeDialogFragment().tag)
+    }
+
+    private fun initiateLogin(isLoggingIn: Boolean) {
+        val loginDialog = SignInDialogFragment.newInstance(isLoggingIn)
+        loginDialog.show(supportFragmentManager, "login_fragment")
     }
 
     fun checkForUpdate() {

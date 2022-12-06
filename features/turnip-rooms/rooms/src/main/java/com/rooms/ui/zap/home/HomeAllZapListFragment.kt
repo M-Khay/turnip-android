@@ -48,7 +48,6 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
 import kotlinx.android.synthetic.main.empty_zap_feed_view.*
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
-import kotlinx.android.synthetic.main.login_zap_feed_view.*
 import kotlinx.android.synthetic.main.zaps_login_signup_footer_view.*
 import okhttp3.ResponseBody
 
@@ -183,7 +182,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             createZapFAB.visibility = View.VISIBLE
             ivSearchProfile.visibility = View.VISIBLE
         }
-        manageLoginFlowOnZapsFeed()
+//        manageLoginFlowOnZapsFeed()
     }
 
     private fun manageZapFeedView() {
@@ -195,12 +194,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     private fun wireListener() {
-        btnSignup.setOnClickListener {
-            initiateLogin(false)
-        }
-        tvSignupButton.setOnClickListener {
-            initiateLogin(false)
-        }
+//
         zapPostedContainer.setOnClickListener {
             homeZapSharedViewModel.getLastPostedZapId()?.let {
                 findNavController().navigate(
@@ -518,22 +512,19 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     private fun manageLoginFlowOnZapsFeed() {
-        val feedtype = getFeedType()
-        if (!AuthUtils.isUserLoggedIn()) {
-            when (feedtype) {
-                ZapFeedType.HOME -> {
-                    loginZapsFeedView.visibility = View.VISIBLE
-                    zap_login_signup_bottom_view.visibility = View.GONE
-                }
-                ZapFeedType.EXPLORE -> {
-                    loginZapsFeedView.visibility = View.GONE
-                    zap_login_signup_bottom_view.visibility = View.VISIBLE
-                }
-            }
-        } else {
-            loginZapsFeedView.visibility = View.GONE
-            zap_login_signup_bottom_view.visibility = View.GONE
-        }
+//        val feedtype = getFeedType()
+//        if (!AuthUtils.isUserLoggedIn()) {
+//            when (feedtype) {
+//                ZapFeedType.HOME -> {
+////                    loginZapsFeedView.visibility = View.VISIBLE
+////                    zap_login_signup_bottom_view.visibility = View.GONE
+//                }
+//                ZapFeedType.EXPLORE -> {
+////                    loginZapsFeedView.visibility = View.GONE
+////                    zap_login_signup_bottom_view.visibility = View.VISIBLE
+//                }
+//            }
+//        }
     }
 
     private fun getFeedType(): ZapFeedType? {

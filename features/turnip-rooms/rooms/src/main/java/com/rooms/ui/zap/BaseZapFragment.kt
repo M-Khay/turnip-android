@@ -38,12 +38,17 @@ open class BaseZapFragment : BaseNavFragment() {
 
     val intentLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode == Activity.RESULT_OK) {
-                val uri = result.data?.getStringExtra("uri")
-                Log.d(TAG, "uri: $uri")
-                uri?.let {
-                    selectedMedia = Image(StorageUtils.getImageIdForPath(it), "zaps_file", it)
-                    onImageSelected()
+            when(result.resultCode){
+               Activity.RESULT_OK->{
+                   val uri = result.data?.getStringExtra("uri")
+                   Log.d(TAG, "uri: $uri")
+                   uri?.let {
+                       selectedMedia = Image(StorageUtils.getImageIdForPath(it), "zaps_file", it)
+                       onImageSelected()
+                   }
+                }
+                Activity.RESULT_CANCELED->{
+                    selectedZapId= null
                 }
             }
         }

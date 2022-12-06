@@ -37,8 +37,9 @@
 
     <ImageView
         android:id="@+id/removeProfile"
-        android:layout_width="@dimen/sixteen_dp"
-        android:layout_height="@dimen/sixteen_dp"
+        android:layout_width="@dimen/thirty_two_dp"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:padding="@dimen/eight_dp"
         android:src="@drawable/ic_cross_small"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintBottom_toBottomOf="@id/profileHandle"

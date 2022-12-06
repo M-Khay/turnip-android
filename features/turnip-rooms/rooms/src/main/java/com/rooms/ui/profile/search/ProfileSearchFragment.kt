@@ -92,13 +92,13 @@ class ProfileSearchFragment : BaseNavFragment() {
         cancelSearch.setOnClickListener {
             closeSearchListView()
         }
-        clearRecentSearch.setOnClickListener {
-            scope.launch {
-                TurnipRoomDatabaseClient.instance.searchedProfileDao()
-                    .deleteAllSearchedProfiles()
-                showLastSearchedResultsState()
-            }
-        }
+//        clearRecentSearch.setOnClickListener {
+//            scope.launch {
+//                TurnipRoomDatabaseClient.instance.searchedProfileDao()
+//                    .deleteAllSearchedProfiles()
+//                showLastSearchedResultsState()
+//            }
+//        }
     }
 
     private fun wireObserver() {
@@ -140,9 +140,6 @@ class ProfileSearchFragment : BaseNavFragment() {
     }
 
     private fun closeSearchListView() {
-        searchTextView.text.clear()
-        adapter?.clearSearchResults()
-        showLastSearchedResultsState()
         val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as
                 InputMethodManager
         imm.hideSoftInputFromWindow(view?.windowToken, 0)
@@ -176,7 +173,7 @@ class ProfileSearchFragment : BaseNavFragment() {
 
     private fun setupEmptySearchView() {
         searchHeader.visibility = View.GONE
-        clearRecentSearch.visibility = View.GONE
+//        clearRecentSearch.visibility = View.GONE
         searchProgressBar.visibility = View.GONE
         noResultsTV.visibility = View.GONE
         noResultsTV.text = "No results found"
@@ -185,7 +182,7 @@ class ProfileSearchFragment : BaseNavFragment() {
 
     private fun setupSearchResultView() {
         searchHeader.visibility = View.VISIBLE
-        clearRecentSearch.visibility = View.GONE
+//        clearRecentSearch.visibility = View.GONE
         searchHeader.text = "Top Results"
         emptySearchView.visibility = View.GONE
         searchProgressBar.visibility = View.GONE
@@ -196,7 +193,7 @@ class ProfileSearchFragment : BaseNavFragment() {
     private fun setupSavedSearchResultView() {
         if (adapter?.getIsFreshResultShowing() == false) {
             searchHeader.visibility = View.VISIBLE
-            clearRecentSearch.visibility = View.VISIBLE
+//            clearRecentSearch.visibility = View.VISIBLE
             searchHeader.text = "Recent Searches"
             emptySearchView.visibility = View.GONE
             searchProgressBar.visibility = View.GONE

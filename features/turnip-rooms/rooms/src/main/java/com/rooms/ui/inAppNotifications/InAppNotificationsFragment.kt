@@ -1,10 +1,10 @@
 package com.rooms.ui.inAppNotifications
 
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.OnBackPressedCallback
 import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -17,6 +17,7 @@ import com.rooms.ui.main.RoomSharedViewModel
 import com.turnipstyle.UiUtil.getTodayTimeStamp
 import com.turnipstyle.UiUtil.getWeekTimeStamp
 import com.turnipstyle.UiUtil.getYesterdayTimestamp
+import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_inapp_notifications.*
@@ -26,6 +27,16 @@ class InAppNotificationsFragment : BaseNavFragment() {
     private val viewModel: InAppNotificationsViewModel by viewModels()
     private val sharedViewModel: RoomSharedViewModel by viewModels()
     private var adapter: InAppNotificationsAdapter? = null
+
+    // Does not reply on BaseFragment to handle backpress on zaps home and explore page.
+    val callback: OnBackPressedCallback =
+        object : OnBackPressedCallback(true /* enabled by default */) {
+            override fun handleOnBackPressed() {
+                (requireActivity() as TurnipActivity).switchBottomNaviationTab(
+                    0
+                )
+            }
+        }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -50,11 +61,14 @@ class InAppNotificationsFragment : BaseNavFragment() {
         adapter = InAppNotificationsAdapter(requireContext(), mutableListOf(),
             object : OnNotificationClickListener {
                 override fun openProfile(id: String) {
-                    findNavController().navigate( R.id.clubDetailsFragment, bundleOf("clubId" to id))
+                    findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to id))
                 }
 
                 override fun openZap(zapId: String) {
-                    findNavController().navigate(R.id.homeAllZapBackListFragment, bundleOf( "zapId" to zapId))
+                    findNavController().navigate(
+                        R.id.homeAllZapBackListFragment,
+                        bundleOf("zapId" to zapId)
+                    )
                 }
 
                 override fun followUser(id: String, follow: Boolean) {
@@ -71,6 +85,11 @@ class InAppNotificationsFragment : BaseNavFragment() {
         fetchNotifications()
     }
 
+    override fun onResume() {
+        super.onResume()
+        requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
+    }
+
     private fun wireObservers() {
         viewModel.allNotifications.observe(viewLifecycleOwner) {
             if (it is Success<InAppNotificationsResponse>) {
@@ -84,7 +103,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
         }
 
         sharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
-            when(it) {
+            when (it) {
                 is Success<Any> -> {
                     fetchNotifications()
                 }
@@ -132,8 +151,11 @@ class InAppNotificationsFragment : BaseNavFragment() {
                 )
             )
             new.forEach {
-                notificationsListToShow.add( NotificationListItem(
-                    if (it.zapId == null) NotificationItemType.FOLLOW_ITEM else NotificationItemType.ZAP_ITEM, it)
+                notificationsListToShow.add(
+                    NotificationListItem(
+                        if (it.zapId == null) NotificationItemType.FOLLOW_ITEM else NotificationItemType.ZAP_ITEM,
+                        it
+                    )
                 )
             }
         }
@@ -146,8 +168,11 @@ class InAppNotificationsFragment : BaseNavFragment() {
                 )
             )
             today.forEach {
-                notificationsListToShow.add( NotificationListItem(
-                    if (it.zapId == null) NotificationItemType.FOLLOW_ITEM else NotificationItemType.ZAP_ITEM, it)
+                notificationsListToShow.add(
+                    NotificationListItem(
+                        if (it.zapId == null) NotificationItemType.FOLLOW_ITEM else NotificationItemType.ZAP_ITEM,
+                        it
+                    )
                 )
             }
         }
@@ -160,8 +185,11 @@ class InAppNotificationsFragment : BaseNavFragment() {
                 )
             )
             yesterday.forEach {
-                notificationsListToShow.add( NotificationListItem(
-                    if (it.zapId == null) NotificationItemType.FOLLOW_ITEM else NotificationItemType.ZAP_ITEM, it)
+                notificationsListToShow.add(
+                    NotificationListItem(
+                        if (it.zapId == null) NotificationItemType.FOLLOW_ITEM else NotificationItemType.ZAP_ITEM,
+                        it
+                    )
                 )
             }
         }
@@ -174,8 +202,11 @@ class InAppNotificationsFragment : BaseNavFragment() {
                 )
             )
             week.forEach {
-                notificationsListToShow.add( NotificationListItem(
-                    if (it.zapId == null) NotificationItemType.FOLLOW_ITEM else NotificationItemType.ZAP_ITEM, it)
+                notificationsListToShow.add(
+                    NotificationListItem(
+                        if (it.zapId == null) NotificationItemType.FOLLOW_ITEM else NotificationItemType.ZAP_ITEM,
+                        it
+                    )
                 )
             }
         }
@@ -188,8 +219,11 @@ class InAppNotificationsFragment : BaseNavFragment() {
                 )
             )
             month.forEach {
-                notificationsListToShow.add( NotificationListItem(
-                    if (it.zapId == null) NotificationItemType.FOLLOW_ITEM else NotificationItemType.ZAP_ITEM, it)
+                notificationsListToShow.add(
+                    NotificationListItem(
+                        if (it.zapId == null) NotificationItemType.FOLLOW_ITEM else NotificationItemType.ZAP_ITEM,
+                        it
+                    )
                 )
             }
         }
@@ -197,13 +231,13 @@ class InAppNotificationsFragment : BaseNavFragment() {
     }
 
     private fun getRecentNotificationTimestamp(): Long {
-        return System.currentTimeMillis() - 10*60*1000
+        return System.currentTimeMillis() - 10 * 60 * 1000
     }
 
     private fun populateItemList(notificationsListToShow: MutableList<NotificationListItem>) {
         adapter?.onListFetched(notificationsListToShow)
     }
 
-     val TAG = "InAppNotifications"
+    val TAG = "InAppNotifications"
 
 }

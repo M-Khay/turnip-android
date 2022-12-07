@@ -1,17 +1,16 @@
 package com.rooms.network.remote
 
-import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
 import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.audit.AuditDataResponse
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubdetail.ClubMemberResponse
+import com.rooms.network.data.clubdetail.FollowRequestBody
 import com.rooms.network.data.clubsettings.ClubNotificationsRequest
 import com.rooms.network.data.clubsettings.UpdateClubBannerRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
-import com.rooms.network.data.clubdetail.FollowRequestBody
 import com.rooms.network.data.createroom.CreateRoomResponse
 import com.rooms.network.data.donation.GetDonationResponse
 import com.rooms.network.data.donation.SendDonationRequest
@@ -25,7 +24,6 @@ import com.rooms.network.data.registration.*
 import com.rooms.network.data.roomChat.ChatImageUploadUrlResponse
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
-import gg.turnip.auth.network.data.MyClubsResponse
 import com.rooms.network.data.roomList.PersonalRoomListResponse
 import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
@@ -35,16 +33,20 @@ import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.data.zap.*
-import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.network.data.zap.reaction.PostZapReactionRequest
+import com.rooms.network.data.zap.reaction.ZapReactionResponse
+import com.rooms.network.data.zap.upload.ProgressRequestBody
 import com.rooms.network.remote.ApiConstant.FOLLOW_CLUB
 import com.rooms.network.remote.data.*
 import com.rooms.network.reportUser.ReportUserRequest
+import gg.turnip.auth.network.data.MyClubsResponse
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
+import retrofit2.Call
 import retrofit2.Response
 import retrofit2.http.*
+
 
 interface ApiService {
 
@@ -329,6 +331,12 @@ interface ApiService {
         @Body image: RequestBody
     ): Response<ResponseBody>
 
+    @Headers("Accept: application/json", "Content-Type: application/octet-stream")
+    @PUT
+    fun uploadFile(
+        @Url uploadUrl: String,
+        @Body file: RequestBody?): Call<ResponseBody?>?
+
     @GET(ApiConstant.GET_AUDIT_LOGS_ROOM)
     suspend fun fetchAuditLogsRoom(
         @Path("roomId") roomId: String,
@@ -492,5 +500,7 @@ interface ApiService {
 
     @GET(ApiConstant.GET_OVERLAYS)
     suspend fun getOverlays(): Response<CustomZapAssetsResponse>
+
+
 }
 

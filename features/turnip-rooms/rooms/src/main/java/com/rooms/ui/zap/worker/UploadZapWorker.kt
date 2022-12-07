@@ -7,13 +7,13 @@ import android.media.ThumbnailUtils
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
-import android.provider.OpenableColumns
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.*
 import androidx.work.*
 import com.example.rooms_ui.R
 import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.upload.ProgressRequestBody
 import com.rooms.network.remote.ApiClient
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.ZapType
@@ -120,6 +120,7 @@ class UploadZapWorker(
                     repository.getUploadUrlForZapBack(zapBackUploadRequest)
                 ).handleResponse(context)
                 response?.let {
+                    postUploadStatus(5,null)
                     Log.d("uploadZapWorker", it.toString())
                     val bitmap = fileUri
                     var thumbnailBitmapFile: File? = null
@@ -221,8 +222,11 @@ class UploadZapWorker(
         val zapBackDetails = data.data as ZapBackDetails
         zapEventTrackerHelper?.trackPostNewZap(zapBackDetails._id,
             ZapType.ZAPBACK.toString(),zapBackDetails.parentZapId)
+        postUploadStatus(100,data.data._id)
+    }
 
-        finalWorkUpdate = workDataOf(ARG_PROGRESS to 100, POSTED_ZAP_ID to data.data._id)
+    suspend fun postUploadStatus(completion : Int, id : String?) {
+        finalWorkUpdate = workDataOf(ARG_PROGRESS to completion, POSTED_ZAP_ID to id)
         finalWorkUpdate?.let {
             setProgress(it)
         }
@@ -237,11 +241,8 @@ class UploadZapWorker(
         val data = postZapResponse as PostNewZapResponse
         zapEventTrackerHelper?.trackPostNewZap(data.data._id, ZapType.ORIGINAL.toString(),null)
 
-        finalWorkUpdate =
-            workDataOf(ARG_PROGRESS to 100, POSTED_ZAP_ID to data.data._id)
-        finalWorkUpdate?.let {
-            setProgress(it)
-        }
+        postUploadStatus(100,data.data._id)
+
     }
 
     suspend fun uploadThumbnailImage(
@@ -258,39 +259,20 @@ class UploadZapWorker(
     }
 
     suspend fun uploadImage(uploadUrl: String, imageFile: File, context: Context) {
-        ResponseHandler(
-            repository.uploadImageChat(
-                uploadUrl,
-                imageFile
-            )
-        ).handleResponse(context)
-    }
+        repository.uploadImage(
+            uploadUrl,
+            ProgressRequestBody(context,ProgressRequestBody.UploadInfo(imageFile),object :ProgressRequestBody.ProgressCallback {
 
-    fun getRequestBodyForZapUpload(
-        context: Context,
-        imageUri: Uri?,
-        reason: String,
-        clubId: String
-    ): ZapBackUploadUrlRequest? {
-        try {
-            imageUri?.let {
-                val mimeType = context.contentResolver.getType(imageUri)
-                val size = context.contentResolver.query(imageUri, null, null, null, null)
-                    ?.use { cursor ->
-                        val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
-                        cursor.moveToFirst()
-                        cursor.getLong(sizeIndex)
+                override fun onProgress(progress: Long, total: Long) {
+                    GlobalScope.launch {
+                        withContext(Dispatchers.Main) {
+                            postUploadStatus(progress.toInt(),null)
+                        }
                     }
-                return ZapBackUploadUrlRequest(mimeType ?: "", 5000000, reason, clubId)
-            }
-        } catch (e: Exception) {
-            gg.turnip.streamer.utils.Log.e(
-                "ImageUtil",
-                "getRequestBodyForUpload: ${e.localizedMessage}",
-                e
-            )
-        }
-        return null
+                }
+
+            })
+        )
     }
 
 

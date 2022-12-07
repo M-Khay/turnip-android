@@ -24,6 +24,7 @@ import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.PostZapReactionRequest
+import com.rooms.network.data.zap.upload.ProgressRequestBody
 import com.rooms.network.remote.data.CreateNewClubRequest
 import com.rooms.network.remote.data.CreateNewRoomRequest
 import com.rooms.network.remote.data.FacebookAuthParam
@@ -37,6 +38,7 @@ import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Prefs
 import okhttp3.*
 import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Call
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -329,6 +331,10 @@ class ApiClient(context: Context) {
         val requestFile = RequestBody.create(MediaType.parse("application/octet-stream"), file);
 //        val body = MultipartBody.Part.createFormData("turnip_overlay",file.name,requestFile)
         return apiService.uploadImageChat(url, requestFile)
+    }
+
+    suspend fun uploadImage(url: String, requestBody : ProgressRequestBody): Call<ResponseBody?>? {
+        return apiService.uploadFile(url,requestBody)
     }
 
     // when uploading images to s3 this method returns false.

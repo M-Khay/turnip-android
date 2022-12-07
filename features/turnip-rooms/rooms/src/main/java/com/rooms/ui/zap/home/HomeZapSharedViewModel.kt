@@ -6,10 +6,12 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.network.data.zap.AllReactionsOnZapResponse
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
+import com.rooms.network.data.zap.ZapBackUploadUrlRequest
 import com.rooms.network.data.zap.reaction.PostZapReactionRequest
 import com.rooms.network.data.zap.reaction.ZapReactionRequest
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.network.remote.ApiClient
+import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResult
 import kotlinx.coroutines.CoroutineScope
@@ -96,6 +98,14 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
             }.handleResponse(
                 context
             )
+        }
+    }
+
+    fun getZapUploadRequest( zapBackUploadRequest : ZapBackUploadUrlRequest){
+        scope.launch {
+            val response = ResponseHandler(
+                repository.getUploadUrlForZapBack(zapBackUploadRequest)
+            ).handleResponse(context)
         }
     }
 

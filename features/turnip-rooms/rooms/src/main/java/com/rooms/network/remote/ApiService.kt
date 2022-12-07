@@ -35,12 +35,12 @@ import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.PostZapReactionRequest
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
-import com.rooms.network.data.zap.upload.ProgressRequestBody
 import com.rooms.network.remote.ApiConstant.FOLLOW_CLUB
 import com.rooms.network.remote.data.*
 import com.rooms.network.reportUser.ReportUserRequest
 import gg.turnip.auth.network.data.MyClubsResponse
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
+import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Call
@@ -331,11 +331,15 @@ interface ApiService {
         @Body image: RequestBody
     ): Response<ResponseBody>
 
-    @Headers("Accept: application/json", "Content-Type: application/octet-stream")
     @PUT
-    fun uploadFile(
+    @Headers(
+        "Accept: application/json",
+        "Content-Type: application/octet-stream"
+    )
+    suspend fun uploadFile(
         @Url uploadUrl: String,
-        @Body file: RequestBody?): Call<ResponseBody?>?
+        @Body requestBody: RequestBody
+    ): Call<ResponseBody>
 
     @GET(ApiConstant.GET_AUDIT_LOGS_ROOM)
     suspend fun fetchAuditLogsRoom(

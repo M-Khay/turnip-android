@@ -10,6 +10,7 @@ import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.net.toUri
 import androidx.lifecycle.*
 import androidx.work.*
 import com.example.rooms_ui.R
@@ -90,7 +91,7 @@ class UploadZapWorker(
                 result = scope.async {
                     getUploadUrlForzap(
                         appContext,
-                        ZapBackUploadUrlRequest("video/mp4", 5242880, "zap", clubId!!)
+                        ZapBackUploadUrlRequest(RoomMediaUtil.getFileMimeType(fileUri?.toUri(),appContext), RoomMediaUtil.getFileSize(fileUri?.toUri(),appContext), "zap", clubId!!)
                     )
                 }
             }
@@ -98,7 +99,7 @@ class UploadZapWorker(
                 result = scope.async {
                     getUploadUrlForzap(
                         appContext,
-                        ZapBackUploadUrlRequest("image/jpeg", 5242880, "zap", clubId!!)
+                        ZapBackUploadUrlRequest(RoomMediaUtil.getFileMimeType(fileUri?.toUri(),appContext), RoomMediaUtil.getFileSize(fileUri?.toUri(),appContext), "zap", clubId!!)
                     )
                 }
 
@@ -145,8 +146,8 @@ class UploadZapWorker(
                             }
                         }
                         "image" -> {
-                            thumbnailBitmapFile =
-                                RoomMediaUtil.scaleBitmap(Uri.parse(bitmap!!), 1024 * 8, appContext)
+//                            thumbnailBitmapFile =
+//                                RoomMediaUtil.scaleBitmap(Uri.parse(bitmap!!), 1024 * 8, appContext)
                             imageUploadResult = scope.async {
                                 uploadImage(
                                     it.data?.uploadUrl ?: "",
@@ -274,14 +275,8 @@ class UploadZapWorker(
     ): ZapBackUploadUrlRequest? {
         try {
             imageUri?.let {
-                val mimeType = context.contentResolver.getType(imageUri)
-                val size = context.contentResolver.query(imageUri, null, null, null, null)
-                    ?.use { cursor ->
-                        val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
-                        cursor.moveToFirst()
-                        cursor.getLong(sizeIndex)
-                    }
-                return ZapBackUploadUrlRequest(mimeType ?: "", 5000000, reason, clubId)
+
+                return ZapBackUploadUrlRequest(RoomMediaUtil.getFileMimeType(fileUri?.toUri(),appContext), RoomMediaUtil.getFileSize(fileUri?.toUri(),appContext), reason, clubId)
             }
         } catch (e: Exception) {
             gg.turnip.streamer.utils.Log.e(

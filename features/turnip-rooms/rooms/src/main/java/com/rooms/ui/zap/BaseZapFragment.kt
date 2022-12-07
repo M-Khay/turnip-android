@@ -1,7 +1,9 @@
 package com.rooms.ui.zap
 
 import android.app.Activity
+import android.net.Uri
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.net.toFile
 import androidx.fragment.app.viewModels
 import androidx.work.*
 import com.anggrayudi.storage.file.mimeType
@@ -10,15 +12,17 @@ import com.example.turnip_media_creator.api.MediaCreatorAPI
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.ui.zap.worker.UploadZapWorker
+import com.rooms.util.RoomMediaUtil
 import com.rooms.util.StorageUtils
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.utils.Log
+import java.io.File
 
 open class BaseZapFragment : BaseNavFragment() {
 
     val homeZapSharedViewModel: HomeZapSharedViewModel by viewModels()
-    var selectedMedia: Image? = null
+//  var selectedMedia: Image? = null
     var selectedZapId: String? = null
     var forceRefresh: Boolean = false
     var isLoadingMoreZaps: Boolean = false
@@ -28,11 +32,11 @@ open class BaseZapFragment : BaseNavFragment() {
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             when(result.resultCode){
                Activity.RESULT_OK->{
-                   val uri = result.data?.getStringExtra("uri")
+                   val uri = result.data?.getParcelableExtra<Uri>("uri")
                    Log.d(TAG, "uri: $uri")
                    uri?.let {
-                       selectedMedia = Image(StorageUtils.getImageIdForPath(it), "zaps_file", it)
-                       onImageSelected()
+////                       selectedMedia = Image(StorageUtils.getImageIdForPath(it), "zaps_file", it)
+                       onImageSelected(uri)
                    }
                 }
                 Activity.RESULT_CANCELED->{
@@ -46,8 +50,10 @@ open class BaseZapFragment : BaseNavFragment() {
             ?.launchZapMediaCreator(intentLauncher, requireActivity())
     }
 
-    fun onImageSelected() {
-        val file = StorageUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
+    fun onImageSelected(selectedMediaUri : Uri) {
+
+//        val file = StorageUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
+//        val file = selectedMedia?.uri?.toFile()
         val mimeTypes = listOf(
             "video/mp4",
             "video/quicktime",
@@ -55,16 +61,16 @@ open class BaseZapFragment : BaseNavFragment() {
             "video/x-ms-wmv"
         )
         val workManager = WorkManager.getInstance(requireContext())
+//      RoomMediaUtil.getFileMimeType(selectedMedia?.uri,requireContext())
 
         val workManagerData: Data.Builder = Data.Builder()
-        if (mimeTypes.contains(file?.mimeType)) {
-            workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "video")
-            workManagerData.putString("image_uri", file?.path)
-
-        } else {
+//        if (mimeTypes.contains(selectedMedia?.mimeType)) {
+//            workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "video")
+//            workManagerData.putString("image_uri", selectedMedia?.path)
+//        } else {
             workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "image")
-            workManagerData.putString("image_uri", selectedMedia?.uri.toString())
-        }
+            workManagerData.putString("image_uri", selectedMediaUri.toString())
+//        }
         workManagerData.putString("club_id", AuthPrefsUtil.getPrimaryClubId())
         if (selectedZapId == null) {
             workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap")
@@ -73,7 +79,6 @@ open class BaseZapFragment : BaseNavFragment() {
             workManagerData.putString(UploadZapWorker.PARENT_ZAP_ID, selectedZapId)
             selectedZapId = null
         }
-
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED).build()
 

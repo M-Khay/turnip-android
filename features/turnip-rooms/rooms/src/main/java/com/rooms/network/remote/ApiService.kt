@@ -332,14 +332,11 @@ interface ApiService {
     ): Response<ResponseBody>
 
     @PUT
-    @Headers(
-        "Accept: application/json",
-        "Content-Type: application/octet-stream"
-    )
+    @Headers("Accept: application/json", "Content-Type: application/octet-stream")
     suspend fun uploadFile(
         @Url uploadUrl: String,
         @Body requestBody: RequestBody
-    ): Call<ResponseBody>
+    ): Call<Any>
 
     @GET(ApiConstant.GET_AUDIT_LOGS_ROOM)
     suspend fun fetchAuditLogsRoom(

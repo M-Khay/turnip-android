@@ -33,6 +33,7 @@ import com.rooms.network.reportUser.ReportUserRequest
 import com.rooms.util.Constants.PRIMARY_CLUB_TOKEN
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.streamer.network.remote.NullOrEmptyConverterFactory
 import gg.turnip.streamer.network.remote.RetrofitInternetCheckInterceptor
 import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Prefs
@@ -119,6 +120,7 @@ class ApiClient(context: Context) {
             GsonBuilder().registerTypeAdapter(ZapDetails::class.java, ZapDesearializer()).create();
 
         return Retrofit.Builder().baseUrl(baseUrl)
+            .addConverterFactory( NullOrEmptyConverterFactory())
             .addConverterFactory(GsonConverterFactory.create(gson))
             .client(client.build())
             .build()
@@ -333,7 +335,7 @@ class ApiClient(context: Context) {
         return apiService.uploadImageChat(url, requestFile)
     }
 
-    suspend fun uploadImage(url: String, file: NewProgressRequestBody): Call<ResponseBody> {
+    suspend fun uploadImage(url: String, file: NewProgressRequestBody): Call<Any> {
         return apiService.uploadFile(url,file)
     }
 

@@ -21,7 +21,6 @@ import com.rooms.worker.FileDownloadWorker
 import gg.turnip.streamer.network.remote.ResponseHandler
 import kotlinx.coroutines.*
 import java.io.File
-import kotlin.coroutines.CoroutineContext
 
 
 class UploadZapWorker(
@@ -83,35 +82,18 @@ class UploadZapWorker(
         val notification = notificationBuilder.build()
         val foregroundInfo = ForegroundInfo(FileDownloadWorker.NOTIFICATION_ID, notification)
         setForeground(foregroundInfo)
-        when (contentType) {
-            "video" -> {
-                result = scope.async {
-                    getUploadUrlForzap(
-                        appContext,
-                        ZapBackUploadUrlRequest(RoomMediaUtil.getFileMimeType(fileUri?.toUri(),appContext), RoomMediaUtil.getFileSize(fileUri?.toUri(),appContext), "zap", clubId!!)
-                    )
-                }
-            }
-            "image" -> {
-                result = scope.async {
-                    getUploadUrlForzap(
-                        appContext,
-                        ZapBackUploadUrlRequest(RoomMediaUtil.getFileMimeType(fileUri?.toUri(),appContext), RoomMediaUtil.getFileSize(fileUri?.toUri(),appContext), "zap", clubId!!)
-                    )
-                }
 
-            }
-        }
-        result.await()
-        delay(4000)
-        return Result.success()
+        val result = getUploadUrlForzap(
+                appContext,
+                ZapBackUploadUrlRequest(RoomMediaUtil.getFileMimeType(fileUri?.toUri(),appContext), RoomMediaUtil.getFileSize(fileUri?.toUri(),appContext), "zap", clubId!!))
+        return result
     }
 
 
     suspend fun getUploadUrlForzap(
         context: Context,
         zapBackUploadRequest: ZapBackUploadUrlRequest?
-    ) {
+    ) : Result {
         try {
             postUploadStatus(0,null)
             zapBackUploadRequest?.let {
@@ -120,31 +102,14 @@ class UploadZapWorker(
                 ).handleResponse(context)
                 response?.let {
                     postUploadStatus(5,null)
-                    Log.d(TAG, it.toString())
-                    when (contentType) {
-                        "video" -> {
-                            imageUploadResult = scope.async {
-                                uploadImage(
-                                    it.data?.uploadUrl ?: "",
-                                    File(fileUri),
+
+                    uploadImage(it.data?.uploadUrl ?: "",
+                                    File(RoomMediaUtil.getFilePath(Uri.parse(fileUri), appContext)),
                                     appContext
-                                )
-                            }
-                        }
-                        "image" -> {
-                            imageUploadResult = scope.async {
-                                uploadImage(
-                                    it.data?.uploadUrl ?: "",
-                                    File(
-                                        RoomMediaUtil.getFilePath(
-                                            Uri.parse(fileUri!!),
-                                            appContext
-                                        )
-                                    ),
-                                    appContext
-                                )
-                            }
-                        }
+                    )
+
+                    if (isStopped) {
+                        return Result.failure()
                     }
 
                     when (workType) {
@@ -174,20 +139,11 @@ class UploadZapWorker(
                         }
                     }
                 }
-
-
-                coroutineContext.job.invokeOnCompletion {
-                    Log.d(TAG, "getUploadUrlForzap: invokeOnCompletion $it")
-                    if (it is CancellationException) {
-                        scope.cancel( cause = it, message = "Cancelled by user action")
-                    }
-                }
-
             }
         } catch (e: Exception) {
             Log.d(TAG, "${e.message}")
         }
-        Log.d(TAG, "getuploadUrl fun retunring")
+        return Result.success()
     }
 
     private suspend fun postZapBack(postZapBackRequest: PostZapBackRequest, context: Context) {
@@ -200,14 +156,7 @@ class UploadZapWorker(
         val zapBackDetails = data.data as ZapBackDetails
         zapEventTrackerHelper?.trackPostNewZap(zapBackDetails._id,
             ZapType.ZAPBACK.toString(),zapBackDetails.parentZapId)
-        postUploadStatus(100,data.data._id)
-    }
-
-    suspend fun postUploadStatus(completion : Int, id : String?) {
-        finalWorkUpdate = workDataOf(ARG_PROGRESS to completion, POSTED_ZAP_ID to id)
-        finalWorkUpdate?.let {
-            setProgress(it)
-        }
+        postUploadStatus(90,data.data._id)
     }
 
     private suspend fun postNewZap(postNewZapRequest: PostNewZapRequest, context: Context) {
@@ -218,9 +167,15 @@ class UploadZapWorker(
         ).handleResponse(context)
         val data = postZapResponse as PostNewZapResponse
         zapEventTrackerHelper?.trackPostNewZap(data.data._id, ZapType.ORIGINAL.toString(),null)
+        postUploadStatus(90,data.data._id)
 
-        postUploadStatus(100,data.data._id)
+    }
 
+    suspend fun postUploadStatus(completion: Int, id: String?) {
+        finalWorkUpdate = workDataOf(ARG_PROGRESS to completion, POSTED_ZAP_ID to id)
+        finalWorkUpdate?.let {
+            setProgress(it)
+        }
     }
 
     suspend fun uploadImage(uploadUrl: String, imageFile: File, context: Context) {

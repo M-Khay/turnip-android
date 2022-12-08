@@ -14,7 +14,9 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import com.example.rooms_ui.R
+import com.rooms.ui.zap.BaseZapFragment.Companion.WORKER_TAG
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.ui.zap.home.UploadStatus
 import gg.turnip.platform.TurnipActivity
@@ -64,12 +66,13 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination:Start
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        if (feedType == ZapFeedType.HOME) {
             homeZapSharedViewModel.uploadStatusData.observe(viewLifecycleOwner) { uploadStatus ->
                 uploadStatus?.let {
                     updateUploadStatusView(it)
                 }
             }
+        cancel_button.setOnClickListener {
+            WorkManager.getInstance(requireContext()).cancelAllWorkByTag(WORKER_TAG)
         }
     }
 

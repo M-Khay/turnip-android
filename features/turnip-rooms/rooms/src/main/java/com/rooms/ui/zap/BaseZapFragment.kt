@@ -43,17 +43,16 @@ open class BaseZapFragment : BaseNavFragment() {
 
     val intentLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            when(result.resultCode){
-               Activity.RESULT_OK->{
+            when(result.resultCode) {
+               Activity.RESULT_OK-> {
                    val uri = result.data?.getParcelableExtra<Uri>("uri")
                    Log.d(TAG, "uri: $uri")
                    uri?.let {
-////                       selectedMedia = Image(StorageUtils.getImageIdForPath(it), "zaps_file", it)
                        onImageSelected(uri)
                    }
                 }
                 Activity.RESULT_CANCELED->{
-                    selectedZapId= null
+                    selectedZapId = null
                 }
             }
         }
@@ -196,6 +195,7 @@ open class BaseZapFragment : BaseNavFragment() {
         val workRequest = OneTimeWorkRequest.Builder(UploadZapWorker::class.java)
             .setInputData(workManagerData.build())
             .setConstraints(constraints)
+            .addTag(WORKER_TAG)
             .build()
 
         workManager.getWorkInfoByIdLiveData(workRequest.id)
@@ -224,6 +224,7 @@ open class BaseZapFragment : BaseNavFragment() {
 
     companion object {
         const val TAG = "BaseZapFragment"
+        const val WORKER_TAG = "UPLOAD_ZAP"
     }
 
 }

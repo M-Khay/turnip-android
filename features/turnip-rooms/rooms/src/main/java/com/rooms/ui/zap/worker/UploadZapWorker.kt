@@ -49,11 +49,8 @@ class UploadZapWorker(
     var workType: String? = null
     var contentType: String? = null
     var fileUri: String? = null
-    private val apiClient = ApiClient(appContext)
-    private val job = Job()
     private lateinit var repository: ApiClient
-    private val scope = CoroutineScope(mCoroutineContext)
-    private val mCoroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
+    private val scope = CoroutineScope(coroutineContext)
     private val notificationManager = appContext.getSystemService(NotificationManager::class.java)
     private var zapEventTrackerHelper : ZapEventTrackerHelper? = null
 
@@ -73,6 +70,7 @@ class UploadZapWorker(
             .setContentTitle("Uploading Zap")
 
     override suspend fun doWork(): Result {
+
         createNotificationChannel()
         repository = ApiClient(appContext.applicationContext)
         zapEventTrackerHelper = ZapEventTrackerHelper(appContext)
@@ -115,20 +113,20 @@ class UploadZapWorker(
         zapBackUploadRequest: ZapBackUploadUrlRequest?
     ) {
         try {
+            postUploadStatus(0,null)
             zapBackUploadRequest?.let {
                 val response = ResponseHandler(
                     repository.getUploadUrlForZapBack(zapBackUploadRequest)
                 ).handleResponse(context)
                 response?.let {
                     postUploadStatus(5,null)
-                    Log.d("uploadZapWorker", it.toString())
-                    val bitmap = fileUri
+                    Log.d(TAG, it.toString())
                     when (contentType) {
                         "video" -> {
                             imageUploadResult = scope.async {
                                 uploadImage(
                                     it.data?.uploadUrl ?: "",
-                                    File(bitmap),
+                                    File(fileUri),
                                     appContext
                                 )
                             }
@@ -139,7 +137,7 @@ class UploadZapWorker(
                                     it.data?.uploadUrl ?: "",
                                     File(
                                         RoomMediaUtil.getFilePath(
-                                            Uri.parse(bitmap!!),
+                                            Uri.parse(fileUri!!),
                                             appContext
                                         )
                                     ),
@@ -177,11 +175,19 @@ class UploadZapWorker(
                     }
                 }
 
+
+                coroutineContext.job.invokeOnCompletion {
+                    Log.d(TAG, "getUploadUrlForzap: invokeOnCompletion $it")
+                    if (it is CancellationException) {
+                        scope.cancel( cause = it, message = "Cancelled by user action")
+                    }
+                }
+
             }
         } catch (e: Exception) {
-            Log.d("Exclusive", "${e.message}")
+            Log.d(TAG, "${e.message}")
         }
-        Log.d("uploadZapWorker", "getuploadUrl fun retunring")
+        Log.d(TAG, "getuploadUrl fun retunring")
     }
 
     private suspend fun postZapBack(postZapBackRequest: PostZapBackRequest, context: Context) {
@@ -223,7 +229,7 @@ class UploadZapWorker(
             uploadUrl,
             NewProgressRequestBody(imageFile,RoomMediaUtil.getFileMimeType(fileUri?.toUri(),appContext),object : NewProgressRequestBody.UploadCallbacks {
                 override fun onProgressUpdate(percentage: Int) {
-                    Log.d(TAG, "onProgressUpdate: $")
+                    Log.d(TAG, "onProgressUpdate: $percentage")
                     scope.launch {
                         withContext(Dispatchers.Main) {
                             postUploadStatus(percentage, null)

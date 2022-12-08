@@ -4,7 +4,9 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkInfo
+import androidx.work.WorkRequest
 import com.rooms.network.data.zap.AllReactionsOnZapResponse
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
 import com.rooms.network.data.zap.ZapBackUploadUrlRequest
@@ -46,7 +48,6 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
     var fetchedCustomAssets = false
 
     val uploadStatusData : MutableLiveData<UploadStatus?> = MutableLiveData(null)
-
 
     fun postZapReaction(zapId: String, reactionId: String) {
         scope.launch {
@@ -121,6 +122,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
     fun updateUploadProgress(status: UploadStatus) {
         uploadStatusData.postValue(status)
     }
+
 }
 
 data class UploadStatus(val state : WorkInfo.State, val progressPercentage : Int = 0)

@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.work.WorkInfo
 import com.rooms.network.data.zap.AllReactionsOnZapResponse
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
 import com.rooms.network.data.zap.ZapBackUploadUrlRequest
@@ -43,6 +44,8 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
     val customOverlays : LiveData<StatefulResult<CustomZapAssetsResponse>> get() = _customOverlays
 
     var fetchedCustomAssets = false
+
+    val uploadStatusData : MutableLiveData<UploadStatus?> = MutableLiveData(null)
 
 
     fun postZapReaction(zapId: String, reactionId: String) {
@@ -114,4 +117,10 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
     }
 
     fun getLastPostedZapId()= lastPostedZapId
+
+    fun updateUploadProgress(status: UploadStatus) {
+        uploadStatusData.postValue(status)
+    }
 }
+
+data class UploadStatus(val state : WorkInfo.State, val progressPercentage : Int = 0)

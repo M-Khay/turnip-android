@@ -30,6 +30,7 @@
     <dimen name="fifty_five_dp">55dp</dimen>
     <dimen name="fifty_six_dp">56dp</dimen>
     <dimen name="fifty_four_dp">54dp</dimen>
+    <dimen name="sixty_four_dp">64dp</dimen>
     <dimen name="seventy_two_dp">72dp</dimen>
     <dimen name="seventy_eight_dp">78dp</dimen>
     <dimen name="eighty_dp">80dp</dimen>

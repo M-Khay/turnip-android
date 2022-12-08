@@ -3,10 +3,8 @@ package com.rooms.ui.zap.worker
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
-import android.media.ThumbnailUtils
 import android.net.Uri
 import android.os.Build
-import android.provider.MediaStore
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.net.toUri
@@ -125,20 +123,8 @@ class UploadZapWorker(
                     postUploadStatus(5,null)
                     Log.d("uploadZapWorker", it.toString())
                     val bitmap = fileUri
-                    var thumbnailBitmapFile: File? = null
                     when (contentType) {
                         "video" -> {
-                            val highResThumbnailBitmapFile =
-                                ThumbnailUtils.createVideoThumbnail(
-                                    fileUri!!,
-                                    MediaStore.Video.Thumbnails.MINI_KIND
-                                )
-
-                            thumbnailBitmapFile = RoomMediaUtil.bitmapToFile(
-                                highResThumbnailBitmapFile!!,
-                                "${it.data?.requestId}",
-                                appContext
-                            )
                             imageUploadResult = scope.async {
                                 uploadImage(
                                     it.data?.uploadUrl ?: "",
@@ -148,8 +134,6 @@ class UploadZapWorker(
                             }
                         }
                         "image" -> {
-//                            thumbnailBitmapFile =
-//                                RoomMediaUtil.scaleBitmap(Uri.parse(bitmap!!), 1024 * 8, appContext)
                             imageUploadResult = scope.async {
                                 uploadImage(
                                     it.data?.uploadUrl ?: "",
@@ -240,7 +224,7 @@ class UploadZapWorker(
             NewProgressRequestBody(imageFile,RoomMediaUtil.getFileMimeType(fileUri?.toUri(),appContext),object : NewProgressRequestBody.UploadCallbacks {
                 override fun onProgressUpdate(percentage: Int) {
                     Log.d(TAG, "onProgressUpdate: $")
-                    GlobalScope.launch {
+                    scope.launch {
                         withContext(Dispatchers.Main) {
                             postUploadStatus(percentage, null)
                         }

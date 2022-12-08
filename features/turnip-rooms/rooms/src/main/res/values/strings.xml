@@ -422,5 +422,6 @@
     <string name="followers">Followers</string>
     <string name="following">Following</string>
     <string name="follow_back">Follow Back</string>
+    <string name="zap_uploading">Your Zap is uploading...</string>
 
 </resources>

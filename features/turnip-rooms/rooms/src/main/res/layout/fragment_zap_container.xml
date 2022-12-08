@@ -1,11 +1,76 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     tools:context="com.rooms.ui.navcontainer.ZapContainerFragment">
 
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/zap_container_view"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/sixty_dp"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/sixty_four_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:background="@drawable/background_rounded_corner_primary_black_14dp"
+        android:paddingTop="@dimen/six_dp"
+        android:paddingBottom="@dimen/six_dp"
+        app:layout_constraintTop_toTopOf="parent"
+        android:elevation="2dp"
+        android:visibility="invisible">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <ImageView
+                android:id="@+id/image_view"
+                android:layout_width="@dimen/thirty_two_dp"
+                android:layout_height="@dimen/thirty_two_dp"
+                android:layout_marginStart="@dimen/twelve_dp"
+                android:src="@drawable/ic_zap_uploading_icon"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <TextView
+                style="@style/Rubik14spWhiteNormal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/six_dp"
+                android:text="@string/zap_uploading"
+                app:layout_constraintBottom_toBottomOf="@+id/image_view"
+                app:layout_constraintStart_toEndOf="@+id/image_view"
+                app:layout_constraintTop_toTopOf="@+id/image_view" />
+
+            <SeekBar
+                android:id="@+id/upload_seekbar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:elevation="@dimen/two_dp"
+                android:max="100"
+                android:progress="5"
+                android:progressDrawable="@drawable/seekbar_progress_light_green"
+                android:progressTint="@color/green_live_indicator"
+                android:thumb="@drawable/ic_zap_progress_thumb"
+                app:layout_constraintTop_toBottomOf="@id/image_view" />
+
+            <TextView
+                style="@style/Rubik14spWhiteNormal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/twelve_dp"
+                android:fontWeight="500"
+                android:text="@string/cancel"
+                app:layout_constraintBottom_toBottomOf="@id/image_view"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="@id/image_view" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/zap_nav_host_container"
@@ -14,8 +79,7 @@
         android:layout_height="match_parent"
         app:defaultNavHost="true"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-       />
+        app:layout_constraintStart_toStartOf="parent"/>
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

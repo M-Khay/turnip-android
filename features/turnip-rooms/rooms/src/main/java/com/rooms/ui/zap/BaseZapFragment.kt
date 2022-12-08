@@ -18,6 +18,7 @@ import com.example.turnip_media_creator.data.CustomZapAssetsResponse
 import com.example.turnip_media_creator.view.AssetUtil.getAllOverlaysDownloaded
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
+import com.rooms.ui.zap.home.UploadStatus
 import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.util.RoomMediaUtil
 import com.rooms.util.StorageUtils
@@ -205,6 +206,7 @@ open class BaseZapFragment : BaseNavFragment() {
                     val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
                     val postedZapID = progress.getString(UploadZapWorker.POSTED_ZAP_ID)
                     Log.d("PostedZapDetails", "$value $postedZapID")
+                    homeZapSharedViewModel.updateUploadProgress(UploadStatus(workInfo.state,value))
                     if (workInfo.state == WorkInfo.State.SUCCEEDED) {
                         homeZapSharedViewModel.saveLastPostedZapId(postedZapID)
                         postedZapID?.let {

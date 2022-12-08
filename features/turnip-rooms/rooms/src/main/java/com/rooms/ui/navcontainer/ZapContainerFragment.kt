@@ -4,22 +4,29 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
+import androidx.work.WorkInfo
 import com.example.rooms_ui.R
+import com.rooms.ui.zap.home.HomeZapSharedViewModel
+import com.rooms.ui.zap.home.UploadStatus
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.data.InAppAction
 import gg.turnip.streamer.utils.Constants
+import kotlinx.android.synthetic.main.fragment_zap_container.*
 
 class ZapContainerFragment(val feedType: ZapFeedType, val startDestination:StartDestination) : Fragment() {
 
     private var navController: NavController? = null
     var navHostFragment: NavHostFragment? = null
+    val homeZapSharedViewModel: HomeZapSharedViewModel by viewModels(ownerProducer = {requireActivity()})
 
     constructor() : this(ZapFeedType.HOME, StartDestination.DEFAULT)
 
@@ -52,6 +59,28 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination:Start
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         onNewIntent(requireActivity().intent)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        if (feedType == ZapFeedType.HOME) {
+            homeZapSharedViewModel.uploadStatusData.observe(viewLifecycleOwner) { uploadStatus ->
+                uploadStatus?.let {
+                    updateUploadStatusView(it)
+                }
+            }
+        }
+    }
+
+    private fun updateUploadStatusView(uploadStatus: UploadStatus) {
+        Log.d(TAG, "updateUploadStatusView: $uploadStatus ")
+            if (uploadStatus.state == WorkInfo.State.RUNNING) {
+                zap_container_view.visibility = View.VISIBLE
+                upload_seekbar.progress = uploadStatus.progressPercentage
+            } else if (uploadStatus.state == WorkInfo.State.SUCCEEDED || uploadStatus.state == WorkInfo.State.CANCELLED) {
+                zap_container_view.visibility = View.GONE
+            }
     }
 
     fun onNewIntent(intent: Intent?) {
@@ -103,6 +132,11 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination:Start
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        Log.d(TAG, "onResume: ")
+    }
+
     companion object {
         const val FEED_TYPE = "feed_type"
         enum class ZapFeedType {
@@ -116,5 +150,6 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination:Start
         }
 
         fun getInstance(feedType: ZapFeedType,startDestination: StartDestination) = ZapContainerFragment(feedType,startDestination)
+        const val TAG ="ZapContainerFragment"
     }
 }

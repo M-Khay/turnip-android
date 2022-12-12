@@ -52,6 +52,8 @@ class UploadZapWorker(
     private val notificationManager = appContext.getSystemService(NotificationManager::class.java)
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
 
+    var retryAttempts = 3
+
     val getUploadUrlForzap: LiveData<ZapImageUploadUrlResponse>
         get() = _getUploadUrlForzap
     private val _getUploadUrlForzap =
@@ -106,7 +108,12 @@ class UploadZapWorker(
                 ).handleResponse(context)?.data
 
                 if (response == null) {
-                    return Result.retry()
+                    if (retryAttempts > 0) {
+                        retryAttempts--
+                        return Result.retry()
+                    } else {
+                        return Result.failure()
+                    }
                 } else {
                     postUploadStatus(FETCH_URL_WEIGHTAGE, null)
                 }
@@ -120,7 +127,7 @@ class UploadZapWorker(
                 if (isStopped) {
                     return Result.failure()
                 }
-                if (workType == POST_ZAP_BACK) {
+                val postResponse : Result = if (workType == POST_ZAP_BACK) {
                     postZapBack(
                         PostZapBackRequest(
                             PostZapBackRequestBody(
@@ -143,29 +150,46 @@ class UploadZapWorker(
                         ), appContext
                     )
                 }
+
+                if (postResponse == null) {
+                    Result.failure()
+                } else {
+                    return Result.success()
+                }
+
             }
         } catch (e: Exception) {
             Log.d(TAG, "${e.message}")
         }
-        return Result.success()
+        return Result.Failure()
     }
 
-    private suspend fun postZapBack(postZapBackRequest: PostZapBackRequest, context: Context) {
+    private suspend fun postZapBack(postZapBackRequest: PostZapBackRequest, context: Context) : Result{
         val zapBackResponse = ResponseHandler(
             repository.postZapBack(
                 postZapBackRequest
             )
         ).handleResponse(context)
-        val data = zapBackResponse as PostZapBackResponse
-        val zapBackDetails = data.data as ZapBackDetails
-        zapEventTrackerHelper?.trackPostNewZap(
-            zapBackDetails._id,
-            ZapType.ZAPBACK.toString(), zapBackDetails.parentZapId
-        )
-        postUploadStatus(90, data.data._id)
+        if (zapBackResponse is PostZapBackResponse) {
+            val zapBackDetails = zapBackResponse.data as ZapBackDetails
+            zapEventTrackerHelper?.trackPostNewZap(
+                zapBackDetails._id,
+                ZapType.ZAPBACK.toString(), zapBackDetails.parentZapId
+            )
+            postUploadStatus(100, zapBackDetails._id)
+            return Result.success()
+        } else {
+            return if (retryAttempts > 0) {
+                retryAttempts--
+                postZapBack(postZapBackRequest,context)
+            } else {
+                Result.failure()
+            }
+        }
+
     }
 
-    private suspend fun postNewZap(postNewZapRequest: PostNewZapRequest, context: Context) {
+    private suspend fun postNewZap(postNewZapRequest: PostNewZapRequest, context: Context) : Result {
         val postZapResponse = ResponseHandler(
             repository.postNewZap(
                 postNewZapRequest
@@ -173,8 +197,8 @@ class UploadZapWorker(
         ).handleResponse(context)
         val data = postZapResponse as PostNewZapResponse
         zapEventTrackerHelper?.trackPostNewZap(data.data._id, ZapType.ORIGINAL.toString(), null)
-        postUploadStatus(90, data.data._id)
-
+        postUploadStatus(100, data.data._id)
+        return Result.success()
     }
 
     suspend fun postUploadStatus(completion: Int, id: String?) {

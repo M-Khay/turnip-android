@@ -55,7 +55,8 @@
                 android:progressDrawable="@drawable/seekbar_progress_light_green"
                 android:progressTint="@color/green_live_indicator"
                 android:thumb="@drawable/ic_zap_progress_thumb"
-                app:layout_constraintTop_toBottomOf="@id/image_view" />
+                app:layout_constraintTop_toBottomOf="@id/image_view"
+                android:enabled="false"/>
 
             <TextView
                 android:id="@+id/cancel_button"

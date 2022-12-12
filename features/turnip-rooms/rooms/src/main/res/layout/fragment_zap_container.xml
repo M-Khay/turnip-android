@@ -24,7 +24,9 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent">
+            app:layout_constraintStart_toStartOf="parent"
+            android:id="@+id/upload_progress_view"
+            android:visibility="gone">
 
             <ImageView
                 android:id="@+id/image_view"
@@ -71,6 +73,81 @@
                 app:layout_constraintTop_toTopOf="@id/image_view" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            android:id="@+id/upload_success_view"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/image_view1"
+                android:layout_width="@dimen/thirty_two_dp"
+                android:layout_height="@dimen/thirty_two_dp"
+                android:layout_marginStart="@dimen/twelve_dp"
+                android:src="@drawable/ic_zap_success_icon"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"/>
+
+            <TextView
+                style="@style/Rubik14spWhiteNormal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/six_dp"
+                android:text="@string/zap_upload_success_desc"
+                app:layout_constraintBottom_toBottomOf="@+id/image_view1"
+                app:layout_constraintStart_toEndOf="@+id/image_view1"
+                app:layout_constraintTop_toTopOf="@+id/image_view1" />
+
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            android:id="@+id/upload_failed_view"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/image_view2"
+                android:layout_width="@dimen/thirty_two_dp"
+                android:layout_height="@dimen/thirty_two_dp"
+                android:layout_marginStart="@dimen/twelve_dp"
+                android:src="@drawable/ic_zap_failed_icon"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"/>
+
+            <TextView
+                style="@style/Rubik14spWhiteNormal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/six_dp"
+                android:text="@string/zap_upload_failed_desc"
+                app:layout_constraintBottom_toBottomOf="@+id/image_view2"
+                app:layout_constraintStart_toEndOf="@+id/image_view2"
+                app:layout_constraintTop_toTopOf="@+id/image_view2" />
+
+
+            <TextView
+                android:id="@+id/retry_button"
+                style="@style/Rubik14spWhiteNormal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/twelve_dp"
+                android:fontWeight="500"
+                android:text="@string/retry"
+                app:layout_constraintBottom_toBottomOf="@id/image_view2"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="@id/image_view2" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

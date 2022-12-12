@@ -7,22 +7,18 @@ import android.os.Bundle
 import android.view.View
 import android.net.Uri
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.net.toFile
 import androidx.fragment.app.viewModels
 import androidx.work.*
-import com.anggrayudi.storage.file.mimeType
-import com.esafirm.imagepicker.model.Image
 import com.example.turnip_media_creator.api.MediaCreatorAPI
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
 import com.example.turnip_media_creator.view.AssetUtil.getAllOverlaysDownloaded
+import com.rooms.network.data.zap.upload.ZapUploadStateResponse
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.ui.zap.home.UploadStatus
 import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.POST_ZAP_BACK
-import com.rooms.util.RoomMediaUtil
-import com.rooms.util.StorageUtils
 import com.rooms.worker.ImageAssetDownloadWorker
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -30,7 +26,6 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
-import java.io.File
 
 open class BaseZapFragment : BaseNavFragment() {
 
@@ -103,6 +98,12 @@ open class BaseZapFragment : BaseNavFragment() {
                 else -> {
                     //do nothing
                 }
+            }
+        }
+
+        homeZapSharedViewModel._uploadStateResponse.observe(viewLifecycleOwner) {
+            if (it is Success<ZapUploadStateResponse>) {
+                homeZapSharedViewModel.updateUploadState(null)
             }
         }
     }
@@ -202,21 +203,27 @@ open class BaseZapFragment : BaseNavFragment() {
         workManager.getWorkInfoByIdLiveData(workRequest.id)
             .observe(this.viewLifecycleOwner) { workInfo ->
                 Log.d(TAG, "uploadZap $workInfo ")
-                if (workInfo != null) {
+                if (workInfo?.state == WorkInfo.State.SUCCEEDED) {
+                    val progress = workInfo.outputData
+                    val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
+                    val postedZapID = progress.getString(UploadZapWorker.POSTED_ZAP_ID)
+                    homeZapSharedViewModel.updateUploadState(UploadStatus(workInfo.state,value,postedZapID))
+                    homeZapSharedViewModel.saveLastPostedZapId(postedZapID)
+                    postedZapID?.let {
+                        pollZapStatus(it)
+                    }
+                } else if (workInfo != null) {
                     val progress = workInfo.progress
                     val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
                     val postedZapID = progress.getString(UploadZapWorker.POSTED_ZAP_ID)
-                    Log.d("PostedZapDetails", "$value $postedZapID")
-                    homeZapSharedViewModel.updateUploadProgress(UploadStatus(workInfo.state,value))
-                    if (workInfo.state == WorkInfo.State.SUCCEEDED) {
-                        homeZapSharedViewModel.saveLastPostedZapId(postedZapID)
-                        postedZapID?.let {
-                            onZapUploaded(it)
-                        }
-                    }
+                    homeZapSharedViewModel.updateUploadState(UploadStatus(workInfo.state,value,postedZapID))
                 }
             }
         workManager.enqueue(workRequest)
+    }
+
+    private fun pollZapStatus(zapId: String) {
+        homeZapSharedViewModel.getZapStatusForId(zapId)
     }
 
     open fun onZapUploaded(postedZapID: String) {

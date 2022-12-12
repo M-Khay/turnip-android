@@ -1,18 +1,19 @@
 package com.rooms.ui.zap.home
 
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.work.OneTimeWorkRequest
+import androidx.lifecycle.viewModelScope
 import androidx.work.WorkInfo
-import androidx.work.WorkRequest
-import com.rooms.network.data.zap.AllReactionsOnZapResponse
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
+import com.rooms.network.data.zap.AllReactionsOnZapResponse
 import com.rooms.network.data.zap.ZapBackUploadUrlRequest
 import com.rooms.network.data.zap.reaction.PostZapReactionRequest
 import com.rooms.network.data.zap.reaction.ZapReactionRequest
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
+import com.rooms.network.data.zap.upload.ZapUploadStateResponse
 import com.rooms.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
@@ -44,6 +45,9 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
 
     val _customOverlays : MutableLiveData<StatefulResult<CustomZapAssetsResponse>> = MutableLiveData()
     val customOverlays : LiveData<StatefulResult<CustomZapAssetsResponse>> get() = _customOverlays
+
+    val _uploadStateResponse : MutableLiveData<StatefulResult<ZapUploadStateResponse>> = MutableLiveData()
+    val uploadStateResponse : LiveData<StatefulResult<ZapUploadStateResponse>> get() = _uploadStateResponse
 
     var fetchedCustomAssets = false
 
@@ -105,7 +109,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
         }
     }
 
-    fun getZapUploadRequest( zapBackUploadRequest : ZapBackUploadUrlRequest){
+    fun getZapUploadRequest(zapBackUploadRequest: ZapBackUploadUrlRequest) {
         scope.launch {
             val response = ResponseHandler(
                 repository.getUploadUrlForZapBack(zapBackUploadRequest)
@@ -119,10 +123,23 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
 
     fun getLastPostedZapId()= lastPostedZapId
 
-    fun updateUploadProgress(status: UploadStatus) {
+    fun updateUploadState(status: UploadStatus?) {
         uploadStatusData.postValue(status)
+    }
+
+    fun getZapStatusForId(zapId: String) {
+        viewModelScope.launch {
+            val response = StatefulResponseHandler (_uploadStateResponse) {
+                repository.getZapStatus(zapId)
+            }.handleResponse(context)
+            Log.d(TAG, "getZapStatusForId: $response")
+        }
+    }
+
+    companion object {
+        const val TAG = "HomeZapSharedVM"
     }
 
 }
 
-data class UploadStatus(val state : WorkInfo.State, val progressPercentage : Int = 0)
+data class UploadStatus(val state : WorkInfo.State, val progressPercentage : Int = 0, val zapId: String?)

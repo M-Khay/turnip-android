@@ -423,5 +423,8 @@
     <string name="following">Following</string>
     <string name="follow_back">Follow Back</string>
     <string name="zap_uploading">Your Zap is uploading...</string>
+    <string name="zap_upload_failed_desc">Zap failed! Try again</string>
+    <string name="zap_upload_success_desc">Yay! 💥 You just zapppppped...</string>
+    <string name="retry">Retry</string>
 
 </resources>

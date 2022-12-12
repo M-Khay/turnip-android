@@ -49,6 +49,8 @@ class UploadZapWorker(
     var workType: String? = null
     var contentType: String? = null
     var fileUri: String? = null
+    var zapId: String? = null
+
     private lateinit var repository: ApiClient
     private val scope = CoroutineScope(coroutineContext)
     private val notificationManager = appContext.getSystemService(NotificationManager::class.java)
@@ -103,7 +105,7 @@ class UploadZapWorker(
         zapBackUploadRequest: ZapBackUploadUrlRequest?
     ): Result {
         try {
-            postUploadStatus(0, null)
+            postUploadStatus(0)
             zapBackUploadRequest?.let {
                 val response = ResponseHandler(
                     repository.getUploadUrlForZapBack(zapBackUploadRequest)
@@ -117,7 +119,7 @@ class UploadZapWorker(
                         return Result.failure()
                     }
                 } else {
-                    postUploadStatus(FETCH_URL_WEIGHTAGE, null)
+                    postUploadStatus(FETCH_URL_WEIGHTAGE)
                 }
 
                 if (isStopped) {
@@ -177,7 +179,8 @@ class UploadZapWorker(
                 zapBackDetails._id,
                 ZapType.ZAPBACK.toString(), zapBackDetails.parentZapId
             )
-            postUploadStatus(POST_ZAP_WEIGHTAGE + FETCH_URL_WEIGHTAGE, zapBackDetails._id)
+            zapId = zapBackDetails._id
+            postUploadStatus(POST_ZAP_WEIGHTAGE + FETCH_URL_WEIGHTAGE)
             return Result.success()
         } else {
             return if (retryAttempts > 0) {
@@ -198,7 +201,8 @@ class UploadZapWorker(
         ).handleResponse(context)
         if (postZapResponse is PostNewZapResponse) {
             zapEventTrackerHelper?.trackPostNewZap(postZapResponse.data._id, ZapType.ORIGINAL.toString(), null)
-            postUploadStatus(POST_ZAP_WEIGHTAGE + FETCH_URL_WEIGHTAGE, postZapResponse.data._id)
+            zapId = postZapResponse.data._id
+            postUploadStatus(POST_ZAP_WEIGHTAGE + FETCH_URL_WEIGHTAGE)
             return Result.success()
         } else {
             return if (retryAttempts > 0) {
@@ -211,8 +215,8 @@ class UploadZapWorker(
 
     }
 
-    suspend fun postUploadStatus(completion: Int, id: String?) {
-        finalWorkUpdate = workDataOf(ARG_PROGRESS to completion, POSTED_ZAP_ID to id)
+    suspend fun postUploadStatus(completion: Int) {
+        finalWorkUpdate = workDataOf(ARG_PROGRESS to completion, POSTED_ZAP_ID to zapId)
         finalWorkUpdate?.let {
             setProgress(it)
         }
@@ -229,7 +233,7 @@ class UploadZapWorker(
                         Log.d(TAG, "onProgressUpdate: $percentage")
                         scope.launch {
                             withContext(Dispatchers.Main) {
-                                postUploadStatus(percentage, null)
+                                postUploadStatus(percentage)
                             }
                         }
                     }
@@ -242,7 +246,7 @@ class UploadZapWorker(
 
                 })
         )
-        return Result.success()
+        return Result.success(workDataOf(ARG_PROGRESS to 100, POSTED_ZAP_ID to zapId))
     }
 
     fun getRequestBodyForZapUpload(

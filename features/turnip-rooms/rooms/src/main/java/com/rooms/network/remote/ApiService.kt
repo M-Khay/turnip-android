@@ -35,6 +35,7 @@ import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.PostZapReactionRequest
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
+import com.rooms.network.data.zap.upload.ZapUploadStateResponse
 import com.rooms.network.remote.ApiConstant.FOLLOW_CLUB
 import com.rooms.network.remote.data.*
 import com.rooms.network.reportUser.ReportUserRequest
@@ -501,6 +502,11 @@ interface ApiService {
 
     @GET(ApiConstant.GET_OVERLAYS)
     suspend fun getOverlays(): Response<CustomZapAssetsResponse>
+
+    @GET(ApiConstant.GET_ZAP_STATUS)
+    suspend fun getZapStatus(
+        @Path("zapId") zapId: String
+    ) : Response<ZapUploadStateResponse>
 
 
 }

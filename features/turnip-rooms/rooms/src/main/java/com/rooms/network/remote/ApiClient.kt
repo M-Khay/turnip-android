@@ -387,6 +387,8 @@ class ApiClient(context: Context) {
     suspend fun getStickers() = apiService.getStickers()
 
     suspend fun getOverlays() = apiService.getOverlays()
+
+    suspend fun getZapStatus(zapId: String) = apiService.getZapStatus(zapId)
 }
 
 

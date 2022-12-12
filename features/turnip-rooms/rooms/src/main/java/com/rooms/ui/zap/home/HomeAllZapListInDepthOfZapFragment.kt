@@ -1,7 +1,5 @@
 package com.rooms.ui.zap.home
 
-import android.Manifest
-import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -10,30 +8,18 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.work.Data
-import androidx.work.OneTimeWorkRequest
-import androidx.work.WorkManager
-import com.anggrayudi.storage.file.mimeType
-import com.esafirm.imagepicker.features.*
-import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
 import com.rooms.network.data.zap.AllZapInDepthOfZapResponse
 import com.rooms.network.data.zap.ParentZapDetails
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapHeaderDetails
-import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.BaseZapFragment
-import com.rooms.ui.zap.worker.UploadZapWorker
-import com.rooms.ui.zap.worker.UploadZapWorker.Companion.PARENT_ZAP_ID
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.PreCachingLayoutManager
 import com.rooms.ui.zap.adapter.ZapListAdapter
 import com.rooms.ui.zap.adapter.ZapType
-import com.rooms.util.StorageUtils
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
-import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list_in_depth_of_zap.*
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list_in_depth_of_zap.rvZaps
 
@@ -78,7 +64,7 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
         }
     }
 
-    override fun onZapUploaded(postedZapId: String) {
+    override fun onZapUploaded(postedZap: ZapDetails) {
         findNavController().navigate(
             HomeAllZapListInDepthOfZapFragmentDirections.actionHomeAllZapListInDepthOfZapFragmentToHomeAllZapBackListFragment(
                 selectedZap?._id!!

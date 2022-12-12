@@ -1,9 +1,8 @@
 package com.rooms.network.data.zap.upload
 
 import androidx.annotation.Keep
+import com.rooms.network.data.zap.ZapDetails
 
 @Keep
-data class ZapUploadStateResponse(val data : UploadStateData)
+data class ZapUploadStateResponse(val data : ZapDetails)
 
-@Keep
-data class UploadStateData(val _id : String, val state : String)

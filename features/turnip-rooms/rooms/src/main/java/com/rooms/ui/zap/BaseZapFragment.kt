@@ -13,6 +13,7 @@ import com.example.turnip_media_creator.api.MediaCreatorAPI
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
 import com.example.turnip_media_creator.view.AssetUtil.getAllOverlaysDownloaded
+import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.upload.ZapUploadStateResponse
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
@@ -104,6 +105,14 @@ open class BaseZapFragment : BaseNavFragment() {
         homeZapSharedViewModel._uploadStateResponse.observe(viewLifecycleOwner) {
             if (it is Success<ZapUploadStateResponse>) {
                 homeZapSharedViewModel.updateUploadState(null)
+            }
+        }
+
+        homeZapSharedViewModel.uploadStateResponse.observe(viewLifecycleOwner) {
+            if (it is Success<ZapUploadStateResponse>) {
+                if (it.data.data.state == "processed") {
+                    onZapUploaded(it.data.data)
+                }
             }
         }
     }
@@ -226,7 +235,7 @@ open class BaseZapFragment : BaseNavFragment() {
         homeZapSharedViewModel.getZapStatusForId(zapId)
     }
 
-    open fun onZapUploaded(postedZapID: String) {
+    open fun onZapUploaded(postedZap : ZapDetails) {
         //define in the respective class
     }
 

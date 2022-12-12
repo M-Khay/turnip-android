@@ -42,6 +42,7 @@ open class AllZapListFragment : BaseZapFragment() {
 
     private var clubDetails: ClubDetails? = null
     var firstVisibleInListview: Int = 0
+    var zapListAdapter : ZapListAdapter? = null
 
 
     override fun onCreateView(
@@ -54,18 +55,19 @@ open class AllZapListFragment : BaseZapFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
         zapEventTrackerHelper = ZapEventTrackerHelper(requireContext())
         rvZaps.layoutManager =
             PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
-        val adapter = ZapListAdapter()
-        rvZaps.adapter = adapter
-        adapter.setOnZapBackClickListener(zapBackClickListener)
-        adapter.setViewOriginalZapListener(viewOriginalZapClickListener)
-        adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
-        adapter.setOnZapOptionsClickListener(viewZapOptionsClickListener)
-        adapter.setOnZapReactionClickListener(zapReactionClickListener)
-        adapter.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
-        adapter.setOpenProfileClickListener(openProfileClickListener)
+        zapListAdapter = ZapListAdapter()
+        rvZaps.adapter = zapListAdapter
+        zapListAdapter?.setOnZapBackClickListener(zapBackClickListener)
+        zapListAdapter?.setViewOriginalZapListener(viewOriginalZapClickListener)
+        zapListAdapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
+        zapListAdapter?.setOnZapOptionsClickListener(viewZapOptionsClickListener)
+        zapListAdapter?.setOnZapReactionClickListener(zapReactionClickListener)
+        zapListAdapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
+        zapListAdapter?.setOpenProfileClickListener(openProfileClickListener)
         wireObserver()
         wireListener()
         rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ZAPBACK.value, 0)
@@ -83,8 +85,10 @@ open class AllZapListFragment : BaseZapFragment() {
         }
     }
 
-    override fun onZapUploaded(postedZapId: String) {
-        allZapListViewMode.getAllZapList(clubDetails?._id ?: "")
+    override fun onZapUploaded(postedZap: ZapDetails) {
+        zapListAdapter?.onZapUploaded(postedZap)
+        rvZaps.scrollToPosition(0)
+        //allZapListViewMode.getAllZapList(clubDetails?._id ?: "")
     }
 
     private fun wireListener() {

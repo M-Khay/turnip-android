@@ -70,10 +70,10 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
 
     }
 
-    override fun onZapUploaded(postedZapId :String) {
+    override fun onZapUploaded(postedZap: ZapDetails) {
             findNavController().navigate(
                 HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentSelf3(
-                    postedZapId
+                    postedZap._id
                 )
             )
     }

@@ -19,6 +19,7 @@ public class ZapDetails {
     public String createdAt;
     public String updatedAt;
     public Long timestamp;
+    public String state;
     @Nullable public ZapReactions reactions;
 }
 

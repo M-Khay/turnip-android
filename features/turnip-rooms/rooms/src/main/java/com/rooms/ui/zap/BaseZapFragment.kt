@@ -20,6 +20,7 @@ import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.ui.zap.home.UploadStatus
 import com.rooms.ui.zap.worker.UploadZapWorker
+import com.rooms.ui.zap.worker.UploadZapWorker.Companion.POST_ZAP_BACK
 import com.rooms.util.RoomMediaUtil
 import com.rooms.util.StorageUtils
 import com.rooms.worker.ImageAssetDownloadWorker
@@ -185,7 +186,7 @@ open class BaseZapFragment : BaseNavFragment() {
         if (selectedZapId == null) {
             workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap")
         } else {
-            workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap_back")
+            workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, POST_ZAP_BACK)
             workManagerData.putString(UploadZapWorker.PARENT_ZAP_ID, selectedZapId)
             selectedZapId = null
         }

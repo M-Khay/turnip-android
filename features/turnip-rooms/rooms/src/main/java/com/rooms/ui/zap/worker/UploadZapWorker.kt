@@ -20,10 +20,12 @@ import com.rooms.util.RoomMediaUtil
 import com.rooms.worker.FileDownloadWorker
 import gg.turnip.streamer.network.remote.ResponseHandler
 import kotlinx.coroutines.*
+import retrofit2.await
 import java.io.File
 
 
 const val FETCH_URL_WEIGHTAGE = 10
+const val POST_ZAP_WEIGHTAGE = 10
 
 class UploadZapWorker(
     val appContext: Context,
@@ -118,15 +120,10 @@ class UploadZapWorker(
                     postUploadStatus(FETCH_URL_WEIGHTAGE, null)
                 }
 
-                uploadImage(
-                    response.uploadUrl ?: "",
-                    File(RoomMediaUtil.getFilePath(Uri.parse(fileUri), appContext)!!),
-                    appContext
-                )
-
                 if (isStopped) {
                     return Result.failure()
                 }
+
                 val postResponse : Result = if (workType == POST_ZAP_BACK) {
                     postZapBack(
                         PostZapBackRequest(
@@ -151,17 +148,21 @@ class UploadZapWorker(
                     )
                 }
 
-                if (postResponse == null) {
-                    Result.failure()
-                } else {
-                    return Result.success()
+                if (isStopped || postResponse == Result.failure()) {
+                    return Result.failure()
                 }
+
+                return uploadImage(
+                    response.uploadUrl ?: "",
+                    File(RoomMediaUtil.getFilePath(Uri.parse(fileUri), appContext)!!),
+                    appContext
+                )
 
             }
         } catch (e: Exception) {
             Log.d(TAG, "${e.message}")
         }
-        return Result.Failure()
+        return Result.failure()
     }
 
     private suspend fun postZapBack(postZapBackRequest: PostZapBackRequest, context: Context) : Result{
@@ -176,7 +177,7 @@ class UploadZapWorker(
                 zapBackDetails._id,
                 ZapType.ZAPBACK.toString(), zapBackDetails.parentZapId
             )
-            postUploadStatus(100, zapBackDetails._id)
+            postUploadStatus(POST_ZAP_WEIGHTAGE + FETCH_URL_WEIGHTAGE, zapBackDetails._id)
             return Result.success()
         } else {
             return if (retryAttempts > 0) {
@@ -195,10 +196,19 @@ class UploadZapWorker(
                 postNewZapRequest
             )
         ).handleResponse(context)
-        val data = postZapResponse as PostNewZapResponse
-        zapEventTrackerHelper?.trackPostNewZap(data.data._id, ZapType.ORIGINAL.toString(), null)
-        postUploadStatus(100, data.data._id)
-        return Result.success()
+        if (postZapResponse is PostNewZapResponse) {
+            zapEventTrackerHelper?.trackPostNewZap(postZapResponse.data._id, ZapType.ORIGINAL.toString(), null)
+            postUploadStatus(POST_ZAP_WEIGHTAGE + FETCH_URL_WEIGHTAGE, postZapResponse.data._id)
+            return Result.success()
+        } else {
+            return if (retryAttempts > 0) {
+                retryAttempts--
+                postNewZap(postNewZapRequest,context)
+            } else {
+                Result.failure()
+            }
+        }
+
     }
 
     suspend fun postUploadStatus(completion: Int, id: String?) {
@@ -208,9 +218,8 @@ class UploadZapWorker(
         }
     }
 
-    suspend fun uploadImage(uploadUrl: String, imageFile: File, context: Context) {
-
-        repository.uploadImage(
+    suspend fun uploadImage(uploadUrl: String, imageFile: File, context: Context) : Result {
+         repository.uploadImage(
             uploadUrl,
             NewProgressRequestBody(
                 imageFile,
@@ -226,15 +235,14 @@ class UploadZapWorker(
                     }
 
                     override fun onError() {
-                        TODO("Not yet implemented")
                     }
 
                     override fun onFinish() {
-                        TODO("Not yet implemented")
                     }
 
                 })
         )
+        return Result.success()
     }
 
     fun getRequestBodyForZapUpload(

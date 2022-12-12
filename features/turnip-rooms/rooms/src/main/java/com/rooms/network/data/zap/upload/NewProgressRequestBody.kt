@@ -3,6 +3,7 @@ package com.rooms.network.data.zap.upload
 import android.os.Handler
 import android.os.Looper
 import com.rooms.ui.zap.worker.FETCH_URL_WEIGHTAGE
+import com.rooms.ui.zap.worker.POST_ZAP_WEIGHTAGE
 import kotlin.Throws
 import okhttp3.MediaType
 import okhttp3.RequestBody
@@ -52,10 +53,12 @@ class NewProgressRequestBody(
         }
     }
 
+    val weightage = POST_ZAP_WEIGHTAGE + FETCH_URL_WEIGHTAGE
+
     private inner class ProgressUpdater(private val mUploaded: Long, private val mTotal: Long) :
         Runnable {
         override fun run() {
-            mListener.onProgressUpdate(FETCH_URL_WEIGHTAGE +((100- FETCH_URL_WEIGHTAGE) * mUploaded / mTotal).toInt())
+            mListener.onProgressUpdate(weightage +((100- weightage) * mUploaded / mTotal).toInt())
         }
     }
 

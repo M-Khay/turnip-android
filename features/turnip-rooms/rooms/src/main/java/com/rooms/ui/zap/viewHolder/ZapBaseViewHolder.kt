@@ -27,6 +27,7 @@ abstract class ZapBaseViewHolder(viewDataBinding: ViewDataBinding) :
         zapReactionCountClickListener: View.OnClickListener,
         zapUserReactionClickListener: OnItemClickListener<String>
     )
+    abstract fun updateReactionList(zapDetails: ZapDetails)
     abstract fun closeAllOpenFloatingViews()
 }
 

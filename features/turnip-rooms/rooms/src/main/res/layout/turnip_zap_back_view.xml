@@ -9,92 +9,13 @@
         android:layout_marginBottom="@dimen/twenty_four_dp">
 
         <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/zapBackHeader"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:elevation="5dp"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
-
-            <ImageView
-                android:id="@+id/userImage"
-                android:layout_width="@dimen/thirty_two_dp"
-                android:layout_height="@dimen/thirty_two_dp"
-                android:layout_marginStart="@dimen/eight_dp"
-                android:elevation="5dp"
-                app:layout_constraintBottom_toBottomOf="@id/date"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="@id/name" />
-
-            <TextView
-                android:id="@+id/name"
-                style="@style/RubikMedium14spWhite"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/eight_dp"
-                android:layout_marginTop="@dimen/four_dp"
-                android:elevation="5dp"
-                app:layout_constraintStart_toEndOf="@id/userImage"
-                app:layout_constraintTop_toTopOf="parent"
-                tools:text="@string/room_cover" />
-
-            <ImageView
-                android:id="@+id/zappedtv"
-                style="@style/RubikSemiBold14spWhite"
-                android:layout_width="14dp"
-                android:layout_height="14dp"
-                android:layout_marginStart="@dimen/five_dp"
-                android:layout_marginTop="@dimen/six_dp"
-                android:elevation="5dp"
-                android:src="@drawable/zap_back_posted_icon"
-                app:layout_constraintStart_toEndOf="@id/name"
-                app:layout_constraintTop_toTopOf="parent" />
-
-
-            <ImageView
-                android:id="@+id/zappedUserImage"
-                android:layout_width="@dimen/sixteen_dp"
-                android:layout_height="@dimen/sixteen_dp"
-                android:layout_marginStart="@dimen/four_dp"
-                android:layout_marginTop="@dimen/six_dp"
-                android:elevation="5dp"
-                app:layout_constraintStart_toEndOf="@id/zappedtv"
-                app:layout_constraintTop_toTopOf="parent"
-                tools:src="@drawable/ic_turnip_heart" />
-
-            <TextView
-                android:id="@+id/zappedUsername"
-                style="@style/Rubik14spWhiteNormal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/two_dp"
-                android:layout_marginTop="@dimen/four_dp"
-                android:elevation="5dp"
-                app:layout_constraintStart_toEndOf="@id/zappedUserImage"
-                app:layout_constraintTop_toTopOf="parent"
-                tools:text="@string/room_cover" />
-
-            <TextView
-                android:id="@+id/date"
-                style="@style/Rubik12spWhiteMediumNormal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:elevation="5dp"
-                app:layout_constraintStart_toStartOf="@id/name"
-                app:layout_constraintTop_toBottomOf="@id/name"
-                tools:text="1 day ago" />
-
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-        <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/zapImageContainer"
             android:layout_width="match_parent"
             android:layout_height="300dp"
-            app:layout_constraintDimensionRatio="4:5"
             android:layout_marginTop="@dimen/four_dp"
+            app:layout_constraintDimensionRatio="4:5"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/zapBackHeader">
+            app:layout_constraintTop_toTopOf="parent">
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/zapBackCarouselPagerContainer"
@@ -115,119 +36,6 @@
                     app:layout_constraintTop_toTopOf="parent"
                     tools:ignore="SpeakableTextPresentCheck" />
             </androidx.constraintlayout.widget.ConstraintLayout>
-            >
-
-            <!--            <androidx.constraintlayout.widget.ConstraintLayout-->
-            <!--                android:id="@+id/originZapContainer"-->
-            <!--                android:layout_width="wrap_content"-->
-            <!--                android:layout_height="wrap_content"-->
-            <!--                app:layout_constraintBottom_toBottomOf="parent"-->
-            <!--                app:layout_constraintEnd_toEndOf="parent"-->
-            <!--                app:layout_constraintTop_toTopOf="parent">-->
-
-            <!--                <ImageView-->
-            <!--                    android:id="@+id/ThumbnailImageOriginalZapView"-->
-            <!--                    android:layout_width="120dp"-->
-            <!--                    android:layout_height="0dp"-->
-            <!--                    android:adjustViewBounds="true"-->
-            <!--                    android:visibility="gone"-->
-            <!--                    app:layout_constraintDimensionRatio="4:5"-->
-            <!--                    app:layout_constraintStart_toStartOf="parent"-->
-            <!--                    tools:src="@drawable/dummy" />-->
-
-            <!--                <ImageView-->
-            <!--                    android:id="@+id/imageOriginalZap"-->
-            <!--                    android:layout_width="120dp"-->
-            <!--                    android:layout_height="0dp"-->
-            <!--                    android:adjustViewBounds="true"-->
-            <!--                    android:scaleType="fitXY"-->
-            <!--                    app:layout_constraintDimensionRatio="4:5"-->
-            <!--                    app:layout_constraintEnd_toEndOf="parent"-->
-            <!--                    tools:src="@drawable/dummy" />-->
-
-            <!--                <FrameLayout-->
-            <!--                    android:id="@+id/VideoOriginalView"-->
-            <!--                    android:layout_width="120dp"-->
-            <!--                    android:layout_height="0dp"-->
-            <!--                    android:adjustViewBounds="true"-->
-            <!--                    android:background="@android:color/transparent"-->
-            <!--                    android:visibility="gone"-->
-            <!--                    app:auto_show="false"-->
-            <!--                    app:controller_layout_id="@layout/zap_video_player_controller_view"-->
-            <!--                    app:layout_constraintDimensionRatio="4:5"-->
-            <!--                    app:layout_constraintEnd_toEndOf="parent" />-->
-
-            <!--                &lt;!&ndash;                <TextView&ndash;&gt;-->
-            <!--                &lt;!&ndash;                    android:id="@+id/viewOriginalZap"&ndash;&gt;-->
-            <!--                &lt;!&ndash;                    style="@style/Rubik14spGreyMediumNormal"&ndash;&gt;-->
-            <!--                &lt;!&ndash;                    android:layout_width="wrap_content"&ndash;&gt;-->
-            <!--                &lt;!&ndash;                    android:layout_height="wrap_content"&ndash;&gt;-->
-            <!--                &lt;!&ndash;                    android:layout_marginTop="@dimen/sixteen_dp"&ndash;&gt;-->
-            <!--                &lt;!&ndash;                    android:layout_marginEnd="@dimen/eight_dp"&ndash;&gt;-->
-            <!--                &lt;!&ndash;                    android:background="@drawable/background_rounded_corner_grey_darkest_opacity70_16dp"&ndash;&gt;-->
-            <!--                &lt;!&ndash;                    android:drawableRight="@drawable/ic_view_original_zap"&ndash;&gt;-->
-            <!--                &lt;!&ndash;                    android:drawablePadding="@dimen/four_dp"&ndash;&gt;-->
-            <!--                &lt;!&ndash;                    android:paddingStart="@dimen/twelve_dp"&ndash;&gt;-->
-            <!--                &lt;!&ndash;                    android:paddingTop="@dimen/six_dp"&ndash;&gt;-->
-            <!--                &lt;!&ndash;                    android:paddingEnd="@dimen/twelve_dp"&ndash;&gt;-->
-            <!--                &lt;!&ndash;                    android:paddingBottom="@dimen/six_dp"&ndash;&gt;-->
-            <!--                &lt;!&ndash;                    android:text="@string/view_main_zap"&ndash;&gt;-->
-            <!--                &lt;!&ndash;                    android:visibility="gone"&ndash;&gt;-->
-            <!--                &lt;!&ndash;                    app:layout_constraintEnd_toEndOf="parent" />&ndash;&gt;-->
-            <!--            </androidx.constraintlayout.widget.ConstraintLayout>-->
-
-
-            <!--            <androidx.constraintlayout.widget.ConstraintLayout-->
-            <!--                android:id="@+id/zapBackContainer"-->
-            <!--                android:layout_width="wrap_content"-->
-            <!--                android:layout_height="wrap_content"-->
-            <!--                app:layout_constraintBottom_toBottomOf="parent"-->
-            <!--                app:layout_constraintStart_toStartOf="parent"-->
-            <!--                app:layout_constraintTop_toTopOf="parent">-->
-
-            <!--                <ImageView-->
-            <!--                    android:id="@+id/ThumbnailImageZapBackView"-->
-            <!--                    android:layout_width="240dp"-->
-            <!--                    android:layout_height="0dp"-->
-            <!--                    android:adjustViewBounds="true"-->
-            <!--                    android:visibility="gone"-->
-            <!--                    app:layout_constraintDimensionRatio="4:5"-->
-            <!--                    app:layout_constraintStart_toStartOf="parent"-->
-            <!--                    tools:src="@drawable/dummy" />-->
-
-            <!--                <ImageView-->
-            <!--                    android:id="@+id/ImageZapBackView"-->
-            <!--                    android:layout_width="240dp"-->
-            <!--                    android:layout_height="0dp"-->
-            <!--                    android:adjustViewBounds="true"-->
-            <!--                    android:scaleType="fitXY"-->
-            <!--                    app:layout_constraintDimensionRatio="4:5"-->
-            <!--                    app:layout_constraintStart_toStartOf="parent"-->
-            <!--                    tools:src="@drawable/dummy" />-->
-
-            <!--                &lt;!&ndash; <com.google.android.exoplayer2.ui.PlayerView-->
-            <!--                     android:id="@+id/VideoZapBackView"-->
-            <!--                     android:layout_width="240dp"-->
-            <!--                     android:layout_height="0dp"-->
-            <!--                     app:controller_layout_id="@layout/zap_video_player_controller_view"-->
-            <!--                     android:adjustViewBounds="true"-->
-            <!--                     app:auto_show="false"-->
-            <!--                     android:visibility="gone"-->
-            <!--                     app:layout_constraintDimensionRatio="h,1:1"-->
-            <!--                     app:layout_constraintStart_toStartOf="parent"/>&ndash;&gt;-->
-            <!--                <FrameLayout-->
-            <!--                    android:id="@+id/VideoZapBackView"-->
-            <!--                    android:layout_width="240dp"-->
-            <!--                    android:layout_height="0dp"-->
-            <!--                    android:adjustViewBounds="true"-->
-            <!--                    android:background="@android:color/transparent"-->
-            <!--                    android:visibility="gone"-->
-            <!--                    app:auto_show="false"-->
-            <!--                    app:controller_layout_id="@layout/zap_video_player_controller_view"-->
-            <!--                    app:layout_constraintDimensionRatio="4:5"-->
-            <!--                    app:layout_constraintStart_toStartOf="parent" />-->
-
-            <!--            </androidx.constraintlayout.widget.ConstraintLayout>-->
 
             <com.airbnb.lottie.LottieAnimationView
                 android:id="@+id/reactionLottieAnimationView"
@@ -247,41 +55,6 @@
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="@id/zapImageContainer">
-
-
-                <ImageView
-                    android:id="@+id/postZapBack"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_gravity="start|bottom"
-                    android:elevation="5dp"
-                    android:src="@drawable/ic_zap_back_button"
-                    android:translationX="2dp"
-                    android:translationY="2dp"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent" />
-
-                <TextView
-                    android:id="@+id/zapBackCount"
-                    style="@style/Rubik14spWhiteNormal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="bottom|left"
-                    android:layout_marginStart="@dimen/eight_dp"
-                    android:layout_marginBottom="@dimen/eight_dp"
-                    android:background="@drawable/zap_back_count_background"
-
-                    android:drawablePadding="4dp"
-                    android:elevation="5dp"
-                    android:paddingStart="@dimen/eight_dp"
-                    android:paddingTop="@dimen/eight_dp"
-                    android:paddingEnd="@dimen/twelve_dp"
-                    android:paddingBottom="@dimen/eight_dp"
-                    android:visibility="gone"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    tools:text="8" />
-
 
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:id="@+id/allReactionListContainer"
@@ -307,12 +80,21 @@
                         app:layout_constraintTop_toTopOf="parent" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
-
-
             </androidx.constraintlayout.widget.ConstraintLayout>
-
-
         </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+        <ImageView
+            android:id="@+id/postZapBack"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="start|bottom"
+            android:elevation="5dp"
+            android:src="@drawable/ic_zap_back_button"
+            android:translationX="2dp"
+            android:translationY="2dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/zapImageContainer" />
 
         <com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
             android:id="@+id/rvZapEmojiReactionList"
@@ -322,26 +104,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/zapImageContainer" />
 
-        <ImageView
-            android:id="@+id/zap_options"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:elevation="5dp"
-            android:src="@drawable/ic_zap_options"
-            android:visibility="gone"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            />
-
-        <include
-            android:id="@+id/deleteZapContainer"
-            layout="@layout/delete_zap_layout"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:elevation="5dp"
-            android:visibility="gone"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/zap_options" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

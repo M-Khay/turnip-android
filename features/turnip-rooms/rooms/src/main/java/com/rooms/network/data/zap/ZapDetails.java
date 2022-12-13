@@ -4,22 +4,20 @@ import androidx.annotation.Keep;
 import androidx.annotation.Nullable;
 
 @Keep
-public class ZapDetails {
-    public String _id;
-    public Boolean deleted;
-    public String contentType;
-    public String profileId;
+public class ZapDetails extends BaseZapDetails {
     public String fileUrl;
     public String fileThumbnailUrl;
     @Nullable public Integer zapBackCount;
     public String type;
-    public String userProfilePic;
-    public String userUsername;
     public String userId;
     public String createdAt;
     public String updatedAt;
     public Long timestamp;
     @Nullable public ZapReactions reactions;
+    public String dominantColor;
+    public String dominantDarkColor;
+    public String baseGradientColor;
+    @Nullable public BaseZapDetails parentZapDetails;
 }
 
 

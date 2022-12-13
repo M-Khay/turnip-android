@@ -1,12 +1,17 @@
 package com.rooms.ui.zap.widgets
 
 import android.content.Context
+import android.graphics.LinearGradient
+import android.graphics.Shader
+import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.View
 import android.widget.FrameLayout
+import androidx.annotation.ColorInt
 import androidx.databinding.BindingAdapter
 import androidx.databinding.ViewDataBinding
 import com.rooms.network.data.zap.ZapDetails
+
 
 abstract class TurnipZapBaseView(
     context: Context,
@@ -27,8 +32,20 @@ abstract class TurnipZapBaseView(
         fun draw(turnipZapBaseView: TurnipZapBaseView, zapDetails: ZapDetails) {
             turnipZapBaseView.drawZap(zapDetails)
         }
-
+        public const val ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT = 36f
+        public const val ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS = 36
+        public const val ZAP_BACK_ROUNDED_CORNER_RADIUS = 32
     }
 
+    fun View.backgroundGradientDrawable(@ColorInt startColor: Int, @ColorInt endColor: Int) {
+        val h = this.height.toFloat()
+        val shapeDrawable = GradientDrawable()
+        shapeDrawable.shape = GradientDrawable.RECTANGLE
+        shapeDrawable.cornerRadii = floatArrayOf(ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT, ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT, ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT, ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT, 0f, 0f, 0f, 0f)
+//        shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT
+        shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT;
+        shapeDrawable.colors = intArrayOf(startColor,endColor)
+        this.background = shapeDrawable
+    }
 
 }

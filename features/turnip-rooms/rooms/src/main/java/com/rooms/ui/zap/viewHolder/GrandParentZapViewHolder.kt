@@ -53,6 +53,9 @@ class GrandParentZapViewHolder(viewDataBinding: ViewDataBinding) :
     ) {
     }
 
+    override fun updateReactionList(zapDetails: ZapDetails) {
+    }
+
     override fun closeAllOpenFloatingViews() {
         rootView.closeAllOpenFloatingViews()
     }

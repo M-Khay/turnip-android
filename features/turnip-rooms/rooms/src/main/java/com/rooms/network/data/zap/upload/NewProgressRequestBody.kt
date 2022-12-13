@@ -63,6 +63,6 @@ class NewProgressRequestBody(
     }
 
     companion object {
-        private const val DEFAULT_BUFFER_SIZE = 2048
+        private const val DEFAULT_BUFFER_SIZE = 2048*2
     }
 }

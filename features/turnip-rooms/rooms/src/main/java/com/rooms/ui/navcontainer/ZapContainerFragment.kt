@@ -10,22 +10,27 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.core.os.bundleOf
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.example.rooms_ui.R
-import com.rooms.ui.zap.BaseZapFragment
+import com.rooms.ui.zap.BaseZapFragment.Companion.WORKER_TAG
+import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.ui.zap.home.UploadStatus
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.data.InAppAction
 import gg.turnip.streamer.utils.Constants
 import kotlinx.android.synthetic.main.fragment_zap_container.*
 
-class ZapContainerFragment(val feedType: ZapFeedType, val startDestination:StartDestination) : BaseZapFragment() {
+class ZapContainerFragment(val feedType: ZapFeedType, val startDestination:StartDestination) : Fragment() {
 
     private var navController: NavController? = null
     var navHostFragment: NavHostFragment? = null
+    val homeZapSharedViewModel: HomeZapSharedViewModel by viewModels(ownerProducer = {requireActivity()})
+
 
     constructor() : this(ZapFeedType.HOME, StartDestination.DEFAULT)
 
@@ -81,7 +86,9 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination:Start
         } else if (uploadStatus.state == WorkInfo.State.RUNNING) {
             zap_container_view.visibility = View.VISIBLE
             upload_progress_view.visibility = View.VISIBLE
-            upload_seekbar.progress = uploadStatus.progressPercentage
+            if (upload_seekbar.progress < uploadStatus.progressPercentage) {
+                upload_seekbar.progress = uploadStatus.progressPercentage
+            }
         } else if (uploadStatus.state == WorkInfo.State.CANCELLED) {
             Toast.makeText(requireContext(), getString(R.string.error), Toast.LENGTH_SHORT).show()
             upload_failed_view.visibility = View.VISIBLE

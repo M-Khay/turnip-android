@@ -1,6 +1,7 @@
 package com.rooms.ui.zap.adapter
 
 import android.annotation.SuppressLint
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -271,6 +272,7 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
     }
 
     fun onZapUploaded(postedZap: ZapDetails) {
+        Log.d(TAG, "onZapUploaded: $postedZap")
         val zapPresent = zapList.firstOrNull { it._id == postedZap._id }
         if (zapPresent == null) {
             zapList.add(0,postedZap)
@@ -289,6 +291,10 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
             zapReactionClickListener?.onZapReactionClick(view, position, data, reactionId)
         }
 
+    }
+
+    companion object {
+        const val TAG = "ZapListAdapter"
     }
 }
 

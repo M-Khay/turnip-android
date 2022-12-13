@@ -25,6 +25,7 @@ import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
+import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
 
@@ -102,16 +103,12 @@ open class BaseZapFragment : BaseNavFragment() {
             }
         }
 
-        homeZapSharedViewModel._uploadStateResponse.observe(viewLifecycleOwner) {
-            if (it is Success<ZapUploadStateResponse>) {
-                homeZapSharedViewModel.updateUploadState(null)
-            }
-        }
-
         homeZapSharedViewModel.uploadStateResponse.observe(viewLifecycleOwner) {
-            if (it is Success<ZapUploadStateResponse>) {
-                if (it.data.data.state == "processed") {
-                    onZapUploaded(it.data.data)
+            if (it is Success<LiveEvent<ZapUploadStateResponse>>) {
+                val data = it.data.getContentIfNotHandled()
+                if (data?.data?.state == "processed") {
+                    homeZapSharedViewModel.updateUploadState(null)
+                    onZapUploaded(data.data)
                 }
             }
         }

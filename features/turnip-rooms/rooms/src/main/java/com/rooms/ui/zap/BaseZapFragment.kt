@@ -6,6 +6,8 @@ import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.viewModels
 import androidx.work.*
@@ -105,11 +107,20 @@ open class BaseZapFragment : BaseNavFragment() {
 
         homeZapSharedViewModel.uploadStateResponse.observe(viewLifecycleOwner) {
             if (it is Success<LiveEvent<ZapUploadStateResponse>>) {
-                val data = it.data.getContentIfNotHandled()
-                if (data?.data?.state == "processed") {
-                    homeZapSharedViewModel.updateUploadState(null)
-                    onZapUploaded(data.data)
+                it.data.getContentIfNotHandled()?.data?.let { data ->
+                    val state = data.state
+                    if (state == "processed") {
+                        homeZapSharedViewModel.updateUploadState(null)
+                        onZapUploaded(data)
+                    } else if (state == "processing" || state == "uploading") {
+                        Handler(Looper.getMainLooper()).postDelayed({
+                            if (isAdded && isResumed) {
+                                homeZapSharedViewModel.getZapStatusForId(data._id)
+                            }
+                        },2000)
+                    }
                 }
+
             }
         }
     }

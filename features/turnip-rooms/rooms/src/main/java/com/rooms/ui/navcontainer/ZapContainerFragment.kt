@@ -93,9 +93,11 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination:Start
             Toast.makeText(requireContext(), getString(R.string.error), Toast.LENGTH_SHORT).show()
             upload_failed_view.visibility = View.VISIBLE
             upload_progress_view.visibility = View.GONE
+            upload_seekbar.progress = 0
         } else if (uploadStatus.state == WorkInfo.State.SUCCEEDED) {
             upload_success_view.visibility = View.VISIBLE
             upload_progress_view.visibility = View.GONE
+            upload_seekbar.progress = 0
         }
     }
 

@@ -3,17 +3,16 @@ package com.rooms.ui.zap.worker
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
-import android.media.ThumbnailUtils
 import android.net.Uri
 import android.os.Build
-import android.provider.MediaStore
-import android.provider.OpenableColumns
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.net.toUri
 import androidx.lifecycle.*
 import androidx.work.*
 import com.example.rooms_ui.R
 import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.upload.NewProgressRequestBody
 import com.rooms.network.remote.ApiClient
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.ZapType
@@ -22,7 +21,10 @@ import com.rooms.worker.FileDownloadWorker
 import gg.turnip.streamer.network.remote.ResponseHandler
 import kotlinx.coroutines.*
 import java.io.File
-import kotlin.coroutines.CoroutineContext
+
+
+const val FETCH_URL_WEIGHTAGE = 10
+const val POST_ZAP_WEIGHTAGE = 10
 
 class UploadZapWorker(
     val appContext: Context,
@@ -33,29 +35,28 @@ class UploadZapWorker(
         const val TAG = "UploadZapWorker"
         const val ARG_PROGRESS = "zap_upload_progress"
         const val POSTED_ZAP_ID = "posted_zap_id"
+        const val FILE_URI = "file_uri"
         const val ARG_WORK_TYPE = "work_type"
         const val CLUB_ID = "club_id"
         const val PARENT_ZAP_ID = "parent_zap_id"
-        const val FILE_URI = "file_uri"
         const val CONTENT_TYPE = "content_type"
+        const val POST_ZAP_BACK = "post_zap_back"
     }
 
     private var finalWorkUpdate: Data? = null
-
-    private lateinit var imageUploadResult: Deferred<Unit>
-    private lateinit var result: Deferred<Unit>
     var clubId: String? = null
     var parentZapId: String? = null
     var workType: String? = null
     var contentType: String? = null
     var fileUri: String? = null
-    private val apiClient = ApiClient(appContext)
-    private val job = Job()
+    var zapId: String? = null
+
     private lateinit var repository: ApiClient
-    private val scope = CoroutineScope(mCoroutineContext)
-    private val mCoroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
+    private val scope = CoroutineScope(coroutineContext)
     private val notificationManager = appContext.getSystemService(NotificationManager::class.java)
-    private var zapEventTrackerHelper : ZapEventTrackerHelper? = null
+    private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
+
+    var retryAttempts = 2
 
     val getUploadUrlForzap: LiveData<ZapImageUploadUrlResponse>
         get() = _getUploadUrlForzap
@@ -73,6 +74,7 @@ class UploadZapWorker(
             .setContentTitle("Uploading Zap")
 
     override suspend fun doWork(): Result {
+
         createNotificationChannel()
         repository = ApiClient(appContext.applicationContext)
         zapEventTrackerHelper = ZapEventTrackerHelper(appContext)
@@ -85,185 +87,171 @@ class UploadZapWorker(
         val notification = notificationBuilder.build()
         val foregroundInfo = ForegroundInfo(FileDownloadWorker.NOTIFICATION_ID, notification)
         setForeground(foregroundInfo)
-        when (contentType) {
-            "video" -> {
-                result = scope.async {
-                    getUploadUrlForzap(
-                        appContext,
-                        ZapBackUploadUrlRequest("video/mp4", 5242880, "zap", clubId!!)
-                    )
-                }
-            }
-            "image" -> {
-                result = scope.async {
-                    getUploadUrlForzap(
-                        appContext,
-                        ZapBackUploadUrlRequest("image/jpeg", 5242880, "zap", clubId!!)
-                    )
-                }
 
-            }
-        }
-        result.await()
-        delay(2000)
-        return Result.success()
+        return getUploadUrlForZap(
+            appContext,
+            ZapBackUploadUrlRequest(
+                RoomMediaUtil.getFileMimeType(fileUri?.toUri(), appContext),
+                RoomMediaUtil.getFileSize(fileUri?.toUri(), appContext),
+                "zap",
+                clubId!!
+            )
+        )
     }
 
 
-    suspend fun getUploadUrlForzap(
+    suspend fun getUploadUrlForZap(
         context: Context,
         zapBackUploadRequest: ZapBackUploadUrlRequest?
-    ) {
+    ): Result {
         try {
+            postUploadStatus(0)
             zapBackUploadRequest?.let {
                 val response = ResponseHandler(
                     repository.getUploadUrlForZapBack(zapBackUploadRequest)
-                ).handleResponse(context)
-                response?.let {
-                    Log.d("uploadZapWorker", it.toString())
-                    val bitmap = fileUri
-                    var thumbnailBitmapFile: File? = null
-                    when (contentType) {
-                        "video" -> {
-                            val highResThumbnailBitmapFile =
-                                ThumbnailUtils.createVideoThumbnail(
-                                    fileUri!!,
-                                    MediaStore.Video.Thumbnails.MINI_KIND
-                                )
+                ).handleResponse(context)?.data
 
-                            thumbnailBitmapFile = RoomMediaUtil.bitmapToFile(
-                                highResThumbnailBitmapFile!!,
-                                "${it.data?.requestId}",
-                                appContext
-                            )
-                            imageUploadResult = scope.async {
-                                uploadImage(
-                                    it.data?.uploadUrl ?: "",
-                                    File(bitmap),
-                                    appContext
-                                )
-                            }
-                        }
-                        "image" -> {
-                            thumbnailBitmapFile =
-                                RoomMediaUtil.scaleBitmap(Uri.parse(bitmap!!), 1024 * 8, appContext)
-                            imageUploadResult = scope.async {
-                                uploadImage(
-                                    it.data?.uploadUrl ?: "",
-                                    File(
-                                        RoomMediaUtil.getFilePath(
-                                            Uri.parse(bitmap!!),
-                                            appContext
-                                        )
-                                    ),
-                                    appContext
-                                )
-                            }
-                        }
+                if (response == null) {
+                    if (retryAttempts > 0 && isStopped.not()) {
+                        retryAttempts--
+                        return getUploadUrlForZap(context, zapBackUploadRequest)
+                    } else {
+                        return getFailureResultData()
                     }
-
-                    val thumbnailUploadResult = scope.async {
-                        thumbnailBitmapFile?.let { it1 ->
-                            scope.launch {
-                                uploadThumbnailImage(
-                                    it.data?.uploadUrlThumbnail ?: "",
-                                    it1,
-                                    appContext
-                                )
-                            }
-                        }
-                    }
-
-                    imageUploadResult.await()
-                    thumbnailUploadResult.await()
-                    when (workType) {
-                        "post_zap_back" -> {
-                            postZapBack(
-                                PostZapBackRequest(
-                                    PostZapBackRequestBody(
-                                        contentType ?: "",
-                                        it.data?.uploadUrl?.split("?")?.get(0),
-                                        it.data?.uploadUrlThumbnail?.split("?")?.get(0),
-                                        parentZapId = parentZapId
-                                    )
-                                ), appContext
-                            )
-                        }
-                        "post_zap" -> {
-                            postNewZap(
-                                PostNewZapRequest(
-                                    PostNewZapRequestBody(
-                                        contentType ?: "",
-                                        fileUrl = it.data?.uploadUrl?.split("?")?.get(0),
-                                        fileThumbnailUrl = it.data?.uploadUrlThumbnail?.split("?")
-                                            ?.get(0)
-                                    )
-                                ), appContext
-                            )
-                        }
-                    }
+                } else {
+                    postUploadStatus(FETCH_URL_WEIGHTAGE)
                 }
+
+                if (isStopped) {
+                    return getFailureResultData()
+                }
+
+                val postResponse : Result = if (workType == POST_ZAP_BACK) {
+                    postZapBack(
+                        PostZapBackRequest(
+                            PostZapBackRequestBody(
+                                contentType ?: "",
+                                response.uploadUrl?.split("?")?.get(0),
+                                response.uploadUrlThumbnail?.split("?")?.get(0),
+                                parentZapId = parentZapId
+                            )
+                        ), appContext
+                    )
+                } else {
+                    postNewZap(
+                        PostNewZapRequest(
+                            PostNewZapRequestBody(
+                                contentType ?: "",
+                                fileUrl = response.uploadUrl?.split("?")?.get(0),
+                                fileThumbnailUrl = response.uploadUrlThumbnail?.split("?")
+                                    ?.get(0)
+                            )
+                        ), appContext
+                    )
+                }
+
+                if (isStopped || postResponse == getFailureResultData()) {
+                    return getFailureResultData()
+                }
+
+                return uploadImage(
+                    response.uploadUrl ?: "",
+                    File(RoomMediaUtil.getFilePath(Uri.parse(fileUri), appContext)!!),
+                    appContext
+                )
 
             }
         } catch (e: Exception) {
-            Log.d("Exclusive", "${e.message}")
+            Log.d(TAG, "${e.message}")
         }
-        Log.d("uploadZapWorker", "getuploadUrl fun retunring")
+        return getFailureResultData()
     }
 
-    private suspend fun postZapBack(postZapBackRequest: PostZapBackRequest, context: Context) {
+    private suspend fun postZapBack(postZapBackRequest: PostZapBackRequest, context: Context) : Result{
         val zapBackResponse = ResponseHandler(
             repository.postZapBack(
                 postZapBackRequest
             )
         ).handleResponse(context)
-        val data = zapBackResponse as PostZapBackResponse
-        val zapBackDetails = data.data as ZapBackDetails
-        zapEventTrackerHelper?.trackPostNewZap(zapBackDetails._id,
-            ZapType.ZAPBACK.toString(),zapBackDetails.parentZapId)
-
-        finalWorkUpdate = workDataOf(ARG_PROGRESS to 100, POSTED_ZAP_ID to data.data._id)
-        finalWorkUpdate?.let {
-            setProgress(it)
+        if (zapBackResponse is PostZapBackResponse) {
+            val zapBackDetails = zapBackResponse.data as ZapBackDetails
+            zapEventTrackerHelper?.trackPostNewZap(
+                zapBackDetails._id,
+                ZapType.ZAPBACK.toString(), zapBackDetails.parentZapId
+            )
+            zapId = zapBackDetails._id
+            postUploadStatus(POST_ZAP_WEIGHTAGE + FETCH_URL_WEIGHTAGE)
+            return Result.success()
+        } else {
+            return if (retryAttempts > 0) {
+                retryAttempts--
+                postZapBack(postZapBackRequest,context)
+            } else {
+                getFailureResultData()
+            }
         }
+
     }
 
-    private suspend fun postNewZap(postNewZapRequest: PostNewZapRequest, context: Context) {
+    private suspend fun postNewZap(postNewZapRequest: PostNewZapRequest, context: Context) : Result {
         val postZapResponse = ResponseHandler(
             repository.postNewZap(
                 postNewZapRequest
             )
         ).handleResponse(context)
-        val data = postZapResponse as PostNewZapResponse
-        zapEventTrackerHelper?.trackPostNewZap(data.data._id, ZapType.ORIGINAL.toString(),null)
+        if (postZapResponse is PostNewZapResponse) {
+            zapEventTrackerHelper?.trackPostNewZap(postZapResponse.data._id, ZapType.ORIGINAL.toString(), null)
+            zapId = postZapResponse.data._id
+            postUploadStatus(POST_ZAP_WEIGHTAGE + FETCH_URL_WEIGHTAGE)
+            return Result.success()
+        } else {
+            return if (retryAttempts > 0) {
+                retryAttempts--
+                postNewZap(postNewZapRequest,context)
+            } else {
+                getFailureResultData()
+            }
+        }
 
-        finalWorkUpdate =
-            workDataOf(ARG_PROGRESS to 100, POSTED_ZAP_ID to data.data._id)
+    }
+
+    private fun getFailureResultData() = Result.failure(workDataOf(ARG_PROGRESS to 0, FILE_URI to fileUri))
+
+    suspend fun postUploadStatus(completion: Int) {
+        finalWorkUpdate = workDataOf(ARG_PROGRESS to completion, POSTED_ZAP_ID to zapId)
         finalWorkUpdate?.let {
             setProgress(it)
         }
     }
 
-    suspend fun uploadThumbnailImage(
-        uploadUrl: String,
-        imageFile: File,
-        context: Context
-    ) {
-        val data = ResponseHandler(
-            repository.uploadImageChat(
-                uploadUrl,
-                imageFile
-            )
-        ).handleResponse(context)
-    }
+    suspend fun uploadImage(uploadUrl: String, imageFile: File, context: Context) : Result {
+        var success = true
+         repository.uploadImage(
+            uploadUrl,
+            NewProgressRequestBody(
+                imageFile,
+                RoomMediaUtil.getFileMimeType(fileUri?.toUri(), appContext),
+                object : NewProgressRequestBody.UploadCallbacks {
+                    override fun onProgressUpdate(percentage: Int) {
+                        Log.d(TAG, "onProgressUpdate: $percentage")
+                        scope.launch {
+                            withContext(Dispatchers.Main) {
+                                postUploadStatus(percentage)
+                            }
+                        }
+                    }
 
-    suspend fun uploadImage(uploadUrl: String, imageFile: File, context: Context) {
-        ResponseHandler(
-            repository.uploadImageChat(
-                uploadUrl,
-                imageFile
-            )
-        ).handleResponse(context)
+                    override fun onError() {
+                        success = false
+                    }
+
+                    override fun onFinish() {
+                        success = false
+                    }
+
+                })
+        )
+        return if (success) Result.success(workDataOf( POSTED_ZAP_ID to zapId)) else getFailureResultData()
     }
 
     fun getRequestBodyForZapUpload(
@@ -274,14 +262,13 @@ class UploadZapWorker(
     ): ZapBackUploadUrlRequest? {
         try {
             imageUri?.let {
-                val mimeType = context.contentResolver.getType(imageUri)
-                val size = context.contentResolver.query(imageUri, null, null, null, null)
-                    ?.use { cursor ->
-                        val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
-                        cursor.moveToFirst()
-                        cursor.getLong(sizeIndex)
-                    }
-                return ZapBackUploadUrlRequest(mimeType ?: "", 5000000, reason, clubId)
+
+                return ZapBackUploadUrlRequest(
+                    RoomMediaUtil.getFileMimeType(
+                        fileUri?.toUri(),
+                        appContext
+                    ), RoomMediaUtil.getFileSize(fileUri?.toUri(), appContext), reason, clubId
+                )
             }
         } catch (e: Exception) {
             gg.turnip.streamer.utils.Log.e(
@@ -310,4 +297,5 @@ class UploadZapWorker(
             }
         }
     }
+
 }

@@ -157,10 +157,7 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
         if (resultCode == RESULT_OK && requestCode == PESDK_RESULT) {
             // Editor has saved an Image.
             val data = EditorSDKResult(intent!!)
-
-
             // TODO: Do something with the result image
-
             // OPTIONAL: read the latest state to save it as a serialisation
 //            val lastState = data.settingsList
 //            try {
@@ -177,11 +174,10 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
 //
 //            lastState.release()
 
-
             Log.i("PESDK", "Result image is located here ${data.resultUri}")
 
             setResult(RESULT_OK,Intent().apply {
-                putExtra(MEDIA_PATH,data.resultUri!!.path)
+                putExtra(MEDIA_PATH,data.resultUri)
             })
             finish()
 

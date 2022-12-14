@@ -89,6 +89,7 @@ object ApiConstant {
 
     const val GET_STICKERS = "/api/v1/stickers"
     const val GET_OVERLAYS = "/api/v1/overlays"
+    const val GET_ZAP_STATUS = "/api/v1/zaps/{zapId}/state"
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()

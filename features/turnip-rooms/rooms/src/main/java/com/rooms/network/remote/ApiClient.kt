@@ -24,6 +24,7 @@ import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.PostZapReactionRequest
+import com.rooms.network.data.zap.upload.NewProgressRequestBody
 import com.rooms.network.remote.data.CreateNewClubRequest
 import com.rooms.network.remote.data.CreateNewRoomRequest
 import com.rooms.network.remote.data.FacebookAuthParam
@@ -32,11 +33,13 @@ import com.rooms.network.reportUser.ReportUserRequest
 import com.rooms.util.Constants.PRIMARY_CLUB_TOKEN
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.streamer.network.remote.NullOrEmptyConverterFactory
 import gg.turnip.streamer.network.remote.RetrofitInternetCheckInterceptor
 import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Prefs
 import okhttp3.*
 import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Call
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -117,6 +120,7 @@ class ApiClient(context: Context) {
             GsonBuilder().registerTypeAdapter(ZapDetails::class.java, ZapDesearializer()).create();
 
         return Retrofit.Builder().baseUrl(baseUrl)
+            .addConverterFactory( NullOrEmptyConverterFactory())
             .addConverterFactory(GsonConverterFactory.create(gson))
             .client(client.build())
             .build()
@@ -331,6 +335,10 @@ class ApiClient(context: Context) {
         return apiService.uploadImageChat(url, requestFile)
     }
 
+    suspend fun uploadImage(url: String, file: NewProgressRequestBody): Call<Any> {
+        return apiService.uploadFile(url,file)
+    }
+
     // when uploading images to s3 this method returns false.
     private fun isAuthenticatedRequest(url: String): Boolean = when {
         url.contains(".turnip.gg/") -> true
@@ -379,6 +387,8 @@ class ApiClient(context: Context) {
     suspend fun getStickers() = apiService.getStickers()
 
     suspend fun getOverlays() = apiService.getOverlays()
+
+    suspend fun getZapStatus(zapId: String) = apiService.getZapStatus(zapId)
 }
 
 

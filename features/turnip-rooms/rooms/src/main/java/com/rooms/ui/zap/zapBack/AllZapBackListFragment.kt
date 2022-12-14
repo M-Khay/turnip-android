@@ -71,12 +71,13 @@ class AllZapBackListFragment : BaseZapFragment() {
         }
     }
 
-    override fun onZapUploaded(postedZapId: String) {
+    override fun onZapUploaded(postedZap: ZapDetails) {
         findNavController().navigate(
             AllZapBackListFragmentDirections.actionAllZapBackListFragmentSelf(
-               postedZapId
+                postedZap._id
             )
-        )    }
+        )
+    }
 
     private fun wireObserver() {
         allZapBackListViewModel.allZapBackList.observe(viewLifecycleOwner) {

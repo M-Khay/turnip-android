@@ -1,6 +1,7 @@
 package com.rooms.ui.zap.adapter
 
 import android.annotation.SuppressLint
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -16,7 +17,7 @@ import com.rooms.ui.zap.viewHolder.ZapViewHolderFactory
 
 class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
 
-    private val zapList: MutableSet<ZapDetails> = mutableSetOf()
+    private val zapList: MutableList<ZapDetails> = mutableListOf()
 
     private var zapBackClickListener: OnItemClickListener<ZapDetails>? = null
     private var viewOriginalZapListener: OnItemClickListener<ZapDetails>? = null
@@ -393,6 +394,16 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
         this.zapReactionCountClickListener = zapReactionCountClickListener
     }
 
+    fun onZapUploaded(postedZap: ZapDetails) {
+        Log.d(TAG, "onZapUploaded: $postedZap")
+        val zapPresent = zapList.firstOrNull { it._id == postedZap._id }
+        if (zapPresent == null) {
+            zapList.add(0,postedZap)
+            notifyItemInserted(0)
+        }
+
+    }
+
     private val onZapReactionItemCLickListener =
         object : OnZapReactionClickListener<ZapDetails> {
             override fun onZapReactionClick(
@@ -404,7 +415,11 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                 zapReactionClickListener?.onZapReactionClick(view, position, data, reactionId)
             }
 
-        }
+    }
+
+    companion object {
+        const val TAG = "ZapListAdapter"
+    }
 }
 
 interface OnItemClickListener<T> {

@@ -10,7 +10,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.activity.OnBackPressedCallback
-import androidx.core.content.res.ResourcesCompat
 import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -48,7 +47,6 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
 import kotlinx.android.synthetic.main.empty_zap_feed_view.*
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
-import kotlinx.android.synthetic.main.zaps_login_signup_footer_view.*
 import okhttp3.ResponseBody
 
 class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
@@ -127,12 +125,15 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
 
-    override fun onZapUploaded(postedZapId: String) {
-        zapPostedContainer.visibility = View.VISIBLE
-        Handler(Looper.getMainLooper()).postDelayed({
-            zapPostedContainer?.visibility = View.GONE
-        }, 3000)
-        forceRefresh = true
+    override fun onZapUploaded(postedZap: ZapDetails) {
+//        zapPostedContainer.visibility = View.VISIBLE
+//        Handler(Looper.getMainLooper()).postDelayed({
+//            zapPostedContainer?.visibility = View.GONE
+//        }, 3000)
+        //forceRefresh = true
+
+        adapter?.onZapUploaded(postedZap)
+        rvZaps.scrollToPosition(0)
     }
 
     private fun fetchZapForFeed() {

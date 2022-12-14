@@ -12,6 +12,7 @@ public class ZapDetails extends BaseZapDetails {
     public String createdAt;
     public String updatedAt;
     public Long timestamp;
+    public String state;
     @Nullable public ZapReactions reactions;
     public String dominantColor;
     public String dominantDarkColor;

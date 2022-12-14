@@ -343,7 +343,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         homeZapSharedViewModel.zapReactionResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ZapReactionResponse> -> {
-                    (rvZaps.adapter as ZapListAdapter).updateZap(it.data.data)
+                    (rvZaps.adapter as ZapListAdapter).updateReactionOnZap(it.data.data)
                 }
             }
         }

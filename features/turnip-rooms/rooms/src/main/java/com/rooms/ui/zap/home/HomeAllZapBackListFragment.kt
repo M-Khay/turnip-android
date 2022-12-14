@@ -87,45 +87,29 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                         allZapBackList.add(it.data.data.zaps.parentZap)
                     } else {
                         val zapBackDetails = it.data.data.zaps.parentZap as ZapBackDetails
-                        val grandParentZap = zapBackDetails.parentZapDetails
-                        grandParentZap.type = ZapType.GRAND_PARENT.type
-                        allZapBackList.add(grandParentZap)
 
-                        val originalZapDetails =
+//                        val grandParentZap = zapBackDetails.parentZapDetails
+//                        grandParentZap?.type = ZapType.GRAND_PARENT.type
+//                        grandParentZap?.let {
+//                            allZapBackList.add(grandParentZap)
+//                        }
+
+                        var originalZapDetails =
                             ParentZapDetails()
-                        originalZapDetails._id = zapBackDetails._id
-                        originalZapDetails.deleted = zapBackDetails.deleted
-                        originalZapDetails.contentType = zapBackDetails.contentType
-                        originalZapDetails.profileId = zapBackDetails.profileId
-                        originalZapDetails.fileUrl = zapBackDetails.fileUrl
-                        originalZapDetails.fileThumbnailUrl = zapBackDetails.fileThumbnailUrl
-                        originalZapDetails.type = ZapType.ORIGINAL.type
-                        originalZapDetails.userProfilePic = zapBackDetails.userProfilePic
-                        originalZapDetails.userUsername = zapBackDetails.userUsername
-                        originalZapDetails.userId = zapBackDetails.userId
-                        originalZapDetails.timestamp = zapBackDetails.timestamp
-                        originalZapDetails.reactions = zapBackDetails.reactions
+                        originalZapDetails.copyZapBackDetailsIntoParentZapDetails( zapBackDetails)
                         allZapBackList.add(originalZapDetails)
                     }
+
                     val zapHeaderDetails = ZapHeaderDetails()
                     zapHeaderDetails.headerTitle = "Showing All ${it.data.data.zaps.zaps.size} Zaps"
                     zapHeaderDetails.type = ZapType.HEADER.type
                     allZapBackList.add(zapHeaderDetails)
+
                     it.data.data.zaps.zaps.forEach {
-                        val originalZapDetails =
+                        var originalZapDetails =
                             ParentZapDetails()
-                        originalZapDetails._id = it._id
-                        originalZapDetails.deleted = it.deleted
-                        originalZapDetails.contentType = it.contentType
-                        originalZapDetails.profileId = it.profileId
-                        originalZapDetails.fileUrl = it.fileUrl
-                        originalZapDetails.fileThumbnailUrl = it.fileThumbnailUrl
-                        originalZapDetails.type = ZapType.ORIGINAL.type
-                        originalZapDetails.userProfilePic = it.userProfilePic
-                        originalZapDetails.userUsername = it.userUsername
-                        originalZapDetails.userId = it.userId
-                        originalZapDetails.timestamp = it.timestamp
-                        originalZapDetails.reactions = it.reactions
+                        originalZapDetails.copyZapDetailsIntoParentZapDetails(it)
+
                         allZapBackList.add(originalZapDetails)
                     }
                     (rvZaps.adapter as ZapListAdapter).setFreshZapList(allZapBackList, forceRefresh)
@@ -145,7 +129,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         homeZapSharedViewModel.zapReactionResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ZapReactionResponse> -> {
-                    (rvZaps.adapter as ZapListAdapter).updateZap(it.data.data)
+                    (rvZaps.adapter as ZapListAdapter).updateReactionOnZap(it.data.data)
                 }
             }
         }

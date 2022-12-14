@@ -50,6 +50,8 @@ object ApiConstant {
     const val GET_UPLOAD_URL = "/api/v1/uploadUrl"
     const val GET_AUDIT_LOGS_ROOM = "/api/v1/rooms/{roomId}/activityLog"
     const val GET_AUDIT_LOGS_CLUB = "/api/v1/clubs/{clubId}/activityLog"
+    const val END_ROOM = "/api/v1/rooms/{roomId}/end"
+    const val GET_ROOM_STATS = "/api/v1/rooms/{roomId}/stats"
 
     const val ADD_POLL = "/api/v1/poll"
     const val SUBMIT_POLL_RESPONSE = "/api/v1/poll/submit"
@@ -67,14 +69,10 @@ object ApiConstant {
     const val GET_ALL_REACTIONS_ON_ZAP = "/api/v1/zaps/{zapId}/reaction"
     const val POST_ZAP_REACTION = "/api/v1/zaps/{zapId}/reaction"
     const val DELETE_ZAP = "/api/v1/zaps/{zapId}"
-    const val END_ROOM = "/api/v1/rooms/{roomId}/end"
-    const val GET_ROOM_STATS = "/api/v1/rooms/{roomId}/stats"
-
     const val POST_ZAP_BACK = "/api/v1/zaps"
     const val POST_NEW_ZAP = "/api/v1/zaps"
 
     const val UPDATE_CLUB_NOTIFICATION  = "/api/v1/clubs/{clubId}/subscribe"
-
 
     const val GOOGLE_AUTH = "api/v1/oauth/callback/google"
     const val FACEBOOK_AUTH = "api/v1/oauth/callback/facebook"

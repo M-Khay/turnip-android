@@ -21,7 +21,6 @@ public class ZapDesearializer implements JsonDeserializer<ZapDetails> {
         ZapDetails data = null;
         if (type.equalsIgnoreCase("original")) {
             data = new Gson().fromJson(json, ParentZapDetails.class);
-
         } else {
             data = new Gson().fromJson(json, ZapBackDetails.class);
         }

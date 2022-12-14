@@ -45,7 +45,7 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        allZapListInDepthOfZapViewModel.getAllZapInDepthOf(arguments.zapId)
+//        allZapListInDepthOfZapViewModel.getAllZapInDepthOf(arguments.zapId)
         rvZaps.layoutManager =
             PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         val adapter = ZapListAdapter()

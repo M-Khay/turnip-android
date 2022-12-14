@@ -28,13 +28,12 @@ class ParentZapViewHolder(viewDataBinding: ViewDataBinding) :
 
     init {
         clickableViewMap[ZapViewClickableIdentifiers.PostZapBack.name] = rootView.zap_back
-        clickableViewMap[ZapViewClickableIdentifiers.ViewZapBack.name] = rootView.zapContainer
+        clickableViewMap[ZapViewClickableIdentifiers.ViewZapBack.name] = listOf(rootView.zapContainer ,rootView.zapBackCount)
         clickableViewMap[ZapViewClickableIdentifiers.ViewProfile.name] = listOf(rootView.userImage,rootView.name)
         clickableViewMap[ZapViewClickableIdentifiers.ViewZapOptions.name] =
             rootView.deleteZapContainer
         emojiReactionListView = rootView.rvZapEmojiReactionList
     }
-
 
     override fun bind(data: ZapDetails) {
         binding.setVariable(BR.zapDetails, data)
@@ -83,6 +82,10 @@ class ParentZapViewHolder(viewDataBinding: ViewDataBinding) :
         }
         emojiReactionListView.setEmojiReactionLongClickListener(zapReactionLongClickListener)
         emojiReactionListView.setReactionViewType(EmojiReactionListAdapter.VIEW_ZAP_EMOJI_REACTION)
+    }
+
+    override fun updateReactionList(zapDetails: ZapDetails) {
+        emojiReactionListView.setReactionList(zapDetails.reactions)
     }
 
     override fun closeAllOpenFloatingViews() {

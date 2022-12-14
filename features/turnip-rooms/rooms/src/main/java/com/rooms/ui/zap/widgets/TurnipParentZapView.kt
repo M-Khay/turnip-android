@@ -2,6 +2,7 @@ package com.rooms.ui.zap.widgets
 
 import android.animation.Animator
 import android.content.Context
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.util.AttributeSet
@@ -120,6 +121,8 @@ class TurnipParentZapView @JvmOverloads constructor(
             binding.zapOptions.visibility = View.GONE
         }
         binding.zapBackCount.visibility = View.GONE
+        binding.zapHeader.backgroundGradientDrawable(Color.parseColor(zapDetails.dominantDarkColor),Color.parseColor(zapDetails.baseGradientColor))
+        binding.zapContainer.backgroundGradientDrawable(Color.parseColor(zapDetails.dominantColor),Color.parseColor(zapDetails.baseGradientColor))
         drawOriginalZap(parentZapDetails)
         wireListeners()
         fetchZapBackCounts(zapDetails)
@@ -143,7 +146,7 @@ class TurnipParentZapView @JvmOverloads constructor(
             when (zapDetails.contentType) {
                 ZapContentType.IMAGE.value -> {
                     Glide.with(context).load(zapDetails.fileUrl)
-                        .transform(RoundedCorners(50))
+                        .transform(RoundedCorners(ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS))
                         .diskCacheStrategy(DiskCacheStrategy.ALL)
                         .thumbnail(
                             Glide.with(context).load(zapDetails.fileThumbnailUrl)
@@ -151,7 +154,7 @@ class TurnipParentZapView @JvmOverloads constructor(
                                 .transform(
                                     BlurTransformation(25),
                                     CenterCrop(),
-                                    RoundedCorners(48)
+                                    RoundedCorners(ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS)
                                 )
                         )
                         .into(binding.imageOriginalZap)
@@ -162,14 +165,13 @@ class TurnipParentZapView @JvmOverloads constructor(
                 ZapContentType.VIDEO.value -> {
                     binding.ThumbnailImageOriginalZapView.visibility = View.VISIBLE
                     Glide.with(context).load(zapDetails.fileUrl)
-                        .transform(CenterCrop(), RoundedCorners(48))
+                        .transform(CenterCrop(), RoundedCorners(ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS))
                         .into(binding.ThumbnailImageOriginalZapView)
                     binding.mediaContainer.visibility = View.GONE
                     binding.ThumbnailImageOriginalZapView.visibility = View.VISIBLE
                     binding.imageOriginalZap.visibility = View.GONE
                 }
             }
-
         }
 
     }
@@ -183,7 +185,6 @@ class TurnipParentZapView @JvmOverloads constructor(
             }
         }
     }
-
 
     private fun fetchZapBackCounts(data: ZapDetails) {
         if (data.profileId != null && data._id != null)
@@ -265,7 +266,6 @@ class TurnipParentZapView @JvmOverloads constructor(
             binding.allReactionListContainer.visibility = View.GONE
 
         } else {
-
             val allReactionsCount =
                 ZapReactionUtil.ZapReactionMap.toList().size
             val zapAllReactions =

@@ -121,8 +121,8 @@ class TurnipParentZapView @JvmOverloads constructor(
             binding.zapOptions.visibility = View.GONE
         }
         binding.zapBackCount.visibility = View.GONE
-        binding.zapHeader.backgroundGradientDrawable(Color.parseColor(zapDetails.dominantDarkColor),Color.parseColor(zapDetails.baseGradientColor))
-        binding.zapContainer.backgroundGradientDrawable(Color.parseColor(zapDetails.dominantColor),Color.parseColor(zapDetails.baseGradientColor))
+        binding.zapHeader.zapHeaderbackgroundGradientDrawable(Color.parseColor(zapDetails.dominantDarkColor),Color.parseColor(zapDetails.baseGradientColor))
+        binding.zapContainer.zapContainerbackgroundGradientDrawable(Color.parseColor(zapDetails.dominantColor),Color.parseColor(zapDetails.baseGradientColor))
         drawOriginalZap(parentZapDetails)
         wireListeners()
         fetchZapBackCounts(zapDetails)

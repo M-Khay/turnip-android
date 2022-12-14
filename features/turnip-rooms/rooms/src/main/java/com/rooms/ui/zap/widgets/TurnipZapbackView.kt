@@ -484,28 +484,6 @@ class TurnipZapbackView @JvmOverloads constructor(
                                     )
                             )
                             .into(layout.ImageZapBackView)
-                        layout.name.text = "${zapBackDetails.userUsername}"
-                        layout.date.text =
-                            DateTimeUtil.getFormattedDateAndTimeAsHoursAgo(zapBackDetails.timestamp)
-                        Glide.with(mContext).load(zapBackDetails.userProfilePic)
-                            .circleCrop()
-                            .into(layout.userImage)
-                        zapBackDetails.parents?.let {
-                            layout.zappedUsername.text =
-                                zapBackDetails.parents?.get(0)?.userUsername
-                            Glide.with(mContext)
-                                .load(zapBackDetails.parents?.get(0)?.userProfilePic)
-                                .circleCrop()
-                                .into(layout.zappedUserImage)
-                        }
-                        layout.zapBackHeader.backgroundGradientDrawable(
-                            Color.parseColor(zapBackDetails.dominantDarkColor),
-                            Color.parseColor(zapBackDetails.baseGradientColor)
-                        )
-                        layout.zapBackContainer.backgroundGradientDrawable(
-                            Color.parseColor(zapBackDetails.dominantDarkColor),
-                            Color.parseColor(zapBackDetails.baseGradientColor)
-                        )
                         if (zapBackDetails.userId == Prefs.getString(USER_ID))
                             layout.zap_options.visibility = View.VISIBLE
                         else {
@@ -518,6 +496,28 @@ class TurnipZapbackView @JvmOverloads constructor(
                             .transform(RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS))
                             .into(layout.ImageZapBackView)
                     }
+                    layout.name.text = "${zapBackDetails.userUsername}"
+                    layout.date.text =
+                        DateTimeUtil.getFormattedDateAndTimeAsHoursAgo(zapBackDetails.timestamp)
+                    Glide.with(mContext).load(zapBackDetails.userProfilePic)
+                        .circleCrop()
+                        .into(layout.userImage)
+                    zapBackDetails.parents?.let {
+                        layout.zappedUsername.text =
+                            zapBackDetails.parents?.get(0)?.userUsername
+                        Glide.with(mContext)
+                            .load(zapBackDetails.parents?.get(0)?.userProfilePic)
+                            .circleCrop()
+                            .into(layout.zappedUserImage)
+                    }
+                    layout.zapBackHeader.zapHeaderbackgroundGradientDrawable(
+                        Color.parseColor(zapBackDetails.dominantDarkColor),
+                        Color.parseColor(zapBackDetails.baseGradientColor)
+                    )
+                    layout.zapBackContainer.zapContainerbackgroundGradientDrawable(
+                        Color.parseColor(zapBackDetails.dominantDarkColor),
+                        Color.parseColor(zapBackDetails.baseGradientColor)
+                    )
                 }
                 else -> {
                     if (zapBackDetails.parents[finalPosition].deleted == false) {
@@ -535,29 +535,6 @@ class TurnipZapbackView @JvmOverloads constructor(
                                     )
                             )
                             .into(layout.ImageZapBackView)
-                        layout.name.text = "${zapBackDetails.parents[finalPosition].userUsername}"
-                        layout.date.text =
-                            DateTimeUtil.getFormattedDateAndTimeAsHoursAgo(zapBackDetails.parents[finalPosition].timestamp)
-                        Glide.with(mContext)
-                            .load(zapBackDetails.parents[finalPosition].userProfilePic)
-                            .circleCrop()
-                            .into(layout.userImage)
-                        zapBackDetails.parents[finalPosition].parentZapDetails?.let {
-                            layout.zappedUsername.text =
-                                it.userUsername
-                            Glide.with(mContext)
-                                .load(it.userProfilePic)
-                                .circleCrop()
-                                .into(layout.zappedUserImage)
-                        }
-                        layout.zapBackHeader.backgroundGradientDrawable(
-                            Color.parseColor(zapBackDetails.parents?.get(finalPosition)?.dominantDarkColor),
-                            Color.parseColor(zapBackDetails.parents?.get(finalPosition)?.baseGradientColor)
-                        )
-                        layout.zapBackContainer.backgroundGradientDrawable(
-                            Color.parseColor(zapBackDetails.parents?.get(finalPosition)?.dominantColor),
-                            Color.parseColor(zapBackDetails.parents?.get(finalPosition)?.baseGradientColor)
-                        )
                         fetchZapBackCounts(zapBackDetails.parents?.get(finalPosition))
                         if (zapBackDetails.parents?.get(finalPosition)?.userId == Prefs.getString(
                                 USER_ID
@@ -572,6 +549,29 @@ class TurnipZapbackView @JvmOverloads constructor(
                             .transform(RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS))
                             .into(layout.ImageZapBackView)
                     }
+                    layout.name.text = "${zapBackDetails.parents[finalPosition].userUsername}"
+                    layout.date.text =
+                        DateTimeUtil.getFormattedDateAndTimeAsHoursAgo(zapBackDetails.parents[finalPosition].timestamp)
+                    Glide.with(mContext)
+                        .load(zapBackDetails.parents[finalPosition].userProfilePic)
+                        .circleCrop()
+                        .into(layout.userImage)
+                    zapBackDetails.parents[finalPosition].parentZapDetails?.let {
+                        layout.zappedUsername.text =
+                            it.userUsername
+                        Glide.with(mContext)
+                            .load(it.userProfilePic)
+                            .circleCrop()
+                            .into(layout.zappedUserImage)
+                    }
+                    layout.zapBackHeader.zapHeaderbackgroundGradientDrawable(
+                        Color.parseColor(zapBackDetails.parents?.get(finalPosition)?.dominantDarkColor),
+                        Color.parseColor(zapBackDetails.parents?.get(finalPosition)?.baseGradientColor)
+                    )
+                    layout.zapBackContainer.zapContainerbackgroundGradientDrawable(
+                        Color.parseColor(zapBackDetails.parents?.get(finalPosition)?.dominantColor),
+                        Color.parseColor(zapBackDetails.parents?.get(finalPosition)?.baseGradientColor)
+                    )
                 }
             }
             zapBackImageView = layout.ImageZapBackView
@@ -707,10 +707,11 @@ class TurnipZapbackView @JvmOverloads constructor(
 //                (initialZapBackWidth  * zapBackWidthToHeightRation).toInt()
         }
 
-        fun View.backgroundGradientDrawable(@ColorInt startColor: Int, @ColorInt endColor: Int) {
+        fun View.zapHeaderbackgroundGradientDrawable(@ColorInt startColor: Int, @ColorInt endColor: Int) {
             val h = this.height.toFloat()
             val shapeDrawable = GradientDrawable()
             shapeDrawable.shape = GradientDrawable.RECTANGLE
+//            val roundCornersRadius = FloatArray(8) { ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT }
             shapeDrawable.cornerRadii = floatArrayOf(
                 ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT,
                 ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT,
@@ -721,6 +722,18 @@ class TurnipZapbackView @JvmOverloads constructor(
                 0f,
                 0f
             )
+            shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT
+            shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT;
+            shapeDrawable.colors = intArrayOf(startColor, endColor)
+            this.background = shapeDrawable
+        }
+
+        fun View.zapContainerbackgroundGradientDrawable(@ColorInt startColor: Int, @ColorInt endColor: Int) {
+            val h = this.height.toFloat()
+            val shapeDrawable = GradientDrawable()
+            shapeDrawable.shape = GradientDrawable.RECTANGLE
+            val roundCornersRadius = FloatArray(8) { ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT }
+            shapeDrawable.cornerRadii= roundCornersRadius
             shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT
             shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT;
             shapeDrawable.colors = intArrayOf(startColor, endColor)

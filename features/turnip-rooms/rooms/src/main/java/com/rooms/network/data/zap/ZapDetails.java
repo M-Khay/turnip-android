@@ -8,7 +8,6 @@ public class ZapDetails extends BaseZapDetails {
     public String fileUrl;
     public String fileThumbnailUrl;
     @Nullable public Integer zapBackCount;
-    public String type;
     public String userId;
     public String createdAt;
     public String updatedAt;
@@ -17,7 +16,7 @@ public class ZapDetails extends BaseZapDetails {
     public String dominantColor;
     public String dominantDarkColor;
     public String baseGradientColor;
-    @Nullable public BaseZapDetails parentZapDetails;
+    @Nullable public ZapDetails parentZapDetails;
 }
 
 

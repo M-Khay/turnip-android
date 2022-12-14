@@ -32,12 +32,12 @@ abstract class TurnipZapBaseView(
         fun draw(turnipZapBaseView: TurnipZapBaseView, zapDetails: ZapDetails) {
             turnipZapBaseView.drawZap(zapDetails)
         }
-        public const val ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT = 36f
+        public const val ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT = 48f
         public const val ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS = 36
         public const val ZAP_BACK_ROUNDED_CORNER_RADIUS = 32
     }
 
-    fun View.backgroundGradientDrawable(@ColorInt startColor: Int, @ColorInt endColor: Int) {
+    fun View.zapHeaderbackgroundGradientDrawable(@ColorInt startColor: Int, @ColorInt endColor: Int) {
         val h = this.height.toFloat()
         val shapeDrawable = GradientDrawable()
         shapeDrawable.shape = GradientDrawable.RECTANGLE
@@ -48,4 +48,15 @@ abstract class TurnipZapBaseView(
         this.background = shapeDrawable
     }
 
+    fun View.zapContainerbackgroundGradientDrawable(@ColorInt startColor: Int, @ColorInt endColor: Int) {
+        val h = this.height.toFloat()
+        val shapeDrawable = GradientDrawable()
+        shapeDrawable.shape = GradientDrawable.RECTANGLE
+        val roundCornersRadius = FloatArray(8) { ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT }
+        shapeDrawable.cornerRadii= roundCornersRadius
+        shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT
+        shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT;
+        shapeDrawable.colors = intArrayOf(startColor, endColor)
+        this.background = shapeDrawable
+    }
 }

@@ -87,13 +87,13 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                         allZapBackList.add(it.data.data.zaps.parentZap)
                     } else {
                         val zapBackDetails = it.data.data.zaps.parentZap as ZapBackDetails
-
-//                        val grandParentZap = zapBackDetails.parentZapDetails
-//                        grandParentZap?.type = ZapType.GRAND_PARENT.type
-//                        grandParentZap?.let {
-//                            allZapBackList.add(grandParentZap)
-//                        }
-
+                        if(zapBackDetails.parentZapDetails !=null) {
+                            val grandParentZap = zapBackDetails.parentZapDetails
+                            grandParentZap?.type = ZapType.GRAND_PARENT.type
+                            grandParentZap?.let {
+                                allZapBackList.add(grandParentZap)
+                            }
+                        }
                         var originalZapDetails =
                             ParentZapDetails()
                         originalZapDetails.copyZapBackDetailsIntoParentZapDetails( zapBackDetails)

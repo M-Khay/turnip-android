@@ -46,7 +46,7 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
         if (viewHolderOriginal is TurnipZapBackViewHolder) {
             // apply zapBackClick listener on ViewPager items
             (viewHolderOriginal as TurnipZapBackViewHolder).setZapBackClickListenerOnViewPager(
-                viewZapBackClickListener!!, openProfileClickListener!!, viewZapBackClickListener!!
+                viewZapBackClickListener!!, openProfileClickListener!!, viewZapBackClickListener!!,viewZapOptionsClickListener!!
             )
         }
         for ((identifier, value) in views) {
@@ -73,11 +73,20 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
             val zapPosition = viewHolderOriginal.adapterPosition
             if (zapPosition != RecyclerView.NO_POSITION) {
                 if (zapBackClickListener != null && identifier == ZapViewClickableIdentifiers.PostZapBack.name) {
-                    zapBackClickListener?.onItemClick(
-                        view,
-                        zapPosition,
-                        (viewHolderOriginal as TurnipZapBackViewHolder).getCurrentlyFocusedZapOnCorousal()!!
-                    )
+                    if (viewHolderOriginal is TurnipZapBackViewHolder) {
+                        zapBackClickListener?.onItemClick(
+                            view,
+                            zapPosition,
+                            (viewHolderOriginal as TurnipZapBackViewHolder).getCurrentlyFocusedZapOnCorousal()!!
+                        )
+                    }else{
+
+                        zapBackClickListener?.onItemClick(
+                            view,
+                            zapPosition,
+                            getItem(zapPosition)
+                        )
+                    }
                 }
                 if (viewZapBackClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapBack.name) {
                     viewZapBackClickListener?.onItemClick(
@@ -105,12 +114,10 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                         getItem(zapPosition)
                     )
                 }
-
                 if (viewZapDepthClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapDepth.name) {
                     viewZapDepthClickListener?.onItemClick(
                         view,
                         zapPosition,
-
                         getItem(zapPosition)
                     )
                 }
@@ -126,7 +133,6 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                     (item as? ZapBackDetails)?.parents?.get(0)?.profileId?.let {
                         openProfileClickListener?.onItemClick(view, zapPosition, it)
                     }
-
                 }
             }
         }

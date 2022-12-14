@@ -34,7 +34,6 @@ import com.google.android.exoplayer2.ui.PlayerView
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.database.DataSnapshot
 import com.rooms.network.data.zap.*
-import com.rooms.ui.room.images.RoomAllImageFullscreenImageViewFragment
 import com.rooms.ui.views.carousel.CoverFlow
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.DateTimeUtil
@@ -59,6 +58,8 @@ class TurnipZapbackView @JvmOverloads constructor(
     private var viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<String>? =
         null
     private var viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>? =
+        null
+    private var deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>? =
         null
     private var zapReactionClickListener: OnItemClickListener<String>? = null
     private var originalZapVideoPlayer: SimpleExoPlayer? = null
@@ -115,6 +116,7 @@ class TurnipZapbackView @JvmOverloads constructor(
                 viewZapBackClickListener,
                 viewProfileClickListener,
                 viewZappingThisClickListener,
+                deleteZapClickListener,
                 zapBackViewPager
             )
         pagerAdapter?.let {
@@ -134,13 +136,7 @@ class TurnipZapbackView @JvmOverloads constructor(
     }
 
     private fun wireClickListener(zapBackDetails: ZapBackDetails) {
-//        binding.zapOptions.setOnClickListener {
-//            if (deleteZapContainer.visibility == View.VISIBLE) {
-//                deleteZapContainer.visibility = View.GONE
-//            } else {
-//                deleteZapContainer.visibility = View.VISIBLE
-//            }
-//        }
+
 
     }
 
@@ -261,10 +257,12 @@ class TurnipZapbackView @JvmOverloads constructor(
         viewZapBackClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
         viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<String>,
         viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
+        deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
     ) {
         this.viewZapBackClickListener = viewZapBackClickListener
         this.viewProfileClickListener = viewProfileClickListener
         this.viewZappingThisClickListener = viewZappingThisClickListener
+        this.deleteZapClickListener = deleteZapClickListener
     }
 
     fun getCurrentlyFocusedZapOnCorousal(): ZapDetails? {
@@ -442,6 +440,7 @@ class TurnipZapbackView @JvmOverloads constructor(
         val viewZapBackClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         val viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<String>?,
         val viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
+        val deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         val viewPager: ViewPager
     ) : PagerAdapter() {
         private lateinit var layout: View
@@ -607,6 +606,13 @@ class TurnipZapbackView @JvmOverloads constructor(
                     }
                 }
             }
+            layout.zap_options.setOnClickListener {
+                if (layout.deleteZapContainer.visibility == View.VISIBLE) {
+                    layout.deleteZapContainer.visibility = View.GONE
+                } else {
+                    layout.deleteZapContainer.visibility = View.VISIBLE
+                }
+            }
             layout.userImage.setOnClickListener {
                 viewProfileClickListener?.let { viewProfileClickListener ->
                     if (position == 0) {
@@ -667,6 +673,19 @@ class TurnipZapbackView @JvmOverloads constructor(
                     }
                 }
             }
+            layout.deleteZapContainer.setOnClickListener {
+                deleteZapClickListener?.let { deleteZapClickListener ->
+                    if (position == 0) {
+                        deleteZapClickListener.onItemClick(it, finalPosition, zapBackDetails)
+                    } else {
+                        deleteZapClickListener.onItemClick(
+                            it,
+                            finalPosition,
+                            zapBackDetails.parents[finalPosition]
+                        )
+                    }
+                }
+            }
             container.addView(layout)
             setZapBackViewContinerDimension(layout)
             return layout
@@ -707,7 +726,10 @@ class TurnipZapbackView @JvmOverloads constructor(
 //                (initialZapBackWidth  * zapBackWidthToHeightRation).toInt()
         }
 
-        fun View.zapHeaderbackgroundGradientDrawable(@ColorInt startColor: Int, @ColorInt endColor: Int) {
+        fun View.zapHeaderbackgroundGradientDrawable(
+            @ColorInt startColor: Int,
+            @ColorInt endColor: Int
+        ) {
             val h = this.height.toFloat()
             val shapeDrawable = GradientDrawable()
             shapeDrawable.shape = GradientDrawable.RECTANGLE
@@ -728,12 +750,15 @@ class TurnipZapbackView @JvmOverloads constructor(
             this.background = shapeDrawable
         }
 
-        fun View.zapContainerbackgroundGradientDrawable(@ColorInt startColor: Int, @ColorInt endColor: Int) {
+        fun View.zapContainerbackgroundGradientDrawable(
+            @ColorInt startColor: Int,
+            @ColorInt endColor: Int
+        ) {
             val h = this.height.toFloat()
             val shapeDrawable = GradientDrawable()
             shapeDrawable.shape = GradientDrawable.RECTANGLE
             val roundCornersRadius = FloatArray(8) { ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT }
-            shapeDrawable.cornerRadii= roundCornersRadius
+            shapeDrawable.cornerRadii = roundCornersRadius
             shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT
             shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT;
             shapeDrawable.colors = intArrayOf(startColor, endColor)
@@ -758,7 +783,6 @@ class TurnipZapbackView @JvmOverloads constructor(
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                                 layout.zapBackCount.setTextAppearance(R.style.Rubik14spWhiteNormal)
                             }
-
                             layout.zapBackCount.text =
                                 mContext.resources.getString(
                                     R.string.zapping_this_text,

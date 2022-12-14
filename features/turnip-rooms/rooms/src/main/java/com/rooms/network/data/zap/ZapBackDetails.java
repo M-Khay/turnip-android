@@ -8,7 +8,5 @@ import java.util.ArrayList;
 @Keep
 public class ZapBackDetails extends ZapDetails {
     public ArrayList<ZapDetails> parents;
-//   @Nullable
-//   public ZapDetails parentZapDetails;
     public String parentZapId;
 }

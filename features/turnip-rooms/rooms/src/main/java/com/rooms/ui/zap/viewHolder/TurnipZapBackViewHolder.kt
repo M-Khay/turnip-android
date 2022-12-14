@@ -152,8 +152,10 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding) :
 
     fun setZapBackClickListenerOnViewPager(viewZapBackClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
                                            viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<String>,
-                                           viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>) {
-        rootView.setZapBackClickListenerOnViewPager(viewZapBackClickListener,viewProfileClickListener,viewZappingThisClickListener)
+                                           viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
+                                           deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>
+    ) {
+        rootView.setZapBackClickListenerOnViewPager(viewZapBackClickListener,viewProfileClickListener,viewZappingThisClickListener,deleteZapClickListener)
     }
 
     fun getCurrentlyFocusedZapOnCorousal():ZapDetails?{

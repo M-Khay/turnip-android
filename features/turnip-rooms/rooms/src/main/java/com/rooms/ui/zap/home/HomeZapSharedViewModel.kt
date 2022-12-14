@@ -1,6 +1,7 @@
 package com.rooms.ui.zap.home
 
 import android.app.Application
+import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
@@ -54,6 +55,8 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
     var fetchedCustomAssets = false
 
     val uploadStatusData : MutableLiveData<UploadStatus?> = MutableLiveData(null)
+    var fileUri : String? = null
+
 
     fun postZapReaction(zapId: String, reactionId: String) {
         scope.launch {
@@ -144,4 +147,4 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
 
 }
 
-data class UploadStatus(val state : WorkInfo.State, val progressPercentage : Int = 0, val zapId: String?)
+data class UploadStatus(val state : WorkInfo.State, val progressPercentage : Int = 0, val zapId: String?, val fileUri : String? = null)

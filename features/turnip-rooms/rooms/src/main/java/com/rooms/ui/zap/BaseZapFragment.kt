@@ -117,7 +117,7 @@ open class BaseZapFragment : BaseNavFragment() {
                             if (isAdded && isResumed) {
                                 homeZapSharedViewModel.getZapStatusForId(data._id)
                             }
-                        },2000)
+                        },500)
                     }
                 }
 
@@ -233,7 +233,8 @@ open class BaseZapFragment : BaseNavFragment() {
                     val progress = workInfo.progress
                     val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
                     val postedZapID = progress.getString(UploadZapWorker.POSTED_ZAP_ID)
-                    homeZapSharedViewModel.updateUploadState(UploadStatus(workInfo.state,value,postedZapID))
+                    val uri = progress.getString(UploadZapWorker.FILE_URI) ?: workInfo.outputData.getString(UploadZapWorker.FILE_URI)
+                    homeZapSharedViewModel.updateUploadState(UploadStatus(workInfo.state,value,postedZapID,fileUri = uri))
                 }
             }
         workManager.enqueue(workRequest)

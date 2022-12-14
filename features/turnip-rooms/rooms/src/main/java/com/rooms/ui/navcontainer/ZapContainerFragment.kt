@@ -1,6 +1,7 @@
 package com.rooms.ui.navcontainer
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -17,6 +18,7 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.example.rooms_ui.R
+import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.BaseZapFragment.Companion.WORKER_TAG
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.ui.zap.home.UploadStatus
@@ -25,12 +27,12 @@ import gg.turnip.streamer.data.InAppAction
 import gg.turnip.streamer.utils.Constants
 import kotlinx.android.synthetic.main.fragment_zap_container.*
 
-class ZapContainerFragment(val feedType: ZapFeedType, val startDestination:StartDestination) : Fragment() {
+class ZapContainerFragment(val feedType: ZapFeedType, val startDestination: StartDestination) :
+    Fragment() {
 
     private var navController: NavController? = null
     var navHostFragment: NavHostFragment? = null
     val homeZapSharedViewModel: HomeZapSharedViewModel by viewModels(ownerProducer = {requireActivity()})
-
 
     constructor() : this(ZapFeedType.HOME, StartDestination.DEFAULT)
 
@@ -45,17 +47,17 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination:Start
         val navGraph = navInflater?.inflate(R.navigation.zap_container_nav_graph).also {
             it?.setStartDestination(R.id.homeAllZapListFragment)
         }
-        when(startDestination){
+        when (startDestination) {
             StartDestination.DEFAULT -> {
-                navGraph?.setStartDestination( R.id.homeAllZapListFragment)
+                navGraph?.setStartDestination(R.id.homeAllZapListFragment)
             }
-            StartDestination.NOTIFICATION->{
-                navGraph?.setStartDestination( R.id.inAppNotifications)
+            StartDestination.NOTIFICATION -> {
+                navGraph?.setStartDestination(R.id.inAppNotifications)
 
             }
         }
         navController = navHostFragment?.navController
-        navController?.setGraph(navGraph!!,null)
+        navController?.setGraph(navGraph!!, null)
         wireNavControllerListener(navController)
         return view
     }
@@ -68,35 +70,43 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination:Start
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-            homeZapSharedViewModel.uploadStatusData.observe(viewLifecycleOwner) { uploadStatus ->
-                updateUploadStatusView(uploadStatus)
-            }
+        homeZapSharedViewModel.uploadStatusData.observe(viewLifecycleOwner) { uploadStatus ->
+            updateUploadStatusView(uploadStatus)
+        }
         cancel_button.setOnClickListener {
             WorkManager.getInstance(requireContext()).cancelAllWorkByTag(WORKER_TAG)
         }
+
+        retry_button.setOnClickListener {
+            homeZapSharedViewModel.fileUri?.let {
+                restartUpload(Uri.parse(it))
+            }
+        }
+    }
+
+    private fun restartUpload(fileUri: Uri) {
+        (navHostFragment?.childFragmentManager?.fragments?.get(0) as? BaseZapFragment?)?.onImageSelected(fileUri)
     }
 
     private fun updateUploadStatusView(uploadStatus: UploadStatus?) {
         Log.d(TAG, "updateUploadStatusView: $uploadStatus ")
-        if (uploadStatus == null) {
+        upload_success_view.visibility = View.GONE
+        upload_progress_view.visibility = View.GONE
+        upload_failed_view.visibility = View.GONE
+        if (uploadStatus == null || uploadStatus.state == WorkInfo.State.CANCELLED) {
             zap_container_view.visibility = View.GONE
-            upload_success_view.visibility = View.GONE
-            upload_progress_view.visibility = View.GONE
-            upload_failed_view.visibility = View.GONE
         } else if (uploadStatus.state == WorkInfo.State.RUNNING) {
             zap_container_view.visibility = View.VISIBLE
             upload_progress_view.visibility = View.VISIBLE
             if (upload_seekbar.progress < uploadStatus.progressPercentage) {
                 upload_seekbar.progress = uploadStatus.progressPercentage
             }
-        } else if (uploadStatus.state == WorkInfo.State.CANCELLED) {
-            Toast.makeText(requireContext(), getString(R.string.error), Toast.LENGTH_SHORT).show()
+        } else if (uploadStatus.state == WorkInfo.State.FAILED) {
+            homeZapSharedViewModel.fileUri = uploadStatus.fileUri
             upload_failed_view.visibility = View.VISIBLE
-            upload_progress_view.visibility = View.GONE
             upload_seekbar.progress = 0
         } else if (uploadStatus.state == WorkInfo.State.SUCCEEDED) {
             upload_success_view.visibility = View.VISIBLE
-            upload_progress_view.visibility = View.GONE
             upload_seekbar.progress = 0
         }
     }
@@ -136,9 +146,11 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination:Start
         navController?.addOnDestinationChangedListener { controller, destination, arguments ->
             when (destination.id) {
                 R.id.homeAllZapListFragment, R.id.inAppNotifications -> {
-                    if(navHostFragment?.childFragmentManager?.fragments?.isNotEmpty() == true) {
+                    if (navHostFragment?.childFragmentManager?.fragments?.isNotEmpty() == true) {
                         if (navHostFragment?.childFragmentManager?.fragments?.get(0)?.isVisible == true)
-                            (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(true)
+                            (requireActivity() as TurnipActivity).toggleBottomNavigationViewVisibility(
+                                true
+                            )
                     }
                 }
                 else -> {
@@ -157,17 +169,21 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination:Start
 
     companion object {
         const val FEED_TYPE = "feed_type"
+
         enum class ZapFeedType {
             EXPLORE,
             HOME,
             PROFILE
         }
+
         enum class StartDestination {
             DEFAULT,
             NOTIFICATION,
         }
 
-        fun getInstance(feedType: ZapFeedType,startDestination: StartDestination) = ZapContainerFragment(feedType,startDestination)
-        const val TAG ="ZapContainerFragment"
+        fun getInstance(feedType: ZapFeedType, startDestination: StartDestination) =
+            ZapContainerFragment(feedType, startDestination)
+
+        const val TAG = "ZapContainerFragment"
     }
 }

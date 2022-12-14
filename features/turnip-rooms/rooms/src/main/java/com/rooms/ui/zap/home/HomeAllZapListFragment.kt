@@ -126,10 +126,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
 
     override fun onZapUploaded(postedZap: ZapDetails) {
-        zapPostedContainer.visibility = View.VISIBLE
-        Handler(Looper.getMainLooper()).postDelayed({
-            zapPostedContainer?.visibility = View.GONE
-        }, 3000)
+//        zapPostedContainer.visibility = View.VISIBLE
+//        Handler(Looper.getMainLooper()).postDelayed({
+//            zapPostedContainer?.visibility = View.GONE
+//        }, 3000)
         //forceRefresh = true
 
         adapter?.onZapUploaded(postedZap)

@@ -20,7 +20,6 @@ import com.rooms.util.RoomMediaUtil
 import com.rooms.worker.FileDownloadWorker
 import gg.turnip.streamer.network.remote.ResponseHandler
 import kotlinx.coroutines.*
-import retrofit2.await
 import java.io.File
 
 
@@ -36,6 +35,7 @@ class UploadZapWorker(
         const val TAG = "UploadZapWorker"
         const val ARG_PROGRESS = "zap_upload_progress"
         const val POSTED_ZAP_ID = "posted_zap_id"
+        const val FILE_URI = "file_uri"
         const val ARG_WORK_TYPE = "work_type"
         const val CLUB_ID = "club_id"
         const val PARENT_ZAP_ID = "parent_zap_id"
@@ -56,7 +56,7 @@ class UploadZapWorker(
     private val notificationManager = appContext.getSystemService(NotificationManager::class.java)
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
 
-    var retryAttempts = 3
+    var retryAttempts = 2
 
     val getUploadUrlForzap: LiveData<ZapImageUploadUrlResponse>
         get() = _getUploadUrlForzap
@@ -112,18 +112,18 @@ class UploadZapWorker(
                 ).handleResponse(context)?.data
 
                 if (response == null) {
-                    if (retryAttempts > 0) {
+                    if (retryAttempts > 0 && isStopped.not()) {
                         retryAttempts--
-                        return Result.retry()
+                        return getUploadUrlForZap(context, zapBackUploadRequest)
                     } else {
-                        return Result.failure()
+                        return getFailureResultData()
                     }
                 } else {
                     postUploadStatus(FETCH_URL_WEIGHTAGE)
                 }
 
                 if (isStopped) {
-                    return Result.failure()
+                    return getFailureResultData()
                 }
 
                 val postResponse : Result = if (workType == POST_ZAP_BACK) {
@@ -150,8 +150,8 @@ class UploadZapWorker(
                     )
                 }
 
-                if (isStopped || postResponse == Result.failure()) {
-                    return Result.failure()
+                if (isStopped || postResponse == getFailureResultData()) {
+                    return getFailureResultData()
                 }
 
                 return uploadImage(
@@ -164,7 +164,7 @@ class UploadZapWorker(
         } catch (e: Exception) {
             Log.d(TAG, "${e.message}")
         }
-        return Result.failure()
+        return getFailureResultData()
     }
 
     private suspend fun postZapBack(postZapBackRequest: PostZapBackRequest, context: Context) : Result{
@@ -187,7 +187,7 @@ class UploadZapWorker(
                 retryAttempts--
                 postZapBack(postZapBackRequest,context)
             } else {
-                Result.failure()
+                getFailureResultData()
             }
         }
 
@@ -209,11 +209,13 @@ class UploadZapWorker(
                 retryAttempts--
                 postNewZap(postNewZapRequest,context)
             } else {
-                Result.failure()
+                getFailureResultData()
             }
         }
 
     }
+
+    private fun getFailureResultData() = Result.failure(workDataOf(ARG_PROGRESS to 0, FILE_URI to fileUri))
 
     suspend fun postUploadStatus(completion: Int) {
         finalWorkUpdate = workDataOf(ARG_PROGRESS to completion, POSTED_ZAP_ID to zapId)
@@ -223,6 +225,7 @@ class UploadZapWorker(
     }
 
     suspend fun uploadImage(uploadUrl: String, imageFile: File, context: Context) : Result {
+        var success = true
          repository.uploadImage(
             uploadUrl,
             NewProgressRequestBody(
@@ -239,14 +242,16 @@ class UploadZapWorker(
                     }
 
                     override fun onError() {
+                        success = false
                     }
 
                     override fun onFinish() {
+                        success = false
                     }
 
                 })
         )
-        return Result.success(workDataOf(ARG_PROGRESS to 100, POSTED_ZAP_ID to zapId))
+        return if (success) Result.success(workDataOf( POSTED_ZAP_ID to zapId)) else getFailureResultData()
     }
 
     fun getRequestBodyForZapUpload(

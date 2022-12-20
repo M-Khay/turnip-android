@@ -93,9 +93,9 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination: Star
         upload_success_view.visibility = View.GONE
         upload_progress_view.visibility = View.GONE
         upload_failed_view.visibility = View.GONE
-        if (uploadStatus == null || uploadStatus.state == WorkInfo.State.CANCELLED) {
+        if (uploadStatus == null || uploadStatus.state == WorkInfo.State.CANCELLED ) {
             zap_container_view.visibility = View.GONE
-        } else if (uploadStatus.state == WorkInfo.State.RUNNING) {
+        } else if (uploadStatus.state == WorkInfo.State.RUNNING|| uploadStatus.state == WorkInfo.State.ENQUEUED) {
             zap_container_view.visibility = View.VISIBLE
             upload_progress_view.visibility = View.VISIBLE
             if (upload_seekbar.progress < uploadStatus.progressPercentage) {

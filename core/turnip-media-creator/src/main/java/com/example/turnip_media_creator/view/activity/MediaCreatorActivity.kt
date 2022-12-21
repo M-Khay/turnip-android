@@ -1,6 +1,5 @@
 package com.example.turnip_media_creator.view.activity
 
-import android.app.Activity
 import android.content.Intent
 import android.database.Cursor
 import android.net.Uri
@@ -8,15 +7,15 @@ import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
+import androidx.fragment.app.FragmentActivity
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
+import com.example.turnip_media_creator.data.ImglyConfigManager
 import com.example.turnip_media_creator.view.AssetUtil.configureOverlay
-import com.example.turnip_media_creator.view.AssetUtil.getTurnipCustomStickers
+import com.example.turnip_media_creator.view.fragment.TurnipCustomStickersFragment
 import com.example.turnip_media_creator.view.getFilterPackWithoutFolders
 import com.example.turnip_media_creator.view.getFonts
 import com.example.turnip_media_creator.view.getToolsList
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import ly.img.android.pesdk.PhotoEditorSettingsList
 import ly.img.android.pesdk.assets.font.basic.FontPackBasic
 import ly.img.android.pesdk.assets.sticker.emoticons.StickerPackEmoticons
@@ -27,18 +26,23 @@ import ly.img.android.pesdk.backend.model.EditorSDKResult
 import ly.img.android.pesdk.backend.model.config.CropAspectAsset
 import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
 import ly.img.android.pesdk.ui.activity.CameraPreviewBuilder
-import ly.img.android.pesdk.ui.model.state.*
-import ly.img.android.pesdk.ui.panels.item.*
+import ly.img.android.pesdk.ui.model.state.UiConfigFilter
+import ly.img.android.pesdk.ui.model.state.UiConfigMainMenu
+import ly.img.android.pesdk.ui.model.state.UiConfigSticker
+import ly.img.android.pesdk.ui.model.state.UiConfigText
+import ly.img.android.pesdk.ui.panels.item.CustomStickerCategoryItem
 import ly.img.android.pesdk.ui.utils.PermissionRequest
 import java.lang.reflect.Type
 
-const val STICKERS = "stickers"
-const val OVERLAYS = "overlays"
 
-class MediaCreatorActivity : Activity(), PermissionRequest.Response {
+class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
     // Important permission request for Android 6.0 and above, don't forget to add this!
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<String>,
+        grantResults: IntArray
+    ) {
         PermissionRequest.onRequestPermissionsResult(requestCode, permissions, grantResults)
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
     }
@@ -49,6 +53,7 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
         /* TODO: The Permission was rejected by the user. The Editor was not opened,
          * Show a hint to the user and try again. */
     }
+
 
     // Create a empty new SettingsList and apply the changes on this reference.
     // If you have included our asset Packs and you want to use our default UI you also need to add them to the UI config,
@@ -92,29 +97,43 @@ class MediaCreatorActivity : Activity(), PermissionRequest.Response {
     }
 
     private fun configureZapOverlays(settings: PhotoEditorSettingsList) {
-
-        val overlayString = intent.getStringExtra(OVERLAYS)
-        val listType: Type = object : TypeToken<List<CustomZapAsset?>?>() {}.type
-        val overlays : List<CustomZapAsset> =  Gson().fromJson(overlayString,listType)
-        configureOverlay(settings,overlays)
+        ImglyConfigManager.overlays?.let {
+            configureOverlay(settings, it)
+        }
     }
+
+    var stickers: List<CustomZapAsset>? = null
 
     private fun configureStickers(settings: PhotoEditorSettingsList) {
 
-        val stickerString = intent.getStringExtra(STICKERS)
-        val listType: Type = object : TypeToken<List<CustomZapAsset?>?>() {}.type
-        val stickers : List<CustomZapAsset> =  Gson().fromJson(stickerString,listType)
-
-        val customStickerCategory = StickerCategoryItem(
-            "custom_sticker_category",
-            "Custom",
-            ImageSource.create(R.drawable.sticker_icon),
-            getTurnipCustomStickers(settings,stickers))
-
+//        val customStickerCategory = StickerCategoryItem(
+//            "custom_sticker_category",
+//            "Custom",
+//            ImageSource.create(R.drawable.sticker_icon),
+//            getTurnipCustomStickers(settings,stickers))
+//
+//        settings.configure<UiConfigSticker> {
+//            it.setStickerLists(PersonalStickerAddItem(),customStickerCategory)
+//        }
         settings.configure<UiConfigSticker> {
-            it.setStickerLists(PersonalStickerAddItem(),customStickerCategory)
+
+            it.setStickerLists(
+                CustomStickerCategoryItem(
+                    "turnip_sticker_category",
+                    TurnipCustomStickersFragment::class.java,
+                    "Turnip Custom Stickers",
+                    ImageSource.create(R.drawable.sticker_icon)
+                )
+            )
+//
+//            it.optionList.set(it.optionList.filter { item ->
+//                item.id == StickerOptionToolPanel.OPTION_REPLACE
+//                        || item.id == StickerOptionToolPanel.OPTION_COLOR_COLORIZED
+//                        || item.id == StickerOptionToolPanel.OPTION_DURATION
+//            })
         }
     }
+
 
 
     override fun onStart() {

@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.databinding.DataBindingUtil;
 import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.rooms_ui.R;
 import com.example.rooms_ui.databinding.ViewZapEmojiReactionListBinding;
@@ -21,7 +22,8 @@ import gg.turnip.chat.ui.interfaces.OnItemLongClickListener;
 public class ZapEmojiReactionListView extends FrameLayout {
     private ViewZapEmojiReactionListBinding binding;
     private ZapEmojiReactionListAdapter adapter;
-    private GridLayoutManager layoutManager;
+    private GridLayoutManager gridLayoutManager;
+    private LinearLayoutManager linearLayoutManager;
     private  int MAX_SPAN_SIZE = 5;
     private ZapEventTrackerHelper zapEventTrackerHelper;
 
@@ -40,8 +42,7 @@ public class ZapEmojiReactionListView extends FrameLayout {
 
     private void init() {
         binding = DataBindingUtil.inflate(LayoutInflater.from(getContext()), R.layout.view_zap_emoji_reaction_list, this, true);
-        layoutManager = new GridLayoutManager(getContext(), MAX_SPAN_SIZE);
-        binding.rvEmojiReactionList.setLayoutManager(layoutManager);
+
         zapEventTrackerHelper = new ZapEventTrackerHelper(getContext());
 //        layoutManager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
 //            @Override
@@ -60,21 +61,33 @@ public class ZapEmojiReactionListView extends FrameLayout {
         binding.rvEmojiReactionList.setAdapter(adapter);
     }
 
-    public void setReactionList(ZapReactions zapReactions) {
+    public void setReactionList(ZapReactions zapReactions,REACTION_LIST_STYLE listStyle) {
         if (adapter != null) {
+            resetSpanSize(listStyle);
             adapter.setReactionList(zapReactions);
-            resetSpanSize();
         }
     }
 
     public void setMaxSpanSize(int spanSize){
         MAX_SPAN_SIZE = spanSize;
     }
-    private void resetSpanSize() {
-        int itemSize = adapter.getItemCount();
-        if (itemSize > 0) {
-            layoutManager.setSpanCount(Math.min(itemSize, MAX_SPAN_SIZE));
+    private void resetSpanSize(REACTION_LIST_STYLE listStyle) {
+        switch (listStyle){
+            case GRID:
+                gridLayoutManager = new GridLayoutManager(getContext(), MAX_SPAN_SIZE);
+                binding.rvEmojiReactionList.setLayoutManager(gridLayoutManager);
+                int itemSize = adapter.getItemCount();
+                if (itemSize > 0) {
+                    gridLayoutManager.setSpanCount(Math.min(itemSize, MAX_SPAN_SIZE));
+                }
+
+                break;
+            case HORIZONTAL:
+                linearLayoutManager = new LinearLayoutManager(getContext(), LinearLayoutManager.HORIZONTAL,false);
+                binding.rvEmojiReactionList.setLayoutManager(linearLayoutManager);
+                break;
         }
+
     }
 
     public void setEmojiReactionClickListener(@Nullable OnItemClickListener<String> emojiReactionClickListener) {
@@ -128,7 +141,7 @@ public class ZapEmojiReactionListView extends FrameLayout {
 
     public void refresh() {
         if (adapter != null) {
-            resetSpanSize();
+            resetSpanSize(REACTION_LIST_STYLE.HORIZONTAL);
             adapter.notifyDataSetChanged();
         }
     }
@@ -155,5 +168,10 @@ public class ZapEmojiReactionListView extends FrameLayout {
 
     public ViewZapEmojiReactionListBinding getBinding() {
         return binding;
+    }
+
+    public enum REACTION_LIST_STYLE{
+        HORIZONTAL,
+        GRID
     }
 }

@@ -311,7 +311,7 @@
 
                     <TextView
                         android:id="@+id/tvInternalAudioSlider"
-                        style="@style/Rubik12spWhiteNormal"
+                        style="@style/Rubik12spWhiteMedium"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_below="@id/tvInternalAudioDesc"

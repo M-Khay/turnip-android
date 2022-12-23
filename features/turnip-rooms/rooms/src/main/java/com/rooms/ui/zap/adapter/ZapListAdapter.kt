@@ -30,11 +30,6 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
 
 //  private val zapReactionsDataMap: MutableMap<String, ZapReactionsData> = mutableMapOf()
 
-    var zapRecyclerView: RecyclerView? = null
-    override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
-        super.onAttachedToRecyclerView(recyclerView)
-        zapRecyclerView = recyclerView
-    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ZapBaseViewHolder {
         val inflater = LayoutInflater.from(parent.context)
@@ -153,15 +148,10 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
             when (payloads[0]) {
                 VIEW_UPDATE_TPYE.REACTIONS_ON_ZAP_BACK -> {
                     (holderOriginal).updateReactionList(
-                        zapList.elementAt(
-                            position
-                        )
-                    )
+                        zapList.elementAt(position))
                 }
                 VIEW_UPDATE_TPYE.REACTIONS_ON_ORIGINAL_ZAP -> {
-                    (holderOriginal).updateReactionList(
-                        zapList.elementAt(position)
-                    )
+                    (holderOriginal).updateReactionList(zapList.elementAt(position))
                 }
             }
         } else {
@@ -178,29 +168,28 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
                         val userReactionId: String? =
                             getItem(zapPosition)?.reactions?.userReaction?.reactionId
                         if (userReactionId != reactionKey) {
+                            if (zapPosition != RecyclerView.NO_POSITION) {
+                                if (holderOriginal is TurnipZapBackViewHolder) {
+                                    this.zapReactionClickListener?.onZapReactionClick(
+                                        view,
+                                        reactionPosition,
+                                        (holderOriginal as TurnipZapBackViewHolder).getCurrentlyFocusedZapOnCorousal()!!,
+                                        reactionKey
+                                    )
+                                } else {
+                                    this.zapReactionClickListener?.onZapReactionClick(
+                                        view,
+                                        reactionPosition,
+                                        getItem(zapPosition),
+                                        reactionKey
+                                    )
+                                }
+                            }
                             holderOriginal.playReactionAnimation(
                                 reactionKey,
                                 view,
                                 reactionPosition
-                            ) { view, reactionPosition, reactionKey ->
-                                if (zapPosition != RecyclerView.NO_POSITION) {
-                                    if (holderOriginal is TurnipZapBackViewHolder) {
-                                        this.zapReactionClickListener?.onZapReactionClick(
-                                            view,
-                                            reactionPosition,
-                                            (holderOriginal as TurnipZapBackViewHolder).getCurrentlyFocusedZapOnCorousal()!!,
-                                            reactionKey
-                                        )
-                                    } else {
-                                        this.zapReactionClickListener?.onZapReactionClick(
-                                            view,
-                                            reactionPosition,
-                                            getItem(zapPosition),
-                                            reactionKey
-                                        )
-                                    }
-                                }
-                            }
+                            )
                             return@setEmojiReaction
                         }
 
@@ -323,23 +312,14 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
     }
 
     fun updateReactionOnZap(zap: ZapDetails) {
-//        if (zap is ParentZapDetails) {
-//            val index = zapList.indexOfFirst { it._id == zap._id }
-//            if (index > -1) {
-//                zapList.elementAt(index).reactions = zap.reactions
-//                notifyItemChanged(index,VIEW_UPDATE_TPYE.REACTIONS)
-//            }
-//        } else {
         zapList.forEachIndexed { index, item ->
             if (item is ZapBackDetails) {
                 if (item._id == zap._id) {
                     item.reactions = zap.reactions
-//                        (zapRecyclerView?.findViewHolderForAdapterPosition(index) as  TurnipZapBackViewHolder).updateReactionList(zap.reactions!!)
                     notifyItemChanged(index, VIEW_UPDATE_TPYE.REACTIONS_ON_ZAP_BACK)
                 }
                 item.parents.forEachIndexed { innerIndex, innerItem ->
                     if (innerItem._id == zap._id) {
-//                        (zapRecyclerView?.findViewHolderForAdapterPosition(index) as  TurnipZapBackViewHolder).updateReactionList(zap.reactions!!)
                         innerItem.reactions = zap.reactions
                         notifyItemChanged(index, VIEW_UPDATE_TPYE.REACTIONS_ON_ZAP_BACK)
                     }
@@ -416,6 +396,8 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
             }
 
     }
+
+
 
     companion object {
         const val TAG = "ZapListAdapter"

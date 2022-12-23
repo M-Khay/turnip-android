@@ -38,7 +38,6 @@ class GrandParentZapViewHolder(viewDataBinding: ViewDataBinding) :
         reactionId: String,
         view: View,
         reactionPosition: Int,
-        reactionClickListener: OnItemClickListener<String>
     ) {
         TODO("Not yet implemented")
     }

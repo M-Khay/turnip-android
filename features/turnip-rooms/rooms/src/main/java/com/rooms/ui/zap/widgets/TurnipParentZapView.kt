@@ -26,6 +26,7 @@ import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.database.DataSnapshot
 import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.zap.adapter.ZapContentType
 import com.rooms.util.DateTimeUtil
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
@@ -138,7 +139,7 @@ class TurnipParentZapView @JvmOverloads constructor(
 //            binding.imageOriginalZap.visibility = View.GONE
             binding.zapContainer.visibility = View.GONE
 //            binding.ThumbnailImageOriginalZapView.visibility = View.GONE
-            binding.mediaContainer.visibility = View.GONE
+//            binding.mediaContainer.visibility = View.GONE
             binding.zapBack.visibility = View.GONE
         } else {
             binding.zapBack.visibility = View.VISIBLE
@@ -158,17 +159,17 @@ class TurnipParentZapView @JvmOverloads constructor(
                                 )
                         )
                         .into(binding.imageOriginalZap)
-                    binding.ThumbnailImageOriginalZapView.visibility = View.GONE
-                    binding.mediaContainer.visibility = View.GONE
+//                    binding.ThumbnailImageOriginalZapView.visibility = View.GONE
+//                    binding.mediaContainer.visibility = View.GONE
                     binding.imageOriginalZap.visibility = View.VISIBLE
                 }
                 ZapContentType.VIDEO.value -> {
-                    binding.ThumbnailImageOriginalZapView.visibility = View.VISIBLE
-                    Glide.with(context).load(zapDetails.fileUrl)
-                        .transform(CenterCrop(), RoundedCorners(ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS))
-                        .into(binding.ThumbnailImageOriginalZapView)
-                    binding.mediaContainer.visibility = View.GONE
-                    binding.ThumbnailImageOriginalZapView.visibility = View.VISIBLE
+//                    binding.ThumbnailImageOriginalZapView.visibility = View.VISIBLE
+//                    Glide.with(context).load(zapDetails.fileUrl)
+//                        .transform(CenterCrop(), RoundedCorners(ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS))
+//                        .into(binding.ThumbnailImageOriginalZapView)
+//                    binding.mediaContainer.visibility = View.GONE
+//                    binding.ThumbnailImageOriginalZapView.visibility = View.VISIBLE
                     binding.imageOriginalZap.visibility = View.GONE
                 }
             }
@@ -218,15 +219,15 @@ class TurnipParentZapView @JvmOverloads constructor(
 
     fun removeVideoView(playerView: PlayerView) {
         originalZapVideoPlayer?.removeListener(originalPlayerEventListener)
-        binding.mediaContainer.removeView(playerView)
-        binding.mediaContainer.visibility = View.GONE
-        binding.ThumbnailImageOriginalZapView.visibility = View.VISIBLE
+//        binding.mediaContainer.removeView(playerView)
+//        binding.mediaContainer.visibility = View.GONE
+//        binding.ThumbnailImageOriginalZapView.visibility = View.VISIBLE
     }
 
 
     fun addVideoView(playerView: PlayerView, videoPlayer: SimpleExoPlayer) {
         originalZapVideoPlayer = videoPlayer
-        binding.mediaContainer.addView(playerView)
+//        binding.mediaContainer.addView(playerView)
         playerView.player = originalZapVideoPlayer
         val dataSourceFactory =
             DefaultDataSourceFactory(this.context, "sample")
@@ -247,12 +248,12 @@ class TurnipParentZapView @JvmOverloads constructor(
 
     fun startShowingVideo() {
         if (parentZapDetails?.contentType == "video") {
-            binding.mediaContainer.visibility = View.VISIBLE
-            binding.ThumbnailImageOriginalZapView.visibility = View.GONE
+//            binding.mediaContainer.visibility = View.VISIBLE
+//            binding.ThumbnailImageOriginalZapView.visibility = View.GONE
         } else {
-            binding.mediaContainer.visibility = View.GONE
+//            binding.mediaContainer.visibility = View.GONE
             binding.imageOriginalZap.visibility = View.VISIBLE
-            binding.ThumbnailImageOriginalZapView.visibility = View.GONE
+//            binding.ThumbnailImageOriginalZapView.visibility = View.GONE
         }
     }
 
@@ -263,7 +264,7 @@ class TurnipParentZapView @JvmOverloads constructor(
     fun toggleAllReactionsList(zapReactionClickListener: OnItemClickListener<String>) {
         if (binding.rvAllEmojiReactionList.visibility == View.VISIBLE) {
             binding.rvAllEmojiReactionList.visibility = View.GONE
-            binding.allReactionListContainer.visibility = View.GONE
+            binding.rvAllEmojiReactionListBackground.visibility = View.GONE
 
         } else {
             val allReactionsCount =
@@ -275,9 +276,9 @@ class TurnipParentZapView @JvmOverloads constructor(
             zapReactions.topReactions = zapAllReactions.toMutableList()
             this.zapReactionClickListener = zapReactionClickListener
             binding.rvAllEmojiReactionList.setMaxSpanSize(3)
-            binding.rvAllEmojiReactionList.setReactionList(zapReactions)
+            binding.rvAllEmojiReactionList.setReactionList(zapReactions, ZapEmojiReactionListView.REACTION_LIST_STYLE.GRID)
             binding.rvAllEmojiReactionList.visibility = View.VISIBLE
-            binding.allReactionListContainer.visibility = View.VISIBLE
+            binding.rvAllEmojiReactionListBackground.visibility = View.VISIBLE
             binding.rvAllEmojiReactionList.setEmojiReactionClickListener(reactionClickListener)
             binding.rvAllEmojiReactionList.setReactionViewType(EmojiReactionListAdapter.VIEW_ZAP_ALL_EMOJI_REACTION)
         }
@@ -286,7 +287,7 @@ class TurnipParentZapView @JvmOverloads constructor(
     val reactionClickListener =
         OnItemClickListener<String> { view, position, reactionId ->
             binding.rvAllEmojiReactionList.visibility = View.GONE
-            binding.allReactionListContainer.visibility = View.GONE
+            binding.rvAllEmojiReactionListBackground.visibility = View.GONE
             zapReactionClickListener?.onItemClick(view, position, reactionId)
         }
 
@@ -294,7 +295,6 @@ class TurnipParentZapView @JvmOverloads constructor(
         reactionId: String,
         view: View,
         position: Int,
-        onReactionClickListener: OnItemClickListener<String>
     ) {
         val zapReactionInfo = ZapReactionUtil.ZapReactionMap[reactionId]
         zapReactionInfo?.let {
@@ -309,7 +309,6 @@ class TurnipParentZapView @JvmOverloads constructor(
                 override fun onAnimationEnd(animation: Animator) {
                     binding.reactionLottieAnimationView.visibility = View.GONE
                     binding.reactionLottieAnimationView.removeAllAnimatorListeners()
-                    onReactionClickListener.onItemClick(view, position, reactionId)
                 }
 
                 override fun onAnimationCancel(animation: Animator) {
@@ -323,7 +322,7 @@ class TurnipParentZapView @JvmOverloads constructor(
     fun closeAllOpenFloatingViews() {
         binding.deleteZapContainer.visibility = View.GONE
         binding.rvAllEmojiReactionList.visibility = View.GONE
-        binding.allReactionListContainer.visibility = View.GONE
+        binding.rvAllEmojiReactionListBackground.visibility = View.GONE
     }
 
 }

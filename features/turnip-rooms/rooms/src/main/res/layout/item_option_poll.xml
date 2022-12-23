@@ -12,7 +12,7 @@
         android:id="@+id/option_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        style="@style/Rubik12spWhiteNormal"
+        style="@style/Rubik12spWhiteMedium"
         android:lineHeight="@dimen/sixteen_dp"
         android:gravity="center"
         tools:text="Random text"

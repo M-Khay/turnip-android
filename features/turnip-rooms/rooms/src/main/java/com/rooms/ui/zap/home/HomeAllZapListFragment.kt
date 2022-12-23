@@ -50,6 +50,9 @@ import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
 import okhttp3.ResponseBody
 
 class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
+
+    val homeZapViewModel: HomeZapSharedViewModel by viewModels()
+
     private var rvZapLayoutManager: PreCachingLayoutManager? = null
 
     val allZapListViewMode: HomeAllZapListViewModel by viewModels()
@@ -114,8 +117,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
         wireObserver()
         wireListener()
-        rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ZAPBACK.value, 0)
-        rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ORIGINAL.value, 0)
         rvZaps.apply {
             fixSwipeToRefresh(zap_list_swipe_container)
         }
@@ -284,8 +285,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     zap_list_swipe_container.isRefreshing = false
                     forceRefresh = false
                     isLoadingMoreZaps = false
-                    rvZaps.pauseAllVideoPlayer()
-                    rvZaps.resetVideoPlayer()
+//                    rvZaps.pauseAllVideoPlayer()
+//                    rvZaps.resetVideoPlayer()
                     val getZapListData = it.data.getContentIfNotHandled()?.data
                     getZapListData?.let {
                         val zapListViewUpdated = (rvZaps.adapter as ZapListAdapter).setFreshZapList(
@@ -320,8 +321,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         allZapListViewMode.nextPageZapList.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ZapListForHome> -> {
-                    rvZaps.pauseAllVideoPlayer()
-                    rvZaps.resetVideoPlayer()
+//                    rvZaps.pauseAllVideoPlayer()
+//                    rvZaps.resetVideoPlayer()
                     (rvZaps.adapter as ZapListAdapter).addNextPageZapList(it.data.data.zaps)
                     allZapListViewMode.setFetchedZapListMeta(
                         it.data.data.zaps.size,
@@ -341,14 +342,14 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             }
         }
 
-        homeZapSharedViewModel.zapReactionResponse.observe(viewLifecycleOwner) {
+        homeZapViewModel.zapReactionResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ZapReactionResponse> -> {
                     (rvZaps.adapter as ZapListAdapter).updateReactionOnZap(it.data.data)
                 }
             }
         }
-        homeZapSharedViewModel.allReactionsOnZapResponse.observe(viewLifecycleOwner) {
+        homeZapViewModel.allReactionsOnZapResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<AllReactionsOnZapResponse> -> {
                     val allUserReactions = ArrayList(it.data.data)
@@ -362,7 +363,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                                 userReactionValue: UsersZapReaction
                             ) {
                                 zapId?.let {
-                                    homeZapSharedViewModel.deleteZapReaction(zapId)
+                                    homeZapViewModel.deleteZapReaction(zapId)
                                 }
                             }
 
@@ -370,18 +371,13 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                                 openProfile(profileId)
                             }
                         }).show(childFragmentManager, tag)
-                    homeZapSharedViewModel._allReactionsOnZapResponse.value = null
+                    homeZapViewModel._allReactionsOnZapResponse.value = null
                     selectedZapId = null
                 }
             }
         }
     }
 
-    override fun onPause() {
-        super.onPause()
-        rvZaps.pauseAllVideoPlayer()
-        rvZaps.resetVideoPlayer()
-    }
 
     override fun onDestroyView() {
         super.onDestroyView()
@@ -389,10 +385,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         UserStateManager.removeAppStateListener(this)
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        rvZaps?.releasePlayer()
-    }
+
 
     private val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
@@ -451,9 +444,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                         position,
                         reactionKey
                     )
-                    homeZapSharedViewModel.postZapReaction(data._id, reactionKey)
+                    homeZapViewModel.postZapReaction(data._id, reactionKey)
                 } else {
-                    homeZapSharedViewModel.deleteZapReaction(data._id)
+                    homeZapViewModel.deleteZapReaction(data._id)
                 }
             } else {
                 initiateLogin(false)
@@ -472,7 +465,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             // remove this selectedZapId and rather get this in the api response
             if (AuthUtils.isUserLoggedIn()) {
                 selectedZapId = data._id
-                homeZapSharedViewModel.getAllReactionsOnZap(data._id)
+                homeZapViewModel.getAllReactionsOnZap(data._id)
                 val feedtype = getFeedType()
                 zapEventTrackerHelper?.trackClickViewZapReaction(
                     data,

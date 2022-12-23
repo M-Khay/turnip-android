@@ -42,7 +42,7 @@
 
         <TextView
             android:id="@+id/messageText"
-            style="@style/Rubik12spWhiteNormal"
+            style="@style/Rubik12spWhiteMedium"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/four_dp"

@@ -247,18 +247,6 @@ open class AllZapListFragment : BaseZapFragment() {
     }
 
 
-    override fun onPause() {
-        super.onPause()
-        rvZaps.resetVideoPlayer()
-        rvZaps.pauseAllVideoPlayer()
-    }
-
-
-    override fun onDestroy() {
-        super.onDestroy()
-        rvZaps?.releasePlayer()
-    }
-
     private val clubDetailsObserver =
         Observer<StatefulResult<LiveEvent<ClubDetailsResponse>>> { state ->
             when (state) {

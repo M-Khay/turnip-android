@@ -34,6 +34,7 @@ import com.google.android.exoplayer2.ui.PlayerView
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.database.DataSnapshot
 import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.views.carousel.CoverFlow
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.DateTimeUtil
@@ -101,7 +102,7 @@ class TurnipZapbackView @JvmOverloads constructor(
         var width = size.x
         width = (width - 32 * density).toInt()
         val initialZapBackWidth = (width * zapBackWidthToScreenPercent).toInt()
-        zapImageContainer.layoutParams.height =
+        zapBackViewPager.layoutParams.height =
             ((initialZapBackWidth + AudioRoomCommonUtils.dpToPixel(
                 36,
                 context
@@ -126,7 +127,6 @@ class TurnipZapbackView @JvmOverloads constructor(
         }
 
 
-
         CoverFlow.Builder().with(zapBackViewPager)
             .scale(.4f)
             .pagerMargin(resources.getDimensionPixelSize(R.dimen.overlap_pager_margin).toFloat())
@@ -144,29 +144,6 @@ class TurnipZapbackView @JvmOverloads constructor(
         super.onViewAdded(child)
     }
 
-
-    fun slideView(
-        view: View,
-        initialLength: Int,
-        finalLength: Int
-    ) {
-
-        val slideAnimator = ValueAnimator
-            .ofInt(initialLength, finalLength)
-            .setDuration(200);
-
-        slideAnimator.addUpdateListener {
-            val value = it.getAnimatedValue() as Int
-//            view.getLayoutParams().height = value;
-            view.getLayoutParams().width = value;
-            view.requestLayout();
-        }
-
-        val animationSet = AnimatorSet()
-        animationSet.setInterpolator(AccelerateDecelerateInterpolator());
-        animationSet.play(slideAnimator);
-        animationSet.start()
-    }
 
 
     fun addZapBackVideoView(
@@ -381,7 +358,7 @@ class TurnipZapbackView @JvmOverloads constructor(
             zapReactions.topReactions = zapAllReactions.toMutableList()
             this.zapReactionClickListener = zapReactionClickListener
             binding.rvAllEmojiReactionList.setMaxSpanSize(3)
-            binding.rvAllEmojiReactionList.setReactionList(zapReactions)
+            binding.rvAllEmojiReactionList.setReactionList(zapReactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.GRID)
             binding.rvAllEmojiReactionList.visibility = View.VISIBLE
             binding.allReactionListContainer.visibility = View.VISIBLE
             binding.rvAllEmojiReactionList.setEmojiReactionClickListener(reactionClickListener)
@@ -400,7 +377,6 @@ class TurnipZapbackView @JvmOverloads constructor(
         reactionId: String,
         view: View,
         position: Int,
-        onReactionClickListener: OnItemClickListener<String>
     ) {
         val zapReactionInfo = ZapReactionUtil.ZapReactionMap[reactionId]
         zapReactionInfo?.let {
@@ -415,7 +391,6 @@ class TurnipZapbackView @JvmOverloads constructor(
                 override fun onAnimationEnd(animation: Animator) {
                     binding.reactionLottieAnimationView.visibility = View.GONE
                     binding.reactionLottieAnimationView.removeAllAnimatorListeners()
-                    onReactionClickListener.onItemClick(view, position, reactionId)
 
                 }
 
@@ -432,6 +407,7 @@ class TurnipZapbackView @JvmOverloads constructor(
 //        binding.deleteZapContainer.visibility = View.GONE
         binding.rvAllEmojiReactionList.visibility = View.GONE
         binding.allReactionListContainer.visibility = View.GONE
+//        binding.allReactionListContainer.visibility = View.GONE
     }
 
     class MyFragmentPagerAdapter(
@@ -488,7 +464,26 @@ class TurnipZapbackView @JvmOverloads constructor(
                         else {
                             layout.zap_options.visibility = View.GONE
                         }
-                        fetchZapBackCounts(zapBackDetails)
+                        if (zapBackDetails.zapBackCount!! > 0) {
+                            layout.zapBackCount.visibility = View.VISIBLE
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                                layout.zapBackCount.setTextAppearance(R.style.Rubik14spWhiteNormal)
+                            }
+                            layout.zapBackCount.text =
+                                mContext.resources.getString(
+                                    R.string.zapping_this_text,
+                                    zapBackDetails.zapBackCount
+                                )
+
+                            layout.zapBackCount.setCompoundDrawablesWithIntrinsicBounds(
+                                R.drawable.ic_zap_icon_active,
+                                0,
+                                0,
+                                0
+                            )
+
+                        }
+//                        fetchZapBackCounts(zapBackDetails)
 
                     } else {
                         Glide.with(mContext).load(R.drawable.ic_deleted_zap_back)
@@ -534,11 +529,27 @@ class TurnipZapbackView @JvmOverloads constructor(
                                     )
                             )
                             .into(layout.ImageZapBackView)
-                        fetchZapBackCounts(zapBackDetails.parents?.get(finalPosition))
-                        if (zapBackDetails.parents?.get(finalPosition)?.userId == Prefs.getString(
-                                USER_ID
+                        if (zapBackDetails.parents[finalPosition].zapBackCount!! > 0) {
+                            layout.zapBackCount.visibility = View.VISIBLE
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                                layout.zapBackCount.setTextAppearance(R.style.Rubik14spWhiteNormal)
+                            }
+                            layout.zapBackCount.text =
+                                mContext.resources.getString(
+                                    R.string.zapping_this_text,
+                                    zapBackDetails.parents[finalPosition].zapBackCount
+                                )
+
+                            layout.zapBackCount.setCompoundDrawablesWithIntrinsicBounds(
+                                R.drawable.ic_zap_icon_active,
+                                0,
+                                0,
+                                0
                             )
-                        )
+
+                        }
+//                        fetchZapBackCounts(zapBackDetails.parents?.get(finalPosition))
+                        if (zapBackDetails.parents?.get(finalPosition)?.userId == Prefs.getString(USER_ID))
                             layout.zap_options.visibility = View.VISIBLE
                         else {
                             layout.zap_options.visibility = View.GONE
@@ -607,10 +618,11 @@ class TurnipZapbackView @JvmOverloads constructor(
                 }
             }
             layout.zap_options.setOnClickListener {
-                if (layout.deleteZapContainer.visibility == View.VISIBLE) {
-                    layout.deleteZapContainer.visibility = View.GONE
+                val parentLayout  =  getItemAt(container,position)
+                if (parentLayout.deleteZapContainer.visibility == View.VISIBLE) {
+                    parentLayout.deleteZapContainer.visibility = View.GONE
                 } else {
-                    layout.deleteZapContainer.visibility = View.VISIBLE
+                    parentLayout.deleteZapContainer.visibility = View.VISIBLE
                 }
             }
             layout.userImage.setOnClickListener {
@@ -720,7 +732,7 @@ class TurnipZapbackView @JvmOverloads constructor(
             view.ImageZapBackView.layoutParams.width = initialZapBackWidth
             view.ImageZapBackView.layoutParams.height =
                 (initialZapBackWidth * zapBackWidthToHeightRation).toInt()
-            view.ThumbnailImageZapBackView.layoutParams.width = initialZapBackWidth
+//            view.ThumbnailImageZapBackView.layoutParams.width = initialZapBackWidth
 
 //            view.zapBackContainer.layoutParams.height =
 //                (initialZapBackWidth  * zapBackWidthToHeightRation).toInt()
@@ -764,43 +776,6 @@ class TurnipZapbackView @JvmOverloads constructor(
             shapeDrawable.colors = intArrayOf(startColor, endColor)
             this.background = shapeDrawable
         }
-
-        private fun fetchZapBackCounts(data: ZapDetails?) {
-            if (data?.profileId != null && data?._id != null)
-                TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-                    ?.getZapBackCounts(
-                        clubId = data.profileId, zapId = data._id,
-                        zapBackCountOnCompleteListener
-                    )
-        }
-
-        private val zapBackCountOnCompleteListener: OnCompleteListener<DataSnapshot> =
-            OnCompleteListener<DataSnapshot> { zapBackDetails ->
-                try {
-                    zapBackDetails.result?.getValue(ZapBackCountDetails::class.java)?.let { info ->
-                        if (info.zapBackCount > 0) {
-                            layout.zapBackCount.visibility = View.VISIBLE
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                                layout.zapBackCount.setTextAppearance(R.style.Rubik14spWhiteNormal)
-                            }
-                            layout.zapBackCount.text =
-                                mContext.resources.getString(
-                                    R.string.zapping_this_text,
-                                    info.zapBackCount
-                                )
-
-                            layout.zapBackCount.setCompoundDrawablesWithIntrinsicBounds(
-                                R.drawable.ic_zap_icon_active,
-                                0,
-                                0,
-                                0
-                            )
-
-                        }
-                    }
-                } catch (e: java.lang.Exception) {
-                }
-            }
     }
 
 }

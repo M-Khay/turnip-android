@@ -736,6 +736,13 @@
         <item name="android:textSize">@dimen/twelve_sp</item>
         <item name="android:fontFamily">@font/rubik_regular</item>
     </style>
+    <style name="Rubik12spWhiteMedium" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipWhite</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/twelve_sp</item>
+        <item name="android:fontFamily">@font/rubik_medium</item>
+    </style>
  <style name="Rubik10spWhiteNormal" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipWhite</item>
         <item name="android:layout_height">wrap_content</item>

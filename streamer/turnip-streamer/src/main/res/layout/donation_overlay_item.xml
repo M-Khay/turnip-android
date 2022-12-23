@@ -49,7 +49,7 @@
             android:id="@+id/tvUserDetail"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            style="@style/Rubik12spWhiteNormal"
+            style="@style/Rubik12spWhiteMedium"
             android:layout_marginLeft="@dimen/ten_dp"
             android:layout_marginRight="@dimen/ten_dp"
             android:paddingTop="@dimen/four_dp"

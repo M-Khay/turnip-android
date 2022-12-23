@@ -5,6 +5,7 @@
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:orientation="horizontal"
+        android:layout_marginStart="@dimen/four_dp"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         >
@@ -12,9 +13,9 @@
         <TextView
             android:id="@+id/tvEmojiCount"
             android:background="@drawable/background_rounded_corner_gray_black_16dp"
-            style="@style/Rubik12spWhiteNormal"
-            android:layout_width="@dimen/forty_dp"
-            android:layout_height="@dimen/forty_dp"
+            style="@style/Rubik12spWhiteMedium"
+            android:layout_width="@dimen/thirty_six_dp"
+            android:layout_height="@dimen/thirty_two_dp"
             app:layout_constraintTop_toTopOf="parent"
             android:scaleType="fitXY"
             android:textStyle="bold"

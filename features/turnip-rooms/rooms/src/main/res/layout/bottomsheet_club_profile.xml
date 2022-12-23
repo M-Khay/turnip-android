@@ -56,7 +56,7 @@
                 android:id="@+id/disclaimer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                style="@style/Rubik12spWhiteNormal"
+                style="@style/Rubik12spWhiteMedium"
                 android:layout_marginTop="@dimen/twelve_dp"/>
 
         </LinearLayout>

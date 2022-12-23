@@ -26,7 +26,6 @@ class ZapHeaderViewHolder (viewDataBinding: ViewDataBinding) :
         reactionId: String,
         view: View,
         reactionPosition: Int,
-        reactionClickListener: OnItemClickListener<String>
     ) {
         // NA
     }

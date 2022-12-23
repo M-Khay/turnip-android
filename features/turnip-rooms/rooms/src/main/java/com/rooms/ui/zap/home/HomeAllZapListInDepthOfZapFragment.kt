@@ -128,17 +128,8 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
 
 
 
-    override fun onPause() {
-        super.onPause()
-        rvZaps.resetVideoPlayer()
-        rvZaps.pauseAllVideoPlayer()
-    }
 
 
-    override fun onDestroy() {
-        super.onDestroy()
-        rvZaps?.releasePlayer()
-    }
     val zapBackClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             // get upload Urls

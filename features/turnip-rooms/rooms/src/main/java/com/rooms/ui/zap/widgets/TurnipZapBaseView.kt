@@ -32,7 +32,7 @@ abstract class TurnipZapBaseView(
         fun draw(turnipZapBaseView: TurnipZapBaseView, zapDetails: ZapDetails) {
             turnipZapBaseView.drawZap(zapDetails)
         }
-        public const val ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT = 48f
+        public const val ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT = 40f
         public const val ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS = 36
         public const val ZAP_BACK_ROUNDED_CORNER_RADIUS = 32
     }

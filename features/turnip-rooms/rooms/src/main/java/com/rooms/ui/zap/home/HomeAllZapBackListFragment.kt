@@ -269,17 +269,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
     }
 
 
-    override fun onPause() {
-        super.onPause()
-        rvZaps.resetVideoPlayer()
-        rvZaps.pauseAllVideoPlayer()
-    }
 
-
-    override fun onDestroy() {
-        super.onDestroy()
-        rvZaps?.releasePlayer()
-    }
 
     companion object {
 

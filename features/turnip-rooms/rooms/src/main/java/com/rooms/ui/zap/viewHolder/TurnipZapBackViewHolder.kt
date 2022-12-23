@@ -56,13 +56,14 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding) :
         rootView.toggleAllReactionsList(zapReactionClickListener)
     }
 
+
     override fun playReactionAnimation(
         reactionId: String,
         view: View,
         reactionPosition: Int,
-        reactionClickListener: OnItemClickListener<String>
     ) {
-        rootView.playReactionAnimation(reactionId,view,reactionPosition,reactionClickListener)
+
+        rootView.playReactionAnimation(reactionId,view,reactionPosition)
 
     }
 
@@ -75,7 +76,7 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding) :
     ) {
         emojiReactionListView?.setUseMoreButton(true)
         emojiReactionListView?.setShowTotalReactionCount(true)
-        emojiReactionListView?.setReactionList(zapReactions)
+        emojiReactionListView?.setReactionList(zapReactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
         emojiReactionListView?.setEmojiReactionClickListener(zapUserReactionClickListener)
         emojiReactionListView?.setMoreButtonClickListener {
             // if user is not logged In, don't let him open the all reaction list view.
@@ -105,10 +106,10 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding) :
             override fun onPageSelected(position: Int) {
                 lastSelectedItem = position
                 if(position==0){
-                    emojiReactionListView?.setReactionList(zapBackDetails?.reactions)
+                    emojiReactionListView?.setReactionList(zapBackDetails?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
                 }else{
                     var finalPosition = position - 1
-                    emojiReactionListView?.setReactionList(zapBackDetails?.parents?.get(finalPosition)?.reactions)
+                    emojiReactionListView?.setReactionList(zapBackDetails?.parents?.get(finalPosition)?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
                 }
             }
 
@@ -167,10 +168,10 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding) :
         this.zapBackDetails = zapBackDetails as ZapBackDetails
         var finalPosition = lastSelectedItem
         if(lastSelectedItem==0){
-            emojiReactionListView?.setReactionList(zapBackDetails?.reactions)
+            emojiReactionListView?.setReactionList(zapBackDetails?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
         }else {
             finalPosition -= 1
-            emojiReactionListView?.setReactionList(zapBackDetails?.parents?.get(finalPosition)?.reactions)
+            emojiReactionListView?.setReactionList(zapBackDetails?.parents?.get(finalPosition)?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
         }
     }
 

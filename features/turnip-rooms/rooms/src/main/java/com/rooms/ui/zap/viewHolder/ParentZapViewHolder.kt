@@ -49,9 +49,8 @@ class ParentZapViewHolder(viewDataBinding: ViewDataBinding) :
         reactionId: String,
         view: View,
         reactionPosition: Int,
-        reactionClickListener: OnItemClickListener<String>
     ) {
-        rootView.playReactionAnimation(reactionId, view, reactionPosition, reactionClickListener)
+        rootView.playReactionAnimation(reactionId, view, reactionPosition)
     }
 
     override fun setEmojiReaction(
@@ -64,7 +63,7 @@ class ParentZapViewHolder(viewDataBinding: ViewDataBinding) :
     ) {
         emojiReactionListView.setUseMoreButton(true)
         emojiReactionListView.setShowTotalReactionCount(true)
-        emojiReactionListView.setReactionList(zapReactions)
+        emojiReactionListView.setReactionList(zapReactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
         emojiReactionListView.setEmojiReactionClickListener(zapUserReactionClickListener)
         emojiReactionListView.setMoreButtonClickListener {
             // if user is not logged In, don't let him open the all reaction list view.
@@ -85,7 +84,7 @@ class ParentZapViewHolder(viewDataBinding: ViewDataBinding) :
     }
 
     override fun updateReactionList(zapDetails: ZapDetails) {
-        emojiReactionListView.setReactionList(zapDetails.reactions)
+        emojiReactionListView.setReactionList(zapDetails.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
     }
 
     override fun closeAllOpenFloatingViews() {

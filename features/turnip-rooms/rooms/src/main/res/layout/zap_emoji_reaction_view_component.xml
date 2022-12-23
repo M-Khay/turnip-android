@@ -6,8 +6,7 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="-8dp"
-        android:layout_marginEnd="@dimen/four_dp"
+        android:layout_marginTop="-12dp"
         android:orientation="horizontal">
 
 
@@ -16,7 +15,7 @@
             android:layout_width="@dimen/fifty_six_dp"
             android:layout_height="@dimen/fifty_six_dp"
             android:gravity="center"
-            android:padding="@dimen/eight_dp"
+            android:padding="@dimen/twelve_dp"
             android:src="@drawable/ic_zap_react_more_button"
             android:scaleType="fitXY"
             app:layout_constraintStart_toStartOf="parent"
@@ -25,12 +24,11 @@
 
         <ImageView
             android:id="@+id/ivUser"
-            android:layout_width="@dimen/twenty_dp"
-            android:layout_height="@dimen/twenty_dp"
+            android:layout_width="@dimen/eighteen_dp"
+            android:layout_height="@dimen/eighteen_dp"
             android:layout_marginStart="30dp"
             android:layout_marginTop="@dimen/five_dp"
             android:background="@drawable/background_rounded_corner_16dp_with_border_new_grey_darkest"
-            android:padding="@dimen/one_dp"
             android:translationY="-8dp"
             app:layout_constraintBottom_toBottomOf="@id/ivEmoji"
             app:layout_constraintStart_toStartOf="parent" />
@@ -40,8 +38,8 @@
             style="@style/Rubik10spWhiteNormal"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/four_dp"
             android:gravity="center"
+            android:translationY="-4dp"
             android:singleLine="true"
             tools:text="01 2345__ 6as dv7 8910"
             app:layout_constraintEnd_toEndOf="@id/ivEmoji"

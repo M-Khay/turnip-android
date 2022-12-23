@@ -24,7 +24,7 @@ import java.io.File
 
 
 const val FETCH_URL_WEIGHTAGE = 10
-const val POST_ZAP_WEIGHTAGE = 10
+const val POLLING_WEIGHTAGE = 10
 
 class UploadZapWorker(
     val appContext: Context,
@@ -180,7 +180,7 @@ class UploadZapWorker(
                 ZapType.ZAPBACK.toString(), zapBackDetails.parentZapId
             )
             zapId = zapBackDetails._id
-            postUploadStatus(POST_ZAP_WEIGHTAGE + FETCH_URL_WEIGHTAGE)
+            postUploadStatus(FETCH_URL_WEIGHTAGE)
             return Result.success()
         } else {
             return if (retryAttempts > 0) {
@@ -202,7 +202,7 @@ class UploadZapWorker(
         if (postZapResponse is PostNewZapResponse) {
             zapEventTrackerHelper?.trackPostNewZap(postZapResponse.data._id, ZapType.ORIGINAL.toString(), null)
             zapId = postZapResponse.data._id
-            postUploadStatus(POST_ZAP_WEIGHTAGE + FETCH_URL_WEIGHTAGE)
+            postUploadStatus( FETCH_URL_WEIGHTAGE)
             return Result.success()
         } else {
             return if (retryAttempts > 0) {

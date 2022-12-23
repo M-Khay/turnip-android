@@ -4,10 +4,8 @@ import android.app.Activity
 import android.content.Intent
 import androidx.activity.result.ActivityResultLauncher
 import com.example.turnip_media_creator.data.CustomZapAsset
+import com.example.turnip_media_creator.data.ImglyConfigManager
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
-import com.example.turnip_media_creator.view.activity.OVERLAYS
-import com.example.turnip_media_creator.view.activity.STICKERS
-import com.google.gson.Gson
 
 class MediaCreatorAPIImpl : MediaCreatorAPI {
 
@@ -18,8 +16,9 @@ class MediaCreatorAPIImpl : MediaCreatorAPI {
         context: Activity
     ) {
         val intent = Intent(context,MediaCreatorActivity::class.java)
-        intent.putExtra(STICKERS, Gson().toJson(stickers))
-        intent.putExtra(OVERLAYS,Gson().toJson(overlays))
+        // to be changed with csdk
+        ImglyConfigManager.storeStickers(stickers)
+        ImglyConfigManager.storeOverlays(overlays)
         intentLauncher.launch(intent)
     }
 

@@ -133,8 +133,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 //        }, 3000)
         //forceRefresh = true
 
-        adapter?.onZapUploaded(postedZap)
         rvZaps.scrollToPosition(0)
+        adapter?.onZapUploaded(postedZap)
+        (parentFragment?.parentFragment as? ZapContainerFragment)?.showZapSuccessToast()
     }
 
     private fun fetchZapForFeed() {

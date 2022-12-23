@@ -110,7 +110,6 @@ open class BaseZapFragment : BaseNavFragment() {
                 it.data.getContentIfNotHandled()?.data?.let { data ->
                     val state = data.state
                     if (state == "processed") {
-                        homeZapSharedViewModel.updateUploadState(null)
                         onZapUploaded(data)
                     } else if (state == "processing" || state == "uploading") {
                         Handler(Looper.getMainLooper()).postDelayed({

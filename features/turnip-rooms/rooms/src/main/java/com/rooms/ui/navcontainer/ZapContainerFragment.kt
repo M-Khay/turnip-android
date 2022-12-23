@@ -93,11 +93,13 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination: Star
         upload_success_view.visibility = View.GONE
         upload_progress_view.visibility = View.GONE
         upload_failed_view.visibility = View.GONE
-        if (uploadStatus == null || uploadStatus.state == WorkInfo.State.CANCELLED) {
+        if (uploadStatus == null || uploadStatus.state == WorkInfo.State.CANCELLED ) {
+            upload_seekbar.progress = 0
             zap_container_view.visibility = View.GONE
-        } else if (uploadStatus.state == WorkInfo.State.RUNNING) {
+        } else if (uploadStatus.state == WorkInfo.State.RUNNING|| uploadStatus.state == WorkInfo.State.ENQUEUED) {
             zap_container_view.visibility = View.VISIBLE
             upload_progress_view.visibility = View.VISIBLE
+            upload_seekbar.isEnabled = false
             if (upload_seekbar.progress < uploadStatus.progressPercentage) {
                 upload_seekbar.progress = uploadStatus.progressPercentage
             }
@@ -106,8 +108,8 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination: Star
             upload_failed_view.visibility = View.VISIBLE
             upload_seekbar.progress = 0
         } else if (uploadStatus.state == WorkInfo.State.SUCCEEDED) {
-            upload_success_view.visibility = View.VISIBLE
-            upload_seekbar.progress = 0
+            upload_progress_view.visibility = View.VISIBLE
+            //do nothing
         }
     }
 
@@ -165,6 +167,20 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination: Star
     override fun onResume() {
         super.onResume()
         Log.d(TAG, "onResume: ")
+    }
+
+    fun showZapSuccessToast() {
+        Log.d(TAG, "showZapSuccessToast: ")
+        zap_container_view.visibility = View.VISIBLE
+        upload_success_view.visibility = View.VISIBLE
+        upload_progress_view.visibility = View.GONE
+
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (isAdded && isResumed) {
+                zap_container_view.visibility = View.GONE
+                upload_success_view.visibility = View.GONE
+            }
+        }, 3000)
     }
 
     companion object {

@@ -14,6 +14,7 @@ import com.rooms.network.remote.data.GoogleAuthParam
 import com.rooms.network.remote.data.MeResponse
 import gg.turnip.android.network.data.EditFeatureResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
+import gg.turnip.android.network.data.UserLocationFromIPResponse
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.ResponseHandler
@@ -39,6 +40,8 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
     val syncFirebaseToken: MutableLiveData<StatefulResult<ResponseBody>> = MutableLiveData()
     val meResponse: LiveData<StatefulResult<MeResponse>> get() = _meResponse
     var meDataSaved = MutableLiveData<Boolean?>()
+    val userLocationServiceResponse: MutableLiveData<StatefulResult<UserLocationFromIPResponse>> = MutableLiveData()
+     val USER_LOCATION_REQUEST_QUERY = "http://ip-api.com/json/?fields=country,city,status,region,continent,proxy,query,asname,countryCode"
 
     fun syncGoogleAccessToken(token: String, activity: Activity) {
         scope.launch(ApiConstant.context) {
@@ -83,6 +86,14 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
         scope.launch(ApiConstant.context) {
             StatefulResponseHandler(_meResponse) {
                 repository.getMeData(accessToken, UserUtil.getUserCountry(context))
+            }.handleResponse(context)
+        }
+    }
+
+    fun getUserLocationUsingIPService( context : Context ){
+        scope.launch(ApiConstant.context) {
+            StatefulResponseHandler(userLocationServiceResponse) {
+                homeRepository.getUserLocationUsingIPService(USER_LOCATION_REQUEST_QUERY)
             }.handleResponse(context)
         }
     }

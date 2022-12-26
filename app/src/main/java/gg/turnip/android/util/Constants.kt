@@ -36,4 +36,5 @@ object Constants {
 
     const val ZAP_CLICK_FRIENDS_TAB = "click_friends_tab"
     const val ZAP_CLICK_EXPLORE_TAB = "click_explore_tab"
+    const val USER_DEMO = "user_demo"
 }

@@ -1,5 +1,8 @@
 package gg.turnip.android.network.data
 
+import androidx.annotation.Keep
+
+@Keep
 data class UserLocationFromIPResponse(
     val status: String,
     val continent: String,

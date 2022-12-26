@@ -3,8 +3,6 @@ package com.rooms.ui.zap.home
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -139,7 +137,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     private fun fetchZapForFeed() {
-        if (isAdded.not() || !isInternetAvailable(requireActivity()) ) {
+        if (isAdded.not() || !isInternetAvailable(requireActivity())) {
             return
         }
         // if recyclerview has already got some items in the list, don't fetch fresh list again unless its a force refresh.
@@ -238,7 +236,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             rvZaps.addOnScrollListener(object : PaginationScrollListener(rvZapLayoutManager!!) {
                 override fun loadMoreItems() {
-
                     if (isInternetAvailable(requireContext()).not()) {
                         return
                     }
@@ -320,15 +317,15 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         }
         allZapListViewMode.nextPageZapList.observe(viewLifecycleOwner) {
             when (it) {
-                is Success<ZapListForHome> -> {
-//                    rvZaps.pauseAllVideoPlayer()
-//                    rvZaps.resetVideoPlayer()
-                    (rvZaps.adapter as ZapListAdapter).addNextPageZapList(it.data.data.zaps)
-                    allZapListViewMode.setFetchedZapListMeta(
-                        it.data.data.zaps.size,
-                        it.data.data.nextToken,
-                        it.data.data.feedId
-                    )
+                is Success<LiveEvent<ZapListForHome>> -> {
+                    it.data.getContentIfNotHandled()?.let {
+                        (rvZaps.adapter as ZapListAdapter).addNextPageZapList(it.data.zaps)
+                        allZapListViewMode.setFetchedZapListMeta(
+                            it.data.zaps.size,
+                            it.data.nextToken,
+                            it.data.feedId
+                        )
+                    }
                     isLoadingMoreZaps = false
                 }
             }
@@ -384,7 +381,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         // Imp: attach listener onResume, but remove it onDestroyView only.
         UserStateManager.removeAppStateListener(this)
     }
-
 
 
     private val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {

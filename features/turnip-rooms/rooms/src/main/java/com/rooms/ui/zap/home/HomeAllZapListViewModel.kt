@@ -29,9 +29,9 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
         MutableLiveData()
     val allZapList: LiveData<StatefulResult<LiveEvent<ZapListForHome>>> get() = _allZapList
 
-    val _nextPageZapList: MutableLiveData<StatefulResult<ZapListForHome>> =
+    val _nextPageZapList: MutableLiveData<StatefulResult<LiveEvent<ZapListForHome>>> =
         MutableLiveData()
-    val nextPageZapList: LiveData<StatefulResult<ZapListForHome>> get() = _nextPageZapList
+    val nextPageZapList: LiveData<StatefulResult<LiveEvent<ZapListForHome>>> get() = _nextPageZapList
 
 
     val _deleteZapResponse: MutableLiveData<StatefulResult<ResponseBody>> =
@@ -71,7 +71,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
             when (feedType) {
                 ZapFeedType.HOME -> {
                     scope.launch {
-                        StatefulResponseHandler(_nextPageZapList) {
+                        StatefulResponseHandlerWithLiveEvent(_nextPageZapList) {
                             repository.getAllZapsForHome(10, fetchedZapToken ?: "")
                         }.handleResponse(
                             context
@@ -80,7 +80,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
                 }
                 ZapFeedType.EXPLORE -> {
                     scope.launch {
-                        StatefulResponseHandler(_nextPageZapList) {
+                        StatefulResponseHandlerWithLiveEvent(_nextPageZapList) {
                             repository.getAllZapsForExplore(
                                 10,
                                 fetchedZapFeedId ?: "",

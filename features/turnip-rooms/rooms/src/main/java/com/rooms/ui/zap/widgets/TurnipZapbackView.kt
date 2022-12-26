@@ -1,8 +1,6 @@
 package com.rooms.ui.zap.widgets
 
 import android.animation.Animator
-import android.animation.AnimatorSet
-import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.Resources
 import android.graphics.Color
@@ -14,7 +12,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.ImageView
 import androidx.annotation.ColorInt
 import androidx.databinding.DataBindingUtil
@@ -31,9 +28,10 @@ import com.google.android.exoplayer2.*
 import com.google.android.exoplayer2.source.TrackGroupArray
 import com.google.android.exoplayer2.trackselection.TrackSelectionArray
 import com.google.android.exoplayer2.ui.PlayerView
-import com.google.android.gms.tasks.OnCompleteListener
-import com.google.firebase.database.DataSnapshot
-import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.TopZapReactions
+import com.rooms.network.data.zap.ZapBackDetails
+import com.rooms.network.data.zap.ZapDetails
+import com.rooms.network.data.zap.ZapReactions
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.views.carousel.CoverFlow
 import com.rooms.util.AudioRoomCommonUtils
@@ -41,8 +39,6 @@ import com.rooms.util.DateTimeUtil
 import com.rooms.util.ZapReactionUtil
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
-import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.utils.Constants.USER_ID
 import gg.turnip.streamer.utils.Prefs
 import jp.wasabeef.glide.transformations.BlurTransformation
@@ -143,7 +139,6 @@ class TurnipZapbackView @JvmOverloads constructor(
     override fun onViewAdded(child: View?) {
         super.onViewAdded(child)
     }
-
 
 
     fun addZapBackVideoView(
@@ -358,7 +353,10 @@ class TurnipZapbackView @JvmOverloads constructor(
             zapReactions.topReactions = zapAllReactions.toMutableList()
             this.zapReactionClickListener = zapReactionClickListener
             binding.rvAllEmojiReactionList.setMaxSpanSize(3)
-            binding.rvAllEmojiReactionList.setReactionList(zapReactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.GRID)
+            binding.rvAllEmojiReactionList.setReactionList(
+                zapReactions,
+                ZapEmojiReactionListView.REACTION_LIST_STYLE.GRID
+            )
             binding.rvAllEmojiReactionList.visibility = View.VISIBLE
             binding.allReactionListContainer.visibility = View.VISIBLE
             binding.rvAllEmojiReactionList.setEmojiReactionClickListener(reactionClickListener)
@@ -459,6 +457,8 @@ class TurnipZapbackView @JvmOverloads constructor(
                                     )
                             )
                             .into(layout.ImageZapBackView)
+                        layout.deleteZapContainer.visibility = View.GONE
+
                         if (zapBackDetails.userId == Prefs.getString(USER_ID))
                             layout.zap_options.visibility = View.VISIBLE
                         else {
@@ -548,10 +548,15 @@ class TurnipZapbackView @JvmOverloads constructor(
                             )
 
                         }
+                        layout.deleteZapContainer.visibility = View.GONE
+
 //                        fetchZapBackCounts(zapBackDetails.parents?.get(finalPosition))
-                        if (zapBackDetails.parents?.get(finalPosition)?.userId == Prefs.getString(USER_ID))
+                        if (zapBackDetails.parents?.get(finalPosition)?.userId == Prefs.getString(
+                                USER_ID
+                            )
+                        ) {
                             layout.zap_options.visibility = View.VISIBLE
-                        else {
+                        } else {
                             layout.zap_options.visibility = View.GONE
                         }
                     } else {
@@ -618,7 +623,7 @@ class TurnipZapbackView @JvmOverloads constructor(
                 }
             }
             layout.zap_options.setOnClickListener {
-                val parentLayout  =  getItemAt(container,position)
+                val parentLayout = getItemAt(container, position)
                 if (parentLayout.deleteZapContainer.visibility == View.VISIBLE) {
                     parentLayout.deleteZapContainer.visibility = View.GONE
                 } else {

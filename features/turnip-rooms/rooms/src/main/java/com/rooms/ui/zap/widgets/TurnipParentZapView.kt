@@ -37,7 +37,9 @@ import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import jp.wasabeef.glide.transformations.BlurTransformation
+import kotlinx.android.synthetic.main.fragment_overlap.view.*
 import kotlinx.android.synthetic.main.tp_parent_zap_view.view.*
+import kotlinx.android.synthetic.main.tp_parent_zap_view.view.deleteZapContainer
 
 class TurnipParentZapView @JvmOverloads constructor(
     context: Context,
@@ -144,6 +146,12 @@ class TurnipParentZapView @JvmOverloads constructor(
         } else {
             binding.zapBack.visibility = View.VISIBLE
             binding.deletedZapView.visibility = View.GONE
+            binding.deleteZapContainer.visibility = View.GONE
+            if (zapDetails.userId == Prefs.getString(Constants.USER_ID)) {
+                binding.zapOptions.visibility = View.VISIBLE
+            } else {
+                binding.zapOptions.visibility = View.GONE
+            }
             when (zapDetails.contentType) {
                 ZapContentType.IMAGE.value -> {
                     Glide.with(context).load(zapDetails.fileUrl)
@@ -214,6 +222,7 @@ class TurnipParentZapView @JvmOverloads constructor(
                     }
                 }
             } catch (e: java.lang.Exception) {
+
             }
         }
 

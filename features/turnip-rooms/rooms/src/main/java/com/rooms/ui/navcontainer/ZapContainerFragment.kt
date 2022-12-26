@@ -100,7 +100,9 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination: Star
             zap_container_view.visibility = View.VISIBLE
             upload_progress_view.visibility = View.VISIBLE
             upload_seekbar.isEnabled = false
-            if (upload_seekbar.progress < uploadStatus.progressPercentage) {
+            if (uploadStatus.state == WorkInfo.State.ENQUEUED) {
+                upload_seekbar.progress = 0
+            } else if (upload_seekbar.progress < uploadStatus.progressPercentage) {
                 upload_seekbar.progress = uploadStatus.progressPercentage
             }
         } else if (uploadStatus.state == WorkInfo.State.FAILED) {

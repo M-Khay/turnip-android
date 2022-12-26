@@ -21,6 +21,7 @@
                 android:id="@+id/deletedZapView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:visibility="gone"
                 android:layout_marginTop="@dimen/eight_dp"
                 android:layout_marginBottom="@dimen/sixty_dp"
                 android:adjustViewBounds="true"
@@ -40,7 +41,6 @@
             <TextView
                 android:id="@+id/name"
                 style="@style/Rubik12spWhiteMedium"
-
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/four_dp"
@@ -116,14 +116,13 @@
 <!--                android:adjustViewBounds="true"-->
 <!--                app:layout_constraintDimensionRatio="3:4"-->
 <!--                app:layout_constraintTop_toTopOf="parent"-->
-<!--                tools:src="@drawable/dummy" />-->
+<!--                />-->
 
             <ImageView
                 android:id="@+id/imageOriginalZap"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:adjustViewBounds="true"
-                android:visibility="gone"
                 app:layout_constraintDimensionRatio="3:4"
                 app:layout_constraintTop_toTopOf="parent"
                 tools:src="@drawable/dummy" />

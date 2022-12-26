@@ -53,11 +53,12 @@ class NewProgressRequestBody(
         }
     }
 
+    val percentageMax = 100 - POLLING_WEIGHTAGE - FETCH_URL_WEIGHTAGE
 
     private inner class ProgressUpdater(private val mUploaded: Long, private val mTotal: Long) :
         Runnable {
         override fun run() {
-            mListener.onProgressUpdate(FETCH_URL_WEIGHTAGE- POLLING_WEIGHTAGE +((100- (POLLING_WEIGHTAGE + POLLING_WEIGHTAGE) * mUploaded / mTotal).toInt()))
+            mListener.onProgressUpdate( FETCH_URL_WEIGHTAGE + (percentageMax * mUploaded / mTotal).toInt())
         }
     }
 

@@ -59,7 +59,7 @@ open class AllZapListFragment : BaseZapFragment() {
         zapEventTrackerHelper = ZapEventTrackerHelper(requireContext())
         rvZaps.layoutManager =
             PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
-        zapListAdapter = ZapListAdapter()
+        zapListAdapter = ZapListAdapter(mutableListOf())
         rvZaps.adapter = zapListAdapter
         zapListAdapter?.setOnZapBackClickListener(zapBackClickListener)
         zapListAdapter?.setViewOriginalZapListener(viewOriginalZapClickListener)

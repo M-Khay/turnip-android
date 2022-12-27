@@ -9,7 +9,6 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -18,12 +17,16 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.example.rooms_ui.R
+import com.rooms.network.data.zap.ZapDetails
+import com.rooms.network.data.zap.upload.ZapUploadStateResponse
 import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.BaseZapFragment.Companion.WORKER_TAG
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.ui.zap.home.UploadStatus
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.data.InAppAction
+import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import kotlinx.android.synthetic.main.fragment_zap_container.*
 
@@ -70,9 +73,7 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination: Star
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        homeZapSharedViewModel.uploadStatusData.observe(viewLifecycleOwner) { uploadStatus ->
-            updateUploadStatusView(uploadStatus)
-        }
+        initObserver()
         cancel_button.setOnClickListener {
             WorkManager.getInstance(requireContext()).cancelAllWorkByTag(WORKER_TAG)
         }
@@ -82,6 +83,44 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination: Star
                 restartUpload(Uri.parse(it))
             }
         }
+    }
+
+    private fun initObserver() {
+        homeZapSharedViewModel.uploadStatusData.observe(viewLifecycleOwner) { uploadStatus ->
+            updateUploadStatusView(uploadStatus)
+        }
+
+        //TODO : remove handled
+
+        homeZapSharedViewModel.uploadStateResponse.observe(viewLifecycleOwner) { data ->
+            if (data is Success<ZapUploadStateResponse>) {
+                val state = data.data.data.state
+                if (state == "processed") {
+                    if (feedType == ZapFeedType.HOME) {
+                        updateZapUploaded(data.data.data)
+                    }
+                    showZapSuccessToast()
+                } else if (state == "processing" || state == "uploading" && feedType == ZapFeedType.HOME) {
+                    scheduleStatusUpdate(data.data.data._id)
+                }
+            } else if (data is Failed) {
+                //hiding the state
+                homeZapSharedViewModel.updateUploadState(null)
+            }
+        }
+    }
+
+    private fun scheduleStatusUpdate(id: String) {
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (isAdded) {
+                homeZapSharedViewModel.getZapStatusForId(id)
+            }
+        }, 300)
+    }
+
+    private fun updateZapUploaded(data: ZapDetails) {
+            val homeFragment = navHostFragment?.childFragmentManager?.fragments?.get(0)
+            (homeFragment as? BaseZapFragment?)?.onZapUploaded(data)
     }
 
     private fun restartUpload(fileUri: Uri) {
@@ -111,6 +150,7 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination: Star
             upload_seekbar.progress = 0
         } else if (uploadStatus.state == WorkInfo.State.SUCCEEDED) {
             upload_progress_view.visibility = View.VISIBLE
+            scheduleStatusUpdate(uploadStatus.zapId!!)
             //do nothing
         }
     }
@@ -166,10 +206,6 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination: Star
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        Log.d(TAG, "onResume: ")
-    }
 
     fun showZapSuccessToast() {
         Log.d(TAG, "showZapSuccessToast: ")
@@ -178,7 +214,7 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination: Star
         upload_progress_view.visibility = View.GONE
 
         Handler(Looper.getMainLooper()).postDelayed({
-            if (isAdded && isResumed) {
+            if (isAdded) {
                 zap_container_view.visibility = View.GONE
                 upload_success_view.visibility = View.GONE
             }

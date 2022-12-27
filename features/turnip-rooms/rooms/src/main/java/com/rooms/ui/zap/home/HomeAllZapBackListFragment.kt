@@ -44,7 +44,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
 
         rvZaps.layoutManager =
             PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
-        val adapter = ZapListAdapter()
+        val adapter = ZapListAdapter(mutableListOf())
         rvZaps.adapter = adapter
         adapter.setOnZapBackClickListener(zapBackClickListener)
         adapter.setViewZapBackClickListener(viewOriginalZapClickListener)

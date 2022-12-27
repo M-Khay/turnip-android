@@ -186,37 +186,37 @@ fun getToolsList(): ArrayList<ToolItem> {
             ToolItem(
                 TransformToolPanel.TOOL_ID,
                 "Crop",
-                ImageSource.create(ly.img.android.pesdk.ui.R.drawable.imgly_icon_tool_transform)
+                ImageSource.create(R.drawable.ic_crop_icon)
+            ),
+            ToolItem(
+                OverlayToolPanel.TOOL_ID,
+                "Covers",
+                ImageSource.create(R.drawable.ic_overlay_icon)
+            ),
+            ToolItem(
+                StickerToolPanel.TOOL_ID,
+                "Sticker",
+                ImageSource.create(R.drawable.ic_sticker_icon)
             ),
             ToolItem(
                 TextToolPanel.TOOL_ID,
                 "Text",
-                ImageSource.create(ly.img.android.pesdk.ui.R.drawable.imgly_icon_tool_text)
+                ImageSource.create(R.drawable.ic_text_icon)
             ),
             ToolItem(
                 TextDesignToolPanel.TOOL_ID,
                 "Stylish Text",
-                ImageSource.create(ly.img.android.pesdk.ui.R.drawable.imgly_icon_tool_text_design)
+                ImageSource.create(R.drawable.ic_styletext_icon)
+            ),
+            ToolItem(
+                BrushToolPanel.TOOL_ID,
+                "Draw",
+                ImageSource.create(R.drawable.ic_draw_icon)
             ),
             ToolItem(
                 FilterToolPanel.TOOL_ID,
                 ly.img.android.pesdk.ui.filter.R.string.pesdk_filter_title_name,
-                ImageSource.create(ly.img.android.pesdk.ui.R.drawable.imgly_icon_tool_filters)
+                ImageSource.create(R.drawable.ic_filters_icon)
             ),
-            ToolItem(
-                StickerToolPanel.TOOL_ID,
-                ly.img.android.pesdk.ui.sticker.R.string.pesdk_sticker_title_name,
-                ImageSource.create(ly.img.android.pesdk.ui.R.drawable.imgly_icon_tool_sticker)
-            ),
-            ToolItem(
-                BrushToolPanel.TOOL_ID,
-                ly.img.android.pesdk.ui.brush.R.string.pesdk_brush_title_name,
-                ImageSource.create(ly.img.android.pesdk.ui.R.drawable.imgly_icon_tool_brush)
-            ),
-            ToolItem(
-                OverlayToolPanel.TOOL_ID,
-                ly.img.android.pesdk.ui.overlay.R.string.pesdk_overlay_title_name,
-                ImageSource.create(ly.img.android.pesdk.ui.R.drawable.imgly_icon_tool_overlay)
-            )
         )
 }

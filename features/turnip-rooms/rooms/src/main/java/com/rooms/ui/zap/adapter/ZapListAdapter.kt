@@ -15,9 +15,7 @@ import com.rooms.ui.zap.viewHolder.ZapBaseViewHolder
 import com.rooms.ui.zap.viewHolder.ZapHeaderViewHolder
 import com.rooms.ui.zap.viewHolder.ZapViewHolderFactory
 
-class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
-
-    private val zapList: MutableList<ZapDetails> = mutableListOf()
+class ZapListAdapter(var zapList: MutableList<ZapDetails>) : RecyclerView.Adapter<ZapBaseViewHolder>() {
 
     private var zapBackClickListener: OnItemClickListener<ZapDetails>? = null
     private var viewOriginalZapListener: OnItemClickListener<ZapDetails>? = null
@@ -272,7 +270,7 @@ class ZapListAdapter : RecyclerView.Adapter<ZapBaseViewHolder>() {
     // Returns true if newly fetched zaplist is being shown to user, otherwise false.
     // Everytime we come to zaps home page we make api call but its not necessary that newly fetched zap list will be shown to user, for example
     // if the user goes inside some zaps to view zapbacks and come back to home page, older zap list will be shown.
-    fun setFreshZapList(zapList: List<ZapDetails>, forceRefresh: Boolean = false): Boolean {
+    fun setFreshZapList(zapList: MutableList<ZapDetails>, forceRefresh: Boolean = false): Boolean {
         this.zapList.clear()
         this.zapList.addAll(zapList)
         notifyDataSetChanged()

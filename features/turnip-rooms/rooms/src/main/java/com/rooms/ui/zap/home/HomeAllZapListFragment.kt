@@ -61,6 +61,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
 
+    //maintains current zap list in view
+    var zapList : MutableList<ZapDetails>? = null
+
+
     // Does not reply on BaseFragment to handle backpress on zaps home and explore page.
     val callback: OnBackPressedCallback =
         object : OnBackPressedCallback(true /* enabled by default */) {
@@ -99,7 +103,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         rvZaps.layoutManager = rvZapLayoutManager
         if (adapter == null) {
-            adapter = ZapListAdapter()
+            adapter = ZapListAdapter(getZapsList())
         }
         rvZaps.adapter = adapter
         adapter?.stateRestorationPolicy =
@@ -130,10 +134,12 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 //            zapPostedContainer?.visibility = View.GONE
 //        }, 3000)
         //forceRefresh = true
+        if (getFeedType() == ZapFeedType.HOME) {
+            zapList?.add(0,postedZap)
+            rvZaps.scrollToPosition(0)
+            adapter?.onZapUploaded(postedZap)
+        }
 
-        rvZaps.scrollToPosition(0)
-        adapter?.onZapUploaded(postedZap)
-        (parentFragment?.parentFragment as? ZapContainerFragment)?.showZapSuccessToast()
     }
 
     private fun fetchZapForFeed() {
@@ -169,6 +175,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         UserStateManager.registerAppStateListener(this)
         setupViews()
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
+        if (adapter != null && zapList != null && zapList!!.size > adapter!!.zapList.size) {
+            adapter!!.setFreshZapList(zapList!!,true)
+        }
     }
 
     private fun setupViews() {
@@ -274,6 +283,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to id))
     }
 
+    private fun getZapsList() : MutableList<ZapDetails> = zapList ?: mutableListOf()
+
     private fun wireObserver() {
         allZapListViewMode.allZapList.observe(viewLifecycleOwner) { it ->
             when (it) {
@@ -286,8 +297,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 //                    rvZaps.resetVideoPlayer()
                     val getZapListData = it.data.getContentIfNotHandled()?.data
                     getZapListData?.let {
+                        zapList = it.zaps
                         val zapListViewUpdated = (rvZaps.adapter as ZapListAdapter).setFreshZapList(
-                            it.zaps,
+                            getZapsList() ,
                             forceRefresh
                         )
                         when (getFeedType()) {

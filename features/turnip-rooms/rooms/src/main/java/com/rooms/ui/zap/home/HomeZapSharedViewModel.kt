@@ -49,8 +49,8 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
     val _customOverlays : MutableLiveData<StatefulResult<CustomZapAssetsResponse>> = MutableLiveData()
     val customOverlays : LiveData<StatefulResult<CustomZapAssetsResponse>> get() = _customOverlays
 
-    val _uploadStateResponse : MutableLiveData<StatefulResult<LiveEvent<ZapUploadStateResponse>>> = MutableLiveData()
-    val uploadStateResponse : LiveData<StatefulResult<LiveEvent<ZapUploadStateResponse>>> get() = _uploadStateResponse
+    val _uploadStateResponse : MutableLiveData<StatefulResult<ZapUploadStateResponse>> = MutableLiveData()
+    val uploadStateResponse : LiveData<StatefulResult<ZapUploadStateResponse>> get() = _uploadStateResponse
 
     var fetchedCustomAssets = false
 
@@ -134,7 +134,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
 
     fun getZapStatusForId(zapId: String) {
         viewModelScope.launch {
-            val response = StatefulResponseHandlerWithLiveEvent (_uploadStateResponse) {
+            val response = StatefulResponseHandler (_uploadStateResponse) {
                 repository.getZapStatus(zapId)
             }.handleResponse(context)
             Log.d(TAG, "getZapStatusForId: $response")

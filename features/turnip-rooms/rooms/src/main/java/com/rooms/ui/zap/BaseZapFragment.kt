@@ -104,24 +104,6 @@ open class BaseZapFragment : BaseNavFragment() {
                 }
             }
         }
-
-        homeZapSharedViewModel.uploadStateResponse.observe(viewLifecycleOwner) {
-            if (it is Success<LiveEvent<ZapUploadStateResponse>>) {
-                it.data.getContentIfNotHandled()?.data?.let { data ->
-                    val state = data.state
-                    if (state == "processed") {
-                        onZapUploaded(data)
-                    } else if (state == "processing" || state == "uploading") {
-                        Handler(Looper.getMainLooper()).postDelayed({
-                            if (isAdded && isResumed) {
-                                homeZapSharedViewModel.getZapStatusForId(data._id)
-                            }
-                        },500)
-                    }
-                }
-
-            }
-        }
     }
 
     private fun downloadOverlaysIfNotAlready(overlayList: List<CustomZapAsset>) {
@@ -225,9 +207,6 @@ open class BaseZapFragment : BaseNavFragment() {
                     val postedZapID = progress.getString(UploadZapWorker.POSTED_ZAP_ID)
                     homeZapSharedViewModel.updateUploadState(UploadStatus(workInfo.state,value,postedZapID))
                     homeZapSharedViewModel.saveLastPostedZapId(postedZapID)
-                    postedZapID?.let {
-                        pollZapStatus(it)
-                    }
                 } else if (workInfo != null) {
                     val progress = workInfo.progress
                     val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
@@ -237,10 +216,6 @@ open class BaseZapFragment : BaseNavFragment() {
                 }
             }
         workManager.enqueue(workRequest)
-    }
-
-    private fun pollZapStatus(zapId: String) {
-        homeZapSharedViewModel.getZapStatusForId(zapId)
     }
 
     open fun onZapUploaded(postedZap : ZapDetails) {

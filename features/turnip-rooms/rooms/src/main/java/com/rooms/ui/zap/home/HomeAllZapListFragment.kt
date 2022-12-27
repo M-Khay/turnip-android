@@ -1,8 +1,12 @@
 package com.rooms.ui.zap.home
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -14,6 +18,8 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
@@ -25,6 +31,7 @@ import com.rooms.network.data.zap.UsersZapReaction
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapListForHome
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
+import com.rooms.network.data.zap.upload.ZapUploadStateResponse
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.signInDialog.SignInDialogFragment
@@ -142,6 +149,35 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     }
 
+    private fun updateUploadStatusView(uploadStatus: UploadStatus?) {
+        Log.d(ZapContainerFragment.TAG, "updateUploadStatusView: $uploadStatus ")
+        upload_success_view.visibility = View.GONE
+        upload_progress_view.visibility = View.GONE
+        upload_failed_view.visibility = View.GONE
+        if (uploadStatus == null || uploadStatus.state == WorkInfo.State.CANCELLED ) {
+            upload_seekbar.progress = 0
+            zap_container_view.visibility = View.GONE
+        } else if (uploadStatus.state == WorkInfo.State.RUNNING|| uploadStatus.state == WorkInfo.State.ENQUEUED) {
+            zap_container_view.visibility = View.VISIBLE
+            upload_progress_view.visibility = View.VISIBLE
+            upload_seekbar.isEnabled = false
+            if (uploadStatus.state == WorkInfo.State.ENQUEUED) {
+                upload_seekbar.progress = 0
+            } else if (upload_seekbar.progress < uploadStatus.progressPercentage) {
+                upload_seekbar.progress = uploadStatus.progressPercentage
+            }
+        } else if (uploadStatus.state == WorkInfo.State.FAILED) {
+            homeZapSharedViewModel.fileUri = uploadStatus.fileUri
+            upload_failed_view.visibility = View.VISIBLE
+            upload_seekbar.progress = 0
+        } else if (uploadStatus.state == WorkInfo.State.SUCCEEDED) {
+            upload_progress_view.visibility = View.VISIBLE
+            scheduleStatusUpdate(uploadStatus.zapId!!)
+            //do nothing
+        }
+    }
+
+
     private fun fetchZapForFeed() {
         if (isAdded.not() || !isInternetAvailable(requireActivity())) {
             return
@@ -204,16 +240,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     private fun wireListener() {
-//
-        zapPostedContainer.setOnClickListener {
-            homeZapSharedViewModel.getLastPostedZapId()?.let {
-                findNavController().navigate(
-                    HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapBackListFragment(
-                        it
-                    )
-                )
-            }
-        }
 
         btnExplore.setOnClickListener {
             (requireActivity() as TurnipActivity).switchBottomNaviationTab(
@@ -240,6 +266,16 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         zap_list_swipe_container.setOnRefreshListener {
             forceRefresh = true
             fetchZapForFeed()
+        }
+
+        cancel_button.setOnClickListener {
+            WorkManager.getInstance(requireContext()).cancelAllWorkByTag(WORKER_TAG)
+        }
+
+        retry_button.setOnClickListener {
+            homeZapSharedViewModel.fileUri?.let {
+                onImageSelected(Uri.parse(it))
+            }
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -283,7 +319,30 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to id))
     }
 
+
     private fun getZapsList() : MutableList<ZapDetails> = zapList ?: mutableListOf()
+
+    fun showZapSuccessToast() {
+        Log.d(ZapContainerFragment.TAG, "showZapSuccessToast: ")
+        zap_container_view.visibility = View.VISIBLE
+        upload_success_view.visibility = View.VISIBLE
+        upload_progress_view.visibility = View.GONE
+
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (isAdded) {
+                zap_container_view.visibility = View.GONE
+                upload_success_view.visibility = View.GONE
+            }
+        }, 3000)
+    }
+
+    private fun scheduleStatusUpdate(id: String) {
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (isAdded) {
+                homeZapSharedViewModel.getZapStatusForId(id)
+            }
+        }, 300)
+    }
 
     private fun wireObserver() {
         allZapListViewMode.allZapList.observe(viewLifecycleOwner) { it ->
@@ -385,6 +444,29 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 }
             }
         }
+
+
+        homeZapSharedViewModel.uploadStateResponse.observe(viewLifecycleOwner) { data ->
+            if (data is Success<ZapUploadStateResponse>) {
+                val state = data.data.data.state
+                if (state == "processed") {
+                    if (getFeedType() == ZapFeedType.HOME) {
+                        onZapUploaded(data.data.data)
+                    }
+                    showZapSuccessToast()
+                } else if (state == "processing" || state == "uploading" && getFeedType() == ZapFeedType.HOME) {
+                    scheduleStatusUpdate(data.data.data._id)
+                }
+            } else if (data is Failed) {
+                //hiding the state
+                homeZapSharedViewModel.updateUploadState(null)
+            }
+        }
+
+        homeZapSharedViewModel.uploadStatusData.observe(viewLifecycleOwner) { uploadStatus ->
+            updateUploadStatusView(uploadStatus)
+        }
+
     }
 
 

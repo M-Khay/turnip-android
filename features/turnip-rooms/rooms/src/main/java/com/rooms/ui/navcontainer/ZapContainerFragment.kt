@@ -72,87 +72,6 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination: Star
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
-        initObserver()
-        cancel_button.setOnClickListener {
-            WorkManager.getInstance(requireContext()).cancelAllWorkByTag(WORKER_TAG)
-        }
-
-        retry_button.setOnClickListener {
-            homeZapSharedViewModel.fileUri?.let {
-                restartUpload(Uri.parse(it))
-            }
-        }
-    }
-
-    private fun initObserver() {
-        homeZapSharedViewModel.uploadStatusData.observe(viewLifecycleOwner) { uploadStatus ->
-            updateUploadStatusView(uploadStatus)
-        }
-
-        //TODO : remove handled
-
-        homeZapSharedViewModel.uploadStateResponse.observe(viewLifecycleOwner) { data ->
-            if (data is Success<ZapUploadStateResponse>) {
-                val state = data.data.data.state
-                if (state == "processed") {
-                    if (feedType == ZapFeedType.HOME) {
-                        updateZapUploaded(data.data.data)
-                    }
-                    showZapSuccessToast()
-                } else if (state == "processing" || state == "uploading" && feedType == ZapFeedType.HOME) {
-                    scheduleStatusUpdate(data.data.data._id)
-                }
-            } else if (data is Failed) {
-                //hiding the state
-                homeZapSharedViewModel.updateUploadState(null)
-            }
-        }
-    }
-
-    private fun scheduleStatusUpdate(id: String) {
-        Handler(Looper.getMainLooper()).postDelayed({
-            if (isAdded) {
-                homeZapSharedViewModel.getZapStatusForId(id)
-            }
-        }, 300)
-    }
-
-    private fun updateZapUploaded(data: ZapDetails) {
-            val homeFragment = navHostFragment?.childFragmentManager?.fragments?.get(0)
-            (homeFragment as? BaseZapFragment?)?.onZapUploaded(data)
-    }
-
-    private fun restartUpload(fileUri: Uri) {
-        (navHostFragment?.childFragmentManager?.fragments?.get(0) as? BaseZapFragment?)?.onImageSelected(fileUri)
-    }
-
-    private fun updateUploadStatusView(uploadStatus: UploadStatus?) {
-        Log.d(TAG, "updateUploadStatusView: $uploadStatus ")
-        upload_success_view.visibility = View.GONE
-        upload_progress_view.visibility = View.GONE
-        upload_failed_view.visibility = View.GONE
-        if (uploadStatus == null || uploadStatus.state == WorkInfo.State.CANCELLED ) {
-            upload_seekbar.progress = 0
-            zap_container_view.visibility = View.GONE
-        } else if (uploadStatus.state == WorkInfo.State.RUNNING|| uploadStatus.state == WorkInfo.State.ENQUEUED) {
-            zap_container_view.visibility = View.VISIBLE
-            upload_progress_view.visibility = View.VISIBLE
-            upload_seekbar.isEnabled = false
-            if (uploadStatus.state == WorkInfo.State.ENQUEUED) {
-                upload_seekbar.progress = 0
-            } else if (upload_seekbar.progress < uploadStatus.progressPercentage) {
-                upload_seekbar.progress = uploadStatus.progressPercentage
-            }
-        } else if (uploadStatus.state == WorkInfo.State.FAILED) {
-            homeZapSharedViewModel.fileUri = uploadStatus.fileUri
-            upload_failed_view.visibility = View.VISIBLE
-            upload_seekbar.progress = 0
-        } else if (uploadStatus.state == WorkInfo.State.SUCCEEDED) {
-            upload_progress_view.visibility = View.VISIBLE
-            scheduleStatusUpdate(uploadStatus.zapId!!)
-            //do nothing
-        }
     }
 
     fun onNewIntent(intent: Intent?) {
@@ -204,21 +123,6 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination: Star
                 }
             }
         }
-    }
-
-
-    fun showZapSuccessToast() {
-        Log.d(TAG, "showZapSuccessToast: ")
-        zap_container_view.visibility = View.VISIBLE
-        upload_success_view.visibility = View.VISIBLE
-        upload_progress_view.visibility = View.GONE
-
-        Handler(Looper.getMainLooper()).postDelayed({
-            if (isAdded) {
-                zap_container_view.visibility = View.GONE
-                upload_success_view.visibility = View.GONE
-            }
-        }, 3000)
     }
 
     companion object {

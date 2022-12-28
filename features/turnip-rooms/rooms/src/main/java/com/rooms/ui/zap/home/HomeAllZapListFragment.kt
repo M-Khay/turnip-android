@@ -155,8 +155,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         upload_progress_view.visibility = View.GONE
         upload_failed_view.visibility = View.GONE
         if (uploadStatus == null || uploadStatus.state == WorkInfo.State.CANCELLED ) {
-            upload_seekbar.progress = 0
             zap_container_view.visibility = View.GONE
+            upload_seekbar.progress = 0
         } else if (uploadStatus.state == WorkInfo.State.RUNNING|| uploadStatus.state == WorkInfo.State.ENQUEUED) {
             zap_container_view.visibility = View.VISIBLE
             upload_progress_view.visibility = View.VISIBLE
@@ -274,7 +274,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
         retry_button.setOnClickListener {
             homeZapSharedViewModel.fileUri?.let {
-                onImageSelected(Uri.parse(it))
+                homeZapSharedViewModel.startZapUploadJob(Uri.parse(it),this.viewLifecycleOwner,selectedZapId)
             }
         }
 
@@ -345,6 +345,11 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     private fun wireObserver() {
+
+        homeZapSharedViewModel.uploadStatusData.observe(viewLifecycleOwner) { uploadStatus ->
+            updateUploadStatusView(uploadStatus)
+        }
+
         allZapListViewMode.allZapList.observe(viewLifecycleOwner) { it ->
             when (it) {
                 is Success<LiveEvent<ZapListForHome>> -> {
@@ -461,10 +466,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 //hiding the state
                 homeZapSharedViewModel.updateUploadState(null)
             }
-        }
-
-        homeZapSharedViewModel.uploadStatusData.observe(viewLifecycleOwner) { uploadStatus ->
-            updateUploadStatusView(uploadStatus)
         }
 
     }

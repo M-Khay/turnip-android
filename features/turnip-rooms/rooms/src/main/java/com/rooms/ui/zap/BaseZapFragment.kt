@@ -6,8 +6,6 @@ import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.net.Uri
-import android.os.Handler
-import android.os.Looper
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.viewModels
 import androidx.work.*
@@ -16,18 +14,13 @@ import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
 import com.example.turnip_media_creator.view.AssetUtil.getAllOverlaysDownloaded
 import com.rooms.network.data.zap.ZapDetails
-import com.rooms.network.data.zap.upload.ZapUploadStateResponse
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
-import com.rooms.ui.zap.home.UploadStatus
-import com.rooms.ui.zap.worker.UploadZapWorker
-import com.rooms.ui.zap.worker.UploadZapWorker.Companion.POST_ZAP_BACK
 import com.rooms.worker.ImageAssetDownloadWorker
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
-import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
 
@@ -35,11 +28,11 @@ open class BaseZapFragment : BaseNavFragment() {
 
     val homeZapSharedViewModel: HomeZapSharedViewModel by viewModels(ownerProducer = {requireActivity()})
 //  var selectedMedia: Image? = null
-    var selectedZapId: String? = null
     var forceRefresh: Boolean = false
     var isLoadingMoreZaps: Boolean = false
     var stickers: List<CustomZapAsset>? = null
     var overlays: List<CustomZapAsset>? = null
+    var selectedZapId: String? = null
 
     val intentLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -48,7 +41,8 @@ open class BaseZapFragment : BaseNavFragment() {
                    val uri = result.data?.getParcelableExtra<Uri>("uri")
                    Log.d(TAG, "uri: $uri")
                    uri?.let {
-                       onImageSelected(uri)
+                       homeZapSharedViewModel.startZapUploadJob(uri,this.viewLifecycleOwner,selectedZapId)
+                       selectedZapId = null
                    }
                 }
                 Activity.RESULT_CANCELED->{
@@ -158,64 +152,6 @@ open class BaseZapFragment : BaseNavFragment() {
             }
         }
         return false
-    }
-
-    fun onImageSelected(selectedMediaUri : Uri) {
-
-//        val file = StorageUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
-//        val file = selectedMedia?.uri?.toFile()
-        val mimeTypes = listOf(
-            "video/mp4",
-            "video/quicktime",
-            "video/x-msvideo",
-            "video/x-ms-wmv"
-        )
-        val workManager = WorkManager.getInstance(requireContext())
-//      RoomMediaUtil.getFileMimeType(selectedMedia?.uri,requireContext())
-
-        val workManagerData: Data.Builder = Data.Builder()
-//        if (mimeTypes.contains(selectedMedia?.mimeType)) {
-//            workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "video")
-//            workManagerData.putString("image_uri", selectedMedia?.path)
-//        } else {
-            workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "image")
-            workManagerData.putString("image_uri", selectedMediaUri.toString())
-//        }
-        workManagerData.putString("club_id", AuthPrefsUtil.getPrimaryClubId())
-        if (selectedZapId == null) {
-            workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap")
-        } else {
-            workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, POST_ZAP_BACK)
-            workManagerData.putString(UploadZapWorker.PARENT_ZAP_ID, selectedZapId)
-            selectedZapId = null
-        }
-        val constraints = Constraints.Builder()
-            .setRequiredNetworkType(NetworkType.CONNECTED).build()
-
-        val workRequest = OneTimeWorkRequest.Builder(UploadZapWorker::class.java)
-            .setInputData(workManagerData.build())
-            .setConstraints(constraints)
-            .addTag(WORKER_TAG)
-            .build()
-
-        workManager.getWorkInfoByIdLiveData(workRequest.id)
-            .observe(this.viewLifecycleOwner) { workInfo ->
-                Log.d(TAG, "uploadZap $workInfo ")
-                if (workInfo?.state == WorkInfo.State.SUCCEEDED) {
-                    val progress = workInfo.outputData
-                    val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
-                    val postedZapID = progress.getString(UploadZapWorker.POSTED_ZAP_ID)
-                    homeZapSharedViewModel.updateUploadState(UploadStatus(workInfo.state,value,postedZapID))
-                    homeZapSharedViewModel.saveLastPostedZapId(postedZapID)
-                } else if (workInfo != null) {
-                    val progress = workInfo.progress
-                    val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
-                    val postedZapID = progress.getString(UploadZapWorker.POSTED_ZAP_ID)
-                    val uri = progress.getString(UploadZapWorker.FILE_URI) ?: workInfo.outputData.getString(UploadZapWorker.FILE_URI)
-                    homeZapSharedViewModel.updateUploadState(UploadStatus(workInfo.state,value,postedZapID,fileUri = uri))
-                }
-            }
-        workManager.enqueue(workRequest)
     }
 
     open fun onZapUploaded(postedZap : ZapDetails) {

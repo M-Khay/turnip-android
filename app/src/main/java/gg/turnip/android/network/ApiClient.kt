@@ -75,7 +75,7 @@ class ApiClient(context: Context) {
                     addInterceptor(interceptor)
                     addNetworkInterceptor(StethoInterceptor())
                 }
-                addInterceptor(RetrofitInternetCheckInterceptor())
+                addInterceptor(RetrofitInternetCheckInterceptor(context))
             }
         return Retrofit.Builder().baseUrl(baseUrl)
             .addConverterFactory(GsonConverterFactory.create())

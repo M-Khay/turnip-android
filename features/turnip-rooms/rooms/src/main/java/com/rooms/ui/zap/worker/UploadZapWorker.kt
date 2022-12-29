@@ -104,6 +104,7 @@ class UploadZapWorker(
         context: Context,
         zapBackUploadRequest: ZapBackUploadUrlRequest?
     ): Result {
+        Log.d(TAG, "getUploadUrlForZap: ")
         try {
             postUploadStatus(0)
             zapBackUploadRequest?.let {
@@ -112,7 +113,7 @@ class UploadZapWorker(
                 ).handleResponse(context)?.data
 
                 if (response == null) {
-                    if (retryAttempts > 0 && isStopped.not()) {
+                    if (retryAttempts > 0) {
                         retryAttempts--
                         return getUploadUrlForZap(context, zapBackUploadRequest)
                     } else {
@@ -120,10 +121,6 @@ class UploadZapWorker(
                     }
                 } else {
                     postUploadStatus(FETCH_URL_WEIGHTAGE)
-                }
-
-                if (isStopped) {
-                    return getFailureResultData()
                 }
 
                 val postResponse : Result = if (workType == POST_ZAP_BACK) {
@@ -150,15 +147,16 @@ class UploadZapWorker(
                     )
                 }
 
-                if (isStopped || postResponse == getFailureResultData()) {
+                if (postResponse == getFailureResultData()) {
                     return getFailureResultData()
                 }
 
-                return uploadImage(
+                val result =  uploadImage(
                     response.uploadUrl ?: "",
                     File(RoomMediaUtil.getFilePath(Uri.parse(fileUri), appContext)!!),
                     appContext
                 )
+                return  result
 
             }
         } catch (e: Exception) {
@@ -194,6 +192,7 @@ class UploadZapWorker(
     }
 
     private suspend fun postNewZap(postNewZapRequest: PostNewZapRequest, context: Context) : Result {
+        Log.d(TAG, "postNewZap: ")
         val postZapResponse = ResponseHandler(
             repository.postNewZap(
                 postNewZapRequest
@@ -202,7 +201,6 @@ class UploadZapWorker(
         if (postZapResponse is PostNewZapResponse) {
             zapEventTrackerHelper?.trackPostNewZap(postZapResponse.data._id, ZapType.ORIGINAL.toString(), null)
             zapId = postZapResponse.data._id
-            postUploadStatus( FETCH_URL_WEIGHTAGE)
             return Result.success()
         } else {
             return if (retryAttempts > 0) {
@@ -225,6 +223,7 @@ class UploadZapWorker(
     }
 
     suspend fun uploadImage(uploadUrl: String, imageFile: File, context: Context) : Result {
+        Log.d(TAG, "uploadImage: ")
         var success = true
          repository.uploadImage(
             uploadUrl,
@@ -233,12 +232,11 @@ class UploadZapWorker(
                 RoomMediaUtil.getFileMimeType(fileUri?.toUri(), appContext),
                 object : NewProgressRequestBody.UploadCallbacks {
                     override fun onProgressUpdate(percentage: Int) {
-                        Log.d(TAG, "onProgressUpdate: $percentage")
-                        scope.launch {
-                            withContext(Dispatchers.Main) {
-                                postUploadStatus(percentage)
+                            scope.launch {
+                                withContext(Dispatchers.Main) {
+                                    postUploadStatus(percentage)
+                                }
                             }
-                        }
                     }
 
                     override fun onError() {
@@ -279,7 +277,6 @@ class UploadZapWorker(
         }
         return null
     }
-
 
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

@@ -3,7 +3,6 @@ package com.rooms.ui.zap.home
 import android.app.Application
 import android.net.Uri
 import android.util.Log
-import androidx.fragment.app.Fragment
 import androidx.lifecycle.*
 import androidx.work.*
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
@@ -55,6 +54,9 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
 
     val uploadStatusData : MutableLiveData<UploadStatus?> = MutableLiveData(null)
     var fileUri : String? = null
+
+    var workRequest : WorkRequest? = null
+    var workManager : WorkManager? = null
 
     fun postZapReaction(zapId: String, reactionId: String) {
         scope.launch {
@@ -141,7 +143,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
 
     fun startZapUploadJob(selectedMediaUri : Uri, lifecycleOwner: LifecycleOwner, selectedZapId : String?) {
 
-        val workManager = WorkManager.getInstance(context)
+        workManager = WorkManager.getInstance(context)
 
         val workManagerData: Data.Builder = Data.Builder()
 
@@ -157,13 +159,13 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED).build()
 
-        val workRequest = OneTimeWorkRequest.Builder(UploadZapWorker::class.java)
+         workRequest = OneTimeWorkRequest.Builder(UploadZapWorker::class.java)
             .setInputData(workManagerData.build())
             .setConstraints(constraints)
             .addTag(BaseZapFragment.WORKER_TAG)
             .build()
-        workManager.getWorkInfoByIdLiveData(workRequest.id).observeForever(zapWorkerObserver)
-        workManager.enqueue(workRequest)
+        workManager?.getWorkInfoByIdLiveData(workRequest!!.id)?.observeForever(zapWorkerObserver)
+        workManager?.enqueue(workRequest!!)
     }
 
     private val zapWorkerObserver: Observer<WorkInfo> = Observer<WorkInfo> { workInfo ->

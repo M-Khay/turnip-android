@@ -156,16 +156,14 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         upload_failed_view.visibility = View.GONE
         if (uploadStatus == null || uploadStatus.state == WorkInfo.State.CANCELLED ) {
             zap_container_view.visibility = View.GONE
-            upload_seekbar.progress = 0
         } else if (uploadStatus.state == WorkInfo.State.RUNNING|| uploadStatus.state == WorkInfo.State.ENQUEUED) {
             zap_container_view.visibility = View.VISIBLE
             upload_progress_view.visibility = View.VISIBLE
             upload_seekbar.isEnabled = false
             if (uploadStatus.state == WorkInfo.State.ENQUEUED) {
                 upload_seekbar.progress = 0
-            } else if (upload_seekbar.progress < uploadStatus.progressPercentage) {
-                upload_seekbar.progress = uploadStatus.progressPercentage
             }
+            upload_seekbar.progress = uploadStatus.progressPercentage
         } else if (uploadStatus.state == WorkInfo.State.FAILED) {
             homeZapSharedViewModel.fileUri = uploadStatus.fileUri
             upload_failed_view.visibility = View.VISIBLE

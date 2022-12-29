@@ -1,7 +1,4 @@
 package com.rooms.network.data.zap.upload
-
-import android.os.Handler
-import android.os.Looper
 import com.rooms.ui.zap.worker.FETCH_URL_WEIGHTAGE
 import com.rooms.ui.zap.worker.POLLING_WEIGHTAGE
 import kotlin.Throws
@@ -17,6 +14,7 @@ class NewProgressRequestBody(
     private val content_type: String,
     private val mListener: UploadCallbacks
 ) : RequestBody() {
+
     interface UploadCallbacks {
         fun onProgressUpdate(percentage: Int)
         fun onError()
@@ -40,11 +38,9 @@ class NewProgressRequestBody(
         var uploaded: Long = 0
         try {
             var read: Int
-            val handler = Handler(Looper.getMainLooper())
             while (`in`.read(buffer).also { read = it } != -1) {
-
-                // update progress on UI thread
-                handler.post(ProgressUpdater(uploaded, fileLength))
+                val percentage = FETCH_URL_WEIGHTAGE + (percentageMax * uploaded / fileLength).toInt()
+                mListener.onProgressUpdate(percentage)
                 uploaded += read.toLong()
                 sink.write(buffer, 0, read)
             }
@@ -54,13 +50,6 @@ class NewProgressRequestBody(
     }
 
     val percentageMax = 100 - POLLING_WEIGHTAGE - FETCH_URL_WEIGHTAGE
-
-    private inner class ProgressUpdater(private val mUploaded: Long, private val mTotal: Long) :
-        Runnable {
-        override fun run() {
-            mListener.onProgressUpdate( FETCH_URL_WEIGHTAGE + (percentageMax * mUploaded / mTotal).toInt())
-        }
-    }
 
     companion object {
         private const val DEFAULT_BUFFER_SIZE = 2048*2

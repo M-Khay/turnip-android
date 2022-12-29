@@ -1,6 +1,8 @@
 package com.rooms.ui.zap.home
 
+import android.app.Activity
 import android.app.Application
+import android.content.Context
 import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.*
@@ -132,12 +134,11 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
         uploadStatusData.postValue(status)
     }
 
-    fun getZapStatusForId(zapId: String) {
-        viewModelScope.launch {
+    fun getZapStatusForId(zapId: String,context: Context) {
+        scope.launch {
             val response = StatefulResponseHandler (_uploadStateResponse) {
                 repository.getZapStatus(zapId)
             }.handleResponse(context)
-            Log.d(TAG, "getZapStatusForId: $response")
         }
     }
 

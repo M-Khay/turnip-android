@@ -1,6 +1,7 @@
 package gg.turnip.streamer.network.remote
 
 import android.content.Context
+import android.util.Log
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.MutableLiveData
 import com.google.gson.Gson
@@ -91,7 +92,7 @@ class StatefulResponseHandler<out T>(
                     }
                 }
             }
-        } catch (networkException: RetrofitInternetCheckInterceptor.NetworkException) {
+        } catch (networkException: Exception) {
             // In case of any network failure, like no internet connection, Failed state result will posted back to the respective observer
             taskStatefulResult.postValue(
                 Failed(
@@ -100,6 +101,7 @@ class StatefulResponseHandler<out T>(
                     false
                 )
             )
+            Log.e("StatefulResponseHandler", "handleResponse: ",networkException)
         }
     }
 

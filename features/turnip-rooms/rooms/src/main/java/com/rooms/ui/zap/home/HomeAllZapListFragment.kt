@@ -11,6 +11,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
@@ -47,6 +48,7 @@ import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.InternetService
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
@@ -161,9 +163,13 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             upload_progress_view.visibility = View.VISIBLE
             upload_seekbar.isEnabled = false
             if (uploadStatus.state == WorkInfo.State.ENQUEUED) {
+                if (isInternetAvailable(requireContext()).not()) {
+                    Toast.makeText(context,"Hold up! Waiting for internet ⏳",Toast.LENGTH_LONG).show()
+                }
                 upload_seekbar.progress = 0
+            } else {
+                upload_seekbar.progress = uploadStatus.progressPercentage
             }
-            upload_seekbar.progress = uploadStatus.progressPercentage
         } else if (uploadStatus.state == WorkInfo.State.FAILED) {
             homeZapSharedViewModel.fileUri = uploadStatus.fileUri
             upload_failed_view.visibility = View.VISIBLE
@@ -177,7 +183,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
 
     private fun fetchZapForFeed() {
-        if (isAdded.not() || !isInternetAvailable(requireActivity())) {
+        if (isAdded.not()) {
             return
         }
         // if recyclerview has already got some items in the list, don't fetch fresh list again unless its a force refresh.
@@ -279,9 +285,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             rvZaps.addOnScrollListener(object : PaginationScrollListener(rvZapLayoutManager!!) {
                 override fun loadMoreItems() {
-                    if (isInternetAvailable(requireContext()).not()) {
-                        return
-                    }
                     isLoadingMoreZaps = true
                     when (getFeedType()) {
                         ZapFeedType.HOME -> {
@@ -337,7 +340,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     private fun scheduleStatusUpdate(id: String) {
         Handler(Looper.getMainLooper()).postDelayed({
             if (isAdded) {
-                homeZapSharedViewModel.getZapStatusForId(id)
+                homeZapSharedViewModel.getZapStatusForId(id,requireContext())
             }
         }, 300)
     }

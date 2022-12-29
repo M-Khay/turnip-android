@@ -1,6 +1,8 @@
 package com.rooms.network.data.zap.upload
+import android.util.Log
 import com.rooms.ui.zap.worker.FETCH_URL_WEIGHTAGE
 import com.rooms.ui.zap.worker.POLLING_WEIGHTAGE
+import com.rooms.ui.zap.worker.UploadZapWorker
 import kotlin.Throws
 import okhttp3.MediaType
 import okhttp3.RequestBody
@@ -44,6 +46,9 @@ class NewProgressRequestBody(
                 uploaded += read.toLong()
                 sink.write(buffer, 0, read)
             }
+        } catch (e : Exception) {
+            Log.e(UploadZapWorker.TAG, "writeTo: ", e)
+            mListener.onError()
         } finally {
             `in`.close()
         }

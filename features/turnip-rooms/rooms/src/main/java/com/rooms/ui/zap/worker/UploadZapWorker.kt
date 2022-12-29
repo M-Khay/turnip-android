@@ -23,8 +23,8 @@ import kotlinx.coroutines.*
 import java.io.File
 
 
-const val FETCH_URL_WEIGHTAGE = 10
-const val POLLING_WEIGHTAGE = 10
+const val FETCH_URL_WEIGHTAGE = 20
+const val POLLING_WEIGHTAGE = 20
 
 class UploadZapWorker(
     val appContext: Context,

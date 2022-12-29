@@ -15,7 +15,7 @@ class RetrofitInternetCheckInterceptor(val context: Context) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         if (!InternetService.isOnline()) {
             Handler(Looper.getMainLooper()).post {
-                Toast.makeText(context,"Hold up! Waiting for internet ⏳",Toast.LENGTH_SHORT).show()
+                Toast.makeText(context,"Hold up! Waiting for internet ⏳",Toast.LENGTH_LONG).show()
             }
             throw NetworkException()
         } else {

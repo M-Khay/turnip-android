@@ -112,7 +112,7 @@ class ApiClient(context: Context) {
                     addInterceptor(interceptor)
                     addNetworkInterceptor(StethoInterceptor())
                 }
-                addInterceptor(RetrofitInternetCheckInterceptor())
+                addInterceptor(RetrofitInternetCheckInterceptor(context))
             }
 
 

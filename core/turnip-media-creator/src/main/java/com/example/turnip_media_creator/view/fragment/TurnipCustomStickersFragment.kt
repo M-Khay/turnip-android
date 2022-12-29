@@ -35,13 +35,15 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
     }
 
     private fun initView() {
-        val activity = requireActivity()
         ImglyConfigManager.stickers?.let {
             adapter = CustomStickersAdapter(requireContext(), it, object : OnStickerSelected {
                 override fun onStickerClicked(sticker: CustomZapAsset) {
                     stickerSelectedListener.onStickerSelected(
                         ImageSource.create(Uri.parse(sticker.url))
                     )
+                }
+
+                override fun addCustomSticker() {
                 }
             })
             stickers_rv.layoutManager = GridLayoutManager(requireContext(),4)

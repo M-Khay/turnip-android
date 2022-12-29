@@ -7,6 +7,7 @@ import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.rooms.network.data.zap.EditFeatureRequest
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.streamer.network.remote.RetrofitInternetCheckInterceptor
 import gg.turnip.streamer.utils.Config
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
@@ -74,7 +75,7 @@ class ApiClient(context: Context) {
                     addInterceptor(interceptor)
                     addNetworkInterceptor(StethoInterceptor())
                 }
-//                addInterceptor(ConnectivityAwareClient(context))
+                addInterceptor(RetrofitInternetCheckInterceptor(context))
             }
         return Retrofit.Builder().baseUrl(baseUrl)
             .addConverterFactory(GsonConverterFactory.create())

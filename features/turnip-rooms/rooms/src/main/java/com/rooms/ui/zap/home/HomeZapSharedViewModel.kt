@@ -1,13 +1,12 @@
 package com.rooms.ui.zap.home
 
+import android.app.Activity
 import android.app.Application
+import android.content.Context
 import android.net.Uri
 import android.util.Log
-import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.viewModelScope
-import androidx.work.WorkInfo
+import androidx.lifecycle.*
+import androidx.work.*
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
 import com.rooms.network.data.zap.AllReactionsOnZapResponse
 import com.rooms.network.data.zap.ZapBackUploadUrlRequest
@@ -16,11 +15,12 @@ import com.rooms.network.data.zap.reaction.ZapReactionRequest
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.network.data.zap.upload.ZapUploadStateResponse
 import com.rooms.network.remote.ApiClient
+import com.rooms.ui.zap.BaseZapFragment
+import com.rooms.ui.zap.worker.UploadZapWorker
+import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
-import gg.turnip.streamer.network.remote.StatefulResponseHandlerWithLiveEvent
 import gg.turnip.streamer.network.remote.StatefulResult
-import gg.turnip.streamer.utils.LiveEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -57,6 +57,8 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
     val uploadStatusData : MutableLiveData<UploadStatus?> = MutableLiveData(null)
     var fileUri : String? = null
 
+    var workRequest : WorkRequest? = null
+    var workManager : WorkManager? = null
 
     fun postZapReaction(zapId: String, reactionId: String) {
         scope.launch {
@@ -132,12 +134,57 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
         uploadStatusData.postValue(status)
     }
 
-    fun getZapStatusForId(zapId: String) {
-        viewModelScope.launch {
+    fun getZapStatusForId(zapId: String,context: Context) {
+        scope.launch {
             val response = StatefulResponseHandler (_uploadStateResponse) {
                 repository.getZapStatus(zapId)
             }.handleResponse(context)
-            Log.d(TAG, "getZapStatusForId: $response")
+        }
+    }
+
+    fun startZapUploadJob(selectedMediaUri : Uri, lifecycleOwner: LifecycleOwner, selectedZapId : String?) {
+
+        workManager = WorkManager.getInstance(context)
+
+        val workManagerData: Data.Builder = Data.Builder()
+
+        workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "image")
+        workManagerData.putString("image_uri", selectedMediaUri.toString())
+        workManagerData.putString("club_id", AuthPrefsUtil.getPrimaryClubId())
+        if (selectedZapId == null) {
+            workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap")
+        } else {
+            workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, UploadZapWorker.POST_ZAP_BACK)
+            workManagerData.putString(UploadZapWorker.PARENT_ZAP_ID, selectedZapId)
+        }
+        val constraints = Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED).build()
+
+         workRequest = OneTimeWorkRequest.Builder(UploadZapWorker::class.java)
+            .setInputData(workManagerData.build())
+            .setConstraints(constraints)
+            .addTag(BaseZapFragment.WORKER_TAG)
+            .build()
+        workManager?.getWorkInfoByIdLiveData(workRequest!!.id)?.observeForever(zapWorkerObserver)
+        workManager?.enqueue(workRequest!!)
+    }
+
+    private val zapWorkerObserver: Observer<WorkInfo> = Observer<WorkInfo> { workInfo ->
+        gg.turnip.streamer.utils.Log.d(BaseZapFragment.TAG, "uploadZap $workInfo ")
+        if (workInfo?.state == WorkInfo.State.SUCCEEDED) {
+            val progress = workInfo.outputData
+            val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
+            val postedZapID = progress.getString(UploadZapWorker.POSTED_ZAP_ID)
+            updateUploadState(UploadStatus(workInfo.state, value, postedZapID))
+            saveLastPostedZapId(postedZapID)
+        } else if (workInfo != null) {
+            val progress = workInfo.progress
+            val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
+            val postedZapID = progress.getString(UploadZapWorker.POSTED_ZAP_ID)
+            val uri = progress.getString(UploadZapWorker.FILE_URI) ?: workInfo.outputData.getString(
+                UploadZapWorker.FILE_URI
+            )
+            updateUploadState(UploadStatus(workInfo.state, value, postedZapID, fileUri = uri))
         }
     }
 

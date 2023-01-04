@@ -14,6 +14,7 @@ import com.example.turnip_media_creator.api.MediaCreatorAPI
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
 import com.example.turnip_media_creator.view.AssetUtil.getAllOverlaysDownloaded
+import com.example.turnip_media_creator.view.AssetUtil.getAllReactsDownloaded
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.ZapDetails
@@ -66,6 +67,8 @@ open class BaseZapFragment : BaseNavFragment() {
     override fun onStart() {
         super.onStart()
         fetchStickersOverlays()
+        val reacts = getAllReactsDownloaded()
+        Log.d(TAG, "onStart: $reacts")
     }
 
      fun fetchStickersOverlays() {

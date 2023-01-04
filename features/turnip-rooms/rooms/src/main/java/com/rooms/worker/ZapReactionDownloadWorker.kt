@@ -2,11 +2,12 @@ package com.rooms.worker
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.ContentValues
 import android.content.Context
 import android.os.Build
 import android.os.Environment
+import android.provider.MediaStore
 import android.util.Log
-import android.webkit.MimeTypeMap
 import androidx.core.app.NotificationCompat
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
@@ -19,10 +20,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
-import okhttp3.ResponseBody
 import java.io.File
 import java.io.FileOutputStream
-import java.lang.Long
 
 class ZapReactionDownloadWorker(
     val appContext: Context,
@@ -36,14 +35,6 @@ class ZapReactionDownloadWorker(
     var id : String? = null
     var url : String? = null
     var tag : String? = null
-
-
-    val filePath =
-        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + "Turnip Zap Reactions")
-            .toString()
-    val savedFiles =
-        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS )
-            .toString()
 
     private val notificationBuilder = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
         .setSmallIcon(R.drawable.ic_image_upload_icon)
@@ -64,7 +55,7 @@ class ZapReactionDownloadWorker(
         setForeground(foregroundInfo)
 
         result = scope.async {
-            downloadAndSaveFile(url!!,tag!!)
+            downloadAndSaveFile(url!!)
         }
         result?.await()
         return Result.success()
@@ -85,15 +76,14 @@ class ZapReactionDownloadWorker(
     }
 
 
-    suspend fun downloadAndSaveFile(fileUrl: String, fileName: String) {
+    suspend fun downloadAndSaveFile(fileUrl: String) {
         fileUrl.let {
             try {
                 Log.d(TAG, "download reaction")
-                val extension = MimeTypeMap.getFileExtensionFromUrl(it)
                 ResponseHandler(apiClient.downloadFile(it.split("?")[0])).handleResponse(
                     appContext
                 )?.let {
-                    saveFileToDevice(it, extension, fileName.split(".")[0])
+                    saveFile(it.bytes())
                 }
             } catch (e: java.lang.Exception) {
                 Log.d("Exception ", "${e.printStackTrace()}")
@@ -101,26 +91,27 @@ class ZapReactionDownloadWorker(
         }
     }
 
-    fun saveFileToDevice(body: ResponseBody, extension: String, fileName: String) {
-
-        val outputFile = File(
-            savedFiles, "$fileName-"+  Long.toHexString(System.currentTimeMillis())+ ".${extension}"
-        )
-        if (outputFile.parentFile.exists().not()) {
-            outputFile.parentFile.mkdirs()
-        }
-        Log.d(TAG, "${outputFile.absoluteFile}")
-
-        val inputStream = body.byteStream()
-        val fileOut = FileOutputStream(outputFile)
-        fileOut.use { output ->
-            val buffer = ByteArray(4 * 1024)
-            var read: Int
-            while (inputStream.read(buffer).also { read = it } != -1) {
-                output.write(buffer, 0, read)
+    private fun saveFile(input: ByteArray) {
+        val fileName = "$tag.json"
+        val outputStream = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            val directory = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+            val file = File(directory, fileName)
+            FileOutputStream(file)
+        } else {
+            val resolver = appContext.contentResolver
+            val contentValues = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
+                put(MediaStore.MediaColumns.MIME_TYPE, "application/json")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
             }
-            output.flush()
+            resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, contentValues)?.let {
+                resolver.openOutputStream(it)
+            }
         }
+        outputStream?.use { stream ->
+            stream.write(input)
+        }
+
         scope.launch {
             TurnipRoomDatabaseClient.instance.zapReactionsDao().updateReactionDownloadState(id!!)
         }

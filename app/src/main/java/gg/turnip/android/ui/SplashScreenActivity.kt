@@ -2,7 +2,6 @@ package gg.turnip.android.ui
 
 import android.content.Intent
 import android.os.Bundle
-import android.os.Handler
 import android.view.Menu
 import android.view.MenuItem
 import android.view.WindowManager
@@ -10,15 +9,13 @@ import androidx.appcompat.app.AppCompatActivity
 import gg.turnip.android.R
 import gg.turnip.android.`attribution-partner`.AttributionApi
 import gg.turnip.android.ui.home.HomeActivity
-import gg.turnip.android.ui.onBoarding.OnBoardingActivity
+import gg.turnip.android.ui.onBoarding.FeatureOnBoardingActivity
+import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
 import io.branch.referral.Branch
-import io.branch.referral.BranchError
-import org.json.JSONObject
 
 
 class SplashScreenActivity : AppCompatActivity() {
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,11 +38,9 @@ class SplashScreenActivity : AppCompatActivity() {
 
     val branchDeepLinkListener =
         Branch.BranchReferralInitListener { _, _ ->
-            // TODO remove this when merging with development
-            goToHome()
-            // TODO uncomment this in development.
-            // if (!OnBoardingActivity.isNewFeatureOnboardingRequired()) goToHome()
-            // else goToOnBoarding()
+//             if (!FeatureOnBoardingActivity.isNewFeatureOnboardingRequired()) goToHome()
+//             else goToOnBoarding()
+            goToUserOnBoarding()
         }
 
 
@@ -55,7 +50,12 @@ class SplashScreenActivity : AppCompatActivity() {
     }
 
     private fun goToOnBoarding() {
-        startActivity(Intent(this, OnBoardingActivity::class.java))
+        startActivity(Intent(this, FeatureOnBoardingActivity::class.java))
+        finish()
+    }
+
+    private fun goToUserOnBoarding() {
+        startActivity(Intent(this, UserOnBoardingActivity::class.java))
         finish()
     }
 

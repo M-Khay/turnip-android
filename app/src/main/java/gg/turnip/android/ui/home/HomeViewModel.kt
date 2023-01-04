@@ -33,10 +33,10 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
     private val homeRepository = gg.turnip.android.network.ApiClient(app)
     private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
-    private val _meResponse: MutableLiveData<StatefulResult<MeResponse>> = MutableLiveData()
     private var _zapResponse: MutableLiveData<StatefulResult<EditFeatureResponse>> = MutableLiveData()
     val zapResponse: MutableLiveData<StatefulResult<EditFeatureResponse>> =_zapResponse
     val syncFirebaseToken: MutableLiveData<StatefulResult<ResponseBody>> = MutableLiveData()
+    private val _meResponse: MutableLiveData<StatefulResult<MeResponse>> = MutableLiveData()
     val meResponse: LiveData<StatefulResult<MeResponse>> get() = _meResponse
     var meDataSaved = MutableLiveData<Boolean?>()
 

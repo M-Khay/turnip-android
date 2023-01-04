@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/turnipYellow"
+    tools:context=".ui.onBoarding.PhoneNumberSignupFragment">
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/phone_number_signup_title"
+        style="@style/Sans28spGreyBlack"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/fifty_six_dp"
+        android:layout_marginTop="@dimen/ninety_six_dp"
+        android:layout_marginEnd="@dimen/fifty_six_dp"
+        android:lineHeight="32dp"
+        android:minLines="2"
+        android:text="@string/phone_number_signup_title"
+        android:textFontWeight="800"
+        android:gravity="center"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/phone_number_signup_sub_title"
+        style="@style/Sans14spGreyBlack"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/fifty_six_dp"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:layout_marginEnd="@dimen/fifty_six_dp"
+        android:gravity="center"
+        android:text="@string/phone_number_signup_sub_title"
+        android:textFontWeight="00"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/phone_number_signup_title" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/country_code_container"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/twenty_four_dp"
+        android:layout_marginTop="@dimen/fifty_six_dp"
+        android:background="@drawable/background_rounded_corner_36dp_white_with_border_black"
+        android:paddingStart="@dimen/sixteen_dp"
+        android:paddingTop="@dimen/ten_dp"
+        android:paddingEnd="@dimen/sixteen_dp"
+        android:paddingBottom="@dimen/ten_dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/phone_number_signup_sub_title">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/country_flag_iv"
+            android:layout_width="@dimen/twenty_dp"
+            android:layout_height="@dimen/twenty_dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:src="@drawable/ic_turnip_heart" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/country_code_tv"
+            style="@style/SpaceBold16spGrayDarkest"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/four_dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toEndOf="@id/country_flag_iv"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="+91" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@+id/user_phone_number"
+        style="@style/Space20spWhiteBold"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/twelve_dp"
+        android:layout_marginEnd="@dimen/twenty_four_dp"
+        android:maxLength="10"
+        android:background="@drawable/border_square_white"
+        android:gravity="center"
+        android:hint="Phone Number"
+        android:paddingStart="@dimen/sixteen_dp"
+        android:paddingTop="@dimen/ten_dp"
+        android:inputType="phone"
+        android:paddingEnd="@dimen/sixteen_dp"
+        android:paddingBottom="@dimen/ten_dp"
+        android:textFontWeight="800"
+        app:layout_constraintBottom_toBottomOf="@id/country_code_container"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/country_code_container"
+        app:layout_constraintTop_toTopOf="@id/country_code_container" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/continue_button"
+        style="@style/SpaceBold16spGrayDarkest"
+        android:layout_width="200dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="@dimen/ninety_six_dp"
+        android:background="@drawable/selector_continue_button_background"
+        android:enabled="false"
+        android:paddingStart="@dimen/sixty_dp"
+        android:paddingTop="@dimen/eight_dp"
+        android:paddingEnd="@dimen/sixty_dp"
+        android:paddingBottom="@dimen/eight_dp"
+        android:text="@string/continue_text"
+        android:textColor="@drawable/selector_continue_button_text"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginBottom="@dimen/sixteen_dp"
+        app:layout_constraintBottom_toTopOf="@id/tnc" />
+
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_margin="@dimen/sixteen_dp"
+        android:text="@string/turnip_signup_terms_n_condition_text"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:gravity="center"
+        android:id="@+id/tnc"
+        style="@style/Sans12spGrayDarkest"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

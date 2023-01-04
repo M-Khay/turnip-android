@@ -1038,6 +1038,82 @@
         <item name="android:fontFamily">@font/space_regular</item>
     </style>
 
+    <style name="Space24spGreyDarkest" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipGreyBlack</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/twenty_four_sp</item>
+        <item name="android:fontFamily">@font/sans_heavy</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <style name="Sans12spGrayDarkest" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipGreyDarkest</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/twelve_sp</item>
+        <item name="android:fontFamily">@font/sans_regular</item>
+    </style>
+
+
+    <style name="Sans14spGreyBlack" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipGreyBlack</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/fourteen_sp</item>
+        <item name="android:fontFamily">@font/sans_regular</item>
+    </style>
+
+    <style name="Sans14spBluishWhite" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipBluishWhite</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/fourteen_sp</item>
+        <item name="android:textFontWeight">400</item>
+        <item name="android:fontFamily">@font/sans_regular</item>
+    </style>
+    <style name="Sans14spGreenishWhite" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipGreenishWhite</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/fourteen_sp</item>
+        <item name="android:textFontWeight">400</item>
+        <item name="android:fontFamily">@font/sans_regular</item>
+    </style>
+
+    <style name="Sans28spGreyBlack" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipGreyBlack</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/twenty_eight_dp</item>
+        <item name="android:textFontWeight">800</item>
+        <item name="android:fontFamily">@font/sans_regular</item>
+    </style>
+    <style name="Sans28spDarkBlue" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipDarkBlue</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/twenty_eight_dp</item>
+        <item name="android:textFontWeight">800</item>
+        <item name="android:fontFamily">@font/sans_regular</item>
+    </style>
+    <style name="Sans28spDarkGreen" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipDarkGreen</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/twenty_eight_dp</item>
+        <item name="android:textFontWeight">800</item>
+        <item name="android:fontFamily">@font/sans_regular</item>
+    </style>
+    <style name="Sans20spGreyBlack" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipGreyBlack</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textColorHint">@color/turnipGreyLight</item>
+        <item name="android:textSize">@dimen/twenty_eight_dp</item>
+        <item name="android:fontFamily">@font/sans_regular</item>
+        <item name="android:textFontWeight">800</item>
+    </style>
 
     <style name="Widget.App.FloatingActionButton" parent="Widget.MaterialComponents.FloatingActionButton">
 

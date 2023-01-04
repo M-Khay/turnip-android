@@ -1,7 +1,18 @@
 package gg.turnip.android.util
 
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.Dispatchers
+
 object ApiConstant {
     const val SYNC_FCM_TOKEN = "/api/v1/users/token"
     const val ENABLE_FEATURE = "/api/v1/users/edit_features"
+    const val GENERATE_OTP = "/api/v1/otp/request-otp"
+    const val RESEND_OTP = "/api/v1/otp/request-otp"
+    const val VERIFY_OTP = "/api/v1/otp/verify-otp"
+    const val ONBOARD_USER = "/api/v1/users/onboard"
 
+
+    val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
+        t.printStackTrace()
+    }
 }

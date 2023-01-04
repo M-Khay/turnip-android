@@ -7,7 +7,7 @@
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
     android:background="@drawable/onboarding_background"
-    tools:context=".ui.onBoarding.OnBoardingActivity">
+    tools:context=".ui.onBoarding.FeatureOnBoardingActivity">
 
     <RelativeLayout
         android:id="@+id/onboarding_view_container"

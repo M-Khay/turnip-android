@@ -53,7 +53,6 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>) : RecyclerView.Adapte
                     }
                 }
             }
-
         }
         return viewHolderOriginal
     }

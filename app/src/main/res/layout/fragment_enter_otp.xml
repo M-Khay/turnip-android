@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:background="@color/turnipYellow"
+    tools:context=".ui.onBoarding.EnterOtpFragment">
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/enter_otp_title"
+        style="@style/Sans28spGreyBlack"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/fifty_six_dp"
+        android:layout_marginTop="@dimen/ninety_six_dp"
+        android:layout_marginEnd="@dimen/fifty_six_dp"
+        android:gravity="center"
+        android:lineHeight="32dp"
+        android:minLines="2"
+        android:text="@string/enter_otp_title"
+        android:textFontWeight="800"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/enter_otp_sub_title"
+        style="@style/Sans14spGreyBlack"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/fifty_six_dp"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:layout_marginEnd="@dimen/fifty_six_dp"
+        android:gravity="center"
+        android:text="@string/enter_otp_sub_title"
+        android:textFontWeight="00"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/enter_otp_title" />
+
+
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@+id/opt_1"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/forty_eight_dp"
+        android:hint=" X"
+        android:gravity="center"
+        style="@style/Sans20spGreyBlack"
+        android:background="@drawable/background_rounded_corner_12dp_white_with_border_black"
+        app:layout_constraintEnd_toStartOf="@+id/opt_2"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintHorizontal_chainStyle="packed"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/enter_otp_sub_title" />
+
+
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@+id/opt_2"
+        android:layout_marginStart="@dimen/eight_dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/forty_eight_dp"
+        android:background="@drawable/background_rounded_corner_12dp_white_with_border_black"
+        android:gravity="center"
+        style="@style/Sans20spGreyBlack"
+        android:hint=" X"
+        app:layout_constraintEnd_toStartOf="@+id/opt_3"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintStart_toEndOf="@+id/opt_1"
+        app:layout_constraintTop_toBottomOf="@id/enter_otp_sub_title" />
+
+
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@+id/opt_3"
+        android:layout_marginStart="@dimen/eight_dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/forty_eight_dp"
+        android:background="@drawable/background_rounded_corner_12dp_white_with_border_black"
+        android:gravity="center"
+        style="@style/Sans20spGreyBlack"
+        android:hint="X"
+        app:layout_constraintEnd_toStartOf="@+id/opt_4"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintStart_toEndOf="@+id/opt_2"
+        app:layout_constraintTop_toBottomOf="@id/enter_otp_sub_title" />
+
+
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@+id/opt_4"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/forty_eight_dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginStart="@dimen/eight_dp"
+        android:background="@drawable/background_rounded_corner_12dp_white_with_border_black"
+        style="@style/Sans20spGreyBlack"
+        android:gravity="center"
+        android:textFontWeight="800"
+        android:hint="X"
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintStart_toEndOf="@+id/opt_3"
+        app:layout_constraintTop_toBottomOf="@id/enter_otp_sub_title" />
+
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/continue_button"
+        style="@style/SpaceBold16spGrayDarkest"
+        android:layout_width="200dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="@dimen/ninety_six_dp"
+        android:layout_marginBottom="@dimen/thirty_two_dp"
+        android:background="@drawable/selector_continue_button_background"
+        android:enabled="false"
+        android:paddingStart="@dimen/sixty_dp"
+        android:paddingTop="@dimen/eight_dp"
+        android:paddingEnd="@dimen/sixty_dp"
+        android:paddingBottom="@dimen/eight_dp"
+        android:text="@string/continue_text"
+        android:textColor="@drawable/selector_continue_button_text"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+
+    <androidx.appcompat.widget.AppCompatTextView
+        style="@style/Sans12spGrayDarkest"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/thirty_two_dp"
+        android:gravity="center"
+        android:text="@string/didnt_receive_otp"
+        app:layout_constraintBottom_toTopOf="@id/continue_button"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

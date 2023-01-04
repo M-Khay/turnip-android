@@ -10,6 +10,7 @@ import androidx.work.*
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
 import com.rooms.network.data.zap.AllReactionsOnZapResponse
 import com.rooms.network.data.zap.ZapBackUploadUrlRequest
+import com.rooms.network.data.zap.reaction.CustomZapReactionsResponse
 import com.rooms.network.data.zap.reaction.PostZapReactionRequest
 import com.rooms.network.data.zap.reaction.ZapReactionRequest
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
@@ -51,6 +52,9 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
 
     val _uploadStateResponse : MutableLiveData<StatefulResult<ZapUploadStateResponse>> = MutableLiveData()
     val uploadStateResponse : LiveData<StatefulResult<ZapUploadStateResponse>> get() = _uploadStateResponse
+
+    val _customReactions : MutableLiveData<StatefulResult<CustomZapReactionsResponse>> = MutableLiveData()
+    val customReactions : LiveData<StatefulResult<CustomZapReactionsResponse>> get() = _customReactions
 
     var fetchedCustomAssets = false
 
@@ -110,6 +114,16 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
         scope.launch {
             StatefulResponseHandler(_customOverlays) {
                 repository.getOverlays()
+            }.handleResponse(
+                context
+            )
+        }
+    }
+
+    fun getCustomReactions() {
+        scope.launch {
+            StatefulResponseHandler(_customReactions) {
+                repository.getReactions()
             }.handleResponse(
                 context
             )

@@ -8,21 +8,27 @@ import android.view.View
 import android.net.Uri
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.work.*
 import com.example.turnip_media_creator.api.MediaCreatorAPI
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
 import com.example.turnip_media_creator.view.AssetUtil.getAllOverlaysDownloaded
+import com.rooms.database.TurnipRoomDatabaseClient
+import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.ZapDetails
+import com.rooms.network.data.zap.reaction.CustomZapReactionsResponse
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.worker.ImageAssetDownloadWorker
+import com.rooms.worker.ZapReactionDownloadWorker
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
+import kotlinx.coroutines.launch
 
 open class BaseZapFragment : BaseNavFragment() {
 
@@ -59,7 +65,6 @@ open class BaseZapFragment : BaseNavFragment() {
 
     override fun onStart() {
         super.onStart()
-        Log.d(TAG, "onStart: ")
         fetchStickersOverlays()
     }
 
@@ -69,6 +74,7 @@ open class BaseZapFragment : BaseNavFragment() {
             Log.d(TAG, "fetchStickersOverlays: 2 ")
             homeZapSharedViewModel.getCustomStickers()
             homeZapSharedViewModel.getCustomOverlays()
+            homeZapSharedViewModel.getCustomReactions()
             homeZapSharedViewModel.fetchedCustomAssets = true
         }
     }
@@ -97,6 +103,48 @@ open class BaseZapFragment : BaseNavFragment() {
                     //do nothing
                 }
             }
+        }
+
+        homeZapSharedViewModel.customReactions.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<CustomZapReactionsResponse> -> {
+                    val reactions = mutableListOf<ZapReactionItem>()
+                    it.data.data.reactions.forEach { reactionData ->
+                        reactions.add(reactionData.toZapReactionItem())
+                    }
+                    onZapReactionsFetched(reactions)
+                }
+            }
+        }
+    }
+
+    private fun onZapReactionsFetched(reactions: MutableList<ZapReactionItem>) {
+
+        lifecycleScope.launch {
+            val savedReactions = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
+            val toDownloadReactions : MutableList<ZapReactionItem> = mutableListOf()
+
+            reactions.forEach { reaction ->
+                val savedReactionData = savedReactions.firstOrNull { reaction.id == it.id}
+                if (savedReactionData == null || !savedReactionData.downloaded) {
+                    toDownloadReactions.add(reaction)
+                }
+            }
+            TurnipRoomDatabaseClient.instance.zapReactionsDao().saveReactionsItems(toDownloadReactions)
+
+            toDownloadReactions.forEach {
+                val workManager = WorkManager.getInstance(requireContext())
+                val workManagerData: Data.Builder = Data.Builder()
+                workManagerData.putString("id", it.id)
+                workManagerData.putString("url", it.url)
+                workManagerData.putString("tag", it.tag)
+                val workRequest = OneTimeWorkRequest.Builder(ZapReactionDownloadWorker::class.java)
+                    .setInputData(workManagerData.build())
+                    .build()
+                workManager.enqueue(workRequest)
+                Log.d("ZapReactionWorker", "enqueued: ${it.url}")
+            }
+
         }
     }
 

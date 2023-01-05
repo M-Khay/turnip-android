@@ -11,7 +11,6 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.example.rooms_ui.R
 import com.rooms.network.data.zap.UsersZapReaction
-import com.rooms.util.ZapReactionUtil.ZapReactionMap
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.item_view_all_zap_reaction_list.view.*
@@ -70,10 +69,12 @@ class ViewAllZapReactionAdapter(
                     )
                 ) View.VISIBLE else View.GONE
 
-            val emojiDrawable = ZapReactionMap[userReactionValue.reactionId]?.reactionIconResource
-            emojiDrawable?.let {
-                view.findViewById<ImageView>(R.id.ivReaction).setBackgroundResource(emojiDrawable)
-            }
+            //TODO
+//
+//            val emojiDrawable = ZapReactionMap[userReactionValue.reactionId]?.reactionIconResource
+//            emojiDrawable?.let {
+//                view.findViewById<ImageView>(R.id.ivReaction).setBackgroundResource(emojiDrawable)
+//            }
 
             view.setOnClickListener {
                 if (userReactionValue.userId == Prefs.getString(Constants.USER_ID)) {

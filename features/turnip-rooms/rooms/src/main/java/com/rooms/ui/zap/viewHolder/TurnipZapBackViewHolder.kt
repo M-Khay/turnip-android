@@ -6,6 +6,7 @@ import androidx.databinding.library.baseAdapters.BR
 import androidx.viewpager.widget.ViewPager
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.PlayerView
+import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.ZapBackDetails
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapReactions
@@ -16,11 +17,10 @@ import gg.turnip.auth.util.AuthUtils
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
-import kotlinx.android.synthetic.main.turnip_grand_parent_zap_view.view.*
 import kotlinx.android.synthetic.main.turnip_zap_back_view.view.*
 
 
-class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding) :
+class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding,val reactionList: List<ZapReactionItem>) :
     ZapBaseViewHolder(viewDataBinding) {
 
     private var lastSelectedItem: Int = 0
@@ -53,7 +53,7 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding) :
     override fun showAllReactionsList(
         zapReactionClickListener: OnItemClickListener<String>,
     ) {
-        rootView.toggleAllReactionsList(zapReactionClickListener)
+        rootView.toggleAllReactionsList(zapReactionClickListener,reactionList)
     }
 
 
@@ -63,7 +63,7 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding) :
         reactionPosition: Int,
     ) {
 
-        rootView.playReactionAnimation(reactionId,view,reactionPosition)
+        rootView.playReactionAnimation(reactionId,view,reactionPosition,reactionList)
 
     }
 
@@ -85,7 +85,7 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding) :
                 zapReactionCountClickListener.onClick(it)
                 return@setMoreButtonClickListener
             }
-            rootView.toggleAllReactionsList(zapReactionClickListener)
+            rootView.toggleAllReactionsList(zapReactionClickListener, reactionList)
         }
         emojiReactionListView?.setReactionCountButtonClickListener {
             zapReactionCountClickListener.onClick(it)
@@ -164,14 +164,14 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding) :
     }
 
 
-    override fun updateReactionList(zapBackDetails: ZapDetails){
-        this.zapBackDetails = zapBackDetails as ZapBackDetails
+    override fun updateReactionList(zapDetails: ZapDetails){
+        this.zapBackDetails = zapDetails as ZapBackDetails
         var finalPosition = lastSelectedItem
         if(lastSelectedItem==0){
-            emojiReactionListView?.setReactionList(zapBackDetails?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
+            emojiReactionListView?.setReactionList(zapDetails.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
         }else {
             finalPosition -= 1
-            emojiReactionListView?.setReactionList(zapBackDetails?.parents?.get(finalPosition)?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
+            emojiReactionListView?.setReactionList(zapDetails.parents?.get(finalPosition)?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
         }
     }
 

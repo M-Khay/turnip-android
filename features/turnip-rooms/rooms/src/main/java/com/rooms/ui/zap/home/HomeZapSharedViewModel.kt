@@ -64,12 +64,12 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
     var workRequest : WorkRequest? = null
     var workManager : WorkManager? = null
 
-    fun postZapReaction(zapId: String, reactionId: String) {
+    fun postZapReaction(zapId: String, reactionId: String, reactionUrl : String) {
         scope.launch {
             StatefulResponseHandler(_zapReactionResponse) {
                 repository.postZapReaction(
                     zapId,
-                    PostZapReactionRequest(ZapReactionRequest(reactionId))
+                    PostZapReactionRequest(ZapReactionRequest(reactionId,reactionUrl))
                 )
             }.handleResponse(
                 context

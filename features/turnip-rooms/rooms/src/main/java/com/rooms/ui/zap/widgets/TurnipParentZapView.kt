@@ -308,7 +308,7 @@ class TurnipParentZapView @JvmOverloads constructor(
         position: Int,
         reactionList: List<ZapReactionItem>
     ) {
-        val zapReactionInfo = ZapReactionUtil.getZapReactionsMap(reactionList)[reactionId]
+        val zapReactionInfo : ZapReactionInfo? = ZapReactionUtil.getZapReactionsList(reactionList).firstOrNull{it.reactionId == reactionId}
         zapReactionInfo?.let {
             binding.reactionLottieAnimationView.setAnimation(zapReactionInfo.reactionAnimationResource,null)
             binding.reactionLottieAnimationView.visibility = View.VISIBLE

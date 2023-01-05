@@ -132,7 +132,7 @@ open class AllZapListFragment : BaseZapFragment() {
             data: ZapDetails,
             reaction: ZapReactionItem?
         ) {
-            if (reaction != null && data?.reactions?.userReaction?.reactionId != reaction.id) {
+            if (reaction != null && data.reactions?.userReaction?.reactionId != reaction.id) {
 
                 zapEventTrackerHelper?.trackAddZapReaction(
                     data,

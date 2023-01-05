@@ -91,6 +91,6 @@ class ApiClient(context: Context) {
 
     suspend fun syncFCMToken(fcmTokenRequest: SyncFCMTokenRequest) = apiService.syncFCMToken(fcmTokenRequest)
     suspend fun enabledFeature(request: EditFeatureRequest) = apiService.enabledFeature(request)
-
+    suspend fun getUserLocationUsingIPService(serviceUrl : String) = apiService.getUserLocationUsingIPService(serviceUrl)
 
 }

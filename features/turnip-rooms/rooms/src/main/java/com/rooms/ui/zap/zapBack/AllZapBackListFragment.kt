@@ -1,16 +1,18 @@
 package com.rooms.ui.zap.zapBack
 
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.rooms.database.TurnipRoomDatabaseClient
+import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.ui.zap.BaseZapFragment
@@ -21,6 +23,7 @@ import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.rvZaps
+import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
 class AllZapBackListFragment : BaseZapFragment() {
@@ -41,21 +44,29 @@ class AllZapBackListFragment : BaseZapFragment() {
         super.onViewCreated(view, savedInstanceState)
         zapEventTrackerHelper = ZapEventTrackerHelper(requireContext())
 
-        rvZaps.layoutManager =
-            PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
-        val adapter = ZapListAdapter(mutableListOf())
-        rvZaps.adapter = adapter
-        adapter.setOnZapBackClickListener(zapBackClickListener)
-        adapter.setViewOriginalZapListener(viewOriginalZapClickListener)
-        adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
-        adapter.setOnZapOptionsClickListener(viewZapOptionsClickListener)
-        adapter.setOnZapReactionClickListener(zapReactionClickListener)
-        adapter.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
-        adapter.setOpenProfileClickListener(openProfileClickListener)
+        initAdapter()
         wireObserver()
         wireClickListener()
         val zapBackId = arguments.zapId
         allZapBackListViewModel.getAllZapBackForZap(zapBackId)
+    }
+
+    private fun initAdapter() {
+        lifecycleScope.launch {
+            rvZaps.layoutManager =
+                PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
+            val list = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
+            val adapter = ZapListAdapter(mutableListOf(),list)
+            rvZaps.adapter = adapter
+            adapter.setOnZapBackClickListener(zapBackClickListener)
+            adapter.setViewOriginalZapListener(viewOriginalZapClickListener)
+            adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
+            adapter.setOnZapOptionsClickListener(viewZapOptionsClickListener)
+            adapter.setOnZapReactionClickListener(zapReactionClickListener)
+            adapter.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
+            adapter.setOpenProfileClickListener(openProfileClickListener)
+        }
+
     }
 
     private val openProfileClickListener = object : OnItemClickListener<String> {
@@ -209,16 +220,16 @@ class AllZapBackListFragment : BaseZapFragment() {
             view: View?,
             position: Int,
             data: ZapDetails,
-            reactionKey: String
+            reaction: ZapReactionItem?
         ) {
-            if (data?.reactions?.userReaction?.reactionId != reactionKey) {
+            if (reaction != null && data.reactions?.userReaction?.reactionId != reaction.id) {
                 zapEventTrackerHelper?.trackAddZapReaction(
                     data,
                    "zap_page",
                     position,
-                    reactionKey
+                    reaction.tag
                 )
-                homeZapSharedViewModel.postZapReaction(data._id, reactionKey)
+                homeZapSharedViewModel.postZapReaction(data._id, reaction.id,reaction.thumbnailUrl)
             } else {
                 homeZapSharedViewModel.deleteZapReaction(data._id)
             }
@@ -230,7 +241,7 @@ class AllZapBackListFragment : BaseZapFragment() {
             view: View?,
             position: Int,
             data: ZapDetails,
-            reactionKey: String
+            reaction: ZapReactionItem?
         ) {
             selectedZapId = data._id
             homeZapSharedViewModel.getAllReactionsOnZap(data._id)

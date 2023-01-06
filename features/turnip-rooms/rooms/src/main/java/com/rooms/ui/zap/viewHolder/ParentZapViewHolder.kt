@@ -5,6 +5,7 @@ import androidx.databinding.ViewDataBinding
 import androidx.databinding.library.baseAdapters.BR
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.PlayerView
+import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapReactions
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
@@ -17,9 +18,8 @@ import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
 import kotlinx.android.synthetic.main.tp_parent_zap_view.view.*
 import kotlinx.android.synthetic.main.tp_parent_zap_view.view.name
 import kotlinx.android.synthetic.main.tp_parent_zap_view.view.userImage
-import kotlinx.android.synthetic.main.turnip_grand_parent_zap_view.view.*
 
-class ParentZapViewHolder(viewDataBinding: ViewDataBinding) :
+class ParentZapViewHolder(viewDataBinding: ViewDataBinding, val reactionList: List<ZapReactionItem>) :
     ZapBaseViewHolder(viewDataBinding) {
 
     private val emojiReactionListView: ZapEmojiReactionListView
@@ -42,7 +42,7 @@ class ParentZapViewHolder(viewDataBinding: ViewDataBinding) :
     override fun showAllReactionsList(
         zapReactionClickListener: OnItemClickListener<String>
     ) {
-        rootView.toggleAllReactionsList(zapReactionClickListener)
+        rootView.toggleAllReactionsList(zapReactionClickListener, reactionList)
     }
 
     override fun playReactionAnimation(
@@ -50,11 +50,11 @@ class ParentZapViewHolder(viewDataBinding: ViewDataBinding) :
         view: View,
         reactionPosition: Int,
     ) {
-        rootView.playReactionAnimation(reactionId, view, reactionPosition)
+        rootView.playReactionAnimation(reactionId, view, reactionPosition,reactionList)
     }
 
     override fun setEmojiReaction(
-        zapReactions: ZapReactions,
+        reactionList: ZapReactions,
         zapReactionClickListener: OnItemClickListener<String>,
         zapReactionLongClickListener: OnItemLongClickListener<String>,
         zapReactionCountClickListener: View.OnClickListener,
@@ -63,7 +63,7 @@ class ParentZapViewHolder(viewDataBinding: ViewDataBinding) :
     ) {
         emojiReactionListView.setUseMoreButton(true)
         emojiReactionListView.setShowTotalReactionCount(true)
-        emojiReactionListView.setReactionList(zapReactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
+        emojiReactionListView.setReactionList(reactionList,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
         emojiReactionListView.setEmojiReactionClickListener(zapUserReactionClickListener)
         emojiReactionListView.setMoreButtonClickListener {
             // if user is not logged In, don't let him open the all reaction list view.
@@ -73,7 +73,8 @@ class ParentZapViewHolder(viewDataBinding: ViewDataBinding) :
                 return@setMoreButtonClickListener
             }
             rootView.toggleAllReactionsList(
-                zapReactionClickListener
+                zapReactionClickListener,
+                this.reactionList
             )
         }
         emojiReactionListView.setReactionCountButtonClickListener {

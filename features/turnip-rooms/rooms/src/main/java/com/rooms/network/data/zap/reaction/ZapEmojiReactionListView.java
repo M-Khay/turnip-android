@@ -13,8 +13,11 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.rooms_ui.R;
 import com.example.rooms_ui.databinding.ViewZapEmojiReactionListBinding;
+import com.rooms.database.zapReaction.ZapReactionItem;
 import com.rooms.network.data.zap.ZapReactions;
 import com.rooms.ui.zap.ZapEventTrackerHelper;
+
+import java.util.List;
 
 import gg.turnip.chat.ui.interfaces.OnItemClickListener;
 import gg.turnip.chat.ui.interfaces.OnItemLongClickListener;
@@ -61,7 +64,7 @@ public class ZapEmojiReactionListView extends FrameLayout {
         binding.rvEmojiReactionList.setAdapter(adapter);
     }
 
-    public void setReactionList(ZapReactions zapReactions,REACTION_LIST_STYLE listStyle) {
+    public void setReactionList(ZapReactions zapReactions, REACTION_LIST_STYLE listStyle) {
         if (adapter != null) {
             resetSpanSize(listStyle);
             adapter.setReactionList(zapReactions);
@@ -71,6 +74,7 @@ public class ZapEmojiReactionListView extends FrameLayout {
     public void setMaxSpanSize(int spanSize){
         MAX_SPAN_SIZE = spanSize;
     }
+
     private void resetSpanSize(REACTION_LIST_STYLE listStyle) {
         switch (listStyle){
             case GRID:
@@ -124,8 +128,6 @@ public class ZapEmojiReactionListView extends FrameLayout {
             adapter.setShowTotalReactionCount(showTotalReactionCount);
         }
     }
-
-
 
     public void setReactionViewType(int reactionViewType) {
         if (adapter != null) {

@@ -3,6 +3,7 @@ package com.rooms.ui.zap.viewHolder
 import android.view.View
 import androidx.databinding.ViewDataBinding
 import androidx.databinding.library.baseAdapters.BR
+import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapReactions
 import com.rooms.ui.zap.widgets.TurnipGrandParentZapView
@@ -12,7 +13,10 @@ import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
 import kotlinx.android.synthetic.main.turnip_grand_parent_zap_view.view.*
 import kotlinx.android.synthetic.main.turnip_grand_parent_zap_view.view.userImage
 
-class GrandParentZapViewHolder(viewDataBinding: ViewDataBinding) :
+class GrandParentZapViewHolder(
+    viewDataBinding: ViewDataBinding,
+    reactionList: List<ZapReactionItem>
+) :
     ZapBaseViewHolder(viewDataBinding) {
 
     val binding: ViewDataBinding = viewDataBinding

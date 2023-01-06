@@ -5,10 +5,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.data.zap.AllZapInDepthOfZapResponse
 import com.rooms.network.data.zap.ParentZapDetails
 import com.rooms.network.data.zap.ZapDetails
@@ -22,6 +24,7 @@ import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list_in_depth_of_zap.*
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list_in_depth_of_zap.rvZaps
+import kotlinx.coroutines.launch
 
 class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
 
@@ -46,16 +49,24 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 //        allZapListInDepthOfZapViewModel.getAllZapInDepthOf(arguments.zapId)
-        rvZaps.layoutManager =
-            PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
-        val adapter = ZapListAdapter(mutableListOf())
-        rvZaps.adapter = adapter
-        adapter.setOnZapBackClickListener(zapBackClickListener)
-        adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
-        adapter.setOnZapOptionsClickListener(viewZapOptionsClickListener)
-        adapter.setOnZapDepthClickListener(viewZapDepthClickListener)
+        initAdapter()
         wireObserver()
         wireListener()
+    }
+
+    private fun initAdapter() {
+        lifecycleScope.launch {
+            rvZaps.layoutManager =
+                PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
+            val list = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
+            val adapter = ZapListAdapter(mutableListOf(),list)
+            rvZaps.adapter = adapter
+            adapter.setOnZapBackClickListener(zapBackClickListener)
+            adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
+            adapter.setOnZapOptionsClickListener(viewZapOptionsClickListener)
+            adapter.setOnZapDepthClickListener(viewZapDepthClickListener)
+        }
+
     }
 
     private fun wireListener() {

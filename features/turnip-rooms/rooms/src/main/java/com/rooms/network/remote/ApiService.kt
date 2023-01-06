@@ -33,6 +33,7 @@ import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.reaction.CustomZapReactionsResponse
 import com.rooms.network.data.zap.reaction.PostZapReactionRequest
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.network.data.zap.upload.ZapUploadStateResponse
@@ -502,6 +503,9 @@ interface ApiService {
 
     @GET(ApiConstant.GET_OVERLAYS)
     suspend fun getOverlays(): Response<CustomZapAssetsResponse>
+
+    @GET(ApiConstant.GET_REACTIONS)
+    suspend fun getReactions(): Response<CustomZapReactionsResponse>
 
     @GET(ApiConstant.GET_ZAP_STATUS)
     suspend fun getZapStatus(

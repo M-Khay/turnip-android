@@ -15,6 +15,7 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -27,6 +28,8 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.appState.AppEventListener
 import com.rooms.appState.UserStateManager
+import com.rooms.database.TurnipRoomDatabaseClient
+import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.AllReactionsOnZapResponse
 import com.rooms.network.data.zap.UsersZapReaction
 import com.rooms.network.data.zap.ZapDetails
@@ -48,12 +51,12 @@ import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.network.remote.Failed
-import gg.turnip.streamer.network.remote.InternetService
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
 import kotlinx.android.synthetic.main.empty_zap_feed_view.*
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
+import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
 class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
@@ -111,21 +114,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         rvZapLayoutManager =
             PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         rvZaps.layoutManager = rvZapLayoutManager
-        if (adapter == null) {
-            adapter = ZapListAdapter(getZapsList())
-        }
-        rvZaps.adapter = adapter
-        adapter?.stateRestorationPolicy =
-            RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
-        adapter?.setOnZapBackClickListener(zapBackClickListener)
-        adapter?.setViewOriginalZapListener(viewOriginalZapClickListener)
-        adapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
-        adapter?.setOnZapOptionsClickListener(viewZapOptionsClickListener)
-        adapter?.setOnZapDepthClickListener(viewZapDepthClickListener)
-        adapter?.setOnZapReactionClickListener(zapReactionClickListener)
-        adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
-        adapter?.setOpenProfileClickListener(openProfileClickListener)
 
+        initAdapter()
         wireObserver()
         wireListener()
         rvZaps.apply {
@@ -134,6 +124,26 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         rvZaps.enforceSingleScrollDirection()
         fetchZapForFeed()
 
+    }
+
+    private fun initAdapter() {
+        lifecycleScope.launch {
+            if (adapter == null) {
+                val list = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
+                adapter = ZapListAdapter(getZapsList(),list)
+            }
+            rvZaps.adapter = adapter
+            adapter?.stateRestorationPolicy =
+                RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
+            adapter?.setOnZapBackClickListener(zapBackClickListener)
+            adapter?.setViewOriginalZapListener(viewOriginalZapClickListener)
+            adapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
+            adapter?.setOnZapOptionsClickListener(viewZapOptionsClickListener)
+            adapter?.setOnZapDepthClickListener(viewZapDepthClickListener)
+            adapter?.setOnZapReactionClickListener(zapReactionClickListener)
+            adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
+            adapter?.setOpenProfileClickListener(openProfileClickListener)
+        }
     }
 
 
@@ -149,6 +159,11 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             adapter?.onZapUploaded(postedZap)
         }
 
+    }
+
+    override fun reloadFeedOnReaction(reactions: MutableList<ZapReactionItem>) {
+        adapter?.updateReactionList(reactions)
+        Log.d(TAG, "reloadFeedOnReaction: ")
     }
 
     private fun updateUploadStatusView(uploadStatus: UploadStatus?) {
@@ -525,18 +540,18 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             view: View?,
             position: Int,
             data: ZapDetails,
-            reactionKey: String
+            reaction: ZapReactionItem?
         ) {
             if (AuthUtils.isUserLoggedIn()) {
-                if (data?.reactions?.userReaction?.reactionId != reactionKey) {
+                if (reaction != null && data.reactions?.userReaction?.reactionId != reaction.id) {
                     val feedtype = getFeedType()
                     zapEventTrackerHelper?.trackAddZapReaction(
                         data,
                         feedtype.toString(),
                         position,
-                        reactionKey
+                        reaction.tag
                     )
-                    homeZapViewModel.postZapReaction(data._id, reactionKey)
+                    homeZapViewModel.postZapReaction(data._id, reaction.id,reaction.thumbnailUrl)
                 } else {
                     homeZapViewModel.deleteZapReaction(data._id)
                 }
@@ -551,7 +566,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             view: View?,
             position: Int,
             data: ZapDetails,
-            reactionKey: String
+            reaction: ZapReactionItem?
         ) {
             // TODO
             // remove this selectedZapId and rather get this in the api response

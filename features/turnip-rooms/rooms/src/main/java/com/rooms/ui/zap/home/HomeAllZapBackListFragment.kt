@@ -1,6 +1,7 @@
 package com.rooms.ui.zap.home
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -33,6 +34,8 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
 
     val arguments: HomeAllZapBackListFragmentArgs by navArgs()
 
+    var adapter : ZapListAdapter? = null
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -59,15 +62,15 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
             rvZaps.layoutManager =
                 PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
             val list = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
-            val adapter = ZapListAdapter(mutableListOf(),list)
+            adapter = ZapListAdapter(mutableListOf(),list)
             rvZaps.adapter = adapter
-            adapter.setOnZapBackClickListener(zapBackClickListener)
-            adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
-            adapter.setOnZapOptionsClickListener(viewZapOptionsClickListener)
-            adapter.setOnZapDepthClickListener(viewZapDepthClickListener)
-            adapter.setOnZapReactionClickListener(zapReactionClickListener)
-            adapter.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
-            adapter.setOpenProfileClickListener(openProfileClickListener)
+            adapter?.setOnZapBackClickListener(zapBackClickListener)
+            adapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
+            adapter?.setOnZapOptionsClickListener(viewZapOptionsClickListener)
+            adapter?.setOnZapDepthClickListener(viewZapDepthClickListener)
+            adapter?.setOnZapReactionClickListener(zapReactionClickListener)
+            adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
+            adapter?.setOpenProfileClickListener(openProfileClickListener)
         }
 
     }
@@ -88,6 +91,11 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                     postedZap._id
                 )
             )
+    }
+
+    override fun reloadFeedOnReaction(reactions: MutableList<ZapReactionItem>) {
+        adapter?.updateReactionList(reactions)
+        Log.d(HomeAllZapListFragment.TAG, "reloadFeedOnReaction: ")
     }
 
     private fun wireObserver() {

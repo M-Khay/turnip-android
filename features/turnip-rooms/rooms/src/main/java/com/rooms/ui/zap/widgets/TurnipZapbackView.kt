@@ -354,7 +354,7 @@ class TurnipZapbackView @JvmOverloads constructor(
             zapReactions.count = allReactions.size
             zapReactions.allReactions = allReactions
             this.zapReactionClickListener = zapReactionClickListener
-            binding.rvAllEmojiReactionList.setMaxSpanSize(3)
+            binding.rvAllEmojiReactionList.setMaxSpanSize(4)
             binding.rvAllEmojiReactionList.setReactionList(
                 zapReactions,
                 ZapEmojiReactionListView.REACTION_LIST_STYLE.GRID

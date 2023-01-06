@@ -147,8 +147,9 @@ open class BaseZapFragment : BaseNavFragment() {
                 workManager.enqueue(workRequest)
                 Log.d("ZapReactionWorker", "enqueued: ${it.url}")
             }
-
+            reloadFeedOnReaction(reactions)
         }
+
     }
 
     private fun downloadOverlaysIfNotAlready(overlayList: List<CustomZapAsset>) {
@@ -207,6 +208,10 @@ open class BaseZapFragment : BaseNavFragment() {
 
     open fun onZapUploaded(postedZap : ZapDetails) {
         //define in the respective class
+    }
+
+    open fun reloadFeedOnReaction(reactions: MutableList<ZapReactionItem>) {
+        Log.d(TAG, "reloadFeedOnReaction: ")
     }
 
     companion object {

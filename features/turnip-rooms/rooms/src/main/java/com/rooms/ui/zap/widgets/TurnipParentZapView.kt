@@ -286,7 +286,7 @@ class TurnipParentZapView @JvmOverloads constructor(
             zapReactions.count = allReactions.size
             zapReactions.allReactions = allReactions
             this.zapReactionClickListener = zapReactionClickListener
-            binding.rvAllEmojiReactionList.setMaxSpanSize(3)
+            binding.rvAllEmojiReactionList.setMaxSpanSize(4)
             binding.rvAllEmojiReactionList.setReactionList(zapReactions, ZapEmojiReactionListView.REACTION_LIST_STYLE.GRID)
             binding.rvAllEmojiReactionList.visibility = View.VISIBLE
             binding.rvAllEmojiReactionListBackground.visibility = View.VISIBLE
@@ -297,7 +297,7 @@ class TurnipParentZapView @JvmOverloads constructor(
 
     val reactionClickListener =
         OnItemClickListener<String> { view, position, reactionId ->
-            binding.rvAllEmojiReactionList.visibility = View.GONE
+            binding.rvAllEmojiReactionList?.visibility = View.GONE
             binding.rvAllEmojiReactionListBackground.visibility = View.GONE
             zapReactionClickListener?.onItemClick(view, position, reactionId)
         }
@@ -331,6 +331,7 @@ class TurnipParentZapView @JvmOverloads constructor(
             })
         }
     }
+
     fun closeAllOpenFloatingViews() {
         binding.deleteZapContainer.visibility = View.GONE
         binding.rvAllEmojiReactionList.visibility = View.GONE

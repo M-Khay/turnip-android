@@ -16,7 +16,7 @@ import com.rooms.ui.zap.viewHolder.ZapBaseViewHolder
 import com.rooms.ui.zap.viewHolder.ZapHeaderViewHolder
 import com.rooms.ui.zap.viewHolder.ZapViewHolderFactory
 
-class ZapListAdapter(var zapList: MutableList<ZapDetails>, val reactionList : List<ZapReactionItem>) : RecyclerView.Adapter<ZapBaseViewHolder>() {
+class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : List<ZapReactionItem>) : RecyclerView.Adapter<ZapBaseViewHolder>() {
 
     private var zapBackClickListener: OnItemClickListener<ZapDetails>? = null
     private var viewOriginalZapListener: OnItemClickListener<ZapDetails>? = null
@@ -276,6 +276,11 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, val reactionList : Li
         this.zapList.addAll(zapList)
         notifyDataSetChanged()
         return true
+    }
+
+    fun updateReactionList(reactions : List<ZapReactionItem>) {
+        this.reactionList = reactions
+        notifyDataSetChanged()
     }
 
 

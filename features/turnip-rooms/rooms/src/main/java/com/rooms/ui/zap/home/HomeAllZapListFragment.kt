@@ -51,7 +51,6 @@ import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.network.remote.Failed
-import gg.turnip.streamer.network.remote.InternetService
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
@@ -160,6 +159,11 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             adapter?.onZapUploaded(postedZap)
         }
 
+    }
+
+    override fun reloadFeedOnReaction(reactions: MutableList<ZapReactionItem>) {
+        adapter?.updateReactionList(reactions)
+        Log.d(TAG, "reloadFeedOnReaction: ")
     }
 
     private fun updateUploadStatusView(uploadStatus: UploadStatus?) {

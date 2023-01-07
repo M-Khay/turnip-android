@@ -37,8 +37,6 @@ import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import jp.wasabeef.glide.transformations.BlurTransformation
-import kotlinx.android.synthetic.main.fragment_overlap.view.*
-import kotlinx.android.synthetic.main.tp_parent_zap_view.view.*
 import kotlinx.android.synthetic.main.tp_parent_zap_view.view.deleteZapContainer
 
 class TurnipParentZapView @JvmOverloads constructor(

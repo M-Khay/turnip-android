@@ -388,7 +388,8 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                     Property("ip", userLocationFromIPResponse.query),
                     Property("proxy", userLocationFromIPResponse.proxy),
                     Property("asn", userLocationFromIPResponse.asname),
-                    Property("client_ip", deviceIp)
+                    Property("client_ip", deviceIp),
+                    Property("user_Id",AuthPrefsUtil.getUserId())
                 )
             } else {
                 listOf(

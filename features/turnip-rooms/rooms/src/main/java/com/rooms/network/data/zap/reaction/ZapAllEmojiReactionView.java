@@ -13,6 +13,7 @@ import androidx.annotation.Nullable;
 import androidx.databinding.BindingAdapter;
 import androidx.databinding.DataBindingUtil;
 
+import com.bumptech.glide.Glide;
 import com.example.rooms_ui.R;
 import com.example.rooms_ui.databinding.ZapAllEmojiReactionViewComponentBinding;
 import com.rooms.network.data.zap.TopZapReactions;
@@ -77,10 +78,9 @@ public class ZapAllEmojiReactionView extends FrameLayout {
     }
 
     public void setEmojiUrl(String emojiUrl) {
-        if (binding != null) {
-            int emojiDrawable = ZapReactionUtil.INSTANCE.getZapReactionMap().get(emojiUrl).getReactionIconResource();
-            binding.ivEmoji.setImageResource(emojiDrawable);
 
+        if (binding != null) {
+            Glide.with(getContext()).load(emojiUrl).into(binding.ivEmoji);
         }
     }
 
@@ -95,7 +95,7 @@ public class ZapAllEmojiReactionView extends FrameLayout {
 
     public void drawReaction(TopZapReactions reaction) {
 //        setCount(reaction.getCount());
-        setEmojiUrl(reaction.reactionId);
+        setEmojiUrl(reaction.getReactionUrl());
     }
 
     @BindingAdapter("reaction")

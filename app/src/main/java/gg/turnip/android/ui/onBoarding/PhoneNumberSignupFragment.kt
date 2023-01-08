@@ -8,9 +8,15 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
+import com.blongho.country_data.World
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.FitCenter
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import gg.turnip.android.R
 import gg.turnip.android.ui.onBoarding.bottomsheet.AllCountryListBottomSheet
 import gg.turnip.android.ui.onBoarding.bottomsheet.Country
+import gg.turnip.auth.util.AuthUtils
 import gg.turnip.streamer.utils.UserUtil
 import io.michaelrocks.libphonenumber.android.PhoneNumberUtil
 import kotlinx.android.synthetic.main.fragment_phone_number_signup.*
@@ -23,13 +29,13 @@ class PhoneNumberSignupFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        World.init(activity?.applicationContext);
         phoneNumberUtil = PhoneNumberUtil.createInstance(requireContext())
         val userCountryNameCode = UserUtil.getUserCountry(requireContext())
         val userCountryPhoneCode =
             phoneNumberUtil?.getCountryCodeForRegion(userCountryNameCode.uppercase()) ?: 0
         val userCountryName = Locale("", userCountryNameCode).displayCountry
         userCountry = Country(userCountryName, userCountryPhoneCode, userCountryNameCode)
-
     }
 
     override fun onCreateView(
@@ -52,7 +58,9 @@ class PhoneNumberSignupFragment : Fragment() {
         view?.user_phone_number?.requestFocus()
         view?.country_code_tv?.text =
             "+ ${userCountry?.countryPhoneCode}"
-        view?.country_flag_iv?.text = UserUtil.getCountryFlag(userCountry?.countryNameCode)
+        Glide.with(requireContext()).load(World.getFlagOf(userCountry?.countryNameCode))
+            .transform( FitCenter(),RoundedCorners(20))
+            .into(requireView().country_flag_iv)
     }
 
     private fun wireListeners() {
@@ -71,8 +79,9 @@ class PhoneNumberSignupFragment : Fragment() {
                 override fun onCountrySelected(country: Country) {
                     view?.country_code_tv?.text =
                         "+ ${phoneNumberUtil?.getCountryCodeForRegion(country.countryNameCode)}"
-                    view?.country_flag_iv?.text = UserUtil.getCountryFlag(country.countryNameCode)
-                    userCountry = country
+                    Glide.with(requireContext()).load(World.getFlagOf(country.countryNameCode))
+                        .transform(FitCenter(), RoundedCorners(20))
+                        .into(requireView().country_flag_iv)
                 }
 
             }).show(childFragmentManager, AllCountryListBottomSheet.TAG)

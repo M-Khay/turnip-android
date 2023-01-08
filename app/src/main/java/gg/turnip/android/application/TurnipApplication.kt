@@ -2,6 +2,7 @@ package gg.turnip.android.application
 
 import android.app.Application
 import android.content.ContextWrapper
+import com.blongho.country_data.World
 import com.example.remote_configs.impl.TurnipRemoteConfigsApi
 import com.example.remote_configs.impl.TurnipRemoteConfigsImpl
 import com.example.tunrip_mqtt.TurnipMQTTApiImpl
@@ -114,6 +115,7 @@ class TurnipApplication : Application() {
         //    Branch.enableTestMode()
         // Branch object initialization
         Branch.getAutoInstance(this).enableFacebookAppLinkCheck();
+
     }
 
     private fun loggedInSessionCount() {

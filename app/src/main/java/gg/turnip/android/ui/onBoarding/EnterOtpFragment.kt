@@ -1,6 +1,7 @@
 package gg.turnip.android.ui.onBoarding
 
 import android.os.Bundle
+import android.os.CountDownTimer
 import android.text.Editable
 import android.view.KeyEvent
 import android.view.LayoutInflater
@@ -12,10 +13,9 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import com.turnipstyle.util.TextUtil
 import gg.turnip.android.R
-import gg.turnip.android.network.data.onboarding.OtpRequest
-import gg.turnip.android.network.data.onboarding.VerifyOtpRequest
-import gg.turnip.android.network.data.onboarding.VerifyOtpResponse
+import gg.turnip.android.network.data.onboarding.*
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_enter_otp.*
@@ -25,6 +25,7 @@ class EnterOtpFragment : Fragment() {
 
     val args: EnterOtpFragmentArgs by navArgs()
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
+    private var countDownTimer: CountDownTimer? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -40,6 +41,14 @@ class EnterOtpFragment : Fragment() {
                     args.phoneNumber,
                     userOnboardingViewModel.enteredOtpValue.toInt()
                 ), requireContext()
+            )
+        }
+
+        resend_otp.setOnClickListener {
+            resend_otp.isEnabled  = false
+            userOnboardingViewModel.resentOptRequest(
+                OtpRequest(args.phoneNumber, args.countryCode),
+                requireContext()
             )
         }
     }
@@ -62,15 +71,91 @@ class EnterOtpFragment : Fragment() {
             view.opt_3,
             view.opt_4
         )
+        enter_otp_sub_title.text =
+            requireContext().getString(R.string.enter_otp_sub_title, args.phoneNumber)
+        resend_otp.text = requireContext().getString(R.string.enter_otp_sub_title, 30.toString())
     }
 
     private fun wireObserver() {
         userOnboardingViewModel.verifyOtpResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<VerifyOtpResponse> -> {
-                    AuthUtils.saveAccessToken(it.data.data.accessToken)
-                    findNavController().navigate(R.id.action_enterOtpFragment_to_enterUserNameFragment)
+                    if(it.data!=null) {
+                        when (it.data.data.error) {
+                            OTPResponseCode.INCORRECT_OTP.errorCode -> {
+                                incorrect_otp_tv.visibility = View.VISIBLE
+                            }
+                            else -> {
+                                AuthUtils.saveAccessToken(it.data.data.accessToken)
+                                userOnboardingViewModel._verifyOtpResponse.value = null
+                                findNavController().navigate(R.id.action_enterOtpFragment_to_enterUserNameFragment)
 
+                            }
+                        }
+                    }
+
+                }
+
+            }
+
+        }
+
+        userOnboardingViewModel.generateOtpResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<GenerateOtpResponse> -> {
+                    countDownTimer = object :
+                        CountDownTimer(
+                            30000,
+                            1000
+                        ) {
+                        override fun onTick(duration: Long) {
+                            resend_otp?.isEnabled = false
+                            val Ssec = duration / 1000 % 60
+                            resend_otp?.text = requireContext().getString(
+                                R.string.didnt_receive_otp_timer,
+                                Ssec.toString()
+                            )
+                        }
+
+                        override fun onFinish() {
+                            resend_otp?.isEnabled = true
+                            resend_otp?.text = TextUtil.getUnderLineText(
+                                requireContext(),
+                                R.string.didnt_receive_otp,
+                                R.string.didnt_receive_otp_send_again
+                            )
+                        }
+                    }.start()
+                }
+            }
+
+        }
+        userOnboardingViewModel.resendOtpResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<ResendOtpResponse> -> {
+                    countDownTimer = object :
+                        CountDownTimer(
+                            30000,
+                            1000
+                        ) {
+                        override fun onTick(duration: Long) {
+                            resend_otp.isEnabled = false
+                            val Ssec = duration / 1000 % 60
+                            resend_otp.text = requireContext().getString(
+                                R.string.didnt_receive_otp_timer,
+                                Ssec.toString()
+                            )
+                        }
+
+                        override fun onFinish() {
+                            resend_otp.isEnabled = true
+                            resend_otp.text = TextUtil.getUnderLineText(
+                                requireContext(),
+                                R.string.didnt_receive_otp,
+                                R.string.didnt_receive_otp_send_again
+                            )
+                        }
+                    }.start()
                 }
             }
 
@@ -95,6 +180,8 @@ class EnterOtpFragment : Fragment() {
 
     fun configOtpEditText(vararg etList: EditText) {
         val afterTextChanged = { index: Int, e: Editable? ->
+            incorrect_otp_tv.visibility = View.GONE
+
             val text = e.toString()
             val currentView = etList[index]
             val nextView = if (index == etList.size - 1) null else etList[index + 1]
@@ -126,6 +213,7 @@ class EnterOtpFragment : Fragment() {
             editText.doAfterTextChanged { afterTextChanged(index, it) }
         }
     }
+
 
     companion object {
         @JvmStatic

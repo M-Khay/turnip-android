@@ -1,18 +1,26 @@
 package gg.turnip.android.ui.onBoarding.bottomsheet
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.blongho.country_data.World
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.FitCenter
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.rooms.ui.main.BaseViewHolder
 import gg.turnip.android.R
 import gg.turnip.streamer.utils.UserUtil
 import kotlinx.android.synthetic.main.all_country_list_item.view.*
+import kotlinx.android.synthetic.main.all_country_list_item.view.country_code_tv
+import kotlinx.android.synthetic.main.fragment_phone_number_signup.view.*
 
 class AllCountryListAdapter(
     val context: Context,
-    private val countryList: List<Country>,
+    private var countryList: List<Country>,
     private val countrySelectedListener: OnItemClickListener<Country>
 ) : RecyclerView.Adapter<BaseViewHolder>() {
 
@@ -34,6 +42,12 @@ class AllCountryListAdapter(
         fun onItemClick(view: View?, position: Int, data: T)
     }
 
+    @SuppressLint("NotifyDataSetChanged")
+    fun setCountryList(countryList: List<Country>){
+        this.countryList = countryList
+        notifyDataSetChanged()
+    }
+
     class CountryViewHolder(
         val view: View,
         val context: Context,
@@ -43,7 +57,9 @@ class AllCountryListAdapter(
             if (data is Country) {
                 view.country_name.text = data.countryName
                 view.country_code_tv.text = data.countryPhoneCode.toString()
-                view.country_flag?.text = UserUtil.getCountryFlag(data.countryNameCode)
+                Glide.with(context).load(World.getFlagOf(data.countryNameCode))
+                    .transform( CenterCrop(), RoundedCorners(40))
+                    .into(view.country_flag)
                 view.setOnClickListener {
                     countrySelectedListener.onItemClick(it, absoluteAdapterPosition, data)
                 }

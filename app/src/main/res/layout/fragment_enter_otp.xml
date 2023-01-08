@@ -49,7 +49,7 @@
         android:hint=" X"
         android:gravity="center"
         style="@style/Sans20spGreyBlack"
-        android:background="@drawable/background_rounded_corner_12dp_white_with_border_black"
+        android:background="@drawable/background_enter_otp_rounded_corner_12dp_white_with_border_black"
         app:layout_constraintEnd_toStartOf="@+id/opt_2"
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintHorizontal_chainStyle="packed"
@@ -63,7 +63,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/forty_eight_dp"
-        android:background="@drawable/background_rounded_corner_12dp_white_with_border_black"
+        android:background="@drawable/background_enter_otp_rounded_corner_12dp_white_with_border_black"
         android:gravity="center"
         style="@style/Sans20spGreyBlack"
         android:hint=" X"
@@ -79,7 +79,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/forty_eight_dp"
-        android:background="@drawable/background_rounded_corner_12dp_white_with_border_black"
+        android:background="@drawable/background_enter_otp_rounded_corner_12dp_white_with_border_black"
         android:gravity="center"
         style="@style/Sans20spGreyBlack"
         android:hint="X"
@@ -96,7 +96,7 @@
         android:layout_marginTop="@dimen/forty_eight_dp"
         app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginStart="@dimen/eight_dp"
-        android:background="@drawable/background_rounded_corner_12dp_white_with_border_black"
+        android:background="@drawable/background_enter_otp_rounded_corner_12dp_white_with_border_black"
         style="@style/Sans20spGreyBlack"
         android:gravity="center"
         android:textFontWeight="800"
@@ -106,6 +106,18 @@
         app:layout_constraintTop_toBottomOf="@id/enter_otp_sub_title" />
 
 
+    <androidx.appcompat.widget.AppCompatTextView
+        android:layout_width="wrap_content"
+        android:id="@+id/incorrect_otp_tv"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        app:layout_constraintStart_toStartOf="parent"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/opt_4"
+        style="@style/Sans12spRed"
+        android:text="Oops, incorrect OTP"
+        />
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/continue_button"
         style="@style/SpaceBold16spGrayDarkest"
@@ -132,7 +144,8 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/thirty_two_dp"
         android:gravity="center"
-        android:text="@string/didnt_receive_otp"
+        android:id="@+id/resend_otp"
+        android:text="@string/didnt_receive_otp_timer"
         app:layout_constraintBottom_toTopOf="@id/continue_button"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />

@@ -9,6 +9,7 @@ object Constants {
     const val OWNED_CLUB_LIST = "owned_club_list"
     const val PRIMARY_CLUB_TOKEN = "primary_club_token"
     const val ACCESS_TOKEN = "access_token"
+    const val USER_ONBOARDED = "user_onboarded"
 
 
 }

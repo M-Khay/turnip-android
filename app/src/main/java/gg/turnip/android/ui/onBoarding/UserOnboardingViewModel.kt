@@ -30,7 +30,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
         MutableLiveData()
     val resendOtpResponse: LiveData<StatefulResult<ResendOtpResponse>> get() = _resendOtpResponse
 
-    private val _verifyOtpResponse: MutableLiveData<StatefulResult<VerifyOtpResponse>> =
+     val _verifyOtpResponse: MutableLiveData<StatefulResult<VerifyOtpResponse>> =
         MutableLiveData()
     val verifyOtpResponse: LiveData<StatefulResult<VerifyOtpResponse>> get() = _verifyOtpResponse
 

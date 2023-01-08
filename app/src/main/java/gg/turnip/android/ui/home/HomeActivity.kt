@@ -65,7 +65,6 @@ import gg.turnip.streamer.utils.Constants.FEATURE_STREAMER
 import gg.turnip.streamer.utils.Constants.FEATURE_ZAPS
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
-import io.michaelrocks.libphonenumber.android.CountryCodeToRegionCodeMap
 import kotlinx.android.synthetic.main.activity_main.*
 import kotlinx.android.synthetic.main.login_zap_feed_view.*
 import kotlinx.android.synthetic.main.login_zap_feed_view.ivProfile

@@ -31,14 +31,17 @@
     <string name="phone_number_signup_sub_title">No spam, just sending you an OTP</string>
     <string name="enteR_user_name_heading">It seems like you’re new here</string>
     <string name="enter_user_name_title">What’s your name?</string>
-    <string name="enter_user_handle_title">Create a username</string>
+    <string name="enter_user_handle_title">Create a handle</string>
     <string name="entee_user_handle_sub_heading">These are unique and can’t be changed later</string>
     <string name="name_hint_text">Name</string>
+    <string name="handle_hint_text">\@Handle</string>
     <string name="existing_user_text">Existing User? Login</string>
     <string name="existing_user_underline_text">Login</string>
     <string name="enter_otp_title">Check your SMS</string>
     <string name="enter_otp_sub_title">We’ve sent you an OTP on %s</string>
     <string name="turnip_signup_terms_n_condition_text">By creating an account, you agree to the<a href="https://turnip.gg/terms">Terms  &amp; Conditions </a> and <a href="https://turnip.gg/privacy"> Privacy Policy</a> of the app and that you are at least 13 years of age</string>
-    <string name="didnt_receive_otp">Didn’t receive it? Try again in %ds</string>
+    <string name="didnt_receive_otp_timer">Didn’t receive it? Try again in %s</string>
+    <string name="didnt_receive_otp">Didn’t receive it? Send again</string>
+    <string name="didnt_receive_otp_send_again">Send again</string>
 
 </resources>

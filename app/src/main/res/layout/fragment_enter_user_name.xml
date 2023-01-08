@@ -56,7 +56,7 @@
         android:hint="@string/name_hint_text"
         android:paddingStart="@dimen/sixteen_dp"
         android:paddingTop="@dimen/ten_dp"
-        android:inputType="phone"
+        android:inputType="textPersonName"
         android:paddingEnd="@dimen/sixteen_dp"
         android:paddingBottom="@dimen/ten_dp"
         android:textFontWeight="800"

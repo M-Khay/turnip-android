@@ -1,10 +1,14 @@
 package gg.turnip.android.network.data.onboarding
 
+import androidx.annotation.Keep
 import gg.turnip.streamer.ui.streamSetup.gameSelect.FeatureFlags
 
+@Keep
 data class VerifyOtpResponse(val data: VerifyOtpResponseBody)
 
+@Keep
 data class VerifyOtpResponseBody(
+    val error: String?,
     val verified: Boolean,
     val user: OnboardingUser,
     val newUser: Boolean,
@@ -12,6 +16,7 @@ data class VerifyOtpResponseBody(
     val firebaseToken: String
 )
 
+@Keep
 data class OnboardingUser(
     val featureFlags: FeatureFlags,
     val firstName: String,
@@ -21,3 +26,11 @@ data class OnboardingUser(
     val id: String
 )
 
+
+@Keep
+enum class OTPResponseCode(val errorCode : String){
+    OTP_EXPIRED("OTP_EXPIRED"),
+    INCORRECT_OTP("INCORRECT_OTP"),
+
+
+}

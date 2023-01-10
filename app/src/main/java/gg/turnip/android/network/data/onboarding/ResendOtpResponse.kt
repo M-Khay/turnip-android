@@ -6,4 +6,4 @@ import androidx.annotation.Keep
 data class ResendOtpResponse(val data: ResendOtpResponseBody)
 
 @Keep
-data class ResendOtpResponseBody(val sent:Boolean,val message:String, val secondsRemaining:Int)
+data class ResendOtpResponseBody(val sent:Boolean,val message:String, val secondsRemaining:Int,val error:String)

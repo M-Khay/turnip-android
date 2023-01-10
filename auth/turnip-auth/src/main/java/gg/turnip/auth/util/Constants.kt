@@ -10,6 +10,9 @@ object Constants {
     const val PRIMARY_CLUB_TOKEN = "primary_club_token"
     const val ACCESS_TOKEN = "access_token"
     const val USER_ONBOARDED = "user_onboarded"
+    const val USER_PHONE_NUMER = "user_phone_number"
+    const val ENTERED_NAME = "entered_name"
+    const val ENTERED_HANDLE = "entered_handle"
 
 
 }

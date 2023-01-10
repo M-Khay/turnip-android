@@ -7,9 +7,10 @@ object ApiConstant {
     const val SYNC_FCM_TOKEN = "/api/v1/users/token"
     const val ENABLE_FEATURE = "/api/v1/users/edit_features"
     const val GENERATE_OTP = "/api/v1/otp/request-otp"
-    const val RESEND_OTP = "/api/v1/otp/request-otp"
+    const val RESEND_OTP = "/api/v1/otp/resend-otp"
     const val VERIFY_OTP = "/api/v1/otp/verify-otp"
     const val ONBOARD_USER = "/api/v1/users/onboard"
+    const val CHECK_USER_HANDLE = "/api/v1/clubs/validate/handle"
 
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->

@@ -163,6 +163,8 @@ dependencies {
 
     implementation("com.android.installreferrer:installreferrer:2.2")
     implementation 'com.google.android.gms:play-services-analytics:18.0.1'
+    implementation 'com.google.android.gms:play-services-auth:20.4.0'
+    implementation 'com.google.android.gms:play-services-auth-api-phone:18.0.1'
     implementation 'io.branch.sdk.android:library:5.2.6'
 
     implementation 'com.google.firebase:firebase-analytics-ktx'

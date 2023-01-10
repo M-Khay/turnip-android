@@ -11,7 +11,7 @@ import gg.turnip.android.`attribution-partner`.AttributionApi
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.onBoarding.FeatureOnBoardingActivity
 import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
-import gg.turnip.auth.util.AuthUtils
+import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.platform.TurnipPlatformApiImpl
 import io.branch.referral.Branch
 
@@ -39,7 +39,7 @@ class SplashScreenActivity : AppCompatActivity() {
 
     val branchDeepLinkListener =
         Branch.BranchReferralInitListener { _, _ ->
-             if (AuthUtils.isUserOnboardedState()) goToHome()
+             if (OnboardingUtils.getHasUserOnboarded()) goToHome()
              else goToUserOnBoarding()
         }
 

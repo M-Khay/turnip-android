@@ -28,9 +28,11 @@ data class OnboardingUser(
 
 
 @Keep
-enum class OTPResponseCode(val errorCode : String){
+enum class OTPErrorResponseCode(val errorCode : String){
     OTP_EXPIRED("OTP_EXPIRED"),
     INCORRECT_OTP("INCORRECT_OTP"),
-
+    OTP_VERIFICATION_LIMIT_REACHED("OTP_VERIFICATION_LIMIT_REACHED"),
+    OTP_GENERATION_LIMIT_REACHED("OTP_GENERATION_LIMIT_REACHED"),
+    OTP_NOT_GENERATED("OTP_NOT_GENERATED")
 
 }

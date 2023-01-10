@@ -11,9 +11,6 @@ object AuthUtils {
 
     fun saveAccessToken(accessToken: String) = Prefs.putString(Constants.ACCESS_TOKEN,accessToken)
 
-    fun saveUserOnboardedState(userOnboarded: Boolean) = Prefs.putBoolean(Constants.USER_ONBOARDED,userOnboarded)
-
-    fun isUserOnboardedState() = Prefs.getBoolean(Constants.USER_ONBOARDED)
 
     fun isUserLoggedIn() =
         Prefs.contains(Constants.ACCESS_TOKEN) && Prefs.getString(Constants.ACCESS_TOKEN)

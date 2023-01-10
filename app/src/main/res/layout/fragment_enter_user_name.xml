@@ -8,6 +8,24 @@
     android:background="@color/gradient_end_blue"
     tools:context=".ui.onBoarding.PhoneNumberSignupFragment">
 
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/back_button"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        android:src="@drawable/back_button_purple"
+        />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:src="@drawable/enter_name_background_image"
+        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginTop="@dimen/forty_dp"
+        app:layout_constraintTop_toTopOf="parent"/>
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/enter_username_heading"
@@ -26,10 +44,10 @@
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/enter_username_title"
-        style="@style/Sans28spDarkBlue"
+        style="@style/SansHeavy28spDarkPurple"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/fifty_six_dp"
+        android:layout_marginStart="@dimen/thirty_two_dp"
         android:layout_marginTop="@dimen/sixteen_dp"
         android:layout_marginEnd="@dimen/fifty_six_dp"
         android:lineHeight="32dp"
@@ -42,22 +60,28 @@
         app:layout_constraintTop_toBottomOf="@id/enter_username_heading" />
 
 
-    <androidx.appcompat.widget.AppCompatEditText
+    <EditText
         android:id="@+id/enter_username_et"
-        style="@style/Space20spWhiteBold"
-        android:layout_width="wrap_content"
+        style="@style/SansHeavy28spDarkPurple"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/twelve_dp"
+        android:textColorHint="@color/turnipBluishWhite"
+        android:layout_marginStart="@dimen/twenty_four_sp"
         android:layout_marginEnd="@dimen/twenty_four_dp"
-        android:maxLength="10"
-        android:background="@drawable/border_square_white"
+        android:maxLength="50"
+        android:textCursorDrawable="@drawable/color_cursor"
+        android:background="@drawable/name_input_field_background"
         android:gravity="center"
-        android:layout_marginTop="@dimen/ninety_six_dp"
+        android:layout_marginTop="@dimen/eighty_eight_dp"
+        android:autoSizeTextType="uniform"
         android:hint="@string/name_hint_text"
-        android:paddingStart="@dimen/sixteen_dp"
+        app:layout_constraintWidth_default="wrap"
+        app:layout_constrainedWidth="true"
+        android:inputType="textCapWords|textMultiLine"
+        android:paddingStart="@dimen/twenty_four_sp"
         android:paddingTop="@dimen/ten_dp"
-        android:inputType="textPersonName"
-        android:paddingEnd="@dimen/sixteen_dp"
+        android:paddingEnd="@dimen/twenty_four_sp"
+        android:maxLines="2"
         android:paddingBottom="@dimen/ten_dp"
         android:textFontWeight="800"
         app:layout_constraintEnd_toEndOf="parent"
@@ -70,14 +94,15 @@
         android:layout_width="200dp"
         android:layout_height="40dp"
         android:layout_marginBottom="@dimen/sixteen_dp"
-        android:background="@drawable/selector_continue_button_background"
-        android:enabled="false"
+        android:background="@drawable/selector_continue_button_background_purple_border"
         android:paddingStart="@dimen/sixty_dp"
         android:paddingTop="@dimen/eight_dp"
         android:paddingEnd="@dimen/sixty_dp"
+        android:enabled="false"
+        android:layout_marginTop="@dimen/eighty_eight_dp"
         android:paddingBottom="@dimen/eight_dp"
         android:text="@string/continue_text"
-        android:textColor="@drawable/selector_continue_button_text"
+        android:textColor="@drawable/selector_continue_button_text_color_purple"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintBottom_toTopOf="@id/login_flow" />
@@ -91,7 +116,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         android:gravity="center"
         android:id="@+id/login_flow"
-        style="@style/Sans12spGrayDarkest"
+        style="@style/RubikSemiBold12spWhite"
         android:layout_marginBottom="@dimen/twenty_four_dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintBottom_toBottomOf="parent" />

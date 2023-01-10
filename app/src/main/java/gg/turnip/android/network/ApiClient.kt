@@ -98,6 +98,7 @@ class ApiClient(context: Context) {
     suspend fun resendOtpRequest(request:OtpRequest) = apiService.resendOtpRequest(request)
     suspend fun verifyOtp(verifyOtpRequest: VerifyOtpRequest) = apiService.verifyOtp(verifyOtpRequest)
     suspend fun onboardUser(onboardUserRequest: OnboardUserRequest) = apiService.onboardUser(onboardUserRequest)
+    suspend fun checkUserHandleAvailability(userNameToCheck: String) = apiService.checkUserHandleAvailability(userNameToCheck)
 
 
 }

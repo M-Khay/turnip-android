@@ -2,27 +2,38 @@ package gg.turnip.android.ui.onBoarding
 
 import android.content.Intent
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.widget.doAfterTextChanged
+import android.widget.EditText
+import androidx.annotation.CheckResult
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
 import com.turnipstyle.util.TextUtil
 import gg.turnip.android.R
+import gg.turnip.android.network.data.onboarding.CheckUserHandleResponse
 import gg.turnip.android.network.data.onboarding.OnboardUserResponse
 import gg.turnip.android.ui.home.HomeActivity
+import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_enter_user_handle.*
 import kotlinx.android.synthetic.main.fragment_enter_user_name.view.*
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.*
+import java.util.regex.Pattern
 
 class EnterUserHandleFragment : Fragment() {
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -33,7 +44,7 @@ class EnterUserHandleFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        view.login_flow.text = TextUtil.getUnderLineText(
+        view.login_flow.text = TextUtil.getUnderLinedText(
             requireContext(),
             R.string.existing_user_text,
             R.string.existing_user_underline_text
@@ -42,32 +53,201 @@ class EnterUserHandleFragment : Fragment() {
         wireObserver()
     }
 
+    override fun onResume() {
+        super.onResume()
+        setUserHandleState(null, UserHandleState.DEFAULT)
+    }
+
     private fun wireObserver() {
         userOnboardingViewModel.onboardUserResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<OnboardUserResponse> -> {
                     AuthUtils.saveAccessToken(it.data.data.accessToken)
-                    AuthUtils.saveUserOnboardedState(it.data.data.onboarded)
+                    OnboardingUtils.saveUserOnboardedState(it.data.data.onboarded)
                     startActivity(Intent(requireContext(), HomeActivity::class.java))
                     requireActivity().finish()
+                }
+            }
+        }
+
+        userOnboardingViewModel.userNameAvailabilityResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<CheckUserHandleResponse> -> {
+                    if(it.data.data.valid) {
+                        setUserHandleState(null, UserHandleState.AVAILABLE)
+                        userOnboardingViewModel.setEnteredProfileHandle(it.data.data.username)
+                    }else{
+                        setUserHandleState(null, UserHandleState.UNAVAILABLE)
+                    }
+                }
+                is Loading -> {
+//                    enter_handle_et.setCompoundDrawables(null, null,  AppCompatResources.getDrawable(
+//                        requireContext(),
+//                        R.drawable.ic_tick_checked
+//                    ), null)
+                    continue_button.isEnabled = false
+                }
+                is Failed -> {
+                    setUserHandleState(null, UserHandleState.UNAVAILABLE)
+                    continue_button.isEnabled = false
+                    enter_handle_et.setCompoundDrawables(null, null, null, null)
+                    userOnboardingViewModel.setEnteredProfileHandle("")
+                    Log.d(
+                        "Error Message",
+                        "api error ${it.apiErrorMessage} , exception ${it.exception}"
+                    )
+
                 }
             }
         }
     }
 
     private fun wireListener() {
-        enter_handle_et.doAfterTextChanged {
-            if ((it?.length ?: 0) >= 2) {
-                continue_button.isEnabled = true
-                userOnboardingViewModel.setEnteredProfileHandle(it.toString())
-            } else {
-                continue_button.isEnabled = false
-                userOnboardingViewModel.setEnteredProfileHandle("")
-            }
+        back_button.setOnClickListener {
+            findNavController().popBackStack()
         }
+        enter_handle_et.textChanges().debounce(400)
+            .onEach {
+                if (isUserHandleValid(it.toString())) {
+                    setUserHandleState(it.toString(), UserHandleState.CHECKING)
+                    userOnboardingViewModel.checkUserHandleAvailability(
+                        requireContext(),
+                        it.toString().trim()
+                    )
+                }
+            }
+            .launchIn(lifecycleScope)
         continue_button.setOnClickListener {
             userOnboardingViewModel.onboardUser(requireContext())
         }
+    }
+
+    private fun isUserHandleValid(userHandleText: String): Boolean {
+        if (userHandleText.isEmpty() || userHandleText.length == 1) {
+            setUserHandleState(userHandleText, UserHandleState.DEFAULT)
+            return false
+        }
+        if (doesUserHandleContainsInvalidCharacter(userHandleText)) {
+            setUserHandleState(userHandleText, UserHandleState.INVALID_CHARACTER)
+            return false
+        }
+        if (userHandleText.length <= 4) {
+            setUserHandleState(userHandleText, UserHandleState.SIZE_TOO_SMALL)
+            return false
+        }
+        return true
+    }
+
+    private fun setUserHandleState(userHandleText: String?, userHandleSate: UserHandleState) {
+        var trimmedUserHandleText = userOnboardingViewModel.getTrimmedUserName(userHandleText?:"")
+        when (userHandleSate) {
+            UserHandleState.DEFAULT -> {
+                continue_button.isEnabled = false
+                user_handle_correct.visibility = View.GONE
+                user_handle_error.visibility = View.GONE
+                handle_character_count.visibility = View.GONE
+                enter_handle_et.setCompoundDrawables(null, null, null, null)
+            }
+            UserHandleState.SIZE_TOO_SMALL -> {
+                continue_button.isEnabled = false
+                user_handle_correct.visibility = View.GONE
+                user_handle_error.visibility = View.VISIBLE
+                handle_character_count.visibility = View.VISIBLE
+                enter_handle_et.setCompoundDrawables(null, null, null, null)
+                handle_character_count.text = "${trimmedUserHandleText?.length ?: 1 - 1}/30"
+                user_handle_error.text = resources.getString(R.string.handle_text_too_small)
+            }
+            UserHandleState.INVALID_CHARACTER -> {
+                continue_button.isEnabled = false
+                user_handle_correct.visibility = View.GONE
+                user_handle_error.visibility = View.VISIBLE
+                handle_character_count.visibility = View.VISIBLE
+                enter_handle_et.setCompoundDrawables(null, null, null, null)
+                handle_character_count.text = "${trimmedUserHandleText?.length ?: 1 - 1}/30"
+                user_handle_error.text = resources.getString(R.string.handle_text_invalid_character)
+            }
+            UserHandleState.CHECKING -> {
+                continue_button.isEnabled = false
+//                user_handle_correct.visibility = View.GONE
+//                user_handle_error.visibility = View.GONE
+//                handle_character_count.visibility = View.VISIBLE
+//                enter_handle_et.setCompoundDrawables(null, null, null, null)
+                handle_character_count.text = "${trimmedUserHandleText?.length ?: 1 - 1}/30"
+            }
+            UserHandleState.AVAILABLE -> {
+                continue_button.isEnabled = true
+                user_handle_correct.visibility = View.VISIBLE
+                user_handle_error.visibility = View.GONE
+                handle_character_count.visibility = View.VISIBLE
+                enter_handle_et.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    null, null,
+                    AppCompatResources.getDrawable(
+                        requireContext(),
+                        R.drawable.ic_check_right_tick_mark
+                    ), null
+                )
+
+            }
+            UserHandleState.UNAVAILABLE -> {
+                continue_button.isEnabled = false
+                user_handle_correct.visibility = View.GONE
+                user_handle_error.visibility = View.VISIBLE
+                handle_character_count.visibility = View.VISIBLE
+                enter_handle_et.setCompoundDrawables(null, null, null, null)
+                user_handle_error.text = resources.getString(R.string.handle_text_alrteady_taken)
+            }
+        }
+    }
+
+    @ExperimentalCoroutinesApi
+    @CheckResult
+    fun EditText.textChanges(): Flow<CharSequence?> {
+        return callbackFlow<CharSequence?> {
+            val listener = object : TextWatcher {
+                override fun afterTextChanged(s: Editable?) {
+                    if (s?.contains("@") == false) {
+                        enter_handle_et.setText("@${s}")
+                        enter_handle_et?.setSelection(s.length + 1)
+                    }
+                }
+
+                override fun beforeTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    count: Int,
+                    after: Int
+                ) = Unit
+
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                    trySend(s)
+                }
+            }
+            addTextChangedListener(listener)
+            awaitClose { removeTextChangedListener(listener) }
+        }.onStart { }
+    }
+
+    private fun doesUserHandleContainsInvalidCharacter(userHandleText: String): Boolean {
+        var isInvalid = true;
+        val expression = "^[a-z._A-Z0-9]*$";
+        var inputStr = userHandleText
+        inputStr = inputStr.replaceFirst("@", "", true)
+        val pattern = Pattern.compile(expression);
+        val matcher = pattern.matcher(inputStr);
+        if (matcher.matches()) {
+            isInvalid = false;
+        }
+        return isInvalid
+    }
+
+
+    enum class UserHandleState {
+        DEFAULT,
+        CHECKING,
+        AVAILABLE,
+        UNAVAILABLE,
+        INVALID_CHARACTER,
+        SIZE_TOO_SMALL
     }
 
     companion object {

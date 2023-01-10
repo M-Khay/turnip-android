@@ -12,6 +12,9 @@
         <action
             android:id="@+id/action_phoneNumberSignupFragment_to_enterOtpFragment"
             app:destination="@id/enterOtpFragment" />
+        <action
+            android:id="@+id/action_phoneNumberSignupFragment_to_enterUserNameFragment"
+            app:destination="@id/enterUserNameFragment" />
     </fragment>
     <fragment
         android:id="@+id/enterOtpFragment"
@@ -27,6 +30,9 @@
         <argument
             android:name="countryCode"
             app:argType="string" />
+        <action
+            android:id="@+id/action_enterOtpFragment_to_phoneNumberSignupFragment"
+            app:destination="@id/phoneNumberSignupFragment" />
     </fragment>
     <fragment
         android:id="@+id/enterUserNameFragment"
@@ -36,6 +42,9 @@
         <action
             android:id="@+id/action_enterUserNameFragment_to_enterUserHandleFragment"
             app:destination="@id/enterUserHandleFragment" />
+        <action
+            android:id="@+id/action_enterUserNameFragment_to_phoneNumberSignupFragment"
+            app:destination="@id/phoneNumberSignupFragment" />
     </fragment>
     <fragment
         android:id="@+id/enterUserHandleFragment"

@@ -8,7 +8,9 @@ import gg.turnip.android.util.ApiConstant
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.Query
 
 interface ApiService {
 
@@ -45,6 +47,11 @@ interface ApiService {
     suspend fun onboardUser(
         @Body request: OnboardUserRequest
     ): Response<OnboardUserResponse>
+
+   @GET(ApiConstant.CHECK_USER_HANDLE)
+    suspend fun checkUserHandleAvailability(
+       @Query("username") userName: String
+    ): Response<CheckUserHandleResponse>
 
 
 

@@ -1,5 +1,6 @@
 package gg.turnip.android.ui.onBoarding
 
+import android.content.IntentFilter
 import android.os.Bundle
 import android.os.CountDownTimer
 import android.text.Editable
@@ -13,19 +14,30 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import com.google.android.gms.auth.api.phone.SmsRetriever
+import com.google.android.gms.auth.api.phone.SmsRetrieverClient
+import com.google.android.gms.tasks.Task
 import com.turnipstyle.util.TextUtil
 import gg.turnip.android.R
+import gg.turnip.android.broadcastReceiver.MySMSBroadcastReceiver
+import gg.turnip.android.broadcastReceiver.MySMSBroadcastReceiver.OTPReceiveListener
 import gg.turnip.android.network.data.onboarding.*
+import gg.turnip.android.ui.onBoarding.dialogbox.OTPErrorStateDialog
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.LiveEvent
+import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_enter_otp.*
 import kotlinx.android.synthetic.main.fragment_enter_otp.view.*
+
 
 class EnterOtpFragment : Fragment() {
 
     val args: EnterOtpFragmentArgs by navArgs()
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
     private var countDownTimer: CountDownTimer? = null
+    val mySMSBroadcastReceiver = MySMSBroadcastReceiver();
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -35,6 +47,9 @@ class EnterOtpFragment : Fragment() {
     }
 
     fun wireListener() {
+        back_button.setOnClickListener {
+            findNavController().popBackStack()
+        }
         continue_button.setOnClickListener {
             userOnboardingViewModel.verifyOtp(
                 VerifyOtpRequest(
@@ -42,10 +57,13 @@ class EnterOtpFragment : Fragment() {
                     userOnboardingViewModel.enteredOtpValue.toInt()
                 ), requireContext()
             )
+
+//            OTPErrorStateDialogFragment().show(childFragmentManager,"OtpErrorStateDialogFragment")
+//            OTPErrorStateDialog(requireContext()).showDialog("",OTPErrorResponseCode.OTP_EXPIRED)
         }
 
         resend_otp.setOnClickListener {
-            resend_otp.isEnabled  = false
+            resend_otp.isEnabled = false
             userOnboardingViewModel.resentOptRequest(
                 OtpRequest(args.phoneNumber, args.countryCode),
                 requireContext()
@@ -60,10 +78,6 @@ class EnterOtpFragment : Fragment() {
         view.opt_4.setOnKeyListener(GenericKeyEvent(view.opt_4, view.opt_3))
         wireListener()
         wireObserver()
-        userOnboardingViewModel.requestOtp(
-            OtpRequest(args.phoneNumber, args.countryCode),
-            requireContext()
-        )
 
         configOtpEditText(
             view.opt_1,
@@ -71,96 +85,153 @@ class EnterOtpFragment : Fragment() {
             view.opt_3,
             view.opt_4
         )
-        enter_otp_sub_title.text =
-            requireContext().getString(R.string.enter_otp_sub_title, args.phoneNumber)
-        resend_otp.text = requireContext().getString(R.string.enter_otp_sub_title, 30.toString())
+        enter_otp_number.text = "+${args.countryCode}${args.phoneNumber}"
+        incorrect_otp_tv.visibility = View.GONE
+    }
+
+    override fun onResume() {
+        super.onResume()
+        startSMSRetrieverClient() // Already implemented above.
+        requireContext().registerReceiver(
+            mySMSBroadcastReceiver,
+            IntentFilter(SmsRetriever.SMS_RETRIEVED_ACTION)
+        )
+        mySMSBroadcastReceiver.init(object : OTPReceiveListener {
+            override fun onOTPReceived(otp: String?) {
+                view?.opt_1?.setText(otp)
+            }
+
+            override fun onOTPTimeOut() {}
+        })
+        userOnboardingViewModel.requestOtp(
+            OtpRequest(args.phoneNumber, args.countryCode),
+            requireContext()
+        )
+
     }
 
     private fun wireObserver() {
         userOnboardingViewModel.verifyOtpResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<VerifyOtpResponse> -> {
-                    if(it.data!=null) {
+                    incorrect_otp_tv.visibility = View.GONE
+                    if (it.data != null) {
                         when (it.data.data.error) {
-                            OTPResponseCode.INCORRECT_OTP.errorCode -> {
+                            OTPErrorResponseCode.INCORRECT_OTP.errorCode -> {
                                 incorrect_otp_tv.visibility = View.VISIBLE
                             }
-                            else -> {
-                                AuthUtils.saveAccessToken(it.data.data.accessToken)
-                                userOnboardingViewModel._verifyOtpResponse.value = null
-                                findNavController().navigate(R.id.action_enterOtpFragment_to_enterUserNameFragment)
+                            OTPErrorResponseCode.OTP_VERIFICATION_LIMIT_REACHED.errorCode -> {
+                                OTPErrorStateDialog(requireContext()).showDialog(
+                                    OTPErrorResponseCode.OTP_VERIFICATION_LIMIT_REACHED,
+                                    object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
+                                        override fun onOkayButtonClicked() {
+                                            findNavController().navigate(R.id.action_enterOtpFragment_to_phoneNumberSignupFragment)
+                                        }
 
+                                    })
+                            }
+                            else -> {
+                                if (it.data.data.verified) {
+                                    AuthUtils.saveAccessToken(it.data.data.accessToken)
+                                    findNavController().navigate(R.id.action_enterOtpFragment_to_enterUserNameFragment)
+                                }
+                            }
+                        }
+                        userOnboardingViewModel._verifyOtpResponse.value = null
+                    }
+                }
+            }
+        }
+
+        userOnboardingViewModel.generateOtpResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<LiveEvent<GenerateOtpResponse>> -> {
+                    val data = it.data.getContentIfNotHandled()
+                    data?.let {
+                        if (it.data.generated) {
+                            countDownTimer = object :
+                                CountDownTimer(
+                                    30000,
+                                    1000
+                                ) {
+                                override fun onTick(duration: Long) {
+                                    resend_otp?.isEnabled = false
+                                    val Ssec = duration / 1000 % 60
+                                    resend_otp?.text = requireContext().getString(
+                                        R.string.didnt_receive_otp_timer,
+                                        Ssec.toString()
+                                    )
+                                }
+
+                                override fun onFinish() {
+                                    resend_otp?.isEnabled = true
+                                    resend_otp?.text = TextUtil.getUnderLinedText(
+                                        requireContext(),
+                                        R.string.didnt_receive_otp,
+                                        R.string.didnt_receive_otp_send_again
+                                    )
+                                }
+                            }.start()
+                        } else {
+                            when (it.data.error) {
+                                OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED.errorCode -> {
+                                    OTPErrorStateDialog(requireContext()).showDialog(
+                                        OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED
+                                    )
+
+                                }
+                                else -> {
+                                    OTPErrorStateDialog(requireContext()).showDialog(
+                                        OTPErrorResponseCode.OTP_NOT_GENERATED
+                                    )
+                                }
                             }
                         }
                     }
 
                 }
-
-            }
-
-        }
-
-        userOnboardingViewModel.generateOtpResponse.observe(viewLifecycleOwner) {
-            when (it) {
-                is Success<GenerateOtpResponse> -> {
-                    countDownTimer = object :
-                        CountDownTimer(
-                            30000,
-                            1000
-                        ) {
-                        override fun onTick(duration: Long) {
-                            resend_otp?.isEnabled = false
-                            val Ssec = duration / 1000 % 60
-                            resend_otp?.text = requireContext().getString(
-                                R.string.didnt_receive_otp_timer,
-                                Ssec.toString()
-                            )
-                        }
-
-                        override fun onFinish() {
-                            resend_otp?.isEnabled = true
-                            resend_otp?.text = TextUtil.getUnderLineText(
-                                requireContext(),
-                                R.string.didnt_receive_otp,
-                                R.string.didnt_receive_otp_send_again
-                            )
-                        }
-                    }.start()
+                is Failed -> {
+                    OTPErrorStateDialog(requireContext()).showDialog(OTPErrorResponseCode.OTP_NOT_GENERATED)
                 }
             }
 
         }
         userOnboardingViewModel.resendOtpResponse.observe(viewLifecycleOwner) {
             when (it) {
-                is Success<ResendOtpResponse> -> {
-                    countDownTimer = object :
-                        CountDownTimer(
-                            30000,
-                            1000
-                        ) {
-                        override fun onTick(duration: Long) {
-                            resend_otp.isEnabled = false
-                            val Ssec = duration / 1000 % 60
-                            resend_otp.text = requireContext().getString(
-                                R.string.didnt_receive_otp_timer,
-                                Ssec.toString()
-                            )
-                        }
+                is Success<LiveEvent<ResendOtpResponse>> -> {
+                    val data = it.data.getContentIfNotHandled()
+                    data?.let {
+                        if (it.data.sent) {
+                            countDownTimer = object :
+                                CountDownTimer(
+                                    30000,
+                                    1000
+                                ) {
+                                override fun onTick(duration: Long) {
+                                    resend_otp?.isEnabled = false
+                                    val Ssec = duration / 1000 % 60
+                                    resend_otp?.text = requireContext().getString(
+                                        R.string.didnt_receive_otp_timer,
+                                        Ssec.toString()
+                                    )
+                                }
 
-                        override fun onFinish() {
-                            resend_otp.isEnabled = true
-                            resend_otp.text = TextUtil.getUnderLineText(
-                                requireContext(),
-                                R.string.didnt_receive_otp,
-                                R.string.didnt_receive_otp_send_again
-                            )
+                                override fun onFinish() {
+                                    resend_otp?.isEnabled = true
+                                    resend_otp?.text = TextUtil.getUnderLinedText(
+                                        requireContext(),
+                                        R.string.didnt_receive_otp,
+                                        R.string.didnt_receive_otp_send_again
+                                    )
+                                }
+                            }.start()
+                        } else {
+                            OTPErrorStateDialog(requireContext()).showDialog(OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED)
                         }
-                    }.start()
+                    }
                 }
             }
-
         }
-
     }
 
     private class GenericKeyEvent(
@@ -181,17 +252,25 @@ class EnterOtpFragment : Fragment() {
     fun configOtpEditText(vararg etList: EditText) {
         val afterTextChanged = { index: Int, e: Editable? ->
             incorrect_otp_tv.visibility = View.GONE
-
             val text = e.toString()
             val currentView = etList[index]
             val nextView = if (index == etList.size - 1) null else etList[index + 1]
-
             if (nextView != null && text.length == 1) {
                 nextView.requestFocus()
             }
-            if (text.length > 1) {
+            if (text.length == 2) {
                 currentView?.setText(text[text.length - 1].toString())
-                currentView?.setSelection(1)
+                currentView?.setSelection(currentView.text.length)
+            }else if(text.length>2){
+                var currentIndex = index
+                for (i in text.indices) {
+                    if ((currentIndex < etList.size)) {
+                        val etView = etList[currentIndex++]
+//                    etList.forEachIndexed { index, etView ->
+                        etView.setText(text[i].toString())
+                        etView?.setSelection(etView.text.length)
+                    }
+                }
             }
             var isAnyTextFieldEmpty: Boolean = false
             val enteredOtpVale: StringBuilder = StringBuilder("")
@@ -206,12 +285,35 @@ class EnterOtpFragment : Fragment() {
             }
             if (continue_button.isEnabled) {
                 userOnboardingViewModel.setEnteredOtpValue(enteredOtpVale.toString())
+                userOnboardingViewModel.verifyOtp(
+                    VerifyOtpRequest(
+                        args.phoneNumber,
+                        userOnboardingViewModel.enteredOtpValue.toInt()
+                    ), requireContext()
+                )
             }
             false
         }
         etList.forEachIndexed { index, editText ->
             editText.doAfterTextChanged { afterTextChanged(index, it) }
         }
+    }
+
+    private fun startSMSRetrieverClient() {
+        val client: SmsRetrieverClient = SmsRetriever.getClient(requireContext())
+        val task: Task<Void> = client.startSmsRetriever()
+        task.addOnSuccessListener { aVoid ->
+            Log.d("OTPReceived", "REceiver started")
+
+        }
+        task.addOnFailureListener { e -> }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (mySMSBroadcastReceiver != null) requireActivity().unregisterReceiver(
+            mySMSBroadcastReceiver
+        )
     }
 
 

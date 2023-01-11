@@ -80,7 +80,6 @@ class PhoneNumberSignupFragment : Fragment() {
     }
     private fun setupView() {
         view?.user_phone_number?.requestFocus()
-
         view?.country_code_tv?.text =
             "+ ${userCountry?.countryPhoneCode}"
 

@@ -2,6 +2,7 @@ package gg.turnip.android.ui.onBoarding
 
 import android.content.Intent
 import android.os.Bundle
+import android.os.UserHandle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
@@ -14,6 +15,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
+import com.rooms.ui.views.listeners.TurnipSingleClickListener
 import com.turnipstyle.util.TextUtil
 import gg.turnip.android.R
 import gg.turnip.android.network.data.onboarding.CheckUserHandleResponse
@@ -55,7 +57,7 @@ class EnterUserHandleFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        setUserHandleState(null, UserHandleState.DEFAULT)
+        checkUserHandle(enter_handle_et.text.toString())
     }
 
     private fun wireObserver() {
@@ -66,6 +68,13 @@ class EnterUserHandleFragment : Fragment() {
                     OnboardingUtils.saveUserOnboardedState(it.data.data.onboarded)
                     startActivity(Intent(requireContext(), HomeActivity::class.java))
                     requireActivity().finish()
+                }
+                is Loading->{
+                    continue_button.isEnabled = true
+                }
+                is Failed->{
+                    continue_button.isEnabled = true
+
                 }
             }
         }
@@ -96,7 +105,6 @@ class EnterUserHandleFragment : Fragment() {
                         "Error Message",
                         "api error ${it.apiErrorMessage} , exception ${it.exception}"
                     )
-
                 }
             }
         }
@@ -108,18 +116,16 @@ class EnterUserHandleFragment : Fragment() {
         }
         enter_handle_et.textChanges().debounce(400)
             .onEach {
-                if (isUserHandleValid(it.toString())) {
-                    setUserHandleState(it.toString(), UserHandleState.CHECKING)
-                    userOnboardingViewModel.checkUserHandleAvailability(
-                        requireContext(),
-                        it.toString().trim()
-                    )
-                }
+               checkUserHandle(it.toString())
             }
             .launchIn(lifecycleScope)
-        continue_button.setOnClickListener {
-            userOnboardingViewModel.onboardUser(requireContext())
-        }
+
+        continue_button.setOnClickListener(object: TurnipSingleClickListener(){
+            override fun performClick(v: View?) {
+                continue_button.isEnabled = false
+                userOnboardingViewModel.onboardUser(requireContext())
+            }
+        })
     }
 
     private fun isUserHandleValid(userHandleText: String): Boolean {
@@ -240,6 +246,15 @@ class EnterUserHandleFragment : Fragment() {
         return isInvalid
     }
 
+    fun checkUserHandle(userHandle: String){
+        if (isUserHandleValid(userHandle.toString())) {
+            setUserHandleState(userHandle.toString(), UserHandleState.CHECKING)
+            userOnboardingViewModel.checkUserHandleAvailability(
+                requireContext(),
+                userHandle.toString().trim()
+            )
+        }
+    }
 
     enum class UserHandleState {
         DEFAULT,

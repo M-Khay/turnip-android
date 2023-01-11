@@ -19,6 +19,8 @@ import kotlinx.coroutines.launch
 import kotlin.coroutines.CoroutineContext
 
 class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
+     var verifyingOtp: Boolean = false
+
     private val repository = ApiClient(app)
     private val homeRepository = gg.turnip.android.network.ApiClient(app)
     private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
@@ -72,10 +74,13 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     }
 
     fun verifyOtp(verifyOtpRequest: VerifyOtpRequest, context: Context) {
-        scope.launch(ApiConstant.context) {
-            StatefulResponseHandler(_verifyOtpResponse) {
-                repository.verifyOtp(verifyOtpRequest)
-            }.handleResponse(context)
+        if(!verifyingOtp) {
+            verifyingOtp = true
+            scope.launch(ApiConstant.context) {
+                StatefulResponseHandler(_verifyOtpResponse) {
+                    repository.verifyOtp(verifyOtpRequest)
+                }.handleResponse(context)
+            }
         }
     }
 

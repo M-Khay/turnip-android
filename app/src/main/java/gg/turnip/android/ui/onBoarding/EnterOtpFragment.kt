@@ -1,5 +1,6 @@
 package gg.turnip.android.ui.onBoarding
 
+import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
 import android.os.CountDownTimer
@@ -22,12 +23,16 @@ import gg.turnip.android.R
 import gg.turnip.android.broadcastReceiver.MySMSBroadcastReceiver
 import gg.turnip.android.broadcastReceiver.MySMSBroadcastReceiver.OTPReceiveListener
 import gg.turnip.android.network.data.onboarding.*
+import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.onBoarding.dialogbox.OTPErrorStateDialog
+import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
+import gg.turnip.streamer.utils.OnboardingUtil
 import kotlinx.android.synthetic.main.fragment_enter_otp.*
 import kotlinx.android.synthetic.main.fragment_enter_otp.view.*
 
@@ -91,6 +96,7 @@ class EnterOtpFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        view?.opt_1?.requestFocus()
         startSMSRetrieverClient() // Already implemented above.
         requireContext().registerReceiver(
             mySMSBroadcastReceiver,
@@ -133,12 +139,25 @@ class EnterOtpFragment : Fragment() {
                             else -> {
                                 if (it.data.data.verified) {
                                     AuthUtils.saveAccessToken(it.data.data.accessToken)
-                                    findNavController().navigate(R.id.action_enterOtpFragment_to_enterUserNameFragment)
+                                    if(it.data.data.user.onboarded){
+                                        OnboardingUtils.saveUserOnboardedState(it.data.data.user.onboarded)
+                                        startActivity(Intent(requireContext(), HomeActivity::class.java))
+                                        requireActivity().finish()
+                                    }else {
+                                        findNavController().navigate(R.id.action_enterOtpFragment_to_enterUserNameFragment)
+                                    }
                                 }
                             }
                         }
                         userOnboardingViewModel._verifyOtpResponse.value = null
                     }
+                        userOnboardingViewModel.verifyingOtp = false
+                }
+                is Loading->{
+                    userOnboardingViewModel.verifyingOtp = true
+                }
+                is Failed ->{
+                    userOnboardingViewModel.verifyingOtp = false
                 }
             }
         }
@@ -272,6 +291,7 @@ class EnterOtpFragment : Fragment() {
                     }
                 }
             }
+
             var isAnyTextFieldEmpty: Boolean = false
             val enteredOtpVale: StringBuilder = StringBuilder("")
             etList.forEach {
@@ -283,6 +303,7 @@ class EnterOtpFragment : Fragment() {
                     continue_button.isEnabled = true
                 }
             }
+
             if (continue_button.isEnabled) {
                 userOnboardingViewModel.setEnteredOtpValue(enteredOtpVale.toString())
                 userOnboardingViewModel.verifyOtp(

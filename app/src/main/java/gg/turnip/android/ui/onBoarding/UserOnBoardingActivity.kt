@@ -14,10 +14,9 @@ class UserOnBoardingActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_user_onboarding)
-        android.util.Log.d("Countrycode", getCountryCodeToRegionCodeMap().toString())
-        val appSignatureHelper = AppSignatureHelper(this)
-        val appSignation = appSignatureHelper.appSignatures
-        Toast.makeText(this,appSignation.toString() , Toast.LENGTH_LONG).show()
-        Log.d("AppSignature", appSignation.toString())
+//        val appSignatureHelper = AppSignatureHelper(this)
+//        val appSignation = appSignatureHelper.appSignatures
+//        Toast.makeText(this,appSignation.toString() , Toast.LENGTH_LONG).show()
+//        Log.d("AppSignature", appSignation.toString())
     }
 }

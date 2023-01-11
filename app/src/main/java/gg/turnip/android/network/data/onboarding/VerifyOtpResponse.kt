@@ -22,7 +22,7 @@ data class OnboardingUser(
     val firstName: String,
     val emailVerified: Boolean,
     val _id: String,
-    val onboarded: String,
+    val onboarded: Boolean,
     val id: String
 )
 

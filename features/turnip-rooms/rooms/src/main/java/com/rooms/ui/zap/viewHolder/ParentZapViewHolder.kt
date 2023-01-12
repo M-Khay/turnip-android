@@ -35,7 +35,7 @@ class ParentZapViewHolder(viewDataBinding: ViewDataBinding, val reactionList: Li
         emojiReactionListView = rootView.rvZapEmojiReactionList
     }
 
-    override fun bind(data: ZapDetails) {
+    override fun bind(data: ZapDetails,  position: Int) {
         binding.setVariable(BR.zapDetails, data)
     }
 

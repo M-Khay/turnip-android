@@ -52,6 +52,9 @@ dependencies {
         exclude module: "play-services-safetynet"
     }
 
+    implementation project(':auth:turnip-auth')
+
+
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
     implementation 'com.github.hannesa2:paho.mqtt.android:3.5.0'
 

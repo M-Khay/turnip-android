@@ -1,5 +1,6 @@
 package com.rooms.ui.zap.viewHolder
 
+import android.util.Log
 import android.view.View
 import androidx.databinding.ViewDataBinding
 import androidx.databinding.library.baseAdapters.BR
@@ -29,6 +30,8 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding,val reactionList:
     val rootView: TurnipZapbackView = binding.root as TurnipZapbackView
     private var zapBackDetails: ZapBackDetails? = null
 
+    private var pageChangeClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>? = null
+
     init {
         clickableViewMap[ZapViewClickableIdentifiers.PostZapBack.name] = rootView.postZapBack
         clickableViewMap[ZapViewClickableIdentifiers.ViewZapBack.name] = rootView.zapBackViewPager
@@ -44,9 +47,9 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding,val reactionList:
     }
 
 
-    override fun bind(zapDetails: ZapDetails) {
-        binding.setVariable(BR.zapDetails, zapDetails)
-        val zapBackDetails = zapDetails as ZapBackDetails
+    override fun bind(data: ZapDetails, position: Int) {
+        binding.setVariable(BR.zapDetails, data)
+        val zapBackDetails = data as ZapBackDetails
         this.zapBackDetails = zapBackDetails
     }
 
@@ -95,6 +98,7 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding,val reactionList:
         emojiReactionListView?.setEmojiReactionLongClickListener(zapReactionLongClickListener)
         emojiReactionListView?.setReactionViewType(EmojiReactionListAdapter.VIEW_ZAP_EMOJI_REACTION)
         rootView.zapBackViewPager.currentItem = lastSelectedItem
+
         rootView.zapBackViewPager.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
 
             override fun onPageScrolled(
@@ -102,10 +106,10 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding,val reactionList:
                 positionOffset: Float,
                 positionOffsetPixels: Int
             ) {
-
             }
 
             override fun onPageSelected(position: Int) {
+                Log.d(TAG, "onPageSelected: $position")
                 lastSelectedItem = position
                 if(position==0){
                     emojiReactionListView?.setReactionList(zapBackDetails?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
@@ -113,6 +117,17 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding,val reactionList:
                     var finalPosition = position - 1
                     emojiReactionListView?.setReactionList(zapBackDetails?.parents?.get(finalPosition)?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
                 }
+
+                if (position == 0) {
+                    zapBackDetails?.let {
+                        pageChangeClickListener?.onItemClick(rootView,position,it)
+                    }
+                } else if (zapBackDetails?.parents != null  && (position <= zapBackDetails!!.parents.size) ) {
+                    zapBackDetails?.parents?.get(position-1)?.let {
+                        pageChangeClickListener?.onItemClick(rootView,position,it)
+                    }
+                }
+
             }
 
             override fun onPageScrollStateChanged(state: Int) {
@@ -153,12 +168,16 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding,val reactionList:
         )
     }
 
-    fun setZapBackClickListenerOnViewPager(viewZapBackClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
-                                           viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<String>,
-                                           viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
-                                           deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>
+    fun setZapBackClickListenerOnViewPager(
+        viewZapBackClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
+        viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<String>,
+        viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
+        deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
+        onZapPageChangeListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?
     ) {
-        rootView.setZapBackClickListenerOnViewPager(viewZapBackClickListener,viewProfileClickListener,viewZappingThisClickListener,deleteZapClickListener)
+        rootView.setZapBackClickListenerOnViewPager(viewZapBackClickListener,viewProfileClickListener,
+            viewZappingThisClickListener,deleteZapClickListener)
+        this.pageChangeClickListener = onZapPageChangeListener
     }
 
     fun getCurrentlyFocusedZapOnCorousal():ZapDetails?{
@@ -175,6 +194,10 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding,val reactionList:
             finalPosition -= 1
             emojiReactionListView?.setReactionList(zapDetails.parents?.get(finalPosition)?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
         }
+    }
+
+    companion object {
+        const val TAG = "TurnipZapBackViewHolder"
     }
 
 }

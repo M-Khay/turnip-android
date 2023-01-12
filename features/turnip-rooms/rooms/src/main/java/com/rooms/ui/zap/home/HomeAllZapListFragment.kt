@@ -26,6 +26,7 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.example.tunrip_mqtt.TurnipMqttAPI
 import com.rooms.appState.AppEventListener
 import com.rooms.appState.UserStateManager
 import com.rooms.database.TurnipRoomDatabaseClient
@@ -50,6 +51,7 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.platform.TurnipActivity
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
@@ -143,6 +145,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             adapter?.setOnZapReactionClickListener(zapReactionClickListener)
             adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
             adapter?.setOpenProfileClickListener(openProfileClickListener)
+            adapter?.setZapPageChangeListener(zapPageChangeListener)
         }
     }
 
@@ -299,6 +302,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             rvZaps.addOnScrollListener(object : PaginationScrollListener(rvZapLayoutManager!!) {
+
                 override fun loadMoreItems() {
                     isLoadingMoreZaps = true
                     when (getFeedType()) {
@@ -324,11 +328,51 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 override fun isLoading(): Boolean {
                     return isLoadingMoreZaps
                 }
+
+                override fun onListScrolled(
+                    firstVisibleItemPosition: Int,
+                    visibleItemCount: Int,
+                    totalItemCount: Int
+                ) {
+                    //fetch items
+                    if (!isLoading() && !isLastPage()) {
+                        if (visibleItemCount + firstVisibleItemPosition >= totalItemCount-3
+                            && firstVisibleItemPosition >= 0
+                        ) {
+                            loadMoreItems()
+                        }
+                    }
+
+                    val viewHolder = rvZaps.findViewHolderForAdapterPosition(firstVisibleItemPosition)
+                    adapter?.getZapInFocus(firstVisibleItemPosition,viewHolder)?.let {
+                        onZapInFocusUpdated(it, false)
+                    }
+                }
             })
         }
+
         ivSearchProfile?.setOnClickListener {
             findNavController().navigate(R.id.action_homeAllZapListFragment_to_profileSearchFragment)
         }
+    }
+
+    var zapInFocus : Pair<ZapDetails,Long>? = null
+
+    private fun onZapInFocusUpdated(zap: ZapDetails, removeDuplicate: Boolean) {
+        if (zap._id != zapInFocus?.first?._id) {
+            if (zapInFocus != null) {
+                logZapViewEvent(zapInFocus!!.first,System.currentTimeMillis() - zapInFocus!!.second)
+            }
+            zapInFocus = Pair(zap,System.currentTimeMillis())
+            if (removeDuplicate) {
+                adapter?.removeDuplicateForId(zap._id)
+            }
+        }
+    }
+
+    private fun logZapViewEvent(zap: ZapDetails, time: Long) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)?.publishZapSeenEvent(zap._id!!,zap.timestamp!!)
+        Log.d(TAG, "logZapViewEvent: ${zap._id} $time")
     }
 
     private fun openClubDetails(id: String?) {
@@ -602,6 +646,12 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     private val openProfileClickListener = object : OnItemClickListener<String> {
         override fun onItemClick(view: View?, position: Int, data: String) {
             openProfile(data)
+        }
+    }
+
+    private val zapPageChangeListener = object : OnItemClickListener<ZapDetails> {
+        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+            onZapInFocusUpdated(data,position != 0)
         }
     }
 

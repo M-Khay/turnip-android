@@ -4,6 +4,7 @@ package com.example.tunrip_mqtt
 import android.content.Context
 import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
+import gg.turnip.auth.util.AuthPrefsUtil
 import info.mqtt.android.service.Ack
 import info.mqtt.android.service.MqttAndroidClient
 import org.eclipse.paho.client.mqttv3.*
@@ -14,29 +15,30 @@ class MQTTClient {
 
     private var client : MqttAndroidClient? = null
 
-    fun connect(username:   String,
-                password:   String,
-                cbClient:   MqttCallback,
+    fun connect(cbClient:   MqttCallback?,
                 listener : IMqttActionListener,
                 context : Context) {
 
 
         val options = MqttConnectOptions()
+        val username = AuthPrefsUtil.getUserToken().toCharArray()
         options.keepAliveInterval = 60 //seconds
         options.isCleanSession = true
         options.isAutomaticReconnect = true
         options.isCleanSession = false
-        options.userName = username;
-        options.password = password.toCharArray();
+        options.userName = AuthPrefsUtil.getPrimaryClubName();
+        options.password = username;
 
 
         try {
             val userId = FirebaseAuth.getInstance().currentUser?.uid ?: username
             client = MqttAndroidClient(
-                context, TURNIP_HOST,userId ,
+                context, TURNIP_HOST,AuthPrefsUtil.getPrimaryClubId(),
                  Ack.AUTO_ACK
             )
-            client?.setCallback(cbClient)
+            cbClient?.let {
+                client?.setCallback(it)
+            }
             client?.connect(options,null,listener)
             Log.d(TAG, "connect: clientID $userId")
         } catch (exception: MqttException) {
@@ -46,8 +48,6 @@ class MQTTClient {
 
     fun subscribe(
         topic: String,
-        userName: String,
-        token: String,
         callback: MqttCallback,
         context: Context
     ) {
@@ -56,7 +56,7 @@ class MQTTClient {
             subscribeOnConnected(topic)
         } else {
             try {
-                connect(userName,token,callback, object : IMqttActionListener {
+                connect(callback, object : IMqttActionListener {
                     override fun onSuccess(asyncActionToken: IMqttToken?) {
                         subscribeOnConnected(topic)
                     }
@@ -98,7 +98,7 @@ class MQTTClient {
 
     fun isConnected() : Boolean = client?.isConnected == true
 
-    fun publish(topic:      String,
+    fun publishOnConnected(topic:      String,
                 msg:        String,
                 qos:        Int                 = 1,
                 retained:   Boolean             = false,
@@ -108,9 +108,33 @@ class MQTTClient {
             message.payload = msg.toByteArray()
             message.qos = qos
             message.isRetained = retained
-            client?.publish(topic, message)
+            client?.publish(topic, message,null,cbPublish)
         } catch (e: MqttException) {
             e.printStackTrace()
+        }
+    }
+
+    fun publish(
+        topic: String,
+        msg: String,
+        cbPublish: IMqttActionListener,
+        context: Context
+    ) {
+        if (client?.isConnected == true) {
+            publishOnConnected(topic = topic,msg = msg,cbPublish = cbPublish)
+        } else {
+            try {
+                connect(null, object : IMqttActionListener {
+                    override fun onSuccess(asyncActionToken: IMqttToken?) {
+                        publishOnConnected(topic = topic,msg = msg,cbPublish = cbPublish)
+                    }
+                    override fun onFailure(asyncActionToken: IMqttToken?, exception: Throwable?) {
+                        Log.e(TAG, "onFailure: ${exception?.localizedMessage}",exception )
+                    }
+                }, context)
+            } catch (e: MqttException) {
+                e.printStackTrace()
+            }
         }
     }
 

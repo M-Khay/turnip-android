@@ -13,7 +13,7 @@ class ZapHeaderViewHolder (viewDataBinding: ViewDataBinding) :
 
     val binding: ViewDataBinding = viewDataBinding
 
-    override fun bind(data: ZapDetails) {
+    override fun bind(data: ZapDetails,  position: Int) {
         binding.setVariable(BR.zapDetails, data)
     }
 

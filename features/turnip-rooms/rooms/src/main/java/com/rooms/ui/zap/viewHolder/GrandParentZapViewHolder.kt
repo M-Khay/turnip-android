@@ -28,7 +28,7 @@ class GrandParentZapViewHolder(
     }
 
 
-    override fun bind(data: ZapDetails) {
+    override fun bind(data: ZapDetails, position: Int) {
         binding.setVariable(BR.zapDetails, data)
     }
 

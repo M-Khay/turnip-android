@@ -26,6 +26,7 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
     private var zapReactionClickListener: OnZapReactionClickListener<ZapDetails>? = null
     private var zapReactionCountClickListener: OnZapReactionClickListener<ZapDetails>? = null
     private var openProfileClickListener: OnItemClickListener<String>? = null
+    private var onZapPageChangeListener: OnItemClickListener<ZapDetails>? = null
 
 //  private val zapReactionsDataMap: MutableMap<String, ZapReactionsData> = mutableMapOf()
 
@@ -41,7 +42,7 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
         if (viewHolderOriginal is TurnipZapBackViewHolder) {
             // apply zapBackClick listener on ViewPager items
             viewHolderOriginal.setZapBackClickListenerOnViewPager(
-                viewZapBackClickListener!!, openProfileClickListener!!, viewZapBackClickListener!!,viewZapOptionsClickListener!!
+                viewZapBackClickListener!!, openProfileClickListener!!, viewZapBackClickListener!!,viewZapOptionsClickListener!!,onZapPageChangeListener
             )
         }
         for ((identifier, value) in views) {
@@ -254,7 +255,7 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
                 )
 
             }
-            holderOriginal.bind(zapList.elementAt(position))
+            holderOriginal.bind(zapList.elementAt(position),position)
         }
     }
 
@@ -378,6 +379,10 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
         this.zapReactionCountClickListener = zapReactionCountClickListener
     }
 
+    fun setZapPageChangeListener(zapPageChangeListener: OnItemClickListener<ZapDetails>) {
+        this.onZapPageChangeListener = zapPageChangeListener
+    }
+
     fun onZapUploaded(postedZap: ZapDetails) {
         Log.d(TAG, "onZapUploaded: $postedZap")
         val zapPresent = zapList.firstOrNull { it._id == postedZap._id }
@@ -386,6 +391,31 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
             notifyItemInserted(0)
         }
 
+    }
+
+    fun getZapInFocus(itemPosition: Int, viewHolder: RecyclerView.ViewHolder?): ZapDetails? {
+        val viewType = getItemViewType(itemPosition)
+        val zap = zapList[itemPosition]
+        return if (viewType == ZapType.ORIGINAL.value) {
+             zap
+        } else if (viewType == ZapType.ZAPBACK.value && viewHolder is TurnipZapBackViewHolder){
+            viewHolder.getCurrentlyFocusedZapOnCorousal()
+        } else {
+            null
+        }
+    }
+
+    fun removeDuplicateForId(id: String) {
+        try {
+            val index = zapList.indexOfFirst { it._id == id }
+            Log.d(TAG, "removeDuplicateForId: $index")
+            if (index != -1) {
+                zapList.removeAt(index)
+                notifyItemRemoved(index)
+            }
+        } catch (e : Exception) {
+            Log.e(TAG, "removeDuplicateForId: ", e)
+        }
     }
 
     companion object {
@@ -413,6 +443,10 @@ interface OnZapReactionClickListener<T> {
      * @param data The data that was clicked.
      */
     fun onZapReactionClick(view: View?, position: Int, data: T, reaction: ZapReactionItem?)
+}
+
+interface OnZapScrollListener<T> {
+    fun onZapFocusChanged(yPosition : Int, xPosition : Int, data : T)
 }
 
 enum class VIEW_UPDATE_TPYE {

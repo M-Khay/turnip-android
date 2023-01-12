@@ -69,12 +69,9 @@ class ViewAllZapReactionAdapter(
                     )
                 ) View.VISIBLE else View.GONE
 
-            //TODO
-//
-//            val emojiDrawable = ZapReactionMap[userReactionValue.reactionId]?.reactionIconResource
-//            emojiDrawable?.let {
-//                view.findViewById<ImageView>(R.id.ivReaction).setBackgroundResource(emojiDrawable)
-//            }
+            userReactionValue.reactionUrl?.let {
+                Glide.with(context).load(it).into(view.findViewById(R.id.ivReaction))
+            }
 
             view.setOnClickListener {
                 if (userReactionValue.userId == Prefs.getString(Constants.USER_ID)) {

@@ -123,11 +123,11 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding,val reactionList:
 
                 if (position == 0) {
                     zapBackDetails?.let {
-                        pageChangeClickListener?.onZapFocusChanged(position,positionInView,it)
+                        pageChangeClickListener?.onZapFocusChanged(positionInView,position,it)
                     }
                 } else if (zapBackDetails?.parents != null  && (position <= zapBackDetails!!.parents.size) ) {
                     zapBackDetails?.parents?.get(position-1)?.let {
-                        pageChangeClickListener?.onZapFocusChanged(position,positionInView,it)
+                        pageChangeClickListener?.onZapFocusChanged(positionInView,position,it)
                     }
                 }
 

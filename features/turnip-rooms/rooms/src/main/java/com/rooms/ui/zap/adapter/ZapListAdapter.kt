@@ -408,8 +408,8 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
     fun removeDuplicateForId(id: String, yPosition: Int) {
         try {
             val index = zapList.indexOfFirst { it._id == id }
-            Log.d(TAG, "removeDuplicateForId: $index")
-            if (index != -1 && index != yPosition + 1) {
+            Log.d(TAG, "removeDuplicateForId: index :$index Y:$yPosition")
+            if (index != -1 && index > yPosition + 1) {
                 zapList.removeAt(index)
                 notifyItemRemoved(index)
             }

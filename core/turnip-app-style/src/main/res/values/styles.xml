@@ -1145,6 +1145,13 @@
         <item name="android:textSize">@dimen/twelve_sp</item>
         <item name="android:fontFamily">@font/sans_regular</item>
     </style>
+ <style name="Sans12spBluishWhite" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipBluishWhite</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/twelve_sp</item>
+        <item name="android:fontFamily">@font/sans_regular</item>
+    </style>
 
 
 

@@ -38,6 +38,7 @@
     <string name="name_hint_text">Name</string>
     <string name="handle_hint_text">\@Handle</string>
     <string name="existing_user_text">Existing User? Login</string>
+    <string name="continue_without_picture_text">Or go ahead with the one we’ve put for you!</string>
     <string name="existing_user_underline_text">Login</string>
     <string name="handle_text_too_small">We know size doesn’t matter but this seems short...</string>
     <string name="handle_text_invalid_character">Make sure you use only alphabets, digits, “_” or “.”</string>
@@ -57,7 +58,7 @@
     <string name="otp_trouble_sending_sms">We’re having trouble reaching %s, /n/nCheck the number or try again with a different one</string>
     <string name="otp_maxium_attempt_reached">You have exceeded the maximum number of attempts, try again in a while!</string>
     <string name="otp_maximum_request_reached">You have exceeded the maximum number of OTP requests for this number, try again in a while</string>
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="picture_from_camera_text">Take a picture</string>
+    <string name="picture_from_gallery_text">Upload from Gallery</string>
 
 </resources>

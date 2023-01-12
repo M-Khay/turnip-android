@@ -1,17 +1,62 @@
 package gg.turnip.android.ui.onBoarding
 
+import android.Manifest
+import android.content.Intent
+import android.os.Build
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CircleCrop
+import com.esafirm.imagepicker.features.*
+import com.esafirm.imagepicker.model.Image
+import com.google.gson.Gson
+import com.rooms.ui.views.listeners.TurnipSingleClickListener
 import gg.turnip.android.R
+import gg.turnip.android.network.data.onboarding.DefaultProfileImageList
+import gg.turnip.android.network.data.onboarding.OnboardUserResponse
+import gg.turnip.android.ui.home.HomeActivity
+import gg.turnip.android.util.AppRemoteConfigHelper
+import gg.turnip.android.util.KEY_DEFAULT_PROFILE_IMAGE_LIST
+import gg.turnip.android.util.OnboardingUtils
+import gg.turnip.auth.util.AuthUtils
+import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
+import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.Loading
+import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
+import gg.turnip.streamer.ui.user.EditProfileViewModel
+import gg.turnip.streamer.utils.ImageUtil
+import gg.turnip.streamer.utils.PermissionHelper
+import kotlinx.android.synthetic.main.fragment_add_profile_picture.*
+import kotlinx.android.synthetic.main.fragment_add_profile_picture.continue_button
+import java.io.File
+import kotlin.random.Random
 
 class AddProfilePictureFragment : Fragment() {
+    val editProfileViewModel: EditProfileViewModel by viewModels()
+
+    val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
+    private var imagePickerLauncher: ImagePickerLauncher? = null
+    var selectedImage: Image? = null
+    private var newProfilePicUrl: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        imagePickerLauncher = registerImagePicker {
+            val firstImage = it.firstOrNull() ?: return@registerImagePicker
+            selectedImage = firstImage
+            ImageUtil.getRequestBodyForUpload(requireContext(), selectedImage?.uri, "profilePic")
+                ?.let {
+                    userOnboardingViewModel.getProfileImageUploadUrl(requireContext(), it)
+                    showImageUploadingView()
+                }
 
+        }
     }
 
     override fun onCreateView(
@@ -22,6 +67,172 @@ class AddProfilePictureFragment : Fragment() {
         return inflater.inflate(R.layout.fragment_add_profile_picture, container, false)
     }
 
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        val defaultProfileImageList =
+            AppRemoteConfigHelper.getString(KEY_DEFAULT_PROFILE_IMAGE_LIST)
+        val profileImageList =
+            Gson().fromJson(defaultProfileImageList, DefaultProfileImageList::class.java)
+        val selectRandomUserImage = Random.nextInt(0, profileImageList.defaultProfileImages.size)
+        if (userOnboardingViewModel.selectedProfileImage.isNullOrEmpty()) {
+            userOnboardingViewModel.setSelectedProfileImage(profileImageList.defaultProfileImages[selectRandomUserImage])
+        }
+
+        setupVieW()
+        wireObservers()
+        wireListener()
+
+    }
+
+    private fun wireListener() {
+
+
+        continue_button.setOnClickListener(object : TurnipSingleClickListener() {
+            override fun performClick(v: View?) {
+                continue_button.isEnabled = false
+                userOnboardingViewModel.onboardUser(requireContext())
+            }
+        })
+
+        select_picture_container.setOnClickListener{
+            onGalleryIconClicked()
+        }
+        progress_bar_continer.setOnClickListener{
+            // do Nothing.
+        }
+
+        back_button.setOnClickListener{
+            findNavController().popBackStack()
+        }
+    }
+
+    private fun wireObservers() {
+        userOnboardingViewModel.onboardUserResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<OnboardUserResponse> -> {
+                    AuthUtils.saveAccessToken(it.data.data.accessToken)
+                    OnboardingUtils.saveUserOnboardedState(it.data.data.onboarded)
+                    startActivity(Intent(requireContext(), HomeActivity::class.java))
+                    requireActivity().finish()
+                }
+                is Loading -> {
+                    continue_button.isEnabled = true
+                }
+                is Failed -> {
+                    continue_button.isEnabled = true
+                }
+            }
+        }
+
+        userOnboardingViewModel.uploadImageUrl.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<GetOverlayUrlResponse> -> {
+                    selectedImage?.let { selectedImage ->
+                        val selectedProfilePic = File(selectedImage?.path)
+                        userOnboardingViewModel.uploadedImageUrl =
+                            it.data?.data?.uploadUrl?.split("?")?.get(0)
+                        editProfileViewModel.uploadProfileImage(
+                            it.data?.data?.uploadUrl,
+                            selectedProfilePic
+                        )
+                    }
+
+                }
+                is Loading -> {
+                }
+                is Failed -> {
+                    hideImageUploadingView()
+                }
+            }
+
+        }
+
+        editProfileViewModel.imageUploadResult.observe(viewLifecycleOwner) {
+            if (it) {
+                newProfilePicUrl = userOnboardingViewModel.uploadedImageUrl
+
+                newProfilePicUrl?.let { userOnboardingViewModel.setSelectedProfileImage(it) }
+                Glide.with(requireContext()).load(userOnboardingViewModel.selectedProfileImage)
+                    .transform(CircleCrop())
+                    .into(selected_profile_picture)
+                hideImageUploadingView()
+                userOnboardingViewModel.userselectedImage = true
+                add_profile_picture_backgorund.setImageResource(R.drawable.added_profile_picture_background_image)
+            } else {
+                hideImageUploadingView()
+
+            }
+
+        }
+    }
+
+    private fun setupVieW() {
+        Glide.with(requireContext()).load(userOnboardingViewModel.selectedProfileImage)
+            .transform(CircleCrop())
+            .into(selected_profile_picture)
+        if (userOnboardingViewModel.userselectedImage) {
+            add_profile_picture_backgorund.setImageResource(R.drawable.added_profile_picture_background_image)
+
+        } else {
+            add_profile_picture_backgorund.setImageResource(R.drawable.add_profile_picture_background_image)
+
+        }
+
+    }
+
+    private fun onGalleryIconClicked() {
+        if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
+                requireContext(),
+                listOf(
+                    Manifest.permission.READ_EXTERNAL_STORAGE,
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE
+                )
+            )
+        ) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                PermissionHelper.requestPermissions(
+                    this,
+                    listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
+                    PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
+                ) {
+                    PermissionConfirmationDialog.getInstance(
+                        "Require Read External Storage permission to let you select thumbnail image from your phone",
+                        it
+                    ).show(
+                        this.childFragmentManager,
+                        "Permission Dialog"
+                    )
+                }
+            }
+        } else {
+            imagePickerLauncher?.launch(
+                ImagePickerConfig {
+                    theme = gg.turnip.streamer.R.style.ImageSelectorTheme
+                    mode = ImagePickerMode.SINGLE
+                    returnMode =
+                        ReturnMode.NONE // set whether pick action or camera action should return immediate result or not. Only works in single mode for image picker
+                    isFolderMode = true // set folder mode (false by default)
+                    folderTitle = "Folder" // folder selection title
+                    imageTitle = "Tap to select" // image selection title
+                    doneButtonText = "DONE"
+                    isShowCamera = false
+                    isIncludeAnimation = true
+                    // done button text
+                }
+            )
+        }
+    }
+
+    fun showImageUploadingView() {
+        progressBar.visibility = View.VISIBLE
+        progress_bar_continer.visibility = View.VISIBLE
+    }
+
+    fun hideImageUploadingView() {
+        progressBar.visibility = View.GONE
+        progress_bar_continer.visibility = View.GONE
+
+    }
 
     companion object {
         @JvmStatic

@@ -37,7 +37,6 @@ class EnterUserNameFragment : Fragment() {
                 }
             }
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
-
         OnboardingUtils.getUserOnboardedNameOnlyOnce()?.let {
             if (it.isNotEmpty()) {
                 enter_username_et.setText(it)
@@ -45,7 +44,6 @@ class EnterUserNameFragment : Fragment() {
                 findNavController().navigate(R.id.action_enterUserNameFragment_to_enterUserHandleFragment)
             }
         }
-
         OnboardingUtils.getUserOnboardedName()?.let {
             enter_username_et.setText(it)
         }
@@ -55,8 +53,6 @@ class EnterUserNameFragment : Fragment() {
             R.string.existing_user_underline_text
         )
         enter_username_et.setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS)
-
-
     }
 
     private fun wireListener() {
@@ -73,12 +69,9 @@ class EnterUserNameFragment : Fragment() {
                 userOnboardingViewModel.setEnteredProfileName("")
             }
         }
-
         continue_button.setOnClickListener {
-            if ((enter_username_et.text?.length ?: 0) >= 2) {
                 OnboardingUtils.saveUserOnboardedName(enter_username_et.text.toString())
                 findNavController().navigate(R.id.action_enterUserNameFragment_to_enterUserHandleFragment)
-            }
         }
     }
 

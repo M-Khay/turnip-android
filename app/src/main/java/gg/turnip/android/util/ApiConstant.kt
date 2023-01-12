@@ -12,6 +12,7 @@ object ApiConstant {
     const val ONBOARD_USER = "/api/v1/users/onboard"
     const val CHECK_USER_HANDLE = "/api/v1/clubs/validate/handle"
 
+    const val GET_UPLOAD_URL = "/api/v1/uploadUrl"
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()

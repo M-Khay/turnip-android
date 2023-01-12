@@ -30,9 +30,6 @@
         <argument
             android:name="countryCode"
             app:argType="string" />
-        <action
-            android:id="@+id/action_enterOtpFragment_to_phoneNumberSignupFragment"
-            app:destination="@id/phoneNumberSignupFragment" />
     </fragment>
     <fragment
         android:id="@+id/enterUserNameFragment"
@@ -50,5 +47,13 @@
         android:id="@+id/enterUserHandleFragment"
         android:name="gg.turnip.android.ui.onBoarding.EnterUserHandleFragment"
         android:label="fragment_enter_user_handle"
-        tools:layout="@layout/fragment_enter_user_handle" />
+        tools:layout="@layout/fragment_enter_user_handle" >
+        <action
+            android:id="@+id/action_enterUserHandleFragment_to_addProfilePictureFragment"
+            app:destination="@id/addProfilePictureFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/addProfilePictureFragment"
+        android:name="gg.turnip.android.ui.onBoarding.AddProfilePictureFragment"
+        android:label="AddProfilePictureFragment" />
 </navigation>

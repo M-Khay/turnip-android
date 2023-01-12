@@ -32,7 +32,6 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.OnboardingUtil
 import kotlinx.android.synthetic.main.fragment_enter_otp.*
 import kotlinx.android.synthetic.main.fragment_enter_otp.view.*
 
@@ -131,7 +130,8 @@ class EnterOtpFragment : Fragment() {
                                     OTPErrorResponseCode.OTP_VERIFICATION_LIMIT_REACHED,
                                     object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
                                         override fun onOkayButtonClicked() {
-                                            findNavController().navigate(R.id.action_enterOtpFragment_to_phoneNumberSignupFragment)
+                                            findNavController().popBackStack()
+
                                         }
 
                                     })
@@ -139,11 +139,16 @@ class EnterOtpFragment : Fragment() {
                             else -> {
                                 if (it.data.data.verified) {
                                     AuthUtils.saveAccessToken(it.data.data.accessToken)
-                                    if(it.data.data.user.onboarded){
+                                    if (it.data.data.user.onboarded) {
                                         OnboardingUtils.saveUserOnboardedState(it.data.data.user.onboarded)
-                                        startActivity(Intent(requireContext(), HomeActivity::class.java))
+                                        startActivity(
+                                            Intent(
+                                                requireContext(),
+                                                HomeActivity::class.java
+                                            )
+                                        )
                                         requireActivity().finish()
-                                    }else {
+                                    } else {
                                         findNavController().navigate(R.id.action_enterOtpFragment_to_enterUserNameFragment)
                                     }
                                 }
@@ -151,12 +156,12 @@ class EnterOtpFragment : Fragment() {
                         }
                         userOnboardingViewModel._verifyOtpResponse.value = null
                     }
-                        userOnboardingViewModel.verifyingOtp = false
+                    userOnboardingViewModel.verifyingOtp = false
                 }
-                is Loading->{
+                is Loading -> {
                     userOnboardingViewModel.verifyingOtp = true
                 }
-                is Failed ->{
+                is Failed -> {
                     userOnboardingViewModel.verifyingOtp = false
                 }
             }
@@ -280,7 +285,7 @@ class EnterOtpFragment : Fragment() {
             if (text.length == 2) {
                 currentView?.setText(text[text.length - 1].toString())
                 currentView?.setSelection(currentView.text.length)
-            }else if(text.length>2){
+            } else if (text.length > 2) {
                 var currentIndex = index
                 for (i in text.indices) {
                     if ((currentIndex < etList.size)) {

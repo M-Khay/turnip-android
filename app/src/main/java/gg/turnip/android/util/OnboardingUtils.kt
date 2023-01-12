@@ -6,6 +6,7 @@ import gg.turnip.auth.util.Prefs
 object OnboardingUtils {
 
     private var hasRetrivedUserName: Boolean = false
+    private var hasRetrivedUserHandle: Boolean = false
     private var hasRetrivedOnboardedState: Boolean = false
 
     fun saveUserOnboardedState(userOnboarded: Boolean) =
@@ -25,6 +26,20 @@ object OnboardingUtils {
 
     fun getUserOnboardedName(): String? {
         return Prefs.getString(Constants.ENTERED_NAME, "")
+    }
+
+    fun saveUserOnboardedHandled(userHandle: String) = Prefs.putString(Constants.ENTERED_HANDLE, userHandle)
+
+    fun getUserOnboardedHandleOnlyOnce(): String? {
+        if (hasRetrivedUserHandle.not()) {
+            hasRetrivedUserHandle = true
+            return Prefs.getString(Constants.ENTERED_HANDLE, "")
+        }
+        return null
+    }
+
+    fun getUserOnboardedHandle(): String? {
+        return Prefs.getString(Constants.ENTERED_HANDLE, "")
     }
 
     fun hasRetrivedUserName() = hasRetrivedUserName

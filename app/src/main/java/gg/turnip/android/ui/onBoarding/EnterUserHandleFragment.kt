@@ -28,7 +28,10 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_enter_user_handle.*
-import kotlinx.android.synthetic.main.fragment_enter_user_name.view.*
+import kotlinx.android.synthetic.main.fragment_enter_user_handle.back_button
+import kotlinx.android.synthetic.main.fragment_enter_user_handle.continue_button
+import kotlinx.android.synthetic.main.fragment_enter_user_handle.enter_handle_et
+import kotlinx.android.synthetic.main.fragment_enter_user_handle.view.*
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.*
@@ -51,33 +54,29 @@ class EnterUserHandleFragment : Fragment() {
             R.string.existing_user_text,
             R.string.existing_user_underline_text
         )
+        OnboardingUtils.getUserOnboardedHandleOnlyOnce()?.let {
+            if (it.isNotEmpty()) {
+                enter_handle_et.setText(it)
+                userOnboardingViewModel.setEnteredProfileHandle(it)
+                findNavController().navigate(R.id.action_enterUserHandleFragment_to_addProfilePictureFragment)
+            }
+        }
+
+        OnboardingUtils.getUserOnboardedHandle()?.let {
+            enter_handle_et.setText(it)
+        }
+
         wireListener()
         wireObserver()
+
     }
 
     override fun onResume() {
         super.onResume()
-        checkUserHandle(enter_handle_et.text.toString())
+        checkUserHandle(userOnboardingViewModel.getTrimmedUserName(enter_handle_et.text.toString())?:"")
     }
 
     private fun wireObserver() {
-        userOnboardingViewModel.onboardUserResponse.observe(viewLifecycleOwner) {
-            when (it) {
-                is Success<OnboardUserResponse> -> {
-                    AuthUtils.saveAccessToken(it.data.data.accessToken)
-                    OnboardingUtils.saveUserOnboardedState(it.data.data.onboarded)
-                    startActivity(Intent(requireContext(), HomeActivity::class.java))
-                    requireActivity().finish()
-                }
-                is Loading->{
-                    continue_button.isEnabled = true
-                }
-                is Failed->{
-                    continue_button.isEnabled = true
-
-                }
-            }
-        }
 
         userOnboardingViewModel.userNameAvailabilityResponse.observe(viewLifecycleOwner) {
             when (it) {
@@ -90,10 +89,6 @@ class EnterUserHandleFragment : Fragment() {
                     }
                 }
                 is Loading -> {
-//                    enter_handle_et.setCompoundDrawables(null, null,  AppCompatResources.getDrawable(
-//                        requireContext(),
-//                        R.drawable.ic_tick_checked
-//                    ), null)
                     continue_button.isEnabled = false
                 }
                 is Failed -> {
@@ -116,14 +111,15 @@ class EnterUserHandleFragment : Fragment() {
         }
         enter_handle_et.textChanges().debounce(400)
             .onEach {
-               checkUserHandle(it.toString())
+               checkUserHandle(userOnboardingViewModel.getTrimmedUserName(it.toString())?:"")
             }
             .launchIn(lifecycleScope)
 
         continue_button.setOnClickListener(object: TurnipSingleClickListener(){
             override fun performClick(v: View?) {
                 continue_button.isEnabled = false
-                userOnboardingViewModel.onboardUser(requireContext())
+                OnboardingUtils.saveUserOnboardedHandle(userOnboardingViewModel.enteredProfileHandle)
+                findNavController().navigate(R.id.action_enterUserHandleFragment_to_addProfilePictureFragment)
             }
         })
     }
@@ -137,7 +133,7 @@ class EnterUserHandleFragment : Fragment() {
             setUserHandleState(userHandleText, UserHandleState.INVALID_CHARACTER)
             return false
         }
-        if (userHandleText.length <= 4) {
+        if (userHandleText.length < 4) {
             setUserHandleState(userHandleText, UserHandleState.SIZE_TOO_SMALL)
             return false
         }
@@ -248,7 +244,7 @@ class EnterUserHandleFragment : Fragment() {
 
     fun checkUserHandle(userHandle: String){
         if (isUserHandleValid(userHandle.toString())) {
-            setUserHandleState(userHandle.toString(), UserHandleState.CHECKING)
+            setUserHandleState(userOnboardingViewModel.getTrimmedUserName(userHandle), UserHandleState.CHECKING)
             userOnboardingViewModel.checkUserHandleAvailability(
                 requireContext(),
                 userHandle.toString().trim()

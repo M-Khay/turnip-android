@@ -5,21 +5,25 @@ import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
 import gg.turnip.android.network.ApiClient
 import gg.turnip.android.network.data.onboarding.*
 import gg.turnip.android.util.ApiConstant
-import gg.turnip.streamer.network.remote.StatefulResponseHandler
-import gg.turnip.streamer.network.remote.StatefulResponseHandlerWithLiveEvent
-import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
+import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
+import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.utils.LiveEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import java.io.File
 import kotlin.coroutines.CoroutineContext
 
 class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
-     var verifyingOtp: Boolean = false
+    var verifyingOtp: Boolean = false
 
     private val repository = ApiClient(app)
     private val homeRepository = gg.turnip.android.network.ApiClient(app)
@@ -47,6 +51,15 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
         MutableLiveData()
     val userNameAvailabilityResponse: LiveData<StatefulResult<CheckUserHandleResponse>> get() = _userNameAvailabilityResponse
 
+
+    val uploadImageUrl : LiveData<StatefulResult<GetOverlayUrlResponse>> get() = _uploadImageUrl
+    private val _uploadImageUrl : MutableLiveData<StatefulResult<GetOverlayUrlResponse>> = MutableLiveData()
+    var uploadedImageUrl : String? =null
+    var userselectedImage : Boolean = false
+
+    val imageUploadResult : LiveData<StatefulResult<Boolean>>get() = _imageUploadResult
+    private val _imageUploadResult : MutableLiveData<StatefulResult<Boolean>> = MutableLiveData()
+
     private var _enteredOtpValue: String = ""
     val enteredOtpValue: String get() = _enteredOtpValue
 
@@ -56,6 +69,8 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     private var _enteredProfileHandle: String = ""
     val enteredProfileHandle: String get() = _enteredProfileHandle
 
+    private var _selectedProfileImage: String = ""
+    val selectedProfileImage: String get() = _selectedProfileImage
 
     fun requestOtp(generateOtpRequest: OtpRequest, context: Context) {
         scope.launch(ApiConstant.context) {
@@ -74,7 +89,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     }
 
     fun verifyOtp(verifyOtpRequest: VerifyOtpRequest, context: Context) {
-        if(!verifyingOtp) {
+        if (!verifyingOtp) {
             verifyingOtp = true
             scope.launch(ApiConstant.context) {
                 StatefulResponseHandler(_verifyOtpResponse) {
@@ -85,7 +100,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     }
 
     fun onboardUser(context: Context) {
-        val onboardUserRequest = OnboardUserRequest(enteredProfileName, enteredProfileHandle)
+        val onboardUserRequest = OnboardUserRequest(enteredProfileName, enteredProfileHandle, selectedProfileImage)
         scope.launch(ApiConstant.context) {
             StatefulResponseHandler(_onboardUserResponse) {
                 repository.onboardUser(onboardUserRequest)
@@ -98,18 +113,44 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
         job?.cancel()
         job = scope.launch(ApiConstant.context) {
             StatefulResponseHandler(_userNameAvailabilityResponse) {
-                repository.checkUserHandleAvailability(trimmedUserNameToCheck?:"")
+                repository.checkUserHandleAvailability(trimmedUserNameToCheck ?: "")
             }.handleResponse(context)
         }
     }
 
-    fun getTrimmedUserName(userHandleText: String):String?{
+    fun getProfileImageUploadUrl(context: Context,uploadUrlRequest: GetOverlayUrlRequestBody) {
+        scope.launch(ApiConstant.context) {
+            try {
+                val result= StatefulResponseHandler(_uploadImageUrl) {
+                    repository.getUploadUrl(uploadUrlRequest)}.handleResponse(context)
+            }catch (e :Exception){
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logExceptionWithMessage(e,"API : /api/v1/streams/thumbnails")
+
+            }
+        }
+    }
+    fun uploadProfileImage(context: Context,profilePicUploadUrl : String?, profilePic: File){
+        scope.launch(ApiConstant.context) {
+            try {
+                ResponseHandler(repository.uploadImage(profilePicUploadUrl?:"",profilePic)).handleResponse(context)?.let {
+                    _imageUploadResult.postValue( Success<Boolean>(data = true, isLoading = false))
+                }
+            }catch (e :Exception){
+                _imageUploadResult.postValue(Failed(java.lang.Exception(),"Could not upload image",false))
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logExceptionWithMessage(e,"API : /api/v1/streams/thumbnails")
+
+            }
+        }
+    }
+
+    fun getTrimmedUserName(userHandleText: String): String? {
         var trimmedUserHandleText = userHandleText
         trimmedUserHandleText =
             trimmedUserHandleText?.replaceFirst("@", "", true)
         return trimmedUserHandleText
 
     }
+
     fun setEnteredOtpValue(enteredOtpValue: String) {
         _enteredOtpValue = enteredOtpValue
     }
@@ -121,5 +162,11 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     fun setEnteredProfileHandle(enteredUserHandle: String) {
         _enteredProfileHandle = enteredUserHandle
     }
+
+    fun setSelectedProfileImage(selectedProfileImage : String) {
+       val trimmedProfilePicUrl =  selectedProfileImage?.split("?")?.get(0)
+        _selectedProfileImage = trimmedProfilePicUrl
+    }
+
 
 }

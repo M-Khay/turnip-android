@@ -345,7 +345,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
                     val viewHolder = rvZaps.findViewHolderForAdapterPosition(firstVisibleItemPosition)
                     adapter?.getZapInFocus(firstVisibleItemPosition,viewHolder)?.let {
-                        onZapInFocusUpdated(it, false)
+                        onZapInFocusUpdated(it, false, firstVisibleItemPosition)
                     }
                 }
             })
@@ -358,14 +358,14 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     var zapInFocus : Pair<ZapDetails,Long>? = null
 
-    private fun onZapInFocusUpdated(zap: ZapDetails, removeDuplicate: Boolean) {
+    private fun onZapInFocusUpdated(zap: ZapDetails, removeDuplicate: Boolean, yPosition: Int) {
         if (zap._id != zapInFocus?.first?._id) {
             if (zapInFocus != null) {
                 logZapViewEvent(zapInFocus!!.first,System.currentTimeMillis() - zapInFocus!!.second)
             }
             zapInFocus = Pair(zap,System.currentTimeMillis())
-            if (removeDuplicate) {
-                adapter?.removeDuplicateForId(zap._id)
+            if (removeDuplicate && rvZaps.isComputingLayout.not()) {
+                adapter?.removeDuplicateForId(zap._id,yPosition)
             }
         }
     }
@@ -649,9 +649,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         }
     }
 
-    private val zapPageChangeListener = object : OnItemClickListener<ZapDetails> {
-        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            onZapInFocusUpdated(data,position != 0)
+    private val zapPageChangeListener = object : OnZapScrollListener<ZapDetails> {
+
+        override fun onZapFocusChanged(yPosition: Int, xPosition: Int, data: ZapDetails) {
+            onZapInFocusUpdated(data,xPosition != 0,yPosition)
         }
     }
 

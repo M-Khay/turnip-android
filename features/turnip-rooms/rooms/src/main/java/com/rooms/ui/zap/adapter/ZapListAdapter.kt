@@ -26,7 +26,7 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
     private var zapReactionClickListener: OnZapReactionClickListener<ZapDetails>? = null
     private var zapReactionCountClickListener: OnZapReactionClickListener<ZapDetails>? = null
     private var openProfileClickListener: OnItemClickListener<String>? = null
-    private var onZapPageChangeListener: OnItemClickListener<ZapDetails>? = null
+    private var onZapPageChangeListener: OnZapScrollListener<ZapDetails>? = null
 
 //  private val zapReactionsDataMap: MutableMap<String, ZapReactionsData> = mutableMapOf()
 
@@ -379,7 +379,7 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
         this.zapReactionCountClickListener = zapReactionCountClickListener
     }
 
-    fun setZapPageChangeListener(zapPageChangeListener: OnItemClickListener<ZapDetails>) {
+    fun setZapPageChangeListener(zapPageChangeListener: OnZapScrollListener<ZapDetails>) {
         this.onZapPageChangeListener = zapPageChangeListener
     }
 
@@ -405,11 +405,11 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
         }
     }
 
-    fun removeDuplicateForId(id: String) {
+    fun removeDuplicateForId(id: String, yPosition: Int) {
         try {
             val index = zapList.indexOfFirst { it._id == id }
             Log.d(TAG, "removeDuplicateForId: $index")
-            if (index != -1) {
+            if (index != -1 && index != yPosition + 1) {
                 zapList.removeAt(index)
                 notifyItemRemoved(index)
             }

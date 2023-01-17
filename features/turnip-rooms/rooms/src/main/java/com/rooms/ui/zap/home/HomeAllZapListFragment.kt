@@ -361,7 +361,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     private fun onZapInFocusUpdated(zap: ZapDetails, removeDuplicate: Boolean, yPosition: Int) {
         if (zap._id != zapInFocus?.first?._id) {
             if (zapInFocus != null) {
-                logZapViewEvent(zapInFocus!!.first,System.currentTimeMillis() - zapInFocus!!.second)
+                logZapViewEvent(zapInFocus!!.first,System.currentTimeMillis() - zapInFocus!!.second,yPosition)
             }
             zapInFocus = Pair(zap,System.currentTimeMillis())
             if (removeDuplicate && rvZaps.isComputingLayout.not()) {
@@ -370,9 +370,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         }
     }
 
-    private fun logZapViewEvent(zap: ZapDetails, time: Long) {
+    private fun logZapViewEvent(zap: ZapDetails, time: Long, currentPosition : Int) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)?.publishZapSeenEvent(zap._id!!,zap.timestamp!!)
         Log.d(TAG, "logZapViewEvent: ${zap._id} $time")
+        ZapEventTrackerHelper(context).trackViewZap(zap,time,getFeedType().name,currentPosition)
     }
 
     private fun openClubDetails(id: String?) {
@@ -680,8 +681,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 //        }
     }
 
-    private fun getFeedType(): ZapFeedType? {
-        return (parentFragment?.parentFragment as? ZapContainerFragment)?.feedType
+    private fun getFeedType(): ZapFeedType {
+        return (parentFragment?.parentFragment as? ZapContainerFragment)?.feedType ?: ZapFeedType.HOME
     }
 
     private fun initiateLogin(isLoggingIn: Boolean) {

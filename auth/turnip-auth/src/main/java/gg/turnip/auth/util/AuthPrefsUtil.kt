@@ -16,6 +16,7 @@ object AuthPrefsUtil {
 
     fun getUID(): Int = Prefs.getInt(Constants.ROOM_AGORA_UID)
     fun getUserId(): String = Prefs.getString(Constants.USER_ID, "") ?: ""
+    @Deprecated("Use V2 method getPrimaryClubId")
     fun getProfileId(): String = Prefs.getString(Constants.PRIMARY_CLUB_TOKEN, "") ?: ""
     fun getUserToken(): String = getAccessToken()
 

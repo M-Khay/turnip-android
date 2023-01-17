@@ -90,6 +90,7 @@ object Analytics {
     const val ZAP_ADD_REACTION= "add_reaction"
     const val ZAP_CLICK_VIEW_REACTION= "click_view_reactions"
     const val ZAP_ADD_ZAPBACK= "click_add_zapback"
+    const val TRACK_ZAP_VIEW = "view_zap"
 
 
 

@@ -13,6 +13,7 @@ import android.widget.TextView
 import gg.turnip.android.R
 import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
 import gg.turnip.auth.helper.activity.SignInActivity
+import gg.turnip.auth.helper.activity.SignInActivity.Companion.CREATE_ACCOUNT_IF_NOT_EXIST
 
 class SignInDialogFragment(val activity: Activity) {
 
@@ -50,16 +51,17 @@ class SignInDialogFragment(val activity: Activity) {
 
 
     private fun initiateFBLogin() {
-        launchSignIn(SignInActivity.FB_SIGN_IN)
+        launchSignIn(SignInActivity.FB_SIGN_IN,false)
     }
 
     private fun initiateGoogleLogin() {
-        launchSignIn(SignInActivity.GOOGLE_SIGN_IN)
+        launchSignIn(SignInActivity.GOOGLE_SIGN_IN,false)
     }
 
-    private fun launchSignIn(type: String) {
+    private fun launchSignIn(type: String, createAccountIfDosentExist : Boolean) {
         val intent = Intent(activity, SignInActivity::class.java)
         intent.putExtra("type", type)
+        intent.putExtra(CREATE_ACCOUNT_IF_NOT_EXIST, createAccountIfDosentExist)
         activity.startActivityForResult(intent, SignInActivity.RC_SIGN_IN)
         dialog.dismiss()
     }

@@ -116,13 +116,14 @@ interface ApiService {
     @POST(ApiConstant.GOOGLE_AUTH)
     suspend fun googleAuth(
         @Body streamerGoogleAuthParam: GoogleAuthParam,
-        @Query("createAccount") createAccount: Boolean = false
+        @Query("createAccount") createAccount: Boolean = true
     ): Response<MeResponse>
 
 
     @POST(ApiConstant.FACEBOOK_AUTH)
     suspend fun facebookAuth(
-        @Body streamerFBAuthParam: FacebookAuthParam
+        @Body streamerFBAuthParam: FacebookAuthParam,
+        @Query("createAccount") createAccount: Boolean = true
     ): Response<MeResponse>
 
     @DELETE(ApiConstant.REMOVE_USER_FROM_ROOM)

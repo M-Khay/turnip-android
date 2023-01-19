@@ -36,18 +36,18 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
     val meResponse: LiveData<StatefulResult<MeResponse>> get() = _meResponse
     var meDataSaved = MutableLiveData<Boolean?>()
 
-    fun syncGoogleAccessToken(token: String, activity: Activity) {
+    fun syncGoogleAccessToken(token: String,createAccountIfNotExist: Boolean = true , activity: Activity) {
         scope.launch(ApiConstant.context) {
             StatefulResponseHandler(_meResponse) {
-                repository.googleAuth(GoogleAuthParam(token))
+                repository.googleAuth(GoogleAuthParam(token),createAccountIfNotExist)
             }.handleResponse(activity)
         }
     }
 
-    fun syncFBAccessToken(token: String, activity: Activity) {
+    fun syncFBAccessToken(token: String,createAccountIfNotExist: Boolean  = true, activity: Activity) {
         scope.launch(ApiConstant.context) {
             StatefulResponseHandler(_meResponse) {
-                repository.facebookAuth(FacebookAuthParam(token))
+                repository.facebookAuth(FacebookAuthParam(token),createAccountIfNotExist)
             }.handleResponse(activity)
         }
     }

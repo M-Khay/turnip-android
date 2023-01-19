@@ -11,6 +11,7 @@ import gg.turnip.android.ui.home.HomeViewModel
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.auth.helper.activity.SignInActivity
+import gg.turnip.auth.helper.activity.SignInActivity.Companion.CREATE_ACCOUNT_IF_NOT_EXIST
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -30,22 +31,23 @@ open class BaseLoginActivity : AppCompatActivity(){
                 val token = data?.getStringExtra(SignInActivity.ACCESS_TOKEN)
                 token?.let {
                     val type = data.getStringExtra("type")
+                    val createAccountIfNotExist  = data.getBooleanExtra(CREATE_ACCOUNT_IF_NOT_EXIST,true)
                     if (type == SignInActivity.GOOGLE_SIGN_IN) {
-                        onGoogleAccessToken(it)
+                        onGoogleAccessToken(it,createAccountIfNotExist)
                     } else if (type == SignInActivity.FB_SIGN_IN) {
-                        onFBAccessToken(it)
+                        onFBAccessToken(it,createAccountIfNotExist)
                     }
                 }
             }
         }
     }
 
-    private fun onFBAccessToken(token: String) {
-        viewModel.syncFBAccessToken(token, this)
+    private fun onFBAccessToken(token: String,createAccountIfNotExist: Boolean = true) {
+        viewModel.syncFBAccessToken(token, createAccountIfNotExist,this)
     }
 
-    private fun onGoogleAccessToken(token: String) {
-        viewModel.syncGoogleAccessToken(token, this)
+    private fun onGoogleAccessToken(token: String, createAccountIfNotExist: Boolean=true) {
+        viewModel.syncGoogleAccessToken(token, createAccountIfNotExist,this)
     }
 
 

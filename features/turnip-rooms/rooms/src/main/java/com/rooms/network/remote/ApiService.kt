@@ -115,7 +115,8 @@ interface ApiService {
 
     @POST(ApiConstant.GOOGLE_AUTH)
     suspend fun googleAuth(
-        @Body streamerGoogleAuthParam: GoogleAuthParam
+        @Body streamerGoogleAuthParam: GoogleAuthParam,
+        @Query("createAccount") createAccount: Boolean = false
     ): Response<MeResponse>
 
 

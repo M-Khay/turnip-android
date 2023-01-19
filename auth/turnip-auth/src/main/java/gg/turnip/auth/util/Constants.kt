@@ -11,6 +11,7 @@ object Constants {
     const val ACCESS_TOKEN = "access_token"
     const val USER_ONBOARDED = "user_onboarded"
     const val USER_PHONE_NUMER = "user_phone_number"
+    const val HAS_VERIFIED_PHONE_NUMBER = "has_verified_phone_number"
     const val ENTERED_NAME = "entered_name"
     const val ENTERED_HANDLE = "entered_handle"
 

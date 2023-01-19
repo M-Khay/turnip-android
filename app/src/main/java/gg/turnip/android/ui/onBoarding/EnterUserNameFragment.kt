@@ -56,6 +56,9 @@ class EnterUserNameFragment : Fragment() {
     }
 
     private fun wireListener() {
+        login_flow.setOnClickListener {
+            initiateLogin(true)
+        }
         back_button.setOnClickListener {
             OnboardingUtils.clearOnboardingUtils()
             findNavController().navigate(R.id.action_enterUserNameFragment_to_phoneNumberSignupFragment)
@@ -75,6 +78,9 @@ class EnterUserNameFragment : Fragment() {
         }
     }
 
+    private fun initiateLogin(isLoggingIn: Boolean) {
+        gg.turnip.android.ui.bottomsheet.SignInDialogFragment(requireActivity()).showDialog(false)
+    }
     companion object {
         @JvmStatic
         fun newInstance() = EnterUserNameFragment()

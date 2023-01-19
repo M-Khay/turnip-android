@@ -33,7 +33,9 @@ import gg.turnip.android.R
 import gg.turnip.android.`attribution-partner`.AttributionApi
 import gg.turnip.android.network.data.EditFeatureResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
+import gg.turnip.android.ui.BaseLoginActivity
 import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
+import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
 import gg.turnip.android.util.Constants.FCM_TOKEN
 import gg.turnip.android.util.Constants.ZAP_CLICK_EXPLORE_TAB
 import gg.turnip.android.util.Constants.ZAP_CLICK_FRIENDS_TAB
@@ -74,8 +76,8 @@ import java.util.*
 import kotlin.collections.set
 
 
-class HomeActivity : AppCompatActivity(), TurnipActivity {
-    private val viewModel: HomeViewModel by viewModels()
+class HomeActivity : BaseLoginActivity(), TurnipActivity {
+//    private val viewModel: HomeViewModel by viewModels()
     private val streamerSharedViewModel: StreamerSharedViewModel by viewModels()
     private var appUpdateType: UpdateType = UpdateType.APP_STORE
     private var firebaseToken: String? = null
@@ -147,7 +149,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     }
 
     private fun setupView() {
-        if (!AuthUtils.isUserLoggedIn()) {
+        if (!AuthUtils.isUserTokenPresent()) {
             loginZapsFeedView.visibility = View.VISIBLE
         }
         setupTabs()
@@ -158,9 +160,9 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     // so to handle logout state and how tabs should look for particular user.
     private fun setupTabs() {
         // For Zap's alpha release just make two zap tab's visible in logout state.
-        bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = true
-        bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = true
-        bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = true
+        bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = false
+        bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = false
+        bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = false
         bottomNavigationMenu.menu.findItem(R.id.navigation_room).isVisible = false
         bottomNavigationMenu.menu.findItem(R.id.navigation_streamer).isVisible = false
         if (AuthPrefsUtil.isUserTokenPresent().not()) {
@@ -352,7 +354,6 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             when (it) {
                 is Success<EditFeatureResponse?> -> {
                     saveFeatureFlags(it.data?.data?.featureFlags)
-                    updateViewsAfterMeDataReceived()
                 }
                 is Failed -> {
                 }
@@ -363,6 +364,8 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     private fun updateViewsAfterMeDataReceived() {
         if (AuthUtils.isUserLoggedIn()) {
             loginZapsFeedView.visibility = View.GONE
+        }else{
+            loginZapsFeedView.visibility = View.VISIBLE
         }
         setupBottomNavigationNotificaitonIcon()
         updateTabsVisibility()
@@ -371,19 +374,27 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     private fun onMeDataReceived(it: StatefulResult<MeResponse>) {
         when (it) {
             is Success<MeResponse> -> {
+                if(it.data.data.phoneNumberRequired){
+                    showEnterPhoneNumberScreen()
+                }
                 hideShowLoader(false)
                 saveMeResponse(it.data)
                 App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
                 App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
                 updateUserIdOnMixpanel()
                 updateUserProfileOnMixPanel()
-                viewModel.updateZapEnabled(this)
+                updateViewsAfterMeDataReceived()
             }
             is Failed -> {
                 hideShowLoader(false)
             }
             else -> {}
         }
+    }
+
+    private fun showEnterPhoneNumberScreen() {
+        startActivity(Intent(this, UserOnBoardingActivity.newInstance(true)::class.java))
+        finish()
     }
 
     private fun updateUserIdOnMixpanel() {
@@ -407,80 +418,7 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         AnalyticsApiImpl.setMixPanelUserPropertyOnce(userProperties)
     }
 
-    private fun saveMeResponse(meResponse: MeResponse) {
-        storeUserDataToPreference(meResponse.data)
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-            ?.loginWithFirebaseApp(meResponse.data.firebaseToken)
-        Prefs.putString(
-            Constants.STREAMING_ACCOUNTS,
-            Gson().toJson(meResponse.data.streamingAccounts)
-        )
-    }
 
-    private fun storeUserDataToPreference(userData: MeData) {
-        val userId = userData._id ?: ""
-        Prefs.putString(Constants.ACCESS_TOKEN, userData.accessToken)
-        Prefs.putString(Constants.USER_ID, userId)
-        Prefs.putString(Constants.FIRST_NAME, userData.firstName ?: "")
-        Prefs.putString(Constants.LAST_NAME, userData.lastName ?: "")
-        Prefs.putString(Constants.USER_NAME, (userData.firstName + " " + userData.lastName))
-        Prefs.putString(Constants.PROFILE_PIC, userData.profilePicUrl ?: "")
-        Prefs.putString(Constants.EMAIL, userData.email ?: "")
-        Prefs.putBoolean(Constants.NEW_USER, userData.newUser)
-        Prefs.putString(Constants.FIREBASE_AUTH, userData.firebaseToken)
-        storeKYCData(userData)
-        saveFeatureFlags(userData.featureFlags)
-        AuthPrefsUtil.saveClubsList(userData.clubs)
-        // by default use first club in list as primary club.
-        if (AuthPrefsUtil.getPrimaryClubId().isEmpty()) {
-            AuthPrefsUtil.savePrimaryClub(userData.clubs[0])
-            TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
-                ?.setUserId(userId)
-            TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
-                ?.setCustomKey(
-                    Pair(Constants.FIRST_NAME, userData.firstName ?: "")
-                )
-            TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
-                ?.setCustomKey(
-                    Pair(Constants.LAST_NAME, userData.lastName ?: "")
-                )
-            TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
-                ?.setCustomKey(
-                    Pair(Constants.EMAIL, userData.email ?: "")
-                )
-
-            viewModel.updateOnMeDataSaved(true)
-        }
-    }
-
-    private fun saveFeatureFlags(featureFlags: FeatureFlags?) {
-        Prefs.putBoolean(
-            Constants.FEATURE_REGISTRATION,
-            featureFlags?.registration ?: false
-        )
-        Prefs.putBoolean(
-            FEATURE_ZAPS,
-            featureFlags?.zaps ?: false
-        )
-        Prefs.putBoolean(
-            FEATURE_ROOMS,
-            featureFlags?.rooms ?: false
-        )
-        Prefs.putBoolean(
-            FEATURE_STREAMER,
-            featureFlags?.streams ?: false
-        )
-    }
-
-    private fun storeKYCData(userData: MeData) {
-        try {
-            Prefs.putString(Constants.KYC_STATUS, userData.kycStatus ?: "")
-            val kycDetails = Gson().toJson(userData.kycDetails)
-            Prefs.putString(Constants.KYC_DETAILS, kycDetails)
-        } catch (e: Exception) {
-            Log.e(TAG, "storeKYCData: ", e)
-        }
-    }
 
     @SuppressLint("MissingSuperCall")
     override fun onNewIntent(intent: Intent?) {
@@ -552,12 +490,12 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
     private fun onFBAccessToken(token: String) {
         hideShowLoader(true)
-        viewModel.syncFBAccessToken(token, this)
+//        viewModel.syncFBAccessToken(token, this)
     }
 
     private fun onGoogleAccessToken(token: String) {
         hideShowLoader(true)
-        viewModel.syncGoogleAccessToken(token, this)
+//        viewModel.syncGoogleAccessToken(token, this)
     }
 
 

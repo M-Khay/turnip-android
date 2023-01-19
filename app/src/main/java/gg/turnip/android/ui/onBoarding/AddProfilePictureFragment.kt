@@ -55,7 +55,6 @@ class AddProfilePictureFragment : Fragment() {
                     userOnboardingViewModel.getProfileImageUploadUrl(requireContext(), it)
                     showImageUploadingView()
                 }
-
         }
     }
 
@@ -77,7 +76,6 @@ class AddProfilePictureFragment : Fragment() {
         if (userOnboardingViewModel.selectedProfileImage.isNullOrEmpty()) {
             userOnboardingViewModel.setSelectedProfileImage(profileImageList.defaultProfileImages[selectRandomUserImage])
         }
-
         setupVieW()
         wireObservers()
         wireListener()
@@ -85,7 +83,9 @@ class AddProfilePictureFragment : Fragment() {
     }
 
     private fun wireListener() {
-
+        login_flow.setOnClickListener {
+            initiateLogin(true)
+        }
 
         continue_button.setOnClickListener(object : TurnipSingleClickListener() {
             override fun performClick(v: View?) {
@@ -232,6 +232,9 @@ class AddProfilePictureFragment : Fragment() {
         progressBar.visibility = View.GONE
         progress_bar_continer.visibility = View.GONE
 
+    }
+    private fun initiateLogin(isLoggingIn: Boolean) {
+        gg.turnip.android.ui.bottomsheet.SignInDialogFragment(requireActivity()).showDialog(false)
     }
 
     companion object {

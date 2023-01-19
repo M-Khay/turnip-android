@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.*
 import java.util.regex.Pattern
 
 class EnterUserHandleFragment : Fragment() {
+
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
 
     override fun onCreateView(
@@ -68,7 +69,6 @@ class EnterUserHandleFragment : Fragment() {
 
         wireListener()
         wireObserver()
-
     }
 
     override fun onResume() {
@@ -106,6 +106,9 @@ class EnterUserHandleFragment : Fragment() {
     }
 
     private fun wireListener() {
+        login_flow.setOnClickListener {
+            initiateLogin(true)
+        }
         back_button.setOnClickListener {
             findNavController().popBackStack()
         }
@@ -250,6 +253,10 @@ class EnterUserHandleFragment : Fragment() {
                 userHandle.toString().trim()
             )
         }
+    }
+
+    private fun initiateLogin(isLoggingIn: Boolean) {
+        gg.turnip.android.ui.bottomsheet.SignInDialogFragment(requireActivity()).showDialog(false)
     }
 
     enum class UserHandleState {

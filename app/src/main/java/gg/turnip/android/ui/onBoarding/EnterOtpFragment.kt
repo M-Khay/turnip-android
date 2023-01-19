@@ -139,6 +139,7 @@ class EnterOtpFragment : Fragment() {
                             else -> {
                                 if (it.data.data.verified) {
                                     AuthUtils.saveAccessToken(it.data.data.accessToken)
+                                    OnboardingUtils.saveHasVerifiedPhoneNumber()
                                     if (it.data.data.user.onboarded) {
                                         OnboardingUtils.saveUserOnboardedState(it.data.data.user.onboarded)
                                         startActivity(
@@ -149,6 +150,7 @@ class EnterOtpFragment : Fragment() {
                                         )
                                         requireActivity().finish()
                                     } else {
+                                        OnboardingUtils.saveUserOnboardedState(it.data.data.user.onboarded)
                                         findNavController().navigate(R.id.action_enterOtpFragment_to_enterUserNameFragment)
                                     }
                                 }

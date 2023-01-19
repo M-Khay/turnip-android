@@ -1,22 +1,102 @@
 package gg.turnip.android.ui.onBoarding
 
+import android.content.Intent
 import android.os.Bundle
-import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
+import android.view.View
+import androidx.activity.viewModels
+import androidx.lifecycle.Observer
+import androidx.navigation.findNavController
+import androidx.navigation.fragment.NavHostFragment
+import com.rooms.network.remote.data.MeResponse
 import gg.turnip.android.R
-import gg.turnip.android.util.AppSignatureHelper
+import gg.turnip.android.ui.BaseLoginActivity
+import gg.turnip.android.ui.home.HomeActivity
+import gg.turnip.android.ui.home.HomeViewModel
+import gg.turnip.android.ui.onBoarding.dialogbox.NoAccountFoundDialogBox
+import gg.turnip.android.util.OnboardingUtils
+import gg.turnip.auth.util.AuthUtils
+import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.Loading
+import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
-import io.michaelrocks.libphonenumber.android.CountryCodeToRegionCodeMap.getCountryCodeToRegionCodeMap
+import kotlinx.android.synthetic.main.activity_user_onboarding.*
 
 
-class UserOnBoardingActivity : AppCompatActivity() {
+class UserOnBoardingActivity : BaseLoginActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_user_onboarding)
-//        val appSignatureHelper = AppSignatureHelper(this)
-//        val appSignation = appSignatureHelper.appSignatures
-//        Toast.makeText(this,appSignation.toString() , Toast.LENGTH_LONG).show()
-//        Log.d("AppSignature", appSignation.toString())
+        val navHost = supportFragmentManager.findFragmentById(R.id.onboarding_nav_host_container) as NavHostFragment
+        val navController = navHost.navController
+        val navInflater = navController?.navInflater
+        val bundle = Bundle()
+        bundle.putBoolean("isLogginIn", isLoggingIn)
+        if (AuthUtils.isUserTokenPresent()) {
+            bundle.putBoolean("isLogginIn", true)
+        }
+        val navGraph = navInflater?.inflate(R.navigation.onboarding_container_nav_graph)
+        navController.setGraph(navGraph, bundle)
+    }
+
+    private fun wireObserver() {
+        viewModel.meResponse.observe(this, Observer {
+            onMeDataReceived(it)
+        })
+    }
+
+    override fun onStart() {
+        super.onStart()
+
+    }
+
+    override fun onResume() {
+        super.onResume()
+        wireObserver()
+    }
+
+    private fun onMeDataReceived(it: StatefulResult<MeResponse>) {
+        when (it) {
+            is Success<MeResponse> -> {
+                saveMeResponse(it.data)
+                OnboardingUtils.saveUserOnboardedState(true)
+                goToHome()
+                onboardingProgressBar.visibility = View.GONE
+            }
+            is Loading -> {
+                onboardingProgressBar.visibility = View.VISIBLE
+            }
+            is Failed -> {
+                onboardingProgressBar.visibility = View.GONE
+                NoAccountFoundDialogBox(this).showDialog(
+                    object : NoAccountFoundDialogBox.NoAccountFoundPositiveButtonListener {
+                        override fun onOkayButtonClicked() {
+                        }
+                    })
+                Log.d("loginfailed", it.apiErrorMessage.toString())
+            }
+            else -> {
+                onboardingProgressBar.visibility = View.GONE
+            }
+        }
+    }
+
+    private fun goToHome() {
+        startActivity(Intent(this, HomeActivity::class.java))
+        finish()
+    }
+
+    companion object {
+        val IS_LOGGING_IN = "is_logging_in"
+        var isLoggingIn: Boolean = false
+
+        @JvmStatic
+        fun newInstance(isLoggingInValue: Boolean = false): UserOnBoardingActivity {
+            return UserOnBoardingActivity().apply {
+                isLoggingIn = isLoggingInValue
+            }
+        }
+
     }
 }

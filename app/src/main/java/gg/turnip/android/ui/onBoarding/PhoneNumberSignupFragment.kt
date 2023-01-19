@@ -11,20 +11,23 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
+import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
+import androidx.core.view.marginTop
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.fragment.navArgs
 import com.blongho.country_data.World
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
-import com.bumptech.glide.load.resource.bitmap.FitCenter
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
-import com.rooms.ui.BaseNavFragment
+import com.rooms.util.AudioRoomCommonUtils
 import com.turnipstyle.util.TextUtil
 import gg.turnip.android.R
 import gg.turnip.android.ui.onBoarding.bottomsheet.AllCountryListBottomSheet
 import gg.turnip.android.ui.onBoarding.bottomsheet.Country
 import gg.turnip.android.util.OnboardingUtils
-import gg.turnip.auth.util.AuthUtils
+import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.UserUtil
 import io.michaelrocks.libphonenumber.android.PhoneNumberUtil
 import kotlinx.android.synthetic.main.fragment_phone_number_signup.*
@@ -35,9 +38,10 @@ class PhoneNumberSignupFragment : Fragment() {
     var phoneNumberUtil: PhoneNumberUtil? = null
     var userCountry: Country? = null
 
+    val args: PhoneNumberSignupFragmentArgs by navArgs()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        World.init(activity?.applicationContext);
+        World.init(activity?.applicationContext)
         phoneNumberUtil = PhoneNumberUtil.createInstance(requireContext())
         val userCountryNameCode = UserUtil.getUserCountry(requireContext())
         val userCountryPhoneCode =
@@ -52,9 +56,9 @@ class PhoneNumberSignupFragment : Fragment() {
     ): View? {
         // Inflate the layout for this fragment
         // if user token is present that means phone number has been verified.
-        if(AuthUtils.isUserTokenPresent()){
+        if (OnboardingUtils.hasVerifiedPhoneNumber()) {
             findNavController().navigate(
-               R.id.action_phoneNumberSignupFragment_to_enterUserNameFragment
+                R.id.action_phoneNumberSignupFragment_to_enterUserNameFragment
             )
         }
         return inflater.inflate(R.layout.fragment_phone_number_signup, container, false)
@@ -78,28 +82,69 @@ class PhoneNumberSignupFragment : Fragment() {
         super.onResume()
         view?.user_phone_number?.requestFocus()
     }
+
     private fun setupView() {
+        val isLoggingIn = args.isLogginIn
+        Log.d("IsLoggingIn", "Value : $isLoggingIn")
+        if (isLoggingIn) {
+            showLoginView()
+        } else {
+            showSignUpView()
+        }
         view?.user_phone_number?.requestFocus()
         view?.country_code_tv?.text =
             "+ ${userCountry?.countryPhoneCode}"
-
         Glide.with(requireContext()).load(World.getFlagOf(userCountry?.countryNameCode))
             .transform(CenterCrop(), RoundedCorners(40))
             .into(requireView().country_flag_iv)
 
-        val tncTextView = view?.findViewById<TextView>(R.id.tnc)
+        view?.user_phone_number?.setText(OnboardingUtils.getUserPhoneNumber())
+    }
 
+    private fun showSignUpView() {
+        phone_number_signup_heading.visibility = View.VISIBLE
+        login_tv.visibility = View.VISIBLE
+        tnc.visibility = View.VISIBLE
+        phone_number_signup_sub_title.visibility = View.GONE
+        privacy_policy_tv.visibility = View.GONE
+        val tncTextView = view?.findViewById<TextView>(R.id.tnc)
         tncTextView?.movementMethod = LinkMovementMethod.getInstance();
         tncTextView?.setLinkTextColor(resources.getColor(gg.turnip.auth.R.color.turnipGreyBlack))
-        view?.login_tv?.text =TextUtil.getUnderLinedText(
+        view?.login_tv?.text = TextUtil.getUnderLinedText(
             requireContext(),
             R.string.existing_user_text,
             R.string.login_text,
         )
-        view?.user_phone_number?.setText( OnboardingUtils.getUserPhoneNumber())
+        continue_button.text = resources.getString(R.string.continue_text)
+        iv_phone_number.setBackgroundResource(R.drawable.phone_number_sign_up_image)
+    }
+
+    private fun showLoginView() {
+        phone_number_signup_heading.visibility = View.GONE
+        tnc.visibility = View.GONE
+        login_tv.visibility = View.GONE
+        phone_number_signup_sub_title.visibility = View.VISIBLE
+        privacy_policy_tv.visibility = View.VISIBLE
+        privacy_policy_tv?.movementMethod = LinkMovementMethod.getInstance();
+        privacy_policy_tv?.setLinkTextColor(resources.getColor(gg.turnip.auth.R.color.turnipGreyBlack))
+        phone_number_signup_title.text = resources.getString(R.string.phone_number_login_title)
+       changeMargins(96,phone_number_signup_title)
+       changeMargins(80,country_code_container)
+
+        continue_button.text = resources.getString(R.string.get_otp_text)
+        iv_phone_number.setBackgroundResource(R.drawable.phone_number_sign_in_image)
+    }
+
+    private fun changeMargins(marginTop : Int,view: View){
+        val currentLayoutParams :ConstraintLayout.LayoutParams = view.layoutParams as LayoutParams
+        currentLayoutParams.topMargin = AudioRoomCommonUtils.dpToPixel(96, requireContext())
+        view.layoutParams = currentLayoutParams
     }
 
     private fun wireListeners() {
+        login_tv.setOnClickListener {
+            initiateLogin(true)
+        }
         user_phone_number.addTextChangedListener(phoneNumberTextWatcher)
         continue_button.setOnClickListener {
             findNavController().navigate(
@@ -150,6 +195,11 @@ class PhoneNumberSignupFragment : Fragment() {
         }
 
     }
+
+    private fun initiateLogin(isLoggingIn: Boolean) {
+        gg.turnip.android.ui.bottomsheet.SignInDialogFragment(requireActivity()).showDialog(true)
+    }
+
     private fun goToUrl(url: String) {
         val uriUrl = Uri.parse(url)
         val launchBrowser = Intent(Intent.ACTION_VIEW, uriUrl)
@@ -157,8 +207,15 @@ class PhoneNumberSignupFragment : Fragment() {
     }
 
     companion object {
-        @JvmStatic
-        fun newInstance() = PhoneNumberSignupFragment()
+        val IS_LOGGING_IN = "is_logging_in"
 
+        @JvmStatic
+        fun newInstance(isLoggingIn: Boolean): PhoneNumberSignupFragment {
+            return PhoneNumberSignupFragment().apply {
+                arguments = Bundle().apply {
+                    putBoolean(IS_LOGGING_IN, isLoggingIn)
+                }
+            }
+        }
     }
 }

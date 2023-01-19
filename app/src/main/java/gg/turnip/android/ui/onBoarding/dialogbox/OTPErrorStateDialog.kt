@@ -24,7 +24,6 @@ class OTPErrorStateDialog(val context: Context) {
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         dialog.setCancelable(true)
         dialog.setContentView(R.layout.otp_error_state_dialog_fragment)
-
         val errorTitle = dialog.findViewById(R.id.otp_error_text) as TextView
         val errorImage = dialog.findViewById(R.id.otp_error_image) as ImageView
         val errorTitleText = getErrorTitle(otpErrorResponseCode)

@@ -14,27 +14,23 @@ import com.rooms.network.remote.data.GoogleAuthParam
 import com.rooms.network.remote.data.MeResponse
 import gg.turnip.android.network.data.EditFeatureResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
-import gg.turnip.crash_reporting.TurnipCrashReportingApi
-import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.streamer.network.remote.ResponseHandler
-import gg.turnip.streamer.network.remote.StatefulResponseHandler
-import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.*
+import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.UserUtil
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import okhttp3.ResponseBody
+import java.lang.Exception
 import kotlin.coroutines.CoroutineContext
 
 class HomeViewModel(val app: Application) : AndroidViewModel(app) {
 
     private val repository = ApiClient(app)
     private val homeRepository = gg.turnip.android.network.ApiClient(app)
-    private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
+    private val coroutineContext: CoroutineContext get() = SupervisorJob() + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
-    private var _zapResponse: MutableLiveData<StatefulResult<EditFeatureResponse>> = MutableLiveData()
-    val zapResponse: MutableLiveData<StatefulResult<EditFeatureResponse>> =_zapResponse
+    private var _zapResponse: MutableLiveData<StatefulResult<EditFeatureResponse>> =
+        MutableLiveData()
+    val zapResponse: MutableLiveData<StatefulResult<EditFeatureResponse>> = _zapResponse
     val syncFirebaseToken: MutableLiveData<StatefulResult<ResponseBody>> = MutableLiveData()
     private val _meResponse: MutableLiveData<StatefulResult<MeResponse>> = MutableLiveData()
     val meResponse: LiveData<StatefulResult<MeResponse>> get() = _meResponse
@@ -59,19 +55,19 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
     fun syncFCMToken(fcmTokenRequest: SyncFCMTokenRequest, activity: Activity) {
         scope.launch(ApiConstant.context) {
             val data = StatefulResponseHandler(syncFirebaseToken) {
-            homeRepository.syncFCMToken(fcmTokenRequest)
-        }.handleResponse(activity)
+                homeRepository.syncFCMToken(fcmTokenRequest)
+            }.handleResponse(activity)
 
         }
     }
 
 
-    fun updateOnMeDataSaved(saved: Boolean){
+    fun updateOnMeDataSaved(saved: Boolean) {
         meDataSaved.postValue(saved)
 
     }
 
-    fun updateZapEnabled(activity : Activity) {
+    fun updateZapEnabled(activity: Activity) {
         scope.launch(ApiConstant.context) {
             StatefulResponseHandler(_zapResponse) {
                 homeRepository.enabledFeature(EditFeatureRequest(true))
@@ -79,7 +75,7 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun getMeData(accessToken: String, context : Context ) {
+    fun getMeData(accessToken: String, context: Context) {
         scope.launch(ApiConstant.context) {
             StatefulResponseHandler(_meResponse) {
                 repository.getMeData(accessToken, UserUtil.getUserCountry(context))

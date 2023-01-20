@@ -32,6 +32,7 @@ import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.views.carousel.CoverFlow
+import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.DateTimeUtil
 import com.rooms.util.ZapReactionUtil
@@ -348,6 +349,9 @@ class TurnipZapbackView @JvmOverloads constructor(
             binding.rvAllEmojiReactionList.visibility = View.GONE
             binding.allReactionListContainer.visibility = View.GONE
         } else {
+            zapBackDetails?.parentZapDetails?.let {
+                ZapEventTrackerHelper(context).trackClickAddZapReaction(it,"",verticalScrollbarPosition)
+            }
             val allReactions =
                 ZapReactionUtil.getZapReactionsList(reactionList)
             val zapReactions = ZapReactions()

@@ -14,6 +14,7 @@ import com.rooms.network.data.notificaton.InAppNotificationItem
 import com.rooms.network.data.notificaton.InAppNotificationsResponse
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.main.RoomSharedViewModel
+import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.turnipstyle.UiUtil.getTodayTimeStamp
 import com.turnipstyle.UiUtil.getWeekTimeStamp
 import com.turnipstyle.UiUtil.getYesterdayTimestamp
@@ -236,6 +237,11 @@ class InAppNotificationsFragment : BaseNavFragment() {
 
     private fun populateItemList(notificationsListToShow: MutableList<NotificationListItem>) {
         adapter?.onListFetched(notificationsListToShow)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        ZapEventTrackerHelper(requireContext()).trackOpenNotifications(createTimestamp!!)
     }
 
     val TAG = "InAppNotifications"

@@ -20,6 +20,7 @@ import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.*
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
+import com.rooms.util.Analytics.TRACK_ZAP_DETAIL
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.rvZaps
@@ -264,6 +265,10 @@ class AllZapBackListFragment : BaseZapFragment() {
         findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to profileId))
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+        ZapEventTrackerHelper(context).trackViewZapDetails(arguments.zapId,System.currentTimeMillis() - createTimestamp!!)
+    }
 
 
     companion object {

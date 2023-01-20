@@ -28,6 +28,7 @@ import com.google.firebase.database.DataSnapshot
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
+import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.ZapContentType
 import com.rooms.util.DateTimeUtil
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
@@ -49,8 +50,6 @@ class TurnipParentZapView @JvmOverloads constructor(
     private val binding: TpParentZapViewBinding
     private var parentZapDetails: ParentZapDetails? = null
     private var originalZapVideoPlayer: SimpleExoPlayer? = null
-    private var layoutManager: GridLayoutManager? = null
-    private val ALL_REACTION_LIST_MAX_SPAN_SIZE = 4
     private var zapReactionClickListener: OnItemClickListener<String>? = null
 
     val originalPlayerEventListener = object : Player.EventListener {
@@ -276,8 +275,10 @@ class TurnipParentZapView @JvmOverloads constructor(
         if (binding.rvAllEmojiReactionList.visibility == View.VISIBLE) {
             binding.rvAllEmojiReactionList.visibility = View.GONE
             binding.rvAllEmojiReactionListBackground.visibility = View.GONE
-
         } else {
+            parentZapDetails?.parentZapDetails?.let {
+                ZapEventTrackerHelper(context).trackClickAddZapReaction(it,"",verticalScrollbarPosition)
+            }
             val allReactions =
                 ZapReactionUtil.getZapReactionsList(reactionList)
             val zapReactions = ZapReactions()
@@ -290,6 +291,9 @@ class TurnipParentZapView @JvmOverloads constructor(
             binding.rvAllEmojiReactionListBackground.visibility = View.VISIBLE
             binding.rvAllEmojiReactionList.setEmojiReactionClickListener(reactionClickListener)
             binding.rvAllEmojiReactionList.setReactionViewType(EmojiReactionListAdapter.VIEW_ZAP_ALL_EMOJI_REACTION)
+            parentZapDetails?.parentZapDetails?.let {
+                ZapEventTrackerHelper(context).trackClickAddZapReaction(it,"",verticalScrollbarPosition)
+            }
         }
     }
 

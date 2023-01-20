@@ -38,6 +38,7 @@ import com.rooms.network.data.zap.ZapListForHome
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.network.data.zap.upload.ZapUploadStateResponse
 import com.rooms.ui.navcontainer.ZapContainerFragment
+import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.FEED_TYPE
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import com.rooms.ui.zap.BaseZapFragment
@@ -45,6 +46,8 @@ import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.*
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
+import com.rooms.util.Analytics.TRACK_VIEW_EXPLORE_FEED
+import com.rooms.util.Analytics.TRACK_VIEW_FRIENDS_FEED
 import com.rooms.util.enforceSingleScrollDirection
 import com.turnipstyle.util.RandomUtils.isInternetAvailable
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -96,11 +99,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 }
             }
         }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -296,6 +294,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
         retry_button.setOnClickListener {
             homeZapSharedViewModel.fileUri?.let {
+                ZapEventTrackerHelper(context).trackClickRetryPostZap("")
                 homeZapSharedViewModel.startZapUploadJob(Uri.parse(it),this.viewLifecycleOwner,selectedZapId)
             }
         }
@@ -427,10 +426,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                             getZapsList() ,
                             forceRefresh
                         )
-                        when (getFeedType()) {
-                            ZapFeedType.HOME -> zapEventTrackerHelper?.trackOpenFriendsFeed()
-                            ZapFeedType.EXPLORE -> zapEventTrackerHelper?.trackOpenExploreFeed()
-                        }
                         // only update these meta data if newly fetched zap list shown to user.
                         if (zapListViewUpdated) {
                             allZapListViewMode.setFetchedZapListMeta(
@@ -536,6 +531,12 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         super.onDestroyView()
         // Imp: attach listener onResume, but remove it onDestroyView only.
         UserStateManager.removeAppStateListener(this)
+
+        if (getFeedType() == ZapFeedType.HOME) {
+            zapEventTrackerHelper?.trackOpenFriendsFeed(createTimestamp!!)
+        } else {
+            zapEventTrackerHelper?.trackOpenExploreFeed(createTimestamp!!)
+        }
     }
 
 

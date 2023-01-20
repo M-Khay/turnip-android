@@ -20,6 +20,7 @@ import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.PreCachingLayoutManager
 import com.rooms.ui.zap.adapter.ZapListAdapter
 import com.rooms.ui.zap.adapter.ZapType
+import com.rooms.util.Analytics.TRACK_ZAP_DETAIL
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list_in_depth_of_zap.*

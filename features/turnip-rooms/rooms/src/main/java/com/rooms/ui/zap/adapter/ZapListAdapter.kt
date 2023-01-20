@@ -239,7 +239,7 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
                                 this.zapReactionCountClickListener?.onZapReactionClick(
                                     view,
                                     reactionPosition,
-                                    (holderOriginal as TurnipZapBackViewHolder).getCurrentlyFocusedZapOnCorousal()!!,
+                                    holderOriginal.getCurrentlyFocusedZapOnCorousal()!!,
                                     reactionList.firstOrNull { it.id == reactionKey}
                                 )
                             } else {

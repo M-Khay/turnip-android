@@ -24,6 +24,7 @@ import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType.PROF
 import com.rooms.ui.zap.adapter.*
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
+import com.rooms.util.Analytics.TRACK_ZAP_DETAIL
 import com.rooms.util.enforceSingleScrollDirection
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.Failed
@@ -33,7 +34,6 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_zap.*
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
@@ -200,7 +200,6 @@ open class AllZapListFragment : BaseZapFragment() {
 //                    .filter { it.type == "zapback" && it.contentType=="video" }
                     val zapsList = mutableListOf<ZapDetails>()
                     zapsList.addAll(zaps)
-                    zapEventTrackerHelper?.trackOpenProfileFeed()
                     (rvZaps.adapter as ZapListAdapter).setFreshZapList(zapsList)
                     rvZaps.setZapList(zapsList)
                     rvZaps.smoothScrollBy(0, 1)
@@ -282,6 +281,10 @@ open class AllZapListFragment : BaseZapFragment() {
 
     private fun getFeedType(): ZapContainerFragment.Companion.ZapFeedType? {
         return PROFILE
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
     }
 
 

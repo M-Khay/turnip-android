@@ -280,7 +280,7 @@ class TurnipParentZapView @JvmOverloads constructor(
                 ZapEventTrackerHelper(context).trackClickAddZapReaction(it,"",verticalScrollbarPosition)
             }
             val allReactions =
-                ZapReactionUtil.getZapReactionsList(reactionList)
+                ZapReactionUtil.getZapReactionsList(reactionList,context)
             val zapReactions = ZapReactions()
             zapReactions.count = allReactions.size
             zapReactions.allReactions = allReactions
@@ -310,7 +310,7 @@ class TurnipParentZapView @JvmOverloads constructor(
         position: Int,
         reactionList: List<ZapReactionItem>
     ) {
-        val zapReactionInfo : ZapReactionInfo? = ZapReactionUtil.getZapReactionsList(reactionList).firstOrNull{it.reactionId == reactionId}
+        val zapReactionInfo : ZapReactionInfo? = ZapReactionUtil.getZapReactionsList(reactionList,context).firstOrNull{it.reactionId == reactionId}
         zapReactionInfo?.let {
             binding.reactionLottieAnimationView.setAnimation(zapReactionInfo.reactionAnimationResource,null)
             binding.reactionLottieAnimationView.visibility = View.VISIBLE

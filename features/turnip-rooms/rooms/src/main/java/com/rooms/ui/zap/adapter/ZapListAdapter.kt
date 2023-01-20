@@ -57,6 +57,7 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
             }
 
         }
+        Log.d(TAG, "onCreateViewHolder: $reactionList")
         return viewHolderOriginal
     }
 
@@ -280,6 +281,7 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
     }
 
     fun updateReactionList(reactions : List<ZapReactionItem>) {
+        Log.d(TAG, "updateReactionList: $reactions")
         this.reactionList = reactions
         notifyDataSetChanged()
     }

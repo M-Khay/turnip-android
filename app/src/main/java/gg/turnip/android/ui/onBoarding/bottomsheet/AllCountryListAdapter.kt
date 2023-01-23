@@ -56,13 +56,14 @@ class AllCountryListAdapter(
         override fun bind(data: Any?) {
             if (data is Country) {
                 view.country_name.text = data.countryName
-                view.country_code_tv.text = data.countryPhoneCode.toString()
+                view.country_code_tv.text = "+${data.countryPhoneCode}"
                 Glide.with(context).load(World.getFlagOf(data.countryNameCode))
                     .transform( CenterCrop(), RoundedCorners(40))
                     .into(view.country_flag)
                 view.setOnClickListener {
                     countrySelectedListener.onItemClick(it, absoluteAdapterPosition, data)
                 }
+                view.selected_country_tick_mark.visibility = if(data.isSelected) View.VISIBLE else View.GONE
             }
         }
     }

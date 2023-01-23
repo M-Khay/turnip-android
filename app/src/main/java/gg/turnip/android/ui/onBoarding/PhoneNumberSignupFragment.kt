@@ -13,7 +13,6 @@ import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
-import androidx.core.view.marginTop
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
@@ -37,8 +36,8 @@ import java.util.*
 class PhoneNumberSignupFragment : Fragment() {
     var phoneNumberUtil: PhoneNumberUtil? = null
     var userCountry: Country? = null
-
     val args: PhoneNumberSignupFragmentArgs by navArgs()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         World.init(activity?.applicationContext)
@@ -48,6 +47,17 @@ class PhoneNumberSignupFragment : Fragment() {
             phoneNumberUtil?.getCountryCodeForRegion(userCountryNameCode.uppercase()) ?: 0
         val userCountryName = Locale("", userCountryNameCode).displayCountry
         userCountry = Country(userCountryName, userCountryPhoneCode, userCountryNameCode)
+        getLengthOfPossbilePhoneNumber(userCountryPhoneCode)
+    }
+
+    fun getLengthOfPossbilePhoneNumber(userCountryPhoneCode: Int) {
+        val isoCode = phoneNumberUtil!!.getRegionCodeForCountryCode(userCountryPhoneCode.toInt())
+        val exampleNumber = phoneNumberUtil!!.getExampleNumber(isoCode).nationalNumber.toString()
+        val phoneLength = exampleNumber.length
+        val phoneNumberUtil = PhoneNumberUtil.createInstance(requireContext())
+        phoneNumberUtil.isPossibleNumber("4084440398221", "CN")
+        phoneNumberUtil.getRegionCodeForCountryCode(27)
+        phoneNumberUtil.isValidNumber(phoneNumberUtil.parse("831932", "IN"))
     }
 
     override fun onCreateView(
@@ -128,15 +138,15 @@ class PhoneNumberSignupFragment : Fragment() {
         privacy_policy_tv?.movementMethod = LinkMovementMethod.getInstance();
         privacy_policy_tv?.setLinkTextColor(resources.getColor(gg.turnip.auth.R.color.turnipGreyBlack))
         phone_number_signup_title.text = resources.getString(R.string.phone_number_login_title)
-       changeMargins(96,phone_number_signup_title)
-       changeMargins(80,country_code_container)
+        changeMargins(96, phone_number_signup_title)
+        changeMargins(80, country_code_container)
 
         continue_button.text = resources.getString(R.string.get_otp_text)
         iv_phone_number.setBackgroundResource(R.drawable.phone_number_sign_in_image)
     }
 
-    private fun changeMargins(marginTop : Int,view: View){
-        val currentLayoutParams :ConstraintLayout.LayoutParams = view.layoutParams as LayoutParams
+    private fun changeMargins(marginTop: Int, view: View) {
+        val currentLayoutParams: ConstraintLayout.LayoutParams = view.layoutParams as LayoutParams
         currentLayoutParams.topMargin = AudioRoomCommonUtils.dpToPixel(96, requireContext())
         view.layoutParams = currentLayoutParams
     }
@@ -156,7 +166,7 @@ class PhoneNumberSignupFragment : Fragment() {
             OnboardingUtils.saveUserPhoneNumber(user_phone_number.text.toString())
         }
         country_code_container.setOnClickListener {
-            AllCountryListBottomSheet(object :
+            AllCountryListBottomSheet(selectedCountry = userCountry, object :
                 AllCountryListBottomSheet.AllCountryListItemSelector {
                 override fun onCountrySelected(country: Country) {
                     view?.country_code_tv?.text =
@@ -181,14 +191,18 @@ class PhoneNumberSignupFragment : Fragment() {
         }
 
         override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-            when (s?.length) {
-                10 -> {
-                    continue_button.isEnabled = true
+            if (s.isNullOrEmpty().not() && (s?.length ?: 0) > 2)
+                try {
+                    continue_button.isEnabled =
+                        phoneNumberUtil?.isValidNumber(
+                            phoneNumberUtil?.parse(
+                                s,
+                                userCountry?.countryNameCode?.toUpperCase()
+                            )
+                        ) == true
+                }catch (exception : Exception){
+                    Log.d("NumberParseException", "${exception.message}")
                 }
-                else -> {
-                    continue_button.isEnabled = false
-                }
-            }
         }
 
         override fun afterTextChanged(s: Editable?) {

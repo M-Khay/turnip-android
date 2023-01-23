@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.*
 import java.util.*
 
 
-class AllCountryListBottomSheet(val allCountryListItemSelector: AllCountryListItemSelector) : BottomSheetDialogFragment() {
+class AllCountryListBottomSheet(val selectedCountry : Country?,val allCountryListItemSelector: AllCountryListItemSelector) : BottomSheetDialogFragment() {
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
     var adapter : AllCountryListAdapter? = null
     val allCountryList = mutableListOf<Country>()
@@ -51,9 +51,14 @@ class AllCountryListBottomSheet(val allCountryListItemSelector: AllCountryListIt
         CountryCodeToRegionCodeMap.getCountryCodeToRegionCodeMap().forEach {
             val countryName = Locale("",it.value[0]).displayCountry
             val country = Country(countryName, it.key, it.value[0])
+            if(country.countryPhoneCode == selectedCountry?.countryPhoneCode){
+                country.isSelected = true
+            }
             allCountryList.add(country)
        }
         allCountryList.sortBy { it.countryName }
+
+       val selectedCountryIndex  =  allCountryList.indexOfFirst { it.countryPhoneCode == selectedCountry?.countryPhoneCode }
 
          adapter = AllCountryListAdapter(requireContext(),allCountryList,object :AllCountryListAdapter.OnItemClickListener<Country>{
             override fun onItemClick(view: View?, position: Int, data: Country) {
@@ -63,6 +68,7 @@ class AllCountryListBottomSheet(val allCountryListItemSelector: AllCountryListIt
 
         })
         rv_country_list.adapter = adapter
+        rv_country_list.scrollToPosition(selectedCountryIndex)
         wireListener()
     }
 

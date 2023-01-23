@@ -37,6 +37,7 @@
     <string name="entee_user_handle_sub_heading">These are unique and can’t be changed later</string>
     <string name="add_profile_picture_heading">One last thing...</string>
     <string name="add_profile_picture_title">Let’s add a profile picture</string>
+    <string name="added_profile_picture_title">Looking gooood,\n @%s</string>
     <string name="name_hint_text">Name</string>
     <string name="handle_hint_text">\@Handle</string>
     <string name="existing_user_text">Existing User? Login</string>
@@ -47,7 +48,7 @@
     <string name="handle_text_alrteady_taken">Uh oh, this is already taken!</string>
     <string name="enter_otp_title">Check your SMS</string>
     <string name="enter_otp_sub_title">We’ve sent you an OTP on</string>
-    <string name="turnip_signup_terms_n_condition_text">By signing up, you agree to the <a href="https://turnip.gg/terms">Terms  &amp; Conditions </a> and <a href="https://turnip.gg/privacy"> Privacy Policy</a></string>
+    <string name="turnip_signup_terms_n_condition_text">By continuing, you agree to our <a href="https://turnip.gg/terms">Terms  &amp; Conditions</a>,<a href="https://turnip.gg/privacy">Privacy Policy</a> and that you are 13+ years of age</string>
     <string name="turnip_login_terms_n_condition_text">This helps keep the Turnip Community safe. Your number will be added to your profile and will only be visible to you. To know more, read our updated <a href="https://turnip.gg/privacy">Privacy Policy</a></string>
 
 <!--    <string name="turnip_signup_terms_n_condition_text">By clicking continue, you agree to our Terms &amp; Conditions, Privacy Policy and that you are 13+ years of age</string>-->

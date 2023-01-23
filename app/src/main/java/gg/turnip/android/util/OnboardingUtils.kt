@@ -52,8 +52,8 @@ object OnboardingUtils {
 
     fun saveHasVerifiedPhoneNumber(){
         Prefs.putBoolean(Constants.HAS_VERIFIED_PHONE_NUMBER, true)
-
     }
+
     fun hasVerifiedPhoneNumber() =
         Prefs.getBoolean(Constants.HAS_VERIFIED_PHONE_NUMBER, false)
 
@@ -65,6 +65,7 @@ object OnboardingUtils {
     fun clearOnboardingUtils(){
         Prefs.remove(Constants.ACCESS_TOKEN)
         Prefs.remove(Constants.ENTERED_NAME)
+        Prefs.remove(Constants.ENTERED_HANDLE)
         Prefs.remove(Constants.HAS_VERIFIED_PHONE_NUMBER)
         hasRetrivedUserName= false
         hasRetrivedOnboardedState = false

@@ -11,6 +11,8 @@
     <color name="turnipDarkGreenOpacity20">#33257145</color>
     <color name="turnipGreenishWhite">#E7FDEC</color>
     <color name="turnipBluishWhite">#e8fdff</color>
+    <color name="turnipPurplishhWhite">#d5d1ff</color>
+    <color name="turnipTextPurple">#352f74</color>
     <color name="turnipGreyBlackOpacity50">#A327323d</color>
     <color name="turnipGreyBlackOpacity30">#4d27323d</color>
     <color name="turnipGreyBlackOpacity20">#3327323d</color>
@@ -25,6 +27,7 @@
     <color name="turnipGreyLight">#e0e4e9</color>
     <color name="textRed">#EB5757</color>
     <color name="errorTextRed">#b10202</color>
+    <color name="errorTextRed_2">#540101</color>
     <color name="turnip_grey_darkest">#17202A</color>
     <color name="turnip_grey_darkest_70">#b317202a</color>
     <color name="turnip_mono_darkest">#6057c5</color>
@@ -32,6 +35,7 @@
     <color name="turnipGreyDarkest">#17202a</color>
     <color name="turnipLightYellow">#fff6d3</color>
     <color name="turnipYellow">#FFE16D</color>
+    <color name="turnipYellow2">#ffe975</color>
     <color name="turnipPink">#ffd6d3</color>
     <color name="turnip_white">#ffffff</color>
     <color name="turnipWhite">#ffffff</color>
@@ -73,7 +77,9 @@
     <color name="grey_med_opacity_20">#338b98a4</color>
     <color name="green_live_indicator">#6fcf97</color>
     <color name="lightGreen">#6fcf97</color>
+    <color name="turnipBrightGreen">#57c864</color>
     <color name="turnipBlue">#588aea</color>
+    <color name="turnipSkyBlue">#2dafe5</color>
     <color name="green_internal_notification_background">#cafbd4</color>
     <color name="red_internal_notification_background">#ffd6d3</color>
 
@@ -88,6 +94,7 @@
     <color name="gradient_start_yellow">#FCDF70</color>
     <color name="turnip_yellow">#FCDF70</color>
     <color name="gradient_end_blue">#7D72FA</color>
+    <color name="purple">#9b70ff</color>
 
 
     <color name="title_gradient_end_lightgreen">#8de3ec</color>

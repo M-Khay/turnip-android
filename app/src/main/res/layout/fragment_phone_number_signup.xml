@@ -3,9 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:fitsSystemWindows="true"
     android:layout_height="match_parent"
-    android:background="@color/turnipYellow"
+    android:background="@color/turnipYellow2"
     tools:context=".ui.onBoarding.PhoneNumberSignupFragment">
 
     <androidx.appcompat.widget.AppCompatImageView
@@ -105,8 +104,6 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/twelve_dp"
         android:layout_marginEnd="@dimen/twenty_four_dp"
-        android:maxLength="10"
-
         android:background="@drawable/phone_number_input_field_background"
         android:gravity="center"
         android:textColorHint="#3327323D"
@@ -131,7 +128,6 @@
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/twenty_four_dp"
-
         android:gravity="center"
         android:text="@string/turnip_login_terms_n_condition_text"
         app:layout_constraintTop_toBottomOf="@id/user_phone_number"
@@ -144,27 +140,35 @@
         style="@style/SpaceBold16spGrayDarkest"
         android:layout_width="200dp"
         android:layout_height="40dp"
-        android:background="@drawable/selector_continue_button_background_black_border"
         android:enabled="false"
         android:paddingStart="@dimen/sixty_dp"
         android:paddingTop="@dimen/eight_dp"
+        android:gravity="center"
         android:paddingEnd="@dimen/sixty_dp"
-        android:paddingBottom="@dimen/eight_dp"
+        android:paddingBottom="@dimen/four_dp"
         android:text="@string/continue_text"
+        android:background="@drawable/selector_continue_button_background_black_border"
         android:textColor="@drawable/selector_continue_button_text_color_black"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintVertical_bias="1"
+        app:layout_constraintTop_toBottomOf="@id/user_phone_number"
+        app:layout_constraintBottom_toTopOf="@id/login_tv"
+        android:layout_marginTop="@dimen/twenty_four_dp"
         android:layout_marginBottom="@dimen/sixteen_dp"
-        app:layout_constraintBottom_toTopOf="@id/login_tv" />
+        />
 
 
     <androidx.appcompat.widget.AppCompatTextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/existing_user_text"
+        android:padding="@dimen/four_dp"
         app:layout_constraintBottom_toTopOf="@id/tnc"
         android:layout_marginBottom="@dimen/twenty_four_dp"
         app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintVertical_bias="1"
+        app:layout_constraintTop_toBottomOf="@id/user_phone_number"
         android:id="@+id/login_tv"
         style="@style/RubikSemiBold12spTurnipGreyBlack"
         app:layout_constraintEnd_toEndOf="parent"/>
@@ -176,6 +180,8 @@
         android:text="@string/turnip_signup_terms_n_condition_text"
         app:layout_constraintEnd_toEndOf="parent"
         android:gravity="center"
+        app:layout_constraintVertical_bias="1"
+        app:layout_constraintTop_toBottomOf="@id/user_phone_number"
         android:id="@+id/tnc"
         style="@style/Sans12spGreyBlack"
         app:layout_constraintStart_toStartOf="parent"

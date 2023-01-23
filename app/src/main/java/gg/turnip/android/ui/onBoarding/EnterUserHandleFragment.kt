@@ -94,7 +94,8 @@ class EnterUserHandleFragment : Fragment() {
                 is Failed -> {
                     setUserHandleState(null, UserHandleState.UNAVAILABLE)
                     continue_button.isEnabled = false
-                    enter_handle_et.setCompoundDrawables(null, null, null, null)
+                    handle_available_iv.visibility= View.INVISIBLE
+
                     userOnboardingViewModel.setEnteredProfileHandle("")
                     Log.d(
                         "Error Message",
@@ -151,14 +152,14 @@ class EnterUserHandleFragment : Fragment() {
                 user_handle_correct.visibility = View.GONE
                 user_handle_error.visibility = View.GONE
                 handle_character_count.visibility = View.GONE
-                enter_handle_et.setCompoundDrawables(null, null, null, null)
+                handle_available_iv.visibility= View.INVISIBLE
             }
             UserHandleState.SIZE_TOO_SMALL -> {
                 continue_button.isEnabled = false
                 user_handle_correct.visibility = View.GONE
                 user_handle_error.visibility = View.VISIBLE
                 handle_character_count.visibility = View.VISIBLE
-                enter_handle_et.setCompoundDrawables(null, null, null, null)
+                handle_available_iv.visibility= View.INVISIBLE
                 handle_character_count.text = "${trimmedUserHandleText?.length ?: 1 - 1}/30"
                 user_handle_error.text = resources.getString(R.string.handle_text_too_small)
             }
@@ -167,7 +168,7 @@ class EnterUserHandleFragment : Fragment() {
                 user_handle_correct.visibility = View.GONE
                 user_handle_error.visibility = View.VISIBLE
                 handle_character_count.visibility = View.VISIBLE
-                enter_handle_et.setCompoundDrawables(null, null, null, null)
+                handle_available_iv.visibility= View.INVISIBLE
                 handle_character_count.text = "${trimmedUserHandleText?.length ?: 1 - 1}/30"
                 user_handle_error.text = resources.getString(R.string.handle_text_invalid_character)
             }
@@ -184,13 +185,8 @@ class EnterUserHandleFragment : Fragment() {
                 user_handle_correct.visibility = View.VISIBLE
                 user_handle_error.visibility = View.GONE
                 handle_character_count.visibility = View.VISIBLE
-                enter_handle_et.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                    null, null,
-                    AppCompatResources.getDrawable(
-                        requireContext(),
-                        R.drawable.ic_check_right_tick_mark
-                    ), null
-                )
+                handle_available_iv.visibility= View.VISIBLE
+
 
             }
             UserHandleState.UNAVAILABLE -> {
@@ -198,7 +194,8 @@ class EnterUserHandleFragment : Fragment() {
                 user_handle_correct.visibility = View.GONE
                 user_handle_error.visibility = View.VISIBLE
                 handle_character_count.visibility = View.VISIBLE
-                enter_handle_et.setCompoundDrawables(null, null, null, null)
+                handle_available_iv.visibility= View.INVISIBLE
+
                 user_handle_error.text = resources.getString(R.string.handle_text_alrteady_taken)
             }
         }

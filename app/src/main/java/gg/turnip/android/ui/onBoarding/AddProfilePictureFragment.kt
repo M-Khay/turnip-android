@@ -158,11 +158,13 @@ class AddProfilePictureFragment : Fragment() {
                 hideImageUploadingView()
                 userOnboardingViewModel.userselectedImage = true
                 add_profile_picture_backgorund.setImageResource(R.drawable.added_profile_picture_background_image)
+                add_profile_picture_backgorund_2.setImageResource(R.drawable.added_profile_picture_background_image_2)
+                add_profile_picture_title.text = resources.getString(R.string.added_profile_picture_title,userOnboardingViewModel.enteredProfileHandle)
+                add_profile_picture_heading.visibility = View.INVISIBLE
+
             } else {
                 hideImageUploadingView()
-
             }
-
         }
     }
 
@@ -172,10 +174,16 @@ class AddProfilePictureFragment : Fragment() {
             .into(selected_profile_picture)
         if (userOnboardingViewModel.userselectedImage) {
             add_profile_picture_backgorund.setImageResource(R.drawable.added_profile_picture_background_image)
-
+            add_profile_picture_backgorund_2.setImageResource(R.drawable.added_profile_picture_background_image_2)
+            add_profile_picture_title.text = resources.getString(R.string.added_profile_picture_title,userOnboardingViewModel.enteredProfileHandle)
+            add_profile_picture_heading.visibility = View.INVISIBLE
+            add_picture_footer.visibility = View.GONE
         } else {
             add_profile_picture_backgorund.setImageResource(R.drawable.add_profile_picture_background_image)
-
+            add_profile_picture_backgorund_2.setImageResource(R.drawable.add_profile_picture_background_image_2)
+            add_profile_picture_title.text = resources.getString(R.string.add_profile_picture_title)
+            add_profile_picture_heading.visibility = View.VISIBLE
+            add_picture_footer.visibility = View.VISIBLE
         }
 
     }

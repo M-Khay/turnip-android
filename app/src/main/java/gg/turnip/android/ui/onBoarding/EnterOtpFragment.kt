@@ -96,6 +96,7 @@ class EnterOtpFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         view?.opt_1?.requestFocus()
+        view?.opt_1?.isSelected = true
         startSMSRetrieverClient() // Already implemented above.
         requireContext().registerReceiver(
             mySMSBroadcastReceiver,
@@ -113,6 +114,7 @@ class EnterOtpFragment : Fragment() {
             requireContext()
         )
 
+
     }
 
     private fun wireObserver() {
@@ -124,6 +126,7 @@ class EnterOtpFragment : Fragment() {
                         when (it.data.data.error) {
                             OTPErrorResponseCode.INCORRECT_OTP.errorCode -> {
                                 incorrect_otp_tv.visibility = View.VISIBLE
+                                clearOtpFields()
                             }
                             OTPErrorResponseCode.OTP_VERIFICATION_LIMIT_REACHED.errorCode -> {
                                 OTPErrorStateDialog(requireContext()).showDialog(
@@ -131,9 +134,7 @@ class EnterOtpFragment : Fragment() {
                                     object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
                                         override fun onOkayButtonClicked() {
                                             findNavController().popBackStack()
-
                                         }
-
                                     })
                             }
                             else -> {
@@ -202,14 +203,22 @@ class EnterOtpFragment : Fragment() {
                             when (it.data.error) {
                                 OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED.errorCode -> {
                                     OTPErrorStateDialog(requireContext()).showDialog(
-                                        OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED
-                                    )
+                                        OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED,
+                                        object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
+                                            override fun onOkayButtonClicked() {
+                                                findNavController().popBackStack()
+                                            }
+                                        })
 
                                 }
                                 else -> {
                                     OTPErrorStateDialog(requireContext()).showDialog(
-                                        OTPErrorResponseCode.OTP_NOT_GENERATED
-                                    )
+                                        OTPErrorResponseCode.OTP_NOT_GENERATED,
+                                        object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
+                                            override fun onOkayButtonClicked() {
+                                                findNavController().popBackStack()
+                                            }
+                                        })
                                 }
                             }
                         }
@@ -217,7 +226,11 @@ class EnterOtpFragment : Fragment() {
 
                 }
                 is Failed -> {
-                    OTPErrorStateDialog(requireContext()).showDialog(OTPErrorResponseCode.OTP_NOT_GENERATED)
+                    OTPErrorStateDialog(requireContext()).showDialog(OTPErrorResponseCode.OTP_NOT_GENERATED, object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
+                        override fun onOkayButtonClicked() {
+                            findNavController().popBackStack()
+                        }
+                    })
                 }
             }
 
@@ -252,7 +265,11 @@ class EnterOtpFragment : Fragment() {
                                 }
                             }.start()
                         } else {
-                            OTPErrorStateDialog(requireContext()).showDialog(OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED)
+                            OTPErrorStateDialog(requireContext()).showDialog(OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED, object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
+                                override fun onOkayButtonClicked() {
+                                    findNavController().popBackStack()
+                                }
+                            })
                         }
                     }
                 }
@@ -260,15 +277,30 @@ class EnterOtpFragment : Fragment() {
         }
     }
 
+    private fun clearOtpFields() {
+        view?.opt_4?.setText("")
+        view?.opt_3?.setText("")
+        view?.opt_2?.setText("")
+        view?.opt_1?.setText("")
+         view?.opt_4?.isSelected = false
+        view?.opt_3?.isSelected = false
+        view?.opt_2?.isSelected = false
+        view?.opt_1?.isSelected = true
+        view?.opt_1?.requestFocus()
+
+    }
+
     private class GenericKeyEvent(
         private val currentView: EditText,
         private val previousView: EditText?
     ) : View.OnKeyListener {
         override fun onKey(v: View?, keyCode: Int, event: KeyEvent): Boolean {
-            if (event.action === KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_DEL && currentView.text.toString()
-                    .isEmpty()
+            if (event.action === KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_DEL
+                && currentView.text.toString().isEmpty()
             ) {
                 previousView?.requestFocus()
+                currentView?.isSelected = false
+                previousView?.isSelected = true
                 return true
             }
             return false
@@ -280,9 +312,14 @@ class EnterOtpFragment : Fragment() {
             incorrect_otp_tv.visibility = View.GONE
             val text = e.toString()
             val currentView = etList[index]
+
             val nextView = if (index == etList.size - 1) null else etList[index + 1]
             if (nextView != null && text.length == 1) {
+                etList.forEachIndexed { i, view ->
+                    view.isSelected = false
+                }
                 nextView.requestFocus()
+                nextView?.isSelected = true
             }
             if (text.length == 2) {
                 currentView?.setText(text[text.length - 1].toString())
@@ -298,7 +335,6 @@ class EnterOtpFragment : Fragment() {
                     }
                 }
             }
-
             var isAnyTextFieldEmpty: Boolean = false
             val enteredOtpVale: StringBuilder = StringBuilder("")
             etList.forEach {
@@ -324,6 +360,14 @@ class EnterOtpFragment : Fragment() {
         }
         etList.forEachIndexed { index, editText ->
             editText.doAfterTextChanged { afterTextChanged(index, it) }
+        }
+        etList.forEach {
+            it.setOnFocusChangeListener { view, b ->
+                etList.forEach {
+                    it.isSelected = false
+                }
+                view.isSelected = true
+            }
         }
     }
 

@@ -277,7 +277,7 @@ class TurnipParentZapView @JvmOverloads constructor(
             binding.rvAllEmojiReactionListBackground.visibility = View.GONE
         } else {
             parentZapDetails?.parentZapDetails?.let {
-                ZapEventTrackerHelper(context).trackClickAddZapReaction(it,"",verticalScrollbarPosition)
+                ZapEventTrackerHelper(context).trackClickAddZapReaction(it,"",verticalScrollbarPosition, 1,1)
             }
             val allReactions =
                 ZapReactionUtil.getZapReactionsList(reactionList,context)
@@ -292,7 +292,7 @@ class TurnipParentZapView @JvmOverloads constructor(
             binding.rvAllEmojiReactionList.setEmojiReactionClickListener(reactionClickListener)
             binding.rvAllEmojiReactionList.setReactionViewType(EmojiReactionListAdapter.VIEW_ZAP_ALL_EMOJI_REACTION)
             parentZapDetails?.parentZapDetails?.let {
-                ZapEventTrackerHelper(context).trackClickAddZapReaction(it,"",verticalScrollbarPosition)
+                ZapEventTrackerHelper(context).trackClickAddZapReaction(it,"",verticalScrollbarPosition,1,1)
             }
         }
     }

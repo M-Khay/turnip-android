@@ -16,10 +16,7 @@ import com.rooms.network.data.zap.ParentZapDetails
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapHeaderDetails
 import com.rooms.ui.zap.BaseZapFragment
-import com.rooms.ui.zap.adapter.OnItemClickListener
-import com.rooms.ui.zap.adapter.PreCachingLayoutManager
-import com.rooms.ui.zap.adapter.ZapListAdapter
-import com.rooms.ui.zap.adapter.ZapType
+import com.rooms.ui.zap.adapter.*
 import com.rooms.util.Analytics.TRACK_ZAP_DETAIL
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.Success
@@ -142,8 +139,8 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
 
 
 
-    val zapBackClickListener = object : OnItemClickListener<ZapDetails> {
-        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+    val zapBackClickListener = object : OnZapClickListener<ZapDetails> {
+        override fun onItemClick(view: View?, position: Int, data: ZapDetails, chainLength: Int) {
             // get upload Urls
             // after getting uploadUrls upload Images on them
             // after that create PostZapBackRequest and call method in view model.

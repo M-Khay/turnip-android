@@ -186,8 +186,14 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
 
     }
 
-    val zapBackClickListener = object : OnItemClickListener<ZapDetails> {
-        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+    val zapBackClickListener = object : OnZapClickListener<ZapDetails> {
+        override fun onItemClick(
+            view: View?,
+            position: Int,
+            data: ZapDetails,
+            xPosition: Int,
+            chainLength: Int
+        ) {
             // get upload Urls
             // after getting uploadUrls upload Images on them
             // after that create PostZapBackRequest and call method in view model.
@@ -202,7 +208,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
 //            rvZaps.scrollToPosition(0)
 
 //            selectedZapId = data._id
-            zapEventTrackerHelper?.trackAddZapBack(data, "zap_page", position)
+            zapEventTrackerHelper?.trackAddZapBack(data, "zap_page", position,xPosition,chainLength)
             selectedZapId = data._id
             launchZapMediaCreator()
         }
@@ -240,11 +246,13 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
             view: View?,
             position: Int,
             data: ZapDetails,
-            reaction: ZapReactionItem?
+            reaction: ZapReactionItem?,
+            xPosition: Int,
+            chainLength: Int
         ) {
 
             if (reaction != null && data.reactions?.userReaction?.reactionId != reaction.id) {
-                zapEventTrackerHelper?.trackAddZapReaction(data, "zap_page", position, reaction.tag)
+                zapEventTrackerHelper?.trackAddZapReaction(data, "zap_page", position, reaction.tag,xPosition,chainLength)
                 homeZapSharedViewModel.postZapReaction(data._id, reaction.id,reaction.thumbnailUrl)
             } else {
                 homeZapSharedViewModel.deleteZapReaction(data._id)
@@ -258,12 +266,16 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
             view: View?,
             position: Int,
             data: ZapDetails,
-            reaction: ZapReactionItem?
+            reaction: ZapReactionItem?,
+            xPosition: Int,
+            chainLength: Int
         ) {
             zapEventTrackerHelper?.trackClickViewZapReaction(
                 data,
                 "zap_page",
                 position,
+                xPosition,
+                chainLength
             )
             // TODO,
             // remove this selectedZapId and rather get this in the api response

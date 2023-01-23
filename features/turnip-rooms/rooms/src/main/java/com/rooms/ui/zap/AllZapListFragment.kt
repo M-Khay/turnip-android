@@ -130,15 +130,19 @@ open class AllZapListFragment : BaseZapFragment() {
             view: View?,
             position: Int,
             data: ZapDetails,
-            reaction: ZapReactionItem?
-        ) {
+            reaction: ZapReactionItem?,
+            xPosition: Int,
+            chainLength: Int
+            ) {
             if (reaction != null && data.reactions?.userReaction?.reactionId != reaction.id) {
 
                 zapEventTrackerHelper?.trackAddZapReaction(
                     data,
                     getFeedType().toString(),
                     position,
-                    reaction.tag
+                    reaction.tag,
+                    xPosition,
+                    chainLength
                 )
                 homeZapSharedViewModel.postZapReaction(data._id, reaction.id,reaction.thumbnailUrl)
             } else {
@@ -152,7 +156,9 @@ open class AllZapListFragment : BaseZapFragment() {
             view: View?,
             position: Int,
             data: ZapDetails,
-            reaction: ZapReactionItem?
+            reaction: ZapReactionItem?,
+            xPosition: Int,
+            chainLength: Int
         ) {
             selectedZapId = data._id
             homeZapSharedViewModel.getAllReactionsOnZap(data._id)
@@ -160,6 +166,8 @@ open class AllZapListFragment : BaseZapFragment() {
                 data,
                 getFeedType().toString(),
                 position,
+                xPosition,
+                chainLength
             )
         }
     }
@@ -170,8 +178,14 @@ open class AllZapListFragment : BaseZapFragment() {
         }
     }
 
-    private val zapBackClickListener = object : OnItemClickListener<ZapDetails> {
-        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+    private val zapBackClickListener = object : OnZapClickListener<ZapDetails> {
+        override fun onItemClick(
+            view: View?,
+            position: Int,
+            data: ZapDetails,
+            xPosition: Int,
+            chainLength: Int
+        ) {
             val userUpdatedZap = ZapBackDetails()
 //            userUpdatedZap.parentZapId = data
 //            userUpdatedZap.clubId = data.clubId
@@ -180,7 +194,7 @@ open class AllZapListFragment : BaseZapFragment() {
 //            userUpdatedZap.userId = Prefs.getString(USER_ID)
 //            (rvZaps.adapter as ZapListAdapter).addNewZap(userUpdatedZap)
 //            rvZaps.scrollToPosition(0)
-            zapEventTrackerHelper?.trackAddZapBack(data, getFeedType().toString(), position)
+            zapEventTrackerHelper?.trackAddZapBack(data, getFeedType().toString(), position,xPosition,chainLength)
             selectedZapId = data._id
             launchZapMediaCreator()
 

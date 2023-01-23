@@ -11,6 +11,7 @@ import gg.turnip.android.network.data.onboarding.OtpRequest
 import gg.turnip.android.network.data.onboarding.VerifyOtpRequest
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
+import gg.turnip.streamer.network.remote.RetrofitInternetCheckInterceptor
 import gg.turnip.streamer.utils.Config
 import okhttp3.*
 import okhttp3.logging.HttpLoggingInterceptor
@@ -79,7 +80,7 @@ class ApiClient(context: Context) {
                     addInterceptor(interceptor)
                     addNetworkInterceptor(StethoInterceptor())
                 }
-//                addInterceptor(ConnectivityAwareClient(context))
+                addInterceptor(RetrofitInternetCheckInterceptor(context))
             }
         return Retrofit.Builder().baseUrl(baseUrl)
             .addConverterFactory(GsonConverterFactory.create())
@@ -102,6 +103,7 @@ class ApiClient(context: Context) {
     suspend fun onboardUser(onboardUserRequest: OnboardUserRequest) = apiService.onboardUser(onboardUserRequest)
     suspend fun checkUserHandleAvailability(userNameToCheck: String) = apiService.checkUserHandleAvailability(userNameToCheck)
     suspend fun getUploadUrl(data : GetOverlayUrlRequestBody) = apiService.getUploadUrl(data.mimeType,data.size,data.reason)
+    suspend fun getUserLocationUsingIPService(serviceUrl : String) = apiService.getUserLocationUsingIPService(serviceUrl)
 
     suspend fun uploadImage(url: String, file: File): Response<ResponseBody> {
         val requestFile = RequestBody.create(MediaType.parse("application/octet-stream"), file);

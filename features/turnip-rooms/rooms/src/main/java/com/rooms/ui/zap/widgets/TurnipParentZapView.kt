@@ -25,6 +25,7 @@ import com.google.android.exoplayer2.ui.PlayerView
 import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.database.DataSnapshot
+import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.zap.adapter.ZapContentType
@@ -37,8 +38,6 @@ import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
 import jp.wasabeef.glide.transformations.BlurTransformation
-import kotlinx.android.synthetic.main.fragment_overlap.view.*
-import kotlinx.android.synthetic.main.tp_parent_zap_view.view.*
 import kotlinx.android.synthetic.main.tp_parent_zap_view.view.deleteZapContainer
 
 class TurnipParentZapView @JvmOverloads constructor(
@@ -270,21 +269,22 @@ class TurnipParentZapView @JvmOverloads constructor(
 //        originalZapVideoPlayer?.playWhenReady = false
     }
 
-    fun toggleAllReactionsList(zapReactionClickListener: OnItemClickListener<String>) {
+    fun toggleAllReactionsList(
+        zapReactionClickListener: OnItemClickListener<String>,
+        reactionList: List<ZapReactionItem>
+    ) {
         if (binding.rvAllEmojiReactionList.visibility == View.VISIBLE) {
             binding.rvAllEmojiReactionList.visibility = View.GONE
             binding.rvAllEmojiReactionListBackground.visibility = View.GONE
 
         } else {
-            val allReactionsCount =
-                ZapReactionUtil.ZapReactionMap.toList().size
-            val zapAllReactions =
-                ZapReactionUtil.ZapReactionMap.toList().map { TopZapReactions(it.first) }
+            val allReactions =
+                ZapReactionUtil.getZapReactionsList(reactionList)
             val zapReactions = ZapReactions()
-            zapReactions.count = allReactionsCount
-            zapReactions.topReactions = zapAllReactions.toMutableList()
+            zapReactions.count = allReactions.size
+            zapReactions.allReactions = allReactions
             this.zapReactionClickListener = zapReactionClickListener
-            binding.rvAllEmojiReactionList.setMaxSpanSize(3)
+            binding.rvAllEmojiReactionList.setMaxSpanSize(4)
             binding.rvAllEmojiReactionList.setReactionList(zapReactions, ZapEmojiReactionListView.REACTION_LIST_STYLE.GRID)
             binding.rvAllEmojiReactionList.visibility = View.VISIBLE
             binding.rvAllEmojiReactionListBackground.visibility = View.VISIBLE
@@ -295,7 +295,7 @@ class TurnipParentZapView @JvmOverloads constructor(
 
     val reactionClickListener =
         OnItemClickListener<String> { view, position, reactionId ->
-            binding.rvAllEmojiReactionList.visibility = View.GONE
+            binding.rvAllEmojiReactionList?.visibility = View.GONE
             binding.rvAllEmojiReactionListBackground.visibility = View.GONE
             zapReactionClickListener?.onItemClick(view, position, reactionId)
         }
@@ -304,10 +304,11 @@ class TurnipParentZapView @JvmOverloads constructor(
         reactionId: String,
         view: View,
         position: Int,
+        reactionList: List<ZapReactionItem>
     ) {
-        val zapReactionInfo = ZapReactionUtil.ZapReactionMap[reactionId]
+        val zapReactionInfo : ZapReactionInfo? = ZapReactionUtil.getZapReactionsList(reactionList).firstOrNull{it.reactionId == reactionId}
         zapReactionInfo?.let {
-            binding.reactionLottieAnimationView.setAnimation(zapReactionInfo.reactionAnimationResource)
+            binding.reactionLottieAnimationView.setAnimation(zapReactionInfo.reactionAnimationResource,null)
             binding.reactionLottieAnimationView.visibility = View.VISIBLE
             binding.reactionLottieAnimationView.playAnimation()
             binding.reactionLottieAnimationView.addAnimatorListener(object :
@@ -328,6 +329,7 @@ class TurnipParentZapView @JvmOverloads constructor(
             })
         }
     }
+
     fun closeAllOpenFloatingViews() {
         binding.deleteZapContainer.visibility = View.GONE
         binding.rvAllEmojiReactionList.visibility = View.GONE

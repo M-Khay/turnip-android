@@ -81,7 +81,7 @@ class TurnipApplication : Application() {
             setUpModuleAPI(TurnipPaymentsApi::class.java, TurnipPaymentsImpl())
             setUpModuleAPI(InAppNotificationApi::class.java, InAppNotificationApiImpl())
             setUpModuleAPI(ScreenRecorderApi::class.java, ScreenRecorderApiImpl(applicationContext))
-            setUpModuleAPI(TurnipMqttAPI::class.java,TurnipMQTTApiImpl())
+            setUpModuleAPI(TurnipMqttAPI::class.java,TurnipMQTTApiImpl(applicationContext))
             setUpModuleAPI(MediaCreatorAPI::class.java,MediaCreatorAPIImpl())
         }
 

@@ -35,7 +35,16 @@ object AssetUtil {
         return files
     }
 
-     fun getZapOverlayDirectory() =
+    fun getAllReactsDownloaded(): Array<File>? {
+        val path: String = getZapReactionDirectory()
+        val directory = File(path)
+        val files: Array<File>? = directory?.listFiles()
+        return files
+    }
+
+    private fun getZapReactionDirectory(): String = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).toString()
+
+    fun getZapOverlayDirectory() =
         Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + "Turnip_Zap_Overlays")
             .toString()
 

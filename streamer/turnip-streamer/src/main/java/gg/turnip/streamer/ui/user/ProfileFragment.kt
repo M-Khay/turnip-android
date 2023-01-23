@@ -75,6 +75,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
         UserStateManager.registerAppStateListener(appEventListener)
 
     }
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -172,13 +173,13 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
 
         tvUserName.text = Prefs.getString(Constants.USER_NAME, "Turnip")
 
-        if (AuthUtils.isUserTokenPresent()){
+        if (AuthUtils.isUserTokenPresent()) {
             tvEditName.visibility = View.VISIBLE
             tvUserName.visibility = View.VISIBLE
             tvSignupHeading.visibility = View.GONE
             tvSignupButton.visibility = View.GONE
 
-        }else{
+        } else {
             tvEditName.visibility = View.GONE
             tvUserName.visibility = View.GONE
             tvSignupHeading.visibility = View.VISIBLE
@@ -433,24 +434,35 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
                     loading_view.visibility = View.GONE
                     // clear everything from prefs except. IS_FIRST_TIME_USER
                     Prefs.clear()
+                    gg.turnip.auth.util.Prefs.clear()
                     Prefs.putBoolean(Constants.NEW_FEATURE_NUMBER, false)
                     // sharedViewModel.clearSelectedStreamAccount()
                     sharedViewModel.clearStreamerDatabase()
                     sharedViewModel.clearStreamingAccounts()
                     sharedViewModel.fbAuthResponse.postValue(null)
                     sharedViewModel.googleAuthResponse.postValue(null)
+                    launchOnboardingActivity()
                     findNavController().popBackStack()
                 }
-                is Loading->{
+                is Loading -> {
                     loading_view.visibility = View.VISIBLE
                 }
-                is Failed->{
+                is Failed -> {
                     loading_view.visibility = View.GONE
-                    Toast.makeText(requireContext(), "Something went wrong, please try again", Toast.LENGTH_LONG).show()
+                    Toast.makeText(
+                        requireContext(),
+                        "Something went wrong, please try again",
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
             }
         })
 
+    }
+
+    private fun launchOnboardingActivity() {
+        startActivity(Intent(this, UserOnBoardingActivity.newInstance(false)::class.java))
+        requireActivity().finish()
     }
 
     private fun toggelEarningsBreakupView() {
@@ -740,8 +752,6 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
             R.id.btnLogout -> {
                 AnalyticsApiImpl.track(requireContext(), Constants.LOGOUT)
                 AnalyticsApiImpl.reset(requireContext())
-
-
                 profileViewModel.logoutUser()
 
             }

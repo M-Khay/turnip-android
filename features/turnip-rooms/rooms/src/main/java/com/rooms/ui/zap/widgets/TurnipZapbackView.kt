@@ -28,10 +28,8 @@ import com.google.android.exoplayer2.*
 import com.google.android.exoplayer2.source.TrackGroupArray
 import com.google.android.exoplayer2.trackselection.TrackSelectionArray
 import com.google.android.exoplayer2.ui.PlayerView
-import com.rooms.network.data.zap.TopZapReactions
-import com.rooms.network.data.zap.ZapBackDetails
-import com.rooms.network.data.zap.ZapDetails
-import com.rooms.network.data.zap.ZapReactions
+import com.rooms.database.zapReaction.ZapReactionItem
+import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.views.carousel.CoverFlow
 import com.rooms.util.AudioRoomCommonUtils
@@ -44,6 +42,8 @@ import gg.turnip.streamer.utils.Prefs
 import jp.wasabeef.glide.transformations.BlurTransformation
 import kotlinx.android.synthetic.main.fragment_overlap.view.*
 import kotlinx.android.synthetic.main.turnip_zap_back_view.view.*
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.supervisorScope
 
 class TurnipZapbackView @JvmOverloads constructor(
     context: Context,
@@ -64,6 +64,7 @@ class TurnipZapbackView @JvmOverloads constructor(
     private var selectedZapView: Int = 0
     private var pagerAdapter: MyFragmentPagerAdapter? = null
     private var zapBackDetails: ZapBackDetails? = null
+
     private val binding: TurnipZapBackViewBinding = DataBindingUtil.inflate(
         LayoutInflater.from(getContext()),
         R.layout.turnip_zap_back_view,
@@ -339,20 +340,21 @@ class TurnipZapbackView @JvmOverloads constructor(
     }
 
 
-    fun toggleAllReactionsList(zapReactionClickListener: OnItemClickListener<String>) {
+    fun toggleAllReactionsList(
+        zapReactionClickListener: OnItemClickListener<String>,
+        reactionList: List<ZapReactionItem>
+    ) {
         if (binding.rvAllEmojiReactionList.visibility == View.VISIBLE) {
             binding.rvAllEmojiReactionList.visibility = View.GONE
             binding.allReactionListContainer.visibility = View.GONE
         } else {
-            val allReactionsCount =
-                ZapReactionUtil.ZapReactionMap.toList().size
-            val zapAllReactions =
-                ZapReactionUtil.ZapReactionMap.toList().map { TopZapReactions(it.first) }
+            val allReactions =
+                ZapReactionUtil.getZapReactionsList(reactionList)
             val zapReactions = ZapReactions()
-            zapReactions.count = allReactionsCount
-            zapReactions.topReactions = zapAllReactions.toMutableList()
+            zapReactions.count = allReactions.size
+            zapReactions.allReactions = allReactions
             this.zapReactionClickListener = zapReactionClickListener
-            binding.rvAllEmojiReactionList.setMaxSpanSize(3)
+            binding.rvAllEmojiReactionList.setMaxSpanSize(4)
             binding.rvAllEmojiReactionList.setReactionList(
                 zapReactions,
                 ZapEmojiReactionListView.REACTION_LIST_STYLE.GRID
@@ -375,11 +377,12 @@ class TurnipZapbackView @JvmOverloads constructor(
         reactionId: String,
         view: View,
         position: Int,
+        reactionList: List<ZapReactionItem>,
     ) {
-        val zapReactionInfo = ZapReactionUtil.ZapReactionMap[reactionId]
+        val zapReactionInfo : ZapReactionInfo? = ZapReactionUtil.getZapReactionsList(reactionList).firstOrNull{it.reactionId == reactionId}
         zapReactionInfo?.let {
             binding.reactionLottieAnimationView.visibility = View.VISIBLE
-            binding.reactionLottieAnimationView.setAnimation(zapReactionInfo.reactionAnimationResource)
+            binding.reactionLottieAnimationView.setAnimation(zapReactionInfo.reactionAnimationResource, null)
             binding.reactionLottieAnimationView.playAnimation()
             binding.reactionLottieAnimationView.addAnimatorListener(object :
                 Animator.AnimatorListener {

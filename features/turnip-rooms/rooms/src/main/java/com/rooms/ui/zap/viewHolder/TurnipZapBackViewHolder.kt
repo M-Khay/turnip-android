@@ -1,26 +1,28 @@
 package com.rooms.ui.zap.viewHolder
 
+import android.util.Log
 import android.view.View
 import androidx.databinding.ViewDataBinding
 import androidx.databinding.library.baseAdapters.BR
 import androidx.viewpager.widget.ViewPager
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.PlayerView
+import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.ZapBackDetails
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapReactions
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
+import com.rooms.ui.zap.adapter.OnZapScrollListener
 import com.rooms.ui.zap.widgets.TurnipZapbackView
 import com.rooms.ui.zap.adapter.ZapViewClickableIdentifiers
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
-import kotlinx.android.synthetic.main.turnip_grand_parent_zap_view.view.*
 import kotlinx.android.synthetic.main.turnip_zap_back_view.view.*
 
 
-class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding) :
+class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding,val reactionList: List<ZapReactionItem>) :
     ZapBaseViewHolder(viewDataBinding) {
 
     private var lastSelectedItem: Int = 0
@@ -28,6 +30,8 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding) :
     val binding: ViewDataBinding = viewDataBinding
     val rootView: TurnipZapbackView = binding.root as TurnipZapbackView
     private var zapBackDetails: ZapBackDetails? = null
+
+    private var pageChangeClickListener: OnZapScrollListener<ZapDetails>? = null
 
     init {
         clickableViewMap[ZapViewClickableIdentifiers.PostZapBack.name] = rootView.postZapBack
@@ -43,17 +47,19 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding) :
 //        clickableViewMap[ZapViewClickableIdentifiers.ViewZapDepth.name] = rootView.zapDepth
     }
 
+    var positionInView = 0
 
-    override fun bind(zapDetails: ZapDetails) {
-        binding.setVariable(BR.zapDetails, zapDetails)
-        val zapBackDetails = zapDetails as ZapBackDetails
+    override fun bind(data: ZapDetails, position: Int) {
+        binding.setVariable(BR.zapDetails, data)
+        val zapBackDetails = data as ZapBackDetails
         this.zapBackDetails = zapBackDetails
+        positionInView = position
     }
 
     override fun showAllReactionsList(
         zapReactionClickListener: OnItemClickListener<String>,
     ) {
-        rootView.toggleAllReactionsList(zapReactionClickListener)
+        rootView.toggleAllReactionsList(zapReactionClickListener,reactionList)
     }
 
 
@@ -63,12 +69,12 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding) :
         reactionPosition: Int,
     ) {
 
-        rootView.playReactionAnimation(reactionId,view,reactionPosition)
+        rootView.playReactionAnimation(reactionId,view,reactionPosition,reactionList)
 
     }
 
     override fun setEmojiReaction(
-        zapReactions: ZapReactions,
+        reactionList: ZapReactions,
         zapReactionClickListener: OnItemClickListener<String>,
         zapReactionLongClickListener: OnItemLongClickListener<String>,
         zapReactionCountClickListener: View.OnClickListener,
@@ -76,7 +82,7 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding) :
     ) {
         emojiReactionListView?.setUseMoreButton(true)
         emojiReactionListView?.setShowTotalReactionCount(true)
-        emojiReactionListView?.setReactionList(zapReactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
+        emojiReactionListView?.setReactionList(reactionList,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
         emojiReactionListView?.setEmojiReactionClickListener(zapUserReactionClickListener)
         emojiReactionListView?.setMoreButtonClickListener {
             // if user is not logged In, don't let him open the all reaction list view.
@@ -85,7 +91,9 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding) :
                 zapReactionCountClickListener.onClick(it)
                 return@setMoreButtonClickListener
             }
-            rootView.toggleAllReactionsList(zapReactionClickListener)
+            rootView.toggleAllReactionsList(zapReactionClickListener,
+                this.reactionList
+            )
         }
         emojiReactionListView?.setReactionCountButtonClickListener {
             zapReactionCountClickListener.onClick(it)
@@ -93,6 +101,7 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding) :
         emojiReactionListView?.setEmojiReactionLongClickListener(zapReactionLongClickListener)
         emojiReactionListView?.setReactionViewType(EmojiReactionListAdapter.VIEW_ZAP_EMOJI_REACTION)
         rootView.zapBackViewPager.currentItem = lastSelectedItem
+
         rootView.zapBackViewPager.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
 
             override fun onPageScrolled(
@@ -100,10 +109,10 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding) :
                 positionOffset: Float,
                 positionOffsetPixels: Int
             ) {
-
             }
 
             override fun onPageSelected(position: Int) {
+                Log.d(TAG, "onPageSelected: $position")
                 lastSelectedItem = position
                 if(position==0){
                     emojiReactionListView?.setReactionList(zapBackDetails?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
@@ -111,6 +120,17 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding) :
                     var finalPosition = position - 1
                     emojiReactionListView?.setReactionList(zapBackDetails?.parents?.get(finalPosition)?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
                 }
+
+                if (position == 0) {
+                    zapBackDetails?.let {
+                        pageChangeClickListener?.onZapFocusChanged(position,positionInView,it)
+                    }
+                } else if (zapBackDetails?.parents != null  && (position <= zapBackDetails!!.parents.size) ) {
+                    zapBackDetails?.parents?.get(position-1)?.let {
+                        pageChangeClickListener?.onZapFocusChanged(position,positionInView,it)
+                    }
+                }
+
             }
 
             override fun onPageScrollStateChanged(state: Int) {
@@ -151,12 +171,16 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding) :
         )
     }
 
-    fun setZapBackClickListenerOnViewPager(viewZapBackClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
-                                           viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<String>,
-                                           viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
-                                           deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>
+    fun setZapBackClickListenerOnViewPager(
+        viewZapBackClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
+        viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<String>,
+        viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
+        deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
+        onZapPageChangeListener: OnZapScrollListener<ZapDetails>?
     ) {
-        rootView.setZapBackClickListenerOnViewPager(viewZapBackClickListener,viewProfileClickListener,viewZappingThisClickListener,deleteZapClickListener)
+        rootView.setZapBackClickListenerOnViewPager(viewZapBackClickListener,viewProfileClickListener,
+            viewZappingThisClickListener,deleteZapClickListener)
+        this.pageChangeClickListener = onZapPageChangeListener
     }
 
     fun getCurrentlyFocusedZapOnCorousal():ZapDetails?{
@@ -164,15 +188,19 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding) :
     }
 
 
-    override fun updateReactionList(zapBackDetails: ZapDetails){
-        this.zapBackDetails = zapBackDetails as ZapBackDetails
+    override fun updateReactionList(zapDetails: ZapDetails){
+        this.zapBackDetails = zapDetails as ZapBackDetails
         var finalPosition = lastSelectedItem
         if(lastSelectedItem==0){
-            emojiReactionListView?.setReactionList(zapBackDetails?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
+            emojiReactionListView?.setReactionList(zapDetails.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
         }else {
             finalPosition -= 1
-            emojiReactionListView?.setReactionList(zapBackDetails?.parents?.get(finalPosition)?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
+            emojiReactionListView?.setReactionList(zapDetails.parents?.get(finalPosition)?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
         }
+    }
+
+    companion object {
+        const val TAG = "TurnipZapBackViewHolder"
     }
 
 }

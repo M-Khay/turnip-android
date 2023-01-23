@@ -7,10 +7,13 @@ import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.rooms.database.TurnipRoomDatabaseClient
+import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.zap.*
@@ -30,6 +33,7 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_zap.*
+import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
 open class AllZapListFragment : BaseZapFragment() {
@@ -42,7 +46,7 @@ open class AllZapListFragment : BaseZapFragment() {
 
     private var clubDetails: ClubDetails? = null
     var firstVisibleInListview: Int = 0
-    var zapListAdapter : ZapListAdapter? = null
+    var zapListAdapter: ZapListAdapter? = null
 
 
     override fun onCreateView(
@@ -56,24 +60,32 @@ open class AllZapListFragment : BaseZapFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        zapEventTrackerHelper = ZapEventTrackerHelper(requireContext())
-        rvZaps.layoutManager =
-            PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
-        zapListAdapter = ZapListAdapter(mutableListOf())
-        rvZaps.adapter = zapListAdapter
-        zapListAdapter?.setOnZapBackClickListener(zapBackClickListener)
-        zapListAdapter?.setViewOriginalZapListener(viewOriginalZapClickListener)
-        zapListAdapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
-        zapListAdapter?.setOnZapOptionsClickListener(viewZapOptionsClickListener)
-        zapListAdapter?.setOnZapReactionClickListener(zapReactionClickListener)
-        zapListAdapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
-        zapListAdapter?.setOpenProfileClickListener(openProfileClickListener)
+        setUpAdapter()
         wireObserver()
         wireListener()
         rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ZAPBACK.value, 0)
         rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ORIGINAL.value, 0)
 
         rvZaps.enforceSingleScrollDirection()
+
+    }
+
+    private fun setUpAdapter() {
+        lifecycleScope.launch {
+            zapEventTrackerHelper = ZapEventTrackerHelper(requireContext())
+            rvZaps.layoutManager =
+                PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
+            val list = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
+            zapListAdapter = ZapListAdapter(mutableListOf(), list)
+            rvZaps.adapter = zapListAdapter
+            zapListAdapter?.setOnZapBackClickListener(zapBackClickListener)
+            zapListAdapter?.setViewOriginalZapListener(viewOriginalZapClickListener)
+            zapListAdapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
+            zapListAdapter?.setOnZapOptionsClickListener(viewZapOptionsClickListener)
+            zapListAdapter?.setOnZapReactionClickListener(zapReactionClickListener)
+            zapListAdapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
+            zapListAdapter?.setOpenProfileClickListener(openProfileClickListener)
+        }
 
     }
 
@@ -117,17 +129,17 @@ open class AllZapListFragment : BaseZapFragment() {
             view: View?,
             position: Int,
             data: ZapDetails,
-            reactionKey: String
+            reaction: ZapReactionItem?
         ) {
-            if (data?.reactions?.userReaction?.reactionId != reactionKey) {
+            if (reaction != null && data.reactions?.userReaction?.reactionId != reaction.id) {
 
                 zapEventTrackerHelper?.trackAddZapReaction(
                     data,
                     getFeedType().toString(),
                     position,
-                    reactionKey
+                    reaction.tag
                 )
-                homeZapSharedViewModel.postZapReaction(data._id, reactionKey)
+                homeZapSharedViewModel.postZapReaction(data._id, reaction.id, reaction.thumbnailUrl)
             } else {
                 homeZapSharedViewModel.deleteZapReaction(data._id)
             }
@@ -139,7 +151,7 @@ open class AllZapListFragment : BaseZapFragment() {
             view: View?,
             position: Int,
             data: ZapDetails,
-            reactionKey: String
+            reaction: ZapReactionItem?
         ) {
             selectedZapId = data._id
             homeZapSharedViewModel.getAllReactionsOnZap(data._id)
@@ -182,15 +194,16 @@ open class AllZapListFragment : BaseZapFragment() {
     private fun wireObserver() {
         allZapListViewMode.allZapList.observe(viewLifecycleOwner) {
             when (it) {
-                is Success<ZapListForProfileResponse> -> {
-                    val zaps = it.data.data.zaps
-//                    .filter { it.type == "zapback" && it.contentType=="video" }
-                    val zapsList = mutableListOf<ZapDetails>()
-                    zapsList.addAll(zaps)
-                    zapEventTrackerHelper?.trackOpenProfileFeed()
-                    (rvZaps.adapter as ZapListAdapter).setFreshZapList(zapsList)
-                    rvZaps.setZapList(zapsList)
-                    rvZaps.smoothScrollBy(0, 1)
+                is Success<LiveEvent<ZapListForProfileResponse>> -> {
+                    val zaps = it.data.getContentIfNotHandled()?.data?.zaps
+                    zaps?.let {
+                        val zapsList = mutableListOf<ZapDetails>()
+                        zapsList.addAll(zaps)
+                        zapEventTrackerHelper?.trackOpenProfileFeed()
+                        (rvZaps.adapter as ZapListAdapter).setFreshZapList(zapsList)
+                        rvZaps.setZapList(zapsList)
+                    }
+
                 }
             }
         }

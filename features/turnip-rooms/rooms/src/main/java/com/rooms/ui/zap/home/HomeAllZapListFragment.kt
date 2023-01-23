@@ -1,31 +1,43 @@
 package com.rooms.ui.zap.home
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.example.tunrip_mqtt.TurnipMqttAPI
 import com.rooms.appState.AppEventListener
 import com.rooms.appState.UserStateManager
+import com.rooms.database.TurnipRoomDatabaseClient
+import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.AllReactionsOnZapResponse
 import com.rooms.network.data.zap.UsersZapReaction
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapListForHome
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
+import com.rooms.network.data.zap.upload.ZapUploadStateResponse
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.signInDialog.SignInDialogFragment
@@ -40,12 +52,14 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.platform.TurnipActivity
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
 import kotlinx.android.synthetic.main.empty_zap_feed_view.*
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
+import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
 class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
@@ -103,21 +117,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         rvZapLayoutManager =
             PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         rvZaps.layoutManager = rvZapLayoutManager
-        if (adapter == null) {
-            adapter = ZapListAdapter(getZapsList())
-        }
-        rvZaps.adapter = adapter
-        adapter?.stateRestorationPolicy =
-            RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
-        adapter?.setOnZapBackClickListener(zapBackClickListener)
-        adapter?.setViewOriginalZapListener(viewOriginalZapClickListener)
-        adapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
-        adapter?.setOnZapOptionsClickListener(viewZapOptionsClickListener)
-        adapter?.setOnZapDepthClickListener(viewZapDepthClickListener)
-        adapter?.setOnZapReactionClickListener(zapReactionClickListener)
-        adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
-        adapter?.setOpenProfileClickListener(openProfileClickListener)
 
+        initAdapter()
         wireObserver()
         wireListener()
         rvZaps.apply {
@@ -126,6 +127,27 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         rvZaps.enforceSingleScrollDirection()
         fetchZapForFeed()
 
+    }
+
+    private fun initAdapter() {
+        lifecycleScope.launch {
+            if (adapter == null) {
+                val list = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
+                adapter = ZapListAdapter(getZapsList(),list)
+            }
+            rvZaps.adapter = adapter
+            adapter?.stateRestorationPolicy =
+                RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
+            adapter?.setOnZapBackClickListener(zapBackClickListener)
+            adapter?.setViewOriginalZapListener(viewOriginalZapClickListener)
+            adapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
+            adapter?.setOnZapOptionsClickListener(viewZapOptionsClickListener)
+            adapter?.setOnZapDepthClickListener(viewZapDepthClickListener)
+            adapter?.setOnZapReactionClickListener(zapReactionClickListener)
+            adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
+            adapter?.setOpenProfileClickListener(openProfileClickListener)
+            adapter?.setZapPageChangeListener(zapPageChangeListener)
+        }
     }
 
 
@@ -143,8 +165,44 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     }
 
+    override fun reloadFeedOnReaction(reactions: MutableList<ZapReactionItem>) {
+        adapter?.updateReactionList(reactions)
+        Log.d(TAG, "reloadFeedOnReaction: ")
+    }
+
+    private fun updateUploadStatusView(uploadStatus: UploadStatus?) {
+        Log.d(ZapContainerFragment.TAG, "updateUploadStatusView: $uploadStatus ")
+        upload_success_view.visibility = View.GONE
+        upload_progress_view.visibility = View.GONE
+        upload_failed_view.visibility = View.GONE
+        if (uploadStatus == null || uploadStatus.state == WorkInfo.State.CANCELLED ) {
+            zap_container_view.visibility = View.GONE
+        } else if (uploadStatus.state == WorkInfo.State.RUNNING|| uploadStatus.state == WorkInfo.State.ENQUEUED) {
+            zap_container_view.visibility = View.VISIBLE
+            upload_progress_view.visibility = View.VISIBLE
+            upload_seekbar.isEnabled = false
+            if (uploadStatus.state == WorkInfo.State.ENQUEUED) {
+                if (isInternetAvailable(requireContext()).not()) {
+                    Toast.makeText(context,"Hold up! Waiting for internet ⏳",Toast.LENGTH_LONG).show()
+                }
+                upload_seekbar.progress = 0
+            } else {
+                upload_seekbar.progress = uploadStatus.progressPercentage
+            }
+        } else if (uploadStatus.state == WorkInfo.State.FAILED) {
+            homeZapSharedViewModel.fileUri = uploadStatus.fileUri
+            upload_failed_view.visibility = View.VISIBLE
+            upload_seekbar.progress = 0
+        } else if (uploadStatus.state == WorkInfo.State.SUCCEEDED) {
+            upload_progress_view.visibility = View.VISIBLE
+            scheduleStatusUpdate(uploadStatus.zapId!!)
+            //do nothing
+        }
+    }
+
+
     private fun fetchZapForFeed() {
-        if (isAdded.not() || !isInternetAvailable(requireActivity())) {
+        if (isAdded.not()) {
             return
         }
         // if recyclerview has already got some items in the list, don't fetch fresh list again unless its a force refresh.
@@ -205,16 +263,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     private fun wireListener() {
-//
-        zapPostedContainer.setOnClickListener {
-            homeZapSharedViewModel.getLastPostedZapId()?.let {
-                findNavController().navigate(
-                    HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapBackListFragment(
-                        it
-                    )
-                )
-            }
-        }
 
         btnExplore.setOnClickListener {
             (requireActivity() as TurnipActivity).switchBottomNaviationTab(
@@ -243,12 +291,20 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             fetchZapForFeed()
         }
 
+        cancel_button.setOnClickListener {
+            WorkManager.getInstance(requireContext()).cancelAllWorkByTag(WORKER_TAG)
+        }
+
+        retry_button.setOnClickListener {
+            homeZapSharedViewModel.fileUri?.let {
+                homeZapSharedViewModel.startZapUploadJob(Uri.parse(it),this.viewLifecycleOwner,selectedZapId)
+            }
+        }
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             rvZaps.addOnScrollListener(object : PaginationScrollListener(rvZapLayoutManager!!) {
+
                 override fun loadMoreItems() {
-                    if (isInternetAvailable(requireContext()).not()) {
-                        return
-                    }
                     isLoadingMoreZaps = true
                     when (getFeedType()) {
                         ZapFeedType.HOME -> {
@@ -273,20 +329,88 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 override fun isLoading(): Boolean {
                     return isLoadingMoreZaps
                 }
+
+                override fun onListScrolled(
+                    firstVisibleItemPosition: Int,
+                    visibleItemCount: Int,
+                    totalItemCount: Int
+                ) {
+                    //fetch items
+                    if (!isLoading() && !isLastPage()) {
+                        if (visibleItemCount + firstVisibleItemPosition >= totalItemCount-3
+                            && firstVisibleItemPosition >= 0
+                        ) {
+                            loadMoreItems()
+                        }
+                    }
+
+                    val viewHolder = rvZaps.findViewHolderForAdapterPosition(firstVisibleItemPosition)
+                    adapter?.getZapInFocus(firstVisibleItemPosition,viewHolder)?.let {
+                        onZapInFocusUpdated(it, false, firstVisibleItemPosition)
+                    }
+                }
             })
         }
+
         ivSearchProfile?.setOnClickListener {
             findNavController().navigate(R.id.action_homeAllZapListFragment_to_profileSearchFragment)
         }
+    }
+
+    var zapInFocus : Pair<ZapDetails,Long>? = null
+
+    private fun onZapInFocusUpdated(zap: ZapDetails, removeDuplicate: Boolean, yPosition: Int) {
+        if (zap._id != zapInFocus?.first?._id) {
+            if (zapInFocus != null) {
+                logZapViewEvent(zapInFocus!!.first,System.currentTimeMillis() - zapInFocus!!.second)
+            }
+            zapInFocus = Pair(zap,System.currentTimeMillis())
+            if (removeDuplicate && rvZaps.isComputingLayout.not()) {
+                adapter?.removeDuplicateForId(zap._id,yPosition)
+            }
+        }
+    }
+
+    private fun logZapViewEvent(zap: ZapDetails, time: Long) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)?.publishZapSeenEvent(zap._id!!,zap.timestamp!!)
+        Log.d(TAG, "logZapViewEvent: ${zap._id} $time")
     }
 
     private fun openClubDetails(id: String?) {
         findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to id))
     }
 
+
     private fun getZapsList() : MutableList<ZapDetails> = zapList ?: mutableListOf()
 
+    fun showZapSuccessToast() {
+        Log.d(ZapContainerFragment.TAG, "showZapSuccessToast: ")
+        zap_container_view.visibility = View.VISIBLE
+        upload_success_view.visibility = View.VISIBLE
+        upload_progress_view.visibility = View.GONE
+
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (isAdded) {
+                zap_container_view.visibility = View.GONE
+                upload_success_view.visibility = View.GONE
+            }
+        }, 3000)
+    }
+
+    private fun scheduleStatusUpdate(id: String) {
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (isAdded) {
+                homeZapSharedViewModel.getZapStatusForId(id,requireContext())
+            }
+        }, 300)
+    }
+
     private fun wireObserver() {
+
+        homeZapSharedViewModel.uploadStatusData.observe(viewLifecycleOwner) { uploadStatus ->
+            updateUploadStatusView(uploadStatus)
+        }
+
         allZapListViewMode.allZapList.observe(viewLifecycleOwner) { it ->
             when (it) {
                 is Success<LiveEvent<ZapListForHome>> -> {
@@ -386,6 +510,25 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 }
             }
         }
+
+
+        homeZapSharedViewModel.uploadStateResponse.observe(viewLifecycleOwner) { data ->
+            if (data is Success<ZapUploadStateResponse>) {
+                val state = data.data.data.state
+                if (state == "processed") {
+                    if (getFeedType() == ZapFeedType.HOME) {
+                        onZapUploaded(data.data.data)
+                    }
+                    showZapSuccessToast()
+                } else if (state == "processing" || state == "uploading" && getFeedType() == ZapFeedType.HOME) {
+                    scheduleStatusUpdate(data.data.data._id)
+                }
+            } else if (data is Failed) {
+                //hiding the state
+                homeZapSharedViewModel.updateUploadState(null)
+            }
+        }
+
     }
 
 
@@ -442,18 +585,18 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             view: View?,
             position: Int,
             data: ZapDetails,
-            reactionKey: String
+            reaction: ZapReactionItem?
         ) {
             if (AuthUtils.isUserLoggedIn()) {
-                if (data?.reactions?.userReaction?.reactionId != reactionKey) {
+                if (reaction != null && data.reactions?.userReaction?.reactionId != reaction.id) {
                     val feedtype = getFeedType()
                     zapEventTrackerHelper?.trackAddZapReaction(
                         data,
                         feedtype.toString(),
                         position,
-                        reactionKey
+                        reaction.tag
                     )
-                    homeZapViewModel.postZapReaction(data._id, reactionKey)
+                    homeZapViewModel.postZapReaction(data._id, reaction.id,reaction.thumbnailUrl)
                 } else {
                     homeZapViewModel.deleteZapReaction(data._id)
                 }
@@ -468,7 +611,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             view: View?,
             position: Int,
             data: ZapDetails,
-            reactionKey: String
+            reaction: ZapReactionItem?
         ) {
             // TODO
             // remove this selectedZapId and rather get this in the api response
@@ -504,6 +647,13 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     private val openProfileClickListener = object : OnItemClickListener<String> {
         override fun onItemClick(view: View?, position: Int, data: String) {
             openProfile(data)
+        }
+    }
+
+    private val zapPageChangeListener = object : OnZapScrollListener<ZapDetails> {
+
+        override fun onZapFocusChanged(yPosition: Int, xPosition: Int, data: ZapDetails) {
+            onZapInFocusUpdated(data,xPosition != 0,yPosition)
         }
     }
 

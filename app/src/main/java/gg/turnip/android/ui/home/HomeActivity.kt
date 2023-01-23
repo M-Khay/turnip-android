@@ -34,9 +34,11 @@ import gg.turnip.android.`attribution-partner`.AttributionApi
 import gg.turnip.android.network.data.EditFeatureResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.ui.BaseLoginActivity
+import gg.turnip.android.network.data.UserLocationFromIPResponse
 import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
 import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
 import gg.turnip.android.util.Constants.FCM_TOKEN
+import gg.turnip.android.util.Constants.USER_DEMO
 import gg.turnip.android.util.Constants.ZAP_CLICK_EXPLORE_TAB
 import gg.turnip.android.util.Constants.ZAP_CLICK_FRIENDS_TAB
 import gg.turnip.android.util.Util
@@ -69,7 +71,6 @@ import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.activity_main.*
 import kotlinx.android.synthetic.main.login_zap_feed_view.*
-import kotlinx.android.synthetic.main.login_zap_feed_view.ivProfile
 import okhttp3.ResponseBody
 import org.json.JSONObject
 import java.util.*
@@ -120,7 +121,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                     viewPager.setCurrentItem(2, false)
                     return@setOnNavigationItemSelectedListener true
                 }
-
                 R.id.navigation_room -> {
                     viewPager.setCurrentItem(3, false)
                     return@setOnNavigationItemSelectedListener true
@@ -146,6 +146,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
             viewModel.getMeData(AuthUtils.getAccessToken(), this)
         }
         setupView()
+        viewModel.getUserLocationUsingIPService(this)
     }
 
     private fun setupView() {
@@ -320,8 +321,18 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
 
     }
 
-
     private fun wireObserver() {
+        viewModel.userLocationServiceResponse.observe(this) { state ->
+            when (state) {
+                is Success<UserLocationFromIPResponse> -> {
+                    Log.d("Fetched DAta", state.data.toString())
+                    logUserLocationOnFirebase(state.data,state.data.message)
+                }
+                is Failed -> {
+                    logUserLocationOnFirebase(null,state.exception?.message?:"No error message found")
+                }
+            }
+        }
         viewModel.meResponse.observe(this, Observer {
             onMeDataReceived(it)
         })
@@ -359,6 +370,34 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                 }
             }
         })
+    }
+
+    private fun logUserLocationOnFirebase(userLocationFromIPResponse: UserLocationFromIPResponse?,errorMessage: String) {
+        val deviceIp = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            Util.getDeviceIpAddress(
+                getSystemService(ConnectivityManager::class.java)
+            ) ?: "NA"
+        } else { "NA" }
+        val properties =
+            if (userLocationFromIPResponse!=null && userLocationFromIPResponse.status == "success") {
+                listOf(
+                    Property("city", userLocationFromIPResponse.city),
+                    Property("region", userLocationFromIPResponse.region),
+                    Property("continent", userLocationFromIPResponse.continent),
+                    Property("cc", userLocationFromIPResponse.countryCode),
+                    Property("ip", userLocationFromIPResponse.query),
+                    Property("proxy", userLocationFromIPResponse.proxy),
+                    Property("asn", userLocationFromIPResponse.asname),
+                    Property("client_ip", deviceIp),
+                    Property("user_Id",AuthPrefsUtil.getUserId())
+                )
+            } else {
+                listOf(
+                    Property("client_ip", deviceIp),
+                    Property("api_err", userLocationFromIPResponse?.message?:errorMessage)
+                )
+            }
+        AnalyticsApiImpl.trackOnFirebase(applicationContext, USER_DEMO, properties)
     }
 
     private fun updateViewsAfterMeDataReceived() {

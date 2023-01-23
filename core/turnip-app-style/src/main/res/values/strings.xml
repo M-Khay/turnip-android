@@ -94,5 +94,6 @@
     <string name="this_week">This Week</string>
     <string name="this_month">This Month</string>
     <string name="friends">Friends</string>
+    <string name="internet_error">Hold up! Waiting for internet ⏳</string>
 
 </resources>

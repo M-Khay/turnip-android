@@ -67,11 +67,7 @@ public class ZapEmojiReactionView extends FrameLayout {
 
     public void setEmojiUrl(String emojiUrl) {
         if (binding != null) {
-            ZapReactionInfo zapReactionInfo = ZapReactionUtil.INSTANCE.getZapReactionMap().get(emojiUrl);
-            if(zapReactionInfo!=null) {
-                int emojiDrawable = ZapReactionUtil.INSTANCE.getZapReactionMap().get(emojiUrl).getReactionIconResource();
-                binding.ivEmoji.setImageResource(emojiDrawable);
-            }
+            Glide.with(getContext()).load(emojiUrl).into(binding.ivEmoji);
         }
     }
 
@@ -86,9 +82,9 @@ public class ZapEmojiReactionView extends FrameLayout {
 
     public void drawReaction(TopZapReactions reaction) {
 //        setCount(reaction.);
-        setEmojiUrl(reaction.reactionId);
-        setUserImage(reaction.profilePic);
-        setUserName(reaction.username);
+        setEmojiUrl(reaction.getReactionUrl());
+        setUserImage(reaction.getProfilePic());
+        setUserName(reaction.getUsername());
     }
 
     private void setUserName(String username) {

@@ -252,9 +252,7 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
     }
 
     fun subscribeForLobbyReactions(clubId: String, roomID: String) {
-            TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)?.subscribeForRoomReacts(
-                context, AuthPrefsUtil.getPrimaryClubName(),
-                AuthPrefsUtil.getUserToken(), roomID, clubId,reactionsCallback)
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)?.subscribeForRoomReacts(roomID, clubId,reactionsCallback)
     }
 
     fun unSubscribeToLobbyReactions(clubId: String,roomId: String) {
@@ -262,8 +260,7 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
     }
 
     private fun publishReaction(clubId: String, roomId: String, reaction: String) {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)?.publishReaction(clubId,roomId,reaction,
-            AuthPrefsUtil.getPrimaryClubId()
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)?.publishReaction(clubId,roomId,reaction
         )
     }
 

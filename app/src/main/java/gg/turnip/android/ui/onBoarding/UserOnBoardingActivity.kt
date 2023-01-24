@@ -3,15 +3,12 @@ package gg.turnip.android.ui.onBoarding
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import androidx.activity.viewModels
 import androidx.lifecycle.Observer
-import androidx.navigation.findNavController
 import androidx.navigation.fragment.NavHostFragment
 import com.rooms.network.remote.data.MeResponse
 import gg.turnip.android.R
 import gg.turnip.android.ui.BaseLoginActivity
 import gg.turnip.android.ui.home.HomeActivity
-import gg.turnip.android.ui.home.HomeViewModel
 import gg.turnip.android.ui.onBoarding.dialogbox.NoAccountFoundDialogBox
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.auth.util.AuthUtils
@@ -28,7 +25,8 @@ class UserOnBoardingActivity : BaseLoginActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_user_onboarding)
-        val navHost = supportFragmentManager.findFragmentById(R.id.onboarding_nav_host_container) as NavHostFragment
+        val navHost =
+            supportFragmentManager.findFragmentById(R.id.onboarding_nav_host_container) as NavHostFragment
         val navController = navHost.navController
         val navInflater = navController?.navInflater
         val bundle = Bundle()
@@ -42,7 +40,9 @@ class UserOnBoardingActivity : BaseLoginActivity() {
 
     private fun wireObserver() {
         viewModel.meResponse.observe(this, Observer {
-            onMeDataReceived(it)
+            if (it != null) {
+                onMeDataReceived(it)
+            }
         })
     }
 
@@ -57,6 +57,7 @@ class UserOnBoardingActivity : BaseLoginActivity() {
     }
 
     private fun onMeDataReceived(it: StatefulResult<MeResponse>) {
+
         when (it) {
             is Success<MeResponse> -> {
                 saveMeResponse(it.data)
@@ -68,6 +69,7 @@ class UserOnBoardingActivity : BaseLoginActivity() {
                 onboardingProgressBar.visibility = View.VISIBLE
             }
             is Failed -> {
+                viewModel._meResponse.value = null
                 onboardingProgressBar.visibility = View.GONE
                 NoAccountFoundDialogBox(this).showDialog(
                     object : NoAccountFoundDialogBox.NoAccountFoundPositiveButtonListener {

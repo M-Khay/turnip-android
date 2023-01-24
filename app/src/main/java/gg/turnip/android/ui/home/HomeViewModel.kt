@@ -33,7 +33,7 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
         MutableLiveData()
     val zapResponse: MutableLiveData<StatefulResult<EditFeatureResponse>> = _zapResponse
     val syncFirebaseToken: MutableLiveData<StatefulResult<ResponseBody>> = MutableLiveData()
-    private val _meResponse: MutableLiveData<StatefulResult<MeResponse>> = MutableLiveData()
+     val _meResponse: MutableLiveData<StatefulResult<MeResponse>> = MutableLiveData()
     val meResponse: LiveData<StatefulResult<MeResponse>> get() = _meResponse
     var meDataSaved = MutableLiveData<Boolean?>()
     val userLocationServiceResponse: MutableLiveData<StatefulResult<UserLocationFromIPResponse>> = MutableLiveData()

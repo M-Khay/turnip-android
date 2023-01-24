@@ -1,8 +1,6 @@
 package gg.turnip.android.ui.onBoarding
 
-import android.content.Intent
 import android.os.Bundle
-import android.os.UserHandle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
@@ -10,7 +8,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import androidx.annotation.CheckResult
-import androidx.appcompat.content.res.AppCompatResources
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
@@ -19,18 +16,12 @@ import com.rooms.ui.views.listeners.TurnipSingleClickListener
 import com.turnipstyle.util.TextUtil
 import gg.turnip.android.R
 import gg.turnip.android.network.data.onboarding.CheckUserHandleResponse
-import gg.turnip.android.network.data.onboarding.OnboardUserResponse
-import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.util.OnboardingUtils
-import gg.turnip.auth.util.AuthUtils
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_enter_user_handle.*
-import kotlinx.android.synthetic.main.fragment_enter_user_handle.back_button
-import kotlinx.android.synthetic.main.fragment_enter_user_handle.continue_button
-import kotlinx.android.synthetic.main.fragment_enter_user_handle.enter_handle_et
 import kotlinx.android.synthetic.main.fragment_enter_user_handle.view.*
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
@@ -73,7 +64,9 @@ class EnterUserHandleFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        checkUserHandle(userOnboardingViewModel.getTrimmedUserName(enter_handle_et.text.toString())?:"")
+        checkUserHandle(
+            userOnboardingViewModel.getTrimmedUserName(enter_handle_et.text.toString()) ?: ""
+        )
     }
 
     private fun wireObserver() {
@@ -81,10 +74,10 @@ class EnterUserHandleFragment : Fragment() {
         userOnboardingViewModel.userNameAvailabilityResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<CheckUserHandleResponse> -> {
-                    if(it.data.data.valid) {
+                    if (it.data.data.valid) {
                         setUserHandleState(null, UserHandleState.AVAILABLE)
                         userOnboardingViewModel.setEnteredProfileHandle(it.data.data.username)
-                    }else{
+                    } else {
                         setUserHandleState(null, UserHandleState.UNAVAILABLE)
                     }
                 }
@@ -94,7 +87,7 @@ class EnterUserHandleFragment : Fragment() {
                 is Failed -> {
                     setUserHandleState(null, UserHandleState.UNAVAILABLE)
                     continue_button.isEnabled = false
-                    handle_available_iv.visibility= View.INVISIBLE
+                    handle_available_iv.visibility = View.INVISIBLE
 
                     userOnboardingViewModel.setEnteredProfileHandle("")
                     Log.d(
@@ -115,11 +108,11 @@ class EnterUserHandleFragment : Fragment() {
         }
         enter_handle_et.textChanges().debounce(400)
             .onEach {
-               checkUserHandle(userOnboardingViewModel.getTrimmedUserName(it.toString())?:"")
+                checkUserHandle(userOnboardingViewModel.getTrimmedUserName(it.toString()) ?: "")
             }
             .launchIn(lifecycleScope)
 
-        continue_button.setOnClickListener(object: TurnipSingleClickListener(){
+        continue_button.setOnClickListener(object : TurnipSingleClickListener() {
             override fun performClick(v: View?) {
                 continue_button.isEnabled = false
                 OnboardingUtils.saveUserOnboardedHandle(userOnboardingViewModel.enteredProfileHandle)
@@ -145,21 +138,21 @@ class EnterUserHandleFragment : Fragment() {
     }
 
     private fun setUserHandleState(userHandleText: String?, userHandleSate: UserHandleState) {
-        var trimmedUserHandleText = userOnboardingViewModel.getTrimmedUserName(userHandleText?:"")
+        var trimmedUserHandleText = userOnboardingViewModel.getTrimmedUserName(userHandleText ?: "")
         when (userHandleSate) {
             UserHandleState.DEFAULT -> {
                 continue_button.isEnabled = false
                 user_handle_correct.visibility = View.GONE
                 user_handle_error.visibility = View.GONE
                 handle_character_count.visibility = View.GONE
-                handle_available_iv.visibility= View.INVISIBLE
+                handle_available_iv.visibility = View.INVISIBLE
             }
             UserHandleState.SIZE_TOO_SMALL -> {
                 continue_button.isEnabled = false
                 user_handle_correct.visibility = View.GONE
                 user_handle_error.visibility = View.VISIBLE
                 handle_character_count.visibility = View.VISIBLE
-                handle_available_iv.visibility= View.INVISIBLE
+                handle_available_iv.visibility = View.INVISIBLE
                 handle_character_count.text = "${trimmedUserHandleText?.length ?: 1 - 1}/30"
                 user_handle_error.text = resources.getString(R.string.handle_text_too_small)
             }
@@ -168,7 +161,7 @@ class EnterUserHandleFragment : Fragment() {
                 user_handle_correct.visibility = View.GONE
                 user_handle_error.visibility = View.VISIBLE
                 handle_character_count.visibility = View.VISIBLE
-                handle_available_iv.visibility= View.INVISIBLE
+                handle_available_iv.visibility = View.INVISIBLE
                 handle_character_count.text = "${trimmedUserHandleText?.length ?: 1 - 1}/30"
                 user_handle_error.text = resources.getString(R.string.handle_text_invalid_character)
             }
@@ -185,7 +178,7 @@ class EnterUserHandleFragment : Fragment() {
                 user_handle_correct.visibility = View.VISIBLE
                 user_handle_error.visibility = View.GONE
                 handle_character_count.visibility = View.VISIBLE
-                handle_available_iv.visibility= View.VISIBLE
+                handle_available_iv.visibility = View.VISIBLE
 
 
             }
@@ -194,7 +187,7 @@ class EnterUserHandleFragment : Fragment() {
                 user_handle_correct.visibility = View.GONE
                 user_handle_error.visibility = View.VISIBLE
                 handle_character_count.visibility = View.VISIBLE
-                handle_available_iv.visibility= View.INVISIBLE
+                handle_available_iv.visibility = View.INVISIBLE
 
                 user_handle_error.text = resources.getString(R.string.handle_text_alrteady_taken)
             }
@@ -210,6 +203,22 @@ class EnterUserHandleFragment : Fragment() {
                     if (s?.contains("@") == false) {
                         enter_handle_et.setText("@${s}")
                         enter_handle_et?.setSelection(s.length + 1)
+                    } else {
+                        val newString :StringBuilder= StringBuilder("")
+                        var unwantedCharacterFound = false
+                        s?.forEachIndexed { index, c ->
+                            if (index == 0 || (c.toString() == "@").not()) {
+                                newString.append(c)
+                            } else {
+                                unwantedCharacterFound = true
+                            }
+                        }
+                        if (unwantedCharacterFound) {
+                            enter_handle_et.setText("$newString")
+                            if (s != null) {
+                                enter_handle_et?.setSelection(newString.length)
+                            }
+                        }
                     }
                 }
 
@@ -218,7 +227,10 @@ class EnterUserHandleFragment : Fragment() {
                     start: Int,
                     count: Int,
                     after: Int
-                ) = Unit
+                ): Unit {
+                    Log.d("Changed text", "charcter $s, start $start, count $count, after $after")
+
+                }
 
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                     trySend(s)
@@ -242,9 +254,12 @@ class EnterUserHandleFragment : Fragment() {
         return isInvalid
     }
 
-    fun checkUserHandle(userHandle: String){
+    fun checkUserHandle(userHandle: String) {
         if (isUserHandleValid(userHandle.toString())) {
-            setUserHandleState(userOnboardingViewModel.getTrimmedUserName(userHandle), UserHandleState.CHECKING)
+            setUserHandleState(
+                userOnboardingViewModel.getTrimmedUserName(userHandle),
+                UserHandleState.CHECKING
+            )
             userOnboardingViewModel.checkUserHandleAvailability(
                 requireContext(),
                 userHandle.toString().trim()

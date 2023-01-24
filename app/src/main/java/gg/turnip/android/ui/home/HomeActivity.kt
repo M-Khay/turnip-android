@@ -10,7 +10,6 @@ import android.os.Bundle
 import android.provider.Settings
 import android.view.View
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.os.ConfigurationCompat
 import androidx.lifecycle.Observer
 import androidx.viewpager2.widget.ViewPager2
@@ -19,9 +18,7 @@ import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.google.firebase.messaging.FirebaseMessaging
-import com.google.gson.Gson
 import com.rooms.impl.TurnipRoomAPI
-import com.rooms.network.remote.data.MeData
 import com.rooms.network.remote.data.MeResponse
 import com.rooms.ui.navcontainer.RoomContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment
@@ -61,7 +58,6 @@ import gg.turnip.streamer.data.InAppAction
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.ui.streamSetup.gameSelect.FeatureFlags
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.ACTION
 import gg.turnip.streamer.utils.Constants.FEATURE_ROOMS
@@ -100,6 +96,9 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                 when (position) {
                     0 -> bottomNavigationMenu.selectedItemId = R.id.navigation_zap
                     1 -> bottomNavigationMenu.selectedItemId = R.id.explore_zap
+                    2 -> bottomNavigationMenu.selectedItemId = R.id.notification
+                    3 -> bottomNavigationMenu.selectedItemId = R.id.navigation_room
+                    4 -> bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
                 }
             }
         })
@@ -141,56 +140,33 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                 ?.logExceptionWithMessage(ise, "HomeActivity OnCreate()")
         }
         syncFirebaseToken()
-        if (AuthUtils.isUserTokenPresent() && isInternetAvailable(this)) {
-            updateUserIdOnMixpanel()
-            viewModel.getMeData(AuthUtils.getAccessToken(), this)
-        }
+
         setupView()
         viewModel.getUserLocationUsingIPService(this)
     }
 
     private fun setupView() {
         if (!AuthUtils.isUserTokenPresent()) {
-            loginZapsFeedView.visibility = View.VISIBLE
+//            loginZapsFeedView.visibility = View.VISIBLE
         }
-        setupTabs()
     }
 
-    // TODO
-    // move these values on Remote Config or behind an API call,
-    // so to handle logout state and how tabs should look for particular user.
-    private fun setupTabs() {
+
+    private fun setupDefaultTabsView() {
         // For Zap's alpha release just make two zap tab's visible in logout state.
         bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = false
         bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = false
         bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = false
-        bottomNavigationMenu.menu.findItem(R.id.navigation_room).isVisible = false
-        bottomNavigationMenu.menu.findItem(R.id.navigation_streamer).isVisible = false
+        bottomNavigationMenu.menu.findItem(R.id.navigation_room).isVisible = true
+        bottomNavigationMenu.menu.findItem(R.id.navigation_streamer).isVisible = true
+        bottomNavigationMenu.selectedItemId = R.id.navigation_room
+
         if (AuthPrefsUtil.isUserTokenPresent().not()) {
             bottomNavigationMenu.background =
                 resources.getDrawable(R.drawable.background_bottomnav_menu_logedout_state)
         }
     }
 
-    private fun setupBottomNavigationNotificaitonIcon() {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-            ?.fetchNotificationsCount(
-                AuthPrefsUtil.getPrimaryClubId(),
-                AuthPrefsUtil.getUserId()
-            ) { snapshot ->
-                if (snapshot.isSuccessful) {
-                    snapshot.result?.getValue(Int::class.java)?.let {
-                        if (it > 0) {
-                            bottomNavigationMenu.menu.findItem(R.id.notification).icon =
-                                resources.getDrawable(R.drawable.bottom_navigation_notification_icon_active)
-                        } else {
-                            bottomNavigationMenu.menu.findItem(R.id.notification).icon =
-                                resources.getDrawable(R.drawable.bottom_navigation_notification_icon_inactive)
-                        }
-                    }
-                }
-            }
-    }
 
     private fun updateTabsVisibility() {
         if (Prefs.getBoolean(FEATURE_ZAPS).not()) {
@@ -372,33 +348,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         })
     }
 
-    private fun logUserLocationOnFirebase(userLocationFromIPResponse: UserLocationFromIPResponse?,errorMessage: String) {
-        val deviceIp = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            Util.getDeviceIpAddress(
-                getSystemService(ConnectivityManager::class.java)
-            ) ?: "NA"
-        } else { "NA" }
-        val properties =
-            if (userLocationFromIPResponse!=null && userLocationFromIPResponse.status == "success") {
-                listOf(
-                    Property("city", userLocationFromIPResponse.city),
-                    Property("region", userLocationFromIPResponse.region),
-                    Property("continent", userLocationFromIPResponse.continent),
-                    Property("cc", userLocationFromIPResponse.countryCode),
-                    Property("ip", userLocationFromIPResponse.query),
-                    Property("proxy", userLocationFromIPResponse.proxy),
-                    Property("asn", userLocationFromIPResponse.asname),
-                    Property("client_ip", deviceIp),
-                    Property("user_Id",AuthPrefsUtil.getUserId())
-                )
-            } else {
-                listOf(
-                    Property("client_ip", deviceIp),
-                    Property("api_err", userLocationFromIPResponse?.message?:errorMessage)
-                )
-            }
-        AnalyticsApiImpl.trackOnFirebase(applicationContext, USER_DEMO, properties)
-    }
 
     private fun updateViewsAfterMeDataReceived() {
         if (AuthUtils.isUserLoggedIn()) {
@@ -436,26 +385,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         finish()
     }
 
-    private fun updateUserIdOnMixpanel() {
-        AnalyticsApiImpl.setMixpanelUserID(Prefs.getString(Constants.USER_ID))
-    }
-
-    private fun updateUserProfileOnMixPanel() {
-        val currentLocale: Locale? = ConfigurationCompat.getLocales(resources.configuration).get(0)
-        val userName: String = Prefs.getString(Constants.PRIMARY_CLUB_NAME)
-        val userId = Prefs.getString(Constants.USER_ID)
-        val userProperties = mutableMapOf<String, String?>()
-        userProperties[Constants.NAME] = userName
-        userProperties[Constants.EMAIL] = Prefs.getString(Constants.EMAIL)
-        userProperties[Constants.USER_ID] = userId
-        userProperties[Constants.LANGUAGE] = currentLocale?.language
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            userProperties[Constants.USER_IP_ADDRESS] = Util.getDeviceIpAddress(
-                getSystemService(ConnectivityManager::class.java)
-            )
-        }
-        AnalyticsApiImpl.setMixPanelUserPropertyOnce(userProperties)
-    }
 
 
 
@@ -567,6 +496,12 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         viewPager.isUserInputEnabled = false
         wireObserver()
         wireListener()
+        if (AuthUtils.isUserTokenPresent() && isInternetAvailable(this)) {
+            updateUserIdOnMixpanel()
+            viewModel.getMeData(AuthUtils.getAccessToken(), this)
+        }else{
+            setupDefaultTabsView()
+        }
     }
 
     private fun wireListener() {
@@ -624,6 +559,76 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                 .show()
         }
     }
+
+    private fun setupBottomNavigationNotificaitonIcon() {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.fetchNotificationsCount(
+                AuthPrefsUtil.getPrimaryClubId(),
+                AuthPrefsUtil.getUserId()
+            ) { snapshot ->
+                if (snapshot.isSuccessful) {
+                    snapshot.result?.getValue(Int::class.java)?.let {
+                        if (it > 0) {
+                            bottomNavigationMenu.menu.findItem(R.id.notification).icon =
+                                resources.getDrawable(R.drawable.bottom_navigation_notification_icon_active)
+                        } else {
+                            bottomNavigationMenu.menu.findItem(R.id.notification).icon =
+                                resources.getDrawable(R.drawable.bottom_navigation_notification_icon_inactive)
+                        }
+                    }
+                }
+            }
+    }
+
+    private fun updateUserIdOnMixpanel() {
+        AnalyticsApiImpl.setMixpanelUserID(Prefs.getString(Constants.USER_ID))
+    }
+
+    private fun updateUserProfileOnMixPanel() {
+        val currentLocale: Locale? = ConfigurationCompat.getLocales(resources.configuration).get(0)
+        val userName: String = Prefs.getString(Constants.PRIMARY_CLUB_NAME)
+        val userId = Prefs.getString(Constants.USER_ID)
+        val userProperties = mutableMapOf<String, String?>()
+        userProperties[Constants.NAME] = userName
+        userProperties[Constants.EMAIL] = Prefs.getString(Constants.EMAIL)
+        userProperties[Constants.USER_ID] = userId
+        userProperties[Constants.LANGUAGE] = currentLocale?.language
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            userProperties[Constants.USER_IP_ADDRESS] = Util.getDeviceIpAddress(
+                getSystemService(ConnectivityManager::class.java)
+            )
+        }
+        AnalyticsApiImpl.setMixPanelUserPropertyOnce(userProperties)
+    }
+
+    private fun logUserLocationOnFirebase(userLocationFromIPResponse: UserLocationFromIPResponse?,errorMessage: String) {
+        val deviceIp = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            Util.getDeviceIpAddress(
+                getSystemService(ConnectivityManager::class.java)
+            ) ?: "NA"
+        } else { "NA" }
+        val properties =
+            if (userLocationFromIPResponse!=null && userLocationFromIPResponse.status == "success") {
+                listOf(
+                    Property("city", userLocationFromIPResponse.city),
+                    Property("region", userLocationFromIPResponse.region),
+                    Property("continent", userLocationFromIPResponse.continent),
+                    Property("cc", userLocationFromIPResponse.countryCode),
+                    Property("ip", userLocationFromIPResponse.query),
+                    Property("proxy", userLocationFromIPResponse.proxy),
+                    Property("asn", userLocationFromIPResponse.asname),
+                    Property("client_ip", deviceIp),
+                    Property("user_Id",AuthPrefsUtil.getUserId())
+                )
+            } else {
+                listOf(
+                    Property("client_ip", deviceIp),
+                    Property("api_err", userLocationFromIPResponse?.message?:errorMessage)
+                )
+            }
+        AnalyticsApiImpl.trackOnFirebase(applicationContext, USER_DEMO, properties)
+    }
+
 
 
 }

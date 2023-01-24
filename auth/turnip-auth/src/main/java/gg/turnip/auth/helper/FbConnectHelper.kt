@@ -57,11 +57,11 @@ class FbConnectHelper {
     }
 
     constructor(activity: Activity?) {
-        shareDialog = ShareDialog(activity)
+        shareDialog = activity?.let { ShareDialog(it) }
     }
 
     constructor(fragment: Fragment?) {
-        shareDialog = ShareDialog(fragment)
+        shareDialog = fragment?.let { ShareDialog(it) }
     }
 
     fun getContext() : Context? {
@@ -73,16 +73,16 @@ class FbConnectHelper {
         loginManager = LoginManager.getInstance()
         loginManager?.logOut()
         loginManager?.registerCallback(callbackManager,
-            object : FacebookCallback<LoginResult?> {
-                override fun onSuccess(loginResult: LoginResult?) {
+            object : FacebookCallback<LoginResult> {
+                override fun onSuccess(loginResult: LoginResult) {
                     if (loginResult != null) {
                         if (!takePublishPermission) {
                             onLoginSuccess(loginResult)
                         } else if (loginResult.recentlyGrantedPermissions.contains("public_profile")) {
                             if (fragment != null) {
-                                loginManager?.logInWithPublishPermissions(fragment , writePermissions)
+                                loginManager?.logInWithPublishPermissions(fragment!!, writePermissions)
                             } else {
-                                loginManager?.logInWithPublishPermissions(activity,writePermissions)
+                                activity?.let { loginManager?.logInWithPublishPermissions(it,writePermissions) }
                             }
                         } else {// getting publish permission granted here
                             onLoginSuccess(loginResult)
@@ -115,10 +115,10 @@ class FbConnectHelper {
                 }
             })
         if (activity != null) loginManager?.logInWithReadPermissions(
-            activity,
+            activity!!,
             readPermissions
         ) else {
-            loginManager?.logInWithReadPermissions(fragment, readPermissions)
+            fragment?.let { loginManager?.logInWithReadPermissions(it, readPermissions) }
             //   loginManager?.logInWithPublishPermissions(fragment, writePermissions)
         }
 
@@ -129,7 +129,7 @@ class FbConnectHelper {
     }
 
     fun connectWithPublishPermissions() {
-        loginManager?.logInWithReadPermissions(fragment, readPermissions)
+        fragment?.let { loginManager?.logInWithReadPermissions(it, readPermissions) }
     }
 
 

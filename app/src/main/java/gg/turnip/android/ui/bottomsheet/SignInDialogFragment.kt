@@ -43,7 +43,7 @@ class SignInDialogFragment(val activity: Activity) {
         }
 
         phoneNumberSignInView.setOnClickListener {
-            launchSignInWithPhoneActivity()
+          dialog.dismiss()
         }
 
         dialog.show()
@@ -67,7 +67,7 @@ class SignInDialogFragment(val activity: Activity) {
     }
 
     private fun launchSignInWithPhoneActivity(){
-        activity.startActivity(Intent(activity, UserOnBoardingActivity.newInstance(true)::class.java))
+        activity.startActivity(Intent(activity, UserOnBoardingActivity.newInstance(false)::class.java))
         activity.finish()
     }
 

@@ -2,7 +2,6 @@ package gg.turnip.android.application
 
 import android.app.Application
 import android.content.ContextWrapper
-import com.blongho.country_data.World
 import com.example.remote_configs.impl.TurnipRemoteConfigsApi
 import com.example.remote_configs.impl.TurnipRemoteConfigsImpl
 import com.example.tunrip_mqtt.TurnipMQTTApiImpl
@@ -18,9 +17,11 @@ import com.rooms.impl.TurnipRoomAPIImpl
 import gg.turnip.streamer.network.remote.InternetService
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.android.AppApi
 import gg.turnip.android.BuildConfig
 import gg.turnip.android.`attribution-partner`.AttributionApi
 import gg.turnip.android.`attribution-partner`.AttributionApiImpl
+import gg.turnip.android.impl.AppApiImpl
 import gg.turnip.android.recorder.ScreenRecorderApiImpl
 import gg.turnip.android.recorder_api.ScreenRecorderApi
 import gg.turnip.api.StreamerApi
@@ -83,6 +84,7 @@ class TurnipApplication : Application() {
             setUpModuleAPI(ScreenRecorderApi::class.java, ScreenRecorderApiImpl(applicationContext))
             setUpModuleAPI(TurnipMqttAPI::class.java,TurnipMQTTApiImpl(applicationContext))
             setUpModuleAPI(MediaCreatorAPI::class.java,MediaCreatorAPIImpl())
+            setUpModuleAPI(AppApi::class.java,AppApiImpl())
         }
 
         if (BuildConfig.DEBUG) Stetho.initializeWithDefaults(this)

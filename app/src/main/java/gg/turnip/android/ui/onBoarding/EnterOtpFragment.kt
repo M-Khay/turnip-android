@@ -309,12 +309,12 @@ class EnterOtpFragment : Fragment() {
 
     fun configOtpEditText(vararg etList: EditText) {
         val afterTextChanged = { index: Int, e: Editable? ->
-            incorrect_otp_tv.visibility = View.GONE
             val text = e.toString()
             val currentView = etList[index]
 
             val nextView = if (index == etList.size - 1) null else etList[index + 1]
             if (nextView != null && text.length == 1) {
+                incorrect_otp_tv.visibility = View.GONE
                 etList.forEachIndexed { i, view ->
                     view.isSelected = false
                 }

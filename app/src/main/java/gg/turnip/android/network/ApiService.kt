@@ -76,5 +76,8 @@ interface ApiService {
     suspend fun getUserLocationUsingIPService(
         @Url serviceUrl:String,
     ):Response<UserLocationFromIPResponse>
+
+    @GET(ApiConstant.PRE_BOARD)
+    suspend fun getOnboardingVersionForUser():Response<OnboardingVersionResponse>
 }
 

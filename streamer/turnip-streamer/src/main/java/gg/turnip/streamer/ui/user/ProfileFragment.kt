@@ -31,6 +31,7 @@ import com.facebook.AccessToken
 import com.facebook.GraphResponse
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
+import gg.turnip.android.AppApi
 import gg.turnip.auth.helper.FbConnectHelper
 import gg.turnip.auth.helper.TwitchBrandSignInHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
@@ -441,8 +442,8 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
                     sharedViewModel.clearStreamingAccounts()
                     sharedViewModel.fbAuthResponse.postValue(null)
                     sharedViewModel.googleAuthResponse.postValue(null)
-                    launchOnboardingActivity()
-                    findNavController().popBackStack()
+                    App.getAPI(AppApi::class.java)?.onLoginStateChanged(requireActivity())
+//                    findNavController().popBackStack()
                 }
                 is Loading -> {
                     loading_view.visibility = View.VISIBLE
@@ -460,10 +461,6 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
 
     }
 
-    private fun launchOnboardingActivity() {
-        startActivity(Intent(this, UserOnBoardingActivity.newInstance(false)::class.java))
-        requireActivity().finish()
-    }
 
     private fun toggelEarningsBreakupView() {
         val breakupContainerView = view_kyc_payments.findViewById<View>(R.id.view_breakup_container)

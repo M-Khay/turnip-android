@@ -116,6 +116,7 @@ android {
 
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
+    implementation project(':core:turnip-app-api')
 
     implementation project(':streamer:turnip-streamer-api')
     implementation project(':streamer:turnip-streamer')

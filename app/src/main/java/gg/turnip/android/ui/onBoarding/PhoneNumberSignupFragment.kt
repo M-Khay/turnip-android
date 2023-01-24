@@ -47,25 +47,13 @@ class PhoneNumberSignupFragment : Fragment() {
             phoneNumberUtil?.getCountryCodeForRegion(userCountryNameCode.uppercase()) ?: 0
         val userCountryName = Locale("", userCountryNameCode).displayCountry
         userCountry = Country(userCountryName, userCountryPhoneCode, userCountryNameCode)
-        getLengthOfPossbilePhoneNumber(userCountryPhoneCode)
     }
 
-    fun getLengthOfPossbilePhoneNumber(userCountryPhoneCode: Int) {
-        val isoCode = phoneNumberUtil!!.getRegionCodeForCountryCode(userCountryPhoneCode.toInt())
-        val exampleNumber = phoneNumberUtil!!.getExampleNumber(isoCode).nationalNumber.toString()
-        val phoneLength = exampleNumber.length
-        val phoneNumberUtil = PhoneNumberUtil.createInstance(requireContext())
-        phoneNumberUtil.isPossibleNumber("4084440398221", "CN")
-        phoneNumberUtil.getRegionCodeForCountryCode(27)
-        phoneNumberUtil.isValidNumber(phoneNumberUtil.parse("831932", "IN"))
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        // Inflate the layout for this fragment
-        // if user token is present that means phone number has been verified.
         if (OnboardingUtils.hasVerifiedPhoneNumber()) {
             findNavController().navigate(
                 R.id.action_phoneNumberSignupFragment_to_enterUserNameFragment

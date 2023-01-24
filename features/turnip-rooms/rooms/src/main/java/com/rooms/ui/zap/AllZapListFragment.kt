@@ -214,7 +214,7 @@ open class AllZapListFragment : BaseZapFragment() {
 //                    .filter { it.type == "zapback" && it.contentType=="video" }
                     val zapsList = mutableListOf<ZapDetails>()
                     zapsList.addAll(zaps)
-                    (rvZaps.adapter as ZapListAdapter).setFreshZapList(zapsList)
+                    (rvZaps.adapter as ZapListAdapter?)?.setFreshZapList(zapsList)
                     rvZaps.setZapList(zapsList)
                     rvZaps.smoothScrollBy(0, 1)
                 }
@@ -234,7 +234,7 @@ open class AllZapListFragment : BaseZapFragment() {
         homeZapSharedViewModel.zapReactionResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ZapReactionResponse> -> {
-                    (rvZaps.adapter as ZapListAdapter).updateZap(it.data.data)
+                    (rvZaps.adapter as ZapListAdapter?)?.updateZap(it.data.data)
                 }
             }
         }

@@ -65,7 +65,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     val homeZapViewModel: HomeZapSharedViewModel by viewModels()
 
-    private var rvZapLayoutManager: LinearLayoutManager? = null
+    private var rvZapLayoutManager: PreCachingLayoutManager? = null
 
     val allZapListViewMode: HomeAllZapListViewModel by viewModels()
     var itemTouchHelper: ItemTouchHelper? = null
@@ -109,7 +109,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         super.onViewCreated(view, savedInstanceState)
         zapEventTrackerHelper = ZapEventTrackerHelper(requireContext())
         rvZapLayoutManager =
-            LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
+            PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         rvZaps.layoutManager = rvZapLayoutManager
 
         initAdapter()

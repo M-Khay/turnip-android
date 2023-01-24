@@ -129,9 +129,9 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination: Star
         const val FEED_TYPE = "feed_type"
 
         enum class ZapFeedType(val feedType: String) {
-            EXPLORE("Explore feed"),
-            HOME("Friends feed"),
-            PROFILE("Profile page")
+            EXPLORE(feedType = "Explore feed"),
+            HOME(feedType = "Friends feed"),
+            PROFILE(feedType = "Profile page")
         }
 
         enum class StartDestination {

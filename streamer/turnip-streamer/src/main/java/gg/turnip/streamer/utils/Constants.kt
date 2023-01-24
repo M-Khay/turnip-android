@@ -197,7 +197,7 @@ object Constants {
     const val ROOM_PUSHER_CHANNELS = "roomPusherChannel"
 
     // increment this number everytime you want to show onboarding screen/screen's for a new feature.
-    const val NEW_FEATURE_NUMBER = "2"
+    const val NEW_FEATURE_NUMBER = "NEW_FEATURE_NUMBER_3"
     const val NEW_USER = "new_user"
     const val FIREBASE_AUTH = "firebase_token"
     const val SESSION_COUNT = "session_count"

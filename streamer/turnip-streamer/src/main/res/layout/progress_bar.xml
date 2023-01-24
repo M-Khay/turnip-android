@@ -4,6 +4,7 @@
     android:layout_height="match_parent"
     android:gravity="center"
     android:translationZ="2dp"
+    android:id="@+id/progress_bar_continer"
     android:orientation="vertical">
 
     <ProgressBar

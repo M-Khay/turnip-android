@@ -30,7 +30,10 @@ data class MeData(
     val kycStatus : String?,
     val kycDetails : KYCInfo?,
     val firebaseToken : String,
-    val clubs: List<MyClubInfo>
+    val clubs: List<MyClubInfo>,
+    val phoneNumber:String,
+    val phoneNumberRequired:Boolean,
+    var onboarded:Boolean
 )
 
 @Keep

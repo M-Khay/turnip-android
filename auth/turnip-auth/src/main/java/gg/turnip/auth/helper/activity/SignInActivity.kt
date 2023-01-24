@@ -40,6 +40,10 @@ class SignInActivity : Activity(), FbConnectHelper.OnFbSignInListener {
 
     private fun isFaceBookSignIn() = intent?.getStringExtra("type").equals(FB_SIGN_IN)
 
+    // Default value is true, since to keep it backward compatiable when user sign in our app using social login we always create account if it does not exist.
+    // But Not anymore, in the new onboarding. So send it as false if this is the required behaviour.
+    private fun createAccountIfNotExist() = intent.getBooleanExtra(CREATE_ACCOUNT_IF_NOT_EXIST,true)
+
     private fun beginGoogleAuth() {
         // Configure sign-in to request the user's ID, email address, and basic profile. ID and basic profile are included in DEFAULT_SIGN_IN.
         val gso: GoogleSignInOptions = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN).requestEmail().requestProfile()
@@ -86,7 +90,7 @@ class SignInActivity : Activity(), FbConnectHelper.OnFbSignInListener {
         AnalyticsApiImpl.trackOnFirebase(baseContext,"Login",null)
         AnalyticsApiImpl.trackOnFacebook(baseContext, AppEventsConstants.EVENT_NAME_COMPLETED_REGISTRATION)
         mGoogleSignInClient.signOut()
-        setResult(RESULT_OK,getIntentData(account.serverAuthCode, GOOGLE_SIGN_IN))
+        setResult(RESULT_OK,getIntentData(account.serverAuthCode, GOOGLE_SIGN_IN,createAccountIfNotExist()))
         finish()
     }
 
@@ -97,18 +101,20 @@ class SignInActivity : Activity(), FbConnectHelper.OnFbSignInListener {
         const val GOOGLE_SIGN_IN = "google_sign_in"
         const val FB_SIGN_IN = "fb_sign_in"
         const val ACCESS_TOKEN = "access_token"
+        const val CREATE_ACCOUNT_IF_NOT_EXIST = "create_account_if_not_exist"
     }
 
     override fun OnFbSuccess(graphResponse: GraphResponse?, token: AccessToken) {
         Log.d(TAG, "facebook sign in success $token")
-        setResult(RESULT_OK,getIntentData(token.token, FB_SIGN_IN))
+        setResult(RESULT_OK,getIntentData(token.token, FB_SIGN_IN,createAccountIfNotExist()))
         finish()
     }
 
-    private fun getIntentData(token: String?, type : String): Intent {
+    private fun getIntentData(token: String?, type : String,createAccountIfNotExist: Boolean): Intent {
         val intent = Intent()
         intent.putExtra(ACCESS_TOKEN,token)
         intent.putExtra("type",type)
+        intent.putExtra(CREATE_ACCOUNT_IF_NOT_EXIST,createAccountIfNotExist)
         return intent
     }
 

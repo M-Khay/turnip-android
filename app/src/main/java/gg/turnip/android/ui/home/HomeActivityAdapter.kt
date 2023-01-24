@@ -14,7 +14,7 @@ import gg.turnip.streamer.StreamerNavHostFragment
 
 class HomeActivityAdapter(fragmentActivity: FragmentActivity) : FragmentStateAdapter(fragmentActivity) {
 
-    private  val CARD_ITEM_SIZE = 4
+    private  val CARD_ITEM_SIZE = 5
 
     private val zapContainerFragment = lazy { ZapContainerFragment.getInstance(HOME, DEFAULT) }
     private val zapExploreContainerFragment = lazy { ZapContainerFragment.getInstance(EXPLORE,DEFAULT) }

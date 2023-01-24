@@ -34,7 +34,10 @@ class TurnipRemoteConfigs {
 
     private fun fetchActivate() {
         remoteConfig.fetchAndActivate().addOnCompleteListener { isComplete ->
-            Log.d(TAG, "### Firebase Remote config success $isComplete")
+            Log.d(TAG, "### FirebaseRemoteconfig success $isComplete")
+        }
+        remoteConfig.fetchAndActivate().addOnFailureListener { exception ->
+            Log.d(TAG, "### FirebaseRemoteconfig success ${exception.message}")
         }
     }
 

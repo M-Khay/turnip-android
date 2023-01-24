@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/onboarding_container_nav_graph"
+    app:startDestination="@id/phoneNumberSignupFragment">
+    <fragment
+        android:id="@+id/phoneNumberSignupFragment"
+        android:name="gg.turnip.android.ui.onBoarding.PhoneNumberSignupFragment"
+        android:label="fragment_phone_number_signup"
+        tools:layout="@layout/fragment_phone_number_signup" >
+        <action
+            android:id="@+id/action_phoneNumberSignupFragment_to_enterOtpFragment"
+            app:destination="@id/enterOtpFragment" />
+        <action
+            android:id="@+id/action_phoneNumberSignupFragment_to_enterUserNameFragment"
+            app:destination="@id/enterUserNameFragment" />
+        <argument
+            android:name="isLogginIn"
+            app:argType="boolean"
+            android:defaultValue="false" />
+    </fragment>
+    <fragment
+        android:id="@+id/enterOtpFragment"
+        android:name="gg.turnip.android.ui.onBoarding.EnterOtpFragment"
+        android:label="fragment_enter_otp"
+        tools:layout="@layout/fragment_enter_otp" >
+        <action
+            android:id="@+id/action_enterOtpFragment_to_enterUserNameFragment"
+            app:destination="@id/enterUserNameFragment" />
+        <argument
+            android:name="phoneNumber"
+            app:argType="string" />
+        <argument
+            android:name="countryCode"
+            app:argType="string" />
+    </fragment>
+    <fragment
+        android:id="@+id/enterUserNameFragment"
+        android:name="gg.turnip.android.ui.onBoarding.EnterUserNameFragment"
+        android:label="fragment_enter_user_name"
+        tools:layout="@layout/fragment_enter_user_name" >
+        <action
+            android:id="@+id/action_enterUserNameFragment_to_enterUserHandleFragment"
+            app:destination="@id/enterUserHandleFragment" />
+        <action
+            android:id="@+id/action_enterUserNameFragment_to_phoneNumberSignupFragment"
+            app:destination="@id/phoneNumberSignupFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/enterUserHandleFragment"
+        android:name="gg.turnip.android.ui.onBoarding.EnterUserHandleFragment"
+        android:label="fragment_enter_user_handle"
+        tools:layout="@layout/fragment_enter_user_handle" >
+        <action
+            android:id="@+id/action_enterUserHandleFragment_to_addProfilePictureFragment"
+            app:destination="@id/addProfilePictureFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/addProfilePictureFragment"
+        android:name="gg.turnip.android.ui.onBoarding.AddProfilePictureFragment"
+        android:label="AddProfilePictureFragment" />
+</navigation>

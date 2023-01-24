@@ -1,31 +1,25 @@
 package gg.turnip.android.ui.onBoarding
 
-import android.animation.ArgbEvaluator
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import androidx.annotation.ColorRes
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContentProviderCompat.requireContext
 import androidx.core.content.ContextCompat
 import androidx.viewpager.widget.ViewPager
-import com.google.android.gms.tasks.OnSuccessListener
-import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.rd.animation.type.AnimationType
 import gg.turnip.analytics.AnalyticsApiImpl
-import gg.turnip.analytics.Property
 import gg.turnip.android.R
-import gg.turnip.android.`attribution-partner`.AttributionApiImpl
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.util.Constants
 import gg.turnip.streamer.utils.Constants.NEW_FEATURE_NUMBER
 import gg.turnip.streamer.utils.Prefs
-import kotlinx.android.synthetic.main.activity_main.*
-import kotlinx.android.synthetic.main.activity_onboarding.*
+import io.michaelrocks.libphonenumber.android.CountryCodeToRegionCodeMap
+import kotlinx.android.synthetic.main.activity_feature_onboarding.*
 
 
-class OnBoardingActivity : AppCompatActivity() {
+class FeatureOnBoardingActivity : AppCompatActivity() {
 
     companion object {
         const val PAGE_COUNT = 3
@@ -33,21 +27,17 @@ class OnBoardingActivity : AppCompatActivity() {
         const val SCREEN_2 = 2
         const val SCREEN_3 = 3
 
-
         fun isNewFeatureOnboardingRequired(): Boolean = Prefs.getBoolean(NEW_FEATURE_NUMBER)
     }
 
 
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         AnalyticsApiImpl.setScreen(
-            this@OnBoardingActivity, Constants.ON_BOARDING, Constants.PROP_ON_BOARDING_1)
+            this@FeatureOnBoardingActivity, Constants.ON_BOARDING, Constants.PROP_ON_BOARDING_1)
         updateStatusColor(R.color.colorSelected)
-        setContentView(R.layout.activity_onboarding)
+        setContentView(R.layout.activity_feature_onboarding)
         initialise()
-
         btnGetStarted.setOnClickListener {
             Prefs.putBoolean(NEW_FEATURE_NUMBER, false)
             AnalyticsApiImpl.track(
@@ -57,6 +47,7 @@ class OnBoardingActivity : AppCompatActivity() {
             startActivity(Intent(this, HomeActivity::class.java))
             finish()
         }
+
     }
 
     private fun initialise() {
@@ -107,7 +98,7 @@ class OnBoardingActivity : AppCompatActivity() {
                 when (position + 1) {
                     SCREEN_1 -> {
                         AnalyticsApiImpl.setScreen(
-                            this@OnBoardingActivity,
+                            this@FeatureOnBoardingActivity,
                             Constants.ON_BOARDING,
                             Constants.PROP_ON_BOARDING_1
                         )
@@ -117,7 +108,7 @@ class OnBoardingActivity : AppCompatActivity() {
                     }
                     SCREEN_2 -> {
                         AnalyticsApiImpl.setScreen(
-                            this@OnBoardingActivity,
+                            this@FeatureOnBoardingActivity,
                             Constants.ON_BOARDING,
                             Constants.PROP_ON_BOARDING_2
                         )
@@ -127,7 +118,7 @@ class OnBoardingActivity : AppCompatActivity() {
                     }
                     SCREEN_3 -> {
                         AnalyticsApiImpl.setScreen(
-                            this@OnBoardingActivity,
+                            this@FeatureOnBoardingActivity,
                             Constants.ON_BOARDING,
                             Constants.PROP_ON_BOARDING_3
                         )

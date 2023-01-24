@@ -1,0 +1,80 @@
+package gg.turnip.android.util
+
+import gg.turnip.auth.util.AuthUtils
+import gg.turnip.auth.util.Constants
+import gg.turnip.auth.util.Prefs
+
+object OnboardingUtils {
+
+    private var hasRetrivedUserName: Boolean = false
+    private var hasRetrivedUserHandle: Boolean = false
+    private var hasRetrivedOnboardedState: Boolean = false
+
+    fun saveUserOnboardedState(userOnboarded: Boolean) =
+        Prefs.putBoolean(Constants.USER_ONBOARDED, userOnboarded)
+
+    fun getHasUserOnboarded()=  AuthUtils.isUserTokenPresent() && Prefs.getBoolean(Constants.USER_ONBOARDED,true)
+
+    fun saveUserOnboardedName(userName: String) = Prefs.putString(Constants.ENTERED_NAME, userName)
+
+    fun getUserOnboardedNameOnlyOnce(): String? {
+        if (hasRetrivedUserName.not()) {
+            hasRetrivedUserName = true
+            return Prefs.getString(Constants.ENTERED_NAME, "")
+        }
+        return null
+    }
+
+    fun getUserOnboardedName(): String? {
+        return Prefs.getString(Constants.ENTERED_NAME, "")
+    }
+
+    fun saveUserOnboardedHandled(userHandle: String) = Prefs.putString(Constants.ENTERED_HANDLE, userHandle)
+
+    fun getUserOnboardedHandleOnlyOnce(): String? {
+        if (hasRetrivedUserHandle.not()) {
+            hasRetrivedUserHandle = true
+            return Prefs.getString(Constants.ENTERED_HANDLE, "")
+        }
+        return null
+    }
+
+    fun getUserOnboardedHandle(): String? {
+        return Prefs.getString(Constants.ENTERED_HANDLE, "")
+    }
+
+
+    fun saveUserPhoneNumber(phoneNumber: String) =
+        Prefs.putString(Constants.USER_PHONE_NUMER, phoneNumber)
+
+
+    fun getUserPhoneNumber() = Prefs.getString(Constants.USER_PHONE_NUMER, "")
+
+    fun saveHasVerifiedPhoneNumber(){
+        Prefs.putBoolean(Constants.HAS_VERIFIED_PHONE_NUMBER, true)
+    }
+
+    fun hasVerifiedPhoneNumber() =
+        Prefs.getBoolean(Constants.HAS_VERIFIED_PHONE_NUMBER, false)
+
+    fun saveUserOnboardedHandle(userHandle: String) =
+        Prefs.putString(Constants.ENTERED_HANDLE, userHandle)
+
+    fun getUserOnboardedHandle(userHandle: String) = Prefs.getString(Constants.ENTERED_HANDLE, "")
+
+    fun clearOnboardingUtils(){
+        Prefs.remove(Constants.ACCESS_TOKEN)
+        Prefs.remove(Constants.ENTERED_NAME)
+        Prefs.remove(Constants.ENTERED_HANDLE)
+        Prefs.remove(Constants.HAS_VERIFIED_PHONE_NUMBER)
+        hasRetrivedUserName= false
+        hasRetrivedOnboardedState = false
+    }
+
+    fun doesUserNeedsOnboarding(){
+        // 1. When there is not access token.
+        // 2. when user_onboarded flag is not true.
+        //
+    }
+
+}

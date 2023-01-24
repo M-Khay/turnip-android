@@ -3,10 +3,14 @@ package gg.turnip.android.network
 import com.rooms.network.data.zap.EditFeatureRequest
 import gg.turnip.android.network.data.EditFeatureResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
+import gg.turnip.android.network.data.onboarding.*
 import gg.turnip.android.network.data.UserLocationFromIPResponse
 import gg.turnip.android.util.ApiConstant
+import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
+import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
+import retrofit2.http.*
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
@@ -26,10 +30,54 @@ interface ApiService {
         @Body request: EditFeatureRequest
     ): Response<EditFeatureResponse>
 
+    @POST(ApiConstant.GENERATE_OTP)
+    suspend fun generateOtpRequest(
+        @Body request: OtpRequest
+    ): Response<GenerateOtpResponse>
+
+
+    @POST(ApiConstant.RESEND_OTP)
+    suspend fun resendOtpRequest(
+        @Body request: OtpRequest
+    ): Response<ResendOtpResponse>
+
+
+    @POST(ApiConstant.VERIFY_OTP)
+    suspend fun verifyOtp(
+        @Body request: VerifyOtpRequest
+    ): Response<VerifyOtpResponse>
+
+
+    @POST(ApiConstant.ONBOARD_USER)
+    suspend fun onboardUser(
+        @Body request: OnboardUserRequest
+    ): Response<OnboardUserResponse>
+
+   @GET(ApiConstant.CHECK_USER_HANDLE)
+    suspend fun checkUserHandleAvailability(
+       @Query("username") userName: String
+    ): Response<CheckUserHandleResponse>
+
+
+    @PUT
+    suspend fun uploadImage(
+        @Url uploadUrl: String,
+        @Body image: RequestBody
+    ): Response<ResponseBody>
+
+
+    @GET(ApiConstant.GET_UPLOAD_URL)
+    suspend fun getUploadUrl(
+        @Query("mimeType") mimeType : String,
+        @Query("size") size : Long,
+        @Query("reason") reason : String): Response<GetOverlayUrlResponse>
 
     @GET
     suspend fun getUserLocationUsingIPService(
         @Url serviceUrl:String,
     ):Response<UserLocationFromIPResponse>
+
+    @GET(ApiConstant.PRE_BOARD)
+    suspend fun getOnboardingVersionForUser():Response<OnboardingVersionResponse>
 }
 

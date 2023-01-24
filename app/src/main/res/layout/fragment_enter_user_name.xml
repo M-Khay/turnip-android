@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/purple"
+    android:fitsSystemWindows="true"
+    tools:context=".ui.onBoarding.PhoneNumberSignupFragment">
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/back_button"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:src="@drawable/back_button_purple"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="104dp"
+        android:layout_height="wrap_content"
+        android:src="@drawable/enter_name_background_image"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/enter_username_heading"
+        style="@style/Sans14spTextPurple"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/fifty_six_dp"
+        android:layout_marginTop="@dimen/ninety_six_dp"
+        android:layout_marginEnd="@dimen/fifty_six_dp"
+        android:gravity="center"
+        android:text="@string/enteR_user_name_heading"
+        android:textFontWeight="00"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/enter_username_title"
+        style="@style/SansHeavy28spDarkPurple"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/thirty_two_dp"
+        android:layout_marginEnd="@dimen/fifty_six_dp"
+        android:gravity="center"
+        android:lineHeight="32dp"
+        android:minLines="2"
+        android:text="@string/enter_user_name_title"
+        android:textFontWeight="800"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/enter_username_heading" />
+
+    <androidx.appcompat.widget.AppCompatEditText
+        android:id="@+id/enter_username_et"
+        style="@style/SansHeavy28spDarkPurple"
+        android:layout_width="0dp"
+        android:layout_height="49dp"
+        android:layout_marginStart="@dimen/twenty_four_sp"
+        android:layout_marginTop="@dimen/sixty_four_dp"
+        android:layout_marginEnd="@dimen/twenty_four_dp"
+        android:autoSizeTextType="uniform"
+        android:background="@drawable/name_input_field_9"
+        android:gravity="center"
+        android:hint="@string/name_hint_text"
+        android:inputType="textCapWords|textMultiLine"
+        android:maxLength="50"
+        android:maxLines="2"
+        android:minWidth="150dp"
+        android:paddingStart="@dimen/twenty_four_sp"
+        android:paddingTop="@dimen/ten_dp"
+        android:paddingEnd="@dimen/twenty_four_sp"
+        android:paddingBottom="@dimen/ten_dp"
+        android:textColorHint="@color/turnipPurplishhWhite"
+        android:textCursorDrawable="@drawable/color_cursor"
+        android:textFontWeight="800"
+        app:layout_constrainedWidth="true"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/enter_username_title"
+        app:layout_constraintWidth_default="wrap" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/continue_button"
+        style="@style/RubikSemiBold16spMonoPurple"
+        android:layout_width="200dp"
+        android:layout_height="40dp"
+        android:layout_marginBottom="@dimen/sixteen_dp"
+        android:background="@drawable/selector_continue_button_background_purple_border"
+        android:enabled="true"
+        android:gravity="center"
+        android:paddingStart="@dimen/sixty_dp"
+        android:paddingTop="@dimen/eight_dp"
+        android:paddingEnd="@dimen/sixty_dp"
+        android:paddingBottom="@dimen/eight_dp"
+        android:text="@string/continue_text"
+        android:textColor="@drawable/selector_continue_button_text_color_purple"
+        app:layout_constraintBottom_toTopOf="@id/login_flow"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/guideline6"
+        app:layout_constraintVertical_bias="1" />
+
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/login_flow"
+        style="@style/RubikSemiBold12spTurnipGreyDarkest"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="@dimen/sixteen_dp"
+        android:layout_marginBottom="@dimen/twenty_four_dp"
+        android:gravity="center"
+        android:padding="@dimen/four_dp"
+        android:text="@string/existing_user_text"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/enter_username_et"
+        app:layout_constraintVertical_bias="1" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideline6"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/twenty_four_dp"
+        app:layout_constraintTop_toBottomOf="@id/enter_username_et"
+        android:orientation="horizontal"
+         />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

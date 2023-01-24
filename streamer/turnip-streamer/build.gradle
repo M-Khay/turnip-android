@@ -52,6 +52,7 @@ dependencies {
     kapt("com.squareup.moshi:moshi-kotlin-codegen:1.13.0")
 
     implementation project(':streamer:turnip-streamer-api')
+    implementation project(':core:turnip-app-api')
     implementation project(':core:rtmp')
     implementation project(':auth:turnip-auth')
     implementation project(':core:turnip-realtime')

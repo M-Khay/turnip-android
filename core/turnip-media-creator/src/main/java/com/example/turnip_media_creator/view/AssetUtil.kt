@@ -1,5 +1,6 @@
 package com.example.turnip_media_creator.view
 
+import android.content.Context
 import android.net.Uri
 import android.os.Environment
 import com.example.turnip_media_creator.R
@@ -35,14 +36,14 @@ object AssetUtil {
         return files
     }
 
-    fun getAllReactsDownloaded(): Array<File>? {
-        val path: String = getZapReactionDirectory()
-        val directory = File(path)
-        val files: Array<File>? = directory?.listFiles()
-        return files
+    fun getAllReactsDownloaded(context: Context): Array<File>? {
+        val directory = getZapReactionDirectory(context)
+        return directory?.listFiles()
     }
 
-    private fun getZapReactionDirectory(): String = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).toString()
+    fun stickersPath() = Environment.DIRECTORY_DCIM + File.separator + "Turnip_Zap_Reactions"
+
+    private fun getZapReactionDirectory(context: Context): File? = context.filesDir
 
     fun getZapOverlayDirectory() =
         Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + "Turnip_Zap_Overlays")

@@ -13,6 +13,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import com.example.rooms_ui.R
+import com.example.turnip_media_creator.view.AssetUtil.stickersPath
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.ResponseHandler
@@ -79,7 +80,6 @@ class ZapReactionDownloadWorker(
     suspend fun downloadAndSaveFile(fileUrl: String) {
         fileUrl.let {
             try {
-                Log.d(TAG, "download reaction")
                 ResponseHandler(apiClient.downloadFile(it.split("?")[0])).handleResponse(
                     appContext
                 )?.let {
@@ -93,23 +93,27 @@ class ZapReactionDownloadWorker(
 
     private fun saveFile(input: ByteArray) {
         val fileName = "$tag.json"
-        val outputStream = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-            val directory = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-            val file = File(directory, fileName)
-            FileOutputStream(file)
-        } else {
-            val resolver = appContext.contentResolver
-            val contentValues = ContentValues().apply {
-                put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
-                put(MediaStore.MediaColumns.MIME_TYPE, "application/json")
-                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
-            }
-            resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, contentValues)?.let {
-                resolver.openOutputStream(it)
-            }
-        }
-        outputStream?.use { stream ->
-            stream.write(input)
+//        val outputStream = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+//            val directory = applicationContext.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+//            val file = File(directory, fileName)
+//            FileOutputStream(file)
+//        } else {
+//            val resolver = appContext.contentResolver
+//            val contentValues = ContentValues().apply {
+//                put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
+//                put(MediaStore.MediaColumns.MIME_TYPE, "application/json")
+//                put(MediaStore.MediaColumns.RELATIVE_PATH, applicationContext.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)!!.path)
+//            }
+//            resolver.insert(MediaStore.Downloads.INTERNAL_CONTENT_URI, contentValues)?.let {
+//                resolver.openOutputStream(it)
+//            }
+//        }
+//        outputStream?.use { stream ->
+//            stream.write(input)
+//        }
+        val file = File(appContext.filesDir, fileName)
+        appContext.openFileOutput(file.name, Context.MODE_PRIVATE).use {
+            it.write(input)
         }
 
         scope.launch {

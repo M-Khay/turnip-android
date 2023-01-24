@@ -113,22 +113,25 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding,val reactionList:
 
             override fun onPageSelected(position: Int) {
                 Log.d(TAG, "onPageSelected: $position")
+
+                if (position == 0) {
+                    zapBackDetails?.let {
+                        pageChangeClickListener?.onZapFocusChanged(positionInView,position,it,rootView.pagerAdapter!!.count)
+                    }
+                } else if (zapBackDetails?.parents != null && (position <= (zapBackDetails!!.parents?.size
+                        ?: 0))
+                ) {
+                    zapBackDetails?.parents?.get(position-1)?.let {
+                        pageChangeClickListener?.onZapFocusChanged(positionInView,position,it,rootView.pagerAdapter!!.count)
+                    }
+                }
+                //fire event then change item
                 lastSelectedItem = position
                 if(position==0){
                     emojiReactionListView?.setReactionList(zapBackDetails?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
                 }else{
                     var finalPosition = position - 1
                     emojiReactionListView?.setReactionList(zapBackDetails?.parents?.get(finalPosition)?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
-                }
-
-                if (position == 0) {
-                    zapBackDetails?.let {
-                        pageChangeClickListener?.onZapFocusChanged(position,positionInView,it)
-                    }
-                } else if (zapBackDetails?.parents != null  && (position <= zapBackDetails!!.parents.size) ) {
-                    zapBackDetails?.parents?.get(position-1)?.let {
-                        pageChangeClickListener?.onZapFocusChanged(position,positionInView,it)
-                    }
                 }
 
             }
@@ -187,6 +190,12 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding,val reactionList:
         return rootView.getCurrentlyFocusedZapOnCorousal()
     }
 
+    fun getZapChainLength() : Int = rootView.pagerAdapter?.count ?: 1
+
+    fun getItemXPosition(): Int {
+        return lastSelectedItem
+    }
+
 
     override fun updateReactionList(zapDetails: ZapDetails){
         this.zapBackDetails = zapDetails as ZapBackDetails
@@ -198,6 +207,8 @@ class TurnipZapBackViewHolder(viewDataBinding: ViewDataBinding,val reactionList:
             emojiReactionListView?.setReactionList(zapDetails.parents?.get(finalPosition)?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
         }
     }
+
+
 
     companion object {
         const val TAG = "TurnipZapBackViewHolder"

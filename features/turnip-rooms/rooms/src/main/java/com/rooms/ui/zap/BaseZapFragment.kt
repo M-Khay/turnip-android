@@ -14,7 +14,6 @@ import com.example.turnip_media_creator.api.MediaCreatorAPI
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
 import com.example.turnip_media_creator.view.AssetUtil.getAllOverlaysDownloaded
-import com.example.turnip_media_creator.view.AssetUtil.getAllReactsDownloaded
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.ZapDetails
@@ -23,6 +22,7 @@ import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.worker.ImageAssetDownloadWorker
 import com.rooms.worker.ZapReactionDownloadWorker
+import gg.turnip.analytics.MixpanelLogger
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Success
@@ -49,6 +49,7 @@ open class BaseZapFragment : BaseNavFragment() {
                    Log.d(TAG, "uri: $uri")
                    uri?.let {
                        homeZapSharedViewModel.startZapUploadJob(uri,this.viewLifecycleOwner,selectedZapId)
+                       logZapCreationCompleted()
                        selectedZapId = null
                    }
                 }
@@ -67,8 +68,6 @@ open class BaseZapFragment : BaseNavFragment() {
     override fun onStart() {
         super.onStart()
         fetchStickersOverlays()
-        val reacts = getAllReactsDownloaded()
-        Log.d(TAG, "onStart: $reacts")
     }
 
      fun fetchStickersOverlays() {
@@ -174,6 +173,7 @@ open class BaseZapFragment : BaseNavFragment() {
 
     fun launchZapMediaCreator() {
         if (isMediaPermissionGranted()) {
+            logAddZapClick()
             TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)
                 ?.launchZapMediaCreator(
                     intentLauncher,
@@ -181,6 +181,17 @@ open class BaseZapFragment : BaseNavFragment() {
                     overlays ?: emptyList(),
                     requireActivity()
                 )
+        }
+    }
+
+    var zapCreationStartTime : Long?= null
+    private fun logAddZapClick() {
+        zapCreationStartTime = System.currentTimeMillis()
+    }
+
+    private fun logZapCreationCompleted() {
+        selectedZapId?.let {
+            ZapEventTrackerHelper(requireContext()).trackClickPostZap(it,zapCreationStartTime)
         }
     }
 

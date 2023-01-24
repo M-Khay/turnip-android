@@ -8,7 +8,7 @@ import androidx.room.Query
 @Dao
 interface ZapReactionsDao {
 
-    @Query("Select * FROM $REACTIONS_TABLE")
+    @Query("Select * FROM $REACTIONS_TABLE WHERE downloaded = ${true}")
     suspend fun getAll() : List<ZapReactionItem>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

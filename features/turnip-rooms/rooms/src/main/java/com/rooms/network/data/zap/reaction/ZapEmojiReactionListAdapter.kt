@@ -1,5 +1,6 @@
 package com.rooms.network.data.zap.reaction
 
+import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -15,7 +16,7 @@ import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
 import gg.turnip.chat.ui.viewholder.BaseViewHolder
 import java.util.ArrayList
 
-class ZapEmojiReactionListAdapter :
+class ZapEmojiReactionListAdapter(val context: Context) :
     BaseAdapter<TopZapReactions?, BaseViewHolder<TopZapReactions?>?>() {
     private val reactionList: MutableList<TopZapReactions> = ArrayList()
     private var emojiReactionClickListener: OnItemClickListener<String>? = null
@@ -86,7 +87,6 @@ class ZapEmojiReactionListAdapter :
         when (type) {
             VIEW_EMOJI_REACTION_MORE -> {
                 holder.itemView.setOnClickListener { v: View? ->
-                    zapEventTrackerHelper!!.trackClickAddZapReaction()
                     val reactionPosition = holder.adapterPosition
                     if (reactionPosition != RecyclerView.NO_POSITION && moreReactionsButtonClickListener != null) {
                         moreReactionsButtonClickListener!!.onClick(v)

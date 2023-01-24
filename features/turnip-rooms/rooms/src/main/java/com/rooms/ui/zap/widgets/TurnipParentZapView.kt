@@ -28,6 +28,7 @@ import com.google.firebase.database.DataSnapshot
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
+import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.ZapContentType
 import com.rooms.util.DateTimeUtil
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
@@ -49,8 +50,6 @@ class TurnipParentZapView @JvmOverloads constructor(
     private val binding: TpParentZapViewBinding
     private var parentZapDetails: ParentZapDetails? = null
     private var originalZapVideoPlayer: SimpleExoPlayer? = null
-    private var layoutManager: GridLayoutManager? = null
-    private val ALL_REACTION_LIST_MAX_SPAN_SIZE = 4
     private var zapReactionClickListener: OnItemClickListener<String>? = null
 
     val originalPlayerEventListener = object : Player.EventListener {
@@ -276,10 +275,12 @@ class TurnipParentZapView @JvmOverloads constructor(
         if (binding.rvAllEmojiReactionList.visibility == View.VISIBLE) {
             binding.rvAllEmojiReactionList.visibility = View.GONE
             binding.rvAllEmojiReactionListBackground.visibility = View.GONE
-
         } else {
+            parentZapDetails?.parentZapDetails?.let {
+                ZapEventTrackerHelper(context).trackClickAddZapReaction(it,"",verticalScrollbarPosition, 1,1)
+            }
             val allReactions =
-                ZapReactionUtil.getZapReactionsList(reactionList)
+                ZapReactionUtil.getZapReactionsList(reactionList,context)
             val zapReactions = ZapReactions()
             zapReactions.count = allReactions.size
             zapReactions.allReactions = allReactions
@@ -290,6 +291,9 @@ class TurnipParentZapView @JvmOverloads constructor(
             binding.rvAllEmojiReactionListBackground.visibility = View.VISIBLE
             binding.rvAllEmojiReactionList.setEmojiReactionClickListener(reactionClickListener)
             binding.rvAllEmojiReactionList.setReactionViewType(EmojiReactionListAdapter.VIEW_ZAP_ALL_EMOJI_REACTION)
+            parentZapDetails?.parentZapDetails?.let {
+                ZapEventTrackerHelper(context).trackClickAddZapReaction(it,"",verticalScrollbarPosition,1,1)
+            }
         }
     }
 
@@ -306,7 +310,7 @@ class TurnipParentZapView @JvmOverloads constructor(
         position: Int,
         reactionList: List<ZapReactionItem>
     ) {
-        val zapReactionInfo : ZapReactionInfo? = ZapReactionUtil.getZapReactionsList(reactionList).firstOrNull{it.reactionId == reactionId}
+        val zapReactionInfo : ZapReactionInfo? = ZapReactionUtil.getZapReactionsList(reactionList,context).firstOrNull{it.reactionId == reactionId}
         zapReactionInfo?.let {
             binding.reactionLottieAnimationView.setAnimation(zapReactionInfo.reactionAnimationResource,null)
             binding.reactionLottieAnimationView.visibility = View.VISIBLE

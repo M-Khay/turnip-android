@@ -50,6 +50,7 @@ class UploadZapWorker(
     var contentType: String? = null
     var fileUri: String? = null
     var zapId: String? = null
+    var startTimestamp : Long? = null
 
     private lateinit var repository: ApiClient
     private val scope = CoroutineScope(coroutineContext)
@@ -106,6 +107,7 @@ class UploadZapWorker(
     ): Result {
         Log.d(TAG, "getUploadUrlForZap: ")
         try {
+            startTimestamp = System.currentTimeMillis()
             postUploadStatus(0)
             zapBackUploadRequest?.let {
                 val response = ResponseHandler(
@@ -173,10 +175,6 @@ class UploadZapWorker(
         ).handleResponse(context)
         if (zapBackResponse is PostZapBackResponse) {
             val zapBackDetails = zapBackResponse.data as ZapBackDetails
-            zapEventTrackerHelper?.trackPostNewZap(
-                zapBackDetails._id,
-                ZapType.ZAPBACK.toString(), zapBackDetails.parentZapId
-            )
             zapId = zapBackDetails._id
             postUploadStatus(FETCH_URL_WEIGHTAGE)
             return Result.success()
@@ -199,7 +197,6 @@ class UploadZapWorker(
             )
         ).handleResponse(context)
         if (postZapResponse is PostNewZapResponse) {
-            zapEventTrackerHelper?.trackPostNewZap(postZapResponse.data._id, ZapType.ORIGINAL.toString(), null)
             zapId = postZapResponse.data._id
             return Result.success()
         } else {
@@ -249,6 +246,10 @@ class UploadZapWorker(
 
                 })
         )
+        startTimestamp?.let {
+            zapEventTrackerHelper?.trackPostNewZap(zapId ?: "",System.currentTimeMillis() - it)
+        }
+
         return if (success) Result.success(workDataOf( POSTED_ZAP_ID to zapId)) else getFailureResultData()
     }
 

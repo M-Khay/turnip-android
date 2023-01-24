@@ -78,7 +78,7 @@ class TurnipFCMService : FirebaseMessagingService() {
             val title = message.data["title"]
             val body = message.data["description"]
             val action = message.data["action"]
-            val deeplink = message.data["deepLink"] ?: message.data["zapId"] ?: message.data["profileId"] ?: ""
+            val deeplink =  message.data["zapId"] ?: message.data["deepLink"] ?: message.data["profileId"] ?: ""
             val replyToMessageId = message.data["messageId"]
 
             AnalyticsApiImpl.trackOnFirebase(applicationContext,Constants.TRACK_PN_RECEIVED, listOf(

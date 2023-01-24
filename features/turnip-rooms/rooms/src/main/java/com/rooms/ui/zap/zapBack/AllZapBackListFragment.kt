@@ -20,6 +20,7 @@ import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.*
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
+import com.rooms.util.Analytics.TRACK_ZAP_DETAIL
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.rvZaps
@@ -177,8 +178,14 @@ class AllZapBackListFragment : BaseZapFragment() {
         }
     }
 
-    val zapBackClickListener = object : OnItemClickListener<ZapDetails> {
-        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+    val zapBackClickListener = object : OnZapClickListener<ZapDetails> {
+        override fun onItemClick(
+            view: View?,
+            position: Int,
+            data: ZapDetails,
+            xPosition: Int,
+            chainLength: Int
+        ) {
             // get upload Urls
             // after getting uploadUrls upload Images on them
             // after that create PostZapBackRequest and call method in view model.
@@ -193,7 +200,7 @@ class AllZapBackListFragment : BaseZapFragment() {
 //            rvZaps.scrollToPosition(0)
 
 //            selectedZapId = data._id
-            zapEventTrackerHelper?.trackAddZapBack(data, "zap_page", position)
+            zapEventTrackerHelper?.trackAddZapBack(data, "zap_page", position,xPosition,chainLength)
             selectedZapId = data._id
             launchZapMediaCreator()
         }
@@ -220,14 +227,18 @@ class AllZapBackListFragment : BaseZapFragment() {
             view: View?,
             position: Int,
             data: ZapDetails,
-            reaction: ZapReactionItem?
+            reaction: ZapReactionItem?,
+            xPosition: Int,
+            chainLength: Int
         ) {
             if (reaction != null && data.reactions?.userReaction?.reactionId != reaction.id) {
                 zapEventTrackerHelper?.trackAddZapReaction(
                     data,
                    "zap_page",
                     position,
-                    reaction.tag
+                    reaction.tag,
+                    xPosition,
+                    chainLength
                 )
                 homeZapSharedViewModel.postZapReaction(data._id, reaction.id,reaction.thumbnailUrl)
             } else {
@@ -241,7 +252,9 @@ class AllZapBackListFragment : BaseZapFragment() {
             view: View?,
             position: Int,
             data: ZapDetails,
-            reaction: ZapReactionItem?
+            reaction: ZapReactionItem?,
+            xPosition: Int,
+            chainLength: Int
         ) {
             selectedZapId = data._id
             homeZapSharedViewModel.getAllReactionsOnZap(data._id)
@@ -249,6 +262,8 @@ class AllZapBackListFragment : BaseZapFragment() {
                 data,
                 "zap_page",
                 position,
+                xPosition,
+                chainLength
             )
         }
     }
@@ -264,6 +279,10 @@ class AllZapBackListFragment : BaseZapFragment() {
         findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to profileId))
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+        ZapEventTrackerHelper(context).trackViewZapDetails(arguments.zapId,System.currentTimeMillis() - createTimestamp!!)
+    }
 
 
     companion object {

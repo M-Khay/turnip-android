@@ -51,6 +51,7 @@ import com.rooms.ui.onboarding.ShowFeatureCoachmark
 import com.rooms.ui.room.polls.PollBottomsheetViewModel
 import com.rooms.ui.room.polls.PollSelectionListener
 import com.rooms.ui.signInDialog.SignInDialogFragment
+import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.util.*
 import com.rooms.util.Analytics.DRAW_ANNOUNCEMENT
 import com.rooms.util.Analytics.OPEN_ANNOUNCEMENT
@@ -1062,6 +1063,11 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         CreateNewClubDialogFragment.newInstance(true, null).show(
             childFragmentManager, tag
         )
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        ZapEventTrackerHelper(context).trackViewClubPage(createTimestamp)
     }
 
 }

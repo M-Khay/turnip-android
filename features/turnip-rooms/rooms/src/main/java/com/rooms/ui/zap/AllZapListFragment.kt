@@ -24,6 +24,7 @@ import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType.PROF
 import com.rooms.ui.zap.adapter.*
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
+import com.rooms.util.Analytics.TRACK_ZAP_DETAIL
 import com.rooms.util.enforceSingleScrollDirection
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.Failed
@@ -129,15 +130,19 @@ open class AllZapListFragment : BaseZapFragment() {
             view: View?,
             position: Int,
             data: ZapDetails,
-            reaction: ZapReactionItem?
-        ) {
+            reaction: ZapReactionItem?,
+            xPosition: Int,
+            chainLength: Int
+            ) {
             if (reaction != null && data.reactions?.userReaction?.reactionId != reaction.id) {
 
                 zapEventTrackerHelper?.trackAddZapReaction(
                     data,
                     getFeedType().toString(),
                     position,
-                    reaction.tag
+                    reaction.tag,
+                    xPosition,
+                    chainLength
                 )
                 homeZapSharedViewModel.postZapReaction(data._id, reaction.id, reaction.thumbnailUrl)
             } else {
@@ -151,7 +156,9 @@ open class AllZapListFragment : BaseZapFragment() {
             view: View?,
             position: Int,
             data: ZapDetails,
-            reaction: ZapReactionItem?
+            reaction: ZapReactionItem?,
+            xPosition: Int,
+            chainLength: Int
         ) {
             selectedZapId = data._id
             homeZapSharedViewModel.getAllReactionsOnZap(data._id)
@@ -159,6 +166,8 @@ open class AllZapListFragment : BaseZapFragment() {
                 data,
                 getFeedType().toString(),
                 position,
+                xPosition,
+                chainLength
             )
         }
     }
@@ -169,8 +178,14 @@ open class AllZapListFragment : BaseZapFragment() {
         }
     }
 
-    private val zapBackClickListener = object : OnItemClickListener<ZapDetails> {
-        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+    private val zapBackClickListener = object : OnZapClickListener<ZapDetails> {
+        override fun onItemClick(
+            view: View?,
+            position: Int,
+            data: ZapDetails,
+            xPosition: Int,
+            chainLength: Int
+        ) {
             val userUpdatedZap = ZapBackDetails()
 //            userUpdatedZap.parentZapId = data
 //            userUpdatedZap.clubId = data.clubId
@@ -179,7 +194,7 @@ open class AllZapListFragment : BaseZapFragment() {
 //            userUpdatedZap.userId = Prefs.getString(USER_ID)
 //            (rvZaps.adapter as ZapListAdapter).addNewZap(userUpdatedZap)
 //            rvZaps.scrollToPosition(0)
-            zapEventTrackerHelper?.trackAddZapBack(data, getFeedType().toString(), position)
+            zapEventTrackerHelper?.trackAddZapBack(data, getFeedType().toString(), position,xPosition,chainLength)
             selectedZapId = data._id
             launchZapMediaCreator()
 
@@ -199,11 +214,10 @@ open class AllZapListFragment : BaseZapFragment() {
                     zaps?.let {
                         val zapsList = mutableListOf<ZapDetails>()
                         zapsList.addAll(zaps)
-                        zapEventTrackerHelper?.trackOpenProfileFeed()
+                        zapEventTrackerHelper?.trackOpenProfileFeed(createTimestamp,clubDetails?._id?:"")
                         (rvZaps.adapter as ZapListAdapter).setFreshZapList(zapsList)
                         rvZaps.setZapList(zapsList)
                     }
-
                 }
             }
         }
@@ -221,7 +235,7 @@ open class AllZapListFragment : BaseZapFragment() {
         homeZapSharedViewModel.zapReactionResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ZapReactionResponse> -> {
-                    (rvZaps.adapter as ZapListAdapter).updateZap(it.data.data)
+                    (rvZaps.adapter as ZapListAdapter?)?.updateZap(it.data.data)
                 }
             }
         }
@@ -282,6 +296,10 @@ open class AllZapListFragment : BaseZapFragment() {
 
     private fun getFeedType(): ZapContainerFragment.Companion.ZapFeedType? {
         return PROFILE
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
     }
 
 

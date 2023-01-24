@@ -18,7 +18,7 @@ import com.rooms.ui.zap.viewHolder.ZapViewHolderFactory
 
 class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : List<ZapReactionItem>) : RecyclerView.Adapter<ZapBaseViewHolder>() {
 
-    private var zapBackClickListener: OnItemClickListener<ZapDetails>? = null
+    private var zapBackClickListener: OnZapClickListener<ZapDetails>? = null
     private var viewOriginalZapListener: OnItemClickListener<ZapDetails>? = null
     private var viewZapBackClickListener: OnItemClickListener<ZapDetails>? = null
     private var viewZapOptionsClickListener: OnItemClickListener<ZapDetails>? = null
@@ -56,6 +56,7 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
                 }
             }
         }
+        Log.d(TAG, "onCreateViewHolder: $reactionList")
         return viewHolderOriginal
     }
 
@@ -72,14 +73,17 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
                         zapBackClickListener?.onItemClick(
                             view,
                             zapPosition,
-                            viewHolderOriginal.getCurrentlyFocusedZapOnCorousal()!!
+                            viewHolderOriginal.getCurrentlyFocusedZapOnCorousal()!!,
+                            viewHolderOriginal.getItemXPosition(),
+                            viewHolderOriginal.getZapChainLength()
                         )
                     }else{
-
                         zapBackClickListener?.onItemClick(
                             view,
                             zapPosition,
-                            getItem(zapPosition)
+                            getItem(zapPosition),
+                            1,
+                            1
                         )
                     }
                 }
@@ -174,6 +178,8 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
                                         reactionPosition,
                                         holderOriginal.getCurrentlyFocusedZapOnCorousal()!!,
                                         reactionList.firstOrNull { it.id == reactionKey},
+                                        holderOriginal.getItemXPosition(),
+                                        holderOriginal.getZapChainLength()
                                     )
                                 } else {
                                     this.zapReactionClickListener?.onZapReactionClick(
@@ -181,6 +187,8 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
                                         reactionPosition,
                                         getItem(zapPosition),
                                         reactionList.firstOrNull { it.id == reactionKey},
+                                        1,
+                                        1
                                     )
                                 }
                             }
@@ -198,14 +206,18 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
                                     view,
                                     reactionPosition,
                                     holderOriginal.getCurrentlyFocusedZapOnCorousal()!!,
-                                    reactionList.firstOrNull { it.id == reactionKey}!!
+                                    reactionList.firstOrNull { it.id == reactionKey}!!,
+                                    holderOriginal.getItemXPosition(),
+                                    holderOriginal.getZapChainLength()
                                 )
                             } else {
                                 this.zapReactionClickListener?.onZapReactionClick(
                                     view,
                                     reactionPosition,
                                     getItem(zapPosition),
-                                    reactionList.firstOrNull { it.id == reactionKey}
+                                    reactionList.firstOrNull { it.id == reactionKey},
+                                    1,
+                                    1
                                 )
                             }
                         }
@@ -220,14 +232,18 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
                                     view,
                                     -1,
                                     holderOriginal.getCurrentlyFocusedZapOnCorousal()!!,
-                                    null
+                                    null,
+                                    holderOriginal.getItemXPosition(),
+                                    holderOriginal.getZapChainLength()
                                 )
                             } else {
                                 this.zapReactionCountClickListener?.onZapReactionClick(
                                     view,
                                     -1,
                                     getItem(zapPosition),
-                                    null
+                                    null,
+                                    1,
+                                    1
                                 )
                             }
                         }
@@ -238,15 +254,19 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
                                 this.zapReactionCountClickListener?.onZapReactionClick(
                                     view,
                                     reactionPosition,
-                                    (holderOriginal as TurnipZapBackViewHolder).getCurrentlyFocusedZapOnCorousal()!!,
-                                    reactionList.firstOrNull { it.id == reactionKey}
+                                    holderOriginal.getCurrentlyFocusedZapOnCorousal()!!,
+                                    reactionList.firstOrNull { it.id == reactionKey},
+                                    holderOriginal.getItemXPosition(),
+                                    holderOriginal.getZapChainLength()
                                 )
                             } else {
                                 this.zapReactionCountClickListener?.onZapReactionClick(
                                     view,
                                     reactionPosition,
                                     getItem(zapPosition),
-                                    reactionList.firstOrNull { it.id == reactionKey}
+                                    reactionList.firstOrNull { it.id == reactionKey},
+                                    1,
+                                    1
                                 )
                             }
                         }
@@ -279,6 +299,7 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
     }
 
     fun updateReactionList(reactions : List<ZapReactionItem>) {
+        Log.d(TAG, "updateReactionList: $reactions")
         this.reactionList = reactions
         notifyDataSetChanged()
     }
@@ -304,7 +325,7 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
                         zapList.elementAt(index).reactions = zap.reactions
                         notifyItemChanged(index)
                     }
-                    item.parents.forEachIndexed { innerIndex, innerItem ->
+                    item.parents?.forEachIndexed { innerIndex, innerItem ->
                         if (innerItem._id == zap._id) {
                             innerItem.reactions = zap.reactions
                             notifyItemChanged(index)
@@ -322,7 +343,7 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
                     item.reactions = zap.reactions
                     notifyItemChanged(index, VIEW_UPDATE_TPYE.REACTIONS_ON_ZAP_BACK)
                 }
-                item.parents.forEachIndexed { innerIndex, innerItem ->
+                item.parents?.forEachIndexed { innerIndex, innerItem ->
                     if (innerItem._id == zap._id) {
                         innerItem.reactions = zap.reactions
                         notifyItemChanged(index, VIEW_UPDATE_TPYE.REACTIONS_ON_ZAP_BACK)
@@ -346,7 +367,7 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
         return zapList.elementAt(position)
     }
 
-    fun setOnZapBackClickListener(zapBackClickListener: OnItemClickListener<ZapDetails>) {
+    fun setOnZapBackClickListener(zapBackClickListener: OnZapClickListener<ZapDetails>) {
         this.zapBackClickListener = zapBackClickListener
     }
 
@@ -407,8 +428,8 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
     fun removeDuplicateForId(id: String, yPosition: Int) {
         try {
             val index = zapList.indexOfFirst { it._id == id }
-            Log.d(TAG, "removeDuplicateForId: $index")
-            if (index != -1 && index != yPosition + 1) {
+            Log.d(TAG, "removeDuplicateForId: index :$index Y:$yPosition")
+            if (index != -1 && index > yPosition + 1) {
                 zapList.removeAt(index)
                 notifyItemRemoved(index)
             }
@@ -433,6 +454,10 @@ interface OnItemClickListener<T> {
     fun onItemClick(view: View?, position: Int, data: T)
 }
 
+interface OnZapClickListener<T> {
+    fun onItemClick(view: View?, position: Int, data: T, xPosition: Int,  chainLength: Int)
+}
+
 interface OnZapReactionClickListener<T> {
     /**
      * Called when a reaction has been clicked.
@@ -441,11 +466,11 @@ interface OnZapReactionClickListener<T> {
      * @param position The position that was clicked.
      * @param data The data that was clicked.
      */
-    fun onZapReactionClick(view: View?, position: Int, data: T, reaction: ZapReactionItem?)
+    fun onZapReactionClick(view: View?, position: Int, data: T, reaction: ZapReactionItem?, xPosition: Int,  chainLength: Int)
 }
 
 interface OnZapScrollListener<T> {
-    fun onZapFocusChanged(yPosition : Int, xPosition : Int, data : T)
+    fun onZapFocusChanged(yPosition : Int, xPosition : Int, data : T,chainLength : Int)
 }
 
 enum class VIEW_UPDATE_TPYE {

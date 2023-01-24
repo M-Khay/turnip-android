@@ -32,6 +32,7 @@ import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.views.carousel.CoverFlow
+import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.DateTimeUtil
 import com.rooms.util.ZapReactionUtil
@@ -62,7 +63,8 @@ class TurnipZapbackView @JvmOverloads constructor(
     private var originalZapVideoPlayer: SimpleExoPlayer? = null
     private var zapBackVideoPlayer: SimpleExoPlayer? = null
     private var selectedZapView: Int = 0
-    private var pagerAdapter: MyFragmentPagerAdapter? = null
+
+    var pagerAdapter: MyFragmentPagerAdapter? = null
     private var zapBackDetails: ZapBackDetails? = null
 
     private val binding: TurnipZapBackViewBinding = DataBindingUtil.inflate(
@@ -348,8 +350,12 @@ class TurnipZapbackView @JvmOverloads constructor(
             binding.rvAllEmojiReactionList.visibility = View.GONE
             binding.allReactionListContainer.visibility = View.GONE
         } else {
+            zapBackDetails?.parentZapDetails?.let {
+                ZapEventTrackerHelper(context).trackClickAddZapReaction(it,"",verticalScrollbarPosition,selectedZapView,
+                    pagerAdapter?.count?: (selectedZapView + 1))
+            }
             val allReactions =
-                ZapReactionUtil.getZapReactionsList(reactionList)
+                ZapReactionUtil.getZapReactionsList(reactionList,context)
             val zapReactions = ZapReactions()
             zapReactions.count = allReactions.size
             zapReactions.allReactions = allReactions
@@ -379,7 +385,7 @@ class TurnipZapbackView @JvmOverloads constructor(
         position: Int,
         reactionList: List<ZapReactionItem>,
     ) {
-        val zapReactionInfo : ZapReactionInfo? = ZapReactionUtil.getZapReactionsList(reactionList).firstOrNull{it.reactionId == reactionId}
+        val zapReactionInfo : ZapReactionInfo? = ZapReactionUtil.getZapReactionsList(reactionList,context).firstOrNull{it.reactionId == reactionId}
         zapReactionInfo?.let {
             binding.reactionLottieAnimationView.visibility = View.VISIBLE
             binding.reactionLottieAnimationView.setAnimation(zapReactionInfo.reactionAnimationResource, null)
@@ -517,13 +523,13 @@ class TurnipZapbackView @JvmOverloads constructor(
                     )
                 }
                 else -> {
-                    if (zapBackDetails.parents[finalPosition].deleted == false) {
-                        Glide.with(mContext).load(zapBackDetails.parents[finalPosition].fileUrl)
+                    if (zapBackDetails.parents!![finalPosition].deleted == false) {
+                        Glide.with(mContext).load(zapBackDetails.parents!![finalPosition].fileUrl)
                             .transform(RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS))
                             .diskCacheStrategy(DiskCacheStrategy.ALL)
                             .thumbnail(
                                 Glide.with(mContext)
-                                    .load(zapBackDetails.parents[finalPosition].fileThumbnailUrl)
+                                    .load(zapBackDetails.parents!![finalPosition].fileThumbnailUrl)
                                     .priority(Priority.IMMEDIATE)
                                     .transform(
                                         BlurTransformation(25),
@@ -532,7 +538,7 @@ class TurnipZapbackView @JvmOverloads constructor(
                                     )
                             )
                             .into(layout.ImageZapBackView)
-                        if (zapBackDetails.parents[finalPosition].zapBackCount!! > 0) {
+                        if (zapBackDetails.parents!![finalPosition].zapBackCount!! > 0) {
                             layout.zapBackCount.visibility = View.VISIBLE
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                                 layout.zapBackCount.setTextAppearance(R.style.Rubik14spWhiteNormal)
@@ -540,7 +546,7 @@ class TurnipZapbackView @JvmOverloads constructor(
                             layout.zapBackCount.text =
                                 mContext.resources.getString(
                                     R.string.zapping_this_text,
-                                    zapBackDetails.parents[finalPosition].zapBackCount
+                                    zapBackDetails.parents!![finalPosition].zapBackCount
                                 )
 
                             layout.zapBackCount.setCompoundDrawablesWithIntrinsicBounds(
@@ -567,14 +573,14 @@ class TurnipZapbackView @JvmOverloads constructor(
                             .transform(RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS))
                             .into(layout.ImageZapBackView)
                     }
-                    layout.name.text = "${zapBackDetails.parents[finalPosition].userUsername}"
+                    layout.name.text = "${zapBackDetails.parents!![finalPosition].userUsername}"
                     layout.date.text =
-                        DateTimeUtil.getFormattedDateAndTimeAsHoursAgo(zapBackDetails.parents[finalPosition].timestamp)
+                        DateTimeUtil.getFormattedDateAndTimeAsHoursAgo(zapBackDetails.parents!![finalPosition].timestamp)
                     Glide.with(mContext)
-                        .load(zapBackDetails.parents[finalPosition].userProfilePic)
+                        .load(zapBackDetails.parents!![finalPosition].userProfilePic)
                         .circleCrop()
                         .into(layout.userImage)
-                    zapBackDetails.parents[finalPosition].parentZapDetails?.let {
+                    zapBackDetails.parents?.get(finalPosition)?.parentZapDetails?.let {
                         layout.zappedUsername.text =
                             it.userUsername
                         Glide.with(mContext)
@@ -602,7 +608,7 @@ class TurnipZapbackView @JvmOverloads constructor(
                             viewZapBackClickListener.onItemClick(
                                 it,
                                 finalPosition,
-                                zapBackDetails.parents[finalPosition]
+                                zapBackDetails.parents!![finalPosition]
                             )
                         }
                     }
@@ -620,7 +626,7 @@ class TurnipZapbackView @JvmOverloads constructor(
                         viewProfileClickListener.onItemClick(
                             it,
                             finalPosition,
-                            zapBackDetails.parents[finalPosition].profileId
+                            zapBackDetails.parents!![finalPosition].profileId
                         )
                     }
                 }
@@ -645,7 +651,7 @@ class TurnipZapbackView @JvmOverloads constructor(
                         viewProfileClickListener.onItemClick(
                             it,
                             finalPosition,
-                            zapBackDetails.parents[finalPosition].profileId
+                            zapBackDetails.parents!![finalPosition].profileId
                         )
                     }
                 }
@@ -656,10 +662,10 @@ class TurnipZapbackView @JvmOverloads constructor(
                         viewProfileClickListener.onItemClick(
                             view,
                             finalPosition,
-                            zapBackDetails.parents[0].profileId!!
+                            zapBackDetails.parents!![0].profileId!!
                         )
                     } else {
-                        zapBackDetails.parents[finalPosition].parentZapDetails?.profileId?.let { profileId ->
+                        zapBackDetails.parents?.get(finalPosition)?.parentZapDetails?.profileId?.let { profileId ->
                             viewProfileClickListener.onItemClick(view, finalPosition, profileId)
                         }
                     }
@@ -671,10 +677,10 @@ class TurnipZapbackView @JvmOverloads constructor(
                         viewProfileClickListener.onItemClick(
                             view,
                             finalPosition,
-                            zapBackDetails.parents[0].profileId!!
+                            zapBackDetails.parents?.get(0)!!.profileId!!
                         )
                     } else {
-                        zapBackDetails.parents[finalPosition]?.parentZapDetails?.profileId?.let { profileId ->
+                        zapBackDetails.parents?.get(finalPosition)?.parentZapDetails?.profileId?.let { profileId ->
                             viewProfileClickListener.onItemClick(view, finalPosition, profileId)
                         }
                     }
@@ -684,11 +690,11 @@ class TurnipZapbackView @JvmOverloads constructor(
                 viewZappingThisClickListener?.let { viewZappingThisClickListener ->
                     if (position == 0) {
                         viewZappingThisClickListener.onItemClick(it, finalPosition, zapBackDetails)
-                    } else {
+                    } else if(zapBackDetails.parents != null){
                         viewZappingThisClickListener.onItemClick(
                             it,
                             finalPosition,
-                            zapBackDetails.parents[finalPosition]
+                            zapBackDetails.parents!![finalPosition]
                         )
                     }
                 }
@@ -701,7 +707,7 @@ class TurnipZapbackView @JvmOverloads constructor(
                         deleteZapClickListener.onItemClick(
                             it,
                             finalPosition,
-                            zapBackDetails.parents[finalPosition]
+                            zapBackDetails.parents!![finalPosition]
                         )
                     }
                 }
@@ -716,7 +722,7 @@ class TurnipZapbackView @JvmOverloads constructor(
         }
 
         override fun getCount(): Int {
-            return (zapBackDetails.parents.size + 1)
+            return (zapBackDetails.parents!!.size + 1)
         }
 
         override fun destroyItem(container: ViewGroup, position: Int, `object`: Any) {

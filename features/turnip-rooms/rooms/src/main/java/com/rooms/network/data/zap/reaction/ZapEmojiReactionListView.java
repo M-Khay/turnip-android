@@ -59,7 +59,7 @@ public class ZapEmojiReactionListView extends FrameLayout {
 //                return (int) Math.ceil(spanCount / 4.0);
 //            }
 //        });
-        adapter = new ZapEmojiReactionListAdapter();
+        adapter = new ZapEmojiReactionListAdapter(getContext());
         adapter.setZapEventTracker(zapEventTrackerHelper);
         binding.rvEmojiReactionList.setAdapter(adapter);
     }

@@ -11,12 +11,15 @@ abstract class PaginationScrollListener(layoutManager: LinearLayoutManager) :
         this.layoutManager = layoutManager
     }
 
+    var lastScrolledItem : Int? = null
+
     override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
         super.onScrolled(recyclerView, dx, dy)
         val visibleItemCount: Int = layoutManager.childCount
         val totalItemCount: Int = layoutManager.itemCount
         val firstVisibleItemPosition: Int = layoutManager.findFirstCompletelyVisibleItemPosition()
-        if (firstVisibleItemPosition != -1) {
+        if (firstVisibleItemPosition != -1 && firstVisibleItemPosition != lastScrolledItem) {
+            lastScrolledItem = firstVisibleItemPosition
             onListScrolled(firstVisibleItemPosition,visibleItemCount,totalItemCount)
         }
     }

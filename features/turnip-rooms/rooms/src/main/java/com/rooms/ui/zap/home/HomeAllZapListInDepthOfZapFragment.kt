@@ -16,10 +16,7 @@ import com.rooms.network.data.zap.ParentZapDetails
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapHeaderDetails
 import com.rooms.ui.zap.BaseZapFragment
-import com.rooms.ui.zap.adapter.OnItemClickListener
-import com.rooms.ui.zap.adapter.PreCachingLayoutManager
-import com.rooms.ui.zap.adapter.ZapListAdapter
-import com.rooms.ui.zap.adapter.ZapType
+import com.rooms.ui.zap.adapter.*
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list_in_depth_of_zap.*
@@ -141,8 +138,14 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
 
 
 
-    val zapBackClickListener = object : OnItemClickListener<ZapDetails> {
-        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+    val zapBackClickListener = object : OnZapClickListener<ZapDetails> {
+        override fun onItemClick(
+            view: View?,
+            position: Int,
+            data: ZapDetails,
+            xPosition: Int,
+            chainLength: Int
+        ) {
             // get upload Urls
             // after getting uploadUrls upload Images on them
             // after that create PostZapBackRequest and call method in view model.
@@ -188,7 +191,6 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
     }
     private val viewZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-//            allZapBackListViewModel.deleteZap(data._id)
         }
     }
 

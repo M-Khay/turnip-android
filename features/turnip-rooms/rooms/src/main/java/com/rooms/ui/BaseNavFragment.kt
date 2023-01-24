@@ -18,6 +18,9 @@ import org.json.JSONObject
 
 
 open class BaseNavFragment : Fragment() {
+
+    var createTimestamp : Long? = null
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val callback: OnBackPressedCallback =
@@ -52,5 +55,9 @@ open class BaseNavFragment : Fragment() {
         }
     }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        createTimestamp = System.currentTimeMillis()
+    }
 
 }

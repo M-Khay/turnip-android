@@ -7,8 +7,8 @@ import com.rooms.network.data.zap.ZapReactionInfo
 
 object ZapReactionUtil {
 
-    fun getZapReactionsMap(list : List<ZapReactionItem>) : HashMap<String,ZapReactionInfo> {
-        val reactions = getAllReactsDownloaded()
+    fun getZapReactionsMap(list : List<ZapReactionItem>, context: Context) : HashMap<String,ZapReactionInfo> {
+        val reactions = getAllReactsDownloaded(context)
         val reactionMap : HashMap<String,ZapReactionInfo> = hashMapOf()
         list.forEach { item ->
             reactions!!.firstOrNull { it.name.equals(item.id) }?.let { filePath ->
@@ -18,11 +18,11 @@ object ZapReactionUtil {
         return reactionMap
     }
 
-    fun getZapReactionsList(list : List<ZapReactionItem>) : List<ZapReactionInfo> {
-        val reactions = getAllReactsDownloaded()
+    fun getZapReactionsList(list : List<ZapReactionItem>, context: Context) : List<ZapReactionInfo> {
+        val reactions = getAllReactsDownloaded(context)
         val reactionList : MutableList<ZapReactionInfo> = mutableListOf()
         list.forEach { item ->
-            reactions!!.firstOrNull { it.name.contains(item.tag) }?.let { filePath ->
+            reactions?.firstOrNull { it.name.contains(item.tag) }?.let { filePath ->
                 reactionList.add(ZapReactionInfo(item.id,item.thumbnailUrl,filePath.inputStream()))
             }
         }

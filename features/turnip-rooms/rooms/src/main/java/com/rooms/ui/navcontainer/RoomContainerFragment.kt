@@ -16,6 +16,7 @@ import com.example.rooms_ui.R
 import com.rooms.service.RoomService
 import com.rooms.ui.main.RoomsListFragment
 import com.rooms.ui.main.RoomsListFragmentDirections
+import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.util.AudioRoomCommonUtils
 import gg.turnip.auth.helper.TwitchBrandSignInHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
@@ -225,5 +226,9 @@ class RoomContainerFragment : Fragment(), ActivityCompat.OnRequestPermissionsRes
 
     companion object {
         const val TAG = "RoomContainerFragment"
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
     }
 }

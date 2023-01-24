@@ -65,7 +65,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     val homeZapViewModel: HomeZapSharedViewModel by viewModels()
 
-    private var rvZapLayoutManager: PreCachingLayoutManager? = null
+    private var rvZapLayoutManager: LinearLayoutManager? = null
 
     val allZapListViewMode: HomeAllZapListViewModel by viewModels()
     var itemTouchHelper: ItemTouchHelper? = null
@@ -109,7 +109,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         super.onViewCreated(view, savedInstanceState)
         zapEventTrackerHelper = ZapEventTrackerHelper(requireContext())
         rvZapLayoutManager =
-            PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
+            LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         rvZaps.layoutManager = rvZapLayoutManager
 
         initAdapter()
@@ -330,6 +330,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     visibleItemCount: Int,
                     totalItemCount: Int
                 ) {
+
                     //fetch items
                     if (!isLoading() && !isLastPage()) {
                         if (visibleItemCount + firstVisibleItemPosition >= totalItemCount-3
@@ -338,11 +339,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                             loadMoreItems()
                         }
                     }
-
-                    val viewHolder = rvZaps.findViewHolderForAdapterPosition(firstVisibleItemPosition)
-                    adapter?.getZapInFocus(firstVisibleItemPosition,viewHolder)?.let {
-                        onZapInFocusUpdated(it, 0, firstVisibleItemPosition, 1)
-                    }
+                        val viewHolder = rvZaps.findViewHolderForAdapterPosition(firstVisibleItemPosition)
+                        adapter?.getZapInFocus(firstVisibleItemPosition,viewHolder)?.let {
+                            onZapInFocusUpdated(it, 0, firstVisibleItemPosition, 1)
+                        }
                 }
             })
         }
@@ -352,8 +352,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         }
     }
 
-    var zapInFocusPosition : Int? = null
-    var zapInFocus : Pair<ZapDetails,Long>? = null
+    var zapInFocus : ZapStateData? = null
 
     private fun onZapInFocusUpdated(
         zap: ZapDetails,
@@ -361,11 +360,11 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         yPosition: Int,
         chainLength: Int
     ) {
-        if (zap._id != zapInFocus?.first?._id) {
-            if (zapInFocus != null) {
-                logZapViewEvent(zapInFocus!!.first,zapInFocus!!.second, yPosition,xPosition,chainLength)
+        if (zap._id != zapInFocus?.zap?._id) {
+            zapInFocus?.let {
+                logZapViewEvent(it.zap,it.timestamp, it.yPosition,it.xPosition,it.chainLength)
             }
-            zapInFocus = Pair(zap,System.currentTimeMillis())
+            zapInFocus = ZapStateData(zap,xPosition,yPosition,chainLength)
             if (xPosition != 0 && rvZaps.isComputingLayout.not()) {
                 adapter?.removeDuplicateForId(zap._id,yPosition)
             }
@@ -374,8 +373,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     private fun logZapViewEvent(zap: ZapDetails, time: Long, currentPosition: Int, xPosition: Int, chainLength: Int) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)?.publishZapSeenEvent(zap._id!!,zap.timestamp!!)
-        Log.d(TAG, "logZapViewEvent: ${zap._id} $time")
-        ZapEventTrackerHelper(context).trackViewZap(zap,time,getFeedType().name,currentPosition,xPosition,chainLength)
+        ZapEventTrackerHelper(context).trackViewZap(zap,time,getFeedType().feedType,currentPosition,xPosition,chainLength)
     }
 
     private fun openClubDetails(id: String?) {

@@ -254,10 +254,12 @@ class ZapEventTrackerHelper(context: Context?) {
         zapDetails: ZapDetails
     ) {
         addPropertyValues("zap_id",zapDetails._id)
+        addPropertyValues("format","image")
         addPropertyValues("page_type", feedType)
         addPropertyValues("feed_rank", ((currentPosition ?: 0) +1).toString())
         addPropertyValues("reaction_count", zapDetails.reactions?.count?.toString() ?: "")
         addPropertyValues("zapback_count", zapDetails.zapBackCount?.toString() ?: "")
+        addPropertyValues("name",zapDetails.userUsername)
     }
 
     private fun addChainPositionToProperties(xPosition: Int, chainLength: Int) {

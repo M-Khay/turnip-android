@@ -261,7 +261,10 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
     }
 
-    private fun initNotificationsView() {
+
+    // TODO
+    // uncomment this when merging zaps into development
+   /* private fun initNotificationsView() {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.fetchNotificationsCount(AuthPrefsUtil.getPrimaryClubId(),AuthPrefsUtil.getUserId()) { snapshot ->
             if (snapshot.isSuccessful) {
                 snapshot.result?.getValue(Int::class.java)?.let {
@@ -278,7 +281,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         ivNotifications.setOnClickListener {
             findNavController().navigate(R.id.action_roomsListFragment_to_inAppNotificationsFragment)
         }
-    }
+    }*/
 
 
     private fun checkForAnnouncements() {
@@ -816,7 +819,10 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         } else {
             setProfileIcon(null)
         }
-        initNotificationsView()
+
+        // TODO
+        // uncomment this when merging zaps into development
+//        initNotificationsView()
     }
 
     private fun setupInAppHeaderNotification() {

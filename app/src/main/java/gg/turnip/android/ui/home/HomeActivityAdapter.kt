@@ -16,9 +16,17 @@ class HomeActivityAdapter(fragmentActivity: FragmentActivity) : FragmentStateAda
 
     private  val CARD_ITEM_SIZE = 5
 
-    private val zapContainerFragment = lazy { ZapContainerFragment.getInstance(HOME, DEFAULT) }
-    private val zapExploreContainerFragment = lazy { ZapContainerFragment.getInstance(EXPLORE,DEFAULT) }
-    private val zapNotificationContainerFragment = lazy { ZapContainerFragment.getInstance(HOME, NOTIFICATION) }
+    // TODO
+    // uncomment when merging feature/zap branch into development
+//    private val zapContainerFragment = lazy { ZapContainerFragment.getInstance(HOME, DEFAULT) }
+//    private val zapExploreContainerFragment = lazy { ZapContainerFragment.getInstance(EXPLORE,DEFAULT) }
+//    private val zapNotificationContainerFragment = lazy { ZapContainerFragment.getInstance(HOME, NOTIFICATION) }
+//    private val roomContainerFragment  =  lazy { RoomContainerFragment() }
+//    private val streamerNavHostFragment = lazy { StreamerNavHostFragment() }
+
+    private val zapContainerFragment =  lazy { RoomContainerFragment() }
+    private val zapExploreContainerFragment =  lazy { RoomContainerFragment() }
+    private val zapNotificationContainerFragment = lazy { RoomContainerFragment() }
     private val roomContainerFragment  =  lazy { RoomContainerFragment() }
     private val streamerNavHostFragment = lazy { StreamerNavHostFragment() }
 

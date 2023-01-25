@@ -66,6 +66,7 @@ import gg.turnip.streamer.utils.Constants.FEATURE_ZAPS
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.activity_main.*
+import kotlinx.android.synthetic.main.activity_main.viewPager
 import kotlinx.android.synthetic.main.login_zap_feed_view.*
 import okhttp3.ResponseBody
 import org.json.JSONObject
@@ -74,7 +75,8 @@ import kotlin.collections.set
 
 
 class HomeActivity : BaseLoginActivity(), TurnipActivity {
-//    private val viewModel: HomeViewModel by viewModels()
+
+    //  private val viewModel: HomeViewModel by viewModels()
     private val streamerSharedViewModel: StreamerSharedViewModel by viewModels()
     private var appUpdateType: UpdateType = UpdateType.APP_STORE
     private var firebaseToken: String? = null
@@ -83,7 +85,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-
         TurnipPlatformApiImpl.getApp().getAPI(AttributionApi::class.java)?.getFirebaseDynamicLink(
             this,
             dynamicLinkSuccessCallback,
@@ -140,7 +141,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                 ?.logExceptionWithMessage(ise, "HomeActivity OnCreate()")
         }
         syncFirebaseToken()
-
         setupView()
         viewModel.getUserLocationUsingIPService(this)
     }
@@ -160,7 +160,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         bottomNavigationMenu.menu.findItem(R.id.navigation_room).isVisible = true
         bottomNavigationMenu.menu.findItem(R.id.navigation_streamer).isVisible = true
         bottomNavigationMenu.selectedItemId = R.id.navigation_room
-
         if (AuthPrefsUtil.isUserTokenPresent().not()) {
             bottomNavigationMenu.background =
                 resources.getDrawable(R.drawable.background_bottomnav_menu_logedout_state)
@@ -173,7 +172,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
             bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = false
             bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = false
             bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = false
-            bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
+            bottomNavigationMenu.selectedItemId = R.id.navigation_room
         } else {
             bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = true
             bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = true
@@ -205,7 +204,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         val properties = listOf<Property>(
             Property("profile", AuthPrefsUtil.getProfileId()),
             Property("user", AuthPrefsUtil.getUserId()),
-
             )
         val mixPanelTrackerProperties = JSONObject()
         mixPanelTrackerProperties.put("profile", AuthPrefsUtil.getProfileId())
@@ -223,7 +221,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
             }
             // Get current FCM registration token
             firebaseToken = task.result
-
             if (Prefs.getString(FCM_TOKEN) != firebaseToken && AuthUtils.isUserTokenPresent()) {
                 //send token to server.
                 val deviceID = Settings.Secure.getString(
@@ -294,7 +291,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
 
     override fun switchBottomNaviationTab(tabNumber: Int) {
         viewPager.setCurrentItem(tabNumber, false)
-
     }
 
     private fun wireObserver() {
@@ -340,7 +336,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         viewModel.zapResponse.observe(this, Observer {
             when (it) {
                 is Success<EditFeatureResponse?> -> {
-                    saveFeatureFlags(it.data?.data?.featureFlags)
+//                    saveFeatureFlags(it.data?.data?.featureFlags)
                 }
                 is Failed -> {
                 }
@@ -403,16 +399,18 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                             (this as? RoomContainerFragment)?.onNewIntent(intent)
                         }
                 }
-                InAppAction.OPEN_ZAP.action, InAppAction.OPEN_PROFILE.action -> {
+
+                // TODO
+                // uncomment this when merging zaps into development
+               /* InAppAction.OPEN_ZAP.action, InAppAction.OPEN_PROFILE.action -> {
                     if (bottomNavigationMenu.selectedItemId != R.id.navigation_zap) {
                         bottomNavigationMenu.selectedItemId = R.id.navigation_zap
                     }
-
                     supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
                         ?.run {
                             (this as? ZapContainerFragment)?.onNewIntent(intent)
                         }
-                }
+                }*/
                 else -> {
 
                 }
@@ -628,7 +626,5 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
             }
         AnalyticsApiImpl.trackOnFirebase(applicationContext, USER_DEMO, properties)
     }
-
-
 
 }

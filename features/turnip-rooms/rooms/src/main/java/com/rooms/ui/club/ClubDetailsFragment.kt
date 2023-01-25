@@ -641,8 +641,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
 
         if (Prefs.getBoolean(FEATURE_ZAPS)) {
-            clubDetailsFragmentList.add(AllZapListFragment.newInstance())
-            zapsListTitle.visibility = View.VISIBLE
+            //TODO
+            // uncomment this line when merging feature/zaps into development.
+//            clubDetailsFragmentList.add(AllZapListFragment.newInstance())
+//            zapsListTitle.visibility = View.VISIBLE
         }
         if (clubDetails?.about?.banners?.isNotEmpty() == true) {
             clubDetailsFragmentList.add(SneakPeakFragment.newInstance())

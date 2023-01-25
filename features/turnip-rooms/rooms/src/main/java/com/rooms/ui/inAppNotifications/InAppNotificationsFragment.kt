@@ -66,10 +66,12 @@ class InAppNotificationsFragment : BaseNavFragment() {
                 }
 
                 override fun openZap(zapId: String) {
-                    findNavController().navigate(
-                        R.id.homeAllZapBackListFragment,
-                        bundleOf("zapId" to zapId)
-                    )
+                    //TODO
+                    // uncomment this when merging zaps into development.
+//                    findNavController().navigate(
+//                        R.id.homeAllZapBackListFragment,
+//                        bundleOf("zapId" to zapId)
+//                    )
                 }
 
                 override fun followUser(id: String, follow: Boolean) {

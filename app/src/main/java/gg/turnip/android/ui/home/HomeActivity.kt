@@ -140,7 +140,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                 ?.logExceptionWithMessage(ise, "HomeActivity OnCreate()")
         }
         syncFirebaseToken()
-
         setupView()
         viewModel.getUserLocationUsingIPService(this)
     }
@@ -173,7 +172,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
             bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = false
             bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = false
             bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = false
-            bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
+            bottomNavigationMenu.selectedItemId = R.id.navigation_room
         } else {
             bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = true
             bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = true
@@ -497,7 +496,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         wireObserver()
         wireListener()
         if (AuthUtils.isUserTokenPresent() && isInternetAvailable(this)) {
-            updateUserIdOnMixpanel()
             viewModel.getMeData(AuthUtils.getAccessToken(), this)
         }else{
             setupDefaultTabsView()

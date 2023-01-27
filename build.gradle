@@ -13,7 +13,7 @@ buildscript {
         androidx_core_version = '1.9.0'
         constraint_layout_version = '2.1.4'
         firebase_version='29.0.0'
-        work_manager = '2.7.0'
+        work_manager = '2.7.1'
         lottieVersion = "5.2.0"
     }
 

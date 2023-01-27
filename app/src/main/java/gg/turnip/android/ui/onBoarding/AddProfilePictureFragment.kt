@@ -161,7 +161,7 @@ class AddProfilePictureFragment : Fragment() {
                 add_profile_picture_backgorund_2.setImageResource(R.drawable.added_profile_picture_background_image_2)
                 add_profile_picture_title.text = resources.getString(R.string.added_profile_picture_title,userOnboardingViewModel.enteredProfileHandle)
                 add_profile_picture_heading.visibility = View.INVISIBLE
-
+                add_picture_footer.visibility = View.INVISIBLE
             } else {
                 hideImageUploadingView()
             }
@@ -215,6 +215,7 @@ class AddProfilePictureFragment : Fragment() {
         } else {
             imagePickerLauncher?.launch(
                 ImagePickerConfig {
+
                     theme = gg.turnip.streamer.R.style.ImageSelectorTheme
                     mode = ImagePickerMode.SINGLE
                     returnMode =

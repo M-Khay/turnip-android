@@ -17,7 +17,7 @@
         <path
             android:pathData="M12 0H36C42.6274 0 48 5.37258 48 12V40C48 46.6274 42.6274 52 36 52H12C5.37258 52 0 46.6274 0 40V12C0 5.37258 5.37258 0 12 0Z"
             android:strokeWidth="4"
-            android:strokeColor="@color/red_internal_notification_background"
+            android:strokeColor="@color/gradient_end_blue"
             />
     </group>
 </vector>

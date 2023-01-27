@@ -69,6 +69,7 @@ class EditProfileViewModel(private val context: Application) : AndroidViewModel(
                 }
             }
         }
+
     fun uploadProfileImage(profilePicUploadUrl : String?, profilePic: File){
         viewModelScope.launch(Dispatchers.IO) {
             try {

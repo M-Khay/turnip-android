@@ -65,9 +65,10 @@
         app:layout_constraintBottom_toTopOf="@id/enter_handle_container"
         app:layout_constraintEnd_toEndOf="@id/enter_handle_container" />
 
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/enter_handle_container"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/fifty_four_dp"
         android:layout_marginTop="120dp"
@@ -77,33 +78,73 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/enter_username_title">
 
+        <TextView
+            android:id="@+id/enter_handle_tv"
+            style="@style/SansHeavy20spDarkPurple"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:autoSizeStepGranularity="2sp"
+            android:background="@color/red_internal_notification_background"
+            android:gravity="center"
 
-        <androidx.appcompat.widget.AppCompatEditText
+            android:hint="@string/name_hint_text"
+            android:inputType="textCapWords|textMultiLine"
+            android:lines="1"
+            android:maxLength="50"
+            android:maxLines="1"
+            android:minWidth="150dp"
+
+            android:paddingTop="@dimen/ten_dp"
+            android:visibility="invisible"
+            android:textSize="20sp"
+            app:autoSizeMaxTextSize="20sp"
+            app:autoSizeMinTextSize="10sp"
+            app:autoSizeTextType="uniform"
+            app:layout_constrainedWidth="true"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/handle_available_iv"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"/>
+
+        <EditText
             android:id="@+id/enter_handle_et"
             style="@style/RubikMedium20spTurnipPrimaryDark"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
             android:gravity="center"
-            android:hint="@string/handle_hint_text"
+            android:hint="           \@Handle"
             android:inputType="textPersonName"
-            android:maxLength="31"
-            android:paddingStart="@dimen/thirty_two_dp"
-            android:paddingTop="@dimen/ten_dp"
+            android:lines="1"
             android:background="@null"
+            android:maxLength="31"
+            android:maxLines="1"
+            android:paddingStart="@dimen/four_dp"
+            android:paddingTop="@dimen/ten_dp"
             android:paddingBottom="@dimen/ten_dp"
             android:textColorHint="@color/turnipGreyLight"
+            android:textCursorDrawable="@drawable/black_cursor_drawable"
+            android:textFontWeight="800"
+            android:textSize="20sp"
+            app:autoSizeMaxTextSize="20sp"
+            app:autoSizeMinTextSize="10sp"
+            app:autoSizeStepGranularity="2sp"
+            app:autoSizeTextType="uniform"
+            app:layout_constrainedWidth="true"
             app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintEnd_toStartOf="@id/handle_available_iv"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"/>
+
 
         <ImageView
             android:id="@+id/handle_available_iv"
             android:layout_width="wrap_content"
-            android:visibility="invisible"
             android:layout_height="wrap_content"
-            android:src="@drawable/ic_check_right_tick_mark"
             android:layout_marginEnd="@dimen/sixteen_dp"
+            android:src="@drawable/ic_check_right_tick_mark"
+            android:visibility="invisible"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -112,7 +153,7 @@
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/user_handle_error"
-        style="@style/Sans12spRed"
+        style="@style/Sans12spErrorRed2"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/sixteen_dp"
@@ -123,7 +164,7 @@
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/user_handle_correct"
-        style="@style/Sans12spErrorRed2"
+        style="@style/Sans12spWhite"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/sixteen_dp"
@@ -139,6 +180,7 @@
         android:layout_width="200dp"
         android:layout_height="40dp"
         android:layout_marginBottom="@dimen/sixteen_dp"
+        android:background="@drawable/selector_continue_button_background_black_border"
         android:enabled="false"
         android:gravity="center"
         android:paddingStart="@dimen/sixty_dp"
@@ -146,7 +188,6 @@
         android:paddingEnd="@dimen/sixty_dp"
         android:paddingBottom="@dimen/eight_dp"
         android:text="@string/continue_text"
-        android:background="@drawable/selector_continue_button_background_black_border"
         android:textColor="@drawable/selector_continue_button_text_color_black"
         app:layout_constraintBottom_toTopOf="@id/login_flow"
         app:layout_constraintEnd_toEndOf="parent"

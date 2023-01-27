@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.TextView
 import androidx.annotation.CheckResult
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -31,6 +32,10 @@ import java.util.regex.Pattern
 class EnterUserHandleFragment : Fragment() {
 
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
+
+    var userHandleTv: TextView? = null
+//    var userNameTv: TextView? = null
+//    var userNameEt: EditText? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -58,6 +63,9 @@ class EnterUserHandleFragment : Fragment() {
             enter_handle_et.setText(it)
         }
 
+        userHandleTv = view.enter_handle_tv
+//        userNameTv = view.enter_username_tv
+//        userNameEt = view.enter_username_et
         wireListener()
         wireObserver()
     }
@@ -201,10 +209,10 @@ class EnterUserHandleFragment : Fragment() {
             val listener = object : TextWatcher {
                 override fun afterTextChanged(s: Editable?) {
                     if (s?.contains("@") == false) {
-                        enter_handle_et.setText("@${s}")
+                        enter_handle_et?.setText("@${s}")
                         enter_handle_et?.setSelection(s.length + 1)
                     } else {
-                        val newString :StringBuilder= StringBuilder("")
+                        val newString: StringBuilder = StringBuilder("")
                         var unwantedCharacterFound = false
                         s?.forEachIndexed { index, c ->
                             if (index == 0 || (c.toString() == "@").not()) {
@@ -220,6 +228,22 @@ class EnterUserHandleFragment : Fragment() {
                             }
                         }
                     }
+
+                    userHandleTv?.text = enter_handle_et.text.toString()
+                    val size = userHandleTv?.textSize
+                    size?.let {
+                        val size = it / 3
+                        enter_handle_et.textSize = size
+                    }
+
+//                    userNameEt?.setText( enter_handle_et.text.toString())
+//
+//                    userNameTv?.text = enter_username_et?.text.toString()
+//                    var size2 = userNameTv?.textSize
+//                    size2?.let {
+//                        val size2 = it / 3
+//                        userNameEt?.textSize = size2
+//                    }
                 }
 
                 override fun beforeTextChanged(

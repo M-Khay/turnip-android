@@ -495,7 +495,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         wireObserver()
         wireListener()
         if (AuthUtils.isUserTokenPresent() && isInternetAvailable(this)) {
-            updateUserIdOnMixpanel()
             viewModel.getMeData(AuthUtils.getAccessToken(), this)
         }else{
             setupDefaultTabsView()

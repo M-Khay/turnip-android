@@ -95,39 +95,39 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
                 when (position) {
-                    0 -> bottomNavigationMenu.selectedItemId = R.id.navigation_zap
-                    1 -> bottomNavigationMenu.selectedItemId = R.id.explore_zap
-                    2 -> bottomNavigationMenu.selectedItemId = R.id.notification
-                    3 -> bottomNavigationMenu.selectedItemId = R.id.navigation_room
-                    4 -> bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
+//                    0 -> bottomNavigationMenu.selectedItemId = R.id.navigation_zap
+//                    1 -> bottomNavigationMenu.selectedItemId = R.id.explore_zap
+//                    2 -> bottomNavigationMenu.selectedItemId = R.id.notification
+                    0 -> bottomNavigationMenu.selectedItemId = R.id.navigation_room
+                    1 -> bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
                 }
             }
         })
         bottomNavigationMenu.setOnNavigationItemSelectedListener {
             when (it.itemId) {
-                R.id.navigation_zap -> {
-                    viewPager.setCurrentItem(0, false)
-                    trackClickZapFriendsFeed()
-                    return@setOnNavigationItemSelectedListener true
-                }
-                R.id.explore_zap -> {
-                    trackClickZapExploreFeed()
-                    viewPager.setCurrentItem(1, false)
-                    return@setOnNavigationItemSelectedListener true
-                }
-                R.id.notification -> {
-                    bottomNavigationMenu.menu.findItem(R.id.notification).icon =
-                        resources.getDrawable(R.drawable.bottom_navigation_notification_icon_inactive)
-                    viewPager.setCurrentItem(2, false)
-                    return@setOnNavigationItemSelectedListener true
-                }
+//                R.id.navigation_zap -> {
+//                    viewPager.setCurrentItem(0, false)
+//                    trackClickZapFriendsFeed()
+//                    return@setOnNavigationItemSelectedListener true
+//                }
+//                R.id.explore_zap -> {
+//                    trackClickZapExploreFeed()
+//                    viewPager.setCurrentItem(1, false)
+//                    return@setOnNavigationItemSelectedListener true
+//                }
+//                R.id.notification -> {
+//                    bottomNavigationMenu.menu.findItem(R.id.notification).icon =
+//                        resources.getDrawable(R.drawable.bottom_navigation_notification_icon_inactive)
+//                    viewPager.setCurrentItem(2, false)
+//                    return@setOnNavigationItemSelectedListener true
+//                }
                 R.id.navigation_room -> {
-                    viewPager.setCurrentItem(3, false)
+                    viewPager.setCurrentItem(0, false)
                     return@setOnNavigationItemSelectedListener true
 
                 }
                 R.id.navigation_streamer -> {
-                    viewPager.setCurrentItem(4, false)
+                    viewPager.setCurrentItem(1, false)
                     return@setOnNavigationItemSelectedListener true
                 }
             }

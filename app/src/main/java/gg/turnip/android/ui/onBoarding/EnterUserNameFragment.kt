@@ -59,6 +59,18 @@ class EnterUserNameFragment : Fragment() {
         enter_username_et.setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS)
     }
 
+    override fun onResume() {
+        super.onResume()
+        updateEditTextViewSize()
+    }
+
+    private fun updateEditTextViewSize() {
+        enter_username_tv.text = enter_username_et?.text.toString()
+        var size = enter_username_tv.textSize
+        size /= 3
+        enter_username_et.textSize = size
+    }
+
     private fun wireListener() {
         login_flow.setOnClickListener {
             initiateLogin(true)
@@ -89,10 +101,7 @@ class EnterUserNameFragment : Fragment() {
         override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) {
         }
         override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {
-            enter_username_tv.text = enter_username_et?.text.toString()
-            var size = enter_username_tv.textSize
-            size /= 3
-            enter_username_et.textSize = size
+          updateEditTextViewSize()
         }
 
         override fun afterTextChanged(s: Editable?) {

@@ -11,7 +11,7 @@
         android:label="RoomsListFragment">
         <action
             android:id="@+id/action_roomsListFragment_to_profileFragment"
-            app:destination="@id/ProfileFragment" />
+            app:destination="@id/profileFragment" />
         <action
             android:id="@+id/action_roomsListFragment_to_clubDetailsFragment"
             app:destination="@id/clubDetailsFragment" />
@@ -27,7 +27,7 @@
     </fragment>
 
     <fragment
-        android:id="@+id/ProfileFragment"
+        android:id="@+id/profileFragment"
         android:name="gg.turnip.streamer.ui.user.ProfileFragment"
         android:label="ProfileFragment"
         tools:layout="@layout/fragment_profile" />

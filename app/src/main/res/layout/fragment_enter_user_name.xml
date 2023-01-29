@@ -58,9 +58,9 @@
 
     <TextView
         android:id="@+id/enter_username_tv"
-        style="@style/SansHeavy20spDarkPurple"
+        style="@style/SansHeavy28spDarkPurple"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
+        android:layout_height="56dp"
         android:layout_marginStart="@dimen/fifty_four_dp"
         android:layout_marginTop="@dimen/sixty_four_dp"
         android:layout_marginEnd="@dimen/fifty_four_dp"
@@ -72,7 +72,7 @@
         android:maxLines="1"
         android:lines="1"
         android:minWidth="150dp"
-        android:textSize="20sp"
+        android:textSize="28sp"
         android:paddingStart="@dimen/twenty_four_sp"
         android:paddingTop="@dimen/ten_dp"
         android:paddingEnd="@dimen/twenty_four_sp"

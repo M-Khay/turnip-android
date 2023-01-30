@@ -115,8 +115,10 @@
             android:inputType="textPersonName"
             android:lines="1"
             android:background="@null"
-            android:maxLength="31"
+            android:importantForAutofill="no"
+            android:maxLength="33"
             android:maxLines="1"
+
             android:paddingStart="@dimen/twelve_dp"
             android:paddingTop="@dimen/ten_dp"
             android:paddingBottom="@dimen/ten_dp"

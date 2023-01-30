@@ -2,6 +2,7 @@ package gg.turnip.android.ui.onBoarding
 
 import android.os.Bundle
 import android.text.Editable
+import android.text.InputType
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
@@ -72,6 +73,8 @@ class EnterUserHandleFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        enter_handle_et.setInputType(InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or InputType.TYPE_TEXT_VARIATION_PERSON_NAME)
+
         checkUserHandle(
             userOnboardingViewModel.getTrimmedUserName(enter_handle_et.text.toString()) ?: ""
         )

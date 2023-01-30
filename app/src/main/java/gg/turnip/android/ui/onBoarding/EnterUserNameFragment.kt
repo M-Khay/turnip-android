@@ -21,6 +21,7 @@ import kotlinx.android.synthetic.main.fragment_enter_user_name.view.*
 import java.lang.Float.min
 
 class EnterUserNameFragment : Fragment() {
+
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
 
     override fun onCreateView(
@@ -56,11 +57,11 @@ class EnterUserNameFragment : Fragment() {
             R.string.existing_user_text,
             R.string.existing_user_underline_text
         )
-        enter_username_et.setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS)
     }
 
     override fun onResume() {
         super.onResume()
+        enter_username_et.setInputType(InputType.TYPE_TEXT_FLAG_CAP_WORDS or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or InputType.TYPE_TEXT_VARIATION_PERSON_NAME)
         updateEditTextViewSize()
     }
 

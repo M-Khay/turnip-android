@@ -99,7 +99,7 @@
         app:autoSizeTextType="uniform"
         android:gravity="center"
         android:hint="@string/name_hint_text"
-        android:inputType="textCapWords|textMultiLine"
+        android:inputType="textCapWords|textMultiLine|textPersonName|textNoSuggestions"
         android:maxLength="50"
         android:maxLines="1"
         android:lines="1"

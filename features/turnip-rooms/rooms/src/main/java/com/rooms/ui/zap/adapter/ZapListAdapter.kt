@@ -16,7 +16,7 @@ import com.rooms.ui.zap.viewHolder.ZapBaseViewHolder
 import com.rooms.ui.zap.viewHolder.ZapHeaderViewHolder
 import com.rooms.ui.zap.viewHolder.ZapViewHolderFactory
 
-class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : List<ZapReactionItem>) : RecyclerView.Adapter<ZapBaseViewHolder>() {
+class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : List<ZapReactionItem>, val feedType : String) : RecyclerView.Adapter<ZapBaseViewHolder>() {
 
     private var zapBackClickListener: OnZapClickListener<ZapDetails>? = null
     private var viewOriginalZapListener: OnItemClickListener<ZapDetails>? = null
@@ -36,7 +36,8 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
             inflater,
             parent,
             ZapType.from(viewType),
-            reactionList
+            reactionList,
+            feedType
         )
         val views = viewHolderOriginal.clickableViewMap
         if (viewHolderOriginal is TurnipZapBackViewHolder) {
@@ -83,7 +84,7 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
                             view,
                             zapPosition,
                             getItem(zapPosition),
-                            1,
+                            0,
                             1
                         )
                     }
@@ -188,7 +189,7 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
                                         reactionPosition,
                                         getItem(zapPosition),
                                         reactionList.firstOrNull { it.id == reactionKey},
-                                        1,
+                                        0,
                                         1
                                     )
                                 }
@@ -217,7 +218,7 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
                                     reactionPosition,
                                     getItem(zapPosition),
                                     reactionList.firstOrNull { it.id == reactionKey},
-                                    1,
+                                    0,
                                     1
                                 )
                             }
@@ -243,7 +244,7 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
                                     -1,
                                     getItem(zapPosition),
                                     null,
-                                    1,
+                                    0,
                                     1
                                 )
                             }
@@ -266,7 +267,7 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
                                     reactionPosition,
                                     getItem(zapPosition),
                                     reactionList.firstOrNull { it.id == reactionKey},
-                                    1,
+                                    0,
                                     1
                                 )
                             }
@@ -296,6 +297,7 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
         this.zapList.clear()
         this.zapList.addAll(zapList)
         notifyDataSetChanged()
+        Log.d(TAG, "setFreshZapList: $reactionList")
         return true
     }
 

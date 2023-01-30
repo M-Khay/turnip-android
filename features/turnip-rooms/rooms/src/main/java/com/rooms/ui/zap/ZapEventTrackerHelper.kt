@@ -189,7 +189,7 @@ class ZapEventTrackerHelper(context: Context?) {
     ) {
         addZapDetailsToProperties(feedType, currentPosition, zapDetails)
         addChainPositionToProperties(xPosition,chainLength)
-        addPropertyValues("reaction_typ",reactionKey)
+        addPropertyValues("reaction_type",reactionKey)
         val eventName = Analytics.ZAP_ADD_REACTION
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)

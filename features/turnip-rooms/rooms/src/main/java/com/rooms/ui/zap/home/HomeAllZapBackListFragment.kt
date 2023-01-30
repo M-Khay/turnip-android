@@ -16,6 +16,7 @@ import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
+import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.*
@@ -63,7 +64,8 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
             rvZaps.layoutManager =
                 PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
             val list = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
-            adapter = ZapListAdapter(mutableListOf(),list)
+            adapter = ZapListAdapter(mutableListOf(),list,
+                ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType)
             rvZaps.adapter = adapter
             adapter?.setOnZapBackClickListener(zapBackClickListener)
             adapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
@@ -272,7 +274,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         ) {
             zapEventTrackerHelper?.trackClickViewZapReaction(
                 data,
-                "zap_page",
+                feedType = ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType,
                 position,
                 xPosition,
                 chainLength

@@ -1,5 +1,6 @@
 package com.rooms.ui.zap
 
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -12,6 +13,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.example.tunrip_mqtt.TurnipMqttAPI
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.clubdetail.ClubDetails
@@ -22,18 +24,25 @@ import com.rooms.ui.club.ClubDetailsViewModel
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType.PROFILE
 import com.rooms.ui.zap.adapter.*
+import com.rooms.ui.zap.home.ZapStateData
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
+import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
 import com.rooms.util.Analytics.TRACK_ZAP_DETAIL
 import com.rooms.util.enforceSingleScrollDirection
 import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.AuthUtils
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
 import kotlinx.android.synthetic.main.fragment_zap.*
+import kotlinx.android.synthetic.main.fragment_zap.createZapFAB
+import kotlinx.android.synthetic.main.fragment_zap.rvZaps
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
@@ -44,6 +53,9 @@ open class AllZapListFragment : BaseZapFragment() {
     var itemTouchHelper: ItemTouchHelper? = null
 
     private val clubDetailsViewModel: ClubDetailsViewModel by viewModels(ownerProducer = { requireActivity() })
+
+    private var rvZapLayoutManager: PreCachingLayoutManager? = null
+
 
     private var clubDetails: ClubDetails? = null
     var firstVisibleInListview: Int = 0
@@ -74,10 +86,10 @@ open class AllZapListFragment : BaseZapFragment() {
     private fun setUpAdapter() {
         lifecycleScope.launch {
             zapEventTrackerHelper = ZapEventTrackerHelper(requireContext())
-            rvZaps.layoutManager =
-                PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
+            rvZapLayoutManager = PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
+            rvZaps.layoutManager = rvZapLayoutManager
             val list = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
-            zapListAdapter = ZapListAdapter(mutableListOf(),list)
+            zapListAdapter = ZapListAdapter(mutableListOf(),list,PROFILE.feedType)
             rvZaps.adapter = zapListAdapter
             zapListAdapter?.setOnZapBackClickListener(zapBackClickListener)
             zapListAdapter?.setViewOriginalZapListener(viewOriginalZapClickListener)
@@ -86,6 +98,8 @@ open class AllZapListFragment : BaseZapFragment() {
             zapListAdapter?.setOnZapReactionClickListener(zapReactionClickListener)
             zapListAdapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
             zapListAdapter?.setOpenProfileClickListener(openProfileClickListener)
+            zapListAdapter?.setZapPageChangeListener(zapPageChangeListener)
+
         }
 
     }
@@ -109,6 +123,84 @@ open class AllZapListFragment : BaseZapFragment() {
             zapEventTrackerHelper?.trackCreateNewZap()
             launchZapMediaCreator()
         }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            rvZaps.addOnScrollListener(object : PaginationScrollListener(rvZapLayoutManager!!) {
+
+                override fun loadMoreItems() {
+                }
+
+                override fun isLastPage(): Boolean {
+                    return true
+                }
+
+                override fun isLoading(): Boolean {
+                    return isLoadingMoreZaps
+                }
+
+                override fun onListScrolled(
+                    firstVisibleItemPosition: Int,
+                    visibleItemCount: Int,
+                    totalItemCount: Int
+                ) {
+
+                    //fetch items
+                    if (!isLoading() && !isLastPage()) {
+                        if (visibleItemCount + firstVisibleItemPosition >= totalItemCount-3
+                            && firstVisibleItemPosition >= 0
+                        ) {
+                            loadMoreItems()
+                        }
+                    }
+                    val viewHolder = rvZaps.findViewHolderForAdapterPosition(firstVisibleItemPosition)
+
+                    if (firstVisibleItemPosition == 0) {
+                        zapListAdapter?.getItem(0)?.let {
+                            onZapInFocusUpdated(it,0,firstVisibleItemPosition,getChainLengthForZap(it))
+                        }
+                    } else {
+                        val chainLength : Int = if (viewHolder is TurnipZapBackViewHolder) {
+                            viewHolder.getZapChainLength()
+                        } else {
+                            1
+                        }
+
+                        zapListAdapter?.getZapInFocus(firstVisibleItemPosition,viewHolder)?.let {
+                            onZapInFocusUpdated(it, 0, firstVisibleItemPosition, chainLength)
+                        }
+                    }
+                }
+
+                private fun getChainLengthForZap(details: ZapDetails): Int {
+                    return if (details is ZapBackDetails) {
+                        (details.parents?.size ?: 0) + 1
+                    } else {
+                        1
+                    }
+                }
+            })
+        }
+
+    }
+
+    var zapInFocus : ZapStateData? = null
+
+    private fun onZapInFocusUpdated(
+        zap: ZapDetails,
+        xPosition: Int,
+        yPosition: Int,
+        chainLength: Int
+    ) {
+        if (zap._id != zapInFocus?.zap?._id) {
+            zapInFocus?.let {
+                logZapViewEvent(it.zap,it.timestamp, it.yPosition,it.xPosition,it.chainLength)
+            }
+            zapInFocus = ZapStateData(zap,xPosition,yPosition,chainLength)
+        }
+    }
+
+    private fun logZapViewEvent(zap: ZapDetails, time: Long, currentPosition: Int, xPosition: Int, chainLength: Int) {
+        ZapEventTrackerHelper(context).trackViewZap(zap,time,"profile_page",currentPosition,xPosition,chainLength)
     }
 
     private val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {
@@ -138,7 +230,7 @@ open class AllZapListFragment : BaseZapFragment() {
 
                 zapEventTrackerHelper?.trackAddZapReaction(
                     data,
-                    getFeedType().toString(),
+                    getFeedType().feedType,
                     position,
                     reaction.tag,
                     xPosition,
@@ -164,11 +256,18 @@ open class AllZapListFragment : BaseZapFragment() {
             homeZapSharedViewModel.getAllReactionsOnZap(data._id)
             zapEventTrackerHelper?.trackClickViewZapReaction(
                 data,
-                getFeedType().toString(),
+                getFeedType().feedType,
                 position,
                 xPosition,
                 chainLength
             )
+        }
+    }
+
+    private val zapPageChangeListener = object : OnZapScrollListener<ZapDetails> {
+
+        override fun onZapFocusChanged(yPosition: Int, xPosition: Int, data: ZapDetails, chainLength : Int) {
+            onZapInFocusUpdated(data,xPosition,yPosition,chainLength)
         }
     }
 
@@ -293,12 +392,16 @@ open class AllZapListFragment : BaseZapFragment() {
         }
 
 
-    private fun getFeedType(): ZapContainerFragment.Companion.ZapFeedType? {
+    private fun getFeedType(): ZapContainerFragment.Companion.ZapFeedType {
         return PROFILE
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
+    override fun onStop() {
+        super.onStop()
+        zapInFocus?.let {
+            logZapViewEvent(it.zap,it.timestamp, it.yPosition,it.xPosition,it.chainLength)
+        }
+        zapInFocus = null
     }
 
 

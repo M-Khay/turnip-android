@@ -24,6 +24,7 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.example.tunrip_mqtt.TurnipMqttAPI
@@ -744,7 +745,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         Glide.with(requireActivity()).load(profileIcon)
             .fitCenter()
             .error(R.drawable.ic_profile_placeholder)
-            .transform(CenterCrop(), RoundedCorners(40))
+            .transform(CircleCrop())
             .placeholder(gg.turnip.streamer.R.drawable.ic_profile_placeholder)
             .into(ivProfile as ImageView)
     }

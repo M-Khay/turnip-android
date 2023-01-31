@@ -41,7 +41,6 @@ class ClubMembersFragment : BaseNavFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
         initAdapter()
         back_icon.setOnClickListener { findNavController().popBackStack() }
         textView11.text = if (args.showFollowing) getString(R.string.following) else getString(R.string.followers)

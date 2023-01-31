@@ -203,9 +203,9 @@ class ApiClient(context: Context) {
 
     suspend fun joinInvitedClub(clubId: String) = apiService.joinInvitedClub(clubId)
 
-    suspend fun googleAuth(auth: GoogleAuthParam) = apiService.googleAuth(auth)
+    suspend fun googleAuth(auth: GoogleAuthParam,createAccountIfNotExist: Boolean ) = apiService.googleAuth(auth,createAccountIfNotExist)
 
-    suspend fun facebookAuth(auth: FacebookAuthParam) = apiService.facebookAuth(auth)
+    suspend fun facebookAuth(auth: FacebookAuthParam,createAccountIfNotExist: Boolean ) = apiService.facebookAuth(auth,createAccountIfNotExist)
 
     suspend fun removeUserFromRoom(roomId: String, userId: String) =
         apiService.removeUserFromRoom(roomId, userId)

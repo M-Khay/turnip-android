@@ -56,7 +56,6 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
                     }
                 }
             }
-
         }
         Log.d(TAG, "onCreateViewHolder: $reactionList")
         return viewHolderOriginal

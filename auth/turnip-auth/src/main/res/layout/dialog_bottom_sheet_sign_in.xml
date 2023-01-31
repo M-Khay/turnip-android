@@ -109,12 +109,12 @@
                 android:layout_width="wrap_content"
                 android:layout_height="@dimen/forty_eight_dp"
                 android:layout_centerInParent="true"
+                android:fontFamily="@font/space_bold"
                 android:gravity="center"
+                android:letterSpacing="0.02"
+                android:lineSpacingExtra="2.8sp"
                 android:text="@string/signup_with_gmail"
                 android:textColor="@color/turnip_white"
-                android:fontFamily="@font/space_bold"
-                android:lineSpacingExtra="2.8sp"
-                android:letterSpacing="0.02"
                 android:textSize="@dimen/fourteen_sp" />
         </RelativeLayout>
 

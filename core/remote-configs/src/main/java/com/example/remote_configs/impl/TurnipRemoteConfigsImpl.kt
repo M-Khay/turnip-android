@@ -4,9 +4,9 @@ import com.example.remote_configs.TurnipRemoteConfigs
 
 class TurnipRemoteConfigsImpl : TurnipRemoteConfigsApi {
 
-    val remoteConfigs =  lazy { TurnipRemoteConfigs() }
+    val remoteConfigs = TurnipRemoteConfigs()
 
     override fun getConfigs(): TurnipRemoteConfigs {
-        return remoteConfigs.value
+        return remoteConfigs
     }
 }

@@ -4,8 +4,8 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg"
-    tools:context=".ui.SplashScreenActivity">
+    android:background="@drawable/splash_screen_background"
+    tools:context=".ui.splashscreen.SplashScreenActivity">
 
     <ImageView
         android:layout_width="@dimen/one_hundred_dp"

@@ -94,13 +94,6 @@ class ProfileSearchFragment : BaseNavFragment() {
         cancelSearch.setOnClickListener {
             closeSearchListView()
         }
-//        clearRecentSearch.setOnClickListener {
-//            scope.launch {
-//                TurnipRoomDatabaseClient.instance.searchedProfileDao()
-//                    .deleteAllSearchedProfiles()
-//                showLastSearchedResultsState()
-//            }
-//        }
     }
 
     private fun wireObserver() {

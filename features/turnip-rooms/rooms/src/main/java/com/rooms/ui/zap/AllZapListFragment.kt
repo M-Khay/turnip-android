@@ -54,7 +54,7 @@ open class AllZapListFragment : BaseZapFragment() {
 
     private var clubDetails: ClubDetails? = null
     var firstVisibleInListview: Int = 0
-    var zapListAdapter : ZapListAdapter? = null
+    var zapListAdapter: ZapListAdapter? = null
 
 
     override fun onCreateView(
@@ -231,7 +231,7 @@ open class AllZapListFragment : BaseZapFragment() {
                     xPosition,
                     chainLength
                 )
-                homeZapSharedViewModel.postZapReaction(data._id, reaction.id,reaction.thumbnailUrl)
+                homeZapSharedViewModel.postZapReaction(data._id, reaction.id, reaction.thumbnailUrl)
             } else {
                 homeZapSharedViewModel.deleteZapReaction(data._id)
             }
@@ -303,14 +303,15 @@ open class AllZapListFragment : BaseZapFragment() {
     private fun wireObserver() {
         allZapListViewMode.allZapList.observe(viewLifecycleOwner) {
             when (it) {
-                is Success<ZapListForProfileResponse> -> {
-                    val zaps = it.data.data.zaps
-//                    .filter { it.type == "zapback" && it.contentType=="video" }
-                    val zapsList = mutableListOf<ZapDetails>()
-                    zapsList.addAll(zaps)
-                    (rvZaps.adapter as ZapListAdapter?)?.setFreshZapList(zapsList)
-                    rvZaps.setZapList(zapsList)
-                    rvZaps.smoothScrollBy(0, 1)
+                is Success<LiveEvent<ZapListForProfileResponse>> -> {
+                    val zaps = it.data.getContentIfNotHandled()?.data?.zaps
+                    zaps?.let {
+                        val zapsList = mutableListOf<ZapDetails>()
+                        zapsList.addAll(zaps)
+                        zapEventTrackerHelper?.trackOpenProfileFeed(createTimestamp,clubDetails?._id?:"")
+                        (rvZaps.adapter as ZapListAdapter).setFreshZapList(zapsList)
+                        rvZaps.setZapList(zapsList)
+                    }
                 }
             }
         }

@@ -9,7 +9,9 @@ import com.rooms.network.data.zap.ZapListForHome
 import com.rooms.network.data.zap.ZapListForProfileResponse
 import com.rooms.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
+import gg.turnip.streamer.network.remote.StatefulResponseHandlerWithLiveEvent
 import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.utils.LiveEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -23,9 +25,9 @@ class AllZapListFragmentViewModel (private val context: Application) : AndroidVi
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
 
-    val _allZapList: MutableLiveData<StatefulResult<ZapListForProfileResponse>> =
+    val _allZapList: MutableLiveData<StatefulResult<LiveEvent<ZapListForProfileResponse>>> =
         MutableLiveData()
-    val allZapList: LiveData<StatefulResult<ZapListForProfileResponse>> get() = _allZapList
+    val allZapList: LiveData<StatefulResult<LiveEvent<ZapListForProfileResponse>>> get() = _allZapList
 
 
     val _deleteZapResponse: MutableLiveData<StatefulResult<ResponseBody>> =
@@ -36,7 +38,7 @@ class AllZapListFragmentViewModel (private val context: Application) : AndroidVi
 
     fun getAllZapList( profileId: String) {
         scope.launch {
-            StatefulResponseHandler(_allZapList) {
+            StatefulResponseHandlerWithLiveEvent(_allZapList) {
                 repository.getAllZapsForProfile(profileId)
             }.handleResponse(
                 context

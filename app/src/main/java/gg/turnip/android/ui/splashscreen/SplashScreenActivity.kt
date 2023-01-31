@@ -1,25 +1,29 @@
-package gg.turnip.android.ui
+package gg.turnip.android.ui.splashscreen
 
 import android.content.Intent
 import android.os.Bundle
-import android.os.Handler
 import android.view.Menu
 import android.view.MenuItem
 import android.view.WindowManager
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import gg.turnip.android.R
 import gg.turnip.android.`attribution-partner`.AttributionApi
+import gg.turnip.android.network.data.onboarding.OnboardingVersionResponse
+import gg.turnip.android.network.data.onboarding.OnboardingVersions
 import gg.turnip.android.ui.home.HomeActivity
-import gg.turnip.android.ui.onBoarding.OnBoardingActivity
+import gg.turnip.android.ui.onBoarding.FeatureOnBoardingActivity
+import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
+import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.Loading
+import gg.turnip.streamer.network.remote.Success
 import io.branch.referral.Branch
-import io.branch.referral.BranchError
-import org.json.JSONObject
 
 
 class SplashScreenActivity : AppCompatActivity() {
-
-
+    val viewModel: SplashScreenViewModel by viewModels()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -29,7 +33,6 @@ class SplashScreenActivity : AppCompatActivity() {
         )
         setContentView(R.layout.activity_splash_screen)
 
-
         // After branch has retrieved its deeplink, we go to next activity.
         TurnipPlatformApiImpl.getApp().getAPI(AttributionApi::class.java)?.getBranchDeepLink(
             this,
@@ -37,15 +40,41 @@ class SplashScreenActivity : AppCompatActivity() {
             intent
         )
 
+        wireObserver()
     }
 
-    val branchDeepLinkListener =
+    private fun wireObserver() {
+        viewModel.onboardingVersionResponse.observe(this) {
+            when (it) {
+                is Success<OnboardingVersionResponse> -> {
+                    if (it.data.data.features.onBoardingVersion == OnboardingVersions.V1.value) {
+                        if (OnboardingUtils.getHasUserOnboarded()) {
+                            goToHome()
+                        }else{ goToUserOnBoarding() }
+                    } else {
+                        goToHome()
+                    }
+                }
+                is Loading->{
+
+                }
+                else -> {
+                    if (OnboardingUtils.getHasUserOnboarded())
+                        goToHome()
+                    else goToUserOnBoarding()
+                }
+            }
+        }
+    }
+
+    private val branchDeepLinkListener =
         Branch.BranchReferralInitListener { _, _ ->
-            // TODO remove this when merging with development
-            goToHome()
-            // TODO uncomment this in development.
-            // if (!OnBoardingActivity.isNewFeatureOnboardingRequired()) goToHome()
-            // else goToOnBoarding()
+            if(OnboardingUtils.getHasUserOnboarded()){
+                goToHome()
+            }else {
+                viewModel.getOnboardingVersionForUser(this)
+            }
+
         }
 
 
@@ -55,7 +84,12 @@ class SplashScreenActivity : AppCompatActivity() {
     }
 
     private fun goToOnBoarding() {
-        startActivity(Intent(this, OnBoardingActivity::class.java))
+        startActivity(Intent(this, FeatureOnBoardingActivity::class.java))
+        finish()
+    }
+
+    private fun goToUserOnBoarding() {
+        startActivity(Intent(this, UserOnBoardingActivity.newInstance(false)::class.java))
         finish()
     }
 

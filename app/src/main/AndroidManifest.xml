@@ -6,7 +6,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -14,24 +14,38 @@
         android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />
 
+    <queries>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+    </queries>
+
     <application
         android:name=".application.TurnipApplication"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:requestLegacyExternalStorage="true"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/AppThemeTurnip"
-        android:requestLegacyExternalStorage="true"
         android:usesCleartextTraffic="true">
+
+        <activity
+            android:name=".ui.onBoarding.UserOnBoardingActivity"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="false">
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="" />
+        </activity>
 
         <provider
             android:name=".cp.UncaughtExceptionHandlerContentProvider"
             android:authorities="${applicationId}"
             android:exported="false"
-            android:initOrder="101"
-            android:grantUriPermissions="false" />
-
+            android:grantUriPermissions="false"
+            android:initOrder="101" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="gg.turnip.android.fileprovider"
@@ -40,16 +54,15 @@
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
-
         </provider>
 
         <activity
             android:name=".ui.home.HomeActivity"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize"
             android:exported="true"
-            android:launchMode="singleTop">
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
 
@@ -75,8 +88,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data
-                    android:scheme="https"
-                    android:host="club.turnip.gg" />
+                    android:host="club.turnip.gg"
+                    android:scheme="https" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -85,8 +98,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data
-                    android:scheme="https"
-                    android:host="clubs.turnip.gg" />
+                    android:host="clubs.turnip.gg"
+                    android:scheme="https" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -95,8 +108,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data
-                    android:scheme="https"
-                    android:host="room.turnip.gg" />
+                    android:host="room.turnip.gg"
+                    android:scheme="https" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -105,28 +118,31 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data
-                    android:scheme="https"
-                    android:host="rooms.turnip.gg" />
+                    android:host="rooms.turnip.gg"
+                    android:scheme="https" />
             </intent-filter>
         </activity>
         <activity
-            android:name=".ui.SplashScreenActivity"
-            android:label="@string/app_name"
-            android:screenOrientation="portrait"
-            android:launchMode="singleTop"
+            android:name=".ui.splashscreen.SplashScreenActivity"
             android:exported="true"
+            android:label="@string/app_name"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
             android:theme="@style/AppThemeTurnip">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!--- Branch filters -->
+            <!-- - Branch filters -->
             <!-- Branch URI Scheme -->
             <intent-filter>
                 <data
                     android:host="open"
                     android:scheme="turnip" />
+
                 <action android:name="android.intent.action.VIEW" />
+
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
             </intent-filter>
@@ -140,8 +156,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data
-                    android:scheme="https"
-                    android:host="turnip.app.link" />
+                    android:host="turnip.app.link"
+                    android:scheme="https" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -150,8 +166,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data
-                    android:scheme="https"
-                    android:host="turnip-alternate.app.link" />
+                    android:host="turnip-alternate.app.link"
+                    android:scheme="https" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -160,8 +176,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data
-                    android:scheme="https"
-                    android:host="turnip.test-app.link" />
+                    android:host="turnip.test-app.link"
+                    android:scheme="https" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -170,8 +186,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data
-                    android:scheme="https"
-                    android:host="turnip-alternate.test-app.link" />
+                    android:host="turnip-alternate.test-app.link"
+                    android:scheme="https" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -180,16 +196,14 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data
-                    android:scheme="http"
-                    android:host="turnip.app.link" />
+                    android:host="turnip.app.link"
+                    android:scheme="http" />
             </intent-filter>
-
-
         </activity>
         <activity
-            android:name=".ui.onBoarding.OnBoardingActivity"
-            android:label="@string/app_name"
+            android:name=".ui.onBoarding.FeatureOnBoardingActivity"
             android:exported="true"
+            android:label="@string/app_name"
             android:screenOrientation="portrait"
             android:theme="@style/AppThemeTurnipOnBoarding" />
 
@@ -200,10 +214,8 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
-
         <service android:name="com.google.android.gms.tagmanager.InstallReferrerService" />
-
-        <service android:name="org.eclipse.paho.android.service.MqttService"/>
+        <service android:name="org.eclipse.paho.android.service.MqttService" />
 
         <receiver
             android:name="com.google.android.gms.tagmanager.InstallReferrerReceiver"
@@ -211,9 +223,7 @@
             <intent-filter>
                 <action android:name="com.android.vending.INSTALL_REFERRER" />
             </intent-filter>
-        </receiver>
-
-        <!-- Branch -->
+        </receiver> <!-- Branch -->
         <meta-data
             android:name="io.branch.sdk.BranchKey"
             android:value="key_live_peP7Lb26pIg99pSGHdtbrgdjzyeJpKDB" />
@@ -222,18 +232,14 @@
             android:value="key_test_ihM9Sl68kHd69oSTVeBkrkohywjPlGAl" />
         <meta-data
             android:name="io.branch.sdk.TestMode"
-            android:value="false" />
-        <!-- Set to true to use Branch_Test_Key (useful when simulating installs and/or switching between debug and production flavors) -->
-
-        <!-- Set custom default icon for incoming Push Notifications-->
+            android:value="false" /> <!-- Set to true to use Branch_Test_Key (useful when simulating installs and/or switching between debug and production flavors) -->
+        <!-- Set custom default icon for incoming Push Notifications -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
-            android:resource="@drawable/ic_turnip_small" />
-        <!-- Set color used with incoming notification messages.-->
+            android:resource="@drawable/ic_turnip_small" /> <!-- Set color used with incoming notification messages. -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_color"
-            android:resource="@color/colorAccent" />
-        <!-- default notification channel id -->
+            android:resource="@color/colorAccent" /> <!-- default notification channel id -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="2322232" />
@@ -241,12 +247,13 @@
             android:name="com.facebook.sdk.ClientToken"
             android:value="@string/facebook_client_token" />
 
-    </application>
 
-    <queries>
-        <intent>
-            <action android:name="android.media.action.IMAGE_CAPTURE" />
-        </intent>
-    </queries>
+        <receiver android:name=".broadcastReceiver.MySMSBroadcastReceiver" android:exported="true"
+            android:permission="com.google.android.gms.auth.api.phone.permission.SEND">
+            <intent-filter>
+                <action android:name="com.google.android.gms.auth.api.phone.SMS_RETRIEVED"/>
+            </intent-filter>
+        </receiver>
+    </application>
 
 </manifest>

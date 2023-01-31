@@ -42,7 +42,7 @@
         android:layout_width="0dp"
         android:layout_height="32dp"
         android:layout_marginStart="@dimen/fifty_six_dp"
-        android:layout_marginTop="112dp"
+        android:layout_marginTop="118dp"
         android:layout_marginEnd="@dimen/fifty_six_dp"
         android:gravity="center"
         android:lineHeight="32dp"

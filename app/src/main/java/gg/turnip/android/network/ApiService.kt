@@ -79,5 +79,8 @@ interface ApiService {
 
     @GET(ApiConstant.PRE_BOARD)
     suspend fun getOnboardingVersionForUser():Response<OnboardingVersionResponse>
+
+    @POST(ApiConstant.LOGOUT)
+    suspend fun logoutUser(): Response<ResponseBody>
 }
 

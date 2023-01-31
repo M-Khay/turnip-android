@@ -31,6 +31,7 @@
     <string name="phone_number_login_title">Verify Your Phone Number</string>
     <string name="phone_number_login_sub_title">No spams, we promise!</string>
     <string name="phone_number_signup_heading">Let’s get started</string>
+    <string name="hey_text">Hey,</string>
     <string name="enteR_user_name_heading">It seems like you’re new here</string>
     <string name="enter_user_name_title">What’s your name?</string>
     <string name="enter_user_handle_title">Create a handle</string>
@@ -41,6 +42,8 @@
     <string name="name_hint_text">Name</string>
     <string name="handle_hint_text">       \@Handle</string>
     <string name="existing_user_text">Existing User? Login</string>
+    <string name="login_as_different_user_text">Login as a different user?</string>
+    <string name="login_as_different_user_underline_text">Login as a different user?</string>
     <string name="continue_without_picture_text">Or go ahead with the one we’ve put for you!</string>
     <string name="existing_user_underline_text">Login</string>
     <string name="handle_text_too_small">We know size doesn’t matter but this seems short...</string>

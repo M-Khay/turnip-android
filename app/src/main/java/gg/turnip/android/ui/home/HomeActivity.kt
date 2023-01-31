@@ -63,6 +63,8 @@ import gg.turnip.streamer.utils.Constants.ACTION
 import gg.turnip.streamer.utils.Constants.FEATURE_ROOMS
 import gg.turnip.streamer.utils.Constants.FEATURE_STREAMER
 import gg.turnip.streamer.utils.Constants.FEATURE_ZAPS
+import gg.turnip.streamer.utils.Constants.PRIMARY_CLUB_NAME
+import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.activity_main.*
@@ -355,19 +357,26 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         updateTabsVisibility()
     }
 
-    private fun onMeDataReceived(it: StatefulResult<MeResponse>) {
+    private fun onMeDataReceived(it: StatefulResult<LiveEvent<MeResponse>>) {
         when (it) {
-            is Success<MeResponse> -> {
-                if(it.data.data.phoneNumberRequired){
-                    showEnterPhoneNumberScreen()
+            is Success<LiveEvent<MeResponse>> -> {
+                val meData = it.data.getContentIfNotHandled()
+                meData?.let {
+                    hideShowLoader(false)
+                    saveMeResponse(meData)
+                if(meData.data.phoneNumberRequired){
+                    showEnterPhoneNumberScreen(
+                        meData.data.profilePicUrl, Prefs.getString(
+                            gg.turnip.auth.util.Constants.PRIMARY_CLUB_HANDLE
+                        )
+                    )
                 }
-                hideShowLoader(false)
-                saveMeResponse(it.data)
-                App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
-                App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
-                updateUserIdOnMixpanel()
-                updateUserProfileOnMixPanel()
-                updateViewsAfterMeDataReceived()
+                    App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
+                    App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
+                    updateUserIdOnMixpanel()
+                    updateUserProfileOnMixPanel()
+                    updateViewsAfterMeDataReceived()
+                }
             }
             is Failed -> {
                 hideShowLoader(false)
@@ -376,8 +385,8 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         }
     }
 
-    private fun showEnterPhoneNumberScreen() {
-        startActivity(Intent(this, UserOnBoardingActivity.newInstance(true)::class.java))
+    private fun showEnterPhoneNumberScreen(profilePicUrl:String?,userHandle:String?) {
+        startActivity(Intent(this, UserOnBoardingActivity.newInstance(true,profilePicUrl,userHandle)::class.java))
         finish()
     }
 

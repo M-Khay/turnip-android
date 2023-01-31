@@ -19,6 +19,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import okhttp3.ResponseBody
 import java.io.File
 import kotlin.coroutines.CoroutineContext
 
@@ -50,6 +51,10 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     private val _userNameAvailabilityResponse: MutableLiveData<StatefulResult<CheckUserHandleResponse>> =
         MutableLiveData()
     val userNameAvailabilityResponse: LiveData<StatefulResult<CheckUserHandleResponse>> get() = _userNameAvailabilityResponse
+
+    private val _logoutResponse: MutableLiveData<StatefulResult<ResponseBody>> =
+        MutableLiveData()
+    val logoutResponse: LiveData<StatefulResult<ResponseBody>> get() = _logoutResponse
 
 
     val uploadImageUrl : LiveData<StatefulResult<GetOverlayUrlResponse>> get() = _uploadImageUrl
@@ -140,6 +145,15 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logExceptionWithMessage(e,"API : /api/v1/streams/thumbnails")
 
             }
+        }
+    }
+    fun logoutUser(context:Context) {
+        scope.launch {
+            StatefulResponseHandler(_logoutResponse) {
+                repository.logoutUser()
+            }.handleResponse(
+                context
+            )
         }
     }
 

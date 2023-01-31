@@ -351,6 +351,7 @@ class TurnipZapbackView @JvmOverloads constructor(
             binding.rvAllEmojiReactionList.visibility = View.GONE
             binding.allReactionListContainer.visibility = View.GONE
         } else {
+            binding.feedRank = positionInView
             if (zapBackDetails?.parentZapDetails == null) {
                 ZapEventTrackerHelper(context).trackClickAddZapReaction(zapBackDetails!!,feedType,positionInView, 0,1)
             } else {
@@ -378,7 +379,7 @@ class TurnipZapbackView @JvmOverloads constructor(
         OnItemClickListener<String> { view, position, reactionId ->
             binding.rvAllEmojiReactionList.visibility = View.GONE
             binding.allReactionListContainer.visibility = View.GONE
-            zapReactionClickListener?.onItemClick(view, position, reactionId)
+            zapReactionClickListener?.onItemClick(view, binding.feedRank, reactionId)
         }
 
     fun playReactionAnimation(

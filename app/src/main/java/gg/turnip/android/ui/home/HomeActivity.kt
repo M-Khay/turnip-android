@@ -105,11 +105,11 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             when (it.itemId) {
                 R.id.navigation_zap -> {
                     viewPager.setCurrentItem(0, false)
-                    trackClickZapFriendsFeed()
+                    //trackClickZapFriendsFeed()
                     return@setOnNavigationItemSelectedListener true
                 }
                 R.id.explore_zap -> {
-                    trackClickZapExploreFeed()
+                    //trackClickZapExploreFeed()
                     viewPager.setCurrentItem(1, false)
                     return@setOnNavigationItemSelectedListener true
                 }

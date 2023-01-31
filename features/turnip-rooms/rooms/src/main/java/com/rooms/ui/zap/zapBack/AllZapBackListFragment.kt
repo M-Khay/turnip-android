@@ -21,7 +21,7 @@ import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.*
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
-import com.rooms.util.Analytics.TRACK_ZAP_DETAIL
+import com.rooms.util.Analytics
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.rvZaps
@@ -201,7 +201,7 @@ class AllZapBackListFragment : BaseZapFragment() {
 //            rvZaps.scrollToPosition(0)
 
 //            selectedZapId = data._id
-            zapEventTrackerHelper?.trackAddZapBack(data, "zap_page", position,xPosition,chainLength)
+            zapEventTrackerHelper?.trackAddZapBack(data, ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType, position,xPosition,chainLength)
             selectedZapId = data._id
             launchZapMediaCreator()
         }
@@ -280,9 +280,27 @@ class AllZapBackListFragment : BaseZapFragment() {
         findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to profileId))
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        ZapEventTrackerHelper(context).trackViewZapDetails(arguments.zapId,System.currentTimeMillis() - createTimestamp!!)
+    private fun logFeedViewEvent() {
+        pageViewTimeStamp = System.currentTimeMillis()
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = Analytics.TRACK_VIEW_ZAP_DETAIL)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        logFeedViewEvent()
+    }
+
+    override fun onPause() {
+        super.onPause()
+
+        pageViewTimeStamp?.let {
+            ZapEventTrackerHelper(requireContext()).trackPageViewDuration(
+                eventName =  Analytics.TRACK_VIEW_ZAP_DETAIL,
+                startTime = pageViewTimeStamp,
+                zap_id = arguments.zapId,
+                null
+            )
+        }
     }
 
 

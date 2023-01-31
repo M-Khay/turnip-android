@@ -28,19 +28,14 @@ import com.rooms.ui.zap.home.ZapStateData
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
-import com.rooms.util.Analytics.TRACK_ZAP_DETAIL
 import com.rooms.util.enforceSingleScrollDirection
 import gg.turnip.auth.util.AuthPrefsUtil
-import gg.turnip.auth.util.AuthUtils
-import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
-import kotlinx.android.synthetic.main.fragment_zap.*
 import kotlinx.android.synthetic.main.fragment_zap.createZapFAB
 import kotlinx.android.synthetic.main.fragment_zap.rvZaps
 import kotlinx.coroutines.launch
@@ -120,7 +115,7 @@ open class AllZapListFragment : BaseZapFragment() {
 
     private fun wireListener() {
         createZapFAB.setOnClickListener {
-            zapEventTrackerHelper?.trackCreateNewZap()
+            ZapEventTrackerHelper(context).trackCreateNewZap(getFeedType().feedType)
             launchZapMediaCreator()
         }
 
@@ -293,7 +288,7 @@ open class AllZapListFragment : BaseZapFragment() {
 //            userUpdatedZap.userId = Prefs.getString(USER_ID)
 //            (rvZaps.adapter as ZapListAdapter).addNewZap(userUpdatedZap)
 //            rvZaps.scrollToPosition(0)
-            zapEventTrackerHelper?.trackAddZapBack(data, getFeedType().toString(), position,xPosition,chainLength)
+            zapEventTrackerHelper?.trackAddZapBack(data, getFeedType().feedType, position,xPosition,chainLength)
             selectedZapId = data._id
             launchZapMediaCreator()
 

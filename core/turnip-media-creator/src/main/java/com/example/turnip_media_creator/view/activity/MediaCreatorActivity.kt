@@ -16,6 +16,8 @@ import com.example.turnip_media_creator.view.fragment.TurnipCustomStickersFragme
 import com.example.turnip_media_creator.view.getFilterPackWithoutFolders
 import com.example.turnip_media_creator.view.getFonts
 import com.example.turnip_media_creator.view.getToolsList
+import gg.turnip.analytics.ScreenViewEventsLogger
+import gg.turnip.auth.util.AuthPrefsUtil
 import ly.img.android.pesdk.PhotoEditorSettingsList
 import ly.img.android.pesdk.assets.font.basic.FontPackBasic
 import ly.img.android.pesdk.assets.sticker.emoticons.StickerPackEmoticons
@@ -135,29 +137,11 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         }
     }
 
-
-
-    override fun onStart() {
-        super.onStart()
-        Log.d(TAG, "onStart: ")
-    }
-
-
-    override fun onRestart() {
-        super.onRestart()
-        Log.d(TAG, "onRestart: ")
-    }
-
-    override fun onResume() {
-        super.onResume()
-        Log.d(TAG, "onResume: ")
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_media_creator)
         openCamera()
-        Log.d(TAG, "onCreate: ")
+        logFeedViewEvent()
     }
 
     private fun openCamera() {
@@ -221,6 +205,25 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
              cursor?.close()
          }
         return contentUri.path
+    }
+
+    var pageViewTimeStamp : Long? = null
+
+    private fun logFeedViewEvent() {
+        pageViewTimeStamp = System.currentTimeMillis()
+        ScreenViewEventsLogger(baseContext).trackPageViewEvent(pageType = "view_creation_page",AuthPrefsUtil.getPrimaryClubId(),AuthPrefsUtil.getUserId())
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        pageViewTimeStamp?.let {
+            ScreenViewEventsLogger(baseContext).trackPageViewDuration(
+                eventName =  "view_creation_page",
+                startTime = pageViewTimeStamp,
+                AuthPrefsUtil.getPrimaryClubId(),
+                AuthPrefsUtil.getUserId()
+            )
+        }
     }
 
     companion object {

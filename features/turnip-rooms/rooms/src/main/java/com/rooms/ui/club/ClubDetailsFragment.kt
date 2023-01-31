@@ -57,6 +57,7 @@ import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.ui.widget.bannerView.TurnipBannerView
 import com.rooms.ui.zap.AllZapListFragment
+import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.util.Analytics
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.RoomCommonUtil
@@ -727,6 +728,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     override fun onResume() {
         super.onResume()
         updateRoomJoinedNotification()
+        logFeedViewEvent()
     }
 
 
@@ -900,4 +902,20 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         return selectedClubId ?: args.clubId
     }
 
+    private fun logFeedViewEvent() {
+        pageViewTimeStamp = System.currentTimeMillis()
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType =  Analytics.TRACK_VIEW_PROFILE_FEED )
+    }
+
+    override fun onPause() {
+        super.onPause()
+        pageViewTimeStamp?.let {
+            ZapEventTrackerHelper(requireContext()).trackPageViewDuration(
+                eventName = Analytics.TRACK_VIEW_PROFILE_FEED,
+                startTime = pageViewTimeStamp,
+                null,
+                whose_profile = args.clubId
+            )
+        }
+    }
 }

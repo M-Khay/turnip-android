@@ -23,7 +23,6 @@ import com.rooms.ui.zap.adapter.*
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 import com.rooms.ui.zap.zapBack.AllZapBackListViewModel
-import com.rooms.util.Analytics.TRACK_ZAP_DETAIL
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
 import kotlinx.coroutines.launch
@@ -210,7 +209,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
 //            rvZaps.scrollToPosition(0)
 
 //            selectedZapId = data._id
-            zapEventTrackerHelper?.trackAddZapBack(data, "zap_page", position,xPosition,chainLength)
+            zapEventTrackerHelper?.trackAddZapBack(data, feedType = ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType, position,xPosition,chainLength)
             selectedZapId = data._id
             launchZapMediaCreator()
         }

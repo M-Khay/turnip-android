@@ -59,6 +59,7 @@ class TurnipZapBackViewHolder(
         val zapBackDetails = data as ZapBackDetails
         this.zapBackDetails = zapBackDetails
         positionInView = position
+
     }
 
     override fun showAllReactionsList(

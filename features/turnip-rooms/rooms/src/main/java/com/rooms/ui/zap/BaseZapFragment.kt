@@ -41,6 +41,7 @@ open class BaseZapFragment : BaseNavFragment() {
     var overlays: List<CustomZapAsset>? = null
     var selectedZapId: String? = null
 
+
     val intentLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             when(result.resultCode) {
@@ -190,9 +191,7 @@ open class BaseZapFragment : BaseNavFragment() {
     }
 
     private fun logZapCreationCompleted() {
-        selectedZapId?.let {
-            ZapEventTrackerHelper(requireContext()).trackClickPostZap(it,zapCreationStartTime)
-        }
+        ZapEventTrackerHelper(requireContext()).trackClickPostZap(zapCreationStartTime)
     }
 
     private fun isMediaPermissionGranted(): Boolean {

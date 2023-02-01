@@ -89,7 +89,7 @@ class EnterUserHandleFragment : Fragment() {
                         setUserHandleState(null, UserHandleState.AVAILABLE)
                         userOnboardingViewModel.setEnteredProfileHandle(it.data.data.username)
                     } else {
-                        setUserHandleState(null, UserHandleState.UNAVAILABLE)
+                        setUserHandleState(null, UserHandleState.UNAVAILABLE,it.data.data.reason)
                     }
                 }
                 is Loading -> {
@@ -117,7 +117,7 @@ class EnterUserHandleFragment : Fragment() {
         back_button.setOnClickListener {
             findNavController().popBackStack()
         }
-        enter_handle_et.textChanges().debounce(400)
+        enter_handle_et.textChanges().debounce(200)
             .onEach {
                 checkUserHandle(userOnboardingViewModel.getTrimmedUserName(it.toString()) ?: "")
             }
@@ -148,7 +148,7 @@ class EnterUserHandleFragment : Fragment() {
         return true
     }
 
-    private fun setUserHandleState(userHandleText: String?, userHandleSate: UserHandleState) {
+    private fun setUserHandleState(userHandleText: String?, userHandleSate: UserHandleState,reason:String="") {
         var trimmedUserHandleText = userOnboardingViewModel.getTrimmedUserName(userHandleText ?: "")
         when (userHandleSate) {
             UserHandleState.DEFAULT -> {
@@ -199,8 +199,7 @@ class EnterUserHandleFragment : Fragment() {
                 user_handle_error.visibility = View.VISIBLE
                 handle_character_count.visibility = View.VISIBLE
                 handle_available_iv.visibility = View.INVISIBLE
-
-                user_handle_error.text = resources.getString(R.string.handle_text_alrteady_taken)
+                user_handle_error.text = reason
             }
         }
     }

@@ -694,7 +694,9 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private fun showSelectedFragmentView(page: Int) {
         if (AudioRoomCommonUtils.hasCreateRoomPermissions(clubDetails?.permissions ?: emptyList()))
         //TODO
-            if (page == 0 && false) {
+            // make this tab visible based on the page is
+            // zaps or rooms not by hardcoding position.
+            if (page == 0) {
                 addNewRoomToClub.visibility = View.VISIBLE
             } else {
                 addNewRoomToClub.visibility = View.GONE

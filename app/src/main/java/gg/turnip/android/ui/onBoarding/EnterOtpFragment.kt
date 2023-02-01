@@ -57,6 +57,7 @@ class EnterOtpFragment : Fragment() {
         continue_button.setOnClickListener {
             userOnboardingViewModel.verifyOtp(
                 VerifyOtpRequest(
+                    args.countryCode,
                     args.phoneNumber,
                     userOnboardingViewModel.enteredOtpValue.toInt()
                 ), requireContext()
@@ -109,12 +110,11 @@ class EnterOtpFragment : Fragment() {
 
             override fun onOTPTimeOut() {}
         })
+
         userOnboardingViewModel.requestOtp(
             OtpRequest(args.phoneNumber, args.countryCode),
             requireContext()
         )
-
-
     }
 
     private fun wireObserver() {
@@ -351,6 +351,7 @@ class EnterOtpFragment : Fragment() {
                 userOnboardingViewModel.setEnteredOtpValue(enteredOtpVale.toString())
                 userOnboardingViewModel.verifyOtp(
                     VerifyOtpRequest(
+                        args.countryCode,
                         args.phoneNumber,
                         userOnboardingViewModel.enteredOtpValue.toInt()
                     ), requireContext()

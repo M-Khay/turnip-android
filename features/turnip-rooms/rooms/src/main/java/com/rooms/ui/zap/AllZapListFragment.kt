@@ -28,6 +28,7 @@ import com.rooms.ui.zap.home.ZapStateData
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
+import com.rooms.util.Analytics
 import com.rooms.util.enforceSingleScrollDirection
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.Failed
@@ -200,8 +201,6 @@ open class AllZapListFragment : BaseZapFragment() {
 
     private val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            zapEventTrackerHelper?.trackClickZap(data, getFeedType().toString(), position)
-
             findNavController().navigate(R.id.allZapBackListFragment, bundleOf("zapId" to data._id))
         }
     }
@@ -308,7 +307,6 @@ open class AllZapListFragment : BaseZapFragment() {
                     zaps?.let {
                         val zapsList = mutableListOf<ZapDetails>()
                         zapsList.addAll(zaps)
-                        zapEventTrackerHelper?.trackOpenProfileFeed(createTimestamp,clubDetails?._id?:"")
                         (rvZaps.adapter as ZapListAdapter).setFreshZapList(zapsList)
                         rvZaps.setZapList(zapsList)
                     }
@@ -383,8 +381,6 @@ open class AllZapListFragment : BaseZapFragment() {
 
                 }
             }
-
-
         }
 
 

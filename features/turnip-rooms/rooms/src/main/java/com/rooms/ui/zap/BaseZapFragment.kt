@@ -22,7 +22,6 @@ import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.worker.ImageAssetDownloadWorker
 import com.rooms.worker.ZapReactionDownloadWorker
-import gg.turnip.analytics.MixpanelLogger
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Success
@@ -50,7 +49,7 @@ open class BaseZapFragment : BaseNavFragment() {
                    Log.d(TAG, "uri: $uri")
                    uri?.let {
                        homeZapSharedViewModel.startZapUploadJob(uri,this.viewLifecycleOwner,selectedZapId)
-                       logZapCreationCompleted()
+                       logZapCreationCompleted(selectedZapId)
                        selectedZapId = null
                    }
                 }
@@ -190,8 +189,8 @@ open class BaseZapFragment : BaseNavFragment() {
         zapCreationStartTime = System.currentTimeMillis()
     }
 
-    private fun logZapCreationCompleted() {
-        ZapEventTrackerHelper(requireContext()).trackClickPostZap(zapCreationStartTime)
+    private fun logZapCreationCompleted(selectedZapId: String?) {
+        ZapEventTrackerHelper(requireContext()).trackClickPostZap(zapCreationStartTime,selectedZapId)
     }
 
     private fun isMediaPermissionGranted(): Boolean {

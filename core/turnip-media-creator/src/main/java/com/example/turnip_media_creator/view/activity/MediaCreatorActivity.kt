@@ -211,14 +211,14 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
     private fun logFeedViewEvent() {
         pageViewTimeStamp = System.currentTimeMillis()
-        ScreenViewEventsLogger(baseContext).trackPageViewEvent(pageType = "view_creation_page",AuthPrefsUtil.getPrimaryClubId(),AuthPrefsUtil.getUserId())
+        ScreenViewEventsLogger(baseContext).trackPageViewEvent(pageType = "creation_page",AuthPrefsUtil.getPrimaryClubId(),AuthPrefsUtil.getUserId())
     }
 
     override fun onDestroy() {
         super.onDestroy()
         pageViewTimeStamp?.let {
             ScreenViewEventsLogger(baseContext).trackPageViewDuration(
-                eventName =  "view_creation_page",
+                eventName =  "creation_page",
                 startTime = pageViewTimeStamp,
                 AuthPrefsUtil.getPrimaryClubId(),
                 AuthPrefsUtil.getUserId()

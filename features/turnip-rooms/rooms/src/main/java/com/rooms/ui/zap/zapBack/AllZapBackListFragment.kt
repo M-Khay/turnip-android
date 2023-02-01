@@ -212,7 +212,6 @@ class AllZapBackListFragment : BaseZapFragment() {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             // only navigate when user is clicking on some zap other then current zap whose zap back list is already showing.
             if (arguments.zapId != data._id) {
-                zapEventTrackerHelper?.trackClickZap(data, "zap_page", position)
                 findNavController().navigate(
                     AllZapBackListFragmentDirections.actionAllZapBackListFragmentSelf(
                         data._id

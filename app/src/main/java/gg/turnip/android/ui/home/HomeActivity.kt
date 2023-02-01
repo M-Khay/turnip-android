@@ -189,32 +189,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         }
     }
 
-    private fun trackClickZapFriendsFeed() {
-        val properties = listOf(
-            Property("profile", AuthPrefsUtil.getProfileId()),
-            Property("user", AuthPrefsUtil.getUserId()),
-        )
-        val mixPanelTrackerProperties = JSONObject()
-        mixPanelTrackerProperties.put("profile", AuthPrefsUtil.getProfileId())
-        mixPanelTrackerProperties.put("user", AuthPrefsUtil.getUserId())
-        AnalyticsApiImpl.trackOnFirebase(applicationContext, ZAP_CLICK_FRIENDS_TAB, properties)
-        AnalyticsApiImpl.trackOnMixpanel(ZAP_CLICK_FRIENDS_TAB, mixPanelTrackerProperties)
-    }
-
-    private fun trackClickZapExploreFeed() {
-        val properties = listOf<Property>(
-            Property("profile", AuthPrefsUtil.getProfileId()),
-            Property("user", AuthPrefsUtil.getUserId()),
-
-            )
-        val mixPanelTrackerProperties = JSONObject()
-        mixPanelTrackerProperties.put("profile", AuthPrefsUtil.getProfileId())
-        mixPanelTrackerProperties.put("user", AuthPrefsUtil.getUserId())
-        AnalyticsApiImpl.trackOnFirebase(applicationContext, ZAP_CLICK_EXPLORE_TAB, properties)
-        AnalyticsApiImpl.trackOnMixpanel(ZAP_CLICK_EXPLORE_TAB, mixPanelTrackerProperties)
-
-    }
-
     private fun syncFirebaseToken() {
         FirebaseMessaging.getInstance().token.addOnCompleteListener(OnCompleteListener { task ->
             if (!task.isSuccessful) {

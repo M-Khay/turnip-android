@@ -45,20 +45,9 @@ class ZapEventTrackerHelper(context: Context?) {
         time?.let {
             addPropertyValues("upload_duration",((System.currentTimeMillis() - it).toDouble() / 1000).roundToInt().toString())
         }
-        parentZapId?.let {
-            addPropertyValues("parent_zap_id",it)
-        }
+        addPropertyValues("parent_zap_id",parentZapId ?: "null")
+
         val eventName = Analytics.TRACK_POST_NEW_ZAP
-        mContext?.let {
-            AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
-        }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
-    }
-
-
-    fun trackClickZap(zapDetails: ZapDetails, feedType: String, currentPosition: Int) {
-        val eventName = Analytics.CLICK_ZAP
-        addZapDetailsToProperties(feedType, currentPosition, zapDetails)
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
@@ -149,9 +138,10 @@ class ZapEventTrackerHelper(context: Context?) {
         AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
-    fun trackClickPostZap(second: Long?) {
+    fun trackClickPostZap(second: Long?, parentZapId: String?) {
         val eventName = Analytics.TRACK_CLICK_POST_ZAP
         addTimeElapsedProperty(second)
+        addPropertyValues("parent_zap_id",parentZapId ?: "null")
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }

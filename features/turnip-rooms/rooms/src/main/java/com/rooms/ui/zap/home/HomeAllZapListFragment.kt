@@ -451,12 +451,12 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     val getZapListData = it.data.getContentIfNotHandled()?.data
                     getZapListData?.let {
                         zapList = it.zaps
-                        val zapListViewUpdated = (rvZaps.adapter as ZapListAdapter).setFreshZapList(
+                        val zapListViewUpdated = (rvZaps.adapter as ZapListAdapter?)?.setFreshZapList(
                             getZapsList() ,
                             forceRefresh
                         )
                         // only update these meta data if newly fetched zap list shown to user.
-                        if (zapListViewUpdated) {
+                        if (zapListViewUpdated == true) {
                             allZapListViewMode.setFetchedZapListMeta(
                                 it.zaps.size,
                                 it.nextToken,

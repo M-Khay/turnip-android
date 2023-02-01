@@ -2,14 +2,11 @@ package com.example.turnip_media_creator.view.activity
 
 import android.content.Context
 import android.content.Intent
-import android.database.Cursor
 import android.graphics.*
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
-import android.provider.MediaStore
 import android.util.Log
-import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
 import com.example.turnip_media_creator.R
@@ -241,7 +238,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
 
 
-    var pageViewTimeStamp : Long? = null
+    var pageViewTimeStamp : kotlin.Long? = null
 
     private fun logFeedViewEvent() {
         pageViewTimeStamp = System.currentTimeMillis()
@@ -264,7 +261,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         const val TAG = "MediaCreatorActivity"
         const val PESDK_RESULT_IMAGE_CAPTURE_RESULT = 1
         const val PESDK_RESULT_IMAGE_PROCESSED_RESULT = 2
-        const val MEDIA_FROM_CAMERA = 12321
         const val MEDIA_PATH = "uri"
     }
 

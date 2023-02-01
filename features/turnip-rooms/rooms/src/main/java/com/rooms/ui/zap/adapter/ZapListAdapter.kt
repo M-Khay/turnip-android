@@ -176,7 +176,7 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
                                 if (holderOriginal is TurnipZapBackViewHolder) {
                                     this.zapReactionClickListener?.onZapReactionClick(
                                         view,
-                                        reactionPosition,
+                                        zapPosition,
                                         holderOriginal.getCurrentlyFocusedZapOnCorousal()!!,
                                         reactionList.firstOrNull { it.id == reactionKey},
                                         holderOriginal.getItemXPosition(),
@@ -185,7 +185,7 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
                                 } else {
                                     this.zapReactionClickListener?.onZapReactionClick(
                                         view,
-                                        reactionPosition,
+                                        zapPosition,
                                         getItem(zapPosition),
                                         reactionList.firstOrNull { it.id == reactionKey},
                                         0,
@@ -196,7 +196,7 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
                             holderOriginal.playReactionAnimation(
                                 reactionKey,
                                 view,
-                                reactionPosition
+                                zapPosition
                             )
                             return@setEmojiReaction
                         }
@@ -205,7 +205,7 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
                             if (holderOriginal is TurnipZapBackViewHolder) {
                                 this.zapReactionClickListener?.onZapReactionClick(
                                     view,
-                                    reactionPosition,
+                                    zapPosition,
                                     holderOriginal.getCurrentlyFocusedZapOnCorousal()!!,
                                     reactionList.firstOrNull { it.id == reactionKey}!!,
                                     holderOriginal.getItemXPosition(),
@@ -214,7 +214,7 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
                             } else {
                                 this.zapReactionClickListener?.onZapReactionClick(
                                     view,
-                                    reactionPosition,
+                                    zapPosition,
                                     getItem(zapPosition),
                                     reactionList.firstOrNull { it.id == reactionKey},
                                     0,
@@ -254,7 +254,7 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
                             if (holderOriginal is TurnipZapBackViewHolder) {
                                 this.zapReactionCountClickListener?.onZapReactionClick(
                                     view,
-                                    reactionPosition,
+                                    zapPosition,
                                     holderOriginal.getCurrentlyFocusedZapOnCorousal()!!,
                                     reactionList.firstOrNull { it.id == reactionKey},
                                     holderOriginal.getItemXPosition(),
@@ -263,7 +263,7 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
                             } else {
                                 this.zapReactionCountClickListener?.onZapReactionClick(
                                     view,
-                                    reactionPosition,
+                                    zapPosition,
                                     getItem(zapPosition),
                                     reactionList.firstOrNull { it.id == reactionKey},
                                     0,

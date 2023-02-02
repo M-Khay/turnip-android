@@ -130,6 +130,7 @@ class EnterOtpFragment : Fragment() {
                             }
                             OTPErrorResponseCode.OTP_VERIFICATION_LIMIT_REACHED.errorCode -> {
                                 OTPErrorStateDialog(requireContext()).showDialog(
+                                    args.countryCode+args.phoneNumber,
                                     OTPErrorResponseCode.OTP_VERIFICATION_LIMIT_REACHED,
                                     object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
                                         override fun onOkayButtonClicked() {
@@ -143,12 +144,7 @@ class EnterOtpFragment : Fragment() {
                                     OnboardingUtils.saveHasVerifiedPhoneNumber()
                                     if (it.data.data.user.onboarded) {
                                         OnboardingUtils.saveUserOnboardedState(it.data.data.user.onboarded)
-                                        startActivity(
-                                            Intent(
-                                                requireContext(),
-                                                HomeActivity::class.java
-                                            )
-                                        )
+                                        startActivity(HomeActivity.getIntent(requireActivity()))
                                         requireActivity().finish()
                                     } else {
                                         OnboardingUtils.saveUserOnboardedState(it.data.data.user.onboarded)
@@ -203,6 +199,8 @@ class EnterOtpFragment : Fragment() {
                             when (it.data.error) {
                                 OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED.errorCode -> {
                                     OTPErrorStateDialog(requireContext()).showDialog(
+                                        args.countryCode+args.phoneNumber,
+
                                         OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED,
                                         object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
                                             override fun onOkayButtonClicked() {
@@ -213,6 +211,8 @@ class EnterOtpFragment : Fragment() {
                                 }
                                 else -> {
                                     OTPErrorStateDialog(requireContext()).showDialog(
+                                        args.countryCode+args.phoneNumber,
+
                                         OTPErrorResponseCode.OTP_NOT_GENERATED,
                                         object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
                                             override fun onOkayButtonClicked() {
@@ -226,7 +226,9 @@ class EnterOtpFragment : Fragment() {
 
                 }
                 is Failed -> {
-                    OTPErrorStateDialog(requireContext()).showDialog(OTPErrorResponseCode.OTP_NOT_GENERATED, object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
+                    OTPErrorStateDialog(requireContext()).showDialog(
+                        args.countryCode+args.phoneNumber,
+                        OTPErrorResponseCode.OTP_NOT_GENERATED, object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
                         override fun onOkayButtonClicked() {
                             findNavController().popBackStack()
                         }
@@ -265,7 +267,9 @@ class EnterOtpFragment : Fragment() {
                                 }
                             }.start()
                         } else {
-                            OTPErrorStateDialog(requireContext()).showDialog(OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED, object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
+                            OTPErrorStateDialog(requireContext()).showDialog(
+                                args.countryCode+args.phoneNumber,
+                                OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED, object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
                                 override fun onOkayButtonClicked() {
                                     findNavController().popBackStack()
                                 }

@@ -73,7 +73,6 @@ class AddProfilePictureFragment : Fragment() {
             object : OnBackPressedCallback(true /* enabled by default */) {
                 override fun handleOnBackPressed() {
                     onBackPressed()
-
                 }
             }
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
@@ -119,7 +118,7 @@ class AddProfilePictureFragment : Fragment() {
                 is Success<OnboardUserResponse> -> {
                     AuthUtils.saveAccessToken(it.data.data.accessToken)
                     OnboardingUtils.saveUserOnboardedState(it.data.data.onboarded)
-                    startActivity(Intent(requireContext(), HomeActivity::class.java))
+                    startActivity(HomeActivity.getIntent(requireActivity()))
                     requireActivity().finish()
                 }
                 is Loading -> {

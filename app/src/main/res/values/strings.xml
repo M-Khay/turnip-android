@@ -62,7 +62,7 @@
     <string name="didnt_receive_otp_send_again">Send again</string>
     <string name="phone_number_text"><font size="20">Phone Number</font></string>
     <string name="correct_user_handle_text">Woohoo, this looks great!</string>
-    <string name="otp_trouble_sending_sms">We’re having trouble reaching %s, /n/nCheck the number or try again with a different one</string>
+    <string name="otp_trouble_sending_sms">We’re having trouble reaching %s, \n\nCheck the number or try again with a different one</string>
     <string name="no_account_found_text">Hey, you seem new here 👋 Try signing up with your phone number instead!</string>
     <string name="otp_maxium_attempt_reached">You have exceeded the maximum number of attempts, try again in a while!</string>
     <string name="otp_maximum_request_reached">You have exceeded the maximum number of OTP requests for this number, try again in a while</string>

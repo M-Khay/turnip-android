@@ -7,6 +7,9 @@ import android.view.MenuItem
 import android.view.WindowManager
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.gms.tasks.OnFailureListener
+import com.google.android.gms.tasks.OnSuccessListener
+import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import gg.turnip.android.R
 import gg.turnip.android.`attribution-partner`.AttributionApi
 import gg.turnip.android.network.data.onboarding.OnboardingVersionResponse
@@ -24,6 +27,7 @@ import io.branch.referral.Branch
 
 class SplashScreenActivity : AppCompatActivity() {
     val viewModel: SplashScreenViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -31,8 +35,8 @@ class SplashScreenActivity : AppCompatActivity() {
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
         )
-        setContentView(R.layout.activity_splash_screen)
 
+        setContentView(R.layout.activity_splash_screen)
         // After branch has retrieved its deeplink, we go to next activity.
         TurnipPlatformApiImpl.getApp().getAPI(AttributionApi::class.java)?.getBranchDeepLink(
             this,
@@ -58,7 +62,6 @@ class SplashScreenActivity : AppCompatActivity() {
                     }
                 }
                 is Loading->{
-
                 }
                 else -> {
                     if (OnboardingUtils.getHasUserOnboarded())
@@ -76,12 +79,10 @@ class SplashScreenActivity : AppCompatActivity() {
             }else {
                 viewModel.getOnboardingVersionForUser(this)
             }
-
         }
 
-
     private fun goToHome() {
-        startActivity(Intent(this, HomeActivity::class.java))
+        startActivity(HomeActivity.getIntent(this))
         finish()
     }
 
@@ -91,7 +92,7 @@ class SplashScreenActivity : AppCompatActivity() {
     }
 
     private fun goToUserOnBoarding() {
-        startActivity(Intent(this, UserOnBoardingActivity.newInstance(false)::class.java))
+        startActivity(UserOnBoardingActivity.getIntent(this,false))
         finish()
     }
 

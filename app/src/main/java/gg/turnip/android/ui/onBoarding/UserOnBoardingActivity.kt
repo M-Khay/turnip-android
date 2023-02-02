@@ -1,5 +1,6 @@
 package gg.turnip.android.ui.onBoarding
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -93,7 +94,7 @@ class UserOnBoardingActivity : BaseLoginActivity() {
     }
 
     private fun goToHome() {
-        startActivity(Intent(this, HomeActivity::class.java))
+        startActivity(HomeActivity.getIntent(this))
         finish()
     }
 
@@ -116,5 +117,17 @@ class UserOnBoardingActivity : BaseLoginActivity() {
             }
         }
 
+        @JvmStatic
+        fun getIntent(
+            activity: Activity,
+            isLoggingInValue: Boolean = false,
+            profilePicUrlValue: String? = "",
+            userHandleValue: String? = ""
+        ): Intent {
+            val userOnboardingItent = Intent(activity, UserOnBoardingActivity.newInstance(false)::class.java)
+            userOnboardingItent.data = activity.intent.data
+            return userOnboardingItent
+        }
     }
 }
+

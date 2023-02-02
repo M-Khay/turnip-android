@@ -1,10 +1,12 @@
 package gg.turnip.android.ui.home
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.res.Configuration
 import android.net.ConnectivityManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -477,6 +479,12 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
     companion object {
         const val TAG = "HomeActivity"
         const val APP_UPDATE_REQUEST_CODE = 3
+
+        fun getIntent(activity : Activity):Intent{
+            val homeIntent = Intent(activity, HomeActivity::class.java)
+            homeIntent.data = activity.intent.data
+            return homeIntent
+        }
     }
 
     private val dynamicLinkSuccessCallback =
@@ -634,5 +642,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
             }
         AnalyticsApiImpl.trackOnFirebase(applicationContext, USER_DEMO, properties)
     }
+
 
 }

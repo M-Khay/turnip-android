@@ -270,14 +270,18 @@ class TurnipParentZapView @JvmOverloads constructor(
 
     fun toggleAllReactionsList(
         zapReactionClickListener: OnItemClickListener<String>,
-        reactionList: List<ZapReactionItem>
+        reactionList: List<ZapReactionItem>,
+        feedType: String,
+        positionInView: Int
     ) {
         if (binding.rvAllEmojiReactionList.visibility == View.VISIBLE) {
             binding.rvAllEmojiReactionList.visibility = View.GONE
             binding.rvAllEmojiReactionListBackground.visibility = View.GONE
         } else {
-            parentZapDetails?.parentZapDetails?.let {
-                ZapEventTrackerHelper(context).trackClickAddZapReaction(it,"",verticalScrollbarPosition, 1,1)
+            if (parentZapDetails?.parentZapDetails == null) {
+                ZapEventTrackerHelper(context).trackClickAddZapReaction(parentZapDetails!!,feedType,positionInView, 0,1)
+            } else {
+                ZapEventTrackerHelper(context).trackClickAddZapReaction(parentZapDetails!!.parentZapDetails!!,feedType,positionInView, 0,1)
             }
             val allReactions =
                 ZapReactionUtil.getZapReactionsList(reactionList,context)
@@ -291,9 +295,6 @@ class TurnipParentZapView @JvmOverloads constructor(
             binding.rvAllEmojiReactionListBackground.visibility = View.VISIBLE
             binding.rvAllEmojiReactionList.setEmojiReactionClickListener(reactionClickListener)
             binding.rvAllEmojiReactionList.setReactionViewType(EmojiReactionListAdapter.VIEW_ZAP_ALL_EMOJI_REACTION)
-            parentZapDetails?.parentZapDetails?.let {
-                ZapEventTrackerHelper(context).trackClickAddZapReaction(it,"",verticalScrollbarPosition,1,1)
-            }
         }
     }
 

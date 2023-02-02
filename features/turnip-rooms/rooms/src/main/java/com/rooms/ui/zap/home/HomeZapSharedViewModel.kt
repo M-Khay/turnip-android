@@ -60,6 +60,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
 
     val uploadStatusData : MutableLiveData<UploadStatus?> = MutableLiveData(null)
     var fileUri : String? = null
+    var uploadParentZapId : String? = null
 
     var workRequest : WorkRequest? = null
     var workManager : WorkManager? = null
@@ -171,6 +172,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
             workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, UploadZapWorker.POST_ZAP_BACK)
             workManagerData.putString(UploadZapWorker.PARENT_ZAP_ID, selectedZapId)
         }
+        uploadParentZapId = selectedZapId
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED).build()
 

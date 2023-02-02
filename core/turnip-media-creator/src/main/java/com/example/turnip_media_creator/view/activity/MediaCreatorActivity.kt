@@ -2,14 +2,11 @@ package com.example.turnip_media_creator.view.activity
 
 import android.content.Context
 import android.content.Intent
-import android.database.Cursor
 import android.graphics.*
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
-import android.provider.MediaStore
 import android.util.Log
-import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
 import com.example.turnip_media_creator.R
@@ -20,6 +17,8 @@ import com.example.turnip_media_creator.view.fragment.TurnipCustomStickersFragme
 import com.example.turnip_media_creator.view.getFilterPackWithoutFolders
 import com.example.turnip_media_creator.view.getFonts
 import com.example.turnip_media_creator.view.getToolsList
+import gg.turnip.analytics.ScreenViewEventsLogger
+import gg.turnip.auth.util.AuthPrefsUtil
 import ly.img.android.pesdk.PhotoEditorSettingsList
 import ly.img.android.pesdk.assets.font.basic.FontPackBasic
 import ly.img.android.pesdk.assets.sticker.emoticons.StickerPackEmoticons
@@ -29,6 +28,7 @@ import ly.img.android.pesdk.backend.layer.TextGlLayer
 import ly.img.android.pesdk.backend.model.EditorSDKResult
 import ly.img.android.pesdk.backend.model.state.CameraSettings
 import ly.img.android.pesdk.backend.model.state.LoadSettings
+import ly.img.android.pesdk.backend.model.config.CropAspectAsset
 import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
 import ly.img.android.pesdk.ui.activity.CameraPreviewBuilder
 import ly.img.android.pesdk.ui.activity.PhotoEditorBuilder
@@ -164,7 +164,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_media_creator)
         openCamera()
-        Log.d(TAG, "onCreate: ")
+        logFeedViewEvent()
     }
 
     private fun openCamera() {
@@ -238,11 +238,29 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
 
 
+    var pageViewTimeStamp : kotlin.Long? = null
+
+    private fun logFeedViewEvent() {
+        pageViewTimeStamp = System.currentTimeMillis()
+        ScreenViewEventsLogger(baseContext).trackPageViewEvent(pageType = "creation_page",AuthPrefsUtil.getPrimaryClubId(),AuthPrefsUtil.getUserId())
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        pageViewTimeStamp?.let {
+            ScreenViewEventsLogger(baseContext).trackPageViewDuration(
+                eventName =  "creation_page",
+                startTime = pageViewTimeStamp,
+                AuthPrefsUtil.getPrimaryClubId(),
+                AuthPrefsUtil.getUserId()
+            )
+        }
+    }
+
     companion object {
         const val TAG = "MediaCreatorActivity"
         const val PESDK_RESULT_IMAGE_CAPTURE_RESULT = 1
         const val PESDK_RESULT_IMAGE_PROCESSED_RESULT = 2
-        const val MEDIA_FROM_CAMERA = 12321
         const val MEDIA_PATH = "uri"
     }
 

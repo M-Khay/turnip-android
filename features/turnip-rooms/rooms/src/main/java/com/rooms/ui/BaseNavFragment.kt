@@ -19,7 +19,7 @@ import org.json.JSONObject
 
 open class BaseNavFragment : Fragment() {
 
-    var createTimestamp : Long? = null
+    var pageViewTimeStamp : Long? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -54,10 +54,4 @@ open class BaseNavFragment : Fragment() {
             )
         }
     }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        createTimestamp = System.currentTimeMillis()
-    }
-
 }

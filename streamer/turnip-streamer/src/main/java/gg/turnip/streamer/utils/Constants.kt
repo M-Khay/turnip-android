@@ -214,6 +214,8 @@ object Constants {
     const val FA_STREAM_SETTINGS = "STREAM_SETTINGS"
     const val FA_STREAM_PREVIEW = "STREAM_PREVIEW"
 
+    const val TRACK_STREAM_PAGE_VIEW = "streaming_page"
+
 
     object Analytics {
         const val FAQ: String = "faq"

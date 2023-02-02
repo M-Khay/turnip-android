@@ -14,7 +14,9 @@ import com.rooms.network.data.notificaton.InAppNotificationItem
 import com.rooms.network.data.notificaton.InAppNotificationsResponse
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.main.RoomSharedViewModel
+import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
+import com.rooms.util.Analytics
 import com.turnipstyle.UiUtil.getTodayTimeStamp
 import com.turnipstyle.UiUtil.getWeekTimeStamp
 import com.turnipstyle.UiUtil.getYesterdayTimestamp
@@ -89,6 +91,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
     override fun onResume() {
         super.onResume()
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
+        logFeedViewEvent()
     }
 
     private fun wireObservers() {
@@ -239,9 +242,21 @@ class InAppNotificationsFragment : BaseNavFragment() {
         adapter?.onListFetched(notificationsListToShow)
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        ZapEventTrackerHelper(requireContext()).trackOpenNotifications(createTimestamp!!)
+
+    override fun onPause() {
+        super.onPause()
+        pageViewTimeStamp?.let {
+            ZapEventTrackerHelper(requireContext()).trackPageViewDuration(
+                eventName = Analytics.TRACK_VIEW_NOTIFICATIONS,
+                startTime = pageViewTimeStamp,
+                null,null
+            )
+        }
+    }
+
+    private fun logFeedViewEvent() {
+        pageViewTimeStamp = System.currentTimeMillis()
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType =  Analytics.TRACK_VIEW_NOTIFICATIONS )
     }
 
     val TAG = "InAppNotifications"

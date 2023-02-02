@@ -16,6 +16,7 @@
     <color name="turnipGreyBlackOpacity50">#A327323d</color>
     <color name="turnipGreyBlackOpacity30">#4d27323d</color>
     <color name="turnipGreyBlackOpacity20">#3327323d</color>
+    <color name="turnipBlackOpacity30">#B3000000</color>
     <color name="colorTextSubTitle">#8b98a4</color>
     <color name="turnipGreyMedium">#8b98a4</color>
     <color name="turnipGreyMediumOpacity70">#b38b98a4</color>

@@ -24,7 +24,6 @@ import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType.PROF
 import com.rooms.ui.zap.adapter.*
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
-import com.rooms.util.Analytics.TRACK_ZAP_DETAIL
 import com.rooms.util.enforceSingleScrollDirection
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.Failed
@@ -133,7 +132,7 @@ open class AllZapListFragment : BaseZapFragment() {
             reaction: ZapReactionItem?,
             xPosition: Int,
             chainLength: Int
-            ) {
+        ) {
             if (reaction != null && data.reactions?.userReaction?.reactionId != reaction.id) {
 
                 zapEventTrackerHelper?.trackAddZapReaction(
@@ -194,7 +193,13 @@ open class AllZapListFragment : BaseZapFragment() {
 //            userUpdatedZap.userId = Prefs.getString(USER_ID)
 //            (rvZaps.adapter as ZapListAdapter).addNewZap(userUpdatedZap)
 //            rvZaps.scrollToPosition(0)
-            zapEventTrackerHelper?.trackAddZapBack(data, getFeedType().toString(), position,xPosition,chainLength)
+            zapEventTrackerHelper?.trackAddZapBack(
+                data,
+                getFeedType().toString(),
+                position,
+                xPosition,
+                chainLength
+            )
             selectedZapId = data._id
             launchZapMediaCreator()
 
@@ -214,9 +219,14 @@ open class AllZapListFragment : BaseZapFragment() {
                     zaps?.let {
                         val zapsList = mutableListOf<ZapDetails>()
                         zapsList.addAll(zaps)
-                        zapEventTrackerHelper?.trackOpenProfileFeed(createTimestamp,clubDetails?._id?:"")
-                        (rvZaps.adapter as ZapListAdapter).setFreshZapList(zapsList)
-                        rvZaps.setZapList(zapsList)
+                        zapEventTrackerHelper?.trackOpenProfileFeed(
+                            createTimestamp,
+                            clubDetails?._id ?: ""
+                        )
+                        rvZaps.adapter?.let {
+                            (rvZaps.adapter as ZapListAdapter).setFreshZapList(zapsList)
+                            rvZaps.setZapList(zapsList)
+                        }
                     }
                 }
             }

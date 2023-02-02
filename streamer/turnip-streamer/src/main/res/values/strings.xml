@@ -104,6 +104,8 @@
     <string name="stop"> Stop </string>
     <string name="overlay_portrait_desc">👉 We only support landscape mode right now. Switch to landscape to see stream chats, donations etc.</string>
     <string name="settings">Settings</string>
+    <string name="missin_out_text">You are missing out...</string>
+    <string name="follow_them_text">Follow them to see what they’re zapping</string>
     <string name="remove">Remove</string>
     <string name="select">Select</string>
     <string name="replace">Replace</string>

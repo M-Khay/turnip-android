@@ -22,7 +22,6 @@ import com.rooms.ui.zap.adapter.*
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 import com.rooms.ui.zap.zapBack.AllZapBackListViewModel
-import com.rooms.util.Analytics.TRACK_ZAP_DETAIL
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
 import kotlinx.coroutines.launch
@@ -35,7 +34,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
 
     val arguments: HomeAllZapBackListFragmentArgs by navArgs()
 
-    var adapter : ZapListAdapter? = null
+    var adapter: ZapListAdapter? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -63,7 +62,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
             rvZaps.layoutManager =
                 PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
             val list = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
-            adapter = ZapListAdapter(mutableListOf(),list)
+            adapter = ZapListAdapter(mutableListOf(), list)
             rvZaps.adapter = adapter
             adapter?.setOnZapBackClickListener(zapBackClickListener)
             adapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
@@ -87,11 +86,11 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
     }
 
     override fun onZapUploaded(postedZap: ZapDetails) {
-            findNavController().navigate(
-                HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentSelf3(
-                    postedZap._id
-                )
+        findNavController().navigate(
+            HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentSelf3(
+                postedZap._id
             )
+        )
     }
 
     override fun reloadFeedOnReaction(reactions: MutableList<ZapReactionItem>) {
@@ -108,7 +107,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                         allZapBackList.add(it.data.data.zaps.parentZap)
                     } else {
                         val zapBackDetails = it.data.data.zaps.parentZap as ZapBackDetails
-                        if(zapBackDetails.parentZapDetails !=null) {
+                        if (zapBackDetails.parentZapDetails != null) {
                             val grandParentZap = zapBackDetails.parentZapDetails
                             grandParentZap?.type = ZapType.GRAND_PARENT.type
                             grandParentZap?.let {
@@ -117,7 +116,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                         }
                         var originalZapDetails =
                             ParentZapDetails()
-                        originalZapDetails.copyZapBackDetailsIntoParentZapDetails( zapBackDetails)
+                        originalZapDetails.copyZapBackDetailsIntoParentZapDetails(zapBackDetails)
                         allZapBackList.add(originalZapDetails)
                     }
 
@@ -133,7 +132,12 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
 
                         allZapBackList.add(originalZapDetails)
                     }
-                    (rvZaps.adapter as ZapListAdapter).setFreshZapList(allZapBackList, forceRefresh)
+                    rvZaps.adapter?.let {
+                        (rvZaps.adapter as ZapListAdapter).setFreshZapList(
+                            allZapBackList,
+                            forceRefresh
+                        )
+                    }
                     forceRefresh = false
                     rvZaps.smoothScrollBy(0, 5)
                 }
@@ -150,7 +154,10 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         homeZapSharedViewModel.zapReactionResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ZapReactionResponse> -> {
-                    (rvZaps.adapter as ZapListAdapter).updateReactionOnZap(it.data.data)
+                    rvZaps.adapter?.let { adapter ->
+
+                        (rvZaps.adapter as ZapListAdapter).updateReactionOnZap(it.data.data)
+                    }
                 }
             }
         }
@@ -208,7 +215,13 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
 //            rvZaps.scrollToPosition(0)
 
 //            selectedZapId = data._id
-            zapEventTrackerHelper?.trackAddZapBack(data, "zap_page", position,xPosition,chainLength)
+            zapEventTrackerHelper?.trackAddZapBack(
+                data,
+                "zap_page",
+                position,
+                xPosition,
+                chainLength
+            )
             selectedZapId = data._id
             launchZapMediaCreator()
         }
@@ -252,8 +265,15 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         ) {
 
             if (reaction != null && data.reactions?.userReaction?.reactionId != reaction.id) {
-                zapEventTrackerHelper?.trackAddZapReaction(data, "zap_page", position, reaction.tag,xPosition,chainLength)
-                homeZapSharedViewModel.postZapReaction(data._id, reaction.id,reaction.thumbnailUrl)
+                zapEventTrackerHelper?.trackAddZapReaction(
+                    data,
+                    "zap_page",
+                    position,
+                    reaction.tag,
+                    xPosition,
+                    chainLength
+                )
+                homeZapSharedViewModel.postZapReaction(data._id, reaction.id, reaction.thumbnailUrl)
             } else {
                 homeZapSharedViewModel.deleteZapReaction(data._id)
 
@@ -300,8 +320,6 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
     private fun openProfile(data: String) {
         findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to data))
     }
-
-
 
 
     companion object {

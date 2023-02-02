@@ -3,13 +3,13 @@ package com.rooms.ui.zap.widgets
 import android.animation.Animator
 import android.content.Context
 import android.graphics.Color
+import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
 import android.os.Build
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
 import androidx.databinding.DataBindingUtil
-import androidx.recyclerview.widget.GridLayoutManager
 import com.bumptech.glide.Glide
 import com.bumptech.glide.Priority
 import com.bumptech.glide.load.engine.DiskCacheStrategy
@@ -179,8 +179,33 @@ class TurnipParentZapView @JvmOverloads constructor(
                     binding.imageOriginalZap.visibility = View.GONE
                 }
             }
+
+            if(zapDetails?.viewable?.not()?:true){
+                setZapNotViewable(zapDetails)
+            }else{
+                setZapViewable()
+            }
         }
 
+    }
+
+    private fun setZapNotViewable(zapDetails: ParentZapDetails) {
+        Glide.with(context).load(zapDetails.fileUrl)
+            .transform(
+                    BlurTransformation(40),
+                CenterCrop(),
+                RoundedCorners(ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS))
+            .diskCacheStrategy(DiskCacheStrategy.ALL)
+            .into(binding.imageOriginalZap)
+
+        binding.privateZapView.visibility = View.VISIBLE
+        binding.zapBack.setImageResource(R.drawable.ic_zap_back_button_disabled)
+        binding.zapBack.isEnabled = false
+    }
+    private fun setZapViewable() {
+        binding.privateZapView.visibility = View.GONE
+        binding.zapBack.setImageResource(R.drawable.ic_zap_back_button)
+        binding.zapBack.isEnabled = true
     }
 
     private fun wireListeners() {

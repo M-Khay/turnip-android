@@ -107,12 +107,12 @@
                 android:paddingEnd="@dimen/eight_dp"
                 android:paddingBottom="@dimen/four_dp"
                 android:visibility="gone"
-
                 android:layout_marginTop="@dimen/six_dp"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toStartOf="@id/zap_options"
                 tools:text="8" />
+
             <ImageView
                 android:id="@+id/zap_options"
                 android:layout_width="wrap_content"
@@ -169,6 +169,16 @@
                  android:visibility="gone"
                  app:layout_constraintDimensionRatio="h,1:1"
                  app:layout_constraintStart_toStartOf="parent"/>-->
+
+            <include
+                android:id="@+id/privateZapView"
+                android:layout_width="match_parent"
+                layout="@layout/layout_private_zap_view"
+                android:layout_height="0dp"
+                android:adjustViewBounds="true"
+                android:visibility="gone"
+                app:layout_constraintDimensionRatio="4:5"
+                app:layout_constraintTop_toTopOf="parent"/>
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 

@@ -127,7 +127,12 @@ class AllZapBackListFragment : BaseZapFragment() {
 
                         allZapBackList.add(originalZapDetails)
                     }
-                    (rvZaps.adapter as ZapListAdapter).setFreshZapList(allZapBackList, forceRefresh)
+                    rvZaps.adapter?.let {
+                        (rvZaps.adapter as ZapListAdapter).setFreshZapList(
+                            allZapBackList,
+                            forceRefresh
+                        )
+                    }
 
                 }
             }

@@ -127,6 +127,7 @@
                 app:layout_constraintTop_toTopOf="parent"
                 tools:src="@drawable/dummy" />
 
+
 <!--            <FrameLayout-->
 <!--                android:id="@+id/mediaContainer"-->
 <!--                android:layout_width="match_parent"-->
@@ -140,6 +141,15 @@
 <!--                app:layout_constraintTop_toTopOf="parent" />-->
 
 
+            <include
+                android:id="@+id/privateZapView"
+                android:layout_width="match_parent"
+                layout="@layout/layout_private_zap_view"
+                android:layout_height="0dp"
+                android:adjustViewBounds="true"
+                android:visibility="gone"
+                app:layout_constraintDimensionRatio="3:4"
+                app:layout_constraintTop_toTopOf="parent"/>
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <ImageView

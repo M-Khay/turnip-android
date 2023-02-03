@@ -817,6 +817,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             setProfileIcon(null)
         }
         initNotificationsView()
+        logFeedViewEvent()
     }
 
     private fun setupInAppHeaderNotification() {
@@ -832,6 +833,14 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     override fun onPause() {
         super.onPause()
         UserStateManager.removeAppStateListener(this)
+        pageViewTimeStamp?.let {
+            ZapEventTrackerHelper(requireContext()).trackPageViewDuration(
+                eventName =  Analytics.TRACK_VIEW_CLUBS_PAGE,
+                startTime = pageViewTimeStamp,
+                null,
+                null
+            )
+        }
     }
 
     override fun onStop() {
@@ -1065,9 +1074,9 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         )
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        ZapEventTrackerHelper(context).trackViewClubPage(createTimestamp)
+    private fun logFeedViewEvent() {
+        pageViewTimeStamp = System.currentTimeMillis()
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = Analytics.TRACK_VIEW_CLUBS_PAGE)
     }
 
 }

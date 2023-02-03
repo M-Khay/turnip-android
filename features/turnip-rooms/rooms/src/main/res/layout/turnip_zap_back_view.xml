@@ -75,4 +75,10 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <data>
+        <variable
+            name="feedRank"
+            type="int" />
+    </data>
+
 </layout>

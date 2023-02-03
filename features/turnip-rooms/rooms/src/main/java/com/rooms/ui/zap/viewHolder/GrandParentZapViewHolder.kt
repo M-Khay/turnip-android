@@ -15,7 +15,8 @@ import kotlinx.android.synthetic.main.turnip_grand_parent_zap_view.view.userImag
 
 class GrandParentZapViewHolder(
     viewDataBinding: ViewDataBinding,
-    reactionList: List<ZapReactionItem>
+    reactionList: List<ZapReactionItem>,
+    feedType: String
 ) :
     ZapBaseViewHolder(viewDataBinding) {
 

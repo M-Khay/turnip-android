@@ -120,7 +120,6 @@ class TurnipZapbackView @JvmOverloads constructor(
                 zapBackViewPager
             )
         pagerAdapter?.let {
-            zapBackViewPager.offscreenPageLimit = it.count
             zapBackViewPager.adapter = it
             zapBackViewPager.clipChildren = false
         }
@@ -344,15 +343,19 @@ class TurnipZapbackView @JvmOverloads constructor(
 
     fun toggleAllReactionsList(
         zapReactionClickListener: OnItemClickListener<String>,
-        reactionList: List<ZapReactionItem>
+        reactionList: List<ZapReactionItem>,
+        feedType: String,
+        positionInView: Int
     ) {
         if (binding.rvAllEmojiReactionList.visibility == View.VISIBLE) {
             binding.rvAllEmojiReactionList.visibility = View.GONE
             binding.allReactionListContainer.visibility = View.GONE
         } else {
-            zapBackDetails?.parentZapDetails?.let {
-                ZapEventTrackerHelper(context).trackClickAddZapReaction(it,"",verticalScrollbarPosition,selectedZapView,
-                    pagerAdapter?.count?: (selectedZapView + 1))
+            binding.feedRank = positionInView
+            if (zapBackDetails?.parentZapDetails == null) {
+                ZapEventTrackerHelper(context).trackClickAddZapReaction(zapBackDetails!!,feedType,positionInView, 0,1)
+            } else {
+                ZapEventTrackerHelper(context).trackClickAddZapReaction(zapBackDetails!!.parentZapDetails!!,feedType,positionInView, 0,1)
             }
             val allReactions =
                 ZapReactionUtil.getZapReactionsList(reactionList,context)
@@ -376,7 +379,7 @@ class TurnipZapbackView @JvmOverloads constructor(
         OnItemClickListener<String> { view, position, reactionId ->
             binding.rvAllEmojiReactionList.visibility = View.GONE
             binding.allReactionListContainer.visibility = View.GONE
-            zapReactionClickListener?.onItemClick(view, position, reactionId)
+            zapReactionClickListener?.onItemClick(view, binding.feedRank, reactionId)
         }
 
     fun playReactionAnimation(

@@ -15,7 +15,6 @@ import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.upload.NewProgressRequestBody
 import com.rooms.network.remote.ApiClient
 import com.rooms.ui.zap.ZapEventTrackerHelper
-import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.util.RoomMediaUtil
 import com.rooms.worker.FileDownloadWorker
 import gg.turnip.streamer.network.remote.ResponseHandler
@@ -158,6 +157,11 @@ class UploadZapWorker(
                     File(RoomMediaUtil.getFilePath(Uri.parse(fileUri), appContext)!!),
                     appContext
                 )
+
+                startTimestamp?.let {
+                    zapEventTrackerHelper?.trackPostNewZap(zapId ?: "", it, parentZapId)
+                }
+
                 return  result
 
             }
@@ -246,10 +250,6 @@ class UploadZapWorker(
 
                 })
         )
-        startTimestamp?.let {
-            zapEventTrackerHelper?.trackPostNewZap(zapId ?: "",System.currentTimeMillis() - it)
-        }
-
         return if (success) Result.success(workDataOf( POSTED_ZAP_ID to zapId)) else getFailureResultData()
     }
 

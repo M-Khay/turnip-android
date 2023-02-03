@@ -124,7 +124,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     private fun logFeedViewEvent() {
         pageViewTimeStamp = System.currentTimeMillis()
-        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = if (getFeedType() == ZapFeedType.HOME) TRACK_VIEW_FRIENDS_FEED else TRACK_VIEW_EXPLORE_FEED)
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = getFeedType().feedType)
     }
 
     private fun initAdapter() {

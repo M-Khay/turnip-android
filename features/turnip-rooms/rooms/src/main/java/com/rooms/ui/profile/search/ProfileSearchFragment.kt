@@ -244,7 +244,7 @@ class ProfileSearchFragment : BaseNavFragment() {
 
     private fun logFeedViewEvent() {
         pageViewTimeStamp = System.currentTimeMillis()
-        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = Analytics.TRACK_VIEW_SEARCH_PAGE)
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = Analytics.TRACK_SEARCH_PAGE)
     }
 
     override fun onResume() {

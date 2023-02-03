@@ -45,6 +45,7 @@ import com.rooms.ui.coachmark.ClubNotificationOnboardingCoachMark
 import com.rooms.ui.inAppNotification.SuccessFloatingNotificationView
 import com.rooms.ui.main.RoomSelected
 import com.rooms.ui.main.RoomSharedViewModel
+import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.onboarding.FEATURE_NAME
 import com.rooms.ui.onboarding.ShowFeatureCoachmark
 import com.rooms.ui.room.container.ContainerFragmentPagerAdapter
@@ -938,7 +939,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun logFeedViewEvent() {
         pageViewTimeStamp = System.currentTimeMillis()
-        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType =  Analytics.TRACK_VIEW_PROFILE_FEED )
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType =  ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType )
     }
 
     override fun onPause() {

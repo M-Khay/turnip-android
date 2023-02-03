@@ -57,6 +57,7 @@ class EnterOtpFragment : Fragment() {
         continue_button.setOnClickListener {
             userOnboardingViewModel.verifyOtp(
                 VerifyOtpRequest(
+                    args.countryCode,
                     args.phoneNumber,
                     userOnboardingViewModel.enteredOtpValue.toInt()
                 ), requireContext()
@@ -351,6 +352,7 @@ class EnterOtpFragment : Fragment() {
                 userOnboardingViewModel.setEnteredOtpValue(enteredOtpVale.toString())
                 userOnboardingViewModel.verifyOtp(
                     VerifyOtpRequest(
+                        args.countryCode,
                         args.phoneNumber,
                         userOnboardingViewModel.enteredOtpValue.toInt()
                     ), requireContext()

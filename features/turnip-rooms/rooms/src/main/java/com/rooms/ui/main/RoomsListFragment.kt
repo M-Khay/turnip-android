@@ -46,6 +46,7 @@ import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.coachmark.ClubOnboardingCoachmark
 import com.rooms.ui.coachmark.RoomOnboardingCoachMark
 import com.rooms.ui.inAppNotification.LoginSuccessFloatingNotificationView
+import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.onboarding.FEATURE_NAME
 import com.rooms.ui.onboarding.ShowFeatureCoachmark
 import com.rooms.ui.room.polls.PollBottomsheetViewModel
@@ -389,35 +390,35 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         }
         with(viewModel) {
             joinClubDetails.observe(
-                viewLifecycleOwner,
-                Observer { state ->
-                    when (state) {
-                        is Success<ClubDetailsResponse> -> {
-                            onClubSelected(ClubSelected(state.data.data._id))
-                            clearLastInvitedClubDetails()
-                        }
-                        is Loading -> {
-                            loading_view.visibility = View.VISIBLE
-                        }
+                viewLifecycleOwner
+            ) { state ->
+                when (state) {
+                    is Success<ClubDetailsResponse> -> {
+                        onClubSelected(ClubSelected(state.data.data._id))
+                        clearLastInvitedClubDetails()
                     }
-                })
+                    is Loading -> {
+                        loading_view.visibility = View.VISIBLE
+                    }
+                }
+            }
             invitedRoomDetails.observe(
-                viewLifecycleOwner,
-                Observer<StatefulResult<RoomInviteResponse>> { state ->
-                    when (state) {
-                        is Success<RoomInviteResponse> -> {
-                            showSignUpToJoinRoomDialog(state.data)
-                            _invitedRoomDetails.value = null
-                        }
-                        is Loading -> {
-                            loading_view.visibility = View.VISIBLE
-                        }
+                viewLifecycleOwner
+            ) { state ->
+                when (state) {
+                    is Success<RoomInviteResponse> -> {
+                        showSignUpToJoinRoomDialog(state.data)
+                        _invitedRoomDetails.value = null
                     }
-                })
+                    is Loading -> {
+                        loading_view.visibility = View.VISIBLE
+                    }
+                }
+            }
 
             roomsHomeList.observe(
                 viewLifecycleOwner,
-                Observer<StatefulResult<gg.turnip.streamer.utils.LiveEvent<RoomsHomeResponse>>> { state ->
+                Observer { state ->
                     when (state) {
                         is Success<LiveEvent<RoomsHomeResponse>> -> {
                             room_list_swipe_container.isRefreshing = false
@@ -450,10 +451,8 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                                     )
                                 )
                             }
-                            clubIconsList?.let {
 
-                                saveClubIconsListInDB(clubIconsList)
-                            }
+                            saveClubIconsListInDB(clubIconsList)
 
                             val roomOptions = roomsHomeData?.data?.roomOptions
                             val roomIconsList = mutableListOf<RoomIcons>()
@@ -488,9 +487,9 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                     }
                 })
         }
-        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner, {
+        sharedViewModel.pusherRoomEvent.observe(viewLifecycleOwner) {
             onPusherRoomEvent(it.getContentIfNotHandled())
-        })
+        }
         pollsViewModel.submitPollResponse.observe(viewLifecycleOwner) {
             if (it is Success<Any>) {
                 roomListAdapter?.notifyDataSetChanged()
@@ -1076,7 +1075,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
     private fun logFeedViewEvent() {
         pageViewTimeStamp = System.currentTimeMillis()
-        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = Analytics.TRACK_VIEW_CLUBS_PAGE)
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType)
     }
 
 }

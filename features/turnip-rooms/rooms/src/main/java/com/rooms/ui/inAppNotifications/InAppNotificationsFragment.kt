@@ -256,7 +256,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
 
     private fun logFeedViewEvent() {
         pageViewTimeStamp = System.currentTimeMillis()
-        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType =  Analytics.TRACK_VIEW_NOTIFICATIONS )
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType =  ZapContainerFragment.Companion.ZapFeedType.NOTIFICATIONS.feedType)
     }
 
     val TAG = "InAppNotifications"

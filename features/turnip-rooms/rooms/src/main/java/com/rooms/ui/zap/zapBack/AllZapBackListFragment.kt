@@ -281,7 +281,7 @@ class AllZapBackListFragment : BaseZapFragment() {
 
     private fun logFeedViewEvent() {
         pageViewTimeStamp = System.currentTimeMillis()
-        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = Analytics.TRACK_VIEW_ZAP_DETAIL)
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType)
     }
 
     override fun onResume() {

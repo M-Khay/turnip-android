@@ -4,6 +4,7 @@ import android.content.Context
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomType
 import com.rooms.network.data.zap.ZapDetails
+import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.util.Analytics
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
@@ -64,7 +65,7 @@ class ZapEventTrackerHelper(context: Context?) {
     ) {
         val eventName = Analytics.TRACK_ZAP_VIEW
         addZapDetailsToProperties(feedType, currentPosition, zap)
-        addChainPositionToProperties(xPosition,chainLength)
+        addChainPositionToProperties(feedType,xPosition,chainLength)
         addTimeElapsedProperty(time)
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
@@ -82,7 +83,7 @@ class ZapEventTrackerHelper(context: Context?) {
         zapDetails: ZapDetails, feedType: String, currentPosition: Int,xPosition: Int, chainLength : Int
     ) {
         addZapDetailsToProperties(feedType, currentPosition, zapDetails)
-        addChainPositionToProperties(xPosition,chainLength)
+        addChainPositionToProperties(feedType,xPosition,chainLength)
         val eventName = Analytics.ZAP_CLICK_ADD_REACTION
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
@@ -104,7 +105,7 @@ class ZapEventTrackerHelper(context: Context?) {
         zapDetails: ZapDetails, feedType: String, currentPosition: Int, xPosition: Int,chainLength : Int
     ) {
         addZapDetailsToProperties(feedType, currentPosition, zapDetails)
-        addChainPositionToProperties(xPosition,chainLength)
+        addChainPositionToProperties(feedType,xPosition,chainLength)
         val eventName = Analytics.ZAP_CLICK_VIEW_REACTION
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
@@ -117,7 +118,7 @@ class ZapEventTrackerHelper(context: Context?) {
         reactionKey: String,  xPosition: Int, chainLength : Int
     ) {
         addZapDetailsToProperties(feedType, currentPosition, zapDetails)
-        addChainPositionToProperties(xPosition,chainLength)
+        addChainPositionToProperties(feedType,xPosition,chainLength)
         addPropertyValues("reaction_type",reactionKey)
         val eventName = Analytics.ZAP_ADD_REACTION
         mContext?.let {
@@ -130,7 +131,7 @@ class ZapEventTrackerHelper(context: Context?) {
         zapDetails: ZapDetails, feedType: String, currentPosition: Int, xPosition: Int,chainLength : Int
     ) {
         addZapDetailsToProperties(feedType, currentPosition, zapDetails)
-        addChainPositionToProperties(xPosition,chainLength)
+        addChainPositionToProperties(feedType,xPosition,chainLength)
         val eventName = Analytics.ZAP_ADD_ZAPBACK
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
@@ -185,12 +186,15 @@ class ZapEventTrackerHelper(context: Context?) {
         addPropertyValues("zap_id",zapDetails._id)
         addPropertyValues("format","image")
         addPropertyValues("page_type", feedType)
-        addPropertyValues("feed_rank", ((currentPosition ?: 0) +1).toString())
+        if (feedType != ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType) {
+            addPropertyValues("feed_rank", ((currentPosition ?: 0) +1).toString())
+        }
         addPropertyValues("reaction_count", zapDetails.reactions?.count?.toString() ?: "")
         addPropertyValues("zapback_count", zapDetails.zapBackCount?.toString() ?: "")
     }
 
-    private fun addChainPositionToProperties(xPosition: Int, chainLength: Int) {
+    private fun addChainPositionToProperties(feedType: String,xPosition: Int, chainLength: Int) {
+        if (feedType == ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType) return
         addPropertyValues("chain_position", (xPosition.plus(1)).toString())
         addPropertyValues("chain_length", chainLength.toString())
     }

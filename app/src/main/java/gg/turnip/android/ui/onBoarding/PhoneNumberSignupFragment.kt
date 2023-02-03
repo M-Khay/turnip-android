@@ -99,7 +99,7 @@ class PhoneNumberSignupFragment : Fragment() {
         val isLoggingIn = args?.isLogginIn
         Log.d("IsLoggingIn", "Value : $isLoggingIn")
         if (isLoggingIn == true) {
-            if (args?.userHandle.isNullOrEmpty().not()) {
+            if (args?.userName.isNullOrEmpty().not()) {
                 showAddPhoneNumberView()
             } else {
                 showLoginView()
@@ -168,15 +168,11 @@ class PhoneNumberSignupFragment : Fragment() {
         phone_number_signup_title.text = resources.getString(R.string.phone_number_login_title)
 //        changeMargins(96, phone_number_signup_title)
 //        changeMargins(80, country_code_container)
-
         continue_button.text = resources.getString(R.string.get_otp_text)
         iv_phone_number.setBackgroundResource(R.drawable.phone_number_sign_in_image)
-        if (args?.userHandle.isNullOrEmpty().not()) {
+        if (args?.userName.isNullOrEmpty().not()) {
             phone_number_login_heading.visibility = View.VISIBLE
-            user_name.text = "@${args?.userHandle}"
-            Glide.with(requireContext()).load(args?.profilePicUrl)
-                .transform(CenterCrop(), RoundedCorners(40))
-                .into(requireView().user_image)
+            user_name.text = "@${args?.userName}"
         }
 
         view?.login_as_different_user_tv?.text = TextUtil.getUnderLinedText(
@@ -297,7 +293,7 @@ class PhoneNumberSignupFragment : Fragment() {
 
     companion object {
         val isLogginIn = "isLogginIn"
-        val userHandle = "userHandle"
+        val userName = "userName"
         val profilePictureUrl = "profilePicUrl"
 
 //        @JvmStatic

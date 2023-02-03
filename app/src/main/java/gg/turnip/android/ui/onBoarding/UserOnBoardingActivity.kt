@@ -34,7 +34,7 @@ class UserOnBoardingActivity : BaseLoginActivity() {
         val bundle = Bundle()
         bundle.putBoolean(PhoneNumberSignupFragment.isLogginIn, isLoggingIn)
         bundle.putString(PhoneNumberSignupFragment.profilePictureUrl, profilePicUrl)
-        bundle.putString(PhoneNumberSignupFragment.userHandle, userHandle)
+        bundle.putString(PhoneNumberSignupFragment.userName, userName)
         if (AuthUtils.isUserTokenPresent()) {
             bundle.putBoolean(PhoneNumberSignupFragment.isLogginIn, true)
         }
@@ -102,7 +102,7 @@ class UserOnBoardingActivity : BaseLoginActivity() {
         val IS_LOGGING_IN = "is_logging_in"
         var isLoggingIn: Boolean = false
         var profilePicUrl: String? = ""
-        var userHandle: String? = ""
+        var userName: String? = ""
 
         @JvmStatic
         fun newInstance(
@@ -113,7 +113,7 @@ class UserOnBoardingActivity : BaseLoginActivity() {
             return UserOnBoardingActivity().apply {
                 isLoggingIn = isLoggingInValue
                 profilePicUrl = profilePicUrlValue
-                userHandle = userHandleValue
+                userName = userHandleValue
             }
         }
 

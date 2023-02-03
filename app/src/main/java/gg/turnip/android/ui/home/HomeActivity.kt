@@ -55,6 +55,7 @@ import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.BuildConfig
+import gg.turnip.streamer.StreamerNavHostFragment
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.data.InAppAction
 import gg.turnip.streamer.network.remote.Failed
@@ -368,10 +369,8 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                     saveMeResponse(meData)
                 if(meData.data.phoneNumberRequired){
                     showEnterPhoneNumberScreen(
-                        meData.data.profilePicUrl, Prefs.getString(
-                            gg.turnip.auth.util.Constants.PRIMARY_CLUB_HANDLE
+                        meData.data.profilePicUrl,meData.data.name
                         )
-                    )
                 }
                     App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
                     App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
@@ -387,8 +386,8 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         }
     }
 
-    private fun showEnterPhoneNumberScreen(profilePicUrl:String?,userHandle:String?) {
-        startActivity(Intent(this, UserOnBoardingActivity.newInstance(true,profilePicUrl,userHandle)::class.java))
+    private fun showEnterPhoneNumberScreen(profilePicUrl:String?,userName:String?) {
+        startActivity(Intent(this, UserOnBoardingActivity.newInstance(true,profilePicUrl,userName)::class.java))
         finish()
     }
 
@@ -423,7 +422,24 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                         }
                 }*/
                 else -> {
-
+                    when (viewPager.currentItem) {
+                        0 -> {
+                            supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
+                                ?.run {
+                                    this as RoomContainerFragment
+                                    onNewIntent(intent)
+                                }
+                        }
+                        1 -> {
+                            supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
+                                ?.run {
+                                    this as StreamerNavHostFragment
+                                    onNewIntent(intent)
+                                }
+                        }
+                        else -> {
+                        }
+                    }
                 }
             }
         }

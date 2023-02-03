@@ -51,15 +51,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <ImageView
-            android:layout_width="@dimen/twenty_dp"
-            android:layout_height="@dimen/twenty_dp"
-            android:id="@+id/user_image"
-            app:layout_constraintStart_toEndOf="@id/hey"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            android:layout_marginStart="@dimen/eight_dp"/>
-
         <androidx.appcompat.widget.AppCompatTextView
             style="@style/Sans14spGreyBlack"
             android:id="@+id/user_name"
@@ -70,9 +61,10 @@
             android:layout_marginStart="@dimen/four_dp"
             android:maxLength="34"
             android:lines="1"
-            app:layout_constraintStart_toEndOf="@id/user_image"
+            app:layout_constraintStart_toEndOf="@id/hey"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"/>
+            app:layout_constraintBottom_toBottomOf="parent"
+           />
         
     </androidx.constraintlayout.widget.ConstraintLayout>
         

@@ -19,10 +19,11 @@ import com.rooms.network.data.registration.RegistrationStateRequest
 import com.rooms.network.data.roomdetails.RegistrationState
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
-import com.rooms.ui.bottomSheetDialog.DateTimeUtil
+import com.rooms.ui.BaseNavFragment
+import com.rooms.util.DateTimeUtil
 import com.rooms.ui.bottomSheetDialog.RoomInfoContainerDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomInfoMoreOptionsDialogFragment
-import com.rooms.ui.customView.TurnipBannerView
+import com.rooms.ui.widget.bannerView.TurnipBannerView
 import com.rooms.ui.room.container.RoomDetailsContainerFragmentDirections
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.util.AudioRoomCommonUtils
@@ -280,7 +281,7 @@ class RoomInfoFragment(var roomInfo: RoomInfo) : BottomSheetDialogFragment(),
 
         roomInfo?.details?.eventTime?.let {
             event_time_container.visibility = View.VISIBLE
-            event_time_tv.text = DateTimeUtil.getFormattedDateTime(it)
+            event_time_tv.text = DateTimeUtil.getFormattedDateTimeAsDateAndTime(it)
             event_time_tv.movementMethod = ScrollingMovementMethod()
             add_edit_details.text = resources.getString(R.string.edit_details_text)
 

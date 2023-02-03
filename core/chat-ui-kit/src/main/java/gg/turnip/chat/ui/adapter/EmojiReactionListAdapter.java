@@ -28,14 +28,17 @@ import gg.turnip.chat.ui.viewholder.EmojiReactionViewHolder;
  * @since 1.1.0
  */
 public class EmojiReactionListAdapter extends BaseAdapter<Reactions, BaseViewHolder<Reactions>> {
-    private static final int VIEW_EMOJI_REACTION = 0;
-    private static final int VIEW_EMOJI_REACTION_MORE = 1;
+    public static final int VIEW_EMOJI_REACTION = 0;
+    public static final int VIEW_ZAP_EMOJI_REACTION = 1;
+    public static final int VIEW_ZAP_ALL_EMOJI_REACTION = 2;
+    public static final int VIEW_EMOJI_REACTION_MORE = 3;
 
     private final List<Reactions> reactionList = new ArrayList<>();
     private OnItemClickListener<String> emojiReactionClickListener;
     private OnItemLongClickListener<String> emojiReactionLongClickListener;
     private View.OnClickListener moreButtonClickListener;
-    private boolean useMoreButton = true;
+    private boolean useMoreButton = false;
+    private int reactionViewType = 0;
     private boolean clickable = true;
     private boolean longClickable = true;
 
@@ -44,8 +47,28 @@ public class EmojiReactionListAdapter extends BaseAdapter<Reactions, BaseViewHol
     @Override
     public BaseViewHolder<Reactions> onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+        switch (viewType){
+            case VIEW_EMOJI_REACTION:{
+                return new EmojiReactionViewHolder(DataBindingUtil.inflate(inflater,
+                        R.layout.sb_view_emoji_reaction, parent, false));
+            }
+//            case VIEW_ZAP_EMOJI_REACTION:{
+//                return new ZapEmojiReactionViewHolder(DataBindingUtil.inflate(inflater,
+//                        R.layout.zap_emoji_reaction_view, parent, false));
+//            }
+//            case VIEW_ZAP_ALL_EMOJI_REACTION:{
+//                return new ZapAllEmojiReactionViewHolder(DataBindingUtil.inflate(inflater,
+//                        R.layout.zap_all_emoji_reaction_view, parent, false));
+//            }
+//            case VIEW_EMOJI_REACTION_MORE:{
+//                return new EmojiReactionMoreViewHolder(inflater.inflate(R.layout.view_more_emoji_reaction,parent,false));
+//
+//            }
+
+        }
         return new EmojiReactionViewHolder(DataBindingUtil.inflate(inflater,
                 R.layout.sb_view_emoji_reaction, parent, false));
+
     }
 
 
@@ -53,54 +76,63 @@ public class EmojiReactionListAdapter extends BaseAdapter<Reactions, BaseViewHol
     public void onBindViewHolder(@NonNull BaseViewHolder<Reactions> holder, int position) {
         int type = getItemViewType(position);
 
-        Reactions current = getItem(position);
-        if (this.clickable) {
+        if (type == VIEW_EMOJI_REACTION_MORE) {
             holder.itemView.setOnClickListener(v -> {
                 int reactionPosition = holder.getAdapterPosition();
-                if (reactionPosition != NO_POSITION && emojiReactionClickListener != null) {
-                    emojiReactionClickListener.onItemClick(v,
-                            reactionPosition,
-                            getItem(reactionPosition) != null ? getItem(reactionPosition).getItem() : "");
+                if (reactionPosition != NO_POSITION && moreButtonClickListener != null) {
+                    moreButtonClickListener.onClick(v);
                 }
             });
         } else {
-            holder.itemView.setOnClickListener(null);
-        }
 
-        if (this.longClickable) {
-            holder.itemView.setOnLongClickListener(v -> {
-                int reactionPosition = holder.getAdapterPosition();
-                if (reactionPosition != NO_POSITION && emojiReactionLongClickListener != null) {
-                    emojiReactionLongClickListener.onItemLongClick(v,
-                            reactionPosition,
-                            getItem(reactionPosition) != null ? getItem(reactionPosition).getItem() : "");
-                    return true;
-                }
-                return false;
-            });
-        } else {
-            holder.itemView.setOnLongClickListener(null);
-        }
+            Reactions current = getItem(position);
 
-        holder.bind(current);
+            if (this.clickable) {
+                holder.itemView.setOnClickListener(v -> {
+                    int reactionPosition = holder.getAdapterPosition();
+                    if (reactionPosition != NO_POSITION && emojiReactionClickListener != null) {
+                        emojiReactionClickListener.onItemClick(v,
+                                reactionPosition,
+                                getItem(reactionPosition) != null ? getItem(reactionPosition).getItem() : "");
+                    }
+                });
+            } else {
+                holder.itemView.setOnClickListener(null);
+            }
+
+            if (this.longClickable) {
+                holder.itemView.setOnLongClickListener(v -> {
+                    int reactionPosition = holder.getAdapterPosition();
+                    if (reactionPosition != NO_POSITION && emojiReactionLongClickListener != null) {
+                        emojiReactionLongClickListener.onItemLongClick(v,
+                                reactionPosition,
+                                getItem(reactionPosition) != null ? getItem(reactionPosition).getItem() : "");
+                        return true;
+                    }
+                    return false;
+                });
+            } else {
+                holder.itemView.setOnLongClickListener(null);
+            }
+
+            holder.bind(current);
+        }
     }
 
 
     @Override
     public int getItemCount() {
-        if (reactionList == null) {
-            return 0;
-        }
-        return reactionList.size();
+        return reactionList.size() + (useMoreButton ? 1 : 0);
     }
 
 
     @Override
     public Reactions getItem(int position) {
-        if (reactionList == null || position >= reactionList.size()) {
+        if (useMoreButton && position <= 0) {
             return null;
         }
-        return reactionList.get(position);
+
+        return reactionList.get(useMoreButton?position-1:position);
     }
 
 
@@ -112,15 +144,14 @@ public class EmojiReactionListAdapter extends BaseAdapter<Reactions, BaseViewHol
 
     @Override
     public int getItemViewType(int position) {
-        if (reactionList == null || position >= reactionList.size()) {
+        if (useMoreButton && position == 0) {
             return VIEW_EMOJI_REACTION_MORE;
         }
-        return VIEW_EMOJI_REACTION;
+        return reactionViewType;
     }
 
 
     public void setReactionList(List<Reactions> reactionList) {
-
         this.reactionList.clear();
         this.reactionList.addAll(reactionList);
         notifyDataSetChanged();
@@ -149,6 +180,14 @@ public class EmojiReactionListAdapter extends BaseAdapter<Reactions, BaseViewHol
 
     public boolean useMoreButton() {
         return useMoreButton;
+    }
+
+    public int getReactionViewType() {
+        return reactionViewType;
+    }
+
+    public void setReactionViewType(int reactionViewType) {
+        this.reactionViewType = reactionViewType;
     }
 
     public void setClickable(boolean clickable) {

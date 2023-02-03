@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/zap_container_nav_graph"
+    app:startDestination="@id/profileSearchFragment">
+
+    <fragment
+        android:id="@+id/homeAllZapListFragment"
+        android:name="com.rooms.ui.zap.home.HomeAllZapListFragment"
+        android:label="HomeAllZapListFragment" >
+        <action
+            android:id="@+id/action_homeAllZapListFragment_to_homeAllZapListInDepthOfZapFragment"
+            app:destination="@id/homeAllZapListInDepthOfZapFragment" />
+        <action
+            android:id="@+id/action_homeAllZapListFragment_to_homeAllZapBackListFragment"
+            app:destination="@id/homeAllZapBackListFragment" />
+        <argument
+            android:name="clubId"
+            app:argType="string" />
+        <action
+            android:id="@+id/action_homeAllZapListFragment_to_profileFragment"
+            app:destination="@id/profileFragment" />
+        <action
+            android:id="@+id/action_homeAllZapListFragment_to_profileSearchFragment"
+            app:destination="@id/profileSearchFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/homeAllZapListInDepthOfZapFragment"
+        android:name="com.rooms.ui.zap.home.HomeAllZapListInDepthOfZapFragment"
+        android:label="HomeAllZapListInDepthFragment"
+        tools:layout="@layout/fragment_home_all_zap_list_in_depth_of_zap" >
+
+        <argument
+            android:name="zapId"
+            app:argType="string" />
+
+        <argument
+            android:name="clubId"
+            app:argType="string" />
+
+        <action
+            android:id="@+id/action_homeAllZapListInDepthOfZapFragment_to_homeAllZapBackListFragment"
+            app:destination="@id/homeAllZapBackListFragment" />
+
+        <action
+            android:id="@+id/action_homeAllZapListInDepthOfZapFragment_self"
+            app:destination="@id/homeAllZapListInDepthOfZapFragment" />
+
+        <action
+            android:id="@+id/action_homeAllZapListInDepthOfZapFragment_to_inAppNotifications"
+            app:destination="@id/inAppNotifications" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/homeAllZapBackListFragment"
+        android:name="com.rooms.ui.zap.home.HomeAllZapBackListFragment"
+        android:label="HomeAllZapBackListFragment" >
+        <argument
+            android:name="zapId"
+            app:argType="string" />
+        <action
+            android:id="@+id/action_homeAllZapBackListFragment_to_homeAllZapListInDepthOfZapFragment"
+            app:destination="@id/homeAllZapListInDepthOfZapFragment" />
+        <action
+            android:id="@+id/action_homeAllZapBackListFragment_self3"
+            app:destination="@id/homeAllZapBackListFragment" />
+        <action
+            android:id="@+id/action_homeAllZapBackListFragment_to_homeAllZapListFragment"
+            app:destination="@id/homeAllZapListFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="gg.turnip.streamer.ui.user.ProfileFragment"
+        android:label="ProfileFragment" />
+
+    <fragment
+        android:id="@+id/inAppNotifications"
+        android:name="com.rooms.ui.inAppNotifications.InAppNotificationsFragment"
+        android:label="InAppNotificationsFragment" >
+    </fragment>
+
+    <fragment
+        android:id="@+id/clubDetailsFragment"
+        android:name="com.rooms.ui.club.ClubDetailsFragment"
+        android:label="fragment_club_details"
+        tools:layout="@layout/fragment_club_details" >
+
+        <argument
+            android:name="clubId"
+            app:argType="string" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/roomDetailsContainerFragment"
+        android:name="com.rooms.ui.room.container.RoomDetailsContainerFragment"
+        android:label="RoomDetailsContainerFragment"
+        tools:layout="@layout/fragment_room_details_container">
+
+        <argument
+            android:name="roomID"
+            app:argType="string" />
+
+        <argument
+            android:name="channelName"
+            app:argType="string" />
+
+        <argument
+            android:name="channelKey"
+            app:argType="string" />
+
+        <argument
+            android:name="thumbnail"
+            app:argType="string" />
+
+        <argument
+            android:name="isNewelyCreatedRoom"
+            app:argType="boolean" />
+
+        <argument
+            android:name="clubId"
+            app:argType="string" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/clubMembersFragment"
+        android:name="com.rooms.ui.club.setting.ClubMembersFragment"
+        android:label="ClubMembersFragment">
+
+        <argument
+            android:name="memberId"
+            app:argType="string" />
+
+        <argument
+            android:name="clubId"
+            app:argType="string" />
+
+        <argument
+            android:name="isOwner"
+            app:argType="boolean" />
+
+        <argument
+            android:name="showFollowing"
+            app:argType="boolean" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/clubSettingsFragment"
+        android:name="com.rooms.ui.club.setting.ClubSettingsFragment"
+        android:label="ClubSettingsFragment" />
+
+    <fragment
+        android:id="@+id/auditLogFragment"
+        android:name="com.rooms.ui.auditLogs.AuditLogFragment"
+        android:label="AuditLogFragment"
+        tools:layout="@layout/fragment_audit_logs">
+
+        <argument app:argType="string" android:name="id" app:nullable="false"/>
+        <argument app:argType="boolean" android:name="isClub" app:nullable="false"/>
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/allZapBackListFragment"
+        android:name="com.rooms.ui.zap.zapBack.AllZapBackListFragment"
+        android:label="AllZapBackListFragment" >
+        <argument
+            android:name="zapId"
+            app:argType="string" />
+        <action
+            android:id="@+id/action_allZapBackListFragment_self"
+            app:destination="@id/allZapBackListFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/profileSearchFragment"
+        android:name="com.rooms.ui.profile.search.ProfileSearchFragment"
+        android:label="fragment_profile_search"
+        tools:layout="@layout/fragment_profile_search" />
+
+
+</navigation>

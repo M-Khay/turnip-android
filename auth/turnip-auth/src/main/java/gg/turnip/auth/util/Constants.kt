@@ -1,0 +1,20 @@
+package gg.turnip.auth.util
+
+object Constants {
+    const val ROOM_AGORA_UID = "agoraUid"
+    const val USER_ID = "user_id"
+    const val PRIMARY_CLUB = "primary_club"
+    const val PRIMARY_CLUB_NAME = "primary_club_name"
+    const val PRIMARY_CLUB_HANDLE = "primary_club_handle"
+    const val PRIMARY_CLUB_THUMBNAIL = "primary_club_thumbnail"
+    const val OWNED_CLUB_LIST = "owned_club_list"
+    const val PRIMARY_CLUB_TOKEN = "primary_club_token"
+    const val ACCESS_TOKEN = "access_token"
+    const val USER_ONBOARDED = "user_onboarded"
+    const val USER_PHONE_NUMER = "user_phone_number"
+    const val HAS_VERIFIED_PHONE_NUMBER = "has_verified_phone_number"
+    const val ENTERED_NAME = "entered_name"
+    const val ENTERED_HANDLE = "entered_handle"
+
+
+}

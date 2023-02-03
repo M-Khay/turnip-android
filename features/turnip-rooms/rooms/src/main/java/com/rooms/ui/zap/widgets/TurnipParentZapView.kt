@@ -1,0 +1,343 @@
+package com.rooms.ui.zap.widgets
+
+import android.animation.Animator
+import android.content.Context
+import android.graphics.Color
+import android.net.Uri
+import android.os.Build
+import android.util.AttributeSet
+import android.view.LayoutInflater
+import android.view.View
+import androidx.databinding.DataBindingUtil
+import androidx.recyclerview.widget.GridLayoutManager
+import com.bumptech.glide.Glide
+import com.bumptech.glide.Priority
+import com.bumptech.glide.load.engine.DiskCacheStrategy
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
+import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.TpParentZapViewBinding
+import com.google.android.exoplayer2.*
+import com.google.android.exoplayer2.source.ProgressiveMediaSource
+import com.google.android.exoplayer2.source.TrackGroupArray
+import com.google.android.exoplayer2.trackselection.TrackSelectionArray
+import com.google.android.exoplayer2.ui.PlayerView
+import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
+import com.google.android.gms.tasks.OnCompleteListener
+import com.google.firebase.database.DataSnapshot
+import com.rooms.database.zapReaction.ZapReactionItem
+import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
+import com.rooms.ui.zap.ZapEventTrackerHelper
+import com.rooms.ui.zap.adapter.ZapContentType
+import com.rooms.util.DateTimeUtil
+import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
+import gg.turnip.chat.ui.interfaces.OnItemClickListener
+import com.rooms.util.ZapReactionUtil
+import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.realtime.TurnipRealTimeApi
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Prefs
+import jp.wasabeef.glide.transformations.BlurTransformation
+import kotlinx.android.synthetic.main.tp_parent_zap_view.view.deleteZapContainer
+
+class TurnipParentZapView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+    defStyle: Int = gg.turnip.chat.ui.R.attr.sb_message_user_style
+) : TurnipZapBaseView(context, attrs, defStyle) {
+
+    private val binding: TpParentZapViewBinding
+    private var parentZapDetails: ParentZapDetails? = null
+    private var originalZapVideoPlayer: SimpleExoPlayer? = null
+    private var zapReactionClickListener: OnItemClickListener<String>? = null
+
+    val originalPlayerEventListener = object : Player.EventListener {
+        override fun onTimelineChanged(timeline: Timeline, manifest: Any?, reason: Int) {}
+        override fun onTracksChanged(
+            trackGroups: TrackGroupArray,
+            trackSelections: TrackSelectionArray
+        ) {
+        }
+
+        override fun onLoadingChanged(isLoading: Boolean) {}
+        override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
+            when (playbackState) {
+                Player.STATE_BUFFERING -> {}
+                Player.STATE_ENDED -> {
+                    originalZapVideoPlayer?.seekTo(0)
+                }
+                Player.STATE_IDLE -> {}
+                Player.STATE_READY -> {
+                    startShowingVideo()
+                }
+                else -> {}
+            }
+        }
+
+        override fun onRepeatModeChanged(repeatMode: Int) {}
+        override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {}
+        override fun onPlayerError(error: ExoPlaybackException) {}
+        override fun onPositionDiscontinuity(reason: Int) {}
+        override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {}
+        override fun onSeekProcessed() {}
+    }
+
+    init {
+        binding = DataBindingUtil.inflate(
+            LayoutInflater.from(getContext()),
+            R.layout.tp_parent_zap_view,
+            this,
+            true
+        )
+    }
+
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+    }
+
+
+    override fun getBinding(): TpParentZapViewBinding {
+        return binding
+    }
+
+    override fun getLayout(): View {
+        return binding.root
+    }
+
+
+    override fun drawZap(zapDetails: ZapDetails) {
+        val parentZapDetails = zapDetails as ParentZapDetails
+        this.parentZapDetails = parentZapDetails
+        binding.name.text = parentZapDetails.userUsername
+        binding.date.text =
+            DateTimeUtil.getFormattedDateAndTimeAsHoursAgo(parentZapDetails.timestamp)
+        Glide.with(context).load(parentZapDetails.userProfilePic)
+            .circleCrop()
+            .into(binding.userImage)
+        if (zapDetails.userId == Prefs.getString(Constants.USER_ID))
+            binding.zapOptions.visibility = View.VISIBLE
+        else {
+            binding.zapOptions.visibility = View.GONE
+        }
+        binding.zapBackCount.visibility = View.GONE
+        binding.zapHeader.zapHeaderbackgroundGradientDrawable(Color.parseColor(zapDetails.dominantDarkColor),Color.parseColor(zapDetails.baseGradientColor))
+        binding.zapContainer.zapContainerbackgroundGradientDrawable(Color.parseColor(zapDetails.dominantColor),Color.parseColor(zapDetails.baseGradientColor))
+        drawOriginalZap(parentZapDetails)
+        wireListeners()
+        fetchZapBackCounts(zapDetails)
+    }
+
+
+    private fun drawOriginalZap(zapDetails: ParentZapDetails) {
+        if (zapDetails.deleted == true) {
+            Glide.with(context).load(R.drawable.ic_deleted_parent_zap)
+                .transform(RoundedCorners(50))
+                .into(binding.deletedZapView)
+            binding.deletedZapView.visibility = View.VISIBLE
+//            binding.imageOriginalZap.visibility = View.GONE
+            binding.zapContainer.visibility = View.GONE
+//            binding.ThumbnailImageOriginalZapView.visibility = View.GONE
+//            binding.mediaContainer.visibility = View.GONE
+            binding.zapBack.visibility = View.GONE
+        } else {
+            binding.zapBack.visibility = View.VISIBLE
+            binding.deletedZapView.visibility = View.GONE
+            binding.deleteZapContainer.visibility = View.GONE
+            if (zapDetails.userId == Prefs.getString(Constants.USER_ID)) {
+                binding.zapOptions.visibility = View.VISIBLE
+            } else {
+                binding.zapOptions.visibility = View.GONE
+            }
+            when (zapDetails.contentType) {
+                ZapContentType.IMAGE.value -> {
+                    Glide.with(context).load(zapDetails.fileUrl)
+                        .transform(RoundedCorners(ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS))
+                        .diskCacheStrategy(DiskCacheStrategy.ALL)
+                        .thumbnail(
+                            Glide.with(context).load(zapDetails.fileThumbnailUrl)
+                                .priority(Priority.IMMEDIATE)
+                                .transform(
+                                    BlurTransformation(25),
+                                    CenterCrop(),
+                                    RoundedCorners(ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS)
+                                )
+                        )
+                        .into(binding.imageOriginalZap)
+//                    binding.ThumbnailImageOriginalZapView.visibility = View.GONE
+//                    binding.mediaContainer.visibility = View.GONE
+                    binding.imageOriginalZap.visibility = View.VISIBLE
+                }
+                ZapContentType.VIDEO.value -> {
+//                    binding.ThumbnailImageOriginalZapView.visibility = View.VISIBLE
+//                    Glide.with(context).load(zapDetails.fileUrl)
+//                        .transform(CenterCrop(), RoundedCorners(ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS))
+//                        .into(binding.ThumbnailImageOriginalZapView)
+//                    binding.mediaContainer.visibility = View.GONE
+//                    binding.ThumbnailImageOriginalZapView.visibility = View.VISIBLE
+                    binding.imageOriginalZap.visibility = View.GONE
+                }
+            }
+        }
+
+    }
+
+    private fun wireListeners() {
+        binding.zapOptions.setOnClickListener {
+            if (deleteZapContainer.visibility == View.VISIBLE) {
+                deleteZapContainer.visibility = View.GONE
+            } else {
+                deleteZapContainer.visibility = View.VISIBLE
+            }
+        }
+    }
+
+    private fun fetchZapBackCounts(data: ZapDetails) {
+        if (data.profileId != null && data._id != null)
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.getZapBackCounts(
+                clubId = data.profileId, zapId = data._id,
+                zapBackCountOnCompleteListener
+            )
+    }
+
+    private val zapBackCountOnCompleteListener: OnCompleteListener<DataSnapshot> =
+        OnCompleteListener<DataSnapshot> { zapBackDetails ->
+            try {
+                zapBackDetails.result?.getValue(ZapBackCountDetails::class.java)?.let { info ->
+                    if (info.zapBackCount > 0) {
+                        binding.zapBackCount.visibility = View.VISIBLE
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                            binding.zapBackCount.setTextAppearance(R.style.Rubik14spWhiteNormal)
+                        }
+                        binding.zapBackCount.text = resources.getString(R.string.zapping_this_text, info.zapBackCount)
+                        binding.zapBackCount.setCompoundDrawablesWithIntrinsicBounds(
+                            R.drawable.ic_zap_icon_active,
+                            0,
+                            0,
+                            0
+                        )
+                    }
+                }
+            } catch (e: java.lang.Exception) {
+
+            }
+        }
+
+    fun removeVideoView(playerView: PlayerView) {
+        originalZapVideoPlayer?.removeListener(originalPlayerEventListener)
+//        binding.mediaContainer.removeView(playerView)
+//        binding.mediaContainer.visibility = View.GONE
+//        binding.ThumbnailImageOriginalZapView.visibility = View.VISIBLE
+    }
+
+
+    fun addVideoView(playerView: PlayerView, videoPlayer: SimpleExoPlayer) {
+        originalZapVideoPlayer = videoPlayer
+//        binding.mediaContainer.addView(playerView)
+        playerView.player = originalZapVideoPlayer
+        val dataSourceFactory =
+            DefaultDataSourceFactory(this.context, "sample")
+        val fileUrl = parentZapDetails?.fileUrl
+        fileUrl?.let {
+            val videoSource =
+                ProgressiveMediaSource.Factory(dataSourceFactory)
+                    .createMediaSource(Uri.parse(fileUrl))
+            originalZapVideoPlayer?.prepare(videoSource)
+            originalZapVideoPlayer?.addListener(originalPlayerEventListener)
+            originalZapVideoPlayer?.playWhenReady = true
+        }
+    }
+
+    fun playVideo() {
+//        originalZapVideoPlayer?.playWhenReady = true
+    }
+
+    fun startShowingVideo() {
+        if (parentZapDetails?.contentType == "video") {
+//            binding.mediaContainer.visibility = View.VISIBLE
+//            binding.ThumbnailImageOriginalZapView.visibility = View.GONE
+        } else {
+//            binding.mediaContainer.visibility = View.GONE
+            binding.imageOriginalZap.visibility = View.VISIBLE
+//            binding.ThumbnailImageOriginalZapView.visibility = View.GONE
+        }
+    }
+
+    fun pauseVideo() {
+//        originalZapVideoPlayer?.playWhenReady = false
+    }
+
+    fun toggleAllReactionsList(
+        zapReactionClickListener: OnItemClickListener<String>,
+        reactionList: List<ZapReactionItem>
+    ) {
+        if (binding.rvAllEmojiReactionList.visibility == View.VISIBLE) {
+            binding.rvAllEmojiReactionList.visibility = View.GONE
+            binding.rvAllEmojiReactionListBackground.visibility = View.GONE
+        } else {
+            parentZapDetails?.parentZapDetails?.let {
+                ZapEventTrackerHelper(context).trackClickAddZapReaction(it,"",verticalScrollbarPosition, 1,1)
+            }
+            val allReactions =
+                ZapReactionUtil.getZapReactionsList(reactionList,context)
+            val zapReactions = ZapReactions()
+            zapReactions.count = allReactions.size
+            zapReactions.allReactions = allReactions
+            this.zapReactionClickListener = zapReactionClickListener
+            binding.rvAllEmojiReactionList.setMaxSpanSize(4)
+            binding.rvAllEmojiReactionList.setReactionList(zapReactions, ZapEmojiReactionListView.REACTION_LIST_STYLE.GRID)
+            binding.rvAllEmojiReactionList.visibility = View.VISIBLE
+            binding.rvAllEmojiReactionListBackground.visibility = View.VISIBLE
+            binding.rvAllEmojiReactionList.setEmojiReactionClickListener(reactionClickListener)
+            binding.rvAllEmojiReactionList.setReactionViewType(EmojiReactionListAdapter.VIEW_ZAP_ALL_EMOJI_REACTION)
+            parentZapDetails?.parentZapDetails?.let {
+                ZapEventTrackerHelper(context).trackClickAddZapReaction(it,"",verticalScrollbarPosition,1,1)
+            }
+        }
+    }
+
+    val reactionClickListener =
+        OnItemClickListener<String> { view, position, reactionId ->
+            binding.rvAllEmojiReactionList?.visibility = View.GONE
+            binding.rvAllEmojiReactionListBackground.visibility = View.GONE
+            zapReactionClickListener?.onItemClick(view, position, reactionId)
+        }
+
+    fun playReactionAnimation(
+        reactionId: String,
+        view: View,
+        position: Int,
+        reactionList: List<ZapReactionItem>
+    ) {
+        val zapReactionInfo : ZapReactionInfo? = ZapReactionUtil.getZapReactionsList(reactionList,context).firstOrNull{it.reactionId == reactionId}
+        zapReactionInfo?.let {
+            binding.reactionLottieAnimationView.setAnimation(zapReactionInfo.reactionAnimationResource,null)
+            binding.reactionLottieAnimationView.visibility = View.VISIBLE
+            binding.reactionLottieAnimationView.playAnimation()
+            binding.reactionLottieAnimationView.addAnimatorListener(object :
+                Animator.AnimatorListener {
+                override fun onAnimationStart(animation: Animator) {
+                }
+
+                override fun onAnimationEnd(animation: Animator) {
+                    binding.reactionLottieAnimationView.visibility = View.GONE
+                    binding.reactionLottieAnimationView.removeAllAnimatorListeners()
+                }
+
+                override fun onAnimationCancel(animation: Animator) {
+                }
+
+                override fun onAnimationRepeat(animation: Animator) {
+                }
+            })
+        }
+    }
+
+    fun closeAllOpenFloatingViews() {
+        binding.deleteZapContainer.visibility = View.GONE
+        binding.rvAllEmojiReactionList.visibility = View.GONE
+        binding.rvAllEmojiReactionListBackground.visibility = View.GONE
+    }
+
+}

@@ -73,7 +73,7 @@
         app:layout_constraintStart_toStartOf="@+id/back_icon"
         app:layout_constraintTop_toBottomOf="@+id/room_name" />
 
-    <com.rooms.ui.customView.TurnipBannerView
+    <com.rooms.ui.widget.bannerView.TurnipBannerView
         android:id="@+id/iv_room_cover"
         android:layout_width="0dp"
         android:layout_height="wrap_content"

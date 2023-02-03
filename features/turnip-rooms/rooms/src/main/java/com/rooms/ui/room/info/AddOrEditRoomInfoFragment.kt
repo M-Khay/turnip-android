@@ -14,7 +14,7 @@ import com.rooms.network.data.editroom.AddOrEditRoomInfo
 import com.rooms.network.data.editroom.EditRoomInfoRequest
 import com.rooms.network.data.roomdetails.RoomDetails
 import com.rooms.network.data.roomdetails.RoomInfo
-import com.rooms.ui.bottomSheetDialog.DateTimeUtil
+import com.rooms.util.DateTimeUtil
 import com.rooms.ui.bottomSheetDialog.EnterPrizeMoneyDialogFragment
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_add_or_edit_room_info.*
@@ -63,7 +63,7 @@ class AddOrEditRoomInfoFragment(containerFragmentListener: ContainerFragmentList
         roomInfo?.details?.eventTime?.let {
             selectedDate = DateTimeUtil.getDateTimeInUTC(it)
             time_value.isSelected = true
-            time_value.text = DateTimeUtil.getFormattedDateTime(it) ?: "Add"
+            time_value.text = DateTimeUtil.getFormattedDateTimeAsDateAndTime(it) ?: "Add"
         }
 
 
@@ -202,7 +202,7 @@ class AddOrEditRoomInfoFragment(containerFragmentListener: ContainerFragmentList
             done.isSelected =
                 (roomInfo?.details?.description != description_et.text.toString() ||
                         roomInfo?.details?.prizeMoney.toString() != prize_value.text.toString() ||
-                        DateTimeUtil.getFormattedDateTime(roomInfo?.details?.eventTime) != time_value.text.toString()
+                        DateTimeUtil.getFormattedDateTimeAsDateAndTime(roomInfo?.details?.eventTime) != time_value.text.toString()
                         )
             done.isClickable = done.isSelected
             done.visibility = View.VISIBLE

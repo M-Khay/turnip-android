@@ -1,5 +1,6 @@
 package com.rooms.util
 
+import android.content.ContentResolver
 import android.content.Context
 import android.database.Cursor
 import android.graphics.Bitmap
@@ -11,7 +12,9 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.provider.OpenableColumns
+import androidx.core.content.FileProvider
 import com.anggrayudi.storage.file.mimeType
+import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
 import com.rooms.network.data.roomChat.ChatImageUploadRequest
 import gg.turnip.streamer.utils.Log
 import java.io.ByteArrayOutputStream
@@ -21,6 +24,7 @@ import java.io.FileOutputStream
 
 object RoomMediaUtil {
 
+    const val MAX_ZAP_IMAGE_SIZE = 5242880L
 
     fun getVideoDuration(context: Context, source: Uri): Long? {
         val retriever = MediaMetadataRetriever()
@@ -110,14 +114,7 @@ object RoomMediaUtil {
 
     fun scaleBitmap(imageUri: Uri, maxBytes: Long, context: Context): File? {
         val input = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            imageUri?.let {
-                ImageDecoder.decodeBitmap(
-                    ImageDecoder.createSource(
-                        context.contentResolver,
-                        imageUri
-                    )
-                )
-            }
+            ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, imageUri))
         } else {
             MediaStore.Images.Media.getBitmap(context.contentResolver, imageUri)
         }
@@ -184,5 +181,45 @@ object RoomMediaUtil {
             cursor.close()
         }
         return path
+    }
+
+
+    private fun getRealPathFromUri(contentUri: Uri, activity: Context): String? {
+        var cursor: Cursor? = null
+        try {
+            val proj = arrayOf(MediaStore.Images.Media.DATA)
+            cursor = activity.contentResolver.query(contentUri, proj, null, null, null)
+            val column_index: Int = cursor!!.getColumnIndexOrThrow(MediaStore.Images.Media.DATA)
+            cursor.moveToFirst()
+            return cursor.getString(column_index)
+        } catch (e: Exception) {
+            android.util.Log.e(MediaCreatorActivity.TAG, "getRealPathFromUri: ", e)
+        } finally {
+            cursor?.close()
+        }
+        return contentUri.path
+    }
+
+    public fun getFileMimeType(uri: Uri?, context: Context): String {
+        var mimeType = "unknown"
+        val cr: ContentResolver = context.contentResolver
+        uri?.let {
+            mimeType = cr.getType(it).toString()
+        }
+
+        return mimeType
+    }
+
+    public fun getFileSize(uri: Uri?, context: Context): Long {
+        var fileSize = MAX_ZAP_IMAGE_SIZE
+        uri?.let {
+            val cursor = context.contentResolver.query(uri, null, null, null, null)
+            cursor?.let { cursor ->
+                val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
+                cursor.moveToFirst()
+                fileSize = cursor.getLong(sizeIndex)
+            }
+        }
+        return fileSize
     }
 }

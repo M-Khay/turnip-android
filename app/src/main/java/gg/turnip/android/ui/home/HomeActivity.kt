@@ -1,18 +1,18 @@
 package gg.turnip.android.ui.home
 
+import android.annotation.SuppressLint
+import android.app.Activity
 import android.app.AlertDialog
-import android.content.DialogInterface
 import android.content.Intent
 import android.content.res.Configuration
+import android.net.ConnectivityManager
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.provider.Settings
 import android.view.View
-import android.widget.ImageView
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.get
+import androidx.core.os.ConfigurationCompat
 import androidx.lifecycle.Observer
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.gms.tasks.OnCompleteListener
@@ -20,29 +20,34 @@ import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.google.firebase.messaging.FirebaseMessaging
-import com.google.gson.Gson
 import com.rooms.impl.TurnipRoomAPI
-import com.rooms.network.remote.data.MeData
 import com.rooms.network.remote.data.MeResponse
-import com.rooms.service.RoomService
 import com.rooms.ui.navcontainer.RoomContainerFragment
-import com.rooms.util.AudioRoomCommonUtils
-import com.skydoves.balloon.balloon
+import com.rooms.ui.navcontainer.ZapContainerFragment
+import com.rooms.ui.signInDialog.SignInDialogFragment
+import com.turnipstyle.util.RandomUtils.isInternetAvailable
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.android.R
 import gg.turnip.android.`attribution-partner`.AttributionApi
+import gg.turnip.android.network.data.EditFeatureResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
+import gg.turnip.android.ui.BaseLoginActivity
+import gg.turnip.android.network.data.UserLocationFromIPResponse
 import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
-import gg.turnip.android.util.Constants.ATTRIBUTION_ROOM_LINK
+import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
 import gg.turnip.android.util.Constants.FCM_TOKEN
+import gg.turnip.android.util.Constants.USER_DEMO
+import gg.turnip.android.util.Constants.ZAP_CLICK_EXPLORE_TAB
+import gg.turnip.android.util.Constants.ZAP_CLICK_FRIENDS_TAB
+import gg.turnip.android.util.Util
 import gg.turnip.api.StreamerApi
-import gg.turnip.android.util.Constants.INITIATED_AT
-import gg.turnip.android.util.Constants.TRACK_PN_CLICK
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.DownloadState
 import gg.turnip.app.update.UpdateType
 import gg.turnip.auth.helper.activity.SignInActivity
+import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.AuthUtils
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
@@ -52,22 +57,35 @@ import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.StreamerNavHostFragment
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.data.InAppAction
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.ui.coachmark.AudioIssueCoachmark
-import gg.turnip.streamer.utils.*
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Constants.ACTION
+import gg.turnip.streamer.utils.Constants.FEATURE_ROOMS
+import gg.turnip.streamer.utils.Constants.FEATURE_STREAMER
+import gg.turnip.streamer.utils.Constants.FEATURE_ZAPS
+import gg.turnip.streamer.utils.Constants.PRIMARY_CLUB_NAME
+import gg.turnip.streamer.utils.LiveEvent
+import gg.turnip.streamer.utils.Log
+import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.activity_main.*
 import kotlinx.android.synthetic.main.activity_main.viewPager
+import kotlinx.android.synthetic.main.login_zap_feed_view.*
 import okhttp3.ResponseBody
+import org.json.JSONObject
+import java.util.*
+import kotlin.collections.set
 
 
-class HomeActivity : AppCompatActivity(), TurnipActivity {
-    private val viewModel: HomeViewModel by viewModels()
+class HomeActivity : BaseLoginActivity(), TurnipActivity {
+
+    //  private val viewModel: HomeViewModel by viewModels()
     private val streamerSharedViewModel: StreamerSharedViewModel by viewModels()
-
     private var appUpdateType: UpdateType = UpdateType.APP_STORE
     private var firebaseToken: String? = null
+    private var fragmentsAdapter: HomeActivityAdapter? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -77,12 +95,37 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             dynamicLinkSuccessCallback,
             dynamicLinkFailureCallback
         )
-
-        wireObserver()
         bottomNavigationMenu.itemIconTintList = null
+        viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageSelected(position: Int) {
+                super.onPageSelected(position)
+                when (position) {
+//                    0 -> bottomNavigationMenu.selectedItemId = R.id.navigation_zap
+//                    1 -> bottomNavigationMenu.selectedItemId = R.id.explore_zap
+//                    2 -> bottomNavigationMenu.selectedItemId = R.id.notification
+                    0 -> bottomNavigationMenu.selectedItemId = R.id.navigation_room
+                    1 -> bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
+                }
+            }
+        })
         bottomNavigationMenu.setOnNavigationItemSelectedListener {
-
             when (it.itemId) {
+//                R.id.navigation_zap -> {
+//                    viewPager.setCurrentItem(0, false)
+//                    trackClickZapFriendsFeed()
+//                    return@setOnNavigationItemSelectedListener true
+//                }
+//                R.id.explore_zap -> {
+//                    trackClickZapExploreFeed()
+//                    viewPager.setCurrentItem(1, false)
+//                    return@setOnNavigationItemSelectedListener true
+//                }
+//                R.id.notification -> {
+//                    bottomNavigationMenu.menu.findItem(R.id.notification).icon =
+//                        resources.getDrawable(R.drawable.bottom_navigation_notification_icon_inactive)
+//                    viewPager.setCurrentItem(2, false)
+//                    return@setOnNavigationItemSelectedListener true
+//                }
                 R.id.navigation_room -> {
                     viewPager.setCurrentItem(0, false)
                     return@setOnNavigationItemSelectedListener true
@@ -95,7 +138,6 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             }
             false
         }
-
         try {
             setUpInAppHeaderNotificationView()
             setUpInAppFloatingNotificationView()
@@ -104,12 +146,75 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                 ?.logExceptionWithMessage(ise, "HomeActivity OnCreate()")
         }
         syncFirebaseToken()
+        setupView()
+        viewModel.getUserLocationUsingIPService(this)
+    }
 
-        if (intent?.data != null) {
-            Handler(Looper.getMainLooper()).postDelayed({
-                launchPageFromIntent(intent)
-            }, 2000)
+    private fun setupView() {
+        if (!AuthUtils.isUserTokenPresent()) {
+//            loginZapsFeedView.visibility = View.VISIBLE
         }
+    }
+
+
+    private fun setupDefaultTabsView() {
+        // For Zap's alpha release just make two zap tab's visible in logout state.
+        bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = false
+        bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = false
+        bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = false
+        bottomNavigationMenu.menu.findItem(R.id.navigation_room).isVisible = true
+        bottomNavigationMenu.menu.findItem(R.id.navigation_streamer).isVisible = true
+        bottomNavigationMenu.selectedItemId = R.id.navigation_room
+        if (AuthPrefsUtil.isUserTokenPresent().not()) {
+            bottomNavigationMenu.background =
+                resources.getDrawable(R.drawable.background_bottomnav_menu_logedout_state)
+        }
+    }
+
+
+    private fun updateTabsVisibility() {
+        if (Prefs.getBoolean(FEATURE_ZAPS).not()) {
+            bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = false
+            bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = false
+            bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = false
+            bottomNavigationMenu.selectedItemId = R.id.navigation_room
+        } else {
+            bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = true
+            bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = true
+            bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = true
+        }
+        bottomNavigationMenu.menu.findItem(R.id.navigation_room).isVisible =
+            Prefs.getBoolean(FEATURE_ROOMS)
+        bottomNavigationMenu.menu.findItem(R.id.navigation_streamer).isVisible =
+            Prefs.getBoolean(FEATURE_STREAMER)
+        if (AuthPrefsUtil.isUserTokenPresent()) {
+            bottomNavigationMenu.background =
+                resources.getDrawable(R.drawable.background_bottom_navigation_view)
+        }
+    }
+
+    private fun trackClickZapFriendsFeed() {
+        val properties = listOf(
+            Property("profile", AuthPrefsUtil.getProfileId()),
+            Property("user", AuthPrefsUtil.getUserId()),
+        )
+        val mixPanelTrackerProperties = JSONObject()
+        mixPanelTrackerProperties.put("profile", AuthPrefsUtil.getProfileId())
+        mixPanelTrackerProperties.put("user", AuthPrefsUtil.getUserId())
+        AnalyticsApiImpl.trackOnFirebase(applicationContext, ZAP_CLICK_FRIENDS_TAB, properties)
+        AnalyticsApiImpl.trackOnMixpanel(ZAP_CLICK_FRIENDS_TAB, mixPanelTrackerProperties)
+    }
+
+    private fun trackClickZapExploreFeed() {
+        val properties = listOf<Property>(
+            Property("profile", AuthPrefsUtil.getProfileId()),
+            Property("user", AuthPrefsUtil.getUserId()),
+            )
+        val mixPanelTrackerProperties = JSONObject()
+        mixPanelTrackerProperties.put("profile", AuthPrefsUtil.getProfileId())
+        mixPanelTrackerProperties.put("user", AuthPrefsUtil.getUserId())
+        AnalyticsApiImpl.trackOnFirebase(applicationContext, ZAP_CLICK_EXPLORE_TAB, properties)
+        AnalyticsApiImpl.trackOnMixpanel(ZAP_CLICK_EXPLORE_TAB, mixPanelTrackerProperties)
 
     }
 
@@ -121,7 +226,6 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             }
             // Get current FCM registration token
             firebaseToken = task.result
-
             if (Prefs.getString(FCM_TOKEN) != firebaseToken && AuthUtils.isUserTokenPresent()) {
                 //send token to server.
                 val deviceID = Settings.Secure.getString(
@@ -144,15 +248,15 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
     }
 
     private fun showAudioIssueNudge() {
-        val showAudioIssueCoachmark =
-            Coachmark.shouldShowCoachmark(Coachmark.COACHMARK_1_AUDIO_ISSUES)
-
-        if (showAudioIssueCoachmark) {
-            val audioIssueCoachmark by balloon(AudioIssueCoachmark::class)
-            val cross: ImageView? = audioIssueCoachmark.getContentView().findViewById(R.id.cross)
-            cross?.setOnClickListener { audioIssueCoachmark.dismiss() }
-            audioIssueCoachmark.showAlignBottom(bottomNavigationMenu[0])
-        }
+//        val showAudioIssueCoachmark =
+//            Coachmark.shouldShowCoachmark(Coachmark.COACHMARK_1_AUDIO_ISSUES)
+//
+//        if (showAudioIssueCoachmark) {
+//            val audioIssueCoachmark by balloon(AudioIssueCoachmark::class)
+//            val cross: ImageView? = audioIssueCoachmark.getContentView().findViewById(R.id.cross)
+//            cross?.setOnClickListener { audioIssueCoachmark.dismiss() }
+//            audioIssueCoachmark.showAlignBottom(bottomNavigationMenu[0])
+//        }
     }
 
     private fun setUpInAppHeaderNotificationView() {
@@ -190,7 +294,22 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
         bottomNavigationMenu.visibility = if (visibility) View.VISIBLE else View.GONE
     }
 
+    override fun switchBottomNaviationTab(tabNumber: Int) {
+        viewPager.setCurrentItem(tabNumber, false)
+    }
+
     private fun wireObserver() {
+        viewModel.userLocationServiceResponse.observe(this) { state ->
+            when (state) {
+                is Success<UserLocationFromIPResponse> -> {
+                    Log.d("Fetched DAta", state.data.toString())
+                    logUserLocationOnFirebase(state.data,state.data.message)
+                }
+                is Failed -> {
+                    logUserLocationOnFirebase(null,state.exception?.message?:"No error message found")
+                }
+            }
+        }
         viewModel.meResponse.observe(this, Observer {
             onMeDataReceived(it)
         })
@@ -215,109 +334,93 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                     Prefs.putString(FCM_TOKEN, firebaseToken ?: "")
                     viewModel.syncFirebaseToken.postValue(null)
                 }
+                else -> {}
+            }
+        })
+
+        viewModel.zapResponse.observe(this, Observer {
+            when (it) {
+                is Success<EditFeatureResponse?> -> {
+//                    saveFeatureFlags(it.data?.data?.featureFlags)
+                }
+                is Failed -> {
+                }
             }
         })
     }
 
-    private fun onMeDataReceived(it: StatefulResult<MeResponse>) {
+
+    private fun updateViewsAfterMeDataReceived() {
+        if (AuthUtils.isUserLoggedIn()) {
+            loginZapsFeedView.visibility = View.GONE
+        }else{
+            loginZapsFeedView.visibility = View.VISIBLE
+        }
+        setupBottomNavigationNotificaitonIcon()
+        updateTabsVisibility()
+    }
+
+    private fun onMeDataReceived(it: StatefulResult<LiveEvent<MeResponse>>) {
         when (it) {
-            is Success<MeResponse> -> {
-                hideShowLoader(false)
-                saveMeResponse(it.data)
-                App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
-                App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
+            is Success<LiveEvent<MeResponse>> -> {
+                val meData = it.data.getContentIfNotHandled()
+                meData?.let {
+                    hideShowLoader(false)
+                    saveMeResponse(meData)
+                if(meData.data.phoneNumberRequired){
+                    showEnterPhoneNumberScreen(
+                        meData.data.profilePicUrl,meData.data.name
+                        )
+                }
+                    App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
+                    App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
+                    updateUserIdOnMixpanel()
+                    updateUserProfileOnMixPanel()
+                    updateViewsAfterMeDataReceived()
+                }
             }
             is Failed -> {
                 hideShowLoader(false)
             }
+            else -> {}
         }
     }
 
-    private fun saveMeResponse(meResponse: MeResponse) {
-        storeUserDataToPreference(meResponse.data)
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-            ?.loginWithFirebaseApp(meResponse.data.firebaseToken)
-        Prefs.putString(Constants.STREAMING_ACCOUNTS,Gson().toJson(meResponse.data.streamingAccounts))
+    private fun showEnterPhoneNumberScreen(profilePicUrl:String?,userName:String?) {
+        startActivity(Intent(this, UserOnBoardingActivity.newInstance(true,profilePicUrl,userName)::class.java))
+        finish()
     }
 
-    //TODO move to central Prefs Util
-    private fun storeUserDataToPreference(userData: MeData) {
-        val userId = userData._id ?: ""
-        Prefs.putString(Constants.ACCESS_TOKEN, userData.accessToken)
-        Prefs.putString(Constants.USER_ID, userId)
-        Prefs.putString(Constants.FIRST_NAME, userData.firstName ?: "")
-        Prefs.putString(Constants.LAST_NAME, userData.lastName ?: "")
-        Prefs.putString(Constants.USER_NAME, userData.firstName + " " + userData.lastName ?: "")
-        Prefs.putString(Constants.PROFILE_PIC, userData.profilePicUrl ?: "")
-        Prefs.putString(Constants.EMAIL, userData.email ?: "")
-        Prefs.putBoolean(Constants.NEW_USER, userData.newUser)
-        Prefs.putString(Constants.FIREBASE_AUTH, userData.firebaseToken)
-        storeKYCData(userData)
-        Prefs.putBoolean(
-            Constants.FEATURE_REGISTRATION,
-            userData.featureFlags?.registration ?: false
-        )
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
-            ?.setUserId(userId)
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.setCustomKey(
-            Pair(Constants.FIRST_NAME, userData.firstName ?: "")
-        )
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.setCustomKey(
-            Pair(Constants.LAST_NAME, userData.lastName ?: "")
-        )
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.setCustomKey(
-            Pair(Constants.EMAIL, userData.email ?: "")
-        )
-        viewModel.updateOnMeDataSaved(true)
-    }
 
-    private fun storeKYCData(userData: MeData) {
-        try {
-            Prefs.putString(Constants.KYC_STATUS, userData.kycStatus ?: "")
-            val kycDetails = Gson().toJson(userData.kycDetails)
-            Prefs.putString(Constants.KYC_DETAILS, kycDetails)
-        } catch (e: Exception) {
-            Log.e(TAG, "storeKYCData: ", e)
-        }
-    }
 
+
+    @SuppressLint("MissingSuperCall")
     override fun onNewIntent(intent: Intent?) {
-        super.onNewIntent(intent)
-        launchPageFromIntent(intent)
-    }
+        val action: String? = intent?.getStringExtra(ACTION)
+        action.let {
+            when (it) {
+                InAppAction.OPEN_ROOM.action -> {
+                    if (bottomNavigationMenu.selectedItemId != R.id.navigation_room) {
+                        bottomNavigationMenu.selectedItemId = R.id.navigation_room
+                    }
 
-    private fun launchPageFromIntent(intent: Intent?) {
-        Log.d(TAG, "launchPageFromIntent: ${intent?.data}")
-        intent?.let {
-            when {
-                AudioRoomCommonUtils.isRoomDeeplink(intent) -> {
-                    viewPager.currentItem = 0
-                    bottomNavigationMenu.selectedItemId = R.id.navigation_room
-                    App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
-                    if (intent.getStringExtra(INITIATED_AT) == "PN") {
-                        AnalyticsApiImpl.trackOnFirebase(applicationContext, TRACK_PN_CLICK, listOf(
-                            Property(ATTRIBUTION_ROOM_LINK,intent.dataString ?: "")
-                        ))
-                    }
-                    supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)?.run {
-                        this as RoomContainerFragment
-                        onNewIntent(intent)
-                    }
+                    supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
+                        ?.run {
+                            (this as? RoomContainerFragment)?.onNewIntent(intent)
+                        }
                 }
-                isFromRoomNotification(intent) -> {
-                    viewPager.currentItem = 0
-                    bottomNavigationMenu.selectedItemId = R.id.navigation_room
-                    App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
-                    supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)?.run {
-                        this as RoomContainerFragment
-                        onNewIntent(intent)
+
+                // TODO
+                // uncomment this when merging zaps into development
+               /* InAppAction.OPEN_ZAP.action, InAppAction.OPEN_PROFILE.action -> {
+                    if (bottomNavigationMenu.selectedItemId != R.id.navigation_zap) {
+                        bottomNavigationMenu.selectedItemId = R.id.navigation_zap
                     }
-                }
-                //when user has the app and  he clicks on a deeplink.
-                // when app in in background but running, this method is called from onNewIntent.. otherwise this method is called from onCreate.
-                //
-                //isFromBranchDeepLink()->{
-                //}
+                    supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
+                        ?.run {
+                            (this as? ZapContainerFragment)?.onNewIntent(intent)
+                        }
+                }*/
                 else -> {
                     when (viewPager.currentItem) {
                         0 -> {
@@ -340,10 +443,8 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
                 }
             }
         }
+        super.onNewIntent(intent)
     }
-
-    private fun isFromRoomNotification(intent: Intent) =
-        intent.getStringExtra(RoomService.ROOM_ID)?.isEmpty() == false
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
@@ -382,43 +483,73 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
 
     private fun onFBAccessToken(token: String) {
         hideShowLoader(true)
-        viewModel.syncFBAccessToken(token, this)
+//        viewModel.syncFBAccessToken(token, this)
     }
 
     private fun onGoogleAccessToken(token: String) {
         hideShowLoader(true)
-        viewModel.syncGoogleAccessToken(token, this)
+//        viewModel.syncGoogleAccessToken(token, this)
     }
 
 
     companion object {
         const val TAG = "HomeActivity"
         const val APP_UPDATE_REQUEST_CODE = 3
+
+        fun getIntent(activity : Activity):Intent{
+            val homeIntent = Intent(activity, HomeActivity::class.java)
+            homeIntent.data = activity.intent.data
+            return homeIntent
+        }
     }
 
     private val dynamicLinkSuccessCallback =
-        OnSuccessListener<PendingDynamicLinkData> {
-            initUI(true, it)
-
+        OnSuccessListener<PendingDynamicLinkData?> {
+            startApp(true, it)
         }
 
     private val dynamicLinkFailureCallback =
         OnFailureListener {
-            initUI(false, null)
+            startApp(false, null)
         }
 
-    private fun initUI(showBottomSheet: Boolean, pendingDynamicLinkData: PendingDynamicLinkData?) {
-        val adapter = HomeActivityAdapter(this)
-        viewPager.adapter = adapter
+    private fun startApp(
+        showBottomSheet: Boolean,
+        pendingDynamicLinkData: PendingDynamicLinkData?
+    ) {
         if (showBottomSheet && Prefs.getBoolean(Constants.IS_FIRST_TIME_USER) && resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
-            showWelcomeBottomSheet()
+            // TODO uncomment this in development.
+            // showWelcomeBottomSheet()
         }
         Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
+        fragmentsAdapter = HomeActivityAdapter(this)
+        viewPager.adapter = fragmentsAdapter
         viewPager.isUserInputEnabled = false
+        wireObserver()
+        wireListener()
+        if (AuthUtils.isUserTokenPresent() && isInternetAvailable(this)) {
+            viewModel.getMeData(AuthUtils.getAccessToken(), this)
+        }else{
+            setupDefaultTabsView()
+        }
+    }
+
+    private fun wireListener() {
+        btnSignup.setOnClickListener {
+            initiateLogin(false)
+        }
+        ivProfile.setOnClickListener {
+            initiateLogin(false)
+        }
     }
 
     private fun showWelcomeBottomSheet() {
         WelcomeDialogFragment().show(supportFragmentManager, WelcomeDialogFragment().tag)
+    }
+
+    private fun initiateLogin(isLoggingIn: Boolean) {
+        val loginDialog = SignInDialogFragment.newInstance(isLoggingIn)
+        loginDialog.show(supportFragmentManager, "login_fragment")
     }
 
     fun checkForUpdate() {
@@ -444,20 +575,89 @@ class HomeActivity : AppCompatActivity(), TurnipActivity {
             AlertDialog.Builder(this, gg.turnip.streamer.R.style.AlertDialogTheme)
 //                .setTitle(this.getString(R.string.stop_streaming))
                 .setMessage("Turnip just downloaded an update.")
-                .setPositiveButton("Reload",
-                    DialogInterface.OnClickListener { dialog, which ->
-                        TurnipPlatformApiImpl.getApp()
-                            .getAPI<AppUpdateApi>(AppUpdateApi::class.java)?.run {
-                                restartApp()
-                                unRegisterFlexibleUpdateListener()
-                            }
-                    }) // A null listener allows the button to dismiss the dialog and take no further action.
+                .setPositiveButton(
+                    "Reload"
+                ) { dialog, which ->
+                    TurnipPlatformApiImpl.getApp()
+                        .getAPI<AppUpdateApi>(AppUpdateApi::class.java)?.run {
+                            restartApp()
+                            unRegisterFlexibleUpdateListener()
+                        }
+                } // A null listener allows the button to dismiss the dialog and take no further action.
                 .setNegativeButton(android.R.string.no, null)
                 .create()
                 .show()
         }
     }
 
+    private fun setupBottomNavigationNotificaitonIcon() {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.fetchNotificationsCount(
+                AuthPrefsUtil.getPrimaryClubId(),
+                AuthPrefsUtil.getUserId()
+            ) { snapshot ->
+                if (snapshot.isSuccessful) {
+                    snapshot.result?.getValue(Int::class.java)?.let {
+                        if (it > 0) {
+                            bottomNavigationMenu.menu.findItem(R.id.notification).icon =
+                                resources.getDrawable(R.drawable.bottom_navigation_notification_icon_active)
+                        } else {
+                            bottomNavigationMenu.menu.findItem(R.id.notification).icon =
+                                resources.getDrawable(R.drawable.bottom_navigation_notification_icon_inactive)
+                        }
+                    }
+                }
+            }
+    }
+
+    private fun updateUserIdOnMixpanel() {
+        AnalyticsApiImpl.setMixpanelUserID(Prefs.getString(Constants.USER_ID))
+    }
+
+    private fun updateUserProfileOnMixPanel() {
+        val currentLocale: Locale? = ConfigurationCompat.getLocales(resources.configuration).get(0)
+        val userName: String = Prefs.getString(Constants.PRIMARY_CLUB_NAME)
+        val userId = Prefs.getString(Constants.USER_ID)
+        val userProperties = mutableMapOf<String, String?>()
+        userProperties[Constants.NAME] = userName
+        userProperties[Constants.EMAIL] = Prefs.getString(Constants.EMAIL)
+        userProperties[Constants.USER_ID] = userId
+        userProperties[Constants.LANGUAGE] = currentLocale?.language
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            userProperties[Constants.USER_IP_ADDRESS] = Util.getDeviceIpAddress(
+                getSystemService(ConnectivityManager::class.java)
+            )
+        }
+        AnalyticsApiImpl.setMixPanelUserPropertyOnce(userProperties)
+    }
+
+    private fun logUserLocationOnFirebase(userLocationFromIPResponse: UserLocationFromIPResponse?,errorMessage: String) {
+        val deviceIp = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            Util.getDeviceIpAddress(
+                getSystemService(ConnectivityManager::class.java)
+            ) ?: "NA"
+        } else { "NA" }
+        val properties =
+            if (userLocationFromIPResponse!=null && userLocationFromIPResponse.status == "success") {
+                listOf(
+                    Property("city", userLocationFromIPResponse.city),
+                    Property("region", userLocationFromIPResponse.region),
+                    Property("continent", userLocationFromIPResponse.continent),
+                    Property("cc", userLocationFromIPResponse.countryCode),
+                    Property("ip", userLocationFromIPResponse.query),
+                    Property("proxy", userLocationFromIPResponse.proxy),
+                    Property("asn", userLocationFromIPResponse.asname),
+                    Property("client_ip", deviceIp),
+                    Property("user_Id",AuthPrefsUtil.getUserId())
+                )
+            } else {
+                listOf(
+                    Property("client_ip", deviceIp),
+                    Property("api_err", userLocationFromIPResponse?.message?:errorMessage)
+                )
+            }
+        AnalyticsApiImpl.trackOnFirebase(applicationContext, USER_DEMO, properties)
+    }
 
 
 }

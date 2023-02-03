@@ -12,7 +12,7 @@ import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.util.Constants
 import gg.turnip.streamer.network.remote.ResponseHandler
-import gg.turnip.streamer.utils.AuthUtils
+import gg.turnip.auth.util.AuthUtils
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.coroutines.*
 import kotlin.coroutines.CoroutineContext
@@ -33,6 +33,8 @@ import gg.turnip.analytics.Property
 import gg.turnip.android.util.Constants.ATTRIBUTION_ROOM_LINK
 import gg.turnip.android.util.Constants.INITIATED_AT
 import java.util.UUID
+import gg.turnip.streamer.data.InAppAction
+import gg.turnip.streamer.utils.Constants.ACTION
 
 class TurnipFCMService : FirebaseMessagingService() {
 
@@ -76,7 +78,7 @@ class TurnipFCMService : FirebaseMessagingService() {
             val title = message.data["title"]
             val body = message.data["description"]
             val action = message.data["action"]
-            val deeplink = message.data["deepLink"]
+            val deeplink =  message.data["zapId"] ?: message.data["deepLink"] ?: message.data["profileId"] ?: ""
             val replyToMessageId = message.data["messageId"]
 
             AnalyticsApiImpl.trackOnFirebase(applicationContext,Constants.TRACK_PN_RECEIVED, listOf(
@@ -121,17 +123,21 @@ class TurnipFCMService : FirebaseMessagingService() {
 
     private fun getIntentForAction(deeplink: String?, action: String?) : Intent {
         val intent = Intent(applicationContext, HomeActivity::class.java)
-        if (action == "openRoom") {
+        if (action == InAppAction.OPEN_ROOM.action ||
+            action == InAppAction.OPEN_ZAP.action ||
+            action == InAppAction.OPEN_PROFILE.action) {
             intent.apply {
-                data = Uri.parse(deeplink)
+                deeplink?.let {
+                    data = Uri.parse(it)
+                }
                 setAction(Intent.ACTION_MAIN)
                 addCategory(Intent.CATEGORY_LAUNCHER)
                 putExtra(INITIATED_AT,"PN")
+                putExtra(ACTION,action)
             }
         }
         return intent
     }
-
 
     companion object {
         const val TAG = "TurnipFCMService"

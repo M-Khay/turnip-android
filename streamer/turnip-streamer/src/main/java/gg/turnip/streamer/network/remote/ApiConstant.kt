@@ -39,6 +39,7 @@ object ApiConstant {
 
     const val GET_UPLOAD_URL = "/api/v1/uploadUrl"
 
+
     //kyc
     const val REGISTER_KYC = "/api/v1/users/kyc"
 

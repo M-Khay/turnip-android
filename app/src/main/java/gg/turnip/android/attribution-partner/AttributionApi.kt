@@ -12,7 +12,7 @@ interface AttributionApi {
 
     fun getFirebaseDynamicLink(
         activity: Activity,
-        dynamicLinkSuccessListener: OnSuccessListener<PendingDynamicLinkData>,
+        dynamicLinkSuccessListener: OnSuccessListener<PendingDynamicLinkData?>,
         onFailureCallback: OnFailureListener
     )
 

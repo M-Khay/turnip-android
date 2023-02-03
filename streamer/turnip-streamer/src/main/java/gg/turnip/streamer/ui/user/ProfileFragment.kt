@@ -29,13 +29,14 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.facebook.AccessToken
 import com.facebook.GraphResponse
-import com.google.android.gms.tasks.OnCompleteListener
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
+import gg.turnip.android.AppApi
 import gg.turnip.auth.helper.FbConnectHelper
 import gg.turnip.auth.helper.TwitchBrandSignInHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.auth.helper.bottomsheet.SignInDialogFragment
+import gg.turnip.auth.util.AuthUtils
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
 import gg.turnip.streamer.BaseNavFragment
@@ -75,6 +76,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
         UserStateManager.registerAppStateListener(appEventListener)
 
     }
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -172,13 +174,13 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
 
         tvUserName.text = Prefs.getString(Constants.USER_NAME, "Turnip")
 
-        if (AuthUtils.isUserTokenPresent()){
+        if (AuthUtils.isUserTokenPresent()) {
             tvEditName.visibility = View.VISIBLE
             tvUserName.visibility = View.VISIBLE
             tvSignupHeading.visibility = View.GONE
             tvSignupButton.visibility = View.GONE
 
-        }else{
+        } else {
             tvEditName.visibility = View.GONE
             tvUserName.visibility = View.GONE
             tvSignupHeading.visibility = View.VISIBLE
@@ -433,26 +435,32 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
                     loading_view.visibility = View.GONE
                     // clear everything from prefs except. IS_FIRST_TIME_USER
                     Prefs.clear()
+                    gg.turnip.auth.util.Prefs.clear()
                     Prefs.putBoolean(Constants.NEW_FEATURE_NUMBER, false)
                     // sharedViewModel.clearSelectedStreamAccount()
                     sharedViewModel.clearStreamerDatabase()
                     sharedViewModel.clearStreamingAccounts()
                     sharedViewModel.fbAuthResponse.postValue(null)
                     sharedViewModel.googleAuthResponse.postValue(null)
-                    findNavController().popBackStack()
+                    App.getAPI(AppApi::class.java)?.onLoginStateChanged(requireActivity())
+//                    findNavController().popBackStack()
                 }
-                is Loading->{
+                is Loading -> {
                     loading_view.visibility = View.VISIBLE
                 }
-                is Failed->{
-
+                is Failed -> {
                     loading_view.visibility = View.GONE
-                    Toast.makeText(requireContext(), "Something went wrong, please try again", Toast.LENGTH_LONG).show()
+                    Toast.makeText(
+                        requireContext(),
+                        "Something went wrong, please try again",
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
             }
         })
 
     }
+
 
     private fun toggelEarningsBreakupView() {
         val breakupContainerView = view_kyc_payments.findViewById<View>(R.id.view_breakup_container)
@@ -741,8 +749,6 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
             R.id.btnLogout -> {
                 AnalyticsApiImpl.track(requireContext(), Constants.LOGOUT)
                 AnalyticsApiImpl.reset(requireContext())
-
-
                 profileViewModel.logoutUser()
 
             }

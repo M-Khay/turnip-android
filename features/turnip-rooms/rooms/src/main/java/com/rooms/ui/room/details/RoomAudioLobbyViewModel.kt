@@ -17,9 +17,8 @@ import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.bottomSheetDialog.AUDIO_SOURCE
 import com.rooms.ui.bottomSheetDialog.AudioSource
-import com.rooms.util.RoomPrefsUtil
-import com.rooms.util.RoomPrefsUtil.getPrimaryClubId
-import com.rooms.util.RoomPrefsUtil.getUserToken
+import gg.turnip.auth.util.AuthPrefsUtil
+
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.ApiConstant
@@ -254,9 +253,7 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
     }
 
     fun subscribeForLobbyReactions(clubId: String, roomID: String) {
-            TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)?.subscribeForRoomReacts(
-                context, RoomPrefsUtil.getPrimaryClubName(),
-                getUserToken(), roomID, clubId,reactionsCallback)
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)?.subscribeForRoomReacts(roomID, clubId,reactionsCallback)
     }
 
     fun unSubscribeToLobbyReactions(clubId: String,roomId: String) {
@@ -264,8 +261,7 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
     }
 
     private fun publishReaction(clubId: String, roomId: String, reaction: String) {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)?.publishReaction(clubId,roomId,reaction,
-            getPrimaryClubId()
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)?.publishReaction(clubId,roomId,reaction
         )
     }
 

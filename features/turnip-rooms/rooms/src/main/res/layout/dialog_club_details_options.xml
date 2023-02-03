@@ -99,6 +99,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="24dp"
+                android:visibility="gone"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/edit_icon"
                 app:srcCompat="@drawable/ic_people" />
@@ -109,11 +110,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
+                android:visibility="gone"
+                android:text="@string/club_members"
                 app:layout_constraintBottom_toBottomOf="@+id/members_icon"
                 app:layout_constraintStart_toEndOf="@+id/members_icon"
                 app:layout_constraintTop_toTopOf="@+id/members_icon" />
 
             <ImageView
+                android:visibility="gone"
                 android:id="@+id/audit_icon"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -128,6 +132,7 @@
                 style="@style/SpaceSemiBold16spWhiteNormal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:visibility="gone"
                 android:layout_marginStart="16dp"
                 android:text="@string/audit_log"
                 app:layout_constraintBottom_toBottomOf="@+id/audit_icon"
@@ -176,6 +181,28 @@
                 app:layout_constraintTop_toBottomOf="@+id/share_icon"
                 app:srcCompat="@drawable/ic_report" />
 
+
+            <TextView
+                android:id="@+id/setting"
+                style="@style/SpaceSemiBold16spWhiteNormal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:text="@string/settings"
+                app:layout_constraintBottom_toBottomOf="@+id/setting_icon"
+                app:layout_constraintStart_toEndOf="@+id/setting_icon"
+                app:layout_constraintTop_toTopOf="@+id/setting_icon" />
+
+            <ImageView
+                android:id="@+id/setting_icon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="24dp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/report_icon"
+                app:srcCompat="@drawable/ic_setting" />
+
             <ImageView
                 android:id="@+id/delete_icon"
                 android:layout_width="wrap_content"
@@ -183,9 +210,10 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="24dp"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/report_icon"
+                app:layout_constraintTop_toBottomOf="@+id/logout_icon"
                 app:srcCompat="@drawable/ic_delete"
                 android:tint="@color/turnip_danger"
+                android:visibility="gone"
                 android:backgroundTint="@color/turnip_grey_darkest"/>
 
             <TextView
@@ -194,11 +222,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
+                android:visibility="gone"
                 android:text="@string/delete_club_confirm"
                 android:textColor="@color/turnip_danger"
                 app:layout_constraintBottom_toBottomOf="@+id/delete_icon"
                 app:layout_constraintStart_toEndOf="@+id/delete_icon"
                 app:layout_constraintTop_toTopOf="@+id/delete_icon" />
+
+
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 

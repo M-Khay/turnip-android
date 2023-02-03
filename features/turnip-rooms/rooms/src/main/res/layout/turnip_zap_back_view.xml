@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/twenty_four_dp">
+
+        <androidx.viewpager.widget.ViewPager
+            android:id="@+id/zapBackViewPager"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_gravity="center"
+            android:layout_marginTop="@dimen/four_dp"
+            app:layout_constraintDimensionRatio="4:5"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:ignore="SpeakableTextPresentCheck" />
+
+        <com.airbnb.lottie.LottieAnimationView
+            android:id="@+id/reactionLottieAnimationView"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:elevation="10dp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:lottie_autoPlay="true"
+            app:lottie_loop="false" />
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/allReactionListContainer"
+            android:layout_width="match_parent"
+            android:visibility="gone"
+            android:layout_height="0dp"
+            android:background="@drawable/background_rounded_corner_16dp_black_opacity_70"
+            app:layout_constraintBottom_toTopOf="@id/rvZapEmojiReactionList"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/zapBackViewPager">
+
+            <com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
+                android:id="@+id/rvAllEmojiReactionList"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/eight_dp"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <ImageView
+            android:id="@+id/postZapBack"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="start|bottom"
+            android:elevation="5dp"
+            android:src="@drawable/ic_zap_back_button"
+            android:translationX="2dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/zapBackViewPager" />
+
+        <com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
+            android:id="@+id/rvZapEmojiReactionList"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/zapBackViewPager" />
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</layout>

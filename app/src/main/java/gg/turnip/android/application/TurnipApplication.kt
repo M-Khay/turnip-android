@@ -8,15 +8,20 @@ import com.example.tunrip_mqtt.TurnipMQTTApiImpl
 import com.example.tunrip_mqtt.TurnipMqttAPI
 import com.example.turnip_audio.TurnipAudioApi
 import com.example.turnip_audio.TurnipAudioImpl
+import com.example.turnip_media_creator.api.MediaCreatorAPI
+import com.example.turnip_media_creator.api.MediaCreatorAPIImpl
 import com.facebook.stetho.Stetho
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.impl.TurnipRoomAPI
 import com.rooms.impl.TurnipRoomAPIImpl
+import gg.turnip.streamer.network.remote.InternetService
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.android.AppApi
 import gg.turnip.android.BuildConfig
 import gg.turnip.android.`attribution-partner`.AttributionApi
 import gg.turnip.android.`attribution-partner`.AttributionApiImpl
+import gg.turnip.android.impl.AppApiImpl
 import gg.turnip.android.recorder.ScreenRecorderApiImpl
 import gg.turnip.android.recorder_api.ScreenRecorderApi
 import gg.turnip.api.StreamerApi
@@ -37,7 +42,7 @@ import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.TurnipRealTimeApiImpl
 import gg.turnip.streamer.db.StreamerDatabaseClient
 import gg.turnip.streamer.impl.StreamerApiImpl
-import gg.turnip.streamer.utils.AuthUtils
+import gg.turnip.auth.util.AuthUtils
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.Analytics.LOW_MEMORY
 import gg.turnip.streamer.utils.Prefs
@@ -77,7 +82,9 @@ class TurnipApplication : Application() {
             setUpModuleAPI(TurnipPaymentsApi::class.java, TurnipPaymentsImpl())
             setUpModuleAPI(InAppNotificationApi::class.java, InAppNotificationApiImpl())
             setUpModuleAPI(ScreenRecorderApi::class.java, ScreenRecorderApiImpl(applicationContext))
-            setUpModuleAPI(TurnipMqttAPI::class.java,TurnipMQTTApiImpl())
+            setUpModuleAPI(TurnipMqttAPI::class.java,TurnipMQTTApiImpl(applicationContext))
+            setUpModuleAPI(MediaCreatorAPI::class.java,MediaCreatorAPIImpl())
+            setUpModuleAPI(AppApi::class.java,AppApiImpl())
         }
 
         if (BuildConfig.DEBUG) Stetho.initializeWithDefaults(this)
@@ -90,17 +97,27 @@ class TurnipApplication : Application() {
             .setUseDefaultSharedPreference(true)
             .build()
 
+        //need to refactor it accordingly
+        gg.turnip.auth.util.Prefs.Builder()
+            .setContext(this)
+            .setMode(ContextWrapper.MODE_PRIVATE)
+            .setPrefsName(BuildConfig.APPLICATION_ID)
+            .setUseDefaultSharedPreference(true)
+            .build()
+
         // Initialize DB
         StreamerDatabaseClient.initStreamerDatabase(this)
         TurnipRoomDatabaseClient.initTurnipRoomDatabase(this)
 
         setUpAnalytics()
         loggedInSessionCount()
+        InternetService.initializeWithApplicationContext(applicationContext)
 
         //if (BuildConfig.DEBUG)
         //    Branch.enableTestMode()
         // Branch object initialization
         Branch.getAutoInstance(this).enableFacebookAppLinkCheck();
+
     }
 
     private fun loggedInSessionCount() {

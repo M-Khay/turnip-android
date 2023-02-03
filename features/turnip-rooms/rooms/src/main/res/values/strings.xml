@@ -15,6 +15,12 @@
     <string name="others_audio_room_title">Rooms you have access to</string>
     <string name="enter_button_text">Enter</string>
     <string name="claim_audio_room">Claim Room</string>
+    <string name="zaps_onboarding_title">Zapping is better with friends</string>
+    <string name="zaps_empty_feed_title">Zapping is better with friends</string>
+    <string name="profile_search_empty_heading">Looking for something?</string>
+    <string name="profile_search_empty_sub_heading">Search for people you know or topics you like</string>
+    <string name="zaps_onboarding_sub_title">Follow your friends to see their zaps here. Start Zapping!</string>
+    <string name="zaps_empty_feed_sub_title">Follow your friends to see their zaps here. Start Zapping!</string>
     <string name="claim_now_text">Claim Now</string>
     <string name="your_audio_room_title">Audio room</string>
     <string name="get_started_with_clubs_tex">Start Your Club</string>
@@ -25,6 +31,7 @@
     <string name="dot">\u00b7</string>
     <string name="getting_room_info">fetching room info…</string>
 
+    <string name="login_with_phone_number">Login with Phone number</string>
     <string name="login_with_facebook">Login with Facebook</string>
     <string name="signup_with_facebook">Signup with Facebook</string>
     <string name="login_with_gmail">Login with Gmail</string>
@@ -36,6 +43,8 @@
     <string name="terms_and_condition_text">By signing up, you agree to the <a href="https://turnip.gg/terms">Terms  &amp; Conditions </a> and <a href="https://turnip.gg/privacy"> Privacy Policy</a></string>
     <string name="login_to_claim_club_sub_heading">You need to login first to see your clubs</string>
     <string name="signup_now">Signup now</string>
+    <string name="signup_text">Sign Up</string>
+    <string name="explore_text">Explore</string>
     <string name="room_switch_warning">You can only join one room at a time. On \n entering the new room, you will be removed \n from this room.</string>
     <string name="room_continue">Continue</string>
     <string name="leave_room_of">Leave %s?</string>
@@ -97,12 +106,14 @@
     <string name="create_personal_room_button_text">Start Room</string>
     <string name="create_personal_room_text">Create a personal room</string>
     <string name="create_a_new_room">Create a New Room</string>
-    <string name="club_name">Club Name</string>
-    <string name="club_cover">Club Cover</string>
+    <string name="club_name">Profile Name</string>
+    <string name="club_cover">Profile Cover</string>
     <string name="room_cover">Room Cover</string>
+    <string name="posted_a_zap_text">zapped</string>
+    <string name="zapping_this_text"> %d  zapping</string>
     <string name="club_cover_subtitle">Dimensions: 1080x360px | Size: 5mb max </string>
-    <string name="share_club_invite">Share Club Invite</string>
-    <string name="report_club">Report Club</string>
+    <string name="share_club_invite">Share Profile</string>
+    <string name="report_club">Report Profile</string>
     <string name="report_room">Report Room</string>
     <string name="share_room_invite">Share Room Invite</string>
     <string name="delete_club_permanently">Delete Club Permanently</string>
@@ -115,7 +126,7 @@
     <string name="remove_from_room">Remove %s From Room</string>
     <string name="remove_from_club">Remove %s From Club</string>
 
-    <string name="club_members">Club Members (%s)</string>
+    <string name="club_members">Followers (%s)</string>
     <string name="room_members">Participants (%s)</string>
     <string name="members">Members</string>
     <string name="owner">%s (Owner)</string>
@@ -162,7 +173,7 @@
     <string name="make_club_admin">Make Club Admin</string>
     <string name="make_room_admin">Make Club Admin</string>
     <string name="remove_club_admin">Dismiss as admin</string>
-    <string name="edit_club_details">Edit Club Details</string>
+    <string name="edit_club_details">Edit Details</string>
     <string name="edit_room_details">Edit Room Details</string>
     <string name="exit_club_permanently">Exit Club Permanently</string>
 
@@ -297,6 +308,12 @@
     <string name="getting_you_in">Getting you in...</string>
     <string name="all_rooms">All Rooms</string>
     <string name="sneak_peak">Sneak Peak</string>
+    <string name="zaps_text">Zaps</string>
+    <string name="view_main_zap">View main zap</string>
+    <string name="all_zaps_text">Showing All 5 Zaps</string>
+
+    <string name="no_zaps_yet">No Zaps yet</string>
+    <string name="zaps_depth">Depth</string>
     <string name="what_are_clubs">What are Clubs?</string>
     <string name="donated_sticker_notification">The donated amount and sticker are sent to the streamer. Keep supporting 😍.</string>
     <string name="audience_text">Audience</string>
@@ -304,6 +321,7 @@
     <string name="already_a_member">Already a member?</string>
     <string name="login_text">Login</string>
     <string name="room_page_signup_subtitle">Sign up to attend events, join clubs and personalise feed</string>
+    <string name="zap_explore_sigup_text">Psst... Zapping is fun with friends. Sign up now! 💥</string>
     <string name="incoming_payments_notify_text">All incoming payments in this room will go to the club owner’s bank account.</string>
     <string name="minium_payment_hint">Minimum amount ₹2 </string>
 
@@ -405,5 +423,9 @@
     <string name="followers">Followers</string>
     <string name="following">Following</string>
     <string name="follow_back">Follow Back</string>
+    <string name="zap_uploading">Your Zap is uploading...</string>
+    <string name="zap_upload_failed_desc">Zap failed! Try again</string>
+    <string name="zap_upload_success_desc">Yay! 💥 You just zapppppped...</string>
+    <string name="retry">Retry</string>
 
 </resources>

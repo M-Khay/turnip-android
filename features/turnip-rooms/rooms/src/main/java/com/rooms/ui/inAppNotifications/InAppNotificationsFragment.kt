@@ -1,0 +1,251 @@
+package com.rooms.ui.inAppNotifications
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.activity.OnBackPressedCallback
+import androidx.core.os.bundleOf
+import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.rooms_ui.R
+import com.rooms.network.data.notificaton.InAppNotificationItem
+import com.rooms.network.data.notificaton.InAppNotificationsResponse
+import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.main.RoomSharedViewModel
+import com.rooms.ui.zap.ZapEventTrackerHelper
+import com.turnipstyle.UiUtil.getTodayTimeStamp
+import com.turnipstyle.UiUtil.getWeekTimeStamp
+import com.turnipstyle.UiUtil.getYesterdayTimestamp
+import gg.turnip.platform.TurnipActivity
+import gg.turnip.streamer.network.remote.Loading
+import gg.turnip.streamer.network.remote.Success
+import kotlinx.android.synthetic.main.fragment_inapp_notifications.*
+
+class InAppNotificationsFragment : BaseNavFragment() {
+
+    private val viewModel: InAppNotificationsViewModel by viewModels()
+    private val sharedViewModel: RoomSharedViewModel by viewModels()
+    private var adapter: InAppNotificationsAdapter? = null
+
+    // Does not reply on BaseFragment to handle backpress on zaps home and explore page.
+    val callback: OnBackPressedCallback =
+        object : OnBackPressedCallback(true /* enabled by default */) {
+            override fun handleOnBackPressed() {
+                (requireActivity() as TurnipActivity).switchBottomNaviationTab(
+                    0
+                )
+            }
+        }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        return inflater.inflate(R.layout.fragment_inapp_notifications, container, false)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        initView()
+        wireObservers()
+    }
+
+    private fun initView() {
+
+        notifications_rv.layoutManager = LinearLayoutManager(requireContext())
+
+        swipe_refresh.setOnRefreshListener { fetchNotifications() }
+
+        adapter = InAppNotificationsAdapter(requireContext(), mutableListOf(),
+            object : OnNotificationClickListener {
+                override fun openProfile(id: String) {
+                    findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to id))
+                }
+
+                override fun openZap(zapId: String) {
+                    //TODO
+                    // uncomment this when merging zaps into development.
+//                    findNavController().navigate(
+//                        R.id.homeAllZapBackListFragment,
+//                        bundleOf("zapId" to zapId)
+//                    )
+                }
+
+                override fun followUser(id: String, follow: Boolean) {
+                    sharedViewModel.followClub(id, follow, requireContext())
+                }
+            })
+
+
+        notifications_rv.adapter = adapter
+    }
+
+    override fun onStart() {
+        super.onStart()
+        fetchNotifications()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
+    }
+
+    private fun wireObservers() {
+        viewModel.allNotifications.observe(viewLifecycleOwner) {
+            if (it is Success<InAppNotificationsResponse>) {
+                swipe_refresh.isRefreshing = false
+                if (adapter?.itemCount == 0) {
+                    populateNotifications(it.data.data)
+                } else {
+                    adapter!!.onListUpdated(it.data.data)
+                }
+            } else swipe_refresh.isRefreshing = it is Loading
+        }
+
+        sharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<Any> -> {
+                    fetchNotifications()
+                }
+            }
+        }
+    }
+
+    private fun fetchNotifications() {
+        viewModel.fetchAllNotifications()
+    }
+
+    private fun populateNotifications(data: List<InAppNotificationItem>) {
+        val new: MutableList<InAppNotificationItem> = mutableListOf()
+        val today: MutableList<InAppNotificationItem> = mutableListOf()
+        val yesterday: MutableList<InAppNotificationItem> = mutableListOf()
+        val week: MutableList<InAppNotificationItem> = mutableListOf()
+        val month: MutableList<InAppNotificationItem> = mutableListOf()
+
+        val todayTimestamp = getTodayTimeStamp()
+        val yesterdayTimestamp = getYesterdayTimestamp()
+
+        val weekTimestamp = getWeekTimeStamp()
+
+
+        data.forEach {
+            if (it.unread) {
+                new.add(it)
+            } else if (it.timestamp > todayTimestamp) {
+                today.add(it)
+            } else if (it.timestamp > yesterdayTimestamp) {
+                yesterday.add(it)
+            } else if (it.timestamp > weekTimestamp) {
+                week.add(it)
+            } else {
+                month.add(it)
+            }
+        }
+
+        val notificationsListToShow: MutableList<NotificationListItem> = mutableListOf()
+        if (new.isNotEmpty()) {
+            notificationsListToShow.add(
+                NotificationListItem(
+                    itemType = NotificationItemType.BANNER_ITEM,
+                    data = getString(R.string.new_camel_case)
+                )
+            )
+            new.forEach {
+                notificationsListToShow.add(
+                    NotificationListItem(
+                        if (it.zapId == null) NotificationItemType.FOLLOW_ITEM else NotificationItemType.ZAP_ITEM,
+                        it
+                    )
+                )
+            }
+        }
+
+        if (today.isNotEmpty()) {
+            notificationsListToShow.add(
+                NotificationListItem(
+                    itemType = NotificationItemType.BANNER_ITEM,
+                    data = getString(R.string.today)
+                )
+            )
+            today.forEach {
+                notificationsListToShow.add(
+                    NotificationListItem(
+                        if (it.zapId == null) NotificationItemType.FOLLOW_ITEM else NotificationItemType.ZAP_ITEM,
+                        it
+                    )
+                )
+            }
+        }
+
+        if (yesterday.isNotEmpty()) {
+            notificationsListToShow.add(
+                NotificationListItem(
+                    itemType = NotificationItemType.BANNER_ITEM,
+                    data = getString(R.string.sb_text_yesterday)
+                )
+            )
+            yesterday.forEach {
+                notificationsListToShow.add(
+                    NotificationListItem(
+                        if (it.zapId == null) NotificationItemType.FOLLOW_ITEM else NotificationItemType.ZAP_ITEM,
+                        it
+                    )
+                )
+            }
+        }
+
+        if (week.isNotEmpty()) {
+            notificationsListToShow.add(
+                NotificationListItem(
+                    itemType = NotificationItemType.BANNER_ITEM,
+                    data = getString(R.string.this_week)
+                )
+            )
+            week.forEach {
+                notificationsListToShow.add(
+                    NotificationListItem(
+                        if (it.zapId == null) NotificationItemType.FOLLOW_ITEM else NotificationItemType.ZAP_ITEM,
+                        it
+                    )
+                )
+            }
+        }
+
+        if (month.isNotEmpty()) {
+            notificationsListToShow.add(
+                NotificationListItem(
+                    itemType = NotificationItemType.BANNER_ITEM,
+                    data = getString(R.string.this_month)
+                )
+            )
+            month.forEach {
+                notificationsListToShow.add(
+                    NotificationListItem(
+                        if (it.zapId == null) NotificationItemType.FOLLOW_ITEM else NotificationItemType.ZAP_ITEM,
+                        it
+                    )
+                )
+            }
+        }
+        populateItemList(notificationsListToShow)
+    }
+
+    private fun getRecentNotificationTimestamp(): Long {
+        return System.currentTimeMillis() - 10 * 60 * 1000
+    }
+
+    private fun populateItemList(notificationsListToShow: MutableList<NotificationListItem>) {
+        adapter?.onListFetched(notificationsListToShow)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        ZapEventTrackerHelper(requireContext()).trackOpenNotifications(createTimestamp!!)
+    }
+
+    val TAG = "InAppNotifications"
+
+}

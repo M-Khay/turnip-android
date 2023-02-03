@@ -11,7 +11,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.example.rooms_ui.R
-import com.rooms.network.data.roomList.MyClubInfo
+import gg.turnip.auth.network.data.MyClubInfo
 
 class ClubProfileAdapter(
     val context: Context, val clubList: List<MyClubInfo>,

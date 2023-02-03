@@ -1,0 +1,211 @@
+package com.rooms.ui.zap.home
+
+import android.app.Activity
+import android.app.Application
+import android.content.Context
+import android.net.Uri
+import android.util.Log
+import androidx.lifecycle.*
+import androidx.work.*
+import com.example.turnip_media_creator.data.CustomZapAssetsResponse
+import com.rooms.network.data.zap.AllReactionsOnZapResponse
+import com.rooms.network.data.zap.ZapBackUploadUrlRequest
+import com.rooms.network.data.zap.reaction.CustomZapReactionsResponse
+import com.rooms.network.data.zap.reaction.PostZapReactionRequest
+import com.rooms.network.data.zap.reaction.ZapReactionRequest
+import com.rooms.network.data.zap.reaction.ZapReactionResponse
+import com.rooms.network.data.zap.upload.ZapUploadStateResponse
+import com.rooms.network.remote.ApiClient
+import com.rooms.ui.zap.BaseZapFragment
+import com.rooms.ui.zap.worker.UploadZapWorker
+import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.streamer.network.remote.ResponseHandler
+import gg.turnip.streamer.network.remote.StatefulResponseHandler
+import gg.turnip.streamer.network.remote.StatefulResult
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlin.coroutines.CoroutineContext
+
+class HomeZapSharedViewModel(private val context: Application) : AndroidViewModel(context) {
+
+    private val repository = ApiClient(context)
+    private val parentJob = Job()
+    private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
+    private val scope = CoroutineScope(coroutineContext)
+
+    private var lastPostedZapId: String? = null
+    private val _zapReactionResponse: MutableLiveData<StatefulResult<ZapReactionResponse>> =
+        MutableLiveData()
+    val zapReactionResponse: LiveData<StatefulResult<ZapReactionResponse>> get() = _zapReactionResponse
+
+    val _allReactionsOnZapResponse: MutableLiveData<StatefulResult<AllReactionsOnZapResponse>> =
+        MutableLiveData()
+    val allReactionsOnZapResponse: LiveData<StatefulResult<AllReactionsOnZapResponse>> get() = _allReactionsOnZapResponse
+
+    val _customStickers : MutableLiveData<StatefulResult<CustomZapAssetsResponse>> = MutableLiveData()
+    val customStickers : LiveData<StatefulResult<CustomZapAssetsResponse>> get() = _customStickers
+
+    val _customOverlays : MutableLiveData<StatefulResult<CustomZapAssetsResponse>> = MutableLiveData()
+    val customOverlays : LiveData<StatefulResult<CustomZapAssetsResponse>> get() = _customOverlays
+
+    val _uploadStateResponse : MutableLiveData<StatefulResult<ZapUploadStateResponse>> = MutableLiveData()
+    val uploadStateResponse : LiveData<StatefulResult<ZapUploadStateResponse>> get() = _uploadStateResponse
+
+    val _customReactions : MutableLiveData<StatefulResult<CustomZapReactionsResponse>> = MutableLiveData()
+    val customReactions : LiveData<StatefulResult<CustomZapReactionsResponse>> get() = _customReactions
+
+    var fetchedCustomAssets = false
+
+    val uploadStatusData : MutableLiveData<UploadStatus?> = MutableLiveData(null)
+    var fileUri : String? = null
+
+    var workRequest : WorkRequest? = null
+    var workManager : WorkManager? = null
+
+    fun postZapReaction(zapId: String, reactionId: String, reactionUrl : String) {
+        scope.launch {
+            StatefulResponseHandler(_zapReactionResponse) {
+                repository.postZapReaction(
+                    zapId,
+                    PostZapReactionRequest(ZapReactionRequest(reactionId,reactionUrl))
+                )
+            }.handleResponse(
+                context
+            )
+        }
+
+    }
+
+    fun getAllReactionsOnZap(zapId: String) {
+        scope.launch {
+            StatefulResponseHandler(_allReactionsOnZapResponse) {
+                repository.getAllReactionsOnZap(zapId)
+            }.handleResponse(
+                context
+            )
+        }
+
+    }
+
+    fun deleteZapReaction(zapId: String) {
+        scope.launch {
+            StatefulResponseHandler(_zapReactionResponse) {
+                repository.deleteZapReaction(zapId)
+            }.handleResponse(
+                context
+            )
+        }
+
+    }
+
+    fun getCustomStickers() {
+        scope.launch {
+            StatefulResponseHandler(_customStickers) {
+                repository.getStickers()
+            }.handleResponse(
+                context
+            )
+        }
+    }
+
+    fun getCustomOverlays() {
+        scope.launch {
+            StatefulResponseHandler(_customOverlays) {
+                repository.getOverlays()
+            }.handleResponse(
+                context
+            )
+        }
+    }
+
+    fun getCustomReactions() {
+        scope.launch {
+            StatefulResponseHandler(_customReactions) {
+                repository.getReactions()
+            }.handleResponse(
+                context
+            )
+        }
+    }
+
+    fun getZapUploadRequest(zapBackUploadRequest: ZapBackUploadUrlRequest) {
+        scope.launch {
+            val response = ResponseHandler(
+                repository.getUploadUrlForZapBack(zapBackUploadRequest)
+            ).handleResponse(context)
+        }
+    }
+
+    fun saveLastPostedZapId(id:String?){
+        lastPostedZapId = id
+    }
+
+    fun getLastPostedZapId()= lastPostedZapId
+
+    fun updateUploadState(status: UploadStatus?) {
+        uploadStatusData.postValue(status)
+    }
+
+    fun getZapStatusForId(zapId: String,context: Context) {
+        scope.launch {
+            val response = StatefulResponseHandler (_uploadStateResponse) {
+                repository.getZapStatus(zapId)
+            }.handleResponse(context)
+        }
+    }
+
+    fun startZapUploadJob(selectedMediaUri : Uri, lifecycleOwner: LifecycleOwner, selectedZapId : String?) {
+
+        workManager = WorkManager.getInstance(context)
+
+        val workManagerData: Data.Builder = Data.Builder()
+
+        workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "image")
+        workManagerData.putString("image_uri", selectedMediaUri.toString())
+        workManagerData.putString("club_id", AuthPrefsUtil.getPrimaryClubId())
+        if (selectedZapId == null) {
+            workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap")
+        } else {
+            workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, UploadZapWorker.POST_ZAP_BACK)
+            workManagerData.putString(UploadZapWorker.PARENT_ZAP_ID, selectedZapId)
+        }
+        val constraints = Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED).build()
+
+         workRequest = OneTimeWorkRequest.Builder(UploadZapWorker::class.java)
+            .setInputData(workManagerData.build())
+            .setConstraints(constraints)
+            .addTag(BaseZapFragment.WORKER_TAG)
+            .build()
+        workManager?.getWorkInfoByIdLiveData(workRequest!!.id)?.observeForever(zapWorkerObserver)
+        workManager?.enqueue(workRequest!!)
+    }
+
+    private val zapWorkerObserver: Observer<WorkInfo> = Observer<WorkInfo> { workInfo ->
+        gg.turnip.streamer.utils.Log.d(BaseZapFragment.TAG, "uploadZap $workInfo ")
+        if (workInfo?.state == WorkInfo.State.SUCCEEDED) {
+            val progress = workInfo.outputData
+            val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
+            val postedZapID = progress.getString(UploadZapWorker.POSTED_ZAP_ID)
+            updateUploadState(UploadStatus(workInfo.state, value, postedZapID))
+            saveLastPostedZapId(postedZapID)
+        } else if (workInfo != null) {
+            val progress = workInfo.progress
+            val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
+            val postedZapID = progress.getString(UploadZapWorker.POSTED_ZAP_ID)
+            val uri = progress.getString(UploadZapWorker.FILE_URI) ?: workInfo.outputData.getString(
+                UploadZapWorker.FILE_URI
+            )
+            updateUploadState(UploadStatus(workInfo.state, value, postedZapID, fileUri = uri))
+        }
+    }
+
+    companion object {
+        const val TAG = "HomeZapSharedVM"
+    }
+
+}
+
+data class UploadStatus(val state : WorkInfo.State, val progressPercentage : Int = 0, val zapId: String?, val fileUri : String? = null)

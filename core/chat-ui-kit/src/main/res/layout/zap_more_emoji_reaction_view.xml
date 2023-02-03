@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginEnd="@dimen/four_dp"
+    android:orientation="horizontal">
+
+    <ImageView
+        android:id="@+id/ivEmoji"
+        android:layout_width="@dimen/thirty_two_dp"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:gravity="center"
+        android:scaleType="fitXY"
+        android:src="@drawable/ic_zap_react_more_button"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+
+    <!--    this textview is added just to prevent zapback
+    carousal entire view from resizing a bit from bottom and this
+     preventing the zap below it from dancing up and down
+     a bit when you swipe through carousal-->
+    <androidx.appcompat.widget.AppCompatTextView
+        style="@style/Rubik10spWhiteNormal"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center"
+        android:singleLine="true"
+        android:text="01 2345__"
+        android:visibility="invisible"
+        app:layout_constraintEnd_toEndOf="@id/ivEmoji"
+        app:layout_constraintStart_toStartOf="@id/ivEmoji"
+        app:layout_constraintTop_toBottomOf="@id/ivEmoji" />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -9,11 +9,10 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.bumptech.glide.load.resource.bitmap.GranularRoundedCorners
-import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.*
 import com.rooms.network.data.roomhome.RoomShortInfo
-import com.rooms.ui.bottomSheetDialog.DateTimeUtil
+import com.rooms.util.DateTimeUtil
 import com.rooms.util.Analytics
 import com.turnipstyle.UiUtil
 import com.turnipstyle.UiUtil.DateFormats.MILLISECONDS_FORMAT
@@ -21,8 +20,7 @@ import com.turnipstyle.UiUtil.DateFormats.MONTH_DATE
 import com.turnipstyle.UiUtil.getPresentationStringForCount
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
-import gg.turnip.streamer.utils.AuthUtils
-import kotlinx.android.synthetic.main.fragment_chat_room_with_club_item.view.*
+import gg.turnip.auth.util.AuthUtils
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.add_members
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.event_price_container
@@ -95,7 +93,7 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
         }
         if (details?.eventTime != null) {
             itemView.event_time_tv.text =
-                DateTimeUtil.getFormattedDateTime(details.eventTime)
+                DateTimeUtil.getFormattedDateTimeAsDateAndTime(details.eventTime)
             itemView.event_time_container.visibility = View.VISIBLE
         } else {
             itemView.event_time_container.visibility = View.GONE

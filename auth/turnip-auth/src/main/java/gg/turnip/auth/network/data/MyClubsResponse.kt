@@ -1,0 +1,25 @@
+package gg.turnip.auth.network.data
+
+import androidx.annotation.Keep
+
+@Keep
+data class MyClubsResponse(val data : MyClubsList?)
+
+@Keep
+data class MyClubsList(val clubs : List<MyClubInfo>)
+
+@Keep
+data class MyClubInfo(
+    val _id: String,
+    val userId: String,
+    val updatedAt: String,
+    val thumbnailUrl: String,
+    val thumbnailType: String,
+    val name: String,
+    val username: String, // this is user handle
+    val inviteLink: String,
+    val inviteDynamicLink: String,
+    val inviteCode: String,
+    val clubToken: String,
+    val agoraUid: Int
+)

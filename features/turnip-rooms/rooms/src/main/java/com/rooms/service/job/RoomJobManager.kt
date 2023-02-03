@@ -12,11 +12,11 @@ import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.rooms.util.HAND_RAISED_MAX_COUNT
 import com.rooms.util.ROOM_HEARTBEAT_INTERVAL
-import com.rooms.util.RoomPrefsUtil
-import com.rooms.util.RoomPrefsUtil.getPrimaryClubId
-import com.rooms.util.RoomPrefsUtil.getPrimaryClubName
-import com.rooms.util.RoomPrefsUtil.getUserId
 import com.rooms.util.RoomRemoteConfigHelper
+import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.AuthPrefsUtil.getPrimaryClubId
+import gg.turnip.auth.util.AuthPrefsUtil.getPrimaryClubName
+import gg.turnip.auth.util.AuthPrefsUtil.getUserId
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.utils.Config
 import kotlinx.coroutines.*
@@ -59,8 +59,8 @@ object RoomJobManager {
                     val roomEvent = getCurrentJoinedRoomInfo()
 
                     TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)?.emitHeartBeat(context = context,
-                        userName = getPrimaryClubName(),
-                        token = RoomPrefsUtil.getUserToken(),
+                        userName = AuthPrefsUtil.getPrimaryClubName(),
+                        token = AuthPrefsUtil.getUserToken(),
                         HeartBeatData(
                             view = if (RoomObjectPool.getRoomInfo() != null) "room" else "home",
                             userId = getUserId(),

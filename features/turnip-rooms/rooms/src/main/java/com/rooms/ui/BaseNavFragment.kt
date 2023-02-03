@@ -8,18 +8,21 @@ import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.example.rooms_ui.R
+import com.rooms.network.data.zap.ZapDetails
 import com.rooms.ui.coachmark.SimpleTextCoachmark
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.Coachmark
 import com.skydoves.balloon.balloon
+import gg.turnip.analytics.AnalyticsApiImpl
+import org.json.JSONObject
 
 
 open class BaseNavFragment : Fragment() {
+
+    var createTimestamp : Long? = null
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        // TODO
-        // @yashodhan, why are we calling super.onCreate() here inside onViewCreated().
-        //super.onCreate(savedInstanceState)
         val callback: OnBackPressedCallback =
             object : OnBackPressedCallback(true /* enabled by default */) {
                 override fun handleOnBackPressed() {
@@ -34,8 +37,6 @@ open class BaseNavFragment : Fragment() {
             // Call finish() on your Activity
             requireActivity().finish()
         }
-
-
     }
 
     /**
@@ -53,4 +54,10 @@ open class BaseNavFragment : Fragment() {
             )
         }
     }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        createTimestamp = System.currentTimeMillis()
+    }
+
 }

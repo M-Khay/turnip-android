@@ -8,7 +8,7 @@ import android.provider.OpenableColumns
 import android.util.Log
 import java.io.*
 
-object ScopeStoreUtils {
+object StorageUtils {
 
     fun copyFileIntoFilesDir(context: Context, fileUri: Uri) : File?{
             // r for read
@@ -29,6 +29,10 @@ object ScopeStoreUtils {
         return null
     }
 
+    fun getImageIdForPath(path: String): Long {
+        val paths = path.split("/")
+        return paths[paths.size-1].toLong()
+    }
 
 
     private fun ContentResolver.getFileName(fileUri: Uri): String {

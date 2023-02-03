@@ -6,7 +6,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.Html
-import android.text.Spanned
 import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
@@ -14,7 +13,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
-import androidx.fragment.app.Fragment
+import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
@@ -34,8 +33,8 @@ import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
-import com.rooms.network.data.roomList.MyClubInfo
-import com.rooms.network.data.roomList.MyClubsResponse
+import gg.turnip.auth.network.data.MyClubInfo
+import gg.turnip.auth.network.data.MyClubsResponse
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomhome.*
 import com.rooms.service.RoomService
@@ -46,22 +45,19 @@ import com.rooms.ui.bottomSheetDialog.*
 import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.coachmark.ClubOnboardingCoachmark
 import com.rooms.ui.coachmark.RoomOnboardingCoachMark
-import com.rooms.ui.coachmark.SimpleTextCoachmark
-import com.rooms.ui.inAppNotification.InsideRoomHeaderNotificationView
 import com.rooms.ui.inAppNotification.LoginSuccessFloatingNotificationView
 import com.rooms.ui.onboarding.FEATURE_NAME
 import com.rooms.ui.onboarding.ShowFeatureCoachmark
 import com.rooms.ui.room.polls.PollBottomsheetViewModel
 import com.rooms.ui.room.polls.PollSelectionListener
 import com.rooms.ui.signInDialog.SignInDialogFragment
+import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.util.*
 import com.rooms.util.Analytics.DRAW_ANNOUNCEMENT
 import com.rooms.util.Analytics.OPEN_ANNOUNCEMENT
 import com.rooms.util.Analytics.RUN_CLUBS_OPEN_ANNOUNCEMENT
-import com.rooms.util.AudioRoomCommonUtils.dpToPixel
 import com.rooms.util.Coachmark
 import com.rooms.util.Coachmark.COACHMARK_1_ROOM_ONBOARDING
-import com.rooms.util.Coachmark.COACHMARK_CLUB_PROFILE_HOME
 import com.rooms.util.Constants.INVITE_LINK_CODE
 import com.rooms.util.Constants.IS_CLUB_INVITE
 import com.rooms.util.Constants.ROOM_ANNOUNCEMENT
@@ -72,10 +68,13 @@ import com.turnipstyle.data.AnnouncementType
 import com.turnipstyle.util.RandomUtils
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.AuthUtils
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
@@ -191,7 +190,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         ivProfile.setOnClickListener {
             if (AuthUtils.isUserTokenPresent()) {
                 AnalyticsApiImpl.track(requireContext(), Constants.PROFILE)
-                openClubDetails(RoomPrefsUtil.getPrimaryClubId())
+                openClubDetails(AuthPrefsUtil.getPrimaryClubId())
             }
         }
         try_again_btn.setOnClickListener { fetchRoomsList() }
@@ -210,7 +209,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             dismissFab()
             CreateNewRoomDialogFragment.newInstance(
                 true,
-                RoomPrefsUtil.getPrimaryClubId(),
+                AuthPrefsUtil.getPrimaryClubId(),
                 emptyList(),
                 this,
                 com.rooms.network.data.roomdetails.RoomType.AUDIO
@@ -224,7 +223,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             dismissFab()
             CreateNewRoomDialogFragment.newInstance(
                 true,
-                RoomPrefsUtil.getPrimaryClubId(),
+                AuthPrefsUtil.getPrimaryClubId(),
                 emptyList(),
                 this,
                 com.rooms.network.data.roomdetails.RoomType.CHAT
@@ -259,7 +258,30 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             )
         }
         room_list_swipe_container.setOnRefreshListener { fetchRoomsList() }
+
     }
+
+
+    // TODO
+    // uncomment this when merging zaps into development
+   /* private fun initNotificationsView() {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.fetchNotificationsCount(AuthPrefsUtil.getPrimaryClubId(),AuthPrefsUtil.getUserId()) { snapshot ->
+            if (snapshot.isSuccessful) {
+                snapshot.result?.getValue(Int::class.java)?.let {
+                    ivNotifications.setImageDrawable(
+                        ResourcesCompat.getDrawable(
+                            resources,
+                            if (it > 0) R.drawable.ic_notifications_unread else R.drawable.ic_notifications,null
+                        )
+                    )
+                }
+
+            }
+        }
+        ivNotifications.setOnClickListener {
+            findNavController().navigate(R.id.action_roomsListFragment_to_inAppNotificationsFragment)
+        }
+    }*/
 
 
     private fun checkForAnnouncements() {
@@ -539,12 +561,12 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             setProfileIcon(null)
             return
         }
-        if (RoomPrefsUtil.getPrimaryClubId().isEmpty()) {
+        if (AuthPrefsUtil.getPrimaryClubId().isEmpty()) {
             val primary = myClubList[0]
             setProfileIcon(primary.thumbnailUrl)
             saveDefaultClub(primary)
         } else {
-            val primaryClub = myClubList.firstOrNull { it._id == RoomPrefsUtil.getPrimaryClubId() }
+            val primaryClub = myClubList.firstOrNull { it._id == AuthPrefsUtil.getPrimaryClubId() }
             if (primaryClub  == null) {
                 val primary = myClubList[0]
                 setProfileIcon(primary.thumbnailUrl)
@@ -554,7 +576,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                 saveDefaultClub(primaryClub)
             }
         }
-        RoomPrefsUtil.saveClubsList(myClubList)
+        AuthPrefsUtil.saveClubsList(myClubList)
         if (ShowFeatureCoachmark.showNewFeatureCoachmark(FEATURE_NAME.COACHMARK_PROFILE_ICON)) {
             val sourceString = "${getString(R.string.club_position_coachmark)}<b>${getString(R.string.explore_my_clubs)}</b>"
             showSimpleTextCoachmark(Html.fromHtml(sourceString),null,ivProfile)
@@ -562,7 +584,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     }
 
     fun saveDefaultClub(primary: MyClubInfo) {
-        RoomPrefsUtil.savePrimaryClub(primary)
+        AuthPrefsUtil.savePrimaryClub(primary)
     }
 
     private fun setProfileIcon(uri : String?) {
@@ -684,7 +706,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     private fun setRoomListAdapter(roomListWithType: MutableList<RoomsListWithType>) {
         if (roomListAdapter == null) {
             roomListAdapter = RoomListAdapter(
-               context!!,
+               requireContext(),
                 roomListWithType,
                 this,
                 findNavController().currentDestination?.id,
@@ -695,15 +717,15 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                     }
 
                     override fun deletePoll(pollId: String) {
-                        TODO("Not yet implemented")
+
                     }
 
                     override fun endPoll(pollId: String) {
-                        TODO("Not yet implemented")
+
                     }
 
                     override fun seeResponses(pollId: String) {
-                        TODO("Not yet implemented")
+
                     }
 
                 }
@@ -797,6 +819,10 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         } else {
             setProfileIcon(null)
         }
+
+        // TODO
+        // uncomment this when merging zaps into development
+//        initNotificationsView()
     }
 
     private fun setupInAppHeaderNotification() {
@@ -968,21 +994,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     }
 
     override fun onClubSelected(clubSelected: ClubSelected?) {
-        if (clubSelected?._id == "") {
-            if (AuthUtils.isUserTokenPresent()) {
-                val action =
-                    RoomsListFragmentDirections.actionRoomsListFragmentToPersonalRoomListFragment(
-                        personalRoomList.toTypedArray(),
-                        ownedClubList.toTypedArray()
-                    )
-                findNavController().navigate(action)
-            } else {
-                initiateLogin(false)
-            }
-
-        } else {
-            openClubDetails(clubSelected?._id)
-        }
+        openClubDetails(clubSelected?._id)
     }
 
     private fun openClubDetails(id: String?) {
@@ -1057,6 +1069,11 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         CreateNewClubDialogFragment.newInstance(true, null).show(
             childFragmentManager, tag
         )
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        ZapEventTrackerHelper(context).trackViewClubPage(createTimestamp)
     }
 
 }

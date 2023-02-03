@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/turnipBrightGreen"
+    android:fitsSystemWindows="true"
+    tools:context=".ui.onBoarding.PhoneNumberSignupFragment">
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/back_button"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:src="@drawable/back_button_green"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="148dp"
+        android:layout_height="94dp"
+        android:layout_marginTop="@dimen/eight_dp"
+        android:src="@drawable/enter_user_handle_background_image"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/enter_username_title"
+        style="@style/SansHeavy28spGreyDarkest"
+        android:layout_width="0dp"
+        android:layout_height="32dp"
+        android:layout_marginStart="@dimen/twenty_four_dp"
+        android:layout_marginTop="@dimen/ninety_six_dp"
+        android:layout_marginEnd="@dimen/twenty_four_dp"
+        android:gravity="center"
+        android:minLines="2"
+        android:text="@string/enter_user_handle_title"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/enter_username_heading"
+        style="@style/Sans14spTurnipGreyBlack"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/twenty_eight_dp"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:layout_marginEnd="@dimen/twenty_eight_dp"
+        android:gravity="center"
+        android:text="@string/entee_user_handle_sub_heading"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/enter_username_title" />
+
+    <TextView
+        android:id="@+id/handle_character_count"
+        style="@style/RubikMedium12spTurnipGreyBlack"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/eight_dp"
+        android:text="0/30"
+        app:layout_constraintBottom_toTopOf="@id/enter_handle_container"
+        app:layout_constraintEnd_toEndOf="@id/enter_handle_container" />
+
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/enter_handle_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/fifty_four_dp"
+        android:layout_marginTop="120dp"
+        android:layout_marginEnd="@dimen/fifty_four_dp"
+        android:background="@drawable/background_rounded_corner_12dp_white_with_boarder_black"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/enter_username_title">
+
+        <TextView
+            android:id="@+id/enter_handle_tv"
+            style="@style/SansHeavy20spDarkPurple"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:autoSizeStepGranularity="2sp"
+            android:background="@color/red_internal_notification_background"
+            android:gravity="center"
+            android:hint="@string/name_hint_text"
+            android:inputType="textCapWords|textMultiLine"
+            android:lines="1"
+            android:maxLength="50"
+            android:maxLines="1"
+            android:minWidth="150dp"
+            android:paddingTop="@dimen/ten_dp"
+            android:visibility="invisible"
+            android:textSize="20sp"
+            app:autoSizeMaxTextSize="20sp"
+            app:autoSizeMinTextSize="10sp"
+            app:autoSizeTextType="uniform"
+            app:layout_constrainedWidth="true"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/handle_available_iv"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"/>
+
+        <EditText
+            android:id="@+id/enter_handle_et"
+            style="@style/RubikMedium20spTurnipPrimaryDark"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:gravity="center"
+            android:hint="\t\t\@Handle"
+            android:inputType="textPersonName"
+            android:lines="1"
+            android:background="@null"
+            android:importantForAutofill="no"
+            android:maxLength="33"
+            android:maxLines="1"
+
+            android:paddingStart="@dimen/twelve_dp"
+            android:paddingTop="@dimen/ten_dp"
+            android:paddingBottom="@dimen/ten_dp"
+            android:textColorHint="@color/turnipGreyLight"
+            android:textCursorDrawable="@drawable/black_cursor_drawable"
+            android:textFontWeight="800"
+            android:textSize="20sp"
+            app:autoSizeMaxTextSize="20sp"
+            app:autoSizeMinTextSize="10sp"
+            app:autoSizeStepGranularity="2sp"
+            app:autoSizeTextType="uniform"
+            app:layout_constrainedWidth="true"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/handle_available_iv"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"/>
+
+
+        <ImageView
+            android:id="@+id/handle_available_iv"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/sixteen_dp"
+            android:src="@drawable/ic_check_right_tick_mark"
+            android:visibility="invisible"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/user_handle_error"
+        style="@style/Sans12spErrorRed2"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/enter_handle_container" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/user_handle_correct"
+        style="@style/Sans12spWhite"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:text="@string/correct_user_handle_text"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/enter_handle_container" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/continue_button"
+        style="@style/RubikSemiBold16spWhite"
+        android:layout_width="200dp"
+        android:layout_height="40dp"
+        android:layout_marginBottom="@dimen/sixteen_dp"
+        android:background="@drawable/selector_continue_button_background_black_border"
+        android:enabled="false"
+        android:gravity="center"
+        android:paddingStart="@dimen/sixty_dp"
+        android:paddingTop="@dimen/eight_dp"
+        android:paddingEnd="@dimen/sixty_dp"
+        android:paddingBottom="@dimen/eight_dp"
+        android:text="@string/continue_text"
+        android:textColor="@drawable/selector_continue_button_text_color_black"
+        app:layout_constraintBottom_toTopOf="@id/login_flow"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/login_flow"
+        style="@style/RubikSemiBold12spWhite"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="@dimen/sixteen_dp"
+        android:layout_marginBottom="@dimen/twenty_four_dp"
+        android:gravity="center"
+        android:padding="@dimen/four_dp"
+        android:text="@string/existing_user_text"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -6,11 +6,11 @@ apply plugin: "androidx.navigation.safeargs"
 
 
 android {
-    compileSdkVersion 31
+    compileSdkVersion rootProject.compileSdk
 
     defaultConfig {
-        minSdkVersion 19
-        targetSdkVersion 30
+        minSdkVersion rootProject.minSdk
+        targetSdkVersion rootProject.targetSdk
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles "consumer-rules.pro"
@@ -48,7 +48,7 @@ dependencies {
 
     implementation fileTree(dir: "libs", include: ["*.jar"])
     implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
-    implementation 'androidx.core:core-ktx:1.3.2'
+    implementation "androidx.core:core-ktx:$androidx_core_version"
     implementation 'androidx.appcompat:appcompat:1.2.0'
 
     implementation project(':features:turnip-rooms:rooms-api')
@@ -66,6 +66,8 @@ dependencies {
     implementation project(':core:in-app-notification')
     implementation project(':core:chat-ui-kit')
     implementation project(':core:tunrip-mqtt')
+    implementation project(':core:turnip-media-creator')
+
 
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
     implementation 'com.github.hannesa2:paho.mqtt.android:3.5.0'
@@ -87,7 +89,8 @@ dependencies {
     implementation 'com.squareup.retrofit2:retrofit:2.9.0'
     implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
     implementation 'com.squareup.okhttp3:logging-interceptor:3.12.0'
-    implementation 'com.github.bumptech.glide:glide:4.11.0'
+    implementation 'com.github.bumptech.glide:glide:4.14.2'
+    implementation 'jp.wasabeef:glide-transformations:4.0.0'
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
     implementation "com.google.android.material:material:$material_version"
     implementation "androidx.recyclerview:recyclerview:$recyclerview_version"
@@ -125,7 +128,7 @@ dependencies {
     implementation 'com.pierfrancescosoffritti.androidyoutubeplayer:core:10.0.5'
 
     // Image picker lib.
-    implementation 'com.github.esafirm:android-image-picker:3.0.0-beta1'
+    implementation 'com.github.esafirm:android-image-picker:3.0.0'
 
     // Exo Player
     implementation 'com.google.android.exoplayer:exoplayer:2.11.8'
@@ -141,6 +144,7 @@ dependencies {
 
     implementation 'com.facebook.shimmer:shimmer:0.5.0'
 
+    implementation "com.airbnb.android:lottie:$lottieVersion"
 
 
 }

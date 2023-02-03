@@ -30,7 +30,8 @@ import com.rooms.util.Analytics.TRACK_POLL_CARD_HOME
 import com.rooms.util.Analytics.TRACK_POLL_CARD_SHARE
 import com.rooms.util.Analytics.TRACK_POLL_CARD_VOTE
 import com.rooms.util.AudioRoomCommonUtils.dpToPixel
-import com.rooms.util.RoomPrefsUtil
+import gg.turnip.auth.util.AuthPrefsUtil
+
 import com.turnipstyle.UiUtil
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
@@ -214,7 +215,7 @@ override fun bind(data: Any?, cardPosition: Int, currentDestinationId: Int?) {
                     AnalyticsApiImpl.trackOnFirebase(context, TRACK_POLL_CARD_SHARE, listOf(
                         Property(PROPERTY_CLUB_ID, it.club),
                         Property(PROPERTY_ROOM_ID, it.room),
-                        Property(PROPERTY_STATE,if (RoomPrefsUtil.getUserId().isEmpty()) PROPERTY_VALUE_SIGNED_OUT else PROPERTY_VALUE_SIGNED_IN),
+                        Property(PROPERTY_STATE,if (AuthPrefsUtil.getUserId().isEmpty()) PROPERTY_VALUE_SIGNED_OUT else PROPERTY_VALUE_SIGNED_IN),
                         Property(PROPERTY_POLL_ID,it._id),
                         Property(PROPERTY_VOTED_STATUS, if (it.userResponse.option == "") PROPERTY_VALUE_NOT_VOTED else PROPERTY_VALUE_VOTED),
                         Property(PROPERTY_POSITION,cardPosition.toString())
@@ -246,7 +247,7 @@ override fun bind(data: Any?, cardPosition: Int, currentDestinationId: Int?) {
                     AnalyticsApiImpl.trackOnFirebase(context, TRACK_POLL_CARD_CLICK, listOf(
                         Property(PROPERTY_CLUB_ID, it.club),
                         Property(PROPERTY_ROOM_ID, it.room),
-                        Property(PROPERTY_STATE,if (RoomPrefsUtil.getUserId().isEmpty()) PROPERTY_VALUE_SIGNED_OUT else PROPERTY_VALUE_SIGNED_IN),
+                        Property(PROPERTY_STATE,if (AuthPrefsUtil.getUserId().isEmpty()) PROPERTY_VALUE_SIGNED_OUT else PROPERTY_VALUE_SIGNED_IN),
                         Property(PROPERTY_POLL_ID,it._id),
                         Property(PROPERTY_VOTED_STATUS, if (it.userResponse.option == "") PROPERTY_VALUE_NOT_VOTED else PROPERTY_VALUE_VOTED),
                         Property(PROPERTY_POSITION,cardPosition.toString())
@@ -303,7 +304,7 @@ override fun bind(data: Any?, cardPosition: Int, currentDestinationId: Int?) {
                 ), Property(PROPERTY_ROOM_ID, data.room),
                 Property(
                     PROPERTY_STATE,
-                    if (RoomPrefsUtil.getUserId()
+                    if (AuthPrefsUtil.getUserId()
                             .isEmpty()
                     ) PROPERTY_VALUE_SIGNED_OUT else PROPERTY_VALUE_SIGNED_IN
                 ),
@@ -410,7 +411,7 @@ override fun bind(data: Any?, cardPosition: Int, currentDestinationId: Int?) {
         AnalyticsApiImpl.trackOnFirebase(context, TRACK_POLL_CARD_VOTE, listOf(Property(
             PROPERTY_CLUB_ID, data.club
         ), Property(PROPERTY_ROOM_ID, data.room),
-            Property(PROPERTY_STATE,if (RoomPrefsUtil.getUserId().isEmpty()) PROPERTY_VALUE_SIGNED_OUT else PROPERTY_VALUE_SIGNED_IN),
+            Property(PROPERTY_STATE,if (AuthPrefsUtil.getUserId().isEmpty()) PROPERTY_VALUE_SIGNED_OUT else PROPERTY_VALUE_SIGNED_IN),
             Property(PROPERTY_POLL_ID,data._id),
             Property(PROPERTY_INDEX,index.toString()),
             Property(PROPERTY_POSITION,cardPosition.toString())

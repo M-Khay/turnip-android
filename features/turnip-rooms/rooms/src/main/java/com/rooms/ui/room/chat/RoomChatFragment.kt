@@ -71,8 +71,8 @@ import com.rooms.ui.room.hostnote.RemoveHostNoteBottomSheet
 import com.rooms.ui.room.hostnote.RoomHostNoteBottomSheet
 import com.rooms.ui.room.report.ReportUserDialogFragment
 import com.rooms.ui.room.video.VideoPlayerFragment
-import com.rooms.ui.views.TurnipDoubleClickListener
-import com.rooms.ui.views.TurnipEmojiClickListener
+import com.rooms.ui.views.listeners.TurnipDoubleClickListener
+import com.rooms.ui.views.listeners.TurnipEmojiClickListener
 import com.rooms.util.*
 import com.rooms.util.AnalyticsProperties.TA_PROPERTY_REACTION_DOUBLE_TAP
 import com.rooms.util.AnalyticsProperties.TA_PROPERTY_REACTION_EMOJI_CLICK
@@ -83,6 +83,7 @@ import com.rooms.worker.FileDownloadWorker.Companion.ARG_PROGRESS
 import com.rooms.worker.FileDownloadWorker.Companion.ARG_WORK_TYPE
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
+import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.chat.ui.data.Download
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.ui.util.FileUtil
@@ -158,8 +159,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     private var roomChatEventTrackerHelper: RoomChatEventTrackerHelper? = null
 
-    private var userName = RoomPrefsUtil.getPrimaryClubName()
-    private var profilePic: String = RoomPrefsUtil.getPrimaryClubIcon()
+    private var userName = AuthPrefsUtil.getPrimaryClubName()
+    private var profilePic: String = AuthPrefsUtil.getPrimaryClubIcon()
 
     override fun onAttach(context: Context) {
         super.onAttach(context)
@@ -176,7 +177,37 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         ) { result ->
             if (result.resultCode == Activity.RESULT_OK) {
                 val data = result.data
-                val file = ScopeStoreUtils.copyFileIntoFilesDir(requireContext(), data?.data!!)
+                val file = StorageUtils.copyFileIntoFilesDir(requireContext(), data?.data!!)
+//                val mimeTypes = listOf(
+//                    "video/mp4",
+//                    "video/quicktime",
+//                    "video/x-msvideo",
+//                    "video/x-ms-wmv"
+//                )
+//                if (mimeTypes.contains(file?.mimeType)) {
+//                    roomChatVieModel.sendVideoFileMessage(
+//                        args!!.roomID, roomInfo?.club?._id ?: "",
+//                        RoomChatMessage(
+//                            message = "",
+//                            sender = userName,
+//                            System.currentTimeMillis(),
+//                            System.currentTimeMillis(),
+//                            profilePic,
+//                            deleted = false,
+//                            senderId = Prefs.getString(Constants.USER_ID),
+//                            status = MessageStatus.SENDING.value,
+//                            role = roomInfo?.role ?: ""
+//                        ),
+//                        VideoChatMessageData(
+//                            file?.name,
+//                            file?.length().toString(),
+//                            file?.mimeType ?: "unknown"
+//                        ),
+//                        file?.toUri(),
+//                        file?.path
+//                    )
+//                    return@registerForActivityResult
+//                }
                 roomChatVieModel.sendFileMessage(
                     args!!.roomID, roomInfo?.club?._id ?: "",
                     RoomChatMessage(
@@ -215,9 +246,14 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         imagePickerLauncher = registerImagePicker {
             val firstImage = it.firstOrNull() ?: return@registerImagePicker
             selectedMedia = firstImage
-            val file = ScopeStoreUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
-            val mimeTypes = RoomChatUtil.getSupportedVideoMimeTypes()
-            if (mimeTypes.contains(file?.mimeType)) {
+            val file = StorageUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
+            val mimeTypes = listOf(
+                "video/mp4",
+                "video/quicktime",
+                "video/x-msvideo",
+                "video/x-ms-wmv"
+            )
+            if(mimeTypes.contains(file?.mimeType)){
                 childFragmentManager.beginTransaction().add(
                     VideoMessagePreviewFragment.newInstance(
                         selectedMedia?.uri.toString() ?: "",
@@ -303,7 +339,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         val properties = listOf(
                             Property("club_id", roomInfo?.club?._id ?: ""),
                             Property("room_id", roomInfo?._id ?: ""),
-                            Property("user_id", RoomPrefsUtil.getUserId())
+                            Property("user_id", AuthPrefsUtil.getUserId())
                         )
                         AnalyticsApiImpl.trackOnFirebase(
                             requireContext(),
@@ -834,7 +870,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
     private fun wireListener() {
-
         reply_in_chat_disabled.setOnClickListener {
             // do nothing. This is just to prevent the edit text below it from taking click
         }
@@ -847,7 +882,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             val properties = listOf(
                 Property("club_id", roomInfo?.club?._id ?: ""),
                 Property("room_id", roomInfo?._id ?: ""),
-                Property("user_id", RoomPrefsUtil.getUserId())
+                Property("user_id", AuthPrefsUtil.getUserId())
             )
             AnalyticsApiImpl.trackOnFirebase(
                 requireContext(),
@@ -1326,8 +1361,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
     private fun updateClubInfo() {
-        userName = RoomPrefsUtil.getPrimaryClubName()
-        profilePic = RoomPrefsUtil.getPrimaryClubIcon()
+        userName = AuthPrefsUtil.getPrimaryClubName()
+        profilePic = AuthPrefsUtil.getPrimaryClubIcon()
     }
 
 
@@ -1420,7 +1455,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     }
 
-    val userId = RoomPrefsUtil.getPrimaryClubId()
+    val userId = AuthPrefsUtil.getPrimaryClubId()
 
     override fun onPause() {
         super.onPause()
@@ -1924,7 +1959,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
     override fun sendVideoMessage(selectedMediaUri: String?, roomChatMessage: RoomChatMessage?) {
-        val file = ScopeStoreUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
+        val file = StorageUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
         if(replyToMessage.visibility == View.VISIBLE) {
             roomChatMessage?.replyToMessageId = roomChatVieModel.getReplyToMessage()?.pushKey
             Handler(Looper.getMainLooper()).postDelayed({

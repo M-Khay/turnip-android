@@ -24,7 +24,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
-import com.rooms.ui.customView.TurnipBannerView
+import com.rooms.ui.widget.bannerView.TurnipBannerView
 import com.rooms.util.RoomCommonUtil
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -94,7 +94,8 @@ class RoomSettingsFragment : Fragment() {
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
 
         iv_room_cover.initialize(this)
-        iv_room_cover.setDataAndListener(TurnipBannerView.BannerViewData(args.roomInfo.details?.coverImageUrl),
+        iv_room_cover.setDataAndListener(
+            TurnipBannerView.BannerViewData(args.roomInfo.details?.coverImageUrl),
             TurnipBannerView.UploadBannerRequestData("image/jpeg",5000,"roomCover",   args.roomId,null),turnipBannerViewCallback)
         initViews()
     }

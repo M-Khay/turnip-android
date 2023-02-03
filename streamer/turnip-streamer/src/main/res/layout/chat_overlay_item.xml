@@ -49,7 +49,7 @@
         android:layout_marginTop="@dimen/two_dp"
         android:layout_marginEnd="@dimen/ten_dp"
         android:layout_toEndOf="@+id/flUser"
-        style="@style/Rubik12spWhiteNormal"
+        style="@style/Rubik12spWhiteMedium"
         android:lineSpacingExtra="4sp"
         android:layout_below="@+id/tvUserName"
         android:maxLines="10"

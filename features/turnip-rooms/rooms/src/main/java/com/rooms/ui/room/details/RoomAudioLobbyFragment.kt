@@ -52,11 +52,10 @@ import com.rooms.util.Analytics
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.AudioRoomCommonUtils.clientRole
 import com.rooms.util.AudioRoomCommonUtils.isAdminOrOwner
-import com.rooms.util.RoomPrefsUtil.getUID
-import com.rooms.util.RoomPrefsUtil.getUserId
 import com.skydoves.balloon.Balloon
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
+import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -304,7 +303,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
             muteState,
             volumeState,
             usersAudioOutputVolumeState,
-            getUID(),
+            AuthPrefsUtil.getUID(),
             object : RoomMembersViewAdapter.RoomMemberEventListener {
                 override fun onUserProfileClick(
                     user: RoomMemberInfo,
@@ -621,7 +620,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
 
     }
 
-    val uid = getUID()
+    val uid = AuthPrefsUtil.getUID()
 
 
     private fun initControlsView() {
@@ -770,7 +769,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         channelData.putString(RoomService.CHANNEL_KEY, args?.channelKey)
         channelData.putString(RoomService.ROOM_ID, args?.roomID)
         channelData.putString(RoomService.CLUB_ID, args?.clubId)
-        channelData.putInt(RoomService.UID, getUID())
+        channelData.putInt(RoomService.UID, AuthPrefsUtil.getUID())
         channelData.putString(RoomService.CHANNEL_NAME, args?.channelName)
         channelData.putString(RoomService.THUMBNAIL, args?.thumbnail)
         channelData.putString(RoomService.RTM_TOKEN, rtmToken)
@@ -936,7 +935,7 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
                 Property("club_id", it.club?._id ?: ""),
                 Property("room_id", it._id),
                 Property("current_users", roomContainerViewModel.getMembersCount().toString()),
-                Property("user_id", getUserId())
+                Property("user_id", AuthPrefsUtil.getUserId())
             )
             AnalyticsApiImpl.trackOnFirebase(
                 requireContext(),

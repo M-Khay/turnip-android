@@ -9,10 +9,10 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.rooms.network.data.roomList.MyClubInfo
+import gg.turnip.auth.network.data.MyClubInfo
 import com.rooms.ui.club.ClubDetailsFragment
 import com.rooms.ui.club.ClubProfileAdapter
-import com.rooms.util.RoomPrefsUtil
+import gg.turnip.auth.util.AuthPrefsUtil
 import kotlinx.android.synthetic.main.bottomsheet_club_profile.*
 
 class ClubSelectBottomsheet(val selectedClubID : String?) : BottomSheetDialogFragment() {
@@ -58,7 +58,7 @@ class ClubSelectBottomsheet(val selectedClubID : String?) : BottomSheetDialogFra
     }
 
     private fun populateClubList() {
-        val clubList = RoomPrefsUtil.getClubsList()
+        val clubList = AuthPrefsUtil.getClubsList()
         adapter = ClubProfileAdapter(requireContext(),clubList, selectedClubID, ::onClubChecked)
         clubs_list.layoutManager = LinearLayoutManager(requireContext())
         clubs_list.adapter = adapter

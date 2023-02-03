@@ -11,22 +11,23 @@
         android:label="RoomsListFragment">
         <action
             android:id="@+id/action_roomsListFragment_to_profileFragment"
-            app:destination="@id/ProfileFragment" />
+            app:destination="@id/profileFragment" />
         <action
             android:id="@+id/action_roomsListFragment_to_clubDetailsFragment"
             app:destination="@id/clubDetailsFragment" />
-        <action
-            android:id="@+id/action_roomsListFragment_to_personalRoomListFragment"
-            app:destination="@id/personalRoomListFragment" />
         <action
             android:id="@+id/action_roomsListFragment_to_roomDetailsContainerFragment"
             app:destination="@id/roomDetailsContainerFragment"
             app:launchSingleTop="true" />
 
+        <action
+            android:id="@+id/action_roomsListFragment_to_inAppNotificationsFragment"
+            app:destination="@id/inAppNotificationsFragment" />
+
     </fragment>
 
     <fragment
-        android:id="@+id/ProfileFragment"
+        android:id="@+id/profileFragment"
         android:name="gg.turnip.streamer.ui.user.ProfileFragment"
         android:label="ProfileFragment"
         tools:layout="@layout/fragment_profile" />
@@ -52,23 +53,10 @@
         <action
             android:id="@+id/action_clubDetailsFragment_to_auditLogFragment"
             app:destination="@id/auditLogFragment" />
-
-    </fragment>
-
-    <fragment
-        android:id="@+id/personalRoomListFragment"
-        android:name="com.rooms.ui.personal.PersonalRoomListFragment"
-        android:label="fragment_personal_room_list"
-        tools:layout="@layout/fragment_personal_room_list">
-        <argument
-            android:name="personalRoomList"
-            app:argType="com.rooms.network.data.roomhome.RoomsActivity[]" />
-        <argument
-            android:name="ownedClubList"
-            app:argType="com.rooms.network.data.roomhome.Club[]" />
         <action
-            android:id="@+id/action_personalRoomListFragment_to_roomDetailsContainerFragment"
-            app:destination="@id/roomDetailsContainerFragment" />
+            android:id="@+id/action_clubDetailsFragment_to_allZapBackListFragment"
+            app:destination="@id/allZapBackListFragment" />
+
     </fragment>
 
     <fragment
@@ -132,7 +120,7 @@
     <fragment
         android:id="@+id/clubSettingsFragment"
         android:name="com.rooms.ui.club.setting.ClubSettingsFragment"
-        android:label="ClubSettingsFragment"></fragment>
+        android:label="ClubSettingsFragment" />
 
     <fragment
         android:id="@+id/clubMembersFragment"
@@ -149,6 +137,10 @@
 
         <argument
             android:name="isOwner"
+            app:argType="boolean" />
+
+        <argument
+            android:name="showFollowing"
             app:argType="boolean" />
 
     </fragment>
@@ -378,6 +370,40 @@
         <argument
             android:name="roomChatMessage"
             app:argType="gg.turnip.chat.ui.data.RoomChatMessage" />
+    </fragment>
+    <fragment
+        android:id="@+id/allZapBackListFragment"
+        android:name="com.rooms.ui.zap.zapBack.AllZapBackListFragment"
+        android:label="AllZapBackListFragment" >
+        <argument
+            android:name="zapId"
+            app:argType="string" />
+        <action
+            android:id="@+id/action_allZapBackListFragment_self"
+            app:destination="@id/allZapBackListFragment" />
+    </fragment>
+
+
+
+    <fragment
+        android:id="@+id/inAppNotificationsFragment"
+        android:name="com.rooms.ui.inAppNotifications.InAppNotificationsFragment"
+        android:label="InAppNotificationsFragment"
+        tools:layout="@layout/fragment_inapp_notifications">
+    </fragment>
+
+
+    <fragment
+        android:id="@+id/homeAllZapBackListFragment"
+        android:name="com.rooms.ui.zap.home.HomeAllZapBackListFragment"
+        android:label="HomeAllZapBackListFragment" >
+
+        <argument
+            android:name="zapId"
+            app:argType="string" />
+
+
+
     </fragment>
 
 

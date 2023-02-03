@@ -483,6 +483,22 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         firebaseDatabaseManager.getPollDetails(pollId, clubId, roomId, completionListener)
     }
 
+    override fun getZapBackCounts(
+        clubId: String,
+        zapId: String,
+        completionListener: OnCompleteListener<DataSnapshot>
+    ) {
+        firebaseDatabaseManager.getZapBackCount( clubId, zapId, completionListener)
+    }
+
+    override fun getAllReactionsOnZap(
+        clubId: String,
+        zapId: String,
+        completionListener: OnCompleteListener<DataSnapshot>
+    ) {
+        firebaseDatabaseManager.getAllReactionsOnZap(clubId,zapId,completionListener)
+
+    }
     override fun getAllReactionsOnMessage(roomID: String?, clubId: String?, pushKey: String ,completionListener: OnCompleteListener<DataSnapshot>) {
         firebaseDatabaseManager.getAllReactionsOnMessage(roomID,clubId,pushKey,completionListener)
 
@@ -532,5 +548,13 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         childEventListener: OnCompleteListener<DataSnapshot>
     ) {
         firebaseDatabaseManager.fetchMessageFromPushKey(channelKey,clubKey, pushKey, childEventListener)
+    }
+
+    override fun fetchNotificationsCount(
+        profileId: String,
+        userId: String,
+        listener: OnCompleteListener<DataSnapshot>
+    ) {
+        firebaseDatabaseManager.fetchNotificationsCount(profileId,userId,listener)
     }
 }

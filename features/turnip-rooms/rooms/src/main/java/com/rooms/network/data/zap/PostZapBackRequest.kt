@@ -1,0 +1,15 @@
+package com.rooms.network.data.zap
+
+import androidx.annotation.Keep
+
+@Keep
+data class PostZapBackRequest(val data: PostZapBackRequestBody)
+
+@Keep
+data class PostZapBackRequestBody(
+    val contentType: String,
+    val fileUrl: String?,
+    val fileThumbnailUrl: String?,
+    val type: String = "zapBack",
+    val parentZapId: String?
+)

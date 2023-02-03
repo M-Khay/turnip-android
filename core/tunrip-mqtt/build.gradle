@@ -8,11 +8,11 @@ plugins {
 
 
 android {
-    compileSdk 32
+    compileSdkVersion rootProject.compileSdk
 
     defaultConfig {
-        minSdk 19
-        targetSdk 32
+        minSdkVersion rootProject.minSdk
+        targetSdkVersion rootProject.targetSdk
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles "consumer-rules.pro"
@@ -35,7 +35,7 @@ android {
 
 dependencies {
 
-    implementation 'androidx.core:core-ktx:1.7.0'
+    implementation "androidx.core:core-ktx:$androidx_core_version"
     implementation 'androidx.appcompat:appcompat:1.4.1'
     implementation 'com.google.android.material:material:1.6.0'
     testImplementation 'junit:junit:4.13.2'
@@ -51,6 +51,9 @@ dependencies {
     implementation('com.google.firebase:firebase-auth') {
         exclude module: "play-services-safetynet"
     }
+
+    implementation project(':auth:turnip-auth')
+
 
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
     implementation 'com.github.hannesa2:paho.mqtt.android:3.5.0'

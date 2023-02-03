@@ -1,0 +1,48 @@
+package com.rooms.ui.zap.viewHolder
+
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.databinding.DataBindingUtil
+import com.example.rooms_ui.R
+import com.rooms.database.zapReaction.ZapReactionItem
+import com.rooms.network.data.zap.ZapDetails
+import com.rooms.ui.zap.adapter.ZapType
+
+object ZapViewHolderFactory {
+    fun createViewHolder(
+        inflater: LayoutInflater,
+        parent: ViewGroup,
+        viewType: ZapType?,
+        reactionList: List<ZapReactionItem>
+    ): ZapBaseViewHolder {
+        val holderOriginal: ZapBaseViewHolder = when (viewType) {
+                ZapType.ORIGINAL -> ParentZapViewHolder(DataBindingUtil.inflate(inflater, R.layout.zap_list_view_item,parent,false),reactionList)
+                ZapType.ZAPBACK -> TurnipZapBackViewHolder(DataBindingUtil.inflate(inflater, R.layout.zap_back_list_item_view,parent,false),reactionList)
+                ZapType.GRAND_PARENT -> GrandParentZapViewHolder(DataBindingUtil.inflate(inflater, R.layout.grand_parent_list_item_view,parent,false),reactionList)
+                ZapType.HEADER -> ZapHeaderViewHolder(DataBindingUtil.inflate(inflater, R.layout.zap_header_list_item_view,parent,false))
+
+                else -> ParentZapViewHolder(
+                    DataBindingUtil.inflate(inflater, R.layout.zap_list_view_item,parent,false),
+                    reactionList
+                )
+            }
+        return holderOriginal
+    }
+    fun getViewType(zap: ZapDetails): Int {
+        return getZapType(zap).value
+    }
+
+    /**
+     * Return the type of zap as [ZapType].
+     */
+    fun getZapType(zap: ZapDetails): ZapType {
+        var type: ZapType = when (ZapType.from(zap.type)) {
+            ZapType.ORIGINAL-> ZapType.ORIGINAL
+            ZapType.ZAPBACK-> ZapType.ZAPBACK
+            ZapType.GRAND_PARENT-> ZapType.GRAND_PARENT
+            ZapType.HEADER-> ZapType.HEADER
+            else -> ZapType.UNKNOWN
+        }
+        return type
+    }
+}

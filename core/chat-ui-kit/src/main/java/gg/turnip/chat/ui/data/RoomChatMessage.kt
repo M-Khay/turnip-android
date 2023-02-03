@@ -51,7 +51,7 @@ data class FileChatMessageData(
 
 
 @Keep
-data class Reactions (val item : String, val count : Int)
+data class Reactions (val item : String, val count : Int, val userReactionValue: UserReactionValue?=null )
 
 @Keep
 data class UserReaction(val userReaction:HashMap<String, UserReactionValue>?=null )

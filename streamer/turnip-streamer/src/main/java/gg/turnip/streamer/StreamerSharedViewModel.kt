@@ -21,6 +21,7 @@ import fr.bmartel.speedtest.model.SpeedTestError
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.analytics.Trait
+import gg.turnip.auth.util.AuthUtils
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
@@ -800,7 +801,6 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                         e,
                         "API :/api/v1/streaming_accounts/{removeStreamingAccount}"
                     )
-
             }
         }
     }
@@ -819,10 +819,9 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         userData.firebaseToken?.let {
             Prefs.putString(Constants.FIREBASE_AUTH, it)
         }
-        Prefs.putBoolean(
-            Constants.FEATURE_REGISTRATION,
-            userData.featureFlags?.registration ?: false
-        )
+        // saveFeatureFlags(userData.featureFlags)
+        disableZapsFeatureFlag(userData.featureFlags)
+
         storeKYCData(userData)
 
         TurnipPlatformApiImpl.getApp()
@@ -840,6 +839,49 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
                 Pair(Constants.EMAIL, userData.email)
             )
+    }
+
+    // TODO
+    // uncomment this when merging zaps to development branch . and Delete disableZapsFeatureFlags
+//    fun saveFeatureFlags(featureFlags: FeatureFlags?) {
+//        Prefs.putBoolean(
+//            Constants.FEATURE_REGISTRATION,
+//            featureFlags?.registration ?: false
+//        )
+//        Prefs.putBoolean(
+//            Constants.FEATURE_ZAPS,
+//            featureFlags?.zaps ?: false
+//        )
+//        Prefs.putBoolean(
+//            Constants.FEATURE_ROOMS,
+//            featureFlags?.rooms ?: false
+//        )
+//        Prefs.putBoolean(
+//            Constants.FEATURE_STREAMER,
+//            featureFlags?.streams ?: false
+//        )
+//    }
+
+    // TODO
+    // remove this method when zaps are merged into development,
+    // for now only enable rooms and streams and don't respect what me api gives in response.
+    fun disableZapsFeatureFlag(featureFlags: FeatureFlags?) {
+        Prefs.putBoolean(
+            Constants.FEATURE_REGISTRATION,
+            featureFlags?.registration ?: false
+        )
+        Prefs.putBoolean(
+            Constants.FEATURE_ZAPS,
+            false
+        )
+        Prefs.putBoolean(
+            Constants.FEATURE_ROOMS,
+            true
+        )
+        Prefs.putBoolean(
+            Constants.FEATURE_STREAMER,
+            true
+        )
     }
 
     private fun storeKYCData(userData: UserInfo) {

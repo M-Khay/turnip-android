@@ -50,6 +50,8 @@ object ApiConstant {
     const val GET_UPLOAD_URL = "/api/v1/uploadUrl"
     const val GET_AUDIT_LOGS_ROOM = "/api/v1/rooms/{roomId}/activityLog"
     const val GET_AUDIT_LOGS_CLUB = "/api/v1/clubs/{clubId}/activityLog"
+    const val END_ROOM = "/api/v1/rooms/{roomId}/end"
+    const val GET_ROOM_STATS = "/api/v1/rooms/{roomId}/stats"
 
     const val ADD_POLL = "/api/v1/poll"
     const val SUBMIT_POLL_RESPONSE = "/api/v1/poll/submit"
@@ -57,11 +59,20 @@ object ApiConstant {
     const val GET_POLL_SUMMARY = "/api/v1/poll/{pollId}/summary"
     const val DELETE_POLL = "/api/v1/poll/{pollId}"
 
-    const val END_ROOM = "/api/v1/rooms/{roomId}/end"
-    const val GET_ROOM_STATS = "/api/v1/rooms/{roomId}/stats"
+    const val GET_ALL_ZAP_FOR_PROFILE = "/api/v1/clubs/{clubId}/zaps"
+    const val GET_ALL_ZAP_HOME = "/api/v2/zaps/feed/friends"
+    const val GET_ALL_ZAP_EXPLORE = "api/v1/zaps/feed/explore"
+    const val GET_PROFILE_LIST_FOR_SEARCH_TEXT = "api/v1/search/profile"
+    const val GET_ALL_ZAP_OPEN_EXPLORE = "api/v1/zaps/feed/open/explore"
+    const val GET_ALL_ZAP_BACK_FOR_ZAP = "/api/v1/zaps/{zapId}/zapbacks"
+    const val GET_ALL_ZAP_IN_DEPTH_OF_ZAP = "/api/v1/zaps/{zapId}/parents"
+    const val GET_ALL_REACTIONS_ON_ZAP = "/api/v1/zaps/{zapId}/reaction"
+    const val POST_ZAP_REACTION = "/api/v1/zaps/{zapId}/reaction"
+    const val DELETE_ZAP = "/api/v1/zaps/{zapId}"
+    const val POST_ZAP_BACK = "/api/v1/zaps"
+    const val POST_NEW_ZAP = "/api/v1/zaps"
 
     const val UPDATE_CLUB_NOTIFICATION  = "/api/v1/clubs/{clubId}/subscribe"
-
 
     const val GOOGLE_AUTH = "api/v1/oauth/callback/google"
     const val FACEBOOK_AUTH = "api/v1/oauth/callback/facebook"
@@ -70,6 +81,16 @@ object ApiConstant {
 
     const val GET_MY_CLUBS = "/api/v1/clubs/myClubs"
     const val FOLLOW_CLUB = "/api/v1/clubs/{clubId}/follow"
+
+    const val GET_ALL_NOTIFICATIONS = "/api/v1/inapp"
+
+    const val GET_FOLLOWERS = "/api/v1/clubs/{clubId}/followers"
+    const val GET_FOLLOWING = "/api/v1/clubs/{clubId}/following"
+
+    const val GET_STICKERS = "/api/v1/stickers"
+    const val GET_OVERLAYS = "/api/v1/overlays"
+    const val GET_REACTIONS = "/api/v1/reactions"
+    const val GET_ZAP_STATUS = "/api/v1/zaps/{zapId}/state"
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()

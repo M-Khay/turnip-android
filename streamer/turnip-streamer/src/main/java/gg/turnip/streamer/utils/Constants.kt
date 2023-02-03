@@ -1,7 +1,7 @@
 package gg.turnip.streamer.utils
 
 import android.os.Build
-import gg.turnip.streamer.BuildConfig
+import gg.turnip.auth.util.AuthUtils
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 
@@ -14,6 +14,7 @@ object Constants {
     const val ACCESS_TOKEN = "access_token"
     const val SELECTED_PACKAGE_NAME = "selectedGamePackageName"
     const val USER_ID = "user_id"
+    const val USER_IP_ADDRESS = "ip_address"
     const val FIRST_NAME = "first_name"
     const val LAST_NAME = "last_name"
     const val USER_NAME = "user_name"
@@ -169,6 +170,8 @@ object Constants {
     const val SELECT_TWITCH_ACCOUNT = "Select Twitch account"
     const val CLOSE_TWITCH_BOTTOMSHEET = "Close Twitch bottomsheet"
 
+    const val ACTION = "action"
+    const val DEEPLINK = "deeplink"
     const val LOGOUT = "Logout"
     const val INSALL_ATTRIBUTE = "Install Attributed"
     const val SOURCE = "source" // FB, Google
@@ -184,14 +187,17 @@ object Constants {
     const val DID_APP_ENABLE_DND = "did_app_enable_dnd"
     const val CUSTOM_BANNER_URI = "custom_banner_uri"
     const val IS_CUSTOM_BANNER_URI_GIF = "is_custom_banner_uri_gif"
-    const val ROOM_AGORA_UID = "agoraUid"
+//    const val ROOM_AGORA_UID = "agoraUid"
     const val FEATURE_REGISTRATION = "FEATURE_REGISTRATION"
+    const val FEATURE_ZAPS = "FEATURE_ZAPS"
+    const val FEATURE_ROOMS = "FEATURE_ROOMS"
+    const val FEATURE_STREAMER = "FEATURE_STREAMER"
     const val KYC_STATUS = "kycStatus"
     const val KYC_DETAILS = "kycDetails"
     const val ROOM_PUSHER_CHANNELS = "roomPusherChannel"
 
     // increment this number everytime you want to show onboarding screen/screen's for a new feature.
-    const val NEW_FEATURE_NUMBER = "2"
+    const val NEW_FEATURE_NUMBER = "NEW_FEATURE_NUMBER_3"
     const val NEW_USER = "new_user"
     const val FIREBASE_AUTH = "firebase_token"
     const val SESSION_COUNT = "session_count"

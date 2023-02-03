@@ -23,7 +23,7 @@ class AttributionApiImpl(private val appContext: Context) : AttributionApi {
 
     override fun getFirebaseDynamicLink(
         activity: Activity,
-        dynamicLinkCallback: OnSuccessListener<PendingDynamicLinkData>,
+        dynamicLinkCallback: OnSuccessListener<PendingDynamicLinkData?>,
         failureListener: OnFailureListener
     ) {
         FirebaseDynamicLinks.getInstance()
@@ -34,15 +34,15 @@ class AttributionApiImpl(private val appContext: Context) : AttributionApi {
                 if (pendingDynamicLinkData != null) {
                     val deepLink = pendingDynamicLinkData.link
                     if (deepLink.toString()
-                            .contains(Constants.ROOM_DEEP_LINK_HOST) ||
-                        deepLink.toString().contains(Constants.CLUB_DEEP_LINK_HOST)
+                            .contains(Constants.ROOM_DEEP_LINK_HOST) || deepLink.toString()
+                            .contains(Constants.CLUB_DEEP_LINK_HOST)
                     ) {
                         App.getAPI(TurnipRoomAPI::class.java)
                             ?.getFirebaseDynamicLickSuccessListener()?.onSuccess(
                                 pendingDynamicLinkData
                             )
-                    } else if (deepLink.toString()
-                            .contains(Constants.ATTRIBUTION_DEEP_LINK_HOST)
+                    } else if (
+                        deepLink.toString().contains(Constants.ATTRIBUTION_DEEP_LINK_HOST)
                     ) {
 
                         attributionFirebaseDynamicLinkListener.onSuccess(pendingDynamicLinkData)
@@ -53,7 +53,7 @@ class AttributionApiImpl(private val appContext: Context) : AttributionApi {
 
             .addOnFailureListener(activity) { e ->
                 failureListener.onFailure(e)
-                Log.w("Firebase", "getDynamicLink:onFailure", e)
+                Log.e("Firebase", "getDynamicLink:onFailure", e)
             }
 
     }
@@ -68,17 +68,19 @@ class AttributionApiImpl(private val appContext: Context) : AttributionApi {
             if (error == null) {
                 if (referringParams?.isNull("roomId")?.not() == true) {
                     App.getAPI(TurnipRoomAPI::class.java)
-                        ?.getBranchDynamicLickSuccessListener()?.invoke(false,referringParams.getString("roomId"))
+                        ?.getBranchDynamicLickSuccessListener()
+                        ?.invoke(false, referringParams.getString("roomId"))
                 } else if (referringParams?.isNull("clubId")?.not() == true) {
                     App.getAPI(TurnipRoomAPI::class.java)
-                        ?.getBranchDynamicLickSuccessListener()?.invoke(true,referringParams.getString("clubId"))
+                        ?.getBranchDynamicLickSuccessListener()
+                        ?.invoke(true, referringParams.getString("clubId"))
                 }
 
             } else {
                 Log.e("Branch Error", error.message)
             }
 
-            branchReferralInitListener.onInitFinished(referringParams,error)
+            branchReferralInitListener.onInitFinished(referringParams, error)
 
         }.withData(intent?.data).init()
 

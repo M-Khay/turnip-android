@@ -4,14 +4,21 @@ import android.content.Context
 import android.os.Build
 import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
+import com.rooms.network.data.zap.EditFeatureRequest
 import gg.turnip.android.network.data.SyncFCMTokenRequest
-import gg.turnip.streamer.utils.AuthUtils
+import gg.turnip.android.network.data.onboarding.OnboardUserRequest
+import gg.turnip.android.network.data.onboarding.OtpRequest
+import gg.turnip.android.network.data.onboarding.VerifyOtpRequest
+import gg.turnip.auth.util.AuthUtils
+import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
+import gg.turnip.streamer.network.remote.RetrofitInternetCheckInterceptor
 import gg.turnip.streamer.utils.Config
-import okhttp3.Interceptor
-import okhttp3.OkHttpClient
+import okhttp3.*
 import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.io.File
 import java.util.concurrent.TimeUnit
 
 class ApiClient(context: Context) {
@@ -73,7 +80,7 @@ class ApiClient(context: Context) {
                     addInterceptor(interceptor)
                     addNetworkInterceptor(StethoInterceptor())
                 }
-//                addInterceptor(ConnectivityAwareClient(context))
+                addInterceptor(RetrofitInternetCheckInterceptor(context))
             }
         return Retrofit.Builder().baseUrl(baseUrl)
             .addConverterFactory(GsonConverterFactory.create())
@@ -88,5 +95,22 @@ class ApiClient(context: Context) {
     }
 
     suspend fun syncFCMToken(fcmTokenRequest: SyncFCMTokenRequest) = apiService.syncFCMToken(fcmTokenRequest)
+    suspend fun enabledFeature(request: EditFeatureRequest) = apiService.enabledFeature(request)
+
+    suspend fun generateOtpRequest(request:OtpRequest) = apiService.generateOtpRequest(request)
+    suspend fun resendOtpRequest(request:OtpRequest) = apiService.resendOtpRequest(request)
+    suspend fun verifyOtp(verifyOtpRequest: VerifyOtpRequest) = apiService.verifyOtp(verifyOtpRequest)
+    suspend fun onboardUser(onboardUserRequest: OnboardUserRequest) = apiService.onboardUser(onboardUserRequest)
+    suspend fun checkUserHandleAvailability(userNameToCheck: String) = apiService.checkUserHandleAvailability(userNameToCheck)
+    suspend fun getUploadUrl(data : GetOverlayUrlRequestBody) = apiService.getUploadUrl(data.mimeType,data.size,data.reason)
+    suspend fun getUserLocationUsingIPService(serviceUrl : String) = apiService.getUserLocationUsingIPService(serviceUrl)
+    suspend fun getOnboardingVersionForUser() = apiService.getOnboardingVersionForUser()
+    suspend fun uploadImage(url: String, file: File): Response<ResponseBody> {
+        val requestFile = RequestBody.create(MediaType.parse("application/octet-stream"), file);
+//        val body = MultipartBody.Part.createFormData("turnip_overlay",file.name,requestFile)
+        return apiService.uploadImage(url, requestFile)
+    }
+
+    suspend fun logoutUser() = apiService.logoutUser()
 
 }

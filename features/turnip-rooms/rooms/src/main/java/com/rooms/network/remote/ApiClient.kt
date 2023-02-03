@@ -3,12 +3,13 @@ package com.rooms.network.remote
 import android.content.Context
 import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
+import com.google.gson.GsonBuilder
 import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.clubdetail.FollowRequestBody
 import com.rooms.network.data.clubsettings.*
-import com.rooms.network.data.editClub.ClubBannerUploadUrlRequest
 import com.rooms.network.data.donation.SendDonationRequest
+import com.rooms.network.data.editClub.ClubBannerUploadUrlRequest
 import com.rooms.network.data.editroom.*
 import com.rooms.network.data.poll.AddPollData
 import com.rooms.network.data.poll.SubmitPollResponseRequest
@@ -21,6 +22,9 @@ import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomsettings.RoomImageUploadUrlRequest
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
+import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.reaction.PostZapReactionRequest
+import com.rooms.network.data.zap.upload.NewProgressRequestBody
 import com.rooms.network.remote.data.CreateNewClubRequest
 import com.rooms.network.remote.data.CreateNewRoomRequest
 import com.rooms.network.remote.data.FacebookAuthParam
@@ -28,11 +32,14 @@ import com.rooms.network.remote.data.GoogleAuthParam
 import com.rooms.network.reportUser.ReportUserRequest
 import com.rooms.util.Constants.PRIMARY_CLUB_TOKEN
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
-import gg.turnip.streamer.utils.AuthUtils
+import gg.turnip.auth.util.AuthUtils
+import gg.turnip.streamer.network.remote.NullOrEmptyConverterFactory
+import gg.turnip.streamer.network.remote.RetrofitInternetCheckInterceptor
 import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Prefs
 import okhttp3.*
 import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Call
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -54,14 +61,15 @@ class ApiClient(context: Context) {
 
     private fun initRetrofit(context: Context): Retrofit {
 
-        var interceptor  = HttpLoggingInterceptor().apply {
+        var interceptor = HttpLoggingInterceptor().apply {
             // todo changes based on url, only keep it Leve.None for S3 url upload request Otherwise keep it to Level.Body
-                level = HttpLoggingInterceptor.Level.BODY
+            level = HttpLoggingInterceptor.Level.BODY
 
-            }
+        }
         val client = OkHttpClient.Builder()
-            .connectTimeout(10000, TimeUnit.SECONDS) //10 sec - test
-            .readTimeout(10000, TimeUnit.SECONDS)
+            .connectTimeout(15, TimeUnit.SECONDS) //10 sec - test
+            .readTimeout(15, TimeUnit.SECONDS)
+            .writeTimeout(20, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
             .apply {
                 networkInterceptors().add(
@@ -86,7 +94,7 @@ class ApiClient(context: Context) {
                                 "Unique-Device-Id",
                                 Config.getUniqueDeviceId(context)
                             )
-                            .addHeader("Accept-Language",Config.getDeviceLocale())
+                            .addHeader("Accept-Language", Config.getDeviceLocale())
 
                         if (Prefs.getString(PRIMARY_CLUB_TOKEN).isNotEmpty()) {
                             requestBuilder.addHeader("x-profile",Prefs.getString(PRIMARY_CLUB_TOKEN))
@@ -104,10 +112,16 @@ class ApiClient(context: Context) {
                     addInterceptor(interceptor)
                     addNetworkInterceptor(StethoInterceptor())
                 }
-//                addInterceptor(ConnectivityAwareClient(context))
+                addInterceptor(RetrofitInternetCheckInterceptor(context))
             }
+
+
+        val gson =
+            GsonBuilder().registerTypeAdapter(ZapDetails::class.java, ZapDesearializer()).create();
+
         return Retrofit.Builder().baseUrl(baseUrl)
-            .addConverterFactory(GsonConverterFactory.create())
+            .addConverterFactory( NullOrEmptyConverterFactory())
+            .addConverterFactory(GsonConverterFactory.create(gson))
             .client(client.build())
             .build()
     }
@@ -127,11 +141,51 @@ class ApiClient(context: Context) {
     suspend fun addOrEditRoomInfo(editRoomInfoRequest: EditRoomInfoRequest, roomId: String) =
         apiService.addOrEditRoomInfo(roomId, editRoomInfoRequest)
 
+
+    suspend fun getAllZapsForProfile(profileId:String) =
+        apiService.getAllZapsForProfile(profileId)
+
+    suspend fun getAllZapsForHome(limit:Int, startToken: String) =
+        apiService.getAllZapsForHome(limit, startToken)
+
+  suspend fun getAllZapsForExplore(limit:Int ,feedId:String,startToken:String) =
+        apiService.getAllZapsForExplore(limit,feedId,startToken)
+
+    suspend fun getProfileListForSearchText(searchText:String) =
+        apiService.getProfileListForSearchText(searchText)
+
+    suspend fun getAllZapsForOpenExplore(limit:Int ,feedId:String,startToken:String) =
+        apiService.getAllZapsForOpenExplore(limit,feedId,startToken)
+
+    suspend fun deleteZap(zapId: String) =
+        apiService.deleteZap(zapId)
+
+
+    suspend fun getAllZapInDepthOf(zapId: String) =
+        apiService.getAllZapInDepthOfZap(zapId)
+
+    suspend fun getAllZapBackForZap(zapId: String) =
+        apiService.getAllZapBackForZap(zapId)
+
+    suspend fun postZapReaction(zapId: String, postZapReactionRequest: PostZapReactionRequest) =
+        apiService.postZapReaction(zapId, postZapReactionRequest)
+
+    suspend fun getAllReactionsOnZap(zapId: String) =
+        apiService.getAllReactionsOnZap(zapId)
+
+    suspend fun deleteZapReaction(zapId: String) =
+        apiService.deleteZapReaction(zapId)
+
+
     suspend fun getClubDetails(clubId: String) = apiService.getClubDetails(clubId)
 
     suspend fun getRoomMembers(roomId: String) = apiService.getRoomMembers(roomId)
 
     suspend fun getClubMembers(clubId: String) = apiService.getClubMembers(clubId)
+
+    suspend fun getFollowers(clubId: String, index: Int) = apiService.getFollowers(clubId,index)
+
+    suspend fun getFollowings(clubId: String, index: Int) = apiService.getFollowing(clubId,index)
 
     suspend fun createNewRoom(createNewRoomRequest: CreateNewRoomRequest) =
         apiService.createNewRoom(createNewRoomRequest)
@@ -149,9 +203,9 @@ class ApiClient(context: Context) {
 
     suspend fun joinInvitedClub(clubId: String) = apiService.joinInvitedClub(clubId)
 
-    suspend fun googleAuth(auth: GoogleAuthParam) = apiService.googleAuth(auth)
+    suspend fun googleAuth(auth: GoogleAuthParam,createAccountIfNotExist: Boolean ) = apiService.googleAuth(auth,createAccountIfNotExist)
 
-    suspend fun facebookAuth(auth: FacebookAuthParam) = apiService.facebookAuth(auth)
+    suspend fun facebookAuth(auth: FacebookAuthParam,createAccountIfNotExist: Boolean ) = apiService.facebookAuth(auth,createAccountIfNotExist)
 
     suspend fun removeUserFromRoom(roomId: String, userId: String) =
         apiService.removeUserFromRoom(roomId, userId)
@@ -190,8 +244,8 @@ class ApiClient(context: Context) {
     suspend fun sendDonation(sendDonationRequest: SendDonationRequest) =
         apiService.sendDonation(sendDonationRequest)
 
-    suspend fun reportUser(roomId: String, memberId: String,reportUserRequest: ReportUserRequest) =
-        apiService.reportUser(roomId,memberId,reportUserRequest)
+    suspend fun reportUser(roomId: String, memberId: String, reportUserRequest: ReportUserRequest) =
+        apiService.reportUser(roomId, memberId, reportUserRequest)
 
     suspend fun getDonations(roomId: String) =
         apiService.getDonations(roomId)
@@ -199,7 +253,10 @@ class ApiClient(context: Context) {
     suspend fun enableDonations(roomId: String) =
         apiService.enableDonation(roomId)
 
-    suspend fun editAudioLobbySettings(roomId: String, editAudioLobbySettingsRequest: EditAudioLobbySettingsRequest) =
+    suspend fun editAudioLobbySettings(
+        roomId: String,
+        editAudioLobbySettingsRequest: EditAudioLobbySettingsRequest
+    ) =
         apiService.editAudioLobbySettings(roomId, editAudioLobbySettingsRequest)
 
     suspend fun endRoomRegistration(
@@ -210,28 +267,67 @@ class ApiClient(context: Context) {
     suspend fun updateRoomPrice(roomId: String, request: UpdateItemPriceRequest) =
         apiService.updateRoomPrice(roomId, request)
 
-    suspend fun makeUserAsAdmin(clubId : String, memberId: String, updateClubRequest : UpdateClubDetailsRequest) = apiService.editUserClubRole(clubId,memberId,updateClubRequest)
+    suspend fun makeUserAsAdmin(
+        clubId: String,
+        memberId: String,
+        updateClubRequest: UpdateClubDetailsRequest
+    ) = apiService.editUserClubRole(clubId, memberId, updateClubRequest)
 
-    suspend fun changeUserAudioLobbyRole(roomId : String, memberId: String, changeUserAudioLobbyRoleRequest: ChangeUserAudioLobbyRoleRequest) = apiService.changeUserAudioLobbyRole(roomId,memberId,changeUserAudioLobbyRoleRequest)
+    suspend fun changeUserAudioLobbyRole(
+        roomId: String,
+        memberId: String,
+        changeUserAudioLobbyRoleRequest: ChangeUserAudioLobbyRoleRequest
+    ) = apiService.changeUserAudioLobbyRole(roomId, memberId, changeUserAudioLobbyRoleRequest)
 
-    suspend fun updateHostNote(roomId: String,note : UpdateHostNote) = apiService.updateHostNote(roomId,note)
+    suspend fun updateHostNote(roomId: String, note: UpdateHostNote) =
+        apiService.updateHostNote(roomId, note)
 
-    suspend fun getRoomRegistrationEntries(roomId: String) = apiService.getRoomRegistrationEntries(roomId)
+    suspend fun getRoomRegistrationEntries(roomId: String) =
+        apiService.getRoomRegistrationEntries(roomId)
 
-    suspend fun raiseHandForRoom(roomId: String, raiseHandRequestBody: RaiseHandRequestBody) = apiService.raiseHandForRoom(roomId,raiseHandRequestBody)
+    suspend fun raiseHandForRoom(roomId: String, raiseHandRequestBody: RaiseHandRequestBody) =
+        apiService.raiseHandForRoom(roomId, raiseHandRequestBody)
 
-    suspend fun updateRoomReaction(roomID: String, reaction: ChangeRoomReactionRequest) = apiService.updateRoomReaction(roomID,reaction)
+    suspend fun updateRoomReaction(roomID: String, reaction: ChangeRoomReactionRequest) =
+        apiService.updateRoomReaction(roomID, reaction)
 
-    suspend fun createWatchParty(roomId: String,request: CreateWatchPartyRequest) = apiService.createWatchParty(roomId, request)
+    suspend fun createWatchParty(roomId: String, request: CreateWatchPartyRequest) =
+        apiService.createWatchParty(roomId, request)
 
     suspend fun deleteWatchParty(roomId: String) = apiService.deleteWatchParty(roomId)
 
-    suspend fun getChatFileUploadUrl(data : ChatImageUploadRequest) = apiService.getChatFileUploadUrl(data.mimeType,data.size,data.reason,data.roomId, data.clubId)
-    suspend fun getUploadUrl(data : GetOverlayUrlRequestBody) = apiService.getUploadUrl(data.mimeType,data.size,data.reason)
-    suspend fun getUploadUrlForClubImage(data : ClubImageUploadUrlRequest) = apiService.getUploadUrlForClubImage(data.mimeType,data.size,data.reason,data.clubId)
-    suspend fun getUploadUrlForRoomImage(data : RoomImageUploadUrlRequest) = apiService.getUploadUrlForRoomImage(data.mimeType,data.size,data.reason,data.roomId)
-    suspend fun getUploadUrlForClubBanner(data : ClubBannerUploadUrlRequest) = apiService.getUploadUrlForClubImage(data.mimeType,data.size,data.reason,data.clubId)
-    suspend fun getUploadUrlForRoomBanner(data : RoomBannerUploadUrlRequest) = apiService.getUploadUrlForRoomImage(data.mimeType,data.size,data.reason,data.roomId)
+    suspend fun getChatFileUploadUrl(data: ChatImageUploadRequest) =
+        apiService.getChatFileUploadUrl(
+            data.mimeType,
+            data.size,
+            data.reason,
+            data.roomId,
+            data.clubId
+        )
+
+    suspend fun getUploadUrl(data: GetOverlayUrlRequestBody) =
+        apiService.getUploadUrl(data.mimeType, data.size, data.reason)
+
+    suspend fun getUploadUrlForClubImage(data: ClubImageUploadUrlRequest) =
+        apiService.getUploadUrlForClubImage(data.mimeType, data.size, data.reason, data.clubId)
+
+    suspend fun getUploadUrlForRoomImage(data: RoomImageUploadUrlRequest) =
+        apiService.getUploadUrlForRoomImage(data.mimeType, data.size, data.reason, data.roomId)
+
+    suspend fun getUploadUrlForClubBanner(data: ClubBannerUploadUrlRequest) =
+        apiService.getUploadUrlForClubImage(data.mimeType, data.size, data.reason, data.clubId)
+
+    suspend fun getUploadUrlForRoomBanner(data: RoomBannerUploadUrlRequest) =
+        apiService.getUploadUrlForRoomImage(data.mimeType, data.size, data.reason, data.roomId)
+
+    suspend fun getUploadUrlForZapBack(data: ZapBackUploadUrlRequest) =
+        apiService.getUploadUrlForZapBack(data.mimeType, data.size, data.reason, data.clubId)
+
+    suspend fun postZapBack(data: PostZapBackRequest) =
+        apiService.postZapBack(postZapBackRequest = data)
+
+    suspend fun postNewZap(data: PostNewZapRequest) =
+        apiService.postNewZap(postNewZapRequest = data)
 
     suspend fun uploadImageChat(url: String, file: File): Response<ResponseBody> {
         val requestFile = RequestBody.create(MediaType.parse("application/octet-stream"), file);
@@ -239,23 +335,35 @@ class ApiClient(context: Context) {
         return apiService.uploadImageChat(url, requestFile)
     }
 
+    suspend fun uploadImage(url: String, file: NewProgressRequestBody): Call<Any> {
+        return apiService.uploadFile(url,file)
+    }
+
     // when uploading images to s3 this method returns false.
-    private fun isAuthenticatedRequest(url : String) : Boolean = when {
-        url.contains(".turnip.gg/")  -> true
+    private fun isAuthenticatedRequest(url: String): Boolean = when {
+        url.contains(".turnip.gg/") -> true
         else -> false
     }
-    suspend fun toggleSlowModeForChats(roomId: String, toggleSlowModelRequest: EditChatSettingsRequest) = apiService.toggleSlowModeForChats(roomId,toggleSlowModelRequest)
-    suspend fun fetchAuditLogsRoom(roomId: String, index : Int, limit : Int)  = apiService.fetchAuditLogsRoom(roomId,index,limit)
 
-    suspend fun fetchAuditLogsClub(clubId: String, index : Int,limit: Int)  = apiService.fetchAuditLogsClub(clubId,index,limit)
+    suspend fun toggleSlowModeForChats(
+        roomId: String,
+        toggleSlowModelRequest: EditChatSettingsRequest
+    ) = apiService.toggleSlowModeForChats(roomId, toggleSlowModelRequest)
+
+    suspend fun fetchAuditLogsRoom(roomId: String, index: Int, limit: Int) =
+        apiService.fetchAuditLogsRoom(roomId, index, limit)
+
+    suspend fun fetchAuditLogsClub(clubId: String, index: Int, limit: Int) =
+        apiService.fetchAuditLogsClub(clubId, index, limit)
 
     suspend fun downloadFile(fileUrl: String) = apiService.downloadFile(fileUrl)
 
-    suspend fun addPoll(createPollRequest : AddPollData) = apiService.addPoll(createPollRequest)
+    suspend fun addPoll(createPollRequest: AddPollData) = apiService.addPoll(createPollRequest)
 
-    suspend fun submitPollResponse(submitPoll : SubmitPollResponseRequest) = apiService.submitPollResponse(submitPoll)
+    suspend fun submitPollResponse(submitPoll: SubmitPollResponseRequest) =
+        apiService.submitPollResponse(submitPoll)
 
-    suspend fun endPoll(pollId : String) = apiService.endPoll(pollId)
+    suspend fun endPoll(pollId: String) = apiService.endPoll(pollId)
 
     suspend fun getPollSummary(pollId: String) = apiService.getPollSummary(pollId)
 
@@ -265,12 +373,24 @@ class ApiClient(context: Context) {
 
     suspend fun roomStats(roomId: String) = apiService.roomStats(roomId)
 
-    suspend fun updateClubSubscription( clubId: String,request : ClubNotificationsRequest) = apiService.updateClubSubscription(clubId,request)
+    suspend fun updateClubSubscription(clubId: String, request: ClubNotificationsRequest) =
+        apiService.updateClubSubscription(clubId, request)
 
     suspend fun getMyClubs() = apiService.getMyClubs()
 
     suspend fun followClub(clubId : String,follow : Boolean) = apiService.followClub(clubId, FollowRequestBody((follow)))
 
+    suspend fun getAllNotifications(read : Boolean) = apiService.getAllNotifications(read)
+
+    suspend fun getMeData(accessToken :String,userCountry:String) = apiService.getMeData(accessToken, userCountry)
+
+    suspend fun getStickers() = apiService.getStickers()
+
+    suspend fun getOverlays() = apiService.getOverlays()
+
+    suspend fun getZapStatus(zapId: String) = apiService.getZapStatus(zapId)
+
+    suspend fun getReactions() = apiService.getReactions()
 }
 
 

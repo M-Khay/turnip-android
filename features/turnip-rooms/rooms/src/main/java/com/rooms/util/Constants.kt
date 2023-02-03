@@ -1,6 +1,6 @@
 package com.rooms.util
 
-import gg.turnip.streamer.utils.AuthUtils
+import gg.turnip.auth.util.AuthUtils
 import gg.turnip.streamer.utils.Prefs
 
 object Constants {
@@ -12,7 +12,6 @@ object Constants {
     const val IS_CLUB_INVITE = "is_club_invite"
     const val ROOM_INFO_FIRST_VISIT = "room_info_first_Visit"
     const val PRIMARY_CLUB_TOKEN = "primary_club_token"
-    const val OWNED_CLUB_LIST = "owned_club_list"
 }
 
 object Analytics {
@@ -81,6 +80,26 @@ object Analytics {
     const val TRACK_POLL_CARD_CLICK = "click_poll_card_home"
     const val TRACK_POLL_CARD_SHARE = "click_share_poll_card_home"
 
+    const val TRACK_ZAP_OPEN_FRIENDS_FEED = "open_friends_feed"
+    const val TRACK_ZAP_OPEN_PROFILE_FEED = "open_profile_feed"
+    const val TRACK_ZAP_OPEN_EXPLORE_FEED = "open_explore_feed"
+    const val TRACK_ZAP_OPEN_NOTIFICATIONS = "view_notifications_page"
+    const val TRACK_CREATE_NEW_ZAP= "create_new_zap"
+    const val TRACK_POST_NEW_ZAP= "post_zap"
+    const val CLICK_ZAP= "click_zap"
+    const val ZAP_CLICK_ADD_REACTION= "click_add_reaction"
+    const val ZAP_ADD_REACTION= "add_reaction"
+    const val ZAP_CLICK_VIEW_REACTION= "view_reactions"
+    const val ZAP_ADD_ZAPBACK= "click_zapback"
+    const val TRACK_ZAP_VIEW = "view_zap"
+    const val TRACK_ZAP_DETAIL = "view_zap_details_page"
+    const val TRACK_VIEW_SEARCH_PAGE = "view_search_page"
+    const val TRACK_VIEW_CLUBS_PAGE = "view_clubs_page"
+    const val TRACK_CLICK_CREATE_ZAP = "click_create_zap"
+    const val TRACK_VIEW_FRIENDS_FEED = "view_friends_feed"
+    const val TRACK_VIEW_EXPLORE_FEED = "view_explore_feed"
+    const val TRACK_CLICK_POST_ZAP = "click_post_zap"
+    const val TRACK_CLICK_RETRY_POST_ZAP = "click_retry_post_zap"
 }
 
 object AnalyticsProperties {

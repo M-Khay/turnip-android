@@ -1,0 +1,34 @@
+package gg.turnip.analytics
+
+import android.content.Context
+import com.mixpanel.android.mpmetrics.MixpanelAPI
+import org.json.JSONObject
+
+class MixpanelLogger {
+
+    private var mMixpanel: MixpanelAPI? = null
+
+    fun createInstance(context: Context) {
+        mMixpanel = MixpanelAPI.getInstance(context, MIXPANEL_API_TOKEN,true);
+    }
+
+    fun setUserId(userId : String) {
+        mMixpanel?.identify(userId)
+    }
+
+    fun setUserProperties(userProperties :Map<String, String?>){
+        mMixpanel?.people?.setMap(userProperties)
+    }
+
+    fun setUserPropertiesOnce(userProperties :Map<String, String?>){
+        mMixpanel?.people?.setOnceMap(userProperties)
+    }
+
+    fun track(event : String, properties : JSONObject) {
+        mMixpanel?.track(event,properties)
+    }
+
+    companion object {
+        const val MIXPANEL_API_TOKEN = "0a612681e09e484697bf9c26ed9d884f"
+    }
+}

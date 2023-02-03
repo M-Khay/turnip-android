@@ -27,7 +27,6 @@ object Constants {
     const val ROOM_DEEP_LINK_HOST = "rooms.turnip.gg"
     const val CLUB_DEEP_LINK_HOST = "clubs.turnip.gg"
     const val ATTRIBUTION_DEEP_LINK_HOST = "turnip.gg"
-
     const val FCM_TOKEN= "FCM_TOKEN"
 
     const val INITIATED_AT = "initiated_at"
@@ -35,5 +34,7 @@ object Constants {
     //analytics events metadata
     const val ATTRIBUTION_ROOM_LINK = "roomlink"
 
-
+    const val ZAP_CLICK_FRIENDS_TAB = "click_friends_tab"
+    const val ZAP_CLICK_EXPLORE_TAB = "click_explore_tab"
+    const val USER_DEMO = "user_demo"
 }

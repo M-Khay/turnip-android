@@ -190,18 +190,18 @@ class RealtimeDatabaseManager {
         }
     }
 
-    private fun getRoomChildToObserve(roomID: String): Query {
-        return FirebaseDatabase.getInstance().reference.child("channels").child(roomID)
+    private fun getRoomChildToObserve(channelKey: String): Query {
+        return FirebaseDatabase.getInstance().reference.child("channels").child(channelKey)
             .child("members").orderByChild("score")
     }
 
-    private fun getRoomToObserve(roomID: String): Query {
-        return FirebaseDatabase.getInstance().reference.child("channels").child(roomID)
+    private fun getRoomToObserve(channelKey: String): Query {
+        return FirebaseDatabase.getInstance().reference.child("channels").child(channelKey)
             .orderByChild("score")
     }
 
-    private fun getWatchPartyToObserve(roomID: String): Query {
-        return FirebaseDatabase.getInstance().reference.child("channels").child(roomID)
+    private fun getWatchPartyToObserve(channelKey: String): Query {
+        return FirebaseDatabase.getInstance().reference.child("channels").child(channelKey)
             .child("watchParty")
     }
 
@@ -650,6 +650,14 @@ class RealtimeDatabaseManager {
         return null
     }
 
+    private fun getZapPath(clubId: String?, zapId: String?): Query? {
+        if (clubId != null && zapId != null) {
+            return FirebaseDatabase.getInstance().reference.child("zaps")
+                .child(clubId).child(zapId)
+        }
+        return null
+    }
+
     fun getPollResponseForUser(
         pollId: String,
         clubId: String,
@@ -670,6 +678,23 @@ class RealtimeDatabaseManager {
     ) {
         getPollsPathForRoom(roomId, clubId)?.ref?.child(pollId)?.get()
             ?.addOnCompleteListener(completionListener)
+    }
+
+
+    fun getZapBackCount(
+        clubId: String,
+        zapId: String,
+        completionListener: OnCompleteListener<DataSnapshot>
+    ) {
+        getZapPath(clubId, zapId)?.ref?.get()?.addOnCompleteListener(completionListener)
+    }
+
+    fun getAllReactionsOnZap(
+        clubId: String,
+        zapId: String,
+        completionListener: OnCompleteListener<DataSnapshot>
+    ) {
+        getZapPath(clubId, zapId)?.ref?.get()?.addOnCompleteListener(completionListener)
     }
 
     fun getAllReactionsOnMessage(roomID: String?, clubId: String?, pushKey: String, completionListener: OnCompleteListener<DataSnapshot>) {
@@ -726,6 +751,14 @@ class RealtimeDatabaseManager {
         FirebaseDatabase.getInstance().reference.child("room-chat").child(clubKey)
             .child(channelKey).child("message").child(pushKey)
             .get().addOnCompleteListener(childEventListener)
+    }
+
+    fun fetchNotificationsCount(
+        profileId: String,
+        userId: String,
+        listener: OnCompleteListener<DataSnapshot>
+    ) {
+        FirebaseDatabase.getInstance().reference.child("notifications").child(userId).child(profileId).child("count").get().addOnCompleteListener(listener)
     }
 
     companion object {

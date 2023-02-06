@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">turnip-media-creator</string>
+    <string name="user_zapping">%s zapping</string>
 </resources>

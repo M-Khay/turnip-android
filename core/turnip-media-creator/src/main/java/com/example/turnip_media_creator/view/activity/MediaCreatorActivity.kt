@@ -2,17 +2,22 @@ package com.example.turnip_media_creator.view.activity
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.*
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.util.Log
 import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
+import com.example.turnip_media_creator.ExampleMetadataFragment
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
 import com.example.turnip_media_creator.view.AssetUtil.configureOverlay
+import com.example.turnip_media_creator.view.SmartLinkTextSticker0
 import com.example.turnip_media_creator.view.fragment.TurnipCustomStickersFragment
 import com.example.turnip_media_creator.view.getFilterPackWithoutFolders
 import com.example.turnip_media_creator.view.getFonts
@@ -26,9 +31,11 @@ import ly.img.android.pesdk.assets.sticker.shapes.StickerPackShapes
 import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.layer.TextGlLayer
 import ly.img.android.pesdk.backend.model.EditorSDKResult
+import ly.img.android.pesdk.backend.model.config.ColorAsset
+import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
+import ly.img.android.pesdk.backend.model.config.MultiImageStickerAsset
 import ly.img.android.pesdk.backend.model.state.CameraSettings
 import ly.img.android.pesdk.backend.model.state.LoadSettings
-import ly.img.android.pesdk.backend.model.config.CropAspectAsset
 import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
 import ly.img.android.pesdk.ui.activity.CameraPreviewBuilder
 import ly.img.android.pesdk.ui.activity.PhotoEditorBuilder
@@ -36,22 +43,30 @@ import ly.img.android.pesdk.ui.model.state.UiConfigFilter
 import ly.img.android.pesdk.ui.model.state.UiConfigMainMenu
 import ly.img.android.pesdk.ui.model.state.UiConfigSticker
 import ly.img.android.pesdk.ui.model.state.UiConfigText
-import ly.img.android.pesdk.ui.panels.item.CustomStickerCategoryItem
+import ly.img.android.pesdk.ui.panels.StickerOptionToolPanel
+import ly.img.android.pesdk.ui.panels.item.*
 import ly.img.android.pesdk.ui.utils.PermissionRequest
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.lang.Long
+import kotlin.Array
+import kotlin.Exception
+import kotlin.Float
+import kotlin.Int
+import kotlin.IntArray
+import kotlin.String
+import kotlin.Throws
+import kotlin.apply
+import kotlin.let
 
 
 class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
     // Important permission request for Android 6.0 and above, don't forget to add this!
     override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<String>,
-        grantResults: IntArray
+        requestCode: Int, permissions: Array<String>, grantResults: IntArray
     ) {
         PermissionRequest.onRequestPermissionsResult(requestCode, permissions, grantResults)
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
@@ -71,39 +86,85 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     // See the specific feature sections of our guides if you want to know how to add your own assets.
     private fun createPESDKSettingsList(selectedImageUri: Uri?): PhotoEditorSettingsList {
 
-        val settings = PhotoEditorSettingsList(true)
-            .configure<UiConfigText> {
+        val settings = PhotoEditorSettingsList(true).configure<UiConfigText> {
                 it.setFontList(FontPackBasic.getFontPack())
-            }
-            .configure<UiConfigSticker> {
-                it.setStickerLists(
-                    StickerPackEmoticons.getStickerCategory(),
-                    StickerPackShapes.getStickerCategory()
-                )
-            }
-            .configure<UiConfigText> {
+            }.configure<UiConfigSticker> {
+
+            }.configure<UiConfigText> {
                 it.setFontList(getFonts())
-            }
-            .configure<PhotoEditorSaveSettings> {
+            }.configure<PhotoEditorSaveSettings> {
                 it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
-            }
-            .configure<UiConfigFilter> {
+            }.configure<UiConfigFilter> {
                 it.setFilterList(getFilterPackWithoutFolders())
-            }
-            .configure<UiConfigMainMenu> {
+            }.configure<UiConfigMainMenu> {
                 it.setToolList(getToolsList())
-            }
-            .configure<LoadSettings> {
+            }.configure<LoadSettings> {
                 it.source = selectedImageUri
             }
 
 
-        configureZapOverlays(settings)
-        configureStickers(settings)
-        TextGlLayer.ALLOW_SYSTEM_EMOJI = true
-        TextGlLayer.BOUNDING_BOX_WIDTH_AUTO_FIT = false
-        return settings
-    }
+        settings.configure<UiConfigSticker> {
+            it.setStickerLists(
+//                    StickerPackEmoticons.getStickerCategory(),
+//                    StickerPackShapes.getStickerCategory()
+//                )
+                // highlight-personalized
+                PersonalStickerAddItem(),
+                // highlight-personalized
+                StickerPackShapes.getStickerCategory(),
+                // highlight-weather-category
+                // Sticker category with emoticons and all smart stickers
+                // Alternatively, you can use SmartStickerPack.getStickerCategory(settingsList, TestWeatherProvider::class.java)
+                // to get only the smart stickers category
+//                StickerPackEmoticons.getStickerCategory(settings, TestWeatherProvider::class.java),
+                // highlight-weather-category
+                // highlight-custom-stickers
+//                CustomStickerCategoryItem(
+//                    "custom_sticker_category",
+//                    ExampleStickersFragment::class.java,
+//                    "Custom Stickers",
+//                    ImageSource.create(ly.img.android.pesdk.assets.sticker.emoticons.R.drawable.imgly_sticker_emoticons_hitman)
+//                ),
+                // highlight-custom-stickers
+                // highlight-metadata-stickers
+                StickerCategoryItem(
+                    "custom_smart_sticker_category",
+                    "Custom",
+                    ImageSource.create(SmartLinkTextSticker0::class.java),
+                    MetadataImageStickerItem(
+                        "imgly_smart_sticker_custom_text",
+                        ExampleMetadataFragment::class.java,
+                        "Custom Link Text",
+                        ImageSource.create(SmartLinkTextSticker0::class.java)
+                    )
+                )
+            )
+            // Add the asset for our custom smart sticker to the AssetConfig
+            settings.config.addAsset(
+                MultiImageStickerAsset(
+                    id = "imgly_smart_sticker_custom_text", stickerAssets = arrayListOf(
+                        ImageStickerAsset("imgly_smart_sticker_custom_text_0", ImageSource.create(SmartLinkTextSticker0::class.java)),
+                    )
+                )
+            )
+            // highlight-tools
+            it.optionList.set(it.optionList.filter { item ->
+                item.id == StickerOptionToolPanel.OPTION_REPLACE
+                        || item.id == StickerOptionToolPanel.OPTION_COLOR_COLORIZED
+            })
+
+            it.setStickerColorList(
+                ColorItem(ly.img.android.pesdk.ui.R.string.pesdk_common_title_whiteColor, ColorAsset(-0x1)),
+                ColorItem(ly.img.android.pesdk.ui.R.string.pesdk_common_title_blackColor, ColorAsset(-0x1000000))
+            )
+
+        }
+            configureZapOverlays(settings)
+//        configureStickers(settings)
+            TextGlLayer.ALLOW_SYSTEM_EMOJI = true
+            TextGlLayer.BOUNDING_BOX_WIDTH_AUTO_FIT = false
+            return settings
+        }
 
     private fun configureZapOverlays(settings: PhotoEditorSettingsList) {
         ImglyConfigManager.overlays?.let {
@@ -168,13 +229,11 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
 
     private fun openCamera() {
-        val cameraSettingsList = PhotoEditorSettingsList(false)
-            .configure<CameraSettings> {
+        val cameraSettingsList = PhotoEditorSettingsList(false).configure<CameraSettings> {
                 it.doOpenEditorAfterCapture = false
             }
 
-        CameraPreviewBuilder(this)
-            .setSettingsList(cameraSettingsList)
+        CameraPreviewBuilder(this).setSettingsList(cameraSettingsList)
             .startActivityForResult(this, PESDK_RESULT_IMAGE_CAPTURE_RESULT)
 
         cameraSettingsList.release()
@@ -186,7 +245,8 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
         if (resultCode == RESULT_OK && requestCode == PESDK_RESULT_IMAGE_CAPTURE_RESULT) {
             // retrieve user selected Image.
-            val data = EditorSDKResult(intent!!)
+
+            val data = EditorSDKResult(intent   !!)
             // TODO: Do something with the result image
             // OPTIONAL: read the latest state to save it as a serialisation
 //            val lastState = data.settingsList
@@ -209,14 +269,13 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             Log.i("PESDK", "Selected image is located here ${selectedImageUri}")
 
             val originalBitmap: Bitmap = getBitmapFromUri(selectedImageUri!!)
-            val scaledBitmap = scalePreserveRatio(originalBitmap,768,1024)
-            val scaledFile = bitmapToFile(scaledBitmap!!,this)
+            val scaledBitmap = scalePreserveRatio(originalBitmap, 768, 1024)
+            val scaledFile = bitmapToFile(scaledBitmap!!, this)
 
 
             // Start imgly photo editor sdk.
             val settingsList = createPESDKSettingsList(scaledFile?.toUri())
-            PhotoEditorBuilder(this)
-                .setSettingsList(settingsList)
+            PhotoEditorBuilder(this).setSettingsList(settingsList)
                 .startActivityForResult(this, PESDK_RESULT_IMAGE_PROCESSED_RESULT)
             settingsList.release()
 
@@ -231,25 +290,27 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             })
             finish()
 
-        } else if (resultCode == RESULT_CANCELED && ((requestCode == PESDK_RESULT_IMAGE_PROCESSED_RESULT)|| (requestCode == PESDK_RESULT_IMAGE_CAPTURE_RESULT))) {
+        } else if (resultCode == RESULT_CANCELED && ((requestCode == PESDK_RESULT_IMAGE_PROCESSED_RESULT) || (requestCode == PESDK_RESULT_IMAGE_CAPTURE_RESULT))) {
             finish()
             Log.d(TAG, "onActivityResult: ")
         }
     }
 
 
-    var pageViewTimeStamp : kotlin.Long? = null
+    var pageViewTimeStamp: kotlin.Long? = null
 
     private fun logFeedViewEvent() {
         pageViewTimeStamp = System.currentTimeMillis()
-        ScreenViewEventsLogger(baseContext).trackPageViewEvent(pageType = "creation_page",AuthPrefsUtil.getPrimaryClubId(),AuthPrefsUtil.getUserId())
+        ScreenViewEventsLogger(baseContext).trackPageViewEvent(
+            pageType = "creation_page", AuthPrefsUtil.getPrimaryClubId(), AuthPrefsUtil.getUserId()
+        )
     }
 
     override fun onDestroy() {
         super.onDestroy()
         pageViewTimeStamp?.let {
             ScreenViewEventsLogger(baseContext).trackPageViewDuration(
-                eventName =  "creation_page",
+                eventName = "creation_page",
                 startTime = pageViewTimeStamp,
                 AuthPrefsUtil.getPrimaryClubId(),
                 AuthPrefsUtil.getUserId()
@@ -282,8 +343,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
 
     fun bitmapToFile(
-        bitmap: Bitmap,
-        context: Context
+        bitmap: Bitmap, context: Context
     ): File? {
         // File name like "image.png"
         //create a file to write bitmap data
@@ -293,11 +353,10 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 .toString()
 
         val file = File(
-            filePath, "Turnip-zap-" +
-                    Long.toHexString(System.currentTimeMillis()) + ".jpeg"
+            filePath, "Turnip-zap-" + Long.toHexString(System.currentTimeMillis()) + ".jpeg"
         )
 
-        if(!file.parentFile.exists()){
+        if (!file.parentFile.exists()) {
             file.parentFile.mkdirs()
         }
 //        val file =
@@ -320,8 +379,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
 
     fun scalePreserveRatio(
-        imageToScale: Bitmap?, destinationWidth: Int,
-        destinationHeight: Int
+        imageToScale: Bitmap?, destinationWidth: Int, destinationHeight: Int
     ): Bitmap? {
         var imageToScale = imageToScale
         return if (destinationHeight > 0 && destinationWidth > 0 && imageToScale != null) {

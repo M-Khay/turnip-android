@@ -194,13 +194,13 @@ open class BaseZapFragment : BaseNavFragment() {
     }
 
     private fun isMediaPermissionGranted(): Boolean {
-        if (PermissionHelper.hasPermissionsGranted(requireContext(), listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE))) {
+        if (PermissionHelper.hasPermissionsGranted(requireContext(), getPermissionsList())) {
             return true
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             PermissionHelper.requestPermissions(
                 requireParentFragment().requireParentFragment(),
-                listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
+                getPermissionsList(),
                 PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
             ) {
                 PermissionConfirmationDialog.getInstance(
@@ -214,6 +214,9 @@ open class BaseZapFragment : BaseNavFragment() {
         }
         return false
     }
+
+    private fun getPermissionsList() =
+        listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.CAMERA)
 
     open fun onZapUploaded(postedZap : ZapDetails) {
         //define in the respective class

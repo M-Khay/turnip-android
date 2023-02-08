@@ -122,6 +122,7 @@ class TurnipZapbackView @JvmOverloads constructor(
         pagerAdapter?.let {
             zapBackViewPager.adapter = it
             zapBackViewPager.clipChildren = false
+            zapBackViewPager.offscreenPageLimit = it.count
         }
 
 

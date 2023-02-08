@@ -97,14 +97,6 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
         wireClickListeners(view)
         wireObserver(view)
 
-        /**
-         * request for medata and save it to shared viewmodel
-         * */
-        if (AuthUtils.isUserTokenPresent()) {
-            sharedViewModel.meData(AuthUtils.getAccessToken())
-            showLogoutButton()
-        }
-
         tvSignupButton.setOnClickListener(this)
         btnLogout.setOnClickListener(this)
         tvWriteToUs.setOnClickListener(this)
@@ -194,7 +186,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
         /**
          * request for medata and save it to shared viewmodel
          * */
-        if (AuthUtils.isUserTokenPresent()) {
+        if (AuthUtils.isUserTokenPresent()  && parentFragment is StreamerNavHostFragment) {
             sharedViewModel.meData(AuthUtils.getAccessToken())
             showLogoutButton()
         }

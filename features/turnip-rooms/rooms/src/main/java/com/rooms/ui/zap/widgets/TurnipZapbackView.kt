@@ -725,7 +725,7 @@ class TurnipZapbackView @JvmOverloads constructor(
         }
 
         override fun getCount(): Int {
-            return (zapBackDetails.parents!!.size + 1)
+            return (zapBackDetails.parents?.size ?: 0) + 1
         }
 
         override fun destroyItem(container: ViewGroup, position: Int, `object`: Any) {

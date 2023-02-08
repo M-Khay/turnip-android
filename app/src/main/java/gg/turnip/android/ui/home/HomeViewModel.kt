@@ -16,7 +16,9 @@ import gg.turnip.android.network.data.EditFeatureResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.network.data.UserLocationFromIPResponse
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
+import gg.turnip.streamer.network.remote.StatefulResponseHandlerWithLiveEvent
 import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.UserUtil
 import kotlinx.coroutines.*
 import okhttp3.ResponseBody
@@ -33,15 +35,15 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
         MutableLiveData()
     val zapResponse: MutableLiveData<StatefulResult<EditFeatureResponse>> = _zapResponse
     val syncFirebaseToken: MutableLiveData<StatefulResult<ResponseBody>> = MutableLiveData()
-     val _meResponse: MutableLiveData<StatefulResult<MeResponse>> = MutableLiveData()
-    val meResponse: LiveData<StatefulResult<MeResponse>> get() = _meResponse
+     val _meResponse: MutableLiveData<StatefulResult<LiveEvent<MeResponse>>> = MutableLiveData()
+    val meResponse: LiveData<StatefulResult<LiveEvent<MeResponse>>> get() = _meResponse
     var meDataSaved = MutableLiveData<Boolean?>()
     val userLocationServiceResponse: MutableLiveData<StatefulResult<UserLocationFromIPResponse>> = MutableLiveData()
      val USER_LOCATION_REQUEST_QUERY = "http://ip-api.com/json/?fields=country,city,status,region,continent,proxy,query,asname,countryCode"
 
     fun syncGoogleAccessToken(token: String,createAccountIfNotExist: Boolean = true , activity: Activity) {
         scope.launch(ApiConstant.context) {
-            StatefulResponseHandler(_meResponse) {
+            StatefulResponseHandlerWithLiveEvent(_meResponse) {
                 repository.googleAuth(GoogleAuthParam(token),createAccountIfNotExist)
             }.handleResponse(activity)
         }
@@ -49,7 +51,7 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
 
     fun syncFBAccessToken(token: String,createAccountIfNotExist: Boolean  = true, activity: Activity) {
         scope.launch(ApiConstant.context) {
-            StatefulResponseHandler(_meResponse) {
+            StatefulResponseHandlerWithLiveEvent(_meResponse) {
                 repository.facebookAuth(FacebookAuthParam(token),createAccountIfNotExist)
             }.handleResponse(activity)
         }
@@ -70,7 +72,6 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
 
     }
 
-
     /*
     fun updateZapEnabled(activity: Activity) {
         scope.launch(ApiConstant.context) {
@@ -82,7 +83,7 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
 
     fun getMeData(accessToken: String, context: Context) {
         scope.launch(ApiConstant.context) {
-            StatefulResponseHandler(_meResponse) {
+            StatefulResponseHandlerWithLiveEvent(_meResponse) {
                 repository.getMeData(accessToken, UserUtil.getUserCountry(context))
             }.handleResponse(context)
         }

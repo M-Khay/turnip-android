@@ -262,6 +262,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
     }
 
+
     private fun initNotificationsView() {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.fetchNotificationsCount(AuthPrefsUtil.getPrimaryClubId(),AuthPrefsUtil.getUserId()) { snapshot ->
             if (snapshot.isSuccessful) {

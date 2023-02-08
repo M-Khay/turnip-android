@@ -63,6 +63,8 @@
     <dimen name="one_dp">1dp</dimen>
     <dimen name="one_hundred_seventy_dp">170dp</dimen>
     <dimen name="one_hundred_seventy_eight_dp">178dp</dimen>
+    <dimen name="one_hundred_eight_dp">108dp</dimen>
+    <dimen name="one_hundred_eighteen_dp">118dp</dimen>
     <dimen name="one_hundred_eighty_dp">180dp</dimen>
     <dimen name="one_hundred_sixty_dp">160dp</dimen>
     <dimen name="one_hundred_fifty_two_dp">152dp</dimen>

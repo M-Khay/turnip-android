@@ -41,7 +41,6 @@ data class ClubDetails(
     var isFollowing: Boolean,
     var isFollower: Boolean,
     val clubToken: String?
-
     ) : Parcelable,Serializable
 
 

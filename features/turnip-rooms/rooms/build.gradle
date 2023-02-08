@@ -128,7 +128,7 @@ dependencies {
     implementation 'com.pierfrancescosoffritti.androidyoutubeplayer:core:10.0.5'
 
     // Image picker lib.
-    implementation 'com.github.esafirm:android-image-picker:3.0.0-beta1'
+    implementation 'com.github.esafirm:android-image-picker:3.0.0'
 
     // Exo Player
     implementation 'com.google.android.exoplayer:exoplayer:2.11.8'

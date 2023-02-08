@@ -8,8 +8,6 @@ import com.rooms.network.remote.data.MeData
 import com.rooms.network.remote.data.MeResponse
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.home.HomeViewModel
-import gg.turnip.android.util.OnboardingUtils
-import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.auth.helper.activity.SignInActivity
 import gg.turnip.auth.helper.activity.SignInActivity.Companion.CREATE_ACCOUNT_IF_NOT_EXIST
 import gg.turnip.auth.util.AuthPrefsUtil
@@ -21,8 +19,8 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 
-open class BaseLoginActivity : AppCompatActivity(){
-     val viewModel: HomeViewModel by viewModels()
+open class BaseLoginActivity : AppCompatActivity() {
+    val viewModel: HomeViewModel by viewModels()
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
@@ -31,25 +29,27 @@ open class BaseLoginActivity : AppCompatActivity(){
                 val token = data?.getStringExtra(SignInActivity.ACCESS_TOKEN)
                 token?.let {
                     val type = data.getStringExtra("type")
-                    val createAccountIfNotExist  = data.getBooleanExtra(CREATE_ACCOUNT_IF_NOT_EXIST,true)
+
+                    val createAccountIfNotExist =
+                        data.getBooleanExtra(CREATE_ACCOUNT_IF_NOT_EXIST, true)
                     if (type == SignInActivity.GOOGLE_SIGN_IN) {
-                        onGoogleAccessToken(it,createAccountIfNotExist)
+                        onGoogleAccessToken(it, createAccountIfNotExist)
                     } else if (type == SignInActivity.FB_SIGN_IN) {
-                        onFBAccessToken(it,createAccountIfNotExist)
+                        onFBAccessToken(it, createAccountIfNotExist)
                     }
                 }
             }
         }
     }
 
-    private fun onFBAccessToken(token: String,createAccountIfNotExist: Boolean = true) {
-        viewModel.syncFBAccessToken(token, createAccountIfNotExist,this)
+
+    private fun onFBAccessToken(token: String, createAccountIfNotExist: Boolean = true) {
+        viewModel.syncFBAccessToken(token, createAccountIfNotExist, this)
     }
 
-    private fun onGoogleAccessToken(token: String, createAccountIfNotExist: Boolean=true) {
-        viewModel.syncGoogleAccessToken(token, createAccountIfNotExist,this)
+    private fun onGoogleAccessToken(token: String, createAccountIfNotExist: Boolean = true) {
+        viewModel.syncGoogleAccessToken(token, createAccountIfNotExist, this)
     }
-
 
 
     fun saveMeResponse(meResponse: MeResponse) {
@@ -76,6 +76,7 @@ open class BaseLoginActivity : AppCompatActivity(){
         Prefs.putString(Constants.FIREBASE_AUTH, userData.firebaseToken)
         storeKYCData(userData)
         saveFeatureFlags(userData.featureFlags)
+
         AuthPrefsUtil.saveClubsList(userData.clubs)
         // by default use first club in list as primary club.
         if (AuthPrefsUtil.getPrimaryClubId().isEmpty()) {
@@ -114,9 +115,11 @@ open class BaseLoginActivity : AppCompatActivity(){
         )
         Prefs.putBoolean(
             Constants.FEATURE_STREAMER,
-            featureFlags?.streams ?: false
+            featureFlags?.stream ?: false
         )
     }
+
+
 
     private fun storeKYCData(userData: MeData) {
         try {
@@ -128,7 +131,7 @@ open class BaseLoginActivity : AppCompatActivity(){
         }
     }
 
-    private fun saveUserOnboardingData(userData: MeData){
+    private fun saveUserOnboardingData(userData: MeData) {
 //        OnboardingUtils.saveUserOnboardedState(userData.onboarded)
     }
 

@@ -16,6 +16,7 @@ data class MyClubInfo(
     val thumbnailUrl: String,
     val thumbnailType: String,
     val name: String,
+    val username: String, // this is user handle
     val inviteLink: String,
     val inviteDynamicLink: String,
     val inviteCode: String,

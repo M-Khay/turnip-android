@@ -2,6 +2,7 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="oval">
+            <size android:height="@dimen/four_dp" android:width="@dimen/four_dp"/>
             <solid android:color="@color/green_live_indicator"/>
             <corners android:radius="@dimen/twenty_dp"/>
         </shape>

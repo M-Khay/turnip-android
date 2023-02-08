@@ -5,6 +5,7 @@
     <color name="colorPrimaryDark">#17202a</color>
     <color name="turnipGreyBlack">#27323d</color>
     <color name="turnip_dark_purple">#262072</color>
+    <color name="turnip_dark_purple_20_percent">#33262072</color>
     <color name="turnipDarkGreen">#257145</color>
     <color name="turnipDarkBlue">#113a88</color>
     <color name="turnipDarkBlueOpacity20">#33113a88</color>

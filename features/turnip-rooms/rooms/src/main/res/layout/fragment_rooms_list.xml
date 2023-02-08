@@ -114,7 +114,7 @@
             layout="@layout/rooms_login_signup_footer_view"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginBottom="@dimen/sixteen_dp"
+            android:layout_marginBottom="@dimen/sixty_dp"
             android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent"
            />
@@ -133,9 +133,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="end|bottom"
-            android:layout_margin="16dp"
             android:layout_marginEnd="@dimen/twenty_four_dp"
-            android:layout_marginBottom="@dimen/twenty_four_dp"
+            android:layout_marginBottom="68dp"
             android:visibility="invisible"
             app:backgroundTint="@color/colorAccent"
             app:fabCustomSize="@dimen/fifty_six_dp"
@@ -150,7 +149,6 @@
             android:layout_height="match_parent"
             android:background="@color/turnipBlackOpacity70"
             android:visibility="gone" />
-
 
     <include
         android:id="@+id/create_fab_option"

@@ -32,6 +32,7 @@ import com.rooms.appState.PusherEventListener
 import com.rooms.database.ChatMessages
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.data.pusher.RoomPusherEvent
+import com.rooms.network.data.roomdetails.RoomDetailResponseProcessor
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.network.remote.ApiClient

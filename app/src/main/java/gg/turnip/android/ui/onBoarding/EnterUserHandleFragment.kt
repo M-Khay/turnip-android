@@ -2,11 +2,13 @@ package gg.turnip.android.ui.onBoarding
 
 import android.os.Bundle
 import android.text.Editable
+import android.text.InputType
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.TextView
 import androidx.annotation.CheckResult
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -32,6 +34,9 @@ class EnterUserHandleFragment : Fragment() {
 
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
 
+    var userHandleTv: TextView? = null
+//    var userNameTv: TextView? = null
+//    var userNameEt: EditText? = null
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -58,12 +63,16 @@ class EnterUserHandleFragment : Fragment() {
             enter_handle_et.setText(it)
         }
 
+        userHandleTv = view.enter_handle_tv
+//        userNameTv = view.enter_username_tv
+//        userNameEt = view.enter_username_et
         wireListener()
         wireObserver()
     }
 
     override fun onResume() {
         super.onResume()
+        enter_handle_et.setInputType(InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or InputType.TYPE_TEXT_VARIATION_PERSON_NAME)
         checkUserHandle(
             userOnboardingViewModel.getTrimmedUserName(enter_handle_et.text.toString()) ?: ""
         )
@@ -78,7 +87,7 @@ class EnterUserHandleFragment : Fragment() {
                         setUserHandleState(null, UserHandleState.AVAILABLE)
                         userOnboardingViewModel.setEnteredProfileHandle(it.data.data.username)
                     } else {
-                        setUserHandleState(null, UserHandleState.UNAVAILABLE)
+                        setUserHandleState(null, UserHandleState.UNAVAILABLE,it.data.data.reason)
                     }
                 }
                 is Loading -> {
@@ -106,7 +115,7 @@ class EnterUserHandleFragment : Fragment() {
         back_button.setOnClickListener {
             findNavController().popBackStack()
         }
-        enter_handle_et.textChanges().debounce(400)
+        enter_handle_et.textChanges().debounce(200)
             .onEach {
                 checkUserHandle(userOnboardingViewModel.getTrimmedUserName(it.toString()) ?: "")
             }
@@ -137,7 +146,7 @@ class EnterUserHandleFragment : Fragment() {
         return true
     }
 
-    private fun setUserHandleState(userHandleText: String?, userHandleSate: UserHandleState) {
+    private fun setUserHandleState(userHandleText: String?, userHandleSate: UserHandleState,reason:String="") {
         var trimmedUserHandleText = userOnboardingViewModel.getTrimmedUserName(userHandleText ?: "")
         when (userHandleSate) {
             UserHandleState.DEFAULT -> {
@@ -188,8 +197,7 @@ class EnterUserHandleFragment : Fragment() {
                 user_handle_error.visibility = View.VISIBLE
                 handle_character_count.visibility = View.VISIBLE
                 handle_available_iv.visibility = View.INVISIBLE
-
-                user_handle_error.text = resources.getString(R.string.handle_text_alrteady_taken)
+                user_handle_error.text = reason
             }
         }
     }
@@ -201,10 +209,10 @@ class EnterUserHandleFragment : Fragment() {
             val listener = object : TextWatcher {
                 override fun afterTextChanged(s: Editable?) {
                     if (s?.contains("@") == false) {
-                        enter_handle_et.setText("@${s}")
+                        enter_handle_et?.setText("@${s}")
                         enter_handle_et?.setSelection(s.length + 1)
                     } else {
-                        val newString :StringBuilder= StringBuilder("")
+                        val newString: StringBuilder = StringBuilder("")
                         var unwantedCharacterFound = false
                         s?.forEachIndexed { index, c ->
                             if (index == 0 || (c.toString() == "@").not()) {
@@ -220,6 +228,22 @@ class EnterUserHandleFragment : Fragment() {
                             }
                         }
                     }
+
+                    userHandleTv?.text = enter_handle_et.text.toString()
+                    val size = userHandleTv?.textSize
+                    size?.let {
+                        val size = it / 3
+                        enter_handle_et.textSize = size
+                    }
+
+//                    userNameEt?.setText( enter_handle_et.text.toString())
+//
+//                    userNameTv?.text = enter_username_et?.text.toString()
+//                    var size2 = userNameTv?.textSize
+//                    size2?.let {
+//                        val size2 = it / 3
+//                        userNameEt?.textSize = size2
+//                    }
                 }
 
                 override fun beforeTextChanged(

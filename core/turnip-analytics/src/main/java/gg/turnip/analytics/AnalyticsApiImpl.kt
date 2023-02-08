@@ -14,7 +14,6 @@ object AnalyticsApiImpl : AnalyticsApi {
 
     val mixpanelLogger = MixpanelLogger()
 
-
     override fun register(context: Context) {
         // Create an analytics client with the given context and Segment write key.
 //        val analytics: Analytics = Analytics.Builder(
@@ -27,7 +26,7 @@ object AnalyticsApiImpl : AnalyticsApi {
 //        // Set the initialized instance as a globally accessible instance.
 //            //Analytics.setSingletonInstance(analytics)
 //        Log.e("AnalyticsApiImpl", "Initialize")
-        mixpanelLogger.createInstance(context)
+         mixpanelLogger.createInstance(context)
     }
 
 

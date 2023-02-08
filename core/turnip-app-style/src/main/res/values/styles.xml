@@ -405,6 +405,13 @@
         <item name="android:textSize">@dimen/sixteen_sp</item>
         <item name="android:fontFamily">@font/sans_regular</item>
     </style>
+   <style name="Sans16spTurnipGreyDarkest" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnip_grey_darkest</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/sixteen_sp</item>
+        <item name="android:fontFamily">@font/sans_regular</item>
+    </style>
 
 
     <style name="SpaceSemiBold16spTitleColorNormal" parent="@android:style/TextAppearance">
@@ -1318,8 +1325,13 @@
         <item name="android:fontFamily">@font/sans_heavy</item>
     </style>
 
-
-
+    <style name="SansHeavy20spDarkPurple" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnip_dark_purple</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/twenty_sp</item>
+        <item name="android:fontFamily">@font/sans_heavy</item>
+    </style>
 
     <style name="SansHeavy28spDarkGreen" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipDarkGreen</item>

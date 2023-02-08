@@ -631,7 +631,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     val feedtype = getFeedType()
                     zapEventTrackerHelper?.trackAddZapReaction(
                         data,
-                        feedtype.toString(),
+                        feedtype.feedType,
                         position,
                         reaction.tag,
                         xPosition,

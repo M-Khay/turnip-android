@@ -355,7 +355,7 @@ class TurnipZapbackView @JvmOverloads constructor(
             if (zapBackDetails?.parentZapDetails == null) {
                 ZapEventTrackerHelper(context).trackClickAddZapReaction(zapBackDetails!!,feedType,positionInView, binding.zapBackViewPager.currentItem,pagerAdapter?.count ?: 1)
             } else {
-                ZapEventTrackerHelper(context).trackClickAddZapReaction(zapBackDetails!!.parentZapDetails!!,feedType,positionInView, binding.zapBackViewPager.currentItem,pagerAdapter?.count ?: 1)
+                ZapEventTrackerHelper(context).trackClickAddZapReaction(zapBackDetails!!,feedType,positionInView, binding.zapBackViewPager.currentItem,pagerAdapter?.count ?: 1)
             }
             val allReactions =
                 ZapReactionUtil.getZapReactionsList(reactionList,context)

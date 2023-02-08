@@ -24,6 +24,7 @@ import com.example.turnip_media_creator.view.getFonts
 import com.example.turnip_media_creator.view.getToolsList
 import gg.turnip.analytics.ScreenViewEventsLogger
 import gg.turnip.auth.util.AuthPrefsUtil
+import kotlinx.coroutines.withContext
 import ly.img.android.pesdk.PhotoEditorSettingsList
 import ly.img.android.pesdk.assets.font.basic.FontPackBasic
 import ly.img.android.pesdk.assets.sticker.emoticons.StickerPackEmoticons
@@ -34,6 +35,7 @@ import ly.img.android.pesdk.backend.model.EditorSDKResult
 import ly.img.android.pesdk.backend.model.config.ColorAsset
 import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
 import ly.img.android.pesdk.backend.model.config.MultiImageStickerAsset
+import ly.img.android.pesdk.backend.model.constant.OutputMode
 import ly.img.android.pesdk.backend.model.state.CameraSettings
 import ly.img.android.pesdk.backend.model.state.LoadSettings
 import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
@@ -46,6 +48,7 @@ import ly.img.android.pesdk.ui.model.state.UiConfigText
 import ly.img.android.pesdk.ui.panels.StickerOptionToolPanel
 import ly.img.android.pesdk.ui.panels.item.*
 import ly.img.android.pesdk.ui.utils.PermissionRequest
+import ly.img.android.serializer._3.IMGLYFileWriter
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -100,6 +103,8 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 it.setToolList(getToolsList())
             }.configure<LoadSettings> {
                 it.source = selectedImageUri
+            }.configure<PhotoEditorSaveSettings> {
+            it.outputMode = OutputMode.EXPORT_ONLY_SETTINGS_LIST
             }
 
 
@@ -283,7 +288,26 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         } else if (resultCode == RESULT_OK && requestCode == PESDK_RESULT_IMAGE_PROCESSED_RESULT) {
             val data = EditorSDKResult(intent!!)
             Log.i("PESDK", "Result image is located here ${data.resultUri}")
+            data.settingsList.use {settingsList->
+                try {
+                    val file = File(this.getExternalFilesDir(null), "pesdk.json")
+                    if (file.exists()) {
+                        file.delete()
+                    }
+                    file.createNewFile()
+                    // Serialize the settingsList as JSON into the file
+                    IMGLYFileWriter(settingsList).writeJson(file)
 
+//                    withContext(Dispatchers.Main) {
+//                        showMessage("Serialisation saved successfully")
+//                    }
+                } catch (e: IOException) {
+                    e.printStackTrace()
+//                    withContext(Dispatchers.Main) {
+//                        showMessage("Error saving serialisation")
+//                    }
+                }
+            }
             // send result back to our app activity that started imgly.
             setResult(RESULT_OK, Intent().apply {
                 putExtra(MEDIA_PATH, data.resultUri)

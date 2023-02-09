@@ -187,6 +187,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
             bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = true
             bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = true
             bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = true
+            bottomNavigationMenu.selectedItemId = R.id.navigation_zap
         }
         bottomNavigationMenu.menu.findItem(R.id.navigation_room).isVisible =
             Prefs.getBoolean(FEATURE_ROOMS)
@@ -197,6 +198,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                 resources.getDrawable(R.drawable.background_bottom_navigation_view)
         }
         overrideSelectedTabPosition?.let {
+            overrideSelectedTabPosition = null
             shouldShowOverriddenTab(it)
         }
     }
@@ -206,9 +208,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
     private fun shouldShowOverriddenTab(tabName: HomeActivityAdapter.TabName) {
         when (tabName) {
             HomeActivityAdapter.TabName.ZAP_FRIEND_FEED,HomeActivityAdapter.TabName.ZAP_EXPLORE_FEED -> {
-                // TODO
-                // instead of getting from sharedpreference,
-                // get these values from UserUtil
                 if (UserUtil.hasZapFeatureFlagEnabled()) {
                     viewPager.setCurrentItem(tabName.value, false)
                 }

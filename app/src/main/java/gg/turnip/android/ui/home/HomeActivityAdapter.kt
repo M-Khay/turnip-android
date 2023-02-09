@@ -1,5 +1,6 @@
 package gg.turnip.android.ui.home
 
+import androidx.annotation.Keep
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.viewpager2.adapter.FragmentStateAdapter
@@ -39,6 +40,7 @@ class HomeActivityAdapter(fragmentActivity: FragmentActivity) : FragmentStateAda
     }
 
 
+    @Keep
     enum class TabName(val value:Int){
         ZAP_FRIEND_FEED(0),
         ZAP_EXPLORE_FEED(1),

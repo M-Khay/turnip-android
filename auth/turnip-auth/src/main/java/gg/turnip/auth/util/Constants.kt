@@ -15,6 +15,9 @@ object Constants {
     const val HAS_VERIFIED_PHONE_NUMBER = "has_verified_phone_number"
     const val ENTERED_NAME = "entered_name"
     const val ENTERED_HANDLE = "entered_handle"
-
+    const val FEATURE_ZAPS = "FEATURE_ZAPS"
+    const val FEATURE_ROOMS = "FEATURE_ROOMS"
+    const val FEATURE_STREAMER = "FEATURE_STREAMER"
+    const val FEATURE_REGISTRATION = "FEATURE_REGISTRATION"
 
 }

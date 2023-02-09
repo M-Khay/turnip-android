@@ -12,6 +12,7 @@ import androidx.fragment.app.FragmentActivity
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
+import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.AssetUtil.configureOverlay
 import com.example.turnip_media_creator.view.fragment.TurnipCustomStickersFragment
 import com.example.turnip_media_creator.view.getFilterPackWithoutFolders
@@ -209,8 +210,16 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             Log.i("PESDK", "Selected image is located here ${selectedImageUri}")
 
             val originalBitmap: Bitmap = getBitmapFromUri(selectedImageUri!!)
-            val scaledBitmap = scalePreserveRatio(originalBitmap,768,1024)
-            val scaledFile = bitmapToFile(scaledBitmap!!,this)
+            val originalBitmapRotationRestored =
+                MediaUtil.rotateImageIfRequired(this, originalBitmap, selectedImageUri)
+            val scaledBitmap = MediaUtil.scaleImageWhilePreservingAspectRatio(
+                originalBitmapRotationRestored,
+                768,
+                1024,
+                this
+            )
+            val scaledFile = MediaUtil.bitmapToFile(scaledBitmap!!, this)
+
 
 
             // Start imgly photo editor sdk.
@@ -236,7 +245,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             Log.d(TAG, "onActivityResult: ")
         }
     }
-
 
     var pageViewTimeStamp : kotlin.Long? = null
 
@@ -280,86 +288,4 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         return image
     }
 
-
-    fun bitmapToFile(
-        bitmap: Bitmap,
-        context: Context
-    ): File? {
-        // File name like "image.png"
-        //create a file to write bitmap data
-
-        val filePath =
-            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + "turnip_zaps")
-                .toString()
-
-        val file = File(
-            filePath, "Turnip-zap-" +
-                    Long.toHexString(System.currentTimeMillis()) + ".jpeg"
-        )
-
-        if(!file.parentFile.exists()){
-            file.parentFile.mkdirs()
-        }
-//        val file =
-//            File(context.getExternalFilesDir(Environment.DIRECTORY_PICTURES), "turnip_zap.jpeg")
-        return try {
-            //Convert bitmap to byte array
-            val bos = ByteArrayOutputStream()
-            bitmap.compress(Bitmap.CompressFormat.PNG, 0, bos) // YOU can also save it in JPEG
-            val bitmapdata = bos.toByteArray()
-            //write the bytes in file
-            val fos = FileOutputStream(file)
-            fos.write(bitmapdata)
-            fos.flush()
-            fos.close()
-            file
-        } catch (e: Exception) {
-            e.printStackTrace()
-            file // it will return null
-        }
-    }
-
-    fun scalePreserveRatio(
-        imageToScale: Bitmap?, destinationWidth: Int,
-        destinationHeight: Int
-    ): Bitmap? {
-        var imageToScale = imageToScale
-        return if (destinationHeight > 0 && destinationWidth > 0 && imageToScale != null) {
-            val width = imageToScale.width
-            val height = imageToScale.height
-
-            val widthRatio = destinationWidth.toFloat() / width.toFloat()
-            val heightRatio = destinationHeight.toFloat() / height.toFloat()
-
-            var finalWidth = Math.floor((width * widthRatio).toDouble()).toInt()
-            var finalHeight = Math.floor((height * widthRatio).toDouble()).toInt()
-            if (finalWidth > destinationWidth || finalHeight > destinationHeight) {
-                finalWidth = Math.floor((width * heightRatio).toDouble()).toInt()
-                finalHeight = Math.floor((height * heightRatio).toDouble()).toInt()
-            }
-
-            imageToScale = Bitmap.createScaledBitmap(imageToScale, finalWidth, finalHeight, true)
-
-            val scaledImage =
-                Bitmap.createBitmap(destinationWidth, destinationHeight, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(scaledImage)
-
-            val paint = Paint()
-            paint.color = resources.getColor(R.color.black)
-            paint.style = Paint.Style.FILL
-            canvas.drawRect(0f, 0f, canvas.width.toFloat(), canvas.height.toFloat(), paint)
-
-            //Calculate the ratios and decide which part will have empty areas (width or height)
-            val ratioBitmap = finalWidth.toFloat() / finalHeight.toFloat()
-            val destinationRatio = destinationWidth.toFloat() / destinationHeight.toFloat()
-            val left: Float =
-                if (ratioBitmap >= destinationRatio) 0f else (destinationWidth - finalWidth).toFloat() / 2
-            val top: Float =
-                if (ratioBitmap < destinationRatio) 0f else (destinationHeight - finalHeight).toFloat() / 2
-            canvas.drawBitmap(imageToScale, left, top, null)
-            scaledImage
-        } else {
-            imageToScale
-        }
-    }
 }

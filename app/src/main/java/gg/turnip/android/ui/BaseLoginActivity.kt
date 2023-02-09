@@ -11,6 +11,10 @@ import gg.turnip.android.ui.home.HomeViewModel
 import gg.turnip.auth.helper.activity.SignInActivity
 import gg.turnip.auth.helper.activity.SignInActivity.Companion.CREATE_ACCOUNT_IF_NOT_EXIST
 import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.Constants.FEATURE_REGISTRATION
+import gg.turnip.auth.util.Constants.FEATURE_ROOMS
+import gg.turnip.auth.util.Constants.FEATURE_STREAMER
+import gg.turnip.auth.util.Constants.FEATURE_ZAPS
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
@@ -102,19 +106,19 @@ open class BaseLoginActivity : AppCompatActivity() {
 
     fun saveFeatureFlags(featureFlags: FeatureFlags?) {
         Prefs.putBoolean(
-            Constants.FEATURE_REGISTRATION,
+            FEATURE_REGISTRATION,
             featureFlags?.registration ?: false
         )
         Prefs.putBoolean(
-            Constants.FEATURE_ZAPS,
+            FEATURE_ZAPS,
             featureFlags?.zaps ?: false
         )
         Prefs.putBoolean(
-            Constants.FEATURE_ROOMS,
+            FEATURE_ROOMS,
             featureFlags?.rooms ?: false
         )
         Prefs.putBoolean(
-            Constants.FEATURE_STREAMER,
+            FEATURE_STREAMER,
             featureFlags?.stream ?: false
         )
     }

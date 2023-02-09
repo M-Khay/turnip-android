@@ -6,7 +6,6 @@ import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import com.rooms.network.data.zap.EditFeatureRequest
 import com.rooms.network.remote.ApiClient
 import com.rooms.network.remote.ApiConstant
 import com.rooms.network.remote.data.FacebookAuthParam
@@ -19,10 +18,9 @@ import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResponseHandlerWithLiveEvent
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.utils.LiveEvent
-import gg.turnip.streamer.utils.UserUtil
+import gg.turnip.auth.util.UserUtil
 import kotlinx.coroutines.*
 import okhttp3.ResponseBody
-import java.lang.Exception
 import kotlin.coroutines.CoroutineContext
 
 class HomeViewModel(val app: Application) : AndroidViewModel(app) {

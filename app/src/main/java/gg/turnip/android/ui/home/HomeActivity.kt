@@ -6,7 +6,6 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.content.res.Configuration
 import android.net.ConnectivityManager
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -32,8 +31,8 @@ import gg.turnip.android.R
 import gg.turnip.android.`attribution-partner`.AttributionApi
 import gg.turnip.android.network.data.EditFeatureResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
-import gg.turnip.android.ui.BaseLoginActivity
 import gg.turnip.android.network.data.UserLocationFromIPResponse
+import gg.turnip.android.ui.BaseLoginActivity
 import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
 import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
 import gg.turnip.android.util.Constants.FCM_TOKEN
@@ -48,6 +47,10 @@ import gg.turnip.app.update.UpdateType
 import gg.turnip.auth.helper.activity.SignInActivity
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.auth.util.Constants.FEATURE_ROOMS
+import gg.turnip.auth.util.Constants.FEATURE_STREAMER
+import gg.turnip.auth.util.Constants.FEATURE_ZAPS
+import gg.turnip.auth.util.UserUtil
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
@@ -63,15 +66,10 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.ACTION
-import gg.turnip.streamer.utils.Constants.FEATURE_ROOMS
-import gg.turnip.streamer.utils.Constants.FEATURE_STREAMER
-import gg.turnip.streamer.utils.Constants.FEATURE_ZAPS
-import gg.turnip.streamer.utils.Constants.PRIMARY_CLUB_NAME
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.activity_main.*
-import kotlinx.android.synthetic.main.activity_main.viewPager
 import kotlinx.android.synthetic.main.login_zap_feed_view.*
 import okhttp3.ResponseBody
 import org.json.JSONObject
@@ -158,7 +156,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
     private fun setupDefaultTabsView() {
         // For Zap's alpha release just make two zap tab's visible in logout state.
         setupViewPager()
-
         bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = false
         bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = false
         bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = false
@@ -172,7 +169,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
     }
 
     private fun setupViewPager() {
-        if(fragmentsAdapter==null) {
+        if (fragmentsAdapter == null) {
             fragmentsAdapter = HomeActivityAdapter(this)
             viewPager.adapter = fragmentsAdapter
             viewPager.isUserInputEnabled = false
@@ -199,6 +196,30 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
             bottomNavigationMenu.background =
                 resources.getDrawable(R.drawable.background_bottom_navigation_view)
         }
+        overrideSelectedTabPosition?.let {
+            shouldShowOverriddenTab(it)
+        }
+    }
+
+    // check using SharePreference if user has that FeatureFlag  enabled,
+    // before showing the respective tab
+    private fun shouldShowOverriddenTab(tabName: HomeActivityAdapter.TabName) {
+        when (tabName) {
+            HomeActivityAdapter.TabName.ZAP_FRIEND_FEED,HomeActivityAdapter.TabName.ZAP_EXPLORE_FEED -> {
+                // TODO
+                // instead of getting from sharedpreference,
+                // get these values from UserUtil
+                if (UserUtil.hasZapFeatureFlagEnabled()) {
+                    viewPager.setCurrentItem(tabName.value, false)
+                }
+            }
+            HomeActivityAdapter.TabName.ROOM -> {
+                if (UserUtil.hasRoomFeatureFlagEnabled()) {
+                    viewPager.setCurrentItem(tabName.value, false)
+                }
+            }
+        }
+
     }
 
     private fun trackClickZapFriendsFeed() {
@@ -217,7 +238,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         val properties = listOf<Property>(
             Property("profile", AuthPrefsUtil.getProfileId()),
             Property("user", AuthPrefsUtil.getUserId()),
-            )
+        )
         val mixPanelTrackerProperties = JSONObject()
         mixPanelTrackerProperties.put("profile", AuthPrefsUtil.getProfileId())
         mixPanelTrackerProperties.put("user", AuthPrefsUtil.getUserId())
@@ -310,11 +331,13 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         viewModel.userLocationServiceResponse.observe(this) { state ->
             when (state) {
                 is Success<UserLocationFromIPResponse> -> {
-                    Log.d("Fetched DAta", state.data.toString())
-                    logUserLocationOnFirebase(state.data,state.data.message)
+                    logUserLocationOnFirebase(state.data, state.data.message)
                 }
                 is Failed -> {
-                    logUserLocationOnFirebase(null,state.exception?.message?:"No error message found")
+                    logUserLocationOnFirebase(
+                        null,
+                        state.exception?.message ?: "No error message found"
+                    )
                 }
             }
         }
@@ -361,7 +384,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
     private fun updateViewsAfterMeDataReceived() {
         if (AuthUtils.isUserLoggedIn()) {
             loginZapsFeedView.visibility = View.GONE
-        }else{
+        } else {
             loginZapsFeedView.visibility = View.VISIBLE
         }
         setupBottomNavigationNotificaitonIcon()
@@ -375,11 +398,11 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                 meData?.let {
                     hideShowLoader(false)
                     saveMeResponse(meData)
-                if(meData.data.phoneNumberRequired){
-                    showEnterPhoneNumberScreen(
-                        meData.data.profilePicUrl,meData.data.name
-                    )
-                }
+                    if (meData.data.phoneNumberRequired) {
+                        showEnterPhoneNumberScreen(
+                            meData.data.profilePicUrl, meData.data.name
+                        )
+                    }
                     App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
                     App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
                     updateUserIdOnMixpanel()
@@ -394,8 +417,13 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         }
     }
 
-    private fun showEnterPhoneNumberScreen(profilePicUrl:String?,userName:String?) {
-        startActivity(Intent(this, UserOnBoardingActivity.newInstance(true,profilePicUrl,userName)::class.java))
+    private fun showEnterPhoneNumberScreen(profilePicUrl: String?, userName: String?) {
+        startActivity(
+            Intent(
+                this,
+                UserOnBoardingActivity.newInstance(true, profilePicUrl, userName)::class.java
+            )
+        )
         finish()
     }
 
@@ -405,17 +433,23 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         action.let {
             when (it) {
                 InAppAction.OPEN_ROOM.action -> {
-                    if (bottomNavigationMenu.selectedItemId != R.id.navigation_room) {
-                        bottomNavigationMenu.selectedItemId = R.id.navigation_room
-                    }
-
-                    supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
-                        ?.run {
-                            (this as? RoomContainerFragment)?.onNewIntent(intent)
+                    if(UserUtil.hasRoomFeatureFlagEnabled()) {
+                        if (bottomNavigationMenu.selectedItemId != R.id.navigation_room) {
+                            bottomNavigationMenu.selectedItemId = R.id.navigation_room
                         }
+
+                        supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
+                            ?.run {
+                                (this as? RoomContainerFragment)?.onNewIntent(intent)
+                            }
+                    }else{
+                        //do nothing
+                    }
                 }
 
                 InAppAction.OPEN_ZAP.action, InAppAction.OPEN_PROFILE.action -> {
+                    if(UserUtil.hasZapFeatureFlagEnabled()){
+
                     if (bottomNavigationMenu.selectedItemId != R.id.navigation_zap) {
                         bottomNavigationMenu.selectedItemId = R.id.navigation_zap
                     }
@@ -423,6 +457,10 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                         ?.run {
                             (this as? ZapContainerFragment)?.onNewIntent(intent)
                         }
+                    }else{
+                        //do nothing
+                    }
+
                 }
                 else -> {
                     when (viewPager.currentItem) {
@@ -499,11 +537,14 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         const val TAG = "HomeActivity"
         const val APP_UPDATE_REQUEST_CODE = 3
 
-        fun getIntent(activity : Activity):Intent{
+        var overrideSelectedTabPosition: HomeActivityAdapter.TabName? = null
+
+        fun getIntent(activity: Activity): Intent {
             val homeIntent = Intent(activity, HomeActivity::class.java)
             homeIntent.data = activity.intent.data
             return homeIntent
         }
+
     }
 
     private val dynamicLinkSuccessCallback =
@@ -525,12 +566,11 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
             // showWelcomeBottomSheet()
         }
         Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
-
         wireObserver()
         wireListener()
         if (AuthUtils.isUserTokenPresent() && isInternetAvailable(this)) {
             viewModel.getMeData(AuthUtils.getAccessToken(), this)
-        }else{
+        } else {
             setupDefaultTabsView()
         }
     }
@@ -632,14 +672,19 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         AnalyticsApiImpl.setMixPanelUserPropertyOnce(userProperties)
     }
 
-    private fun logUserLocationOnFirebase(userLocationFromIPResponse: UserLocationFromIPResponse?,errorMessage: String) {
+    private fun logUserLocationOnFirebase(
+        userLocationFromIPResponse: UserLocationFromIPResponse?,
+        errorMessage: String
+    ) {
         val deviceIp = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             Util.getDeviceIpAddress(
                 getSystemService(ConnectivityManager::class.java)
             ) ?: "NA"
-        } else { "NA" }
+        } else {
+            "NA"
+        }
         val properties =
-            if (userLocationFromIPResponse!=null && userLocationFromIPResponse.status == "success") {
+            if (userLocationFromIPResponse != null && userLocationFromIPResponse.status == "success") {
                 listOf(
                     Property("city", userLocationFromIPResponse.city),
                     Property("region", userLocationFromIPResponse.region),
@@ -649,12 +694,12 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                     Property("proxy", userLocationFromIPResponse.proxy),
                     Property("asn", userLocationFromIPResponse.asname),
                     Property("client_ip", deviceIp),
-                    Property("user_Id",AuthPrefsUtil.getUserId())
+                    Property("user_Id", AuthPrefsUtil.getUserId())
                 )
             } else {
                 listOf(
                     Property("client_ip", deviceIp),
-                    Property("api_err", userLocationFromIPResponse?.message?:errorMessage)
+                    Property("api_err", userLocationFromIPResponse?.message ?: errorMessage)
                 )
             }
         AnalyticsApiImpl.trackOnFirebase(applicationContext, USER_DEMO, properties)

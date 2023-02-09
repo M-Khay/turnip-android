@@ -15,9 +15,9 @@ import com.rooms.ui.room.info.AddOrEditRoomInfoFragment
 import com.rooms.ui.room.info.AddOrEditRoomRegistrationFragment
 import com.rooms.ui.room.info.AddRoomPaymentFragment
 import com.rooms.ui.room.info.ContainerFragmentListener
+import gg.turnip.auth.util.Constants.FEATURE_REGISTRATION
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Prefs
-import gg.turnip.streamer.utils.UserUtil
 import kotlinx.android.synthetic.main.bottomsheet_room_info_container.*
 
 class RoomInfoContainerDialogFragment() : BottomSheetDialogFragment(),
@@ -48,7 +48,7 @@ class RoomInfoContainerDialogFragment() : BottomSheetDialogFragment(),
         roomInfo = arguments?.getSerializable(ROOM_INFO)?.let {
            it as RoomInfo
         }
-        registrationFeature = Prefs.getBoolean(Constants.FEATURE_REGISTRATION) && roomInfo?.club != null
+        registrationFeature = Prefs.getBoolean(FEATURE_REGISTRATION) && roomInfo?.club != null
 
         val bottomsheetFragmentList = mutableListOf<Fragment>()
         if (registrationFeature) {

@@ -30,8 +30,7 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import kotlinx.android.synthetic.main.fragment_zap_container.*
 
-class ZapContainerFragment(val feedType: ZapFeedType, val startDestination: StartDestination) :
-    Fragment() {
+class ZapContainerFragment(val feedType: ZapFeedType?, val startDestination: StartDestination) : Fragment() {
 
     private var navController: NavController? = null
     var navHostFragment: NavHostFragment? = null
@@ -50,6 +49,7 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination: Star
         val navGraph = navInflater?.inflate(R.navigation.zap_container_nav_graph).also {
             it?.setStartDestination(R.id.homeAllZapListFragment)
         }
+
         when (startDestination) {
             StartDestination.DEFAULT -> {
                 navGraph?.setStartDestination(R.id.homeAllZapListFragment)
@@ -141,7 +141,7 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination: Star
             NOTIFICATION,
         }
 
-        fun getInstance(feedType: ZapFeedType, startDestination: StartDestination) =
+        fun getInstance(feedType: ZapFeedType?, startDestination: StartDestination) =
             ZapContainerFragment(feedType, startDestination)
 
         const val TAG = "ZapContainerFragment"

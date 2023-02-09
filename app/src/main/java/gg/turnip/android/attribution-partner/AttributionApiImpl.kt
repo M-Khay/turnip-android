@@ -11,6 +11,8 @@ import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.rooms.impl.TurnipRoomAPI
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
+import gg.turnip.android.AppApi
+import gg.turnip.android.ui.home.HomeActivityAdapter
 import gg.turnip.android.util.Constants
 import gg.turnip.platform.App
 import gg.turnip.streamer.utils.Log
@@ -41,6 +43,10 @@ class AttributionApiImpl(private val appContext: Context) : AttributionApi {
                             ?.getFirebaseDynamicLickSuccessListener()?.onSuccess(
                                 pendingDynamicLinkData
                             )
+                        // since rooms are on third tab,
+                        // and if deeplink contains rooms or clubs link then third tab should be selected.
+                        App.getAPI(AppApi::class.java)
+                            ?.shouldOverrideSelectedTabTo(HomeActivityAdapter.TabName.ROOM.value)
                     } else if (
                         deepLink.toString().contains(Constants.ATTRIBUTION_DEEP_LINK_HOST)
                     ) {

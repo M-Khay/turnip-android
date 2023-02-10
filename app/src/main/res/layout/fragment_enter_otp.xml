@@ -42,7 +42,7 @@
         android:layout_width="0dp"
         android:layout_height="32dp"
         android:layout_marginStart="@dimen/fifty_six_dp"
-        android:layout_marginTop="112dp"
+        android:layout_marginTop="118dp"
         android:layout_marginEnd="@dimen/fifty_six_dp"
         android:gravity="center"
         android:lineHeight="32dp"
@@ -85,7 +85,6 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/fifty_six_dp"
         android:hint="X"
-
         android:gravity="center"
         android:textCursorDrawable="@drawable/color_cursor"
         style="@style/SansHeavy20spGreyBlack"
@@ -108,7 +107,7 @@
         android:gravity="center"
         android:textCursorDrawable="@drawable/color_cursor"
         style="@style/SansHeavy20spGreyBlack"
-        android:hint=" X"
+        android:hint="X"
         android:inputType="number"
         app:layout_constraintEnd_toStartOf="@+id/opt_3"
         app:layout_constraintHorizontal_bias="0.5"
@@ -145,8 +144,6 @@
         style="@style/SansHeavy20spGreyBlack"
         android:gravity="center"
         android:textFontWeight="800"
-
-
         android:hint="X"
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toEndOf="@+id/opt_3"

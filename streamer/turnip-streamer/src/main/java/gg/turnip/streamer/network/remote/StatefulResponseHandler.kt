@@ -6,6 +6,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.MutableLiveData
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import gg.turnip.streamer.network.processor.ResponseProcessor
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.utils.Config
@@ -16,7 +17,6 @@ class StatefulResponseHandler<out T>(
     private val taskStatefulResult: MutableLiveData<StatefulResult<T>>,
     private val task: suspend () -> Response<T>
 ) {
-
     suspend fun handleResponse(context: Context) {
         taskStatefulResult.postValue(Loading(true))
         try {

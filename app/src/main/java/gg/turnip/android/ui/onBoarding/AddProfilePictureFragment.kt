@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -68,18 +69,23 @@ class AddProfilePictureFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        val defaultProfileImageList =
-            AppRemoteConfigHelper.getString(KEY_DEFAULT_PROFILE_IMAGE_LIST)
-        val profileImageList =
-            Gson().fromJson(defaultProfileImageList, DefaultProfileImageList::class.java)
-        val selectRandomUserImage = Random.nextInt(0, profileImageList.defaultProfileImages.size)
-        if (userOnboardingViewModel.selectedProfileImage.isNullOrEmpty()) {
-            userOnboardingViewModel.setSelectedProfileImage(profileImageList.defaultProfileImages[selectRandomUserImage])
-        }
+        val callback: OnBackPressedCallback =
+            object : OnBackPressedCallback(true /* enabled by default */) {
+                override fun handleOnBackPressed() {
+                    onBackPressed()
+                }
+            }
+        requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
+
         setupVieW()
         wireObservers()
         wireListener()
 
+    }
+
+    private fun onBackPressed() {
+        findNavController().popBackStack()
+        userOnboardingViewModel.userselectedImage = false
     }
 
     private fun wireListener() {
@@ -102,7 +108,7 @@ class AddProfilePictureFragment : Fragment() {
         }
 
         back_button.setOnClickListener{
-            findNavController().popBackStack()
+           onBackPressed()
         }
     }
 
@@ -112,7 +118,7 @@ class AddProfilePictureFragment : Fragment() {
                 is Success<OnboardUserResponse> -> {
                     AuthUtils.saveAccessToken(it.data.data.accessToken)
                     OnboardingUtils.saveUserOnboardedState(it.data.data.onboarded)
-                    startActivity(Intent(requireContext(), HomeActivity::class.java))
+                    startActivity(HomeActivity.getIntent(requireActivity()))
                     requireActivity().finish()
                 }
                 is Loading -> {
@@ -150,7 +156,6 @@ class AddProfilePictureFragment : Fragment() {
         editProfileViewModel.imageUploadResult.observe(viewLifecycleOwner) {
             if (it) {
                 newProfilePicUrl = userOnboardingViewModel.uploadedImageUrl
-
                 newProfilePicUrl?.let { userOnboardingViewModel.setSelectedProfileImage(it) }
                 Glide.with(requireContext()).load(userOnboardingViewModel.selectedProfileImage)
                     .transform(CircleCrop())
@@ -161,7 +166,7 @@ class AddProfilePictureFragment : Fragment() {
                 add_profile_picture_backgorund_2.setImageResource(R.drawable.added_profile_picture_background_image_2)
                 add_profile_picture_title.text = resources.getString(R.string.added_profile_picture_title,userOnboardingViewModel.enteredProfileHandle)
                 add_profile_picture_heading.visibility = View.INVISIBLE
-
+                add_picture_footer.visibility = View.INVISIBLE
             } else {
                 hideImageUploadingView()
             }
@@ -169,6 +174,16 @@ class AddProfilePictureFragment : Fragment() {
     }
 
     private fun setupVieW() {
+        val defaultProfileImageList =
+            AppRemoteConfigHelper.getString(KEY_DEFAULT_PROFILE_IMAGE_LIST)
+
+        val profileImageList =
+            Gson().fromJson(defaultProfileImageList, DefaultProfileImageList::class.java)
+        val selectRandomUserImage = Random.nextInt(0, profileImageList.defaultProfileImages.size)
+
+        if (userOnboardingViewModel.userselectedImage.not()) {
+            userOnboardingViewModel.setSelectedProfileImage(profileImageList.defaultProfileImages[selectRandomUserImage])
+        }
         Glide.with(requireContext()).load(userOnboardingViewModel.selectedProfileImage)
             .transform(CircleCrop())
             .into(selected_profile_picture)

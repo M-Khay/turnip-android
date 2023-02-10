@@ -39,7 +39,7 @@ class EditProfileViewModel(private val context: Application) : AndroidViewModel(
     private val _uploadImageUrl : MutableLiveData<GetOverlayUrlResponse> = MutableLiveData()
 
     val imageUploadResult : LiveData<Boolean> get() = _imageUploadResult
-    private val _imageUploadResult : MutableLiveData<Boolean> = MutableLiveData()
+     val _imageUploadResult : MutableLiveData<Boolean> = MutableLiveData()
 
     fun updateUserProfile(updateUserRequest: UpdateUserRequest) {
         try {
@@ -69,6 +69,7 @@ class EditProfileViewModel(private val context: Application) : AndroidViewModel(
                 }
             }
         }
+
     fun uploadProfileImage(profilePicUploadUrl : String?, profilePic: File){
         viewModelScope.launch(Dispatchers.IO) {
             try {

@@ -140,7 +140,7 @@ dependencies {
     implementation "com.github.skydoves:balloon:1.2.4"
 
     // Image picker lib.
-    implementation 'com.github.esafirm:android-image-picker:3.0.0-beta1'
+    implementation 'com.github.esafirm:android-image-picker:3.0.0'
 
 
     implementation 'io.michaelrocks:libphonenumber-android:8.13.2'

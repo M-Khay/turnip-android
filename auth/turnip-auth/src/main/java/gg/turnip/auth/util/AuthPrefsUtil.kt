@@ -5,6 +5,7 @@ import com.google.gson.Gson
 import gg.turnip.auth.network.data.MyClubInfo
 import gg.turnip.auth.util.Constants.OWNED_CLUB_LIST
 import gg.turnip.auth.util.Constants.PRIMARY_CLUB
+import gg.turnip.auth.util.Constants.PRIMARY_CLUB_HANDLE
 import gg.turnip.auth.util.Constants.PRIMARY_CLUB_NAME
 import gg.turnip.auth.util.Constants.PRIMARY_CLUB_THUMBNAIL
 import gg.turnip.auth.util.Constants.PRIMARY_CLUB_TOKEN
@@ -49,6 +50,7 @@ object AuthPrefsUtil {
     fun savePrimaryClub(info: MyClubInfo) {
         Prefs.putString(PRIMARY_CLUB, info._id)
         Prefs.putString(PRIMARY_CLUB_NAME, info.name)
+        Prefs.putString(PRIMARY_CLUB_HANDLE, info.username)
         Prefs.putString(PRIMARY_CLUB_THUMBNAIL, info.thumbnailUrl)
         Prefs.putString(PRIMARY_CLUB_TOKEN, info.clubToken)
         Prefs.putInt(Constants.ROOM_AGORA_UID, info.agoraUid)

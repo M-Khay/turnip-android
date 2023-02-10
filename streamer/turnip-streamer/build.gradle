@@ -97,7 +97,7 @@ dependencies {
     implementation 'androidx.room:room-runtime:2.4.2'
 
     implementation 'net.yslibrary.keyboardvisibilityevent:keyboardvisibilityevent:3.0.0-RC3'
-    implementation 'com.github.esafirm:android-image-picker:3.0.0-beta1'
+    implementation 'com.github.esafirm:android-image-picker:3.0.0'
 
 
     implementation 'com.google.android.gms:play-services-tagmanager:18.0.1'

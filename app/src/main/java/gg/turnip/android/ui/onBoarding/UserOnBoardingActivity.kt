@@ -1,5 +1,6 @@
 package gg.turnip.android.ui.onBoarding
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -16,6 +17,7 @@ import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.activity_user_onboarding.*
 
@@ -30,9 +32,11 @@ class UserOnBoardingActivity : BaseLoginActivity() {
         val navController = navHost.navController
         val navInflater = navController?.navInflater
         val bundle = Bundle()
-        bundle.putBoolean("isLogginIn", isLoggingIn)
+        bundle.putBoolean(PhoneNumberSignupFragment.isLogginIn, isLoggingIn)
+        bundle.putString(PhoneNumberSignupFragment.profilePictureUrl, profilePicUrl)
+        bundle.putString(PhoneNumberSignupFragment.userName, userName)
         if (AuthUtils.isUserTokenPresent()) {
-            bundle.putBoolean("isLogginIn", true)
+            bundle.putBoolean(PhoneNumberSignupFragment.isLogginIn, true)
         }
         val navGraph = navInflater?.inflate(R.navigation.onboarding_container_nav_graph)
         navController.setGraph(navGraph, bundle)
@@ -56,14 +60,19 @@ class UserOnBoardingActivity : BaseLoginActivity() {
         wireObserver()
     }
 
-    private fun onMeDataReceived(it: StatefulResult<MeResponse>) {
+    private fun onMeDataReceived(it: StatefulResult<LiveEvent<MeResponse>>) {
 
         when (it) {
-            is Success<MeResponse> -> {
-                saveMeResponse(it.data)
-                OnboardingUtils.saveUserOnboardedState(true)
-                goToHome()
+            is Success<LiveEvent<MeResponse>> -> {
+                val meData = it.data.getContentIfNotHandled()
+                meData?.let {
+                    saveMeResponse(meData)
+                    OnboardingUtils.saveUserOnboardedState(true)
+                    goToHome()
+                }
+
                 onboardingProgressBar.visibility = View.GONE
+
             }
             is Loading -> {
                 onboardingProgressBar.visibility = View.VISIBLE
@@ -85,20 +94,39 @@ class UserOnBoardingActivity : BaseLoginActivity() {
     }
 
     private fun goToHome() {
-        startActivity(Intent(this, HomeActivity::class.java))
+        startActivity(HomeActivity.getIntent(this))
         finish()
     }
 
     companion object {
         val IS_LOGGING_IN = "is_logging_in"
         var isLoggingIn: Boolean = false
+        var profilePicUrl: String? = ""
+        var userName: String? = ""
 
         @JvmStatic
-        fun newInstance(isLoggingInValue: Boolean = false): UserOnBoardingActivity {
+        fun newInstance(
+            isLoggingInValue: Boolean = false,
+            profilePicUrlValue: String? = "",
+            userHandleValue: String? = ""
+        ): UserOnBoardingActivity {
             return UserOnBoardingActivity().apply {
                 isLoggingIn = isLoggingInValue
+                profilePicUrl = profilePicUrlValue
+                userName = userHandleValue
             }
         }
 
+        @JvmStatic
+        fun getIntent(
+            activity: Activity,
+            isLoggingInValue: Boolean = false,
+            profilePicUrlValue: String? = "",
+            userHandleValue: String? = ""
+        ): Intent {
+            val userOnboardingItent = Intent(activity, UserOnBoardingActivity.newInstance(false)::class.java)
+            userOnboardingItent.data = activity.intent.data
+            return userOnboardingItent
+        }
     }
 }

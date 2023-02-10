@@ -128,11 +128,15 @@ class PhoneNumberSignupFragment : Fragment() {
         val tncTextView = view?.findViewById<TextView>(R.id.tnc)
         tncTextView?.movementMethod = LinkMovementMethod.getInstance();
         tncTextView?.setLinkTextColor(resources.getColor(gg.turnip.auth.R.color.turnipGreyBlack))
+        try{
         view?.login_tv?.text = TextUtil.getUnderLinedText(
             requireContext(),
             R.string.existing_user_text,
             R.string.login_text,
-        )
+        )}catch (exception: Exception){
+            view?.login_tv?.text = resources.getString(R.string.existing_user_text)
+
+        }
         continue_button.text = resources.getString(R.string.continue_text)
         iv_phone_number.setBackgroundResource(R.drawable.phone_number_sign_in_image)
     }
@@ -175,11 +179,16 @@ class PhoneNumberSignupFragment : Fragment() {
             user_name.text = "@${args?.userName}"
         }
 
-        view?.login_as_different_user_tv?.text = TextUtil.getUnderLinedText(
-            requireContext(),
-            R.string.login_as_different_user_text,
-            R.string.login_as_different_user_underline_text,
-        )
+        try {
+            view?.login_as_different_user_tv?.text = TextUtil.getUnderLinedText(
+                requireContext(),
+                R.string.login_as_different_user_text,
+                R.string.login_as_different_user_underline_text,
+            )
+        }catch (exception: Exception){
+            view?.login_tv?.text = resources.getString(R.string.existing_user_text)
+
+        }
     }
 
     private fun changeMargins(marginTop: Int, view: View) {

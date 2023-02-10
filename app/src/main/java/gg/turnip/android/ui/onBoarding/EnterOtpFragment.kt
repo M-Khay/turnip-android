@@ -358,14 +358,19 @@ class EnterOtpFragment : Fragment() {
             }
 
             if (continue_button.isEnabled) {
-                userOnboardingViewModel.setEnteredOtpValue(enteredOtpVale.toString())
-                userOnboardingViewModel.verifyOtp(
-                    VerifyOtpRequest(
-                        args.countryCode,
-                        args.phoneNumber,
-                        userOnboardingViewModel.enteredOtpValue.toInt()
-                    ), requireContext()
-                )
+                try {
+                    userOnboardingViewModel.setEnteredOtpValue(enteredOtpVale.toString())
+                    userOnboardingViewModel.verifyOtp(
+                        VerifyOtpRequest(
+                            args.countryCode,
+                            args.phoneNumber,
+                            userOnboardingViewModel.enteredOtpValue.toInt()
+                        ), requireContext()
+                    )
+
+                }catch (exception : Exception ){
+                    clearOtpFields()
+                }
             }
             false
         }

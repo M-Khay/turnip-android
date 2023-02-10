@@ -128,7 +128,7 @@ class AllZapBackListFragment : BaseZapFragment() {
 
                         allZapBackList.add(originalZapDetails)
                     }
-                    (rvZaps.adapter as ZapListAdapter).setFreshZapList(allZapBackList, forceRefresh)
+                    (rvZaps.adapter as ZapListAdapter?)?.setFreshZapList(allZapBackList, forceRefresh)
 
                 }
             }
@@ -234,7 +234,7 @@ class AllZapBackListFragment : BaseZapFragment() {
             if (reaction != null && data.reactions?.userReaction?.reactionId != reaction.id) {
                 zapEventTrackerHelper?.trackAddZapReaction(
                     data,
-                   "zap_page",
+                   ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType,
                     position,
                     reaction.tag,
                     xPosition,

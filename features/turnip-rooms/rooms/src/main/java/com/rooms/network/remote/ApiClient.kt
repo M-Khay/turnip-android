@@ -31,6 +31,9 @@ import com.rooms.network.remote.data.FacebookAuthParam
 import com.rooms.network.remote.data.GoogleAuthParam
 import com.rooms.network.reportUser.ReportUserRequest
 import com.rooms.util.Constants.PRIMARY_CLUB_TOKEN
+import com.turnipstyle.util.RandomUtils.getDeviceLocale
+import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
+import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.streamer.network.remote.NullOrEmptyConverterFactory
@@ -80,7 +83,7 @@ class ApiClient(context: Context) {
                             .addHeader("OS", android.os.Build.VERSION.RELEASE)
                             .addHeader(
                                 "App-Version",
-                                Config.getVersionAndBuildNumber(context).first
+                                getVersionAndBuildNumber(context).first
                             )
                             .addHeader(
                                 "Platform",
@@ -88,13 +91,13 @@ class ApiClient(context: Context) {
                             )
                             .addHeader(
                                 "Build-Number",
-                                Config.getVersionAndBuildNumber(context).second
+                                getVersionAndBuildNumber(context).second
                             )
                             .addHeader(
                                 "Unique-Device-Id",
-                                Config.getUniqueDeviceId(context)
+                                getUniqueDeviceId(context)
                             )
-                            .addHeader("Accept-Language", Config.getDeviceLocale())
+                            .addHeader("Accept-Language", getDeviceLocale())
 
                         if (Prefs.getString(PRIMARY_CLUB_TOKEN).isNotEmpty()) {
                             requestBuilder.addHeader("x-profile",Prefs.getString(PRIMARY_CLUB_TOKEN))

@@ -32,6 +32,7 @@ import com.example.turnip_media_creator.view.fragment.TurnipCustomStickersFragme
 import com.example.turnip_media_creator.view.getFilterPackWithoutFolders
 import com.example.turnip_media_creator.view.getFonts
 import com.example.turnip_media_creator.view.getToolsList
+import com.example.turnip_media_creator.view.imagesearch.ImageSearchBottomsheetFragment
 import gg.turnip.analytics.ScreenViewEventsLogger
 import gg.turnip.auth.util.AuthPrefsUtil
 import kotlinx.android.synthetic.main.activity_media_creator.*
@@ -83,8 +84,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
     private var imagePickerLauncher: ImagePickerLauncher? = null
 
-
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_media_creator)
@@ -113,6 +112,10 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
         rotate_camera.setOnClickListener {
             flipCamera()
+        }
+
+        image_search.setOnClickListener {
+            ImageSearchBottomsheetFragment.newInstance().show(supportFragmentManager,"imageSearch")
         }
 
         flash_icon.setOnClickListener {
@@ -337,13 +340,13 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
 
     private fun onImageSelected(selectedImageUri: Uri?) {
-        val originalBitmap: Bitmap = getBitmapFromUri(selectedImageUri!!)
-        val scaledBitmap = scalePreserveRatio(originalBitmap, 768, 1024)
-        val scaledFile = bitmapToFile(scaledBitmap!!, this)
+//        val originalBitmap: Bitmap = getBitmapFromUri(selectedImageUri!!)
+//        val scaledBitmap = scalePreserveRatio(originalBitmap, 768, 1024)
+//        val scaledFile = bitmapToFile(scaledBitmap!!, this)
 
 
         // Start imgly photo editor sdk.
-        val settingsList = createPESDKSettingsList(scaledFile?.toUri())
+        val settingsList = createPESDKSettingsList(selectedImageUri)
         PhotoEditorBuilder(this)
             .setSettingsList(settingsList)
             .startActivityForResult(this, PESDK_RESULT_IMAGE_PROCESSED_RESULT)

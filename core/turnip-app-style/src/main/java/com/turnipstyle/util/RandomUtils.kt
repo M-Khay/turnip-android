@@ -4,16 +4,20 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.example.turnip_app_style.R
+import java.util.*
 import java.util.regex.Matcher
 import java.util.regex.Pattern
 
@@ -113,6 +117,30 @@ object RandomUtils {
         return result
     }
 
+    fun getVersionAndBuildNumber(activity: Context): Pair<String, String> {
+
+        try {
+            val pInfo: PackageInfo = activity.packageManager.getPackageInfo(activity.packageName, 0)
+            return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                Pair(pInfo.versionName.toString(), pInfo.longVersionCode.toString())
+            } else {
+                Pair(pInfo.versionName.toString(), pInfo.versionCode.toString())
+            }
+        } catch (e: PackageManager.NameNotFoundException) {
+            e.printStackTrace()
+        }
+        return Pair("", "")
+    }
+
+    fun getUniqueDeviceId(context: Context): String =  Settings.Secure.getString(
+        context.contentResolver,
+        Settings.Secure.ANDROID_ID
+    )
+
+
+    fun getDeviceLocale(): String{
+        return "${Locale.getDefault().language}-${Locale.getDefault().country}"
+    }
 
 
 }

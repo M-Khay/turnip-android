@@ -340,7 +340,6 @@ class TurnipZapbackView @JvmOverloads constructor(
 
     }
 
-
     fun toggleAllReactionsList(
         zapReactionClickListener: OnItemClickListener<String>,
         reactionList: List<ZapReactionItem>,

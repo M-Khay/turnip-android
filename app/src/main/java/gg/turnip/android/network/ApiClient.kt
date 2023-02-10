@@ -113,4 +113,7 @@ class ApiClient(context: Context) {
 //        val body = MultipartBody.Part.createFormData("turnip_overlay",file.name,requestFile)
         return apiService.uploadImage(url, requestFile)
     }
+
+    suspend fun logoutUser() = apiService.logoutUser()
+
 }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="@dimen/four_dp"
+        android:height="@dimen/four_dp"
+        android:drawable="@drawable/green_round_indicator_icon_8dp" />
+</layer-list>

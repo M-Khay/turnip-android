@@ -122,6 +122,7 @@ class TurnipZapbackView @JvmOverloads constructor(
         pagerAdapter?.let {
             zapBackViewPager.adapter = it
             zapBackViewPager.clipChildren = false
+            zapBackViewPager.offscreenPageLimit = it.count
         }
 
 
@@ -354,7 +355,7 @@ class TurnipZapbackView @JvmOverloads constructor(
             if (zapBackDetails?.parentZapDetails == null) {
                 ZapEventTrackerHelper(context).trackClickAddZapReaction(zapBackDetails!!,feedType,positionInView, binding.zapBackViewPager.currentItem,pagerAdapter?.count ?: 1)
             } else {
-                ZapEventTrackerHelper(context).trackClickAddZapReaction(zapBackDetails!!.parentZapDetails!!,feedType,positionInView, binding.zapBackViewPager.currentItem,pagerAdapter?.count ?: 1)
+                ZapEventTrackerHelper(context).trackClickAddZapReaction(zapBackDetails!!,feedType,positionInView, binding.zapBackViewPager.currentItem,pagerAdapter?.count ?: 1)
             }
             val allReactions =
                 ZapReactionUtil.getZapReactionsList(reactionList,context)
@@ -724,7 +725,7 @@ class TurnipZapbackView @JvmOverloads constructor(
         }
 
         override fun getCount(): Int {
-            return (zapBackDetails.parents!!.size + 1)
+            return (zapBackDetails.parents?.size ?: 0) + 1
         }
 
         override fun destroyItem(container: ViewGroup, position: Int, `object`: Any) {

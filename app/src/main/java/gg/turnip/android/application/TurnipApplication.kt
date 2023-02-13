@@ -14,6 +14,8 @@ import com.facebook.stetho.Stetho
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.impl.TurnipRoomAPI
 import com.rooms.impl.TurnipRoomAPIImpl
+import com.rooms.zapApi.TurnipZapApi
+import com.rooms.zapApi.TurnipZapApiImpl
 import gg.turnip.streamer.network.remote.InternetService
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -85,6 +87,7 @@ class TurnipApplication : Application() {
             setUpModuleAPI(TurnipMqttAPI::class.java,TurnipMQTTApiImpl(applicationContext))
             setUpModuleAPI(MediaCreatorAPI::class.java,MediaCreatorAPIImpl())
             setUpModuleAPI(AppApi::class.java,AppApiImpl())
+            setUpModuleAPI(TurnipZapApi::class.java,TurnipZapApiImpl())
         }
 
         if (BuildConfig.DEBUG) Stetho.initializeWithDefaults(this)

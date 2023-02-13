@@ -28,13 +28,18 @@ import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.example.tunrip_mqtt.TurnipMqttAPI
+import com.google.android.gms.tasks.OnSuccessListener
+import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.rooms.appState.AppEventListener
 import com.rooms.appState.UserStateManager
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
+import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.network.data.zap.upload.ZapUploadStateResponse
+import com.rooms.ui.main.ClubSelected
+import com.rooms.ui.main.RoomsListFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.signInDialog.SignInDialogFragment
@@ -120,6 +125,14 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         rvZaps.enforceSingleScrollDirection()
         fetchZapForFeed()
         initAdapter()
+        handleInviteCode()
+    }
+
+    private fun handleInviteCode() {
+        inviteCode?.let {
+            allZapListViewMode.joinInvitedClub(it)
+            inviteCode = null
+        }
     }
 
     private fun logFeedViewEvent() {
@@ -553,6 +566,16 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             }
         }
 
+        allZapListViewMode.joinClubDetails.observe(viewLifecycleOwner){state->
+            when(state){
+                is Success<ClubDetailsResponse>->{
+                    openClubDetails(state.data.data._id)
+                    allZapListViewMode._joinClubDetails.postValue(Failed(null, null, false))
+                }
+
+            }
+        }
+
     }
 
 
@@ -751,9 +774,22 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     companion object {
+        var inviteCode: String? = null
+
         @JvmStatic
         fun newInstance() = HomeAllZapListFragment()
         const val TAG = "HomeAllZapListFragment"
+        val dynamicLinkSuccessListener =
+            OnSuccessListener<PendingDynamicLinkData> { pendingDynamicLinkData ->
+                val deepLink = pendingDynamicLinkData.link
+                handleDeeplinkURL(deepLink.toString())
+            }
+
+        private fun handleDeeplinkURL(deepLink: String) {
+            if (deepLink.contains("club")) {
+                inviteCode = deepLink.replace("https://clubs.turnip.gg/", "")
+            }
+        }
     }
 
     override fun onLoginStateChanged() {

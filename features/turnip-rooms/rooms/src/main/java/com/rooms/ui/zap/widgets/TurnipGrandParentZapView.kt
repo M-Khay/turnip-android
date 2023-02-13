@@ -58,7 +58,7 @@ class TurnipGrandParentZapView @JvmOverloads constructor(
             .transform(CenterCrop(), RoundedCorners(48))
             .diskCacheStrategy(DiskCacheStrategy.ALL)
             .thumbnail(
-                Glide.with(context).load(zapDetails.fileThumbnailUrl)
+                Glide.with(context).load(originalZapDetails.fileThumbnailUrl)
                     .priority(Priority.IMMEDIATE)
                     .transform(
                         BlurTransformation(25),

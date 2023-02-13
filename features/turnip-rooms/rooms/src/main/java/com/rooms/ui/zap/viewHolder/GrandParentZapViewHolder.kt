@@ -48,11 +48,11 @@ class GrandParentZapViewHolder(
     }
 
     override fun setEmojiReaction(
-        zapReactions: ZapReactions,
+        reactionList: ZapReactions,
         zapReactionClickListener: OnItemClickListener<String>,
         zapReactionLongClickListener: OnItemLongClickListener<String>,
         zapReactionCountClickListener: View.OnClickListener,
-        zapUserReactionCountClickListener: OnItemClickListener<String>
+        zapUserReactionClickListener: OnItemClickListener<String>
 
     ) {
     }

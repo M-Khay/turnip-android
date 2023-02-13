@@ -264,7 +264,6 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
 
 
-
     private fun checkForAnnouncements() {
         val announcement = RoomRemoteConfigHelper.getString(KEY_ROOM_ANNOUNCEMENT)
         val announcementTitle = RoomRemoteConfigHelper.getString(KEY_ROOM_ANNOUNCEMENT_TITLE)

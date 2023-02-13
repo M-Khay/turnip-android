@@ -257,7 +257,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         super.onDestroy()
         pageViewTimeStamp?.let {
             ScreenViewEventsLogger(baseContext).trackPageViewDuration(
-                eventName =  "creation_page",
+                eventName =  "view_creation_page",
                 startTime = pageViewTimeStamp,
                 AuthPrefsUtil.getPrimaryClubId(),
                 AuthPrefsUtil.getUserId()

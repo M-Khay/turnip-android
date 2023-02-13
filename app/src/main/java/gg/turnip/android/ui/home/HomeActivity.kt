@@ -6,6 +6,7 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.content.res.Configuration
 import android.net.ConnectivityManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -70,6 +71,7 @@ import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.activity_main.*
+import kotlinx.android.synthetic.main.activity_main.viewPager
 import kotlinx.android.synthetic.main.login_zap_feed_view.*
 import okhttp3.ResponseBody
 import org.json.JSONObject
@@ -169,7 +171,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
     }
 
     private fun setupViewPager() {
-        if (fragmentsAdapter == null) {
+        if(fragmentsAdapter==null) {
             fragmentsAdapter = HomeActivityAdapter(this)
             viewPager.adapter = fragmentsAdapter
             viewPager.isUserInputEnabled = false
@@ -221,6 +223,8 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
 
     }
 
+
+
     private fun trackClickZapFriendsFeed() {
         val properties = listOf(
             Property("profile", AuthPrefsUtil.getProfileId()),
@@ -237,7 +241,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         val properties = listOf<Property>(
             Property("profile", AuthPrefsUtil.getProfileId()),
             Property("user", AuthPrefsUtil.getUserId()),
-        )
+            )
         val mixPanelTrackerProperties = JSONObject()
         mixPanelTrackerProperties.put("profile", AuthPrefsUtil.getProfileId())
         mixPanelTrackerProperties.put("user", AuthPrefsUtil.getUserId())
@@ -397,11 +401,11 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                 meData?.let {
                     hideShowLoader(false)
                     saveMeResponse(meData)
-                    if (meData.data.phoneNumberRequired) {
-                        showEnterPhoneNumberScreen(
-                            meData.data.profilePicUrl, meData.data.name
-                        )
-                    }
+                if(meData.data.phoneNumberRequired){
+                    showEnterPhoneNumberScreen(
+                        meData.data.profilePicUrl,meData.data.name
+                    )
+                }
                     App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
                     App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
                     updateUserIdOnMixpanel()
@@ -543,7 +547,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
             homeIntent.data = activity.intent.data
             return homeIntent
         }
-
     }
 
     private val dynamicLinkSuccessCallback =

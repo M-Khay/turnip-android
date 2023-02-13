@@ -97,4 +97,14 @@
         android:layout_marginTop="@dimen/sixteen_dp"
         android:minHeight="500dp"/>
 
+    <ProgressBar
+        android:id="@+id/progress"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/imagesRecyclerView"
+        app:layout_constraintBottom_toBottomOf="@id/imagesRecyclerView"
+        android:visibility="gone"/>
+
 </androidx.constraintlayout.widget.ConstraintLayout>

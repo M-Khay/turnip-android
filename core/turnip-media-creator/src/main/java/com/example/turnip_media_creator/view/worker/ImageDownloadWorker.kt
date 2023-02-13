@@ -11,7 +11,6 @@ import androidx.core.app.NotificationCompat
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
-import androidx.work.workDataOf
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.network.ApiClient
 import com.example.turnip_media_creator.network.ResponseHandler
@@ -56,6 +55,7 @@ class ImageDownloadWorker(
         result = scope.async {
             downloadAndSaveImage(url ?: "",tag)
         }
+        result?.await()
         return Result.success()
     }
 
@@ -93,7 +93,6 @@ class ImageDownloadWorker(
                     appContext
                 )?.let {
                     saveImageToDevice(it, extension,tag)
-                    setProgress(workDataOf(ARG_WORK_TYPE to "image",ARG_PROGRESS to 100))
                 }
             } catch (e: java.lang.Exception) {
                 Log.d("Exception ", "${e.printStackTrace()}")

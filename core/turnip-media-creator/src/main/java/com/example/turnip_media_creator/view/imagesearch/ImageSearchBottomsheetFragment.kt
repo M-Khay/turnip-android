@@ -141,6 +141,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
     }
 
     private fun downloadImage(data: SearchImageItem) {
+        progress.visibility = View.VISIBLE
         val workManager = WorkManager.getInstance(requireContext())
         val workManagerData: Data.Builder = Data.Builder()
         workManagerData.putString("url", data.contentUrl)
@@ -152,16 +153,15 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
 
         workManager.getWorkInfoByIdLiveData(workRequest.id)
             .observe(this.viewLifecycleOwner) { workInfo: WorkInfo? ->
-                val progress = workInfo?.progress
-                val value = progress?.getInt(ImageDownloadWorker.ARG_PROGRESS, 0)
-                Log.d(TAG, "downloadImage: $workInfo")
-                if (value == 100 ) {
+                if (workInfo?.state ==WorkInfo.State.SUCCEEDED ) {
                     if (requireActivity() is MediaCreatorActivity) {
                         getImagePathForDownload(data.imageId)?.toUri().let {
                             (requireActivity() as MediaCreatorActivity).onImageSelected(it)
                             dismiss()
                         }
                     }
+                } else if (workInfo?.state == WorkInfo.State.FAILED) {
+                    progress.visibility = View.GONE
                 }
             }
     }

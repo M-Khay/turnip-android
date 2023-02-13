@@ -11,10 +11,15 @@ import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
 import gg.turnip.auth.util.AuthUtils
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
+import okhttp3.ResponseBody
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Call
+import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.http.GET
+import retrofit2.http.Streaming
+import retrofit2.http.Url
 import java.util.concurrent.TimeUnit
 
 class ApiClient(val context: Context) {
@@ -93,5 +98,8 @@ class ApiClient(val context: Context) {
     }
 
     suspend fun getSearchResultForImage(search : String, limit : Int, offset : Int) = apiService.getSearchResultForImage(search,limit,offset)
+
+    suspend fun downloadFile(fileUrl: String) = apiService.downloadFile(fileUrl)
+
 
 }

@@ -339,7 +339,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         }
     }
 
-    private fun onImageSelected(selectedImageUri: Uri?) {
+    fun onImageSelected(selectedImageUri: Uri?) {
 //        val originalBitmap: Bitmap = getBitmapFromUri(selectedImageUri!!)
 //        val scaledBitmap = scalePreserveRatio(originalBitmap, 768, 1024)
 //        val scaledFile = bitmapToFile(scaledBitmap!!, this)

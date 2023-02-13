@@ -3,14 +3,19 @@ package com.example.turnip_media_creator.view.imagesearch
 import android.app.Activity
 import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
+import androidx.core.net.toUri
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.work.Data
+import androidx.work.OneTimeWorkRequest
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.network.Failed
 import com.example.turnip_media_creator.network.LiveEvent
@@ -18,6 +23,10 @@ import com.example.turnip_media_creator.network.Loading
 import com.example.turnip_media_creator.network.Success
 import com.example.turnip_media_creator.network.data.ImageSearchResponse
 import com.example.turnip_media_creator.network.data.SearchImageItem
+import com.example.turnip_media_creator.view.AssetUtil.getImagePathForDownload
+import com.example.turnip_media_creator.view.ItemClickListener
+import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
+import com.example.turnip_media_creator.view.worker.ImageDownloadWorker
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import kotlinx.android.synthetic.main.bottomsheet_image_search.*
 import kotlinx.coroutines.flow.debounce
@@ -123,8 +132,38 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
 
         imagesRecyclerView.layoutManager =
             GridLayoutManager(requireContext(), 3)
-        adapter = ImageSearchAdapter(requireContext(),mutableListOf())
+        adapter = ImageSearchAdapter(requireContext(), mutableListOf(), object : ItemClickListener<SearchImageItem> {
+            override fun onItemClick(data: SearchImageItem) {
+                downloadImage(data)
+            }
+        })
         imagesRecyclerView.adapter = adapter
+    }
+
+    private fun downloadImage(data: SearchImageItem) {
+        val workManager = WorkManager.getInstance(requireContext())
+        val workManagerData: Data.Builder = Data.Builder()
+        workManagerData.putString("url", data.contentUrl)
+        workManagerData.putString("tag", data.imageId)
+        val workRequest = OneTimeWorkRequest.Builder(ImageDownloadWorker::class.java)
+            .setInputData(workManagerData.build())
+            .build()
+        workManager.enqueue(workRequest)
+
+        workManager.getWorkInfoByIdLiveData(workRequest.id)
+            .observe(this.viewLifecycleOwner) { workInfo: WorkInfo? ->
+                val progress = workInfo?.progress
+                val value = progress?.getInt(ImageDownloadWorker.ARG_PROGRESS, 0)
+                Log.d(TAG, "downloadImage: $workInfo")
+                if (value == 100 ) {
+                    if (requireActivity() is MediaCreatorActivity) {
+                        getImagePathForDownload(data.imageId)?.toUri().let {
+                            (requireActivity() as MediaCreatorActivity).onImageSelected(it)
+                            dismiss()
+                        }
+                    }
+                }
+            }
     }
 
     companion object {

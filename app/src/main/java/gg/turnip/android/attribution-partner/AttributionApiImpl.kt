@@ -38,7 +38,20 @@ class AttributionApiImpl(private val appContext: Context) : AttributionApi {
             ) { pendingDynamicLinkData ->
                 if (pendingDynamicLinkData != null) {
                     val deepLink = pendingDynamicLinkData.link
-                    if ((deepLink.toString()
+
+                    if (deepLink.toString()
+                            .contains(Constants.CLUB_DEEP_LINK_HOST)
+                        && UserUtil.hasZapFeatureFlagEnabled()
+                    ) {
+                        App.getAPI(TurnipZapApi::class.java)
+                            ?.getFirebaseDynamicLickSuccessListener()?.onSuccess(
+                                pendingDynamicLinkData
+                            )
+                        // since zaps are on first tab,
+                        // and if deeplink contains clubs/profile link then first tab should be selected.
+                        App.getAPI(AppApi::class.java)
+                            ?.shouldOverrideSelectedTabTo(HomeActivityAdapter.TabName.ZAP_FRIEND_FEED.value)
+                    } else if ((deepLink.toString()
                             .contains(Constants.ROOM_DEEP_LINK_HOST) || deepLink.toString()
                             .contains(Constants.CLUB_DEEP_LINK_HOST))
                         && UserUtil.hasRoomFeatureFlagEnabled()
@@ -51,22 +64,9 @@ class AttributionApiImpl(private val appContext: Context) : AttributionApi {
                         // and if deeplink contains rooms or clubs link then third tab should be selected.
                         App.getAPI(AppApi::class.java)
                             ?.shouldOverrideSelectedTabTo(HomeActivityAdapter.TabName.ROOM.value)
-                    } else if(deepLink.toString()
-                            .contains(Constants.CLUB_DEEP_LINK_HOST)
-                        && UserUtil.hasZapFeatureFlagEnabled())
-                    {
-                        App.getAPI(TurnipZapApi::class.java)
-                            ?.getFirebaseDynamicLickSuccessListener()?.onSuccess(
-                                pendingDynamicLinkData
-                            )
-                        // since zaps are on first tab,
-                        // and if deeplink contains clubs/profile link then first tab should be selected.
-                        App.getAPI(AppApi::class.java)
-                            ?.shouldOverrideSelectedTabTo(HomeActivityAdapter.TabName.ZAP_FRIEND_FEED.value)
                     } else if (
                         deepLink.toString().contains(Constants.ATTRIBUTION_DEEP_LINK_HOST)
                     ) {
-
                         attributionFirebaseDynamicLinkListener.onSuccess(pendingDynamicLinkData)
                     }
                 }

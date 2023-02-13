@@ -205,7 +205,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             )
         }
 
-
         empty_ghost_view_cta.setOnClickListener {
             CreateNewRoomDialogFragment.newInstance(
                 true,
@@ -218,6 +217,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 childFragmentManager, tag
             )
         }
+
         setting.setOnClickListener {
             clubDetails?.let {
                 ClubOptionsDialog.newInstance(
@@ -408,7 +408,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                         Toast.makeText(requireContext(), getString(messageId), Toast.LENGTH_SHORT)
                             .show()
                     }
-
                 }
                 else -> {
 
@@ -637,15 +636,16 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun setupFragments() {
         clubDetailsFragmentList.clear()
+        if (Prefs.getBoolean(FEATURE_ZAPS)) {
+            clubDetailsFragmentList.add(AllZapListFragment.newInstance())
+            zapsListTitle.visibility = View.VISIBLE
+        }
+
         if (Prefs.getBoolean(FEATURE_ROOMS)) {
             clubDetailsFragmentList.add(ClubRoomsListFragment.newInstance())
             roomsListTitle.visibility = View.VISIBLE
         }
 
-        if (Prefs.getBoolean(FEATURE_ZAPS)) {
-            clubDetailsFragmentList.add(AllZapListFragment.newInstance())
-            zapsListTitle.visibility = View.VISIBLE
-        }
         if (clubDetails?.about?.banners?.isNotEmpty() == true) {
             clubDetailsFragmentList.add(SneakPeakFragment.newInstance())
             sneakPeakTitle.text = clubDetails?.about?.title
@@ -711,10 +711,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun setupNavigatonHeaderWithViewPager() {
-        roomsListTitle.setOnClickListener {
+        zapsListTitle.setOnClickListener {
             clubViewPager.currentItem = 0
         }
-        zapsListTitle.setOnClickListener {
+        roomsListTitle.setOnClickListener {
             clubViewPager.currentItem = 1
         }
         sneakPeakTitle.setOnClickListener {
@@ -724,8 +724,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             clubViewPager.currentItem = 3
         }
 
-        headerList.add(roomsListTitle)
         headerList.add(zapsListTitle)
+        headerList.add(roomsListTitle)
         headerList.add(sneakPeakTitle)
         headerList.add(leaderboardTitle)
     }

@@ -180,21 +180,32 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
 
     private fun updateTabsVisibility() {
         setupViewPager()
+
+        val hasStreamAccess =  Prefs.getBoolean(FEATURE_STREAMER)
+        bottomNavigationMenu.menu.findItem(R.id.navigation_streamer).isVisible =
+            hasStreamAccess
+        if(hasStreamAccess){
+            bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
+        }
+
+        val hasRoomAccess =  Prefs.getBoolean(FEATURE_ROOMS)
+        bottomNavigationMenu.menu.findItem(R.id.navigation_room).isVisible =
+            hasRoomAccess
+        if(hasRoomAccess){
+            bottomNavigationMenu.selectedItemId = R.id.navigation_room
+        }
+
         if (Prefs.getBoolean(FEATURE_ZAPS).not()) {
             bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = false
             bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = false
             bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = false
-            bottomNavigationMenu.selectedItemId = R.id.navigation_room
         } else {
             bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = true
             bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = true
             bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = true
             bottomNavigationMenu.selectedItemId = R.id.navigation_zap
         }
-        bottomNavigationMenu.menu.findItem(R.id.navigation_room).isVisible =
-            Prefs.getBoolean(FEATURE_ROOMS)
-        bottomNavigationMenu.menu.findItem(R.id.navigation_streamer).isVisible =
-            Prefs.getBoolean(FEATURE_STREAMER)
+
         if (AuthPrefsUtil.isUserTokenPresent()) {
             bottomNavigationMenu.background =
                 resources.getDrawable(R.drawable.background_bottom_navigation_view)

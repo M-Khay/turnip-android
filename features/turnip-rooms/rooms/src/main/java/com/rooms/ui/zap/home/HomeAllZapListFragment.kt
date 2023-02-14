@@ -170,9 +170,12 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 //        }, 3000)
         //forceRefresh = true
         if (getFeedType() == ZapFeedType.HOME) {
-            zapList?.add(0,postedZap)
-            rvZaps.scrollToPosition(0)
-            adapter?.onZapUploaded(postedZap)
+            val zapPresent = zapList?.firstOrNull { it._id == postedZap._id }
+            if (zapPresent == null) {
+                zapList?.add(0, postedZap)
+                rvZaps.scrollToPosition(0)
+                adapter?.onZapUploaded(postedZap)
+            }
         }
 
     }

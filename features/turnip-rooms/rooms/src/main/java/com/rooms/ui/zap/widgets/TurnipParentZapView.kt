@@ -34,6 +34,8 @@ import com.rooms.util.DateTimeUtil
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import com.rooms.util.ZapReactionUtil
+import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.AuthUtils
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.utils.Constants
@@ -116,11 +118,11 @@ class TurnipParentZapView @JvmOverloads constructor(
         Glide.with(context).load(parentZapDetails.userProfilePic)
             .circleCrop()
             .into(binding.userImage)
-        if (zapDetails.userId == Prefs.getString(Constants.USER_ID))
-            binding.zapOptions.visibility = View.VISIBLE
-        else {
-            binding.zapOptions.visibility = View.GONE
-        }
+//        if (zapDetails.profileId == AuthPrefsUtil.getPrimaryClubId())
+//            binding.zapOptions.visibility = View.VISIBLE
+//        else {
+//            binding.zapOptions.visibility = View.GONE
+//        }
         binding.zapBackCount.visibility = View.GONE
         binding.zapHeader.zapHeaderbackgroundGradientDrawable(Color.parseColor(zapDetails.dominantDarkColor),Color.parseColor(zapDetails.baseGradientColor))
         binding.zapContainer.zapContainerbackgroundGradientDrawable(Color.parseColor(zapDetails.dominantColor),Color.parseColor(zapDetails.baseGradientColor))
@@ -145,7 +147,7 @@ class TurnipParentZapView @JvmOverloads constructor(
             binding.zapBack.visibility = View.VISIBLE
             binding.deletedZapView.visibility = View.GONE
             binding.deleteZapContainer.visibility = View.GONE
-            if (zapDetails.userId == Prefs.getString(Constants.USER_ID)) {
+            if (zapDetails.profileId == AuthPrefsUtil.getPrimaryClubId()) {
                 binding.zapOptions.visibility = View.VISIBLE
             } else {
                 binding.zapOptions.visibility = View.GONE

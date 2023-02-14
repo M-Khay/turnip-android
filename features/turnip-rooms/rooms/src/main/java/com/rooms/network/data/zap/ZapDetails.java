@@ -9,6 +9,7 @@ public class ZapDetails extends BaseZapDetails {
     public String fileThumbnailUrl;
     @Nullable public Integer zapBackCount;
     public String userId;
+    public String profileId;
     public String createdAt;
     public String updatedAt;
     public Long timestamp;

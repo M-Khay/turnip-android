@@ -36,8 +36,6 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
      val _meResponse: MutableLiveData<StatefulResult<LiveEvent<MeResponse>>> = MutableLiveData()
     val meResponse: LiveData<StatefulResult<LiveEvent<MeResponse>>> get() = _meResponse
     var meDataSaved = MutableLiveData<Boolean?>()
-    val userLocationServiceResponse: MutableLiveData<StatefulResult<UserLocationFromIPResponse>> = MutableLiveData()
-     val USER_LOCATION_REQUEST_QUERY = "http://ip-api.com/json/?fields=country,city,status,region,continent,proxy,query,asname,countryCode"
 
     fun syncGoogleAccessToken(token: String,createAccountIfNotExist: Boolean = true , activity: Activity) {
         scope.launch(ApiConstant.context) {
@@ -87,11 +85,5 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun getUserLocationUsingIPService( context : Context ){
-        scope.launch(ApiConstant.context) {
-            StatefulResponseHandler(userLocationServiceResponse) {
-                homeRepository.getUserLocationUsingIPService(USER_LOCATION_REQUEST_QUERY)
-            }.handleResponse(context)
-        }
-    }
+
 }

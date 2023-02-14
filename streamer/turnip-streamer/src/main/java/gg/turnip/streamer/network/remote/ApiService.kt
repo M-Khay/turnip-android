@@ -5,10 +5,8 @@ import gg.turnip.streamer.network.data.*
 import gg.turnip.streamer.network.data.kyc.EarningsResponse
 import gg.turnip.streamer.network.data.kyc.KYCDetailsResponse
 import gg.turnip.streamer.network.data.kyc.KYCMetaData
-import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
 import gg.turnip.streamer.network.data.recording.CreateRecordingRequest
-import gg.turnip.streamer.network.data.recording.CreateRecordingRequestData
 import gg.turnip.streamer.network.data.recording.CreateRecordingResponse
 import gg.turnip.streamer.network.data.stream.StreamHomeResponse
 import gg.turnip.streamer.network.data.thumbnail.GetThumbnailInfoResponse
@@ -129,8 +127,8 @@ interface ApiService {
     @GET(ApiConstant.USER_EARNINGS)
     suspend fun getEarnings(): Response<EarningsResponse>
 
-    @PUT(ApiConstant.UPDATE_USER)
-    suspend fun updateUser(@Body updateUserRequest: UpdateUserRequest): Response<StreamMeDataResponse>
+    @PUT(ApiConstant.EDIT_USER)
+    suspend fun editUser(@Body updateUserRequest: UpdateUserRequest): Response<StreamMeDataResponse>
 
     @POST(ApiConstant.CUSTOM_RTMP)
     suspend fun updateCustomRTMP(@Body data: CustomRTMPRequestBody): Response<StreamMeDataResponse>

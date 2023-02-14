@@ -1,7 +1,6 @@
 package gg.turnip.android.ui.onBoarding
 
 import android.Manifest
-import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -30,7 +29,7 @@ import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
-import gg.turnip.streamer.ui.user.EditProfileViewModel
+import gg.turnip.streamer.ui.user.EditUserDetailsViewModel
 import gg.turnip.streamer.utils.ImageUtil
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.fragment_add_profile_picture.*
@@ -39,7 +38,7 @@ import java.io.File
 import kotlin.random.Random
 
 class AddProfilePictureFragment : Fragment() {
-    val editProfileViewModel: EditProfileViewModel by viewModels()
+    val editUserDetailsViewModel: EditUserDetailsViewModel by viewModels()
 
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
     private var imagePickerLauncher: ImagePickerLauncher? = null
@@ -137,7 +136,7 @@ class AddProfilePictureFragment : Fragment() {
                         val selectedProfilePic = File(selectedImage?.path)
                         userOnboardingViewModel.uploadedImageUrl =
                             it.data?.data?.uploadUrl?.split("?")?.get(0)
-                        editProfileViewModel.uploadProfileImage(
+                        editUserDetailsViewModel.uploadProfileImage(
                             it.data?.data?.uploadUrl,
                             selectedProfilePic
                         )
@@ -153,7 +152,7 @@ class AddProfilePictureFragment : Fragment() {
 
         }
 
-        editProfileViewModel.imageUploadResult.observe(viewLifecycleOwner) {
+        editUserDetailsViewModel.imageUploadResult.observe(viewLifecycleOwner) {
             if (it) {
                 newProfilePicUrl = userOnboardingViewModel.uploadedImageUrl
                 newProfilePicUrl?.let { userOnboardingViewModel.setSelectedProfileImage(it) }

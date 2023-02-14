@@ -14,15 +14,12 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
-import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
-import gg.turnip.realtime.firebaseDatabase.data.MessageStatus
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.network.data.UpdateUserRequest
@@ -32,14 +29,13 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.ui.streamSetup.gameSelect.MeData
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
-import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.bottomSheet.ThumbnailChangeRemoveBottomSheet
 import gg.turnip.streamer.utils.*
 import kotlinx.android.synthetic.main.fragment_edit_profile.*
 import java.io.File
 
-class EditProfileFragment : BaseNavFragment() {
+class EditUserDetailsFragment : BaseNavFragment() {
 
-    val editProfileViewModel: EditProfileViewModel by viewModels()
+    val editUserDetailsViewModel: EditUserDetailsViewModel by viewModels()
     private var imagePickerLauncher: ImagePickerLauncher? = null
     private var newProfilePicUrl :String?= null
 
@@ -51,7 +47,7 @@ class EditProfileFragment : BaseNavFragment() {
             selectedImage = firstImage
             loading_view.visibility = View.VISIBLE
             ImageUtil.getRequestBodyForUpload(requireContext(), selectedImage?.uri,"profilePic")?.let {
-                editProfileViewModel.getProfileImageUploadUrl(it)
+                editUserDetailsViewModel.getProfileImageUploadUrl(it)
             }
 
         }
@@ -73,15 +69,15 @@ class EditProfileFragment : BaseNavFragment() {
 
     private fun wireObservers() {
 
-        editProfileViewModel.uploadImageUrl.observe(viewLifecycleOwner) {
+        editUserDetailsViewModel.uploadImageUrl.observe(viewLifecycleOwner) {
             val selectedProfilePic =  File(selectedImage?.path)
-            editProfileViewModel.uploadProfileImage(it.data?.uploadUrl,selectedProfilePic)
+            editUserDetailsViewModel.uploadProfileImage(it.data?.uploadUrl,selectedProfilePic)
 
         }
 
-        editProfileViewModel.imageUploadResult.observe(viewLifecycleOwner){
+        editUserDetailsViewModel.imageUploadResult.observe(viewLifecycleOwner){
             if(it){
-                newProfilePicUrl= editProfileViewModel.uploadImageUrl.value?.data?.uploadUrl
+                newProfilePicUrl= editUserDetailsViewModel.uploadImageUrl.value?.data?.uploadUrl
                 loading_view.visibility = View.GONE
 
                 Glide.with(requireContext()).load(newProfilePicUrl?.split("?")?.get(0))
@@ -92,7 +88,7 @@ class EditProfileFragment : BaseNavFragment() {
                     .into(ivProfilePic as ImageView)
             }
         }
-        editProfileViewModel.updatedUser.observe(viewLifecycleOwner, Observer {
+        editUserDetailsViewModel.editedUser.observe(viewLifecycleOwner, Observer {
             when (it) {
                 is Success<StreamMeDataResponse> -> {
                     updateUserDataInPrefs(it.data.data)
@@ -204,7 +200,7 @@ class EditProfileFragment : BaseNavFragment() {
                 }
             }
         }
-        editProfileViewModel.updateUserProfile(UpdateUserRequest(firstName, lastName,newProfilePicUrl?.split("?")?.get(0)))
+        editUserDetailsViewModel.editUser(UpdateUserRequest(firstName, lastName,newProfilePicUrl?.split("?")?.get(0)))
     }
 
 
@@ -224,7 +220,7 @@ class EditProfileFragment : BaseNavFragment() {
 
     companion object {
         @JvmStatic
-        fun newInstance() = EditProfileFragment()
+        fun newInstance() = EditUserDetailsFragment()
     }
 
     private fun ImageView.hideKeyboard(

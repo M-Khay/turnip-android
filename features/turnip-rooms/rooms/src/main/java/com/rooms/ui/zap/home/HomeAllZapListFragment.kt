@@ -123,7 +123,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             fixSwipeToRefresh(zap_list_swipe_container)
         }
         rvZaps.enforceSingleScrollDirection()
-        fetchZapForFeed()
+
+        if (adapter == null) {
+            fetchZapForFeed()
+        }
         initAdapter()
         handleInviteCode()
     }
@@ -146,19 +149,19 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 val list = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
                 Log.d(TAG, "initAdapter: LIST $list")
                 adapter = ZapListAdapter(getZapsList(),list,getFeedType().feedType)
+                adapter?.stateRestorationPolicy =
+                    RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
+                adapter?.setOnZapBackClickListener(zapBackClickListener)
+                adapter?.setViewOriginalZapListener(viewOriginalZapClickListener)
+                adapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
+                adapter?.setOnZapOptionsClickListener(viewZapOptionsClickListener)
+                adapter?.setOnZapDepthClickListener(viewZapDepthClickListener)
+                adapter?.setOnZapReactionClickListener(zapReactionClickListener)
+                adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
+                adapter?.setOpenProfileClickListener(openProfileClickListener)
+                adapter?.setZapPageChangeListener(zapPageChangeListener)
             }
             rvZaps.adapter = adapter
-            adapter?.stateRestorationPolicy =
-                RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
-            adapter?.setOnZapBackClickListener(zapBackClickListener)
-            adapter?.setViewOriginalZapListener(viewOriginalZapClickListener)
-            adapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
-            adapter?.setOnZapOptionsClickListener(viewZapOptionsClickListener)
-            adapter?.setOnZapDepthClickListener(viewZapDepthClickListener)
-            adapter?.setOnZapReactionClickListener(zapReactionClickListener)
-            adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
-            adapter?.setOpenProfileClickListener(openProfileClickListener)
-            adapter?.setZapPageChangeListener(zapPageChangeListener)
         }
     }
 

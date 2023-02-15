@@ -340,9 +340,9 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
 
     fun onImageSelected(selectedImageUri: Uri?) {
-//        val originalBitmap: Bitmap = getBitmapFromUri(selectedImageUri!!)
-//        val scaledBitmap = scalePreserveRatio(originalBitmap, 768, 1024)
-//        val scaledFile = bitmapToFile(scaledBitmap!!, this)
+        val originalBitmap: Bitmap = getBitmapFromUri(selectedImageUri!!)
+        val scaledBitmap = scalePreserveRatio(originalBitmap, 768, 1024)
+        val scaledFile = bitmapToFile(scaledBitmap!!, this)
 
 
         // Start imgly photo editor sdk.

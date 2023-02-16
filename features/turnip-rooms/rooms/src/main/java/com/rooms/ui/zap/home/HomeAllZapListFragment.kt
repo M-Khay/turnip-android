@@ -14,6 +14,7 @@ import android.widget.ImageView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.core.os.bundleOf
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
@@ -68,8 +69,6 @@ import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
 class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
-
-    val homeZapViewModel: HomeZapSharedViewModel by viewModels()
 
     private var rvZapLayoutManager: PreCachingLayoutManager? = null
 
@@ -475,7 +474,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                             forceRefresh
                         )
                         // only update these meta data if newly fetched zap list shown to user.
-                        if (zapListViewUpdated == true) {
+                        if (zapListViewUpdated == true && it.zaps != null) {
                             allZapListViewMode.setFetchedZapListMeta(
                                 it.zaps.size,
                                 it.nextToken,
@@ -499,12 +498,14 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             when (it) {
                 is Success<LiveEvent<ZapListForHome>> -> {
                     it.data.getContentIfNotHandled()?.let {
-                        adapter?.addNextPageZapList(it.data.zaps)
-                        allZapListViewMode.setFetchedZapListMeta(
-                            it.data.zaps.size,
-                            it.data.nextToken,
-                            it.data.feedId
-                        )
+                        if (it.data.zaps != null) {
+                            adapter?.addNextPageZapList(it.data.zaps)
+                            allZapListViewMode.setFetchedZapListMeta(
+                                it.data.zaps.size,
+                                it.data.nextToken,
+                                it.data.feedId
+                            )
+                        }
                     }
                     isLoadingMoreZaps = false
                 }
@@ -519,14 +520,14 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             }
         }
 
-        homeZapViewModel.zapReactionResponse.observe(viewLifecycleOwner) {
+        homeZapSharedViewModel.zapReactionResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ZapReactionResponse> -> {
                    adapter?.updateReactionOnZap(it.data.data)
                 }
             }
         }
-        homeZapViewModel.allReactionsOnZapResponse.observe(viewLifecycleOwner) {
+        homeZapSharedViewModel.allReactionsOnZapResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<AllReactionsOnZapResponse> -> {
                     val allUserReactions = ArrayList(it.data.data)
@@ -540,7 +541,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                                 userReactionValue: UsersZapReaction
                             ) {
                                 zapId?.let {
-                                    homeZapViewModel.deleteZapReaction(zapId)
+                                    homeZapSharedViewModel.deleteZapReaction(zapId)
                                 }
                             }
 
@@ -548,7 +549,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                                 openProfile(profileId)
                             }
                         }).show(childFragmentManager, tag)
-                    homeZapViewModel._allReactionsOnZapResponse.value = null
+                    homeZapSharedViewModel._allReactionsOnZapResponse.value = null
                     selectedZapId = null
                 }
             }
@@ -666,9 +667,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                         xPosition,
                         chainLength
                     )
-                    homeZapViewModel.postZapReaction(data._id, reaction.id,reaction.thumbnailUrl)
+                    homeZapSharedViewModel.postZapReaction(data._id, reaction.id,reaction.thumbnailUrl)
                 } else {
-                    homeZapViewModel.deleteZapReaction(data._id)
+                    homeZapSharedViewModel.deleteZapReaction(data._id)
                 }
             } else {
                 initiateLogin(false)
@@ -689,7 +690,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             // remove this selectedZapId and rather get this in the api response
             if (AuthUtils.isUserLoggedIn()) {
                 selectedZapId = data._id
-                homeZapViewModel.getAllReactionsOnZap(data._id)
+                homeZapSharedViewModel.getAllReactionsOnZap(data._id)
                 val feedtype = getFeedType()
                 zapEventTrackerHelper?.trackClickViewZapReaction(
                     data,

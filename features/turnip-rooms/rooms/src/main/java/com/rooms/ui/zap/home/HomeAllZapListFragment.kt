@@ -470,7 +470,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     val getZapListData = it.data.getContentIfNotHandled()?.data
                     getZapListData?.let {
                         zapList = it.zaps
-                        val zapListViewUpdated = (rvZaps.adapter as ZapListAdapter?)?.setFreshZapList(
+                        val zapListViewUpdated = adapter?.setFreshZapList(
                             getZapsList() ,
                             forceRefresh
                         )
@@ -499,7 +499,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             when (it) {
                 is Success<LiveEvent<ZapListForHome>> -> {
                     it.data.getContentIfNotHandled()?.let {
-                        (rvZaps.adapter as ZapListAdapter).addNextPageZapList(it.data.zaps)
+                        adapter?.addNextPageZapList(it.data.zaps)
                         allZapListViewMode.setFetchedZapListMeta(
                             it.data.zaps.size,
                             it.data.nextToken,
@@ -522,7 +522,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         homeZapViewModel.zapReactionResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ZapReactionResponse> -> {
-                    (rvZaps.adapter as ZapListAdapter).updateReactionOnZap(it.data.data)
+                   adapter?.updateReactionOnZap(it.data.data)
                 }
             }
         }

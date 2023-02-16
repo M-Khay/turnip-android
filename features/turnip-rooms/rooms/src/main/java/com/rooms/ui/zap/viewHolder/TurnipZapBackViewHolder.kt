@@ -109,7 +109,7 @@ class TurnipZapBackViewHolder(
         }
         emojiReactionListView?.setEmojiReactionLongClickListener(zapReactionLongClickListener)
         emojiReactionListView?.setReactionViewType(EmojiReactionListAdapter.VIEW_ZAP_EMOJI_REACTION)
-        rootView.zapBackViewPager.currentItem = lastSelectedItem
+        //rootView.zapBackViewPager.currentItem = lastSelectedItem
 
         rootView.zapBackViewPager.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
 
@@ -127,22 +127,21 @@ class TurnipZapBackViewHolder(
                     zapBackDetails?.let {
                         pageChangeClickListener?.onZapFocusChanged(positionInView,position,it,rootView.pagerAdapter!!.count)
                     }
+                    emojiReactionListView?.setReactionList(zapBackDetails?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
+
                 } else if (zapBackDetails?.parents != null && (position <= (zapBackDetails!!.parents?.size
                         ?: 0))
                 ) {
-                    zapBackDetails?.parents?.get(position-1)?.let {
+                    var finalPosition = position - 1
+
+                    zapBackDetails?.parents?.get(finalPosition)?.let {
                         pageChangeClickListener?.onZapFocusChanged(positionInView,position,it,rootView.pagerAdapter!!.count)
                     }
+                    emojiReactionListView?.setReactionList(zapBackDetails?.parents?.get(finalPosition)?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
+
                 }
                 //fire event then change item
                 lastSelectedItem = position
-                if(position==0){
-                    emojiReactionListView?.setReactionList(zapBackDetails?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
-                }else{
-                    var finalPosition = position - 1
-                    emojiReactionListView?.setReactionList(zapBackDetails?.parents?.get(finalPosition)?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
-                }
-
             }
 
             override fun onPageScrollStateChanged(state: Int) {

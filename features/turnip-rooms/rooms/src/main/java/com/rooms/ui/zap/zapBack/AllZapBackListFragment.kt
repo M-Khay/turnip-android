@@ -33,7 +33,7 @@ class AllZapBackListFragment : BaseZapFragment() {
     val allZapBackListViewModel: AllZapBackListViewModel by viewModels({ requireParentFragment() })
     val arguments: AllZapBackListFragmentArgs by navArgs()
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
-
+    var adapter : ZapListAdapter?  = null
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -58,15 +58,15 @@ class AllZapBackListFragment : BaseZapFragment() {
             rvZaps.layoutManager =
                 PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
             val list = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
-            val adapter = ZapListAdapter(mutableListOf(),list, ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType)
+            adapter = ZapListAdapter(mutableListOf(),list, ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType)
             rvZaps.adapter = adapter
-            adapter.setOnZapBackClickListener(zapBackClickListener)
-            adapter.setViewOriginalZapListener(viewOriginalZapClickListener)
-            adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
-            adapter.setOnZapOptionsClickListener(viewZapOptionsClickListener)
-            adapter.setOnZapReactionClickListener(zapReactionClickListener)
-            adapter.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
-            adapter.setOpenProfileClickListener(openProfileClickListener)
+            adapter?.setOnZapBackClickListener(zapBackClickListener)
+            adapter?.setViewOriginalZapListener(viewOriginalZapClickListener)
+            adapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
+            adapter?.setOnZapOptionsClickListener(viewZapOptionsClickListener)
+            adapter?.setOnZapReactionClickListener(zapReactionClickListener)
+            adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
+            adapter?.setOpenProfileClickListener(openProfileClickListener)
         }
 
     }
@@ -128,7 +128,7 @@ class AllZapBackListFragment : BaseZapFragment() {
 
                         allZapBackList.add(originalZapDetails)
                     }
-                    (rvZaps.adapter as ZapListAdapter?)?.setFreshZapList(allZapBackList, forceRefresh)
+                    adapter?.setFreshZapList(allZapBackList, forceRefresh)
 
                 }
             }
@@ -144,7 +144,7 @@ class AllZapBackListFragment : BaseZapFragment() {
         homeZapSharedViewModel.zapReactionResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ZapReactionResponse> -> {
-                    (rvZaps.adapter as ZapListAdapter).updateZap(it.data.data)
+                    adapter?.updateZap(it.data.data)
                 }
             }
         }

@@ -146,7 +146,9 @@ open class BaseZapFragment : BaseNavFragment() {
                 workManager.enqueue(workRequest)
                 Log.d("ZapReactionWorker", "enqueued: ${it.url}")
             }
-            reloadFeedOnReaction(reactions)
+            if (toDownloadReactions.size > 0) {
+                reloadFeedOnReaction(reactions)
+            }
         }
 
     }

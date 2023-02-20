@@ -198,7 +198,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
 
                         allZapBackList.add(originalZapDetails)
                     }
-                    (rvZaps.adapter as ZapListAdapter?)?.setFreshZapList(allZapBackList, forceRefresh)
+                    adapter?.setFreshZapList(allZapBackList, forceRefresh)
                     forceRefresh = false
                     rvZaps.smoothScrollBy(0, 5)
                 }
@@ -215,7 +215,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         homeZapSharedViewModel.zapReactionResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ZapReactionResponse> -> {
-                    (rvZaps.adapter as ZapListAdapter).updateReactionOnZap(it.data.data)
+                    adapter?.updateReactionOnZap(it.data.data)
                 }
             }
         }

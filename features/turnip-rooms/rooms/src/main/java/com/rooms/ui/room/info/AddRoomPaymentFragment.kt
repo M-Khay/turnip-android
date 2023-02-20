@@ -20,7 +20,7 @@ import com.rooms.ui.room.info.adapter.RegistrationItemClickListener
 import com.rooms.util.AudioRoomCommonUtils.isOwner
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.utils.UserUtil
+import gg.turnip.auth.util.UserUtil
 import kotlinx.android.synthetic.main.fragment_add_room_payment.*
 import kotlinx.android.synthetic.main.fragment_add_room_payment.registration_closed_view
 import kotlinx.android.synthetic.main.registration_closed_view.view.*

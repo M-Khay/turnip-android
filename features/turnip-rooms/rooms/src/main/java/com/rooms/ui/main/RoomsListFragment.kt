@@ -263,25 +263,6 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     }
 
 
-    private fun initNotificationsView() {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.fetchNotificationsCount(AuthPrefsUtil.getPrimaryClubId(),AuthPrefsUtil.getUserId()) { snapshot ->
-            if (snapshot.isSuccessful) {
-                snapshot.result?.getValue(Int::class.java)?.let {
-                    ivNotifications.setImageDrawable(
-                        ResourcesCompat.getDrawable(
-                            resources,
-                            if (it > 0) R.drawable.ic_notifications_unread else R.drawable.ic_notifications,null
-                        )
-                    )
-                }
-
-            }
-        }
-        ivNotifications.setOnClickListener {
-            findNavController().navigate(R.id.action_roomsListFragment_to_inAppNotificationsFragment)
-        }
-    }
-
 
     private fun checkForAnnouncements() {
         val announcement = RoomRemoteConfigHelper.getString(KEY_ROOM_ANNOUNCEMENT)
@@ -816,7 +797,6 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         } else {
             setProfileIcon(null)
         }
-        initNotificationsView()
         logFeedViewEvent()
     }
 

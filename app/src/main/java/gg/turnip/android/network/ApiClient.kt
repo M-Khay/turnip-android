@@ -106,7 +106,6 @@ class ApiClient(context: Context) {
     suspend fun onboardUser(onboardUserRequest: OnboardUserRequest) = apiService.onboardUser(onboardUserRequest)
     suspend fun checkUserHandleAvailability(userNameToCheck: String) = apiService.checkUserHandleAvailability(userNameToCheck)
     suspend fun getUploadUrl(data : GetOverlayUrlRequestBody) = apiService.getUploadUrl(data.mimeType,data.size,data.reason)
-    suspend fun getUserLocationUsingIPService(serviceUrl : String) = apiService.getUserLocationUsingIPService(serviceUrl)
     suspend fun getOnboardingVersionForUser() = apiService.getOnboardingVersionForUser()
     suspend fun uploadImage(url: String, file: File): Response<ResponseBody> {
         val requestFile = RequestBody.create(MediaType.parse("application/octet-stream"), file);

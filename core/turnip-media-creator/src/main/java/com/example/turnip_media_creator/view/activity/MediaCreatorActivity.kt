@@ -27,6 +27,7 @@ import com.esafirm.imagepicker.features.*
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
+import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.AssetUtil.configureOverlay
 import com.example.turnip_media_creator.view.fragment.TurnipCustomStickersFragment
 import com.example.turnip_media_creator.view.getFilterPackWithoutFolders
@@ -340,13 +341,20 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
 
     fun onImageSelected(selectedImageUri: Uri?) {
-        val originalBitmap: Bitmap = getBitmapFromUri(selectedImageUri!!)
-        val scaledBitmap = scalePreserveRatio(originalBitmap, 768, 1024)
-        val scaledFile = bitmapToFile(scaledBitmap!!, this)
 
+        val originalBitmap: Bitmap = getBitmapFromUri(selectedImageUri!!)
+        val originalBitmapRotationRestored =
+            MediaUtil.rotateImageIfRequired(this, originalBitmap, selectedImageUri)
+        val scaledBitmap = MediaUtil.scaleImageWhilePreservingAspectRatio(
+            originalBitmapRotationRestored,
+            768,
+            1024,
+            this
+        )
+        val scaledFile = MediaUtil.bitmapToFile(scaledBitmap!!, this)
 
         // Start imgly photo editor sdk.
-        val settingsList = createPESDKSettingsList(selectedImageUri)
+        val settingsList = createPESDKSettingsList(scaledFile?.toUri())
         PhotoEditorBuilder(this)
             .setSettingsList(settingsList)
             .startActivityForResult(this, PESDK_RESULT_IMAGE_PROCESSED_RESULT)

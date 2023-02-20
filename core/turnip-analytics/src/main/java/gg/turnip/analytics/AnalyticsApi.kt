@@ -45,6 +45,8 @@ interface AnalyticsApi {
     fun setMixPanelUserProperty(userPropertyMap:Map<String,String?>)
     fun setMixPanelUserPropertyOnce(userPropertyMap:Map<String,String?>)
     fun trackOnMixpanel(event : String, properties : JSONObject)
+
+    fun optInMixpanel(optIn: Boolean,context: Context)
 }
 
 data class Trait(val key: String, val value: String)

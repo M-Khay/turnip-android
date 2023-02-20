@@ -28,13 +28,18 @@ import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.example.tunrip_mqtt.TurnipMqttAPI
+import com.google.android.gms.tasks.OnSuccessListener
+import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.rooms.appState.AppEventListener
 import com.rooms.appState.UserStateManager
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
+import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.network.data.zap.upload.ZapUploadStateResponse
+import com.rooms.ui.main.ClubSelected
+import com.rooms.ui.main.RoomsListFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.signInDialog.SignInDialogFragment
@@ -118,8 +123,19 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             fixSwipeToRefresh(zap_list_swipe_container)
         }
         rvZaps.enforceSingleScrollDirection()
-        fetchZapForFeed()
+
+        if (adapter == null) {
+            fetchZapForFeed()
+        }
         initAdapter()
+        handleInviteCode()
+    }
+
+    private fun handleInviteCode() {
+        inviteCode?.let {
+            allZapListViewMode.joinInvitedClub(it)
+            inviteCode = null
+        }
     }
 
     private fun logFeedViewEvent() {
@@ -133,19 +149,19 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 val list = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
                 Log.d(TAG, "initAdapter: LIST $list")
                 adapter = ZapListAdapter(getZapsList(),list,getFeedType().feedType)
+                adapter?.stateRestorationPolicy =
+                    RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
+                adapter?.setOnZapBackClickListener(zapBackClickListener)
+                adapter?.setViewOriginalZapListener(viewOriginalZapClickListener)
+                adapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
+                adapter?.setOnZapOptionsClickListener(viewZapOptionsClickListener)
+                adapter?.setOnZapDepthClickListener(viewZapDepthClickListener)
+                adapter?.setOnZapReactionClickListener(zapReactionClickListener)
+                adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
+                adapter?.setOpenProfileClickListener(openProfileClickListener)
+                adapter?.setZapPageChangeListener(zapPageChangeListener)
             }
             rvZaps.adapter = adapter
-            adapter?.stateRestorationPolicy =
-                RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
-            adapter?.setOnZapBackClickListener(zapBackClickListener)
-            adapter?.setViewOriginalZapListener(viewOriginalZapClickListener)
-            adapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
-            adapter?.setOnZapOptionsClickListener(viewZapOptionsClickListener)
-            adapter?.setOnZapDepthClickListener(viewZapDepthClickListener)
-            adapter?.setOnZapReactionClickListener(zapReactionClickListener)
-            adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
-            adapter?.setOpenProfileClickListener(openProfileClickListener)
-            adapter?.setZapPageChangeListener(zapPageChangeListener)
         }
     }
 
@@ -157,9 +173,12 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 //        }, 3000)
         //forceRefresh = true
         if (getFeedType() == ZapFeedType.HOME) {
-            zapList?.add(0,postedZap)
-            rvZaps.scrollToPosition(0)
-            adapter?.onZapUploaded(postedZap)
+            val zapPresent = zapList?.firstOrNull { it._id == postedZap._id }
+            if (zapPresent == null) {
+                zapList?.add(0, postedZap)
+                rvZaps.scrollToPosition(0)
+                adapter?.onZapUploaded(postedZap)
+            }
         }
 
     }
@@ -451,7 +470,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     val getZapListData = it.data.getContentIfNotHandled()?.data
                     getZapListData?.let {
                         zapList = it.zaps
-                        val zapListViewUpdated = (rvZaps.adapter as ZapListAdapter?)?.setFreshZapList(
+                        val zapListViewUpdated = adapter?.setFreshZapList(
                             getZapsList() ,
                             forceRefresh
                         )
@@ -480,7 +499,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             when (it) {
                 is Success<LiveEvent<ZapListForHome>> -> {
                     it.data.getContentIfNotHandled()?.let {
-                        (rvZaps.adapter as ZapListAdapter).addNextPageZapList(it.data.zaps)
+                        adapter?.addNextPageZapList(it.data.zaps)
                         allZapListViewMode.setFetchedZapListMeta(
                             it.data.zaps.size,
                             it.data.nextToken,
@@ -503,7 +522,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         homeZapViewModel.zapReactionResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ZapReactionResponse> -> {
-                    (rvZaps.adapter as ZapListAdapter).updateReactionOnZap(it.data.data)
+                   adapter?.updateReactionOnZap(it.data.data)
                 }
             }
         }
@@ -553,6 +572,16 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             } else if (data is Failed) {
                 //hiding the state
                 homeZapSharedViewModel.updateUploadState(null)
+            }
+        }
+
+        allZapListViewMode.joinClubDetails.observe(viewLifecycleOwner){state->
+            when(state){
+                is Success<ClubDetailsResponse>->{
+                    openClubDetails(state.data.data._id)
+                    allZapListViewMode._joinClubDetails.postValue(Failed(null, null, false))
+                }
+
             }
         }
 
@@ -754,9 +783,22 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     companion object {
+        var inviteCode: String? = null
+
         @JvmStatic
         fun newInstance() = HomeAllZapListFragment()
         const val TAG = "HomeAllZapListFragment"
+        val dynamicLinkSuccessListener =
+            OnSuccessListener<PendingDynamicLinkData> { pendingDynamicLinkData ->
+                val deepLink = pendingDynamicLinkData.link
+                handleDeeplinkURL(deepLink.toString())
+            }
+
+        private fun handleDeeplinkURL(deepLink: String) {
+            if (deepLink.contains("club")) {
+                inviteCode = deepLink.replace("https://clubs.turnip.gg/", "")
+            }
+        }
     }
 
     override fun onLoginStateChanged() {

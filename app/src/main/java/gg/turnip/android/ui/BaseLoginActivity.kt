@@ -6,11 +6,16 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.gson.Gson
 import com.rooms.network.remote.data.MeData
 import com.rooms.network.remote.data.MeResponse
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.home.HomeViewModel
 import gg.turnip.auth.helper.activity.SignInActivity
 import gg.turnip.auth.helper.activity.SignInActivity.Companion.CREATE_ACCOUNT_IF_NOT_EXIST
 import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.Constants.FEATURE_REGISTRATION
+import gg.turnip.auth.util.Constants.FEATURE_ROOMS
+import gg.turnip.auth.util.Constants.FEATURE_STREAMER
+import gg.turnip.auth.util.Constants.FEATURE_ZAPS
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
@@ -41,7 +46,6 @@ open class BaseLoginActivity : AppCompatActivity() {
             }
         }
     }
-
 
     private fun onFBAccessToken(token: String, createAccountIfNotExist: Boolean = true) {
         viewModel.syncFBAccessToken(token, createAccountIfNotExist, this)
@@ -102,21 +106,23 @@ open class BaseLoginActivity : AppCompatActivity() {
 
     fun saveFeatureFlags(featureFlags: FeatureFlags?) {
         Prefs.putBoolean(
-            Constants.FEATURE_REGISTRATION,
+            FEATURE_REGISTRATION,
             featureFlags?.registration ?: false
         )
         Prefs.putBoolean(
-            Constants.FEATURE_ZAPS,
+            FEATURE_ZAPS,
             featureFlags?.zaps ?: false
         )
         Prefs.putBoolean(
-            Constants.FEATURE_ROOMS,
+            FEATURE_ROOMS,
             featureFlags?.rooms ?: false
         )
         Prefs.putBoolean(
-            Constants.FEATURE_STREAMER,
+            FEATURE_STREAMER,
             featureFlags?.stream ?: false
         )
+
+        AnalyticsApiImpl.optInMixpanel(featureFlags?.zaps == true,this)
     }
 
 

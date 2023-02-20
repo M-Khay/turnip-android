@@ -240,7 +240,7 @@
         android:label="RecordingOngoingFragment" />
     <fragment
         android:id="@+id/editProfileFragment"
-        android:name="gg.turnip.streamer.ui.user.EditProfileFragment"
+        android:name="gg.turnip.streamer.ui.user.EditUserDetailsFragment"
         android:label="fragment_edit_profile"
         tools:layout="@layout/fragment_edit_profile" />
 

@@ -12,6 +12,7 @@ import androidx.core.net.toUri
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.StaggeredGridLayoutManager
 import androidx.work.Data
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkInfo
@@ -130,8 +131,12 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
             context?.getSystemService(Activity.INPUT_METHOD_SERVICE) as InputMethodManager
         inputMethodManager.showSoftInput(searchTextView, InputMethodManager.SHOW_IMPLICIT)
 
-        imagesRecyclerView.layoutManager =
-            GridLayoutManager(requireContext(), 3)
+        val layoutmanager =
+             StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL)
+        layoutmanager.gapStrategy = StaggeredGridLayoutManager.GAP_HANDLING_MOVE_ITEMS_BETWEEN_SPANS
+        imagesRecyclerView.layoutManager = layoutmanager
+        imagesRecyclerView.setHasFixedSize(true)
+
         adapter = ImageSearchAdapter(requireContext(), mutableListOf(), object : ItemClickListener<SearchImageItem> {
             override fun onItemClick(data: SearchImageItem) {
                 downloadImage(data)

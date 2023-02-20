@@ -2,13 +2,19 @@ package com.example.turnip_media_creator.view.imagesearch
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.Resources
+import android.util.Log
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.FitCenter
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
+import com.bumptech.glide.load.resource.bitmap.TransformationUtils.fitCenter
+import com.bumptech.glide.request.RequestOptions
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.network.data.SearchImageItem
 import com.example.turnip_media_creator.view.ItemClickListener
@@ -18,8 +24,17 @@ class ImageSearchAdapter(private val context: Context,private val results : Muta
 
     private var isFreshResultsShowing: Boolean = false
 
+    val fixWidth =  Resources.getSystem().displayMetrics.widthPixels - dpToPixel(36,context)/2
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ImageSearchResultHolder {
         return ImageSearchResultHolder(LayoutInflater.from(context).inflate(R.layout.item_search_result,parent,false),context,itemListener)
+    }
+
+    fun dpToPixel(dp : Int, context: Context) : Int {
+        return TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_DIP,
+            dp.toFloat(),
+            context.resources.displayMetrics).toInt()
     }
 
     override fun getItemCount(): Int {
@@ -27,7 +42,7 @@ class ImageSearchAdapter(private val context: Context,private val results : Muta
     }
 
     override fun onBindViewHolder(holder: ImageSearchResultHolder, position: Int) {
-        holder.bind(results[position])
+        holder.bind(results[position],fixWidth)
     }
 
     @SuppressLint("NotifyDataSetChanged")
@@ -60,15 +75,25 @@ class ImageSearchResultHolder(
     val itemListener: ItemClickListener<SearchImageItem>
 ) : RecyclerView.ViewHolder(view) {
 
-    fun bind(resultItem: SearchImageItem) {
+    fun bind(resultItem: SearchImageItem, fixWidth: Int) {
+        val imageView = view.resultImage
+        val params = imageView.layoutParams
+        val height = ( fixWidth* (resultItem.height.toFloat()/resultItem.width.toFloat())).toInt()
+        Log.d("ImageSearchResultHolder", "bind: height $height ")
+        params.height = height
+        imageView.layoutParams = params
+
         Glide.with(context).load(resultItem.thumbnailUrl)
-            .transform(CenterCrop(), RoundedCorners(12))
-            .into(view.resultImage)
+            .transform(RoundedCorners(12))
+            .into(imageView)
 
         view.setOnClickListener {
             itemListener.onItemClick(resultItem)
         }
+
     }
+
+
 
 }
 

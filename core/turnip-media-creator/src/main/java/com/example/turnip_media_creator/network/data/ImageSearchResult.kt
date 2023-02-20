@@ -9,4 +9,5 @@ data class ImageSearchResponse(val data : ImageSearchResult)
 data class ImageSearchResult(val nextOffset : Int,val totalImages : Int, val images : List<SearchImageItem>)
 
 @Keep
-data class SearchImageItem(val contentUrl : String, val thumbnailUrl : String, val imageId : String, val name : String)
+data class SearchImageItem(val contentUrl : String, val thumbnailUrl : String, val imageId : String, val name : String, val encodingFormat : String,
+val width : Int, val height : Int)

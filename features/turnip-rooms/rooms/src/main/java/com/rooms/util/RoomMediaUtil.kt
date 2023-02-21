@@ -12,7 +12,9 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.provider.OpenableColumns
+import android.webkit.MimeTypeMap
 import androidx.core.content.FileProvider
+import androidx.core.net.toUri
 import com.anggrayudi.storage.file.mimeType
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
 import com.rooms.network.data.roomChat.ChatImageUploadRequest
@@ -200,13 +202,16 @@ object RoomMediaUtil {
         return contentUri.path
     }
 
-    public fun getFileMimeType(uri: Uri?, context: Context): String {
+    public fun getFileMimeType(uri: String?, context: Context): String {
         var mimeType = "unknown"
         val cr: ContentResolver = context.contentResolver
-        uri?.let {
+        val fileUri = uri?.toUri()
+        fileUri?.let {
             mimeType = cr.getType(it).toString()
+            if (mimeType.isNullOrEmpty() || mimeType == "unknown") {
+              mimeType=   MimeTypeMap.getSingleton().getMimeTypeFromExtension(File(uri).extension).toString()
+            }
         }
-
         return mimeType
     }
 

@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
 import java.io.File
 import kotlin.coroutines.CoroutineContext
 
-class EditProfileViewModel(private val context: Application) : AndroidViewModel(context) {
+class EditUserDetailsViewModel(private val context: Application) : AndroidViewModel(context) {
     private val repository = ApiClient(context)
     private val parentJob = Job()
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
@@ -31,21 +31,21 @@ class EditProfileViewModel(private val context: Application) : AndroidViewModel(
 
 
     //update user profile info
-    private val _updatedUser: MutableLiveData<StatefulResult<StreamMeDataResponse>> =
+    private val _editedUser: MutableLiveData<StatefulResult<StreamMeDataResponse>> =
         MutableLiveData()
-    val updatedUser: LiveData<StatefulResult<StreamMeDataResponse>> get() = _updatedUser
+    val editedUser: LiveData<StatefulResult<StreamMeDataResponse>> get() = _editedUser
 
     val uploadImageUrl : LiveData<GetOverlayUrlResponse> get() = _uploadImageUrl
     private val _uploadImageUrl : MutableLiveData<GetOverlayUrlResponse> = MutableLiveData()
 
     val imageUploadResult : LiveData<Boolean> get() = _imageUploadResult
-    private val _imageUploadResult : MutableLiveData<Boolean> = MutableLiveData()
+     val _imageUploadResult : MutableLiveData<Boolean> = MutableLiveData()
 
-    fun updateUserProfile(updateUserRequest: UpdateUserRequest) {
+    fun editUser(updateUserRequest: UpdateUserRequest) {
         try {
             scope.launch {
-                StatefulResponseHandler(_updatedUser) {
-                    repository.updateUserProfile(updateUserRequest)
+                StatefulResponseHandler(_editedUser) {
+                    repository.editUser(updateUserRequest)
                 }.handleResponse(
                     context
                 )
@@ -69,6 +69,7 @@ class EditProfileViewModel(private val context: Application) : AndroidViewModel(
                 }
             }
         }
+
     fun uploadProfileImage(profilePicUploadUrl : String?, profilePic: File){
         viewModelScope.launch(Dispatchers.IO) {
             try {

@@ -307,7 +307,8 @@ open class AllZapListFragment : BaseZapFragment() {
                     zaps?.let {
                         val zapsList = mutableListOf<ZapDetails>()
                         zapsList.addAll(zaps)
-                        (rvZaps.adapter as ZapListAdapter).setFreshZapList(zapsList)
+//                        zapEventTrackerHelper?.trackOpenProfileFeed(createTimestamp,clubDetails?._id?:"")
+                        zapListAdapter?.setFreshZapList(zapsList)
                         rvZaps.setZapList(zapsList)
                     }
                 }
@@ -327,7 +328,7 @@ open class AllZapListFragment : BaseZapFragment() {
         homeZapSharedViewModel.zapReactionResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ZapReactionResponse> -> {
-                    (rvZaps.adapter as ZapListAdapter?)?.updateZap(it.data.data)
+                    zapListAdapter?.updateReactionOnZap(it.data.data)
                 }
             }
         }

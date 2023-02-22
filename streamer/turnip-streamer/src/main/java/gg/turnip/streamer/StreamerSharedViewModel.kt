@@ -22,6 +22,11 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.analytics.Trait
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.auth.util.Constants.FEATURE_REGISTRATION
+import gg.turnip.auth.util.Constants.FEATURE_ROOMS
+import gg.turnip.auth.util.Constants.FEATURE_STREAMER
+import gg.turnip.auth.util.Constants.FEATURE_ZAPS
+import gg.turnip.auth.util.UserUtil
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
@@ -801,7 +806,6 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                         e,
                         "API :/api/v1/streaming_accounts/{removeStreamingAccount}"
                     )
-
             }
         }
     }
@@ -820,22 +824,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         userData.firebaseToken?.let {
             Prefs.putString(Constants.FIREBASE_AUTH, it)
         }
-        Prefs.putBoolean(
-            Constants.FEATURE_REGISTRATION,
-            userData.featureFlags?.registration ?: false
-        )
-        Prefs.putBoolean(
-            Constants.FEATURE_ZAPS,
-            userData.featureFlags?.zaps ?: false
-        )
-        Prefs.putBoolean(
-            Constants.FEATURE_ROOMS,
-            userData.featureFlags?.rooms ?: true
-        )
-        Prefs.putBoolean(
-            Constants.FEATURE_STREAMER,
-            userData.featureFlags?.streams ?: true
-        )
+         saveFeatureFlags(userData.featureFlags)
         storeKYCData(userData)
 
         TurnipPlatformApiImpl.getApp()
@@ -853,6 +842,25 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             .getAPI<TurnipCrashReportingApi>(TurnipCrashReportingApi::class.java)?.setCustomKey(
                 Pair(Constants.EMAIL, userData.email)
             )
+    }
+
+    fun saveFeatureFlags(featureFlags: FeatureFlags?) {
+        Prefs.putBoolean(
+            FEATURE_REGISTRATION,
+            featureFlags?.registration ?: false
+        )
+        Prefs.putBoolean(
+            FEATURE_ZAPS,
+            featureFlags?.zaps ?: false
+        )
+        Prefs.putBoolean(
+            FEATURE_ROOMS,
+            featureFlags?.rooms ?: false
+        )
+        Prefs.putBoolean(
+            FEATURE_STREAMER,
+            featureFlags?.stream ?: false
+        )
     }
 
     private fun storeKYCData(userData: UserInfo) {

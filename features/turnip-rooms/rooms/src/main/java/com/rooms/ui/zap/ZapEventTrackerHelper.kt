@@ -9,8 +9,8 @@ import com.rooms.util.Analytics
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.Constants.FEATURE_ZAPS
 import gg.turnip.auth.util.Prefs
-import gg.turnip.streamer.utils.Constants.FEATURE_ZAPS
 import org.json.JSONObject
 import kotlin.math.roundToInt
 

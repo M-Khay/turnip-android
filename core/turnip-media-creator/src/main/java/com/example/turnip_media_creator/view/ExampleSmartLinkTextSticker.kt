@@ -72,7 +72,7 @@ open class ExampleSmartLinkTextSticker(
         }
     }
 
-    private val text = metadata?.get("text")?.takeWhile { it != '/' } ?: "Custom"
+    private val text = metadata?.get("text")?.takeWhile { it != '/' } ?: "Tag"
 
     private val textBounds by lazy {
         drawableFont.boundsOf(text, fontSize = fontSize)
@@ -107,7 +107,7 @@ open class ExampleSmartLinkTextSticker(
 
         drawBackground(canvas)
 
-        val drawable = AppCompatResources.getDrawable(context!!, R.drawable.ic_link)!!
+        val drawable = AppCompatResources.getDrawable(context!!, R.drawable.ic_add_members)!!
         drawable.setTint(textColor)
         drawable.setBounds(
             (leftMargin).toInt(),

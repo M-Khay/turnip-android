@@ -11,6 +11,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
@@ -30,12 +31,10 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import kotlinx.android.synthetic.main.fragment_zap_container.*
 
-class ZapContainerFragment(val feedType: ZapFeedType, val startDestination: StartDestination) :
-    Fragment() {
+class ZapContainerFragment(val feedType: ZapFeedType?, val startDestination: StartDestination) : Fragment() {
 
     private var navController: NavController? = null
     var navHostFragment: NavHostFragment? = null
-    val homeZapSharedViewModel: HomeZapSharedViewModel by viewModels(ownerProducer = {requireActivity()})
 
     constructor() : this(ZapFeedType.HOME, StartDestination.DEFAULT)
 
@@ -50,6 +49,7 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination: Star
         val navGraph = navInflater?.inflate(R.navigation.zap_container_nav_graph).also {
             it?.setStartDestination(R.id.homeAllZapListFragment)
         }
+
         when (startDestination) {
             StartDestination.DEFAULT -> {
                 navGraph?.setStartDestination(R.id.homeAllZapListFragment)
@@ -141,7 +141,7 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination: Star
             NOTIFICATION,
         }
 
-        fun getInstance(feedType: ZapFeedType, startDestination: StartDestination) =
+        fun getInstance(feedType: ZapFeedType?, startDestination: StartDestination) =
             ZapContainerFragment(feedType, startDestination)
 
         const val TAG = "ZapContainerFragment"

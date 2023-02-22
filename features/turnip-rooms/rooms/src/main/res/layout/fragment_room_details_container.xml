@@ -82,8 +82,21 @@
                     android:gravity="center"
                     android:maxWidth="@dimen/one_hundred_sixty_dp"
                     android:textFontWeight="700"
+                    tools:text = "Test chat Room"
                     android:singleLine="true" />
 
+                <!--<TextView
+                    android:id="@+id/member_count"
+                    style="@style/SpaceBold14spWhiteNormal"
+                    android:drawableEnd="@drawable/green_round_indicator_icon_8dp"
+                    android:drawablePadding="@dimen/two_dp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="left"
+                    android:textFontWeight="700"
+                    tools:text = "9 here"
+                    android:singleLine="true" />
+-->
             </LinearLayout>
 
             <ImageView
@@ -136,6 +149,21 @@
                 app:layout_constraintBottom_toBottomOf="@+id/club_name"
                 app:layout_constraintStart_toEndOf="@id/dot"
                 style="@style/Rubik12spGreyMediumNormal"
+                android:textFontWeight="400"/>
+
+            <TextView
+                android:id="@+id/member_online"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawableEnd="@drawable/green_round_indicator_icon_4dp"
+                android:drawablePadding="2dp"
+                android:fontFamily="@font/space_bold"
+                android:lineSpacingExtra="4.8sp"
+                app:layout_constraintTop_toTopOf="@id/club_name"
+                app:layout_constraintBottom_toBottomOf="@+id/club_name"
+                app:layout_constraintStart_toEndOf="@id/dot"
+                style="@style/Rubik12spGreyMediumNormal"
+                android:visibility="gone"
                 android:textFontWeight="400"/>
 
             <TextView

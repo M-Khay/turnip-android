@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.view.View
 import android.net.Uri
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.work.*
@@ -32,7 +33,7 @@ import kotlinx.coroutines.launch
 
 open class BaseZapFragment : BaseNavFragment() {
 
-    val homeZapSharedViewModel: HomeZapSharedViewModel by viewModels(ownerProducer = {requireActivity()})
+    val homeZapSharedViewModel: HomeZapSharedViewModel by activityViewModels()
 //  var selectedMedia: Image? = null
     var forceRefresh: Boolean = false
     var isLoadingMoreZaps: Boolean = false
@@ -146,7 +147,9 @@ open class BaseZapFragment : BaseNavFragment() {
                 workManager.enqueue(workRequest)
                 Log.d("ZapReactionWorker", "enqueued: ${it.url}")
             }
-            reloadFeedOnReaction(reactions)
+            if (toDownloadReactions.size > 0) {
+                reloadFeedOnReaction(reactions)
+            }
         }
 
     }

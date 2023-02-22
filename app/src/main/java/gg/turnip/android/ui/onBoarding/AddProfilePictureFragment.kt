@@ -1,12 +1,12 @@
 package gg.turnip.android.ui.onBoarding
 
 import android.Manifest
-import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -29,7 +29,7 @@ import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
-import gg.turnip.streamer.ui.user.EditProfileViewModel
+import gg.turnip.streamer.ui.user.EditUserDetailsViewModel
 import gg.turnip.streamer.utils.ImageUtil
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.fragment_add_profile_picture.*
@@ -38,7 +38,7 @@ import java.io.File
 import kotlin.random.Random
 
 class AddProfilePictureFragment : Fragment() {
-    val editProfileViewModel: EditProfileViewModel by viewModels()
+    val editUserDetailsViewModel: EditUserDetailsViewModel by viewModels()
 
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
     private var imagePickerLauncher: ImagePickerLauncher? = null
@@ -68,18 +68,23 @@ class AddProfilePictureFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        val defaultProfileImageList =
-            AppRemoteConfigHelper.getString(KEY_DEFAULT_PROFILE_IMAGE_LIST)
-        val profileImageList =
-            Gson().fromJson(defaultProfileImageList, DefaultProfileImageList::class.java)
-        val selectRandomUserImage = Random.nextInt(0, profileImageList.defaultProfileImages.size)
-        if (userOnboardingViewModel.selectedProfileImage.isNullOrEmpty()) {
-            userOnboardingViewModel.setSelectedProfileImage(profileImageList.defaultProfileImages[selectRandomUserImage])
-        }
+        val callback: OnBackPressedCallback =
+            object : OnBackPressedCallback(true /* enabled by default */) {
+                override fun handleOnBackPressed() {
+                    onBackPressed()
+                }
+            }
+        requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
+
         setupVieW()
         wireObservers()
         wireListener()
 
+    }
+
+    private fun onBackPressed() {
+        findNavController().popBackStack()
+        userOnboardingViewModel.userselectedImage = false
     }
 
     private fun wireListener() {
@@ -102,7 +107,7 @@ class AddProfilePictureFragment : Fragment() {
         }
 
         back_button.setOnClickListener{
-            findNavController().popBackStack()
+           onBackPressed()
         }
     }
 
@@ -112,7 +117,7 @@ class AddProfilePictureFragment : Fragment() {
                 is Success<OnboardUserResponse> -> {
                     AuthUtils.saveAccessToken(it.data.data.accessToken)
                     OnboardingUtils.saveUserOnboardedState(it.data.data.onboarded)
-                    startActivity(Intent(requireContext(), HomeActivity::class.java))
+                    startActivity(HomeActivity.getIntent(requireActivity()))
                     requireActivity().finish()
                 }
                 is Loading -> {
@@ -131,7 +136,7 @@ class AddProfilePictureFragment : Fragment() {
                         val selectedProfilePic = File(selectedImage?.path)
                         userOnboardingViewModel.uploadedImageUrl =
                             it.data?.data?.uploadUrl?.split("?")?.get(0)
-                        editProfileViewModel.uploadProfileImage(
+                        editUserDetailsViewModel.uploadProfileImage(
                             it.data?.data?.uploadUrl,
                             selectedProfilePic
                         )
@@ -147,10 +152,9 @@ class AddProfilePictureFragment : Fragment() {
 
         }
 
-        editProfileViewModel.imageUploadResult.observe(viewLifecycleOwner) {
+        editUserDetailsViewModel.imageUploadResult.observe(viewLifecycleOwner) {
             if (it) {
                 newProfilePicUrl = userOnboardingViewModel.uploadedImageUrl
-
                 newProfilePicUrl?.let { userOnboardingViewModel.setSelectedProfileImage(it) }
                 Glide.with(requireContext()).load(userOnboardingViewModel.selectedProfileImage)
                     .transform(CircleCrop())
@@ -161,7 +165,7 @@ class AddProfilePictureFragment : Fragment() {
                 add_profile_picture_backgorund_2.setImageResource(R.drawable.added_profile_picture_background_image_2)
                 add_profile_picture_title.text = resources.getString(R.string.added_profile_picture_title,userOnboardingViewModel.enteredProfileHandle)
                 add_profile_picture_heading.visibility = View.INVISIBLE
-
+                add_picture_footer.visibility = View.INVISIBLE
             } else {
                 hideImageUploadingView()
             }
@@ -169,6 +173,16 @@ class AddProfilePictureFragment : Fragment() {
     }
 
     private fun setupVieW() {
+        val defaultProfileImageList =
+            AppRemoteConfigHelper.getString(KEY_DEFAULT_PROFILE_IMAGE_LIST)
+
+        val profileImageList =
+            Gson().fromJson(defaultProfileImageList, DefaultProfileImageList::class.java)
+        val selectRandomUserImage = Random.nextInt(0, profileImageList.defaultProfileImages.size)
+
+        if (userOnboardingViewModel.userselectedImage.not()) {
+            userOnboardingViewModel.setSelectedProfileImage(profileImageList.defaultProfileImages[selectRandomUserImage])
+        }
         Glide.with(requireContext()).load(userOnboardingViewModel.selectedProfileImage)
             .transform(CircleCrop())
             .into(selected_profile_picture)

@@ -6,6 +6,6 @@ import androidx.annotation.Keep
 data class CheckUserHandleResponse(val data: CheckUserHandleResponseBody)
 
 @Keep
-data class CheckUserHandleResponseBody(val valid:Boolean,val username: String)
+data class CheckUserHandleResponseBody(val valid:Boolean,val reason: String, val username: String)
 
 

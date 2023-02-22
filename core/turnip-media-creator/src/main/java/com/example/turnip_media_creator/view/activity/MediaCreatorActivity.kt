@@ -16,6 +16,7 @@ import com.example.turnip_media_creator.ExampleMetadataFragment
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
+import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.AssetUtil.configureOverlay
 import com.example.turnip_media_creator.view.SmartLinkTextSticker0
 import com.example.turnip_media_creator.view.fragment.TurnipCustomStickersFragment
@@ -90,86 +91,31 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     private fun createPESDKSettingsList(selectedImageUri: Uri?): PhotoEditorSettingsList {
 
         val settings = PhotoEditorSettingsList(true).configure<UiConfigText> {
-                it.setFontList(FontPackBasic.getFontPack())
-            }.configure<UiConfigSticker> {
-
-            }.configure<UiConfigText> {
-                it.setFontList(getFonts())
-            }.configure<PhotoEditorSaveSettings> {
-                it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
-            }.configure<UiConfigFilter> {
-                it.setFilterList(getFilterPackWithoutFolders())
-            }.configure<UiConfigMainMenu> {
-                it.setToolList(getToolsList())
-            }.configure<LoadSettings> {
-                it.source = selectedImageUri
-            }.configure<PhotoEditorSaveSettings> {
-            it.outputMode = OutputMode.EXPORT_ONLY_SETTINGS_LIST
-            }
-
-
-        settings.configure<UiConfigSticker> {
+            it.setFontList(FontPackBasic.getFontPack())
+        }.configure<UiConfigSticker> {
             it.setStickerLists(
-//                    StickerPackEmoticons.getStickerCategory(),
-//                    StickerPackShapes.getStickerCategory()
-//                )
-                // highlight-personalized
-                PersonalStickerAddItem(),
-                // highlight-personalized
-                StickerPackShapes.getStickerCategory(),
-                // highlight-weather-category
-                // Sticker category with emoticons and all smart stickers
-                // Alternatively, you can use SmartStickerPack.getStickerCategory(settingsList, TestWeatherProvider::class.java)
-                // to get only the smart stickers category
-//                StickerPackEmoticons.getStickerCategory(settings, TestWeatherProvider::class.java),
-                // highlight-weather-category
-                // highlight-custom-stickers
-//                CustomStickerCategoryItem(
-//                    "custom_sticker_category",
-//                    ExampleStickersFragment::class.java,
-//                    "Custom Stickers",
-//                    ImageSource.create(ly.img.android.pesdk.assets.sticker.emoticons.R.drawable.imgly_sticker_emoticons_hitman)
-//                ),
-                // highlight-custom-stickers
-                // highlight-metadata-stickers
-                StickerCategoryItem(
-                    "custom_smart_sticker_category",
-                    "Custom",
-                    ImageSource.create(SmartLinkTextSticker0::class.java),
-                    MetadataImageStickerItem(
-                        "imgly_smart_sticker_custom_text",
-                        ExampleMetadataFragment::class.java,
-                        "Custom Link Text",
-                        ImageSource.create(SmartLinkTextSticker0::class.java)
-                    )
-                )
+                StickerPackEmoticons.getStickerCategory(),
+                StickerPackShapes.getStickerCategory()
             )
-            // Add the asset for our custom smart sticker to the AssetConfig
-            settings.config.addAsset(
-                MultiImageStickerAsset(
-                    id = "imgly_smart_sticker_custom_text", stickerAssets = arrayListOf(
-                        ImageStickerAsset("imgly_smart_sticker_custom_text_0", ImageSource.create(SmartLinkTextSticker0::class.java)),
-                    )
-                )
-            )
-            // highlight-tools
-            it.optionList.set(it.optionList.filter { item ->
-                item.id == StickerOptionToolPanel.OPTION_REPLACE
-                        || item.id == StickerOptionToolPanel.OPTION_COLOR_COLORIZED
-            })
-
-            it.setStickerColorList(
-                ColorItem(ly.img.android.pesdk.ui.R.string.pesdk_common_title_whiteColor, ColorAsset(-0x1)),
-                ColorItem(ly.img.android.pesdk.ui.R.string.pesdk_common_title_blackColor, ColorAsset(-0x1000000))
-            )
-
+        }.configure<UiConfigText> {
+            it.setFontList(getFonts())
+        }.configure<PhotoEditorSaveSettings> {
+            it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
+            it.outputMode = OutputMode.EXPORT_ONLY_SETTINGS_LIST
+        }.configure<UiConfigFilter> {
+            it.setFilterList(getFilterPackWithoutFolders())
+        }.configure<UiConfigMainMenu> {
+            it.setToolList(getToolsList())
+        }.configure<LoadSettings> {
+            it.source = selectedImageUri
         }
-            configureZapOverlays(settings)
-//        configureStickers(settings)
-            TextGlLayer.ALLOW_SYSTEM_EMOJI = true
-            TextGlLayer.BOUNDING_BOX_WIDTH_AUTO_FIT = false
-            return settings
-        }
+
+        configureZapOverlays(settings)
+        configureStickers(settings)
+        TextGlLayer.ALLOW_SYSTEM_EMOJI = true
+        TextGlLayer.BOUNDING_BOX_WIDTH_AUTO_FIT = false
+        return settings
+    }
 
     private fun configureZapOverlays(settings: PhotoEditorSettingsList) {
         ImglyConfigManager.overlays?.let {
@@ -181,15 +127,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
     private fun configureStickers(settings: PhotoEditorSettingsList) {
 
-//        val customStickerCategory = StickerCategoryItem(
-//            "custom_sticker_category",
-//            "Custom",
-//            ImageSource.create(R.drawable.sticker_icon),
-//            getTurnipCustomStickers(settings,stickers))
-//
-//        settings.configure<UiConfigSticker> {
-//            it.setStickerLists(PersonalStickerAddItem(),customStickerCategory)
-//        }
         settings.configure<UiConfigSticker> {
 
             it.setStickerLists(
@@ -198,9 +135,32 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                     TurnipCustomStickersFragment::class.java,
                     "Turnip Custom Stickers",
                     ImageSource.create(R.drawable.sticker_icon)
+                ), StickerCategoryItem(
+                    "custom_smart_sticker_category",
+                    "Tag",
+                    ImageSource.create(SmartLinkTextSticker0::class.java),
+                    MetadataImageStickerItem(
+                        "imgly_smart_sticker_custom_text",
+                        ExampleMetadataFragment::class.java,
+                        "Tag",
+                        ImageSource.create(SmartLinkTextSticker0::class.java)
+                    )
+                )
+
+            )
+
+            // Add the asset for our custom smart sticker to the AssetConfig
+            settings.config.addAsset(
+                MultiImageStickerAsset(
+                    id = "imgly_smart_sticker_custom_text", stickerAssets = arrayListOf(
+                        ImageStickerAsset(
+                            "imgly_smart_sticker_custom_text_0",
+                            ImageSource.create(SmartLinkTextSticker0::class.java)
+                        ),
+                    )
                 )
             )
-//
+
 //            it.optionList.set(it.optionList.filter { item ->
 //                item.id == StickerOptionToolPanel.OPTION_REPLACE
 //                        || item.id == StickerOptionToolPanel.OPTION_COLOR_COLORIZED
@@ -235,8 +195,8 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
     private fun openCamera() {
         val cameraSettingsList = PhotoEditorSettingsList(false).configure<CameraSettings> {
-                it.doOpenEditorAfterCapture = false
-            }
+            it.doOpenEditorAfterCapture = false
+        }
 
         CameraPreviewBuilder(this).setSettingsList(cameraSettingsList)
             .startActivityForResult(this, PESDK_RESULT_IMAGE_CAPTURE_RESULT)
@@ -251,7 +211,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         if (resultCode == RESULT_OK && requestCode == PESDK_RESULT_IMAGE_CAPTURE_RESULT) {
             // retrieve user selected Image.
 
-            val data = EditorSDKResult(intent   !!)
+            val data = EditorSDKResult(intent!!)
             // TODO: Do something with the result image
             // OPTIONAL: read the latest state to save it as a serialisation
 //            val lastState = data.settingsList
@@ -274,8 +234,12 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             Log.i("PESDK", "Selected image is located here ${selectedImageUri}")
 
             val originalBitmap: Bitmap = getBitmapFromUri(selectedImageUri!!)
-            val scaledBitmap = scalePreserveRatio(originalBitmap, 768, 1024)
-            val scaledFile = bitmapToFile(scaledBitmap!!, this)
+            val originalBitmapRotationRestored =
+                MediaUtil.rotateImageIfRequired(this, originalBitmap, selectedImageUri)
+            val scaledBitmap = MediaUtil.scaleImageWhilePreservingAspectRatio(
+                originalBitmapRotationRestored, 768, 1024, this
+            )
+            val scaledFile = MediaUtil.bitmapToFile(scaledBitmap!!, this)
 
 
             // Start imgly photo editor sdk.
@@ -288,7 +252,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         } else if (resultCode == RESULT_OK && requestCode == PESDK_RESULT_IMAGE_PROCESSED_RESULT) {
             val data = EditorSDKResult(intent!!)
             Log.i("PESDK", "Result image is located here ${data.resultUri}")
-            data.settingsList.use {settingsList->
+            data.settingsList.use { settingsList ->
                 try {
                     val file = File(this.getExternalFilesDir(null), "pesdk.json")
                     if (file.exists()) {
@@ -320,7 +284,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         }
     }
 
-
     var pageViewTimeStamp: kotlin.Long? = null
 
     private fun logFeedViewEvent() {
@@ -334,7 +297,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         super.onDestroy()
         pageViewTimeStamp?.let {
             ScreenViewEventsLogger(baseContext).trackPageViewDuration(
-                eventName = "creation_page",
+                eventName = "view_creation_page",
                 startTime = pageViewTimeStamp,
                 AuthPrefsUtil.getPrimaryClubId(),
                 AuthPrefsUtil.getUserId()
@@ -363,85 +326,5 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         val image = BitmapFactory.decodeFileDescriptor(fileDescriptor)
         parcelFileDescriptor?.close()
         return image
-    }
-
-
-    fun bitmapToFile(
-        bitmap: Bitmap, context: Context
-    ): File? {
-        // File name like "image.png"
-        //create a file to write bitmap data
-
-        val filePath =
-            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + "turnip_zaps")
-                .toString()
-
-        val file = File(
-            filePath, "Turnip-zap-" + Long.toHexString(System.currentTimeMillis()) + ".jpeg"
-        )
-
-        if (!file.parentFile.exists()) {
-            file.parentFile.mkdirs()
-        }
-//        val file =
-//            File(context.getExternalFilesDir(Environment.DIRECTORY_PICTURES), "turnip_zap.jpeg")
-        return try {
-            //Convert bitmap to byte array
-            val bos = ByteArrayOutputStream()
-            bitmap.compress(Bitmap.CompressFormat.PNG, 0, bos) // YOU can also save it in JPEG
-            val bitmapdata = bos.toByteArray()
-            //write the bytes in file
-            val fos = FileOutputStream(file)
-            fos.write(bitmapdata)
-            fos.flush()
-            fos.close()
-            file
-        } catch (e: Exception) {
-            e.printStackTrace()
-            file // it will return null
-        }
-    }
-
-    fun scalePreserveRatio(
-        imageToScale: Bitmap?, destinationWidth: Int, destinationHeight: Int
-    ): Bitmap? {
-        var imageToScale = imageToScale
-        return if (destinationHeight > 0 && destinationWidth > 0 && imageToScale != null) {
-            val width = imageToScale.width
-            val height = imageToScale.height
-
-            val widthRatio = destinationWidth.toFloat() / width.toFloat()
-            val heightRatio = destinationHeight.toFloat() / height.toFloat()
-
-            var finalWidth = Math.floor((width * widthRatio).toDouble()).toInt()
-            var finalHeight = Math.floor((height * widthRatio).toDouble()).toInt()
-            if (finalWidth > destinationWidth || finalHeight > destinationHeight) {
-                finalWidth = Math.floor((width * heightRatio).toDouble()).toInt()
-                finalHeight = Math.floor((height * heightRatio).toDouble()).toInt()
-            }
-
-            imageToScale = Bitmap.createScaledBitmap(imageToScale, finalWidth, finalHeight, true)
-
-            val scaledImage =
-                Bitmap.createBitmap(destinationWidth, destinationHeight, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(scaledImage)
-
-            val paint = Paint()
-            paint.color = resources.getColor(R.color.black)
-            paint.style = Paint.Style.FILL
-            canvas.drawRect(0f, 0f, canvas.width.toFloat(), canvas.height.toFloat(), paint)
-
-            //Calculate the ratios and decide which part will have empty areas (width or height)
-            val ratioBitmap = finalWidth.toFloat() / finalHeight.toFloat()
-            val destinationRatio = destinationWidth.toFloat() / destinationHeight.toFloat()
-            val left: Float =
-                if (ratioBitmap >= destinationRatio) 0f else (destinationWidth - finalWidth).toFloat() / 2
-            val top: Float =
-                if (ratioBitmap < destinationRatio) 0f else (destinationHeight - finalHeight).toFloat() / 2
-            canvas.drawBitmap(imageToScale, left, top, null)
-            scaledImage
-        } else {
-            imageToScale
-        }
     }
 }

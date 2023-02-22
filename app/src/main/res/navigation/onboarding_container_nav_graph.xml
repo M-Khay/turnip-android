@@ -19,6 +19,16 @@
             android:name="isLogginIn"
             app:argType="boolean"
             android:defaultValue="false" />
+        <argument
+            android:name="profilePicUrl"
+            app:argType="string"
+            android:defaultValue=""
+            app:nullable="true" />
+        <argument
+            android:name="userName"
+            app:argType="string"
+            android:defaultValue=""
+            app:nullable="true"/>
     </fragment>
     <fragment
         android:id="@+id/enterOtpFragment"

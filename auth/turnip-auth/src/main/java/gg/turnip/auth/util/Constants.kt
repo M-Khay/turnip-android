@@ -5,6 +5,7 @@ object Constants {
     const val USER_ID = "user_id"
     const val PRIMARY_CLUB = "primary_club"
     const val PRIMARY_CLUB_NAME = "primary_club_name"
+    const val PRIMARY_CLUB_HANDLE = "primary_club_handle"
     const val PRIMARY_CLUB_THUMBNAIL = "primary_club_thumbnail"
     const val OWNED_CLUB_LIST = "owned_club_list"
     const val PRIMARY_CLUB_TOKEN = "primary_club_token"
@@ -14,6 +15,9 @@ object Constants {
     const val HAS_VERIFIED_PHONE_NUMBER = "has_verified_phone_number"
     const val ENTERED_NAME = "entered_name"
     const val ENTERED_HANDLE = "entered_handle"
-
+    const val FEATURE_ZAPS = "FEATURE_ZAPS"
+    const val FEATURE_ROOMS = "FEATURE_ROOMS"
+    const val FEATURE_STREAMER = "FEATURE_STREAMER"
+    const val FEATURE_REGISTRATION = "FEATURE_REGISTRATION"
 
 }

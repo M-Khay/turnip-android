@@ -1,10 +1,12 @@
-package gg.turnip.streamer.utils
+package gg.turnip.auth.util
 
 import android.content.Context
 import android.telephony.TelephonyManager
+import android.util.Log
 
 object UserUtil {
     val TAG = UserUtil.javaClass.name
+
     fun getUserCountry(context: Context): String {
         detectNetworkCountry(context)?.let {
             return it
@@ -14,10 +16,6 @@ object UserUtil {
             return it
         }
 
-        val userCountryFromFirebase = StreamerRemoteConfig.getString(KEY_USER_COUNTRY)
-        userCountryFromFirebase?.let {
-            return it
-        }
         return "" // return empty string.
     }
 
@@ -47,12 +45,20 @@ object UserUtil {
     }
 
     // return country flag as Unicode
-     fun getCountryFlag(code: String?) = code
+    fun getCountryFlag(code: String?) = code
         ?.uppercase()
         ?.split("")
         ?.filter { it.isNotBlank() }
         ?.map { it.codePointAt(0) + 0x1F1A5 }
         ?.joinToString("") { String(Character.toChars(it)) }
+
+
+    fun hasZapFeatureFlagEnabled() =
+         Prefs.getBoolean(Constants.FEATURE_ZAPS, false)
+
+
+    fun hasRoomFeatureFlagEnabled() = Prefs.getBoolean(Constants.FEATURE_ROOMS, false)
+
 
 
 }

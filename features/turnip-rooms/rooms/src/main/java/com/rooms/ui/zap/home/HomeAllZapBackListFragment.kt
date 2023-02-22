@@ -69,7 +69,8 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
             rvZaps.layoutManager = rvZapLayoutManager
             val list = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
             adapter = ZapListAdapter(mutableListOf(),list,
-                ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType)
+                getFeedType()
+            )
             rvZaps.adapter = adapter
             adapter?.setOnZapBackClickListener(zapBackClickListener)
             adapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
@@ -197,7 +198,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
 
                         allZapBackList.add(originalZapDetails)
                     }
-                    (rvZaps.adapter as ZapListAdapter?)?.setFreshZapList(allZapBackList, forceRefresh)
+                    adapter?.setFreshZapList(allZapBackList, forceRefresh)
                     forceRefresh = false
                     rvZaps.smoothScrollBy(0, 5)
                 }
@@ -214,7 +215,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         homeZapSharedViewModel.zapReactionResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ZapReactionResponse> -> {
-                    (rvZaps.adapter as ZapListAdapter).updateReactionOnZap(it.data.data)
+                    adapter?.updateReactionOnZap(it.data.data)
                 }
             }
         }
@@ -272,7 +273,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
 //            rvZaps.scrollToPosition(0)
 
 //            selectedZapId = data._id
-            zapEventTrackerHelper?.trackAddZapBack(data, feedType = ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType, position,xPosition,chainLength)
+            zapEventTrackerHelper?.trackAddZapBack(data, feedType = getFeedType(), position,xPosition,chainLength)
             selectedZapId = data._id
             launchZapMediaCreator()
         }
@@ -315,7 +316,8 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         ) {
 
             if (reaction != null && data.reactions?.userReaction?.reactionId != reaction.id) {
-                zapEventTrackerHelper?.trackAddZapReaction(data, "zap_page", position, reaction.tag,xPosition,chainLength)
+                zapEventTrackerHelper?.trackAddZapReaction(data,
+                    getFeedType(), position, reaction.tag,xPosition,chainLength)
                 homeZapSharedViewModel.postZapReaction(data._id, reaction.id,reaction.thumbnailUrl)
             } else {
                 homeZapSharedViewModel.deleteZapReaction(data._id)
@@ -335,7 +337,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         ) {
             zapEventTrackerHelper?.trackClickViewZapReaction(
                 data,
-                feedType = ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType,
+                feedType = getFeedType(),
                 position,
                 xPosition,
                 chainLength
@@ -382,13 +384,16 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
     }
 
     private fun logZapViewEvent(zap: ZapDetails, time: Long, currentPosition: Int, xPosition: Int, chainLength: Int) {
-        ZapEventTrackerHelper(context).trackViewZap(zap,time,"profile_page",currentPosition,xPosition,chainLength)
+        ZapEventTrackerHelper(context).trackViewZap(zap,time,
+            getFeedType(),currentPosition,xPosition,chainLength)
     }
 
     private fun logFeedViewEvent() {
         pageViewTimeStamp = System.currentTimeMillis()
-        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType)
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = getFeedType())
     }
+
+    private fun getFeedType() = ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType
 
     override fun onResume() {
         super.onResume()

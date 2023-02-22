@@ -33,7 +33,8 @@ data class MeData(
     val clubs: List<MyClubInfo>,
     val phoneNumber:String,
     val phoneNumberRequired:Boolean,
-    var onboarded:Boolean
+    var onboarded:Boolean,
+    val name:String
 )
 
 @Keep

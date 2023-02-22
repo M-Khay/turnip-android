@@ -148,6 +148,10 @@ object AnalyticsApiImpl : AnalyticsApi {
         mixpanelLogger.track(event, properties)
     }
 
+    override fun optInMixpanel(optIn: Boolean,context: Context) {
+        mixpanelLogger.optInTracking(optIn,context)
+    }
+
     private fun trackOnFirebase(context: Context, name: String) {
         FirebaseAnalytics.getInstance(context).logEvent(name, null)
     }

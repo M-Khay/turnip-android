@@ -91,7 +91,7 @@ class UploadZapWorker(
         return getUploadUrlForZap(
             appContext,
             ZapBackUploadUrlRequest(
-                RoomMediaUtil.getFileMimeType(fileUri?.toUri(), appContext),
+                RoomMediaUtil.getFileMimeType(fileUri, appContext),
                 RoomMediaUtil.getFileSize(fileUri?.toUri(), appContext),
                 "zap",
                 clubId!!
@@ -230,7 +230,7 @@ class UploadZapWorker(
             uploadUrl,
             NewProgressRequestBody(
                 imageFile,
-                RoomMediaUtil.getFileMimeType(fileUri?.toUri(), appContext),
+                RoomMediaUtil.getFileMimeType(fileUri, appContext),
                 object : NewProgressRequestBody.UploadCallbacks {
                     override fun onProgressUpdate(percentage: Int) {
                             scope.launch {
@@ -264,7 +264,7 @@ class UploadZapWorker(
 
                 return ZapBackUploadUrlRequest(
                     RoomMediaUtil.getFileMimeType(
-                        fileUri?.toUri(),
+                        fileUri,
                         appContext
                     ), RoomMediaUtil.getFileSize(fileUri?.toUri(), appContext), reason, clubId
                 )

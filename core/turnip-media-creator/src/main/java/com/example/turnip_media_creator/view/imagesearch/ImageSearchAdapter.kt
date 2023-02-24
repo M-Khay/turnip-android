@@ -24,7 +24,7 @@ class ImageSearchAdapter(private val context: Context,private val results : Muta
 
     private var isFreshResultsShowing: Boolean = false
 
-    val fixWidth =  Resources.getSystem().displayMetrics.widthPixels - dpToPixel(36,context)/2
+    val fixWidth =  (Resources.getSystem().displayMetrics.widthPixels - dpToPixel(36,context))/2
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ImageSearchResultHolder {
         return ImageSearchResultHolder(LayoutInflater.from(context).inflate(R.layout.item_search_result,parent,false),context,itemListener)
@@ -66,7 +66,9 @@ class ImageSearchAdapter(private val context: Context,private val results : Muta
         }
     }
 
-
+    fun removeAllLoader() {
+        notifyDataSetChanged()
+    }
 }
 
 class ImageSearchResultHolder(
@@ -88,6 +90,7 @@ class ImageSearchResultHolder(
             .into(imageView)
 
         view.setOnClickListener {
+            view.progress.visibility = View.VISIBLE
             itemListener.onItemClick(resultItem)
         }
 

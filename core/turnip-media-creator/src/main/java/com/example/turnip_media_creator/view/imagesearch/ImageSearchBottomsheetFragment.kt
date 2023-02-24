@@ -8,6 +8,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
+import android.widget.Toast
 import androidx.core.net.toUri
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
@@ -79,6 +80,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
                     //searchProgressBar.visibility = View.VISIBLE
                 }
                 is Failed -> {
+                    removeAllLoader()
                     //searchProgressBar.visibility = View.GONE
                 }
                 else -> {
@@ -86,6 +88,10 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
                 }
             }
         }
+    }
+
+    private fun removeAllLoader() {
+        adapter?.removeAllLoader()
     }
 
     private fun showFreshSearchedResultsState(searchedImages: List<SearchImageItem>) {
@@ -117,7 +123,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
         val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as
                 InputMethodManager
         imm.hideSoftInputFromWindow(view?.windowToken, 0)
-        //findNavController().popBackStack()
+        dismiss()
     }
 
     private fun resetSearchListView() {
@@ -139,6 +145,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
 
         adapter = ImageSearchAdapter(requireContext(), mutableListOf(), object : ItemClickListener<SearchImageItem> {
             override fun onItemClick(data: SearchImageItem) {
+                Toast.makeText(context, "type : ${data.encodingFormat} width : ${data.width} height : ${data.height}", Toast.LENGTH_LONG).show()
                 downloadImage(data)
             }
         })
@@ -146,7 +153,6 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
     }
 
     private fun downloadImage(data: SearchImageItem) {
-        progress.visibility = View.VISIBLE
         val workManager = WorkManager.getInstance(requireContext())
         val workManagerData: Data.Builder = Data.Builder()
         workManagerData.putString("url", data.contentUrl)
@@ -158,15 +164,15 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
 
         workManager.getWorkInfoByIdLiveData(workRequest.id)
             .observe(this.viewLifecycleOwner) { workInfo: WorkInfo? ->
+                Log.d(TAG, "downloadImage: $workInfo")
                 if (workInfo?.state ==WorkInfo.State.SUCCEEDED ) {
                     if (requireActivity() is MediaCreatorActivity) {
                         getImagePathForDownload(data.imageId)?.toUri().let {
                             (requireActivity() as MediaCreatorActivity).onImageSelected(it)
-                            dismiss()
+                            //dismiss()
                         }
                     }
                 } else if (workInfo?.state == WorkInfo.State.FAILED) {
-                    progress.visibility = View.GONE
                 }
             }
     }

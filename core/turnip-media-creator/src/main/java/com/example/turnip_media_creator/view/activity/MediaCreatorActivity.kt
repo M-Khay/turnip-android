@@ -10,6 +10,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
 import android.view.View
+import android.widget.Toast
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCapture.*
@@ -335,14 +336,18 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             finish()
 
         } else if (resultCode == RESULT_CANCELED && ((requestCode == PESDK_RESULT_IMAGE_PROCESSED_RESULT)|| (requestCode == PESDK_RESULT_IMAGE_CAPTURE_RESULT))) {
-            finish()
+            //finish()
             Log.d(TAG, "onActivityResult: ")
         }
     }
 
     fun onImageSelected(selectedImageUri: Uri?) {
+        if (selectedImageUri == null) {
+            Toast.makeText(this,getString(R.string.error),Toast.LENGTH_SHORT).show()
+            return
+        }
 
-        val originalBitmap: Bitmap = getBitmapFromUri(selectedImageUri!!)
+        val originalBitmap: Bitmap = getBitmapFromUri(selectedImageUri)
         val originalBitmapRotationRestored =
             MediaUtil.rotateImageIfRequired(this, originalBitmap, selectedImageUri)
         val scaledBitmap = MediaUtil.scaleImageWhilePreservingAspectRatio(

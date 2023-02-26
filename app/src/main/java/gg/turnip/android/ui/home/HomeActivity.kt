@@ -1,5 +1,6 @@
 package gg.turnip.android.ui.home
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
@@ -64,11 +65,9 @@ import gg.turnip.streamer.data.InAppAction
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
+import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.Constants.ACTION
-import gg.turnip.streamer.utils.LiveEvent
-import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.activity_main.*
 import kotlinx.android.synthetic.main.activity_main.viewPager
 import kotlinx.android.synthetic.main.login_zap_feed_view.*
@@ -142,7 +141,9 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         }
         syncFirebaseToken()
         setupView()
+
     }
+
 
     private fun setupView() {
         if (!AuthUtils.isUserTokenPresent()) {

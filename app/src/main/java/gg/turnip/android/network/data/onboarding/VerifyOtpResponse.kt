@@ -13,7 +13,8 @@ data class VerifyOtpResponseBody(
     val user: OnboardingUser,
     val newUser: Boolean,
     val accessToken: String,
-    val firebaseToken: String
+    val firebaseToken: String,
+    val contactList:String
 )
 
 @Keep
@@ -35,4 +36,11 @@ enum class OTPErrorResponseCode(val errorCode : String){
     OTP_GENERATION_LIMIT_REACHED("OTP_GENERATION_LIMIT_REACHED"),
     OTP_NOT_GENERATED("OTP_NOT_GENERATED")
 
+}
+
+@Keep
+enum class ContactListSharingPreference(val value : String){
+    MANDATORY("mandatory"),
+    SYNCED("synced"),
+    OPTIONAL("optional"),
 }

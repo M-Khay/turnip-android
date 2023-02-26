@@ -17,6 +17,8 @@ import com.esafirm.imagepicker.model.Image
 import com.google.gson.Gson
 import com.rooms.ui.views.listeners.TurnipSingleClickListener
 import gg.turnip.android.R
+import gg.turnip.android.network.data.onboarding.ContactListSharingPreference
+import gg.turnip.android.network.data.onboarding.ContactListSharingPreference.*
 import gg.turnip.android.network.data.onboarding.DefaultProfileImageList
 import gg.turnip.android.network.data.onboarding.OnboardUserResponse
 import gg.turnip.android.ui.home.HomeActivity
@@ -95,7 +97,14 @@ class AddProfilePictureFragment : Fragment() {
         continue_button.setOnClickListener(object : TurnipSingleClickListener() {
             override fun performClick(v: View?) {
                 continue_button.isEnabled = false
-                userOnboardingViewModel.onboardUser(requireContext())
+                when(OnboardingUtils.getUserContactListSharingPreference()){
+                    SYNCED ->{
+                        userOnboardingViewModel.onboardUser(requireContext())
+                    }
+                    else->{
+                        findNavController().navigate(AddProfilePictureFragmentDirections.actionAddProfilePictureFragmentToSyncContactListFragment())
+                    }
+                }
             }
         })
 

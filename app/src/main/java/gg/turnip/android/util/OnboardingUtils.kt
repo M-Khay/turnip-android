@@ -1,5 +1,7 @@
 package gg.turnip.android.util
 
+import gg.turnip.android.network.data.onboarding.ContactListSharingPreference
+import gg.turnip.android.network.data.onboarding.ContactListSharingPreference.*
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Constants
 import gg.turnip.auth.util.Prefs
@@ -75,6 +77,26 @@ object OnboardingUtils {
         // 1. When there is not access token.
         // 2. when user_onboarded flag is not true.
         //
+    }
+
+    fun saveUserContactListSharingPreference(value: String) =
+        Prefs.putString(Constants.CONTACT_LIST_SHARING_PREFERENCE, value)
+
+    fun getUserContactListSharingPreference() : ContactListSharingPreference{
+        return  when(Prefs.getString(Constants.CONTACT_LIST_SHARING_PREFERENCE, OPTIONAL.value)){
+             MANDATORY.value->{
+                MANDATORY
+            }
+            OPTIONAL.value->{
+                OPTIONAL
+            }
+            SYNCED.value->{
+                SYNCED
+            }
+            else ->{
+                OPTIONAL
+            }
+        }
     }
 
 }

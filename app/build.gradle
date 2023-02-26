@@ -91,6 +91,7 @@ android {
             //minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+
     }
 
 // To inline the bytecode built with JVM target 1.8 into
@@ -111,6 +112,10 @@ android {
     }
     lint {
         abortOnError false
+    }
+
+    buildFeatures {
+        viewBinding = true
     }
 }
 
@@ -193,6 +198,7 @@ dependencies {
     implementation project(path: ':features:turnip-screen-recorder:recorder')
     implementation project(path: ':features:turnip-screen-recorder:recorder')
     implementation 'com.google.android.gms:play-services-auth:20.4.1'
+    implementation 'androidx.work:work-runtime-ktx:2.7.1'
     annotationProcessor 'com.github.bumptech.glide:compiler:4.11.0'
     testImplementation 'junit:junit:4.12'
     androidTestImplementation 'androidx.test.ext:junit:1.1.1'

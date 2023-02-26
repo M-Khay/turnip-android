@@ -108,5 +108,6 @@
     <color name="gradient_color_4">#7D72FA</color>
     <color name="gradient_color_5">#E75656</color>
     <color name="gradient_color_6">#7D72FA</color>
+    <color name="turnip_pink_background">#FF92B1</color>
 
 </resources>

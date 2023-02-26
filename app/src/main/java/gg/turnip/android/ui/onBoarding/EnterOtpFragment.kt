@@ -129,7 +129,7 @@ class EnterOtpFragment : Fragment() {
                             }
                             OTPErrorResponseCode.OTP_VERIFICATION_LIMIT_REACHED.errorCode -> {
                                 OTPErrorStateDialog(requireContext()).showDialog(
-                                    args.countryCode+args.phoneNumber,
+                                    args.countryCode + args.phoneNumber,
                                     OTPErrorResponseCode.OTP_VERIFICATION_LIMIT_REACHED,
                                     object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
                                         override fun onOkayButtonClicked() {
@@ -141,12 +141,12 @@ class EnterOtpFragment : Fragment() {
                                 if (it.data.data.verified) {
                                     AuthUtils.saveAccessToken(it.data.data.accessToken)
                                     OnboardingUtils.saveHasVerifiedPhoneNumber()
+                                    OnboardingUtils.saveUserOnboardedState(it.data.data.user.onboarded)
+                                    OnboardingUtils.saveUserContactListSharingPreference(it.data.data.contactList)
                                     if (it.data.data.user.onboarded) {
-                                        OnboardingUtils.saveUserOnboardedState(it.data.data.user.onboarded)
                                         startActivity(HomeActivity.getIntent(requireActivity()))
                                         requireActivity().finish()
                                     } else {
-                                        OnboardingUtils.saveUserOnboardedState(it.data.data.user.onboarded)
                                         findNavController().navigate(R.id.action_enterOtpFragment_to_enterUserNameFragment)
                                     }
                                 }
@@ -198,9 +198,10 @@ class EnterOtpFragment : Fragment() {
                             when (it.data.error) {
                                 OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED.errorCode -> {
                                     OTPErrorStateDialog(requireContext()).showDialog(
-                                        args.countryCode+args.phoneNumber,
+                                        args.countryCode + args.phoneNumber,
                                         OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED,
-                                        object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
+                                        object :
+                                            OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
                                             override fun onOkayButtonClicked() {
                                                 findNavController().popBackStack()
                                             }
@@ -209,9 +210,10 @@ class EnterOtpFragment : Fragment() {
                                 }
                                 else -> {
                                     OTPErrorStateDialog(requireContext()).showDialog(
-                                        args.countryCode+args.phoneNumber,
+                                        args.countryCode + args.phoneNumber,
                                         OTPErrorResponseCode.OTP_NOT_GENERATED,
-                                        object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
+                                        object :
+                                            OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
                                             override fun onOkayButtonClicked() {
                                                 findNavController().popBackStack()
                                             }
@@ -224,12 +226,13 @@ class EnterOtpFragment : Fragment() {
                 }
                 is Failed -> {
                     OTPErrorStateDialog(requireContext()).showDialog(
-                        args.countryCode+args.phoneNumber,
-                        OTPErrorResponseCode.OTP_NOT_GENERATED, object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
-                        override fun onOkayButtonClicked() {
-                            findNavController().popBackStack()
-                        }
-                    })
+                        args.countryCode + args.phoneNumber,
+                        OTPErrorResponseCode.OTP_NOT_GENERATED,
+                        object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
+                            override fun onOkayButtonClicked() {
+                                findNavController().popBackStack()
+                            }
+                        })
                 }
             }
 
@@ -265,12 +268,13 @@ class EnterOtpFragment : Fragment() {
                             }.start()
                         } else {
                             OTPErrorStateDialog(requireContext()).showDialog(
-                                args.countryCode+args.phoneNumber,
-                                OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED, object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
-                                override fun onOkayButtonClicked() {
-                                    findNavController().popBackStack()
-                                }
-                            })
+                                args.countryCode + args.phoneNumber,
+                                OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED,
+                                object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
+                                    override fun onOkayButtonClicked() {
+                                        findNavController().popBackStack()
+                                    }
+                                })
                         }
                     }
                 }
@@ -283,7 +287,7 @@ class EnterOtpFragment : Fragment() {
         view?.opt_3?.setText("")
         view?.opt_2?.setText("")
         view?.opt_1?.setText("")
-         view?.opt_4?.isSelected = false
+        view?.opt_4?.isSelected = false
         view?.opt_3?.isSelected = false
         view?.opt_2?.isSelected = false
         view?.opt_1?.isSelected = true

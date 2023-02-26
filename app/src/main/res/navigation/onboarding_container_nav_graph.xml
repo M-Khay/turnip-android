@@ -69,5 +69,13 @@
     <fragment
         android:id="@+id/addProfilePictureFragment"
         android:name="gg.turnip.android.ui.onBoarding.AddProfilePictureFragment"
-        android:label="AddProfilePictureFragment" />
+        android:label="AddProfilePictureFragment" >
+        <action
+            android:id="@+id/action_addProfilePictureFragment_to_syncContactListFragment"
+            app:destination="@id/syncContactListFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/syncContactListFragment"
+        android:name="gg.turnip.android.ui.onBoarding.SyncContactListFragment"
+        android:label="SyncContactListFragment" />
 </navigation>

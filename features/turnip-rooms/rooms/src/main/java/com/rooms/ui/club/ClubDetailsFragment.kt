@@ -48,6 +48,7 @@ import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.onboarding.FEATURE_NAME
 import com.rooms.ui.onboarding.ShowFeatureCoachmark
+import com.rooms.ui.room.bottomsheet.UnFollowConfirmationBottomSheet
 import com.rooms.ui.room.container.ContainerFragmentPagerAdapter
 import com.rooms.ui.room.report.ReportClubOrRoomFragment
 import com.rooms.ui.room.report.ReportRoomOrClubBottomSheet
@@ -242,17 +243,25 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
 
         follow_state_button.setOnClickListener {
-            clubDetails?.let {
-                clubDetails!!.isFollowing = it.isFollowing.not()
-                updateNotificationIconVisibility(it)
-                sharedViewModel.followClub(
-                    getSelectedClubId(),
-                    clubDetails!!.isFollowing,
-                    requireContext()
-                )
+            if (clubDetails!!.isFollowing) {
+                UnFollowConfirmationBottomSheet.newInstance(clubDetails!!).show(childFragmentManager,"UnFollowConfirmationBottomSheet")
+            } else {
+                onFollowConfirmed()
             }
         }
 
+    }
+
+    private fun onFollowConfirmed() {
+        clubDetails?.let {
+            clubDetails!!.isFollowing = it.isFollowing.not()
+            updateNotificationIconVisibility(it)
+            sharedViewModel.followClub(
+                getSelectedClubId(),
+                clubDetails!!.isFollowing,
+                requireContext()
+            )
+        }
     }
 
     fun openClubSelect() {
@@ -954,5 +963,9 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 whose_profile = args.clubId
             )
         }
+    }
+
+    fun unfollowClub(id: String) {
+        onFollowConfirmed()
     }
 }

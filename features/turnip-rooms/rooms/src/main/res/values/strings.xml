@@ -427,5 +427,7 @@
     <string name="zap_upload_failed_desc">Zap failed! Try again</string>
     <string name="zap_upload_success_desc">Yay! 💥 You just zapppppped...</string>
     <string name="retry">Retry</string>
+    <string name="unfollow_desc">You have to request to follow them again \n if you change your mind later.</string>
+    <string name="unfollow">Unfollow</string>
 
 </resources>

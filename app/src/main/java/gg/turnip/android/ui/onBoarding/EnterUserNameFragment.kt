@@ -137,7 +137,6 @@ class EnterUserNameFragment : Fragment() {
             }
         }
     }
-
     private fun initiateLogin(isLoggingIn: Boolean) {
         gg.turnip.android.ui.bottomsheet.SignInDialogFragment(requireActivity()).showDialog(false)
     }

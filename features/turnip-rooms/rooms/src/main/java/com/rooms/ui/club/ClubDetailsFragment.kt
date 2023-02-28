@@ -693,10 +693,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun showSelectedFragmentView(page: Int) {
         if (AudioRoomCommonUtils.hasCreateRoomPermissions(clubDetails?.permissions ?: emptyList()))
-            //TODO
-            // make this tab visible based on the page is
-            // zaps or rooms not by hardcoding position.
-            if (page == 0 && false) {
+        //TODO
+        // make this tab visible based on the page is
+        // zaps or rooms not by hardcoding position.
+            if (page == 1) {
                 addNewRoomToClub.visibility = View.VISIBLE
             } else {
                 addNewRoomToClub.visibility = View.GONE
@@ -941,7 +941,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun logFeedViewEvent() {
         pageViewTimeStamp = System.currentTimeMillis()
-        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType =  ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType )
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType)
     }
 
     override fun onPause() {

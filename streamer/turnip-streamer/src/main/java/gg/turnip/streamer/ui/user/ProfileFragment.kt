@@ -37,6 +37,7 @@ import gg.turnip.auth.helper.TwitchBrandSignInHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.auth.helper.bottomsheet.SignInDialogFragment
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.auth.util.UserUtil
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
 import gg.turnip.streamer.BaseNavFragment
@@ -96,14 +97,6 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
         onMeDataUpdated(view)
         wireClickListeners(view)
         wireObserver(view)
-
-        /**
-         * request for medata and save it to shared viewmodel
-         * */
-        if (AuthUtils.isUserTokenPresent()) {
-            sharedViewModel.meData(AuthUtils.getAccessToken())
-            showLogoutButton()
-        }
 
         tvSignupButton.setOnClickListener(this)
         btnLogout.setOnClickListener(this)
@@ -194,7 +187,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
         /**
          * request for medata and save it to shared viewmodel
          * */
-        if (AuthUtils.isUserTokenPresent()) {
+        if (AuthUtils.isUserTokenPresent()  && parentFragment is StreamerNavHostFragment) {
             sharedViewModel.meData(AuthUtils.getAccessToken())
             showLogoutButton()
         }

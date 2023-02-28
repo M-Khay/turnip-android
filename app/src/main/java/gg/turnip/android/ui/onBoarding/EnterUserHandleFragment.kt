@@ -37,7 +37,6 @@ class EnterUserHandleFragment : Fragment() {
     var userHandleTv: TextView? = null
 //    var userNameTv: TextView? = null
 //    var userNameEt: EditText? = null
-
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -74,7 +73,6 @@ class EnterUserHandleFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         enter_handle_et.setInputType(InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or InputType.TYPE_TEXT_VARIATION_PERSON_NAME)
-
         checkUserHandle(
             userOnboardingViewModel.getTrimmedUserName(enter_handle_et.text.toString()) ?: ""
         )

@@ -129,7 +129,7 @@ class ApiClient(context: Context) {
 
     suspend fun getEarnings() = apiService.getEarnings()
     suspend fun logoutUser() = apiService.logoutUser()
-    suspend fun updateUserProfile(updateUserRequest: UpdateUserRequest) = apiService.updateUser(updateUserRequest)
+    suspend fun editUser(updateUserRequest: UpdateUserRequest) = apiService.editUser(updateUserRequest)
 
     suspend fun updateCustomRTMP(customRTMPRequestBody: CustomRTMPRequestBody) = apiService.updateCustomRTMP(customRTMPRequestBody)
     suspend fun downloadDonationEffect(url: String) = apiService.downloadFile(url)

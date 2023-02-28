@@ -3,12 +3,14 @@ package com.rooms.ui.zap
 import android.content.Context
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomType
-import com.rooms.network.data.zap.ZapBackDetails
 import com.rooms.network.data.zap.ZapDetails
+import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.util.Analytics
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.Constants.FEATURE_ZAPS
+import gg.turnip.auth.util.Prefs
 import org.json.JSONObject
 import kotlin.math.roundToInt
 
@@ -25,50 +27,13 @@ class ZapEventTrackerHelper(context: Context?) {
         mixPanelTrackerProperties.put("user", AuthPrefsUtil.getUserId())
     }
 
-    fun trackOpenFriendsFeed(time: Long?) {
-        val eventName = Analytics.TRACK_ZAP_OPEN_FRIENDS_FEED
-        addTimeElapsedProperty(time)
-        mContext?.let {
-            AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
-        }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
-    }
-
-    fun trackOpenExploreFeed(time: Long?) {
-        val eventName = Analytics.TRACK_ZAP_OPEN_EXPLORE_FEED
-        addTimeElapsedProperty(time)
-        mContext?.let {
-            AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
-        }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
-    }
-
-
-    fun trackOpenProfileFeed(time: Long?, profileId : String) {
-        val eventName = Analytics.TRACK_ZAP_OPEN_PROFILE_FEED
-        addTimeElapsedProperty(time)
-        addPropertyValues("whoseProfile",profileId)
-        mContext?.let {
-            AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
-        }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
-    }
-
     private fun addPropertyValues(property: String, value: String) {
         mixPanelTrackerProperties.put(property,value)
         firebaseTrackerProperties.add(Property(property,value))    }
 
-    fun trackOpenNotifications(time: Long?) {
-        val eventName = Analytics.TRACK_ZAP_OPEN_NOTIFICATIONS
-        addTimeElapsedProperty(time)
-        mContext?.let {
-            AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
-        }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
-    }
-
-    fun trackCreateNewZap() {
+    fun trackCreateNewZap(feedType: String) {
         val eventName = Analytics.TRACK_CREATE_NEW_ZAP
+        addPropertyValues("page_type", feedType)
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
@@ -76,20 +41,14 @@ class ZapEventTrackerHelper(context: Context?) {
     }
 
 
-    fun trackPostNewZap(zapID: String, time: Long?) {
+    fun trackPostNewZap(zapID: String, time: Long?, parentZapId: String?) {
         addPropertyValues("zap_id",zapID)
-        addTimeElapsedProperty(time)
-        val eventName = Analytics.TRACK_POST_NEW_ZAP
-        mContext?.let {
-            AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
+        time?.let {
+            addPropertyValues("upload_duration",((System.currentTimeMillis() - it).toDouble() / 1000).roundToInt().toString())
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
-    }
+        addPropertyValues("parent_zap_id",parentZapId ?: "null")
 
-
-    fun trackClickZap(zapDetails: ZapDetails, feedType: String, currentPosition: Int) {
-        val eventName = Analytics.CLICK_ZAP
-        addZapDetailsToProperties(feedType, currentPosition, zapDetails)
+        val eventName = Analytics.TRACK_POST_NEW_ZAP
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
@@ -106,26 +65,7 @@ class ZapEventTrackerHelper(context: Context?) {
     ) {
         val eventName = Analytics.TRACK_ZAP_VIEW
         addZapDetailsToProperties(feedType, currentPosition, zap)
-        addChainPositionToProperties(xPosition,chainLength)
-        addTimeElapsedProperty(time)
-        mContext?.let {
-            AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
-        }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
-    }
-
-    fun trackViewZapDetails(zap: String, time: Long?) {
-        val eventName = Analytics.TRACK_ZAP_DETAIL
-        addPropertyValues("zap_id",zap)
-        addTimeElapsedProperty(time)
-        mContext?.let {
-            AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
-        }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
-    }
-
-    fun trackViewSearchPage( time: Long?) {
-        val eventName = Analytics.TRACK_VIEW_SEARCH_PAGE
+        addChainPositionToProperties(feedType,xPosition,chainLength)
         addTimeElapsedProperty(time)
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
@@ -143,7 +83,7 @@ class ZapEventTrackerHelper(context: Context?) {
         zapDetails: ZapDetails, feedType: String, currentPosition: Int,xPosition: Int, chainLength : Int
     ) {
         addZapDetailsToProperties(feedType, currentPosition, zapDetails)
-        addChainPositionToProperties(xPosition,chainLength)
+        addChainPositionToProperties(feedType,xPosition,chainLength)
         val eventName = Analytics.ZAP_CLICK_ADD_REACTION
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
@@ -165,18 +105,8 @@ class ZapEventTrackerHelper(context: Context?) {
         zapDetails: ZapDetails, feedType: String, currentPosition: Int, xPosition: Int,chainLength : Int
     ) {
         addZapDetailsToProperties(feedType, currentPosition, zapDetails)
-        addChainPositionToProperties(xPosition,chainLength)
+        addChainPositionToProperties(feedType,xPosition,chainLength)
         val eventName = Analytics.ZAP_CLICK_VIEW_REACTION
-        mContext?.let {
-            AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
-        }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
-    }
-
-
-    fun trackViewClubPage(time: Long?) {
-        val eventName = Analytics.TRACK_VIEW_CLUBS_PAGE
-        addTimeElapsedProperty(time)
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
@@ -188,8 +118,8 @@ class ZapEventTrackerHelper(context: Context?) {
         reactionKey: String,  xPosition: Int, chainLength : Int
     ) {
         addZapDetailsToProperties(feedType, currentPosition, zapDetails)
-        addChainPositionToProperties(xPosition,chainLength)
-        addPropertyValues("reaction_typ",reactionKey)
+        addChainPositionToProperties(feedType,xPosition,chainLength)
+        addPropertyValues("reaction_type",reactionKey)
         val eventName = Analytics.ZAP_ADD_REACTION
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
@@ -201,7 +131,7 @@ class ZapEventTrackerHelper(context: Context?) {
         zapDetails: ZapDetails, feedType: String, currentPosition: Int, xPosition: Int,chainLength : Int
     ) {
         addZapDetailsToProperties(feedType, currentPosition, zapDetails)
-        addChainPositionToProperties(xPosition,chainLength)
+        addChainPositionToProperties(feedType,xPosition,chainLength)
         val eventName = Analytics.ZAP_ADD_ZAPBACK
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
@@ -209,10 +139,10 @@ class ZapEventTrackerHelper(context: Context?) {
         AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
-    fun trackClickPostZap(parentZapId: String, second: Long?) {
+    fun trackClickPostZap(second: Long?, parentZapId: String?) {
         val eventName = Analytics.TRACK_CLICK_POST_ZAP
-        addPropertyValues("parent_zap_id",parentZapId)
         addTimeElapsedProperty(second)
+        addPropertyValues("parent_zap_id",parentZapId ?: "null")
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
@@ -256,14 +186,57 @@ class ZapEventTrackerHelper(context: Context?) {
         addPropertyValues("zap_id",zapDetails._id)
         addPropertyValues("format","image")
         addPropertyValues("page_type", feedType)
-        addPropertyValues("feed_rank", ((currentPosition ?: 0) +1).toString())
+        if (feedType != ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType) {
+            addPropertyValues("feed_rank", ((currentPosition ?: 0) +1).toString())
+        }
         addPropertyValues("reaction_count", zapDetails.reactions?.count?.toString() ?: "")
         addPropertyValues("zapback_count", zapDetails.zapBackCount?.toString() ?: "")
     }
 
-    private fun addChainPositionToProperties(xPosition: Int, chainLength: Int) {
+    private fun addChainPositionToProperties(feedType: String,xPosition: Int, chainLength: Int) {
+        if (feedType == ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType) return
         addPropertyValues("chain_position", (xPosition.plus(1)).toString())
         addPropertyValues("chain_length", chainLength.toString())
+    }
+
+    fun trackPageViewEvent(pageType: String) {
+        if (isZapsEnabled()) {
+            val eventName = Analytics.TRACK_PAGE_VIEW
+            addPropertyValues("page_type",pageType)
+            mContext?.let {
+                AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
+            }
+            AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+        }
+    }
+
+    fun trackPageViewDuration(eventName: String,startTime: Long?, zap_id : String?,whose_profile : String?) {
+        if (isZapsEnabled()) {
+        addTimeElapsedProperty(startTime)
+        zap_id?.let {
+            addPropertyValues("zap_id",it)
+        }
+        whose_profile?.let {
+            addPropertyValues("whose_profile",it)
+        }
+        mContext?.let {
+            AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
+        }
+        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+        }
+    }
+
+    var isZapsEnabled : Boolean? = null
+
+    fun isZapsEnabled() : Boolean {
+        return if (isZapsEnabled != null) {
+             isZapsEnabled!!
+        } else if (AuthPrefsUtil.isUserTokenPresent()) {
+            isZapsEnabled = Prefs.getBoolean(FEATURE_ZAPS)
+            isZapsEnabled!!
+        } else {
+            false
+        }
     }
 
 }

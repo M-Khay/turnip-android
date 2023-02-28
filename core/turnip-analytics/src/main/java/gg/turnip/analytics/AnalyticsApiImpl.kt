@@ -26,9 +26,7 @@ object AnalyticsApiImpl : AnalyticsApi {
 //        // Set the initialized instance as a globally accessible instance.
 //            //Analytics.setSingletonInstance(analytics)
 //        Log.e("AnalyticsApiImpl", "Initialize")
-        // TODO
-        // uncomment this line when merging zaps or to to enable events tracking on mixpanel.
-//         mixpanelLogger.createInstance(context)
+         mixpanelLogger.createInstance(context)
     }
 
 
@@ -148,6 +146,10 @@ object AnalyticsApiImpl : AnalyticsApi {
 
     override fun trackOnMixpanel(event: String, properties: JSONObject) {
         mixpanelLogger.track(event, properties)
+    }
+
+    override fun optInMixpanel(optIn: Boolean,context: Context) {
+        mixpanelLogger.optInTracking(optIn,context)
     }
 
     private fun trackOnFirebase(context: Context, name: String) {

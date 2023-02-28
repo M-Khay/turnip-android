@@ -130,7 +130,6 @@
         android:paddingStart="@dimen/sixty_dp"
         android:paddingTop="@dimen/eight_dp"
         android:paddingEnd="@dimen/sixty_dp"
-
         android:paddingBottom="@dimen/eight_dp"
         android:text="@string/continue_text"
         android:textColor="@drawable/selector_continue_button_text_color_purple"

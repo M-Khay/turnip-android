@@ -1,21 +1,25 @@
 package com.example.turnip_media_creator.view.activity
 
+import android.content.Context
 import android.content.Intent
-import android.database.Cursor
+import android.graphics.*
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
-import android.provider.MediaStore
 import android.util.Log
+import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
+import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.AssetUtil.configureOverlay
 import com.example.turnip_media_creator.view.fragment.TurnipCustomStickersFragment
 import com.example.turnip_media_creator.view.getFilterPackWithoutFolders
 import com.example.turnip_media_creator.view.getFonts
 import com.example.turnip_media_creator.view.getToolsList
+import gg.turnip.analytics.ScreenViewEventsLogger
+import gg.turnip.auth.util.AuthPrefsUtil
 import ly.img.android.pesdk.PhotoEditorSettingsList
 import ly.img.android.pesdk.assets.font.basic.FontPackBasic
 import ly.img.android.pesdk.assets.sticker.emoticons.StickerPackEmoticons
@@ -23,16 +27,23 @@ import ly.img.android.pesdk.assets.sticker.shapes.StickerPackShapes
 import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.layer.TextGlLayer
 import ly.img.android.pesdk.backend.model.EditorSDKResult
+import ly.img.android.pesdk.backend.model.state.CameraSettings
+import ly.img.android.pesdk.backend.model.state.LoadSettings
 import ly.img.android.pesdk.backend.model.config.CropAspectAsset
 import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
 import ly.img.android.pesdk.ui.activity.CameraPreviewBuilder
+import ly.img.android.pesdk.ui.activity.PhotoEditorBuilder
 import ly.img.android.pesdk.ui.model.state.UiConfigFilter
 import ly.img.android.pesdk.ui.model.state.UiConfigMainMenu
 import ly.img.android.pesdk.ui.model.state.UiConfigSticker
 import ly.img.android.pesdk.ui.model.state.UiConfigText
 import ly.img.android.pesdk.ui.panels.item.CustomStickerCategoryItem
 import ly.img.android.pesdk.ui.utils.PermissionRequest
-import java.lang.reflect.Type
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.lang.Long
 
 
 class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
@@ -59,7 +70,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     // If you have included our asset Packs and you want to use our default UI you also need to add them to the UI config,
     // otherwise they are only available for the backend link serialisation.
     // See the specific feature sections of our guides if you want to know how to add your own assets.
-    private fun createPESDKSettingsList(): PhotoEditorSettingsList {
+    private fun createPESDKSettingsList(selectedImageUri: Uri?): PhotoEditorSettingsList {
 
         val settings = PhotoEditorSettingsList(true)
             .configure<UiConfigText> {
@@ -83,14 +94,13 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             .configure<UiConfigMainMenu> {
                 it.setToolList(getToolsList())
             }
+            .configure<LoadSettings> {
+                it.source = selectedImageUri
+            }
+
 
         configureZapOverlays(settings)
         configureStickers(settings)
-        settings.config.getAssetMap(CropAspectAsset::class.java).clear().add(
-            // For this example, free crop is not added to ensure that the image has a suitable ratio.
-            // CropAspectAsset.FREE_CROP,
-            CropAspectAsset("my_crop_4_5", 3, 4, false)
-        )
         TextGlLayer.ALLOW_SYSTEM_EMOJI = true
         TextGlLayer.BOUNDING_BOX_WIDTH_AUTO_FIT = false
         return settings
@@ -135,7 +145,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
 
 
-
     override fun onStart() {
         super.onStart()
         Log.d(TAG, "onStart: ")
@@ -156,25 +165,28 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_media_creator)
         openCamera()
-        Log.d(TAG, "onCreate: ")
+        logFeedViewEvent()
     }
 
     private fun openCamera() {
-        val settingsList = createPESDKSettingsList()
+        val cameraSettingsList = PhotoEditorSettingsList(false)
+            .configure<CameraSettings> {
+                it.doOpenEditorAfterCapture = false
+            }
 
         CameraPreviewBuilder(this)
-            .setSettingsList(settingsList)
-            .startActivityForResult(this, PESDK_RESULT)
+            .setSettingsList(cameraSettingsList)
+            .startActivityForResult(this, PESDK_RESULT_IMAGE_CAPTURE_RESULT)
 
-        settingsList.release()
+        cameraSettingsList.release()
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, intent: Intent?) {
 
         super.onActivityResult(requestCode, resultCode, intent)
 
-        if (resultCode == RESULT_OK && requestCode == PESDK_RESULT) {
-            // Editor has saved an Image.
+        if (resultCode == RESULT_OK && requestCode == PESDK_RESULT_IMAGE_CAPTURE_RESULT) {
+            // retrieve user selected Image.
             val data = EditorSDKResult(intent!!)
             // TODO: Do something with the result image
             // OPTIONAL: read the latest state to save it as a serialisation
@@ -190,42 +202,73 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 //            } catch (e: IOException) {
 //                e.printStackTrace()
 //            }
-//
+
 //            lastState.release()
 
+            val selectedImageUri = data.resultUri
+
+            Log.i("PESDK", "Selected image is located here ${selectedImageUri}")
+
+            val originalBitmap: Bitmap = getBitmapFromUri(selectedImageUri!!)
+            val originalBitmapRotationRestored =
+                MediaUtil.rotateImageIfRequired(this, originalBitmap, selectedImageUri)
+            val scaledBitmap = MediaUtil.scaleImageWhilePreservingAspectRatio(
+                originalBitmapRotationRestored,
+                768,
+                1024,
+                this
+            )
+            val scaledFile = MediaUtil.bitmapToFile(scaledBitmap!!, this)
+
+
+
+            // Start imgly photo editor sdk.
+            val settingsList = createPESDKSettingsList(scaledFile?.toUri())
+            PhotoEditorBuilder(this)
+                .setSettingsList(settingsList)
+                .startActivityForResult(this, PESDK_RESULT_IMAGE_PROCESSED_RESULT)
+            settingsList.release()
+
+
+        } else if (resultCode == RESULT_OK && requestCode == PESDK_RESULT_IMAGE_PROCESSED_RESULT) {
+            val data = EditorSDKResult(intent!!)
             Log.i("PESDK", "Result image is located here ${data.resultUri}")
 
-            setResult(RESULT_OK,Intent().apply {
-                putExtra(MEDIA_PATH,data.resultUri)
+            // send result back to our app activity that started imgly.
+            setResult(RESULT_OK, Intent().apply {
+                putExtra(MEDIA_PATH, data.resultUri)
             })
             finish()
 
-        } else if (resultCode == RESULT_CANCELED && requestCode == PESDK_RESULT) {
+        } else if (resultCode == RESULT_CANCELED && ((requestCode == PESDK_RESULT_IMAGE_PROCESSED_RESULT)|| (requestCode == PESDK_RESULT_IMAGE_CAPTURE_RESULT))) {
             finish()
             Log.d(TAG, "onActivityResult: ")
         }
     }
 
-    private fun getRealPathFromUri(contentUri: Uri): String? {
-        var cursor: Cursor? = null
-         try {
-            val proj = arrayOf(MediaStore.Images.Media.DATA)
-            cursor = contentResolver.query(contentUri, proj, null, null, null)
-            val column_index: Int = cursor!!.getColumnIndexOrThrow(MediaStore.Images.Media.DATA)
-            cursor.moveToFirst()
-            return cursor.getString(column_index)
-        } catch (e : Exception) {
-            Log.e(TAG, "getRealPathFromUri: ", e)
-        }  finally {
-             cursor?.close()
-         }
-        return contentUri.path
+    var pageViewTimeStamp : kotlin.Long? = null
+
+    private fun logFeedViewEvent() {
+        pageViewTimeStamp = System.currentTimeMillis()
+        ScreenViewEventsLogger(baseContext).trackPageViewEvent(pageType = "creation_page",AuthPrefsUtil.getPrimaryClubId(),AuthPrefsUtil.getUserId())
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        pageViewTimeStamp?.let {
+            ScreenViewEventsLogger(baseContext).trackPageViewDuration(
+                eventName =  "view_creation_page",
+                startTime = pageViewTimeStamp,
+                AuthPrefsUtil.getPrimaryClubId(),
+                AuthPrefsUtil.getUserId()
+            )
+        }
     }
 
     companion object {
         const val TAG = "MediaCreatorActivity"
-        const val PESDK_RESULT = 1
-        const val MEDIA_FROM_CAMERA = 12321
+        const val PESDK_RESULT_IMAGE_CAPTURE_RESULT = 1
+        const val PESDK_RESULT_IMAGE_PROCESSED_RESULT = 2
         const val MEDIA_PATH = "uri"
     }
 
@@ -236,5 +279,13 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         finish()
     }
 
+    @Throws(IOException::class)
+    fun getBitmapFromUri(uri: Uri): Bitmap {
+        val parcelFileDescriptor = this.getContentResolver().openFileDescriptor(uri, "r")
+        val fileDescriptor = parcelFileDescriptor?.getFileDescriptor()
+        val image = BitmapFactory.decodeFileDescriptor(fileDescriptor)
+        parcelFileDescriptor?.close()
+        return image
+    }
 
 }

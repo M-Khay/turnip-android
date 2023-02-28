@@ -30,8 +30,7 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import kotlinx.android.synthetic.main.fragment_zap_container.*
 
-class ZapContainerFragment(val feedType: ZapFeedType, val startDestination: StartDestination) :
-    Fragment() {
+class ZapContainerFragment(val feedType: ZapFeedType?, val startDestination: StartDestination) : Fragment() {
 
     private var navController: NavController? = null
     var navHostFragment: NavHostFragment? = null
@@ -50,6 +49,7 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination: Star
         val navGraph = navInflater?.inflate(R.navigation.zap_container_nav_graph).also {
             it?.setStartDestination(R.id.homeAllZapListFragment)
         }
+
         when (startDestination) {
             StartDestination.DEFAULT -> {
                 navGraph?.setStartDestination(R.id.homeAllZapListFragment)
@@ -129,9 +129,11 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination: Star
         const val FEED_TYPE = "feed_type"
 
         enum class ZapFeedType(val feedType: String) {
-            EXPLORE(feedType = "Explore feed"),
-            HOME(feedType = "Friends feed"),
-            PROFILE(feedType = "Profile page")
+            EXPLORE(feedType = "explore_feed"),
+            HOME(feedType = "friends_feed"),
+            PROFILE(feedType = "profile_page"),
+            ZAP_DETAILS(feedType = "zap_details_page"),
+            NOTIFICATIONS(feedType = "notifications_page")
         }
 
         enum class StartDestination {
@@ -139,7 +141,7 @@ class ZapContainerFragment(val feedType: ZapFeedType, val startDestination: Star
             NOTIFICATION,
         }
 
-        fun getInstance(feedType: ZapFeedType, startDestination: StartDestination) =
+        fun getInstance(feedType: ZapFeedType?, startDestination: StartDestination) =
             ZapContainerFragment(feedType, startDestination)
 
         const val TAG = "ZapContainerFragment"

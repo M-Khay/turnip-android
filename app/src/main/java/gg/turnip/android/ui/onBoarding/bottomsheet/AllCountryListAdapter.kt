@@ -13,7 +13,6 @@ import com.bumptech.glide.load.resource.bitmap.FitCenter
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.rooms.ui.main.BaseViewHolder
 import gg.turnip.android.R
-import gg.turnip.streamer.utils.UserUtil
 import kotlinx.android.synthetic.main.all_country_list_item.view.*
 import kotlinx.android.synthetic.main.all_country_list_item.view.country_code_tv
 import kotlinx.android.synthetic.main.fragment_phone_number_signup.view.*

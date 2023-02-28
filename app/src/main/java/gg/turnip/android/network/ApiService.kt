@@ -72,10 +72,6 @@ interface ApiService {
         @Query("size") size : Long,
         @Query("reason") reason : String): Response<GetOverlayUrlResponse>
 
-    @GET
-    suspend fun getUserLocationUsingIPService(
-        @Url serviceUrl:String,
-    ):Response<UserLocationFromIPResponse>
 
     @GET(ApiConstant.PRE_BOARD)
     suspend fun getOnboardingVersionForUser():Response<OnboardingVersionResponse>

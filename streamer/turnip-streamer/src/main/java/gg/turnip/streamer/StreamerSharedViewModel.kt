@@ -22,6 +22,11 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.analytics.Trait
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.auth.util.Constants.FEATURE_REGISTRATION
+import gg.turnip.auth.util.Constants.FEATURE_ROOMS
+import gg.turnip.auth.util.Constants.FEATURE_STREAMER
+import gg.turnip.auth.util.Constants.FEATURE_ZAPS
+import gg.turnip.auth.util.UserUtil
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
@@ -819,9 +824,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
         userData.firebaseToken?.let {
             Prefs.putString(Constants.FIREBASE_AUTH, it)
         }
-        // saveFeatureFlags(userData.featureFlags)
-        disableZapsFeatureFlag(userData.featureFlags)
-
+         saveFeatureFlags(userData.featureFlags)
         storeKYCData(userData)
 
         TurnipPlatformApiImpl.getApp()
@@ -841,46 +844,22 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
             )
     }
 
-    // TODO
-    // uncomment this when merging zaps to development branch . and Delete disableZapsFeatureFlags
-//    fun saveFeatureFlags(featureFlags: FeatureFlags?) {
-//        Prefs.putBoolean(
-//            Constants.FEATURE_REGISTRATION,
-//            featureFlags?.registration ?: false
-//        )
-//        Prefs.putBoolean(
-//            Constants.FEATURE_ZAPS,
-//            featureFlags?.zaps ?: false
-//        )
-//        Prefs.putBoolean(
-//            Constants.FEATURE_ROOMS,
-//            featureFlags?.rooms ?: false
-//        )
-//        Prefs.putBoolean(
-//            Constants.FEATURE_STREAMER,
-//            featureFlags?.streams ?: false
-//        )
-//    }
-
-    // TODO
-    // remove this method when zaps are merged into development,
-    // for now only enable rooms and streams and don't respect what me api gives in response.
-    fun disableZapsFeatureFlag(featureFlags: FeatureFlags?) {
+    fun saveFeatureFlags(featureFlags: FeatureFlags?) {
         Prefs.putBoolean(
-            Constants.FEATURE_REGISTRATION,
+            FEATURE_REGISTRATION,
             featureFlags?.registration ?: false
         )
         Prefs.putBoolean(
-            Constants.FEATURE_ZAPS,
-            false
+            FEATURE_ZAPS,
+            featureFlags?.zaps ?: false
         )
         Prefs.putBoolean(
-            Constants.FEATURE_ROOMS,
-            true
+            FEATURE_ROOMS,
+            featureFlags?.rooms ?: false
         )
         Prefs.putBoolean(
-            Constants.FEATURE_STREAMER,
-            true
+            FEATURE_STREAMER,
+            featureFlags?.stream ?: false
         )
     }
 

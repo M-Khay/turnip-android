@@ -6,11 +6,16 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.gson.Gson
 import com.rooms.network.remote.data.MeData
 import com.rooms.network.remote.data.MeResponse
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.home.HomeViewModel
 import gg.turnip.auth.helper.activity.SignInActivity
 import gg.turnip.auth.helper.activity.SignInActivity.Companion.CREATE_ACCOUNT_IF_NOT_EXIST
 import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.Constants.FEATURE_REGISTRATION
+import gg.turnip.auth.util.Constants.FEATURE_ROOMS
+import gg.turnip.auth.util.Constants.FEATURE_STREAMER
+import gg.turnip.auth.util.Constants.FEATURE_ZAPS
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
@@ -73,10 +78,7 @@ open class BaseLoginActivity : AppCompatActivity() {
         Prefs.putBoolean(Constants.NEW_USER, userData.newUser)
         Prefs.putString(Constants.FIREBASE_AUTH, userData.firebaseToken)
         storeKYCData(userData)
-        // TODO
-        //  uncomment saveFeatureFlags, and delete disableFeatureFlags functions.
-        // saveFeatureFlags(userData.featureFlags)
-        disableZapsFeatureFlag(userData.featureFlags)
+        saveFeatureFlags(userData.featureFlags)
         AuthPrefsUtil.saveClubsList(userData.clubs)
         // by default use first club in list as primary club.
         if (AuthPrefsUtil.getPrimaryClubId().isEmpty()) {
@@ -100,47 +102,25 @@ open class BaseLoginActivity : AppCompatActivity() {
         }
     }
 
-    // TODO
-    // uncomment this when merging zaps to development branch . and Delete disableZapsFeatureFlags
-//    fun saveFeatureFlags(featureFlags: FeatureFlags?) {
-//        Prefs.putBoolean(
-//            Constants.FEATURE_REGISTRATION,
-//            featureFlags?.registration ?: false
-//        )
-//        Prefs.putBoolean(
-//            Constants.FEATURE_ZAPS,
-//            featureFlags?.zaps ?: false
-//        )
-//        Prefs.putBoolean(
-//            Constants.FEATURE_ROOMS,
-//            featureFlags?.rooms ?: false
-//        )
-//        Prefs.putBoolean(
-//            Constants.FEATURE_STREAMER,
-//            featureFlags?.streams ?: false
-//        )
-//    }
-
-    // TODO
-    // remove this method when zaps are merged into development,
-    // for now only enable rooms and streams and don't respect what me api gives in response.
-    fun disableZapsFeatureFlag(featureFlags: FeatureFlags?) {
+    fun saveFeatureFlags(featureFlags: FeatureFlags?) {
         Prefs.putBoolean(
-            Constants.FEATURE_REGISTRATION,
+            FEATURE_REGISTRATION,
             featureFlags?.registration ?: false
         )
         Prefs.putBoolean(
-            Constants.FEATURE_ZAPS,
-            false
+            FEATURE_ZAPS,
+            featureFlags?.zaps ?: false
         )
         Prefs.putBoolean(
-            Constants.FEATURE_ROOMS,
-            true
+            FEATURE_ROOMS,
+            featureFlags?.rooms ?: false
         )
         Prefs.putBoolean(
-            Constants.FEATURE_STREAMER,
-            true
+            FEATURE_STREAMER,
+            featureFlags?.stream ?: false
         )
+
+        AnalyticsApiImpl.optInMixpanel(featureFlags?.zaps == true,this)
     }
 
     private fun storeKYCData(userData: MeData) {

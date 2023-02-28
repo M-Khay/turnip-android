@@ -23,6 +23,8 @@ import com.turnipstyle.data.AnnouncementType
 import com.turnipstyle.util.RandomUtils
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.analytics.ScreenViewEventsLogger
+import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.in_app_notification.InAppNotificationApi
@@ -41,6 +43,7 @@ import gg.turnip.streamer.service.StreamService
 import gg.turnip.streamer.service.isStreaming
 import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.Constants.STREAM_ANNOUNCEMENT
+import gg.turnip.streamer.utils.Constants.TRACK_STREAM_PAGE_VIEW
 import gg.turnip.tunrip_rooms_api.RoomsApi
 import kotlinx.android.synthetic.main.fragment_game_start_stream.*
 import java.lang.Error
@@ -264,15 +267,8 @@ class StreamGameStartFragment() : BaseNavFragment() {
         }catch (ise: IllegalStateException){
             TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                 ?.logExceptionWithMessage(ise, "StreamerGameStart OnResume()")
-
         }
-
-//        Glide.with(requireContext()).load(Prefs.getString(Constants.PROFILE_PIC))
-//            .transform(CenterCrop(), RoundedCorners(40))
-//            .error(R.drawable.ic_profile_placeholder)
-//            .placeholder(R.drawable.ic_profile_placeholder)
-//            .into(ivProfile as ImageView)
-
+        logFeedViewEvent()
     }
 
     private fun checkForAnnouncements() {
@@ -345,6 +341,27 @@ class StreamGameStartFragment() : BaseNavFragment() {
         }
 
     }
+    var pageViewTimeStamp : Long? = null
+
+    private fun logFeedViewEvent() {
+        pageViewTimeStamp = System.currentTimeMillis()
+        ScreenViewEventsLogger(requireContext()).trackPageViewEvent(pageType = TRACK_STREAM_PAGE_VIEW, AuthPrefsUtil.getPrimaryClubId(),AuthPrefsUtil.getUserId())
+    }
+
+
+    override fun onPause() {
+        super.onPause()
+
+        pageViewTimeStamp?.let {
+            ScreenViewEventsLogger(requireContext()).trackPageViewDuration(
+                eventName =  TRACK_STREAM_PAGE_VIEW,
+                startTime = pageViewTimeStamp,
+                AuthPrefsUtil.getPrimaryClubId(),
+                AuthPrefsUtil.getUserId()
+            )
+        }
+    }
+
 
     companion object {
         const val TAG = "StreamGameStartFragment"

@@ -56,7 +56,6 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
         MutableLiveData()
     val logoutResponse: LiveData<StatefulResult<ResponseBody>> get() = _logoutResponse
 
-
     val uploadImageUrl : LiveData<StatefulResult<GetOverlayUrlResponse>> get() = _uploadImageUrl
     private val _uploadImageUrl : MutableLiveData<StatefulResult<GetOverlayUrlResponse>> = MutableLiveData()
     var uploadedImageUrl : String? =null

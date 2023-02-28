@@ -38,7 +38,7 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
-import gg.turnip.streamer.utils.UserUtil
+import gg.turnip.auth.util.UserUtil
 import io.michaelrocks.libphonenumber.android.PhoneNumberUtil
 import kotlinx.android.synthetic.main.fragment_phone_number_signup.*
 import kotlinx.android.synthetic.main.fragment_phone_number_signup.view.*
@@ -290,7 +290,6 @@ class PhoneNumberSignupFragment : Fragment() {
     }
 
     private fun initiateLogin(isLoggingIn: Boolean) {
-
         gg.turnip.android.ui.bottomsheet.SignInDialogFragment(requireActivity()).showDialog(true)
     }
 

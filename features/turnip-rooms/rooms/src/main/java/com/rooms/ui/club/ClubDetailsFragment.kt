@@ -45,6 +45,7 @@ import com.rooms.ui.coachmark.ClubNotificationOnboardingCoachMark
 import com.rooms.ui.inAppNotification.SuccessFloatingNotificationView
 import com.rooms.ui.main.RoomSelected
 import com.rooms.ui.main.RoomSharedViewModel
+import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.onboarding.FEATURE_NAME
 import com.rooms.ui.onboarding.ShowFeatureCoachmark
 import com.rooms.ui.room.container.ContainerFragmentPagerAdapter
@@ -54,6 +55,7 @@ import com.rooms.ui.settings.DeleteConfirmBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.ui.widget.bannerView.TurnipBannerView
 import com.rooms.ui.zap.AllZapListFragment
+import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.util.Analytics
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.AudioRoomCommonUtils.getCurrentJoinedRoomInfo
@@ -66,6 +68,8 @@ import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.auth.network.data.MyClubInfo
 import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.Constants.FEATURE_ROOMS
+import gg.turnip.auth.util.Constants.FEATURE_ZAPS
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
 import gg.turnip.realtime.EventType
@@ -73,8 +77,6 @@ import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.utils.Constants.FEATURE_ROOMS
-import gg.turnip.streamer.utils.Constants.FEATURE_ZAPS
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.empty_club_view_with_button.*
@@ -203,7 +205,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             )
         }
 
-
         empty_ghost_view_cta.setOnClickListener {
             CreateNewRoomDialogFragment.newInstance(
                 true,
@@ -216,6 +217,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 childFragmentManager, tag
             )
         }
+
         setting.setOnClickListener {
             clubDetails?.let {
                 ClubOptionsDialog.newInstance(
@@ -406,7 +408,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                         Toast.makeText(requireContext(), getString(messageId), Toast.LENGTH_SHORT)
                             .show()
                     }
-
                 }
                 else -> {
 
@@ -635,17 +636,16 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun setupFragments() {
         clubDetailsFragmentList.clear()
+        if (Prefs.getBoolean(FEATURE_ZAPS)) {
+            clubDetailsFragmentList.add(AllZapListFragment.newInstance())
+            zapsListTitle.visibility = View.VISIBLE
+        }
+
         if (Prefs.getBoolean(FEATURE_ROOMS)) {
             clubDetailsFragmentList.add(ClubRoomsListFragment.newInstance())
             roomsListTitle.visibility = View.VISIBLE
         }
 
-        if (Prefs.getBoolean(FEATURE_ZAPS)) {
-            //TODO
-            // uncomment this line when merging feature/zaps into development.
-//            clubDetailsFragmentList.add(AllZapListFragment.newInstance())
-//            zapsListTitle.visibility = View.VISIBLE
-        }
         if (clubDetails?.about?.banners?.isNotEmpty() == true) {
             clubDetailsFragmentList.add(SneakPeakFragment.newInstance())
             sneakPeakTitle.text = clubDetails?.about?.title
@@ -694,9 +694,9 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private fun showSelectedFragmentView(page: Int) {
         if (AudioRoomCommonUtils.hasCreateRoomPermissions(clubDetails?.permissions ?: emptyList()))
         //TODO
-            // make this tab visible based on the page is
-            // zaps or rooms not by hardcoding position.
-            if (page == 0) {
+        // make this tab visible based on the page is
+        // zaps or rooms not by hardcoding position.
+            if (page == 1) {
                 addNewRoomToClub.visibility = View.VISIBLE
             } else {
                 addNewRoomToClub.visibility = View.GONE
@@ -711,10 +711,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun setupNavigatonHeaderWithViewPager() {
-        roomsListTitle.setOnClickListener {
+        zapsListTitle.setOnClickListener {
             clubViewPager.currentItem = 0
         }
-        zapsListTitle.setOnClickListener {
+        roomsListTitle.setOnClickListener {
             clubViewPager.currentItem = 1
         }
         sneakPeakTitle.setOnClickListener {
@@ -724,8 +724,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             clubViewPager.currentItem = 3
         }
 
-        headerList.add(roomsListTitle)
         headerList.add(zapsListTitle)
+        headerList.add(roomsListTitle)
         headerList.add(sneakPeakTitle)
         headerList.add(leaderboardTitle)
     }
@@ -752,6 +752,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     override fun onResume() {
         super.onResume()
         updateRoomJoinedNotification()
+        logFeedViewEvent()
     }
 
 
@@ -938,4 +939,20 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         return selectedClubId ?: args.clubId
     }
 
+    private fun logFeedViewEvent() {
+        pageViewTimeStamp = System.currentTimeMillis()
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        pageViewTimeStamp?.let {
+            ZapEventTrackerHelper(requireContext()).trackPageViewDuration(
+                eventName = Analytics.TRACK_VIEW_PROFILE_FEED,
+                startTime = pageViewTimeStamp,
+                null,
+                whose_profile = args.clubId
+            )
+        }
+    }
 }

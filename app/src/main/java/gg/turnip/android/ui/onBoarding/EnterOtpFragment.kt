@@ -54,7 +54,6 @@ class EnterOtpFragment : Fragment() {
     fun wireListener() {
         back_button.setOnClickListener {
             gotoPhoneNumberSignupPage()
-
         }
         continue_button.setOnClickListener {
             userOnboardingViewModel.verifyOtp(
@@ -112,7 +111,6 @@ class EnterOtpFragment : Fragment() {
 
             override fun onOTPTimeOut() {}
         })
-
         userOnboardingViewModel.requestOtp(
             OtpRequest(args.phoneNumber, args.countryCode),
             requireContext()
@@ -137,7 +135,6 @@ class EnterOtpFragment : Fragment() {
                                     object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
                                         override fun onOkayButtonClicked() {
                                                         gotoPhoneNumberSignupPage()
-
                                         }
                                     })
                             }
@@ -203,12 +200,10 @@ class EnterOtpFragment : Fragment() {
                                 OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED.errorCode -> {
                                     OTPErrorStateDialog(requireContext()).showDialog(
                                         args.countryCode+args.phoneNumber,
-
                                         OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED,
                                         object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
                                             override fun onOkayButtonClicked() {
                                                             gotoPhoneNumberSignupPage()
-
                                             }
                                         })
 
@@ -216,7 +211,6 @@ class EnterOtpFragment : Fragment() {
                                 else -> {
                                     OTPErrorStateDialog(requireContext()).showDialog(
                                         args.countryCode+args.phoneNumber,
-
                                         OTPErrorResponseCode.OTP_NOT_GENERATED,
                                         object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
                                             override fun onOkayButtonClicked() {
@@ -235,7 +229,6 @@ class EnterOtpFragment : Fragment() {
                         OTPErrorResponseCode.OTP_NOT_GENERATED, object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
                         override fun onOkayButtonClicked() {
                                         gotoPhoneNumberSignupPage()
-
                         }
                     })
                 }
@@ -277,7 +270,6 @@ class EnterOtpFragment : Fragment() {
                                 OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED, object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
                                 override fun onOkayButtonClicked() {
                                                 gotoPhoneNumberSignupPage()
-
                                 }
                             })
                         }

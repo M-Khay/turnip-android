@@ -211,3 +211,7 @@
 -keeppackagenames com.blongho.country_data
 -keepclassmembers class com.blongho.country_data.* {public *;}
 -keep class com.blongho.country_data.R$* {*;}
+
+-keep class com.google.gson.reflect.TypeToken
+-keep class * extends com.google.gson.reflect.TypeToken
+-keep public class * implements java.lang.reflect.Type

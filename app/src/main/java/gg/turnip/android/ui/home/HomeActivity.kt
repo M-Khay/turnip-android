@@ -430,14 +430,14 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                 }
                 else -> {
                     when (viewPager.currentItem) {
-                        0 -> {
+                        3 -> {
                             supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
                                 ?.run {
                                     this as RoomContainerFragment
                                     onNewIntent(intent)
                                 }
                         }
-                        1 -> {
+                        4 -> {
                             supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
                                 ?.run {
                                     this as StreamerNavHostFragment

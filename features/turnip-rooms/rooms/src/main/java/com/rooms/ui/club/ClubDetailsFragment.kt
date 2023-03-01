@@ -129,11 +129,11 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         wireObservers()
         initListeners()
         iv_club_cover.initialize(this)
-        if (ShowFeatureCoachmark.showNewFeatureCoachmark(FEATURE_NAME.COACHMARK_PROFILE_CLUB_SETTINGS)) {
-            val sourceString =
-                "${getString(R.string.most_selected_club)}<b>${getString(R.string.tap_to_switch_club)}</b>"
-            showSimpleTextCoachmark(Html.fromHtml(sourceString), null, setting)
-        }
+//        if (ShowFeatureCoachmark.showNewFeatureCoachmark(FEATURE_NAME.COACHMARK_PROFILE_CLUB_SETTINGS)) {
+//            val sourceString =
+//                "${getString(R.string.most_selected_club)}<b>${getString(R.string.tap_to_switch_club)}</b>"
+//            showSimpleTextCoachmark(Html.fromHtml(sourceString), null, setting)
+//        }
         activity?.actionBar?.setBackgroundDrawable(ColorDrawable(resources.getColor(R.color.turnipGreyDarkest)))
 
     }
@@ -604,7 +604,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         } else {
             follow_state_button.visibility = View.VISIBLE
             edit_details_btn.visibility = View.GONE
-
             if (clubDetails?.isFollowing == true) {
                 follow_state_button.setTextColor(resources.getColor(R.color.turnipWhite))
                 follow_state_button.text = getText(R.string.following)

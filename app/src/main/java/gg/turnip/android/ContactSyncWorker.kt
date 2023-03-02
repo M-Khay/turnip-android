@@ -94,30 +94,14 @@ class ContactSyncWorker(
                         )
                     )
                 } catch (exception: Exception) {
-//                    withContext(Dispatchers.Main) {
-//                        Toast.makeText(
-//                            appContext,
-//                            "Error fetching contact ${exception.message}",
-//                            Toast.LENGTH_SHORT
-//                        ).show()
-//                    }
+
                 }
             }
             nameList
-            withContext(Dispatchers.Main) {
-                Toast.makeText(
-                    appContext, "Fetched ${nameList.size}", Toast.LENGTH_SHORT
-                ).show()
-            }
+            val result =
+                ResponseHandler(apiClient.syncUserContacts(SyncUserContactRequest(nameList)))
+                    .handleResponse(appContext)
 
-           val result =  ResponseHandler(apiClient.syncUserContacts(SyncUserContactRequest(nameList)))
-                .handleResponse(appContext)
-
-            withContext(Dispatchers.Main) {
-                Toast.makeText(
-                    appContext, "result ${   result.toString()}", Toast.LENGTH_LONG
-                ).show()
-            }
 
         }
         cur?.close()

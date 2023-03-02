@@ -14,7 +14,6 @@ data class VerifyOtpResponseBody(
     val newUser: Boolean,
     val accessToken: String,
     val firebaseToken: String,
-    val contactList:String
 )
 
 @Keep
@@ -38,9 +37,3 @@ enum class OTPErrorResponseCode(val errorCode : String){
 
 }
 
-@Keep
-enum class ContactListSharingPreference(val value : String){
-    MANDATORY("mandatory"),
-    SYNCED("synced"),
-    OPTIONAL("optional"),
-}

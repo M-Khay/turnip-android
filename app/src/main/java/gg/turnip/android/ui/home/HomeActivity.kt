@@ -7,39 +7,41 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.content.res.Configuration
 import android.net.ConnectivityManager
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
 import androidx.activity.viewModels
 import androidx.core.os.ConfigurationCompat
+import androidx.fragment.app.commit
 import androidx.lifecycle.Observer
 import androidx.viewpager2.widget.ViewPager2
+import androidx.work.OneTimeWorkRequest
+import androidx.work.WorkManager
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.google.firebase.messaging.FirebaseMessaging
 import com.rooms.impl.TurnipRoomAPI
+import com.rooms.network.remote.data.ContactListSharingPreference
 import com.rooms.network.remote.data.MeResponse
 import com.rooms.ui.navcontainer.RoomContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import com.turnipstyle.util.RandomUtils.isInternetAvailable
 import gg.turnip.analytics.AnalyticsApiImpl
-import gg.turnip.analytics.Property
+import gg.turnip.android.ContactSyncWorker
 import gg.turnip.android.R
 import gg.turnip.android.`attribution-partner`.AttributionApi
 import gg.turnip.android.network.data.EditFeatureResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
-import gg.turnip.android.network.data.UserLocationFromIPResponse
 import gg.turnip.android.ui.BaseLoginActivity
 import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
+import gg.turnip.android.ui.onBoarding.SyncContactListFragment
 import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
 import gg.turnip.android.util.Constants.FCM_TOKEN
-import gg.turnip.android.util.Constants.ZAP_CLICK_EXPLORE_TAB
-import gg.turnip.android.util.Constants.ZAP_CLICK_FRIENDS_TAB
+import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.android.util.Util
 import gg.turnip.api.StreamerApi
 import gg.turnip.app.update.AppUpdateApi
@@ -65,14 +67,12 @@ import gg.turnip.streamer.data.InAppAction
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.Constants.ACTION
 import kotlinx.android.synthetic.main.activity_main.*
 import kotlinx.android.synthetic.main.activity_main.viewPager
 import kotlinx.android.synthetic.main.login_zap_feed_view.*
 import okhttp3.ResponseBody
-import org.json.JSONObject
 import java.util.*
 import kotlin.collections.set
 
@@ -141,7 +141,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         }
         syncFirebaseToken()
         setupView()
-
     }
 
 
@@ -168,7 +167,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
     }
 
     private fun setupViewPager() {
-        if(fragmentsAdapter==null) {
+        if (fragmentsAdapter == null) {
             fragmentsAdapter = HomeActivityAdapter(this)
             viewPager.adapter = fragmentsAdapter
             viewPager.isUserInputEnabled = false
@@ -177,16 +176,16 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
 
     private fun updateTabsVisibility() {
         setupViewPager()
-        val hasStreamAccess =  Prefs.getBoolean(FEATURE_STREAMER)
+        val hasStreamAccess = Prefs.getBoolean(FEATURE_STREAMER)
         bottomNavigationMenu.menu.findItem(R.id.navigation_streamer).isVisible =
             hasStreamAccess
-        if(hasStreamAccess){
+        if (hasStreamAccess) {
             bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
         }
-        val hasRoomAccess =  Prefs.getBoolean(FEATURE_ROOMS)
+        val hasRoomAccess = Prefs.getBoolean(FEATURE_ROOMS)
         bottomNavigationMenu.menu.findItem(R.id.navigation_room).isVisible =
             hasRoomAccess
-        if(hasRoomAccess){
+        if (hasRoomAccess) {
             bottomNavigationMenu.selectedItemId = R.id.navigation_room
         }
         if (Prefs.getBoolean(FEATURE_ZAPS).not()) {
@@ -214,7 +213,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
     // before showing the respective tab
     private fun shouldShowOverriddenTab(tabName: HomeActivityAdapter.TabName) {
         when (tabName) {
-            HomeActivityAdapter.TabName.ZAP_FRIEND_FEED,HomeActivityAdapter.TabName.ZAP_EXPLORE_FEED -> {
+            HomeActivityAdapter.TabName.ZAP_FRIEND_FEED, HomeActivityAdapter.TabName.ZAP_EXPLORE_FEED -> {
                 if (UserUtil.hasZapFeatureFlagEnabled()) {
                     viewPager.setCurrentItem(tabName.value, false)
                 }
@@ -356,6 +355,8 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         }
         setupBottomNavigationNotificaitonIcon()
         updateTabsVisibility()
+        // if contact list is not synced yet.
+
     }
 
     private fun onMeDataReceived(it: StatefulResult<LiveEvent<MeResponse>>) {
@@ -365,11 +366,11 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                 meData?.let {
                     hideShowLoader(false)
                     saveMeResponse(meData)
-                if(meData.data.phoneNumberRequired){
-                    showEnterPhoneNumberScreen(
-                        meData.data.profilePicUrl,meData.data.name
+                    showEnterPhoneNumberScreenIfRequired(
+                        meData.data.phoneNumberRequired,
+                        meData.data.profilePicUrl, meData.data.name
                     )
-                }
+                    showShareContactListScreenIfRequired(meData.data.contactList)
                     App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
                     App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
                     updateUserIdOnMixpanel()
@@ -384,14 +385,62 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         }
     }
 
-    private fun showEnterPhoneNumberScreen(profilePicUrl: String?, userName: String?) {
-        startActivity(
-            Intent(
-                this,
-                UserOnBoardingActivity.newInstance(true, profilePicUrl, userName)::class.java
+    private fun showEnterPhoneNumberScreenIfRequired(
+        phoneNumberRequired: Boolean,
+        profilePicUrl: String?,
+        userName: String?
+    ) {
+        if (phoneNumberRequired) {
+            startActivity(
+                Intent(
+                    this,
+                    UserOnBoardingActivity.newInstance(true, profilePicUrl, userName)::class.java
+                )
             )
-        )
-        finish()
+            finish()
+        }
+    }
+
+    private fun showShareContactListScreenIfRequired(contactList: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
+                   this,
+                    listOf(Manifest.permission.READ_CONTACTS)
+                )
+            ) {
+                if (contactList != ContactListSharingPreference.SYNCED.value &&
+                    OnboardingUtils.hasShownContactSyncPage().not() &&
+                    UserUtil.hasZapFeatureFlagEnabled()
+                ) {
+                    val syncContactListFragment = SyncContactListFragment.newInstance(object :
+                        SyncContactListFragment.SyncContactListListener {
+                        override fun onPositiveButtonClicked() {
+                            sync_contact_fragment_view.visibility = View.GONE
+                            startContactSyncWorker()
+                        }
+
+                        override fun onNegativeButtonClicked() {
+                            sync_contact_fragment_view.visibility = View.GONE
+                        }
+
+                    }, contactList = ContactListSharingPreference.getUserContactListSharingPreference(contactList))
+                    supportFragmentManager.commit {
+                        add(R.id.sync_contact_fragment_view, syncContactListFragment)
+                    }
+                }
+            }else{
+                // if you already have contacts sync permission and
+                // contacts have not been synced before,
+                // sync them without showing contact sync screen.
+                if (contactList != ContactListSharingPreference.SYNCED.value &&   UserUtil.hasZapFeatureFlagEnabled()){
+                    startContactSyncWorker()
+                }
+            }
+        }else{
+            // Android version below M we don't need runtime permission so just sync contacts
+            // in the background without showing any screen.
+            startContactSyncWorker()
+        }
     }
 
     @SuppressLint("MissingSuperCall")
@@ -400,7 +449,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         action.let {
             when (it) {
                 InAppAction.OPEN_ROOM.action -> {
-                    if(UserUtil.hasRoomFeatureFlagEnabled()) {
+                    if (UserUtil.hasRoomFeatureFlagEnabled()) {
                         if (bottomNavigationMenu.selectedItemId != R.id.navigation_room) {
                             bottomNavigationMenu.selectedItemId = R.id.navigation_room
                         }
@@ -409,36 +458,36 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                             ?.run {
                                 (this as? RoomContainerFragment)?.onNewIntent(intent)
                             }
-                    }else{
+                    } else {
                         //do nothing
                     }
                 }
 
                 InAppAction.OPEN_ZAP.action, InAppAction.OPEN_PROFILE.action -> {
-                    if(UserUtil.hasZapFeatureFlagEnabled()){
+                    if (UserUtil.hasZapFeatureFlagEnabled()) {
 
-                    if (bottomNavigationMenu.selectedItemId != R.id.navigation_zap) {
-                        bottomNavigationMenu.selectedItemId = R.id.navigation_zap
-                    }
-                    supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
-                        ?.run {
-                            (this as? ZapContainerFragment)?.onNewIntent(intent)
+                        if (bottomNavigationMenu.selectedItemId != R.id.navigation_zap) {
+                            bottomNavigationMenu.selectedItemId = R.id.navigation_zap
                         }
-                    }else{
+                        supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
+                            ?.run {
+                                (this as? ZapContainerFragment)?.onNewIntent(intent)
+                            }
+                    } else {
                         //do nothing
                     }
 
                 }
                 else -> {
                     when (viewPager.currentItem) {
-                        0 -> {
+                        3 -> {
                             supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
                                 ?.run {
                                     this as RoomContainerFragment
                                     onNewIntent(intent)
                                 }
                         }
-                        1 -> {
+                        4 -> {
                             supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
                                 ?.run {
                                     this as StreamerNavHostFragment
@@ -638,6 +687,13 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         AnalyticsApiImpl.setMixPanelUserPropertyOnce(userProperties)
     }
 
+
+    private fun startContactSyncWorker() {
+        val workManager = WorkManager.getInstance(this)
+        val workRequest = OneTimeWorkRequest.Builder(ContactSyncWorker::class.java)
+            .build()
+        workManager.enqueue(workRequest)
+    }
 
 
 }

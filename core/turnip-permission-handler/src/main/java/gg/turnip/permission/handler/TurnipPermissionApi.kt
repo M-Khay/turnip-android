@@ -13,6 +13,7 @@ interface TurnipPermissionApi {
     fun shouldAskPermission(): Boolean
 
     fun hasPermissionsGranted(context: Context, permissions: List<String>): Boolean
+    fun isPermissionPermanentlyDenied(fragment: Fragment, permissions: String): Boolean
 
     fun requestPermissions(fragment: Fragment, permissions: List<String>, requestCode : Int)
 }

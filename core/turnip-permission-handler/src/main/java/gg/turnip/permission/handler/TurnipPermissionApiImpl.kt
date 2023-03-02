@@ -1,6 +1,7 @@
 package gg.turnip.permission.handler
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -21,11 +22,18 @@ class TurnipPermissionApiImpl : TurnipPermissionApi {
         if (shouldShowRequestPermissionRationale(fragment, permissions)) {
             rationaleDialog(permissions)
         } else {
+            permissions.forEach {
+                setShouldShowStatus(fragment.requireContext(), it)
+            }
             fragment.requestPermissions(permissions.toTypedArray(), REQUEST_CODE_PERMISSION)
         }
     }
 
-    override fun requestPermissions(fragment: Fragment, permissions: List<String>, requestCode: Int) {
+    override fun requestPermissions(
+        fragment: Fragment,
+        permissions: List<String>,
+        requestCode: Int
+    ) {
         fragment.requestPermissions(permissions.toTypedArray(), requestCode)
     }
 
@@ -40,6 +48,27 @@ class TurnipPermissionApiImpl : TurnipPermissionApi {
                 it
             ) != PackageManager.PERMISSION_GRANTED
         }
+
+    override fun isPermissionPermanentlyDenied(fragment: Fragment, permissions: String): Boolean {
+        val prevShouldShowStatus: Boolean =
+            getRatinaleDisplayStatus(fragment.requireContext(), permissions)
+        val currShouldShowStatus: Boolean =
+            shouldShowRequestPermissionRationale(fragment, listOf<String>(permissions))
+        return prevShouldShowStatus != currShouldShowStatus
+    }
+
+    fun getRatinaleDisplayStatus(context: Context, permission: String): Boolean {
+        val genPrefs: SharedPreferences =
+            context.getSharedPreferences("GENERIC_PREFERENCES", Context.MODE_PRIVATE)
+        return genPrefs.getBoolean(permission, false)
+    }
+
+    fun setShouldShowStatus(context: Context, permission: String?) {
+        val genPrefs = context.getSharedPreferences("GENERIC_PREFERENCES", Context.MODE_PRIVATE)
+        val editor = genPrefs.edit()
+        editor.putBoolean(permission, true)
+        editor.commit()
+    }
 
     /**
      * Gets whether you should show UI with rationale for requesting permissions.

@@ -2,10 +2,9 @@ package gg.turnip.streamer.utils
 
 import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
+import android.content.SharedPreferences
 import android.os.Build
 import androidx.annotation.RequiresApi
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import gg.turnip.permission.handler.TurnipPermissionApi
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -74,7 +73,12 @@ object PermissionHelper {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipPermissionApi::class.java)
             ?.hasPermissionsGranted(context, permissions) ?: false
 
-    fun requestPermissions(fragment: Fragment, permissions: List<String>, requestCode : Int) {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipPermissionApi::class.java)?.requestPermissions(fragment,permissions,requestCode);
+    fun isPermissionPermanentlyDenied(fragment: Fragment, permission: String): Boolean =
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipPermissionApi::class.java)
+            ?.isPermissionPermanentlyDenied(fragment, permission) ?: false
+
+    fun requestPermissions(fragment: Fragment, permissions: List<String>, requestCode: Int) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipPermissionApi::class.java)
+            ?.requestPermissions(fragment, permissions, requestCode);
     }
 }

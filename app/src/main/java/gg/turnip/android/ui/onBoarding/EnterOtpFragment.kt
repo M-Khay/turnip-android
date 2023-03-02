@@ -142,7 +142,6 @@ class EnterOtpFragment : Fragment() {
                                     AuthUtils.saveAccessToken(it.data.data.accessToken)
                                     OnboardingUtils.saveHasVerifiedPhoneNumber()
                                     OnboardingUtils.saveUserOnboardedState(it.data.data.user.onboarded)
-                                    OnboardingUtils.saveUserContactListSharingPreference(it.data.data.contactList)
                                     if (it.data.data.user.onboarded) {
                                         startActivity(HomeActivity.getIntent(requireActivity()))
                                         requireActivity().finish()

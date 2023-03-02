@@ -20,5 +20,7 @@ object Constants {
     const val FEATURE_STREAMER = "FEATURE_STREAMER"
     const val FEATURE_REGISTRATION = "FEATURE_REGISTRATION"
     const val CONTACT_LIST_SHARING_PREFERENCE = "contact_list_sharing_preference"
+    const val ONBOARDING_STAGE = "onboarding_stage"
+    const val HAS_SHOWN_CONTACT_SYNC_PAGE = "has_shown_contact_sync_page"
 
 }

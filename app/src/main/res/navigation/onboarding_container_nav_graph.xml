@@ -29,6 +29,15 @@
             app:argType="string"
             android:defaultValue=""
             app:nullable="true"/>
+        <action
+            android:id="@+id/action_phoneNumberSignupFragment_to_enterUserHandleFragment"
+            app:destination="@id/enterUserHandleFragment" />
+        <action
+            android:id="@+id/action_phoneNumberSignupFragment_to_addProfilePictureFragment"
+            app:destination="@id/addProfilePictureFragment" />
+        <action
+            android:id="@+id/action_phoneNumberSignupFragment_to_syncContactListFragment"
+            app:destination="@id/syncContactListFragment" />
     </fragment>
     <fragment
         android:id="@+id/enterOtpFragment"
@@ -77,5 +86,13 @@
     <fragment
         android:id="@+id/syncContactListFragment"
         android:name="gg.turnip.android.ui.onBoarding.SyncContactListFragment"
-        android:label="SyncContactListFragment" />
+        android:label="SyncContactListFragment" >
+        <action
+            android:id="@+id/action_syncContactListFragment_to_mandatorySyncContactsFragment"
+            app:destination="@id/mandatorySyncContactsFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/mandatorySyncContactsFragment"
+        android:name="gg.turnip.android.ui.onBoarding.dialogbox.MandatorySyncContactsFragment"
+        android:label="MandatorySyncContactsFragment" />
 </navigation>

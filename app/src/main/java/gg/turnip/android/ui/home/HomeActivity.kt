@@ -402,6 +402,14 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         }
     }
 
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
+
     private fun showShareContactListScreenIfRequired(contactList: String) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(

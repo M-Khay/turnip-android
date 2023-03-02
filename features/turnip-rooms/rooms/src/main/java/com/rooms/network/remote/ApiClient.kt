@@ -391,6 +391,9 @@ class ApiClient(context: Context) {
     suspend fun getZapStatus(zapId: String) = apiService.getZapStatus(zapId)
 
     suspend fun getReactions() = apiService.getReactions()
+
+    suspend fun getFollowRequests() = apiService.getFollowRequests()
+
 }
 
 

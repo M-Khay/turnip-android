@@ -40,7 +40,8 @@ data class ClubDetails(
     var notificationSubscriptionType : NotificationType? = null,
     var isFollowing: Boolean,
     var isFollower: Boolean,
-    val clubToken: String?
+    val clubToken: String?,
+    val private : Boolean
     ) : Parcelable,Serializable
 
 

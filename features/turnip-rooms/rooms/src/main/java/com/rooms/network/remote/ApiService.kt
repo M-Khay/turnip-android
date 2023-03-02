@@ -514,6 +514,10 @@ interface ApiService {
         @Path("zapId") zapId: String
     ) : Response<ZapUploadStateResponse>
 
+    @GET(ApiConstant.GET_FOLLOW_REQUESTS)
+    suspend fun getFollowRequests(): Any {
+        TODO("Not yet implemented")
+    }
 
 }
 

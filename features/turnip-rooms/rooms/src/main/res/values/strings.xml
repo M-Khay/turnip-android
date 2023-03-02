@@ -429,5 +429,7 @@
     <string name="retry">Retry</string>
     <string name="unfollow_desc">You have to request to follow them again \n if you change your mind later.</string>
     <string name="unfollow">Unfollow</string>
+    <string name="public_club_desc">Your profile is currently public. Switch to private for restricted access</string>
+    <string name="private_club_desc">Your profile is now private. Only your followers can see your content</string>
 
 </resources>

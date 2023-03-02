@@ -10,7 +10,6 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.clubdetail.ClubDetails
-import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.club.ClubDetailsFragment
 import kotlinx.android.synthetic.main.bottomsheet_unfollow_confirmation.*
 
@@ -26,7 +25,7 @@ class UnFollowConfirmationBottomSheet(val club: ClubDetails) : BottomSheetDialog
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.bottomsheet_club_notifications,container,false)
+        return inflater.inflate(R.layout.bottomsheet_unfollow_confirmation,container,false)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -41,6 +40,7 @@ class UnFollowConfirmationBottomSheet(val club: ClubDetails) : BottomSheetDialog
 
         unfollow_btn.setOnClickListener {
             (parentFragment as? ClubDetailsFragment)?.unfollowClub(club._id)
+            dismiss()
         }
 
     }

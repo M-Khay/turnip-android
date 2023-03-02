@@ -74,7 +74,8 @@ class InAppNotificationsAdapter(val context: Context, var list : MutableList<Not
 enum class NotificationItemType(val type : Int){
     BANNER_ITEM(0),
     FOLLOW_ITEM(1),
-    ZAP_ITEM(2)
+    ZAP_ITEM(2),
+    FOLLOW_REQUEST_GROUP(3)
 }
 
 abstract class BaseNotificationViewHolder(itemView: View, var context: Context) : BaseViewHolder(itemView) {

@@ -86,29 +86,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/phone_number_signup_heading" />
 
-   <!-- <androidx.appcompat.widget.AppCompatTextView
->>>>>>> origin/development
-        android:id="@+id/phone_number_signup_sub_title"
-        style="@style/Sans14spGreyBlack"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/fifty_six_dp"
-        android:layout_marginTop="@dimen/sixteen_dp"
-        android:layout_marginEnd="@dimen/fifty_six_dp"
-<<<<<<< HEAD
-=======
-        android:visibility="gone"
->>>>>>> origin/development
-        android:gravity="center"
-        android:text="@string/phone_number_login_sub_title"
-        android:textFontWeight="00"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/phone_number_signup_title" />
-<<<<<<< HEAD
-
-=======
--->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/country_code_container"
         android:layout_width="wrap_content"

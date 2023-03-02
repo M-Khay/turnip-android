@@ -37,6 +37,7 @@ import gg.turnip.android.`attribution-partner`.AttributionApi
 import gg.turnip.android.network.data.EditFeatureResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.ui.BaseLoginActivity
+import gg.turnip.android.network.data.UserLocationFromIPResponse
 import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
 import gg.turnip.android.ui.onBoarding.SyncContactListFragment
 import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity

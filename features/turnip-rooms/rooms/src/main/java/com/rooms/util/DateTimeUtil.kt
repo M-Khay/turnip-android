@@ -9,7 +9,6 @@ import java.util.*
 object DateTimeUtil {
 
 
-
     var month = arrayOf(
         "Jan",
         "Feb",
@@ -59,11 +58,15 @@ object DateTimeUtil {
         "31st"
     )
 
-    fun getFormattedDateTimeAsDateAndTime(epochTime: String?, format : String? = MILLISECONDS_FORMAT_2, locale : Locale? = Locale.ENGLISH): String? {
+    fun getFormattedDateTimeAsDateAndTime(
+        epochTime: String?,
+        format: String? = MILLISECONDS_FORMAT_2,
+        locale: Locale? = Locale.ENGLISH
+    ): String? {
 
         try {
             epochTime?.let {
-                val simpleDateFormat = SimpleDateFormat(format,locale)
+                val simpleDateFormat = SimpleDateFormat(format, locale)
                 val formattedTimestamp =
                     simpleDateFormat.format(epochTime.toLong() * 1000L).split(",")
                 val formattedDate = formattedTimestamp[0]
@@ -110,68 +113,120 @@ object DateTimeUtil {
             val nowTime = Calendar.getInstance()
             val neededTime = Calendar.getInstance()
             neededTime.timeInMillis = neededTimeInMilliseconds
-            return if (neededTime[Calendar.YEAR] == nowTime[Calendar.YEAR]) {
-                if (neededTime[Calendar.MONTH] == nowTime[Calendar.MONTH]) {
-                    when {
-                        nowTime[Calendar.DATE] == neededTime[Calendar.DATE] -> {
-                            //here return like "Today at 12:00"
-                            val cal = Calendar.getInstance(Locale.ENGLISH)
-                            cal.timeInMillis = neededTimeInMilliseconds
-                            val am_pm = cal.get(Calendar.AM_PM)
+//            return
+            if (neededTime[Calendar.YEAR] - nowTime[Calendar.YEAR]<=1) {
+//                if (neededTime[Calendar.MONTH] == nowTime[Calendar.MONTH]) {
+                return when {
+                    nowTime[Calendar.DATE] == neededTime[Calendar.DATE] -> {
+                        //here return like "Today at 12:00"
+                        val cal = Calendar.getInstance(Locale.ENGLISH)
+                        cal.timeInMillis = neededTimeInMilliseconds
+                        val am_pm = cal.get(Calendar.AM_PM)
 
-                            "${
-                                DateFormat.format(
-                                    "HH:mm", neededTime
-                                )
-                            } ${
-                                if (am_pm > 0) {
-                                    "PM"
-                                } else {
-                                    "AM"
-                                }
-                            }"
-                        }
-                        nowTime[Calendar.DATE] - neededTime[Calendar.DATE] >= 1 -> {
-                            val daysAgo = nowTime[Calendar.DATE] - neededTime[Calendar.DATE]
-                            //here return like "Yesterday at 12:00"
-                            "$daysAgo ${
-                                if (daysAgo > 1) {
-                                    "days"
-                                } else {
-                                    "day"
-                                }
-                            } ago"
-                        }
-                        else -> {
-                            //here return like "May 31, 12:00"
-                            DateFormat.format("MMMM d, HH:mm", neededTime).toString()
-                        }
+                        "${
+                            DateFormat.format(
+                                "HH:mm", neededTime
+                            )
+                        } ${
+                            if (am_pm > 0) {
+                                "PM"
+                            } else {
+                                "AM"
+                            }
+                        }"
                     }
-                } else {
-                    val monthsAgo = nowTime[Calendar.MONTH] - neededTime[Calendar.MONTH]
-                    //here return like "May 31, 12:00"
-                    "$monthsAgo ${
-                        if (monthsAgo > 1) {
-                            "months"
-                        } else {
-                            "month"
-                        }
-                    } ago"
+                    nowTime[Calendar.DATE] - neededTime[Calendar.DATE] >= 1 -> {
+                        val daysAgo = nowTime[Calendar.DATE] - neededTime[Calendar.DATE]
+                        //here return like "Yesterday at 12:00"
+                        "$daysAgo ${
+                            if (daysAgo > 1) {
+                                "days"
+                            } else {
+                                "day"
+                            }
+                        } ago"
+                    }
+                    Math.abs((nowTime[Calendar.DATE] - neededTime[Calendar.DATE])) > 7 -> {
+                        val weeksAgo =
+                            Math.abs((nowTime[Calendar.DATE] - neededTime[Calendar.DATE])) / 7
+                        //here return like "Yesterday at 12:00"
+
+                        "$weeksAgo ${
+                            if (weeksAgo > 1) {
+                                "weeks"
+                            } else {
+                                "week"
+                            }
+                        } ago"
+                    }
+
+                    else -> {
+                        //here return like "May 31, 12:00"
+                        DateFormat.format("MMMM d, HH:mm", neededTime).toString()
+                    }
                 }
-            } else {
-                val yearAgo = nowTime[Calendar.YEAR] - neededTime[Calendar.YEAR]
-                //here return like "May 31, 12:00"
-                "$yearAgo ${
-                    if (yearAgo > 1) {
-                        "years"
-                    } else {
-                        "year"
-                    }
-                } ago"
-//            DateFormat.format("MMMM dd yyyy, HH:mm", neededTime).toString()
             }
+//                } else {
+//                    val monthsAgo = nowTime[Calendar.MONTH] - neededTime[Calendar.MONTH]
+//                    //here return like "May 31, 12:00"
+//                    "$monthsAgo ${
+//                        if (monthsAgo > 1) {
+//                            "months"
+//                        } else {
+//                            "month"
+//                        }
+//                    } ago"
+//                }
+//            } else {
+            val yearAgo = nowTime[Calendar.YEAR] - neededTime[Calendar.YEAR]
+            //here return like "May 31, 12:00"
+            "$yearAgo ${
+                if (yearAgo > 1) {
+                    "years"
+                } else {
+                    "year"
+                }
+            } ago"
+//            DateFormat.format("MMMM dd yyyy, HH:mm", neededTime).toString()
+//            }
         }
-    return ""
+        return ""
+    }
+
+
+    private const val SECOND = 1
+    private const val MINUTE = 60 * SECOND
+    private const val HOUR = 60 * MINUTE
+    private const val DAY = 24 * HOUR
+    private const val WEEK = 7 * DAY
+    private const val YEAR = 52 * WEEK
+
+    private fun currentDate(): Long {
+        val calendar = Calendar.getInstance()
+        return calendar.timeInMillis
+    }
+
+    // Long: time in millisecond
+    fun formattedTimeToTimeAgo( timeToFormateInSeconds:Long): String {
+        val time = timeToFormateInSeconds.times(1000)
+        val now = currentDate()
+
+        // convert back to second
+        val diff = (now - time) / 1000
+
+        return when {
+            diff < MINUTE -> "Just now"
+            diff < 2 * MINUTE -> "1m"
+            diff < 60 * MINUTE -> "${diff / MINUTE}m"
+            diff < 2 * HOUR -> "1h"
+            diff < 24 * HOUR -> "${diff / HOUR}h"
+            diff < 2 * DAY -> "1d"
+            diff < 7 * DAY -> "${diff / DAY}d"
+            diff < 2 * WEEK -> "1w"
+            diff < 52 * WEEK -> "${diff / WEEK}w"
+            diff < 2 * YEAR -> "1y"
+            else -> "${diff / YEAR}y"
+        }
     }
 }
 

@@ -35,6 +35,8 @@
         <activity
             android:name=".ui.onBoarding.UserOnBoardingActivity"
             android:windowSoftInputMode="adjustResize"
+            android:screenOrientation="portrait"
+            android:theme="@style/AppThemeTurnipOnBoarding"
             android:exported="false">
             <meta-data
                 android:name="android.app.lib_name"

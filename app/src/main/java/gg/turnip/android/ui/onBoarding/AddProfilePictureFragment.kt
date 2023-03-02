@@ -185,15 +185,19 @@ class AddProfilePictureFragment : Fragment() {
     }
 
     private fun setupVieW() {
-        val defaultProfileImageList =
-            AppRemoteConfigHelper.getString(KEY_DEFAULT_PROFILE_IMAGE_LIST)
+        try {
+            val defaultProfileImageList =
+                AppRemoteConfigHelper.getString(KEY_DEFAULT_PROFILE_IMAGE_LIST)
+            val profileImageList =
+                Gson().fromJson(defaultProfileImageList, DefaultProfileImageList::class.java)
+            val selectRandomUserImage =
+                Random.nextInt(0, profileImageList.defaultProfileImages.size)
 
-        val profileImageList =
-            Gson().fromJson(defaultProfileImageList, DefaultProfileImageList::class.java)
-        val selectRandomUserImage = Random.nextInt(0, profileImageList.defaultProfileImages.size)
-
-        if (userOnboardingViewModel.userselectedImage.not()) {
-            userOnboardingViewModel.setSelectedProfileImage(profileImageList.defaultProfileImages[selectRandomUserImage])
+            if (userOnboardingViewModel.userselectedImage.not()) {
+                userOnboardingViewModel.setSelectedProfileImage(profileImageList.defaultProfileImages[selectRandomUserImage])
+            }
+        }catch (exception:Exception){
+            userOnboardingViewModel.setSelectedProfileImage("https://user-profile-prod.s3.ap-south-1.amazonaws.com/default/1.jpg")
         }
         Glide.with(requireContext()).load(userOnboardingViewModel.selectedProfileImage)
             .transform(CircleCrop())

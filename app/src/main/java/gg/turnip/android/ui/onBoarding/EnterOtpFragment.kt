@@ -13,6 +13,7 @@ import android.widget.EditText
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.google.android.gms.auth.api.phone.SmsRetriever
@@ -52,7 +53,7 @@ class EnterOtpFragment : Fragment() {
 
     fun wireListener() {
         back_button.setOnClickListener {
-            findNavController().popBackStack()
+            gotoPhoneNumberSignupPage()
         }
         continue_button.setOnClickListener {
             userOnboardingViewModel.verifyOtp(
@@ -133,7 +134,7 @@ class EnterOtpFragment : Fragment() {
                                     OTPErrorResponseCode.OTP_VERIFICATION_LIMIT_REACHED,
                                     object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
                                         override fun onOkayButtonClicked() {
-                                            findNavController().popBackStack()
+                                                        gotoPhoneNumberSignupPage()
                                         }
                                     })
                             }
@@ -202,7 +203,7 @@ class EnterOtpFragment : Fragment() {
                                         object :
                                             OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
                                             override fun onOkayButtonClicked() {
-                                                findNavController().popBackStack()
+                                                            gotoPhoneNumberSignupPage()
                                             }
                                         })
 
@@ -214,7 +215,7 @@ class EnterOtpFragment : Fragment() {
                                         object :
                                             OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
                                             override fun onOkayButtonClicked() {
-                                                findNavController().popBackStack()
+                                                            gotoPhoneNumberSignupPage()
                                             }
                                         })
                                 }
@@ -225,13 +226,12 @@ class EnterOtpFragment : Fragment() {
                 }
                 is Failed -> {
                     OTPErrorStateDialog(requireContext()).showDialog(
-                        args.countryCode + args.phoneNumber,
-                        OTPErrorResponseCode.OTP_NOT_GENERATED,
-                        object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
-                            override fun onOkayButtonClicked() {
-                                findNavController().popBackStack()
-                            }
-                        })
+                        args.countryCode+args.phoneNumber,
+                        OTPErrorResponseCode.OTP_NOT_GENERATED, object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
+                        override fun onOkayButtonClicked() {
+                                        gotoPhoneNumberSignupPage()
+                        }
+                    })
                 }
             }
 
@@ -267,13 +267,12 @@ class EnterOtpFragment : Fragment() {
                             }.start()
                         } else {
                             OTPErrorStateDialog(requireContext()).showDialog(
-                                args.countryCode + args.phoneNumber,
-                                OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED,
-                                object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
-                                    override fun onOkayButtonClicked() {
-                                        findNavController().popBackStack()
-                                    }
-                                })
+                                args.countryCode+args.phoneNumber,
+                                OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED, object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
+                                override fun onOkayButtonClicked() {
+                                                gotoPhoneNumberSignupPage()
+                                }
+                            })
                         }
                     }
                 }
@@ -352,14 +351,19 @@ class EnterOtpFragment : Fragment() {
             }
 
             if (continue_button.isEnabled) {
-                userOnboardingViewModel.setEnteredOtpValue(enteredOtpVale.toString())
-                userOnboardingViewModel.verifyOtp(
-                    VerifyOtpRequest(
-                        args.countryCode,
-                        args.phoneNumber,
-                        userOnboardingViewModel.enteredOtpValue.toInt()
-                    ), requireContext()
-                )
+                try {
+                    userOnboardingViewModel.setEnteredOtpValue(enteredOtpVale.toString())
+                    userOnboardingViewModel.verifyOtp(
+                        VerifyOtpRequest(
+                            args.countryCode,
+                            args.phoneNumber,
+                            userOnboardingViewModel.enteredOtpValue.toInt()
+                        ), requireContext()
+                    )
+
+                }catch (exception : Exception ){
+                    clearOtpFields()
+                }
             }
             false
         }
@@ -388,11 +392,23 @@ class EnterOtpFragment : Fragment() {
 
     override fun onDestroy() {
         super.onDestroy()
-        if (mySMSBroadcastReceiver != null) requireActivity().unregisterReceiver(
-            mySMSBroadcastReceiver
-        )
+        try {
+            if (mySMSBroadcastReceiver != null) requireContext().unregisterReceiver(
+                mySMSBroadcastReceiver
+            )
+        }catch (exception:Exception){
+            // do nothing.
+        }
     }
-
+    fun gotoPhoneNumberSignupPage(){
+        try {
+            lifecycleScope.launchWhenResumed {
+                findNavController().popBackStack()
+            }
+        }catch (exception:Exception){
+            // do nothing. let the user use back button to go back.
+        }
+    }
 
     companion object {
         @JvmStatic

@@ -28,6 +28,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.clubsettings.NotificationType
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomList.Room
@@ -243,7 +244,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
 
         follow_state_button.setOnClickListener {
-            if (clubDetails!!.isFollowing) {
+            if (clubDetails!!.isFollowing && clubDetails!!.private) {
                 UnFollowConfirmationBottomSheet.newInstance(clubDetails!!).show(childFragmentManager,"UnFollowConfirmationBottomSheet")
             } else {
                 onFollowConfirmed()
@@ -254,11 +255,19 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun onFollowConfirmed() {
         clubDetails?.let {
-            clubDetails!!.isFollowing = it.isFollowing.not()
+            if (it.private) {
+                if (clubDetails!!.isFollowing) {
+                    clubDetails!!.isFollowing = it.isFollowing.not()
+                } else {
+                    clubDetails!!.state = if (clubDetails?.state == FollowState.REQUESTED.state) FollowState.NOT_FOLLOWING.state else FollowState.REQUESTED.state
+                }
+            } else {
+                clubDetails!!.isFollowing = it.isFollowing.not()
+            }
             updateNotificationIconVisibility(it)
             sharedViewModel.followClub(
                 getSelectedClubId(),
-                clubDetails!!.isFollowing,
+                clubDetails!!.isFollowing || clubDetails!!.state == FollowState.REQUESTED.state,
                 requireContext()
             )
         }
@@ -614,9 +623,9 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             follow_state_button.visibility = View.VISIBLE
             edit_details_btn.visibility = View.GONE
 
-            if (clubDetails?.isFollowing == true) {
+            if (clubDetails?.isFollowing == true || clubDetails?.state ==FollowState.REQUESTED.state) {
                 follow_state_button.setTextColor(resources.getColor(R.color.turnipWhite))
-                follow_state_button.text = getText(R.string.following)
+                follow_state_button.text = getText( if (clubDetails?.isFollowing == true) R.string.following else R.string.requested)
                 follow_state_button.background =
                     resources.getDrawable(R.drawable.background_rounded_corner_gray_black_14dp)
             } else {
@@ -645,15 +654,15 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun setupFragments() {
         clubDetailsFragmentList.clear()
-        if (Prefs.getBoolean(FEATURE_ZAPS)) {
-            clubDetailsFragmentList.add(AllZapListFragment.newInstance())
-            zapsListTitle.visibility = View.VISIBLE
-        }
-
-        if (Prefs.getBoolean(FEATURE_ROOMS)) {
-            clubDetailsFragmentList.add(ClubRoomsListFragment.newInstance())
-            roomsListTitle.visibility = View.VISIBLE
-        }
+//        if (Prefs.getBoolean(FEATURE_ZAPS)) {
+//            clubDetailsFragmentList.add(AllZapListFragment.newInstance())
+//            zapsListTitle.visibility = View.VISIBLE
+//        }
+//
+//        if (Prefs.getBoolean(FEATURE_ROOMS)) {
+//            clubDetailsFragmentList.add(ClubRoomsListFragment.newInstance())
+//            roomsListTitle.visibility = View.VISIBLE
+//        }
 
         if (clubDetails?.about?.banners?.isNotEmpty() == true) {
             clubDetailsFragmentList.add(SneakPeakFragment.newInstance())

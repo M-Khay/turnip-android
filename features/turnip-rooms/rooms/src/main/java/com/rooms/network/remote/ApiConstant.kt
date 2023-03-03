@@ -91,7 +91,7 @@ object ApiConstant {
     const val GET_OVERLAYS = "/api/v1/overlays"
     const val GET_REACTIONS = "/api/v1/reactions"
     const val GET_ZAP_STATUS = "/api/v1/zaps/{zapId}/state"
-    const val GET_FOLLOW_REQUESTS = "/api/v1/zaps/{zapId}/state"
+    const val GET_FOLLOW_REQUESTS = "/api/v1/clubs/{clubId}/follow/requests"
 
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->

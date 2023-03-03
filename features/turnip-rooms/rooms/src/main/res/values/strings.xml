@@ -431,5 +431,8 @@
     <string name="unfollow">Unfollow</string>
     <string name="public_club_desc">Your profile is currently public. Switch to private for restricted access</string>
     <string name="private_club_desc">Your profile is now private. Only your followers can see your content</string>
+    <string name="requested">Requested</string>
+    <string name="follow_requests">Follow Requests</string>
+    <string name="no_follow_requests">No pending request</string>
 
 </resources>

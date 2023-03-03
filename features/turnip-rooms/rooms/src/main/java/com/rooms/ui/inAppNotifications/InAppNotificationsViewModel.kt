@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.rooms.network.data.notificaton.FollowRequestsResponse
 import com.rooms.network.data.notificaton.InAppNotificationsResponse
 import com.rooms.network.remote.ApiClient
 import com.rooms.ui.auditLogs.AuditLogsViewModel
@@ -31,9 +32,9 @@ class InAppNotificationsViewModel(val context: Application) : AndroidViewModel(c
         MutableLiveData()
     val allNotifications: LiveData<StatefulResult<InAppNotificationsResponse>> get() = _allNotifications
 
-    private val _allFollowRequest: MutableLiveData<StatefulResult<Any>> =
+    private val _allFollowRequest: MutableLiveData<StatefulResult<FollowRequestsResponse>> =
         MutableLiveData()
-    val allFollowRequest: LiveData<StatefulResult<Any>> get() = _allFollowRequest
+    val allFollowRequest: LiveData<StatefulResult<FollowRequestsResponse>> get() = _allFollowRequest
 
     fun fetchAllNotifications() {
         scope.launch(ApiConstant.context) {
@@ -53,12 +54,12 @@ class InAppNotificationsViewModel(val context: Application) : AndroidViewModel(c
         }
     }
 
-    fun fetchAllFollowRequest() {
+    fun fetchAllFollowRequest(clubId : String) {
         scope.launch(ApiConstant.context) {
             try{
                 val data =
                     StatefulResponseHandler(_allFollowRequest) {
-                        repository.getAllFollowRequest()
+                        repository.getFollowRequests(clubId)
                     }.handleResponse(
                         context
                     )

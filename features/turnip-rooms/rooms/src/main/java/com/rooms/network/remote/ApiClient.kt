@@ -392,7 +392,7 @@ class ApiClient(context: Context) {
 
     suspend fun getReactions() = apiService.getReactions()
 
-    suspend fun getFollowRequests() = apiService.getFollowRequests()
+    suspend fun getFollowRequests(clubId: String) = apiService.getFollowRequests(clubId)
 
 }
 

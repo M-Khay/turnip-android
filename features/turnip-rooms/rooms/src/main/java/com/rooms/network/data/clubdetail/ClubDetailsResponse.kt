@@ -41,7 +41,8 @@ data class ClubDetails(
     var isFollowing: Boolean,
     var isFollower: Boolean,
     val clubToken: String?,
-    val private : Boolean
+    val private : Boolean,
+    var state : String,
     ) : Parcelable,Serializable
 
 
@@ -65,6 +66,13 @@ data class Banners(val imageUrl :String, val imageCTA: String?):Parcelable, Seri
 @Keep
 @Parcelize
 data class Boards(val imageUrl :String, val title: String):Parcelable, Serializable
+
+enum class FollowState(val state : String) {
+    REQUESTED(state ="requested"),
+    ACCEPTED(state = "accepted"),
+    NOT_FOLLOWING(state = "notFollowing"),
+    PENDING("pending")
+}
 
 
 

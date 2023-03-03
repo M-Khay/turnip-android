@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:padding="@dimen/sixteen_dp">
+
+    <ImageView
+        android:id="@+id/back_icon"
+        android:layout_width="@dimen/thirty_two_dp"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:src="@drawable/ic_more_actions"
+        android:rotation="90"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/no_requests_view"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/back_icon"
+        android:layout_marginEnd="@dimen/eight_dp"
+        android:visibility="gone">
+        
+        <ImageView
+            android:id="@+id/no_request_icon"
+            android:layout_width="@dimen/forty_dp"
+            android:layout_height="@dimen/forty_dp"
+            android:src="@drawable/no_pending_request"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"/>
+
+        <TextView
+            android:id="@+id/follow_request_tv"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintTop_toTopOf="@id/no_request_icon"
+            app:layout_constraintStart_toEndOf="@id/no_request_icon"
+            android:layout_marginStart="@dimen/eight_dp"
+            android:text="@string/follow_requests"
+            style="@style/RubikSemiBold14spWhiteNormal"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/no_follow_requests"
+            app:layout_constraintTop_toBottomOf="@id/follow_request_tv"
+            app:layout_constraintStart_toStartOf="@id/follow_request_tv"
+            style="@style/Rubik14spWhiteNormal"/>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/request_group_view"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/back_icon"
+        android:layout_marginEnd="@dimen/eight_dp">
+
+        <FrameLayout
+            android:id="@+id/profile_image_container"
+            android:layout_width="@dimen/forty_dp"
+            android:layout_height="@dimen/forty_dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/user_image"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"/>
+
+            <RelativeLayout
+                android:id="@+id/profiles_collage"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone"/>
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/follow_tv"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintTop_toTopOf="@id/profile_image_container"
+            app:layout_constraintStart_toEndOf="@id/profile_image_container"
+            android:layout_marginStart="@dimen/eight_dp"
+            android:text="@string/follow_requests"
+            style="@style/RubikSemiBold14spWhiteNormal"/>
+
+        <TextView
+            android:id="@+id/follow_message"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintTop_toBottomOf="@id/follow_tv"
+            app:layout_constraintStart_toStartOf="@id/follow_tv"
+            style="@style/Rubik14spWhiteNormal"/>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

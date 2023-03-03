@@ -15,6 +15,7 @@ import com.rooms.network.data.createroom.CreateRoomResponse
 import com.rooms.network.data.donation.GetDonationResponse
 import com.rooms.network.data.donation.SendDonationRequest
 import com.rooms.network.data.editroom.*
+import com.rooms.network.data.notificaton.FollowRequestsResponse
 import com.rooms.network.data.notificaton.InAppNotificationsResponse
 import com.rooms.network.data.poll.AddPollData
 import com.rooms.network.data.poll.PollSummaryResponse
@@ -515,9 +516,9 @@ interface ApiService {
     ) : Response<ZapUploadStateResponse>
 
     @GET(ApiConstant.GET_FOLLOW_REQUESTS)
-    suspend fun getFollowRequests(): Any {
-        TODO("Not yet implemented")
-    }
+    suspend fun getFollowRequests(
+        @Path("clubId") clubId: String,
+    ): Response<FollowRequestsResponse>
 
 }
 

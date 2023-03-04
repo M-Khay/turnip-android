@@ -15,12 +15,15 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.notificaton.*
 import com.rooms.ui.main.BaseViewHolder
 import com.turnipstyle.UiUtil
 import com.turnipstyle.UiUtil.setHTMLToTextView
 import gg.turnip.streamer.utils.RandomUtils.dpToPx
+import kotlinx.android.synthetic.main.item_follow_notification.view.*
 import kotlinx.android.synthetic.main.item_follow_request_group.view.*
+import kotlinx.android.synthetic.main.item_follow_request_group.view.user_image
 
 class InAppNotificationsAdapter(val context: Context, var list : MutableList<NotificationListItem> ,
                                 val itemClickListener : OnNotificationClickListener
@@ -52,7 +55,7 @@ class InAppNotificationsAdapter(val context: Context, var list : MutableList<Not
 
     fun onListUpdated(data: List<InAppNotificationItem>) {
         data.forEach { item ->
-            if (item.type == NotificationType.FOLLOW.type) {
+            if (item.type == NotificationType.FOLLOW.type || item.type == NotificationType.FOLLOW_REQUEST.type) {
                 val index = list.indexOfFirst { item.id == (it.data as? InAppNotificationItem)?.id}
                 if (index > -1) {
                     list[index].data = item
@@ -245,12 +248,29 @@ class FollowNotificationViewHolder(
             val followBtn = itemView.findViewById<TextView>(R.id.follow_btn)
 
             followBtn.setOnClickListener {
-                itemClickListener.followUser(profile.profileId,profile.followed.not())
+                if (data.type == NotificationType.FOLLOW_REQUEST.type) {
+                    itemClickListener.confirmFollowRequest(profile.profileId)
+                } else {
+                    itemClickListener.followUser(profile.profileId,profile.followed.not())
+                }
             }
 
-            if (profile.followed) {
+            itemView.delete_request.setOnClickListener {
+                itemClickListener.deleteFollowRequest(profile.profileId)
+            }
+
+            if (data.type == NotificationType.FOLLOW_REQUEST.type) {
+                itemView.delete_request.visibility = View.VISIBLE
+                followBtn.setTextColor(context.resources.getColor(R.color.turnipGreyDarkest))
+                followBtn.text = context.getText(R.string.confirm )
+                followBtn.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_rounded_corner_white_14dp,null)
+            } else if (profile.followed) {
                 followBtn.setTextColor(context.resources.getColor(R.color.turnipWhite))
                 followBtn.text = context.getText(R.string.following)
+                followBtn.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_rounded_corner_gray_black_14dp,null)
+            } else if (profile.followState == FollowState.REQUESTED.state) {
+                followBtn.setTextColor(context.resources.getColor(R.color.turnipWhite))
+                followBtn.text = context.getText(R.string.requested)
                 followBtn.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_rounded_corner_gray_black_14dp,null)
             } else {
                 followBtn.setTextColor(context.resources.getColor(R.color.turnipGreyDarkest))
@@ -294,6 +314,8 @@ interface OnNotificationClickListener {
     fun openProfile(id : String)
     fun openZap(zapId : String)
     fun followUser(id : String, follow : Boolean)
+    fun confirmFollowRequest(profileId: String)
+    fun deleteFollowRequest(profileId: String)
 }
 
 const val TAG = "InAppAdapter"

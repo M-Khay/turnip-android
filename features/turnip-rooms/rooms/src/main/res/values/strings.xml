@@ -434,5 +434,6 @@
     <string name="requested">Requested</string>
     <string name="follow_requests">Follow Requests</string>
     <string name="no_follow_requests">No pending request</string>
+    <string name="confirm">Confirm</string>
 
 </resources>

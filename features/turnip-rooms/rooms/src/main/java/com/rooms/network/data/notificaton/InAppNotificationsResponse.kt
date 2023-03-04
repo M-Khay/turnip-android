@@ -21,13 +21,13 @@ data class InAppNotificationItem(
     val deepLink: String?,
     val roomId: String?,
     val zapId: String?,
-    val chatMessageId: String?
+    val chatMessageId: String?,
 )
 
 @Keep
 data class ProfileInfo(
     val followed: Boolean, val profileId: String, val profileName: String,
-    val profilePic: String, val _id: String
+    val profilePic: String, val _id: String, val followState : String, val private : Boolean
 )
 
 @Keep
@@ -35,5 +35,6 @@ enum class NotificationType(val type: String) {
     ZAPBACK("zapBack"),
     ZAP_REACTION("zapReaction"),
     FOLLOW("follow"),
+    FOLLOW_REQUEST("followRequest"),
     CHAT_REACTION("chatReaction")
 }

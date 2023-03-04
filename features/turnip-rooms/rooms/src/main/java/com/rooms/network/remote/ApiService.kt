@@ -15,6 +15,7 @@ import com.rooms.network.data.createroom.CreateRoomResponse
 import com.rooms.network.data.donation.GetDonationResponse
 import com.rooms.network.data.donation.SendDonationRequest
 import com.rooms.network.data.editroom.*
+import com.rooms.network.data.notificaton.FollowActionRequest
 import com.rooms.network.data.notificaton.FollowRequestsResponse
 import com.rooms.network.data.notificaton.InAppNotificationsResponse
 import com.rooms.network.data.poll.AddPollData
@@ -43,7 +44,6 @@ import com.rooms.network.remote.data.*
 import com.rooms.network.reportUser.ReportUserRequest
 import gg.turnip.auth.network.data.MyClubsResponse
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
-import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Call
@@ -520,5 +520,9 @@ interface ApiService {
         @Path("clubId") clubId: String,
     ): Response<FollowRequestsResponse>
 
+    @POST(ApiConstant.POST_FOLLOW_ACTION)
+    suspend fun followAction(
+        @Body followActionRequest: FollowActionRequest
+    ): Response<Any>
 }
 

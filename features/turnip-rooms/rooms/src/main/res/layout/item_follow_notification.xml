@@ -17,6 +17,15 @@
             android:layout_width="@dimen/forty_dp"
             android:layout_height="@dimen/forty_dp" />
     </LinearLayout>
+    
+    <ImageView
+        android:id="@+id/delete_request"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_width="@dimen/thirty_two_dp"
+        android:layout_height="@dimen/thirty_two_dp"
+        android:src="@drawable/delete_trash"
+        android:visibility="gone"/>
 
     <TextView
         android:id="@+id/follow_btn"
@@ -30,8 +39,8 @@
         android:text="@string/follow_back"
         android:textFontWeight="500"
         android:textSize="@dimen/fourteen_sp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/delete_request"
+        android:layout_marginEnd="@dimen/eight_dp"
         app:layout_constraintTop_toTopOf="parent" />
 
     <androidx.constraintlayout.widget.ConstraintLayout

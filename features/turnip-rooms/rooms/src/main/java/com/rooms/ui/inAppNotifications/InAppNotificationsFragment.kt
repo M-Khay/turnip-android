@@ -80,6 +80,14 @@ class InAppNotificationsFragment : BaseNavFragment() {
                 override fun followUser(id: String, follow: Boolean) {
                     sharedViewModel.followClub(id, follow, requireContext())
                 }
+
+                override fun confirmFollowRequest(profileId: String) {
+                    sharedViewModel.followAction(profileId, true)
+                }
+
+                override fun deleteFollowRequest(profileId: String) {
+                    sharedViewModel.followAction(profileId, false)
+                }
             })
 
 
@@ -104,7 +112,8 @@ class InAppNotificationsFragment : BaseNavFragment() {
                 if ((adapter?.itemCount ?: 0) < 2) {
                     populateNotifications(it.data.data)
                 } else {
-                    adapter!!.onListUpdated(it.data.data)
+                    populateNotifications(it.data.data)
+                    //adapter!!.onListUpdated(it.data.data)
                 }
             } else swipe_refresh.isRefreshing = it is Loading
         }
@@ -116,6 +125,14 @@ class InAppNotificationsFragment : BaseNavFragment() {
         }
 
         sharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<Any> -> {
+                    fetchNotifications()
+                }
+            }
+        }
+
+        sharedViewModel.followActionResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<Any> -> {
                     fetchNotifications()

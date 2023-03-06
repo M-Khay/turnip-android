@@ -14,4 +14,4 @@ data class FollowRequestMeta(val count : Int, val message : String, val profileP
 @Keep
 data class FollowRequestItem(val _id : String, val deleted : Boolean, val followedProfileId : String, val followedUserId : String,
 val followerName : String, val followerProfileId: String, val followerProfilePic : String,
-                             val followerUserId : String, val state : String, val updatedAt : String)
+                             val followerUserId : String, var followState : String, val updatedAt : String, var reverseFollowState : String)

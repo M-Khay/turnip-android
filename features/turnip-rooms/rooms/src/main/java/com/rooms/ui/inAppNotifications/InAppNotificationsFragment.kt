@@ -88,6 +88,10 @@ class InAppNotificationsFragment : BaseNavFragment() {
                 override fun deleteFollowRequest(profileId: String) {
                     sharedViewModel.followAction(profileId, false)
                 }
+
+                override fun launchFollowRequestPage() {
+                    findNavController().navigate(R.id.followRequestFragment)
+                }
             })
 
 
@@ -135,7 +139,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
         sharedViewModel.followActionResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<Any> -> {
-                    fetchNotifications()
+                    //fetchNotifications()
                 }
             }
         }

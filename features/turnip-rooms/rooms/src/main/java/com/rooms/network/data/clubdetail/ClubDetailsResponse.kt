@@ -69,9 +69,8 @@ data class Boards(val imageUrl :String, val title: String):Parcelable, Serializa
 
 enum class FollowState(val state : String) {
     REQUESTED(state ="requested"),
-    ACCEPTED(state = "accepted"),
+    FOLLOWING(state = "following"),
     NOT_FOLLOWING(state = "notFollowing"),
-    PENDING("pending")
 }
 
 

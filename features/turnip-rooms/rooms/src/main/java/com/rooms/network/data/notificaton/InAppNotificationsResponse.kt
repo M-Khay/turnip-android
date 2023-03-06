@@ -26,8 +26,8 @@ data class InAppNotificationItem(
 
 @Keep
 data class ProfileInfo(
-    val followed: Boolean, val profileId: String, val profileName: String,
-    val profilePic: String, val _id: String, val followState : String, val private : Boolean
+    var followed: Boolean, val profileId: String, val profileName: String,
+    val profilePic: String, val _id: String, var followState : String, val private : Boolean, var accepted : Boolean
 )
 
 @Keep

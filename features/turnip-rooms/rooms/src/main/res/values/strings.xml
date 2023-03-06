@@ -435,5 +435,8 @@
     <string name="follow_requests">Follow Requests</string>
     <string name="no_follow_requests">No pending request</string>
     <string name="confirm">Confirm</string>
+    <string name="all_requests">All Requests</string>
+    <string name="no_pending_request_yet">No pending request yet</string>
+    <string name="no_follow_request_desc">All incoming follow requests will appear here</string>
 
 </resources>

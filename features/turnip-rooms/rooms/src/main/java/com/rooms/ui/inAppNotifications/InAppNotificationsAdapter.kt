@@ -32,7 +32,7 @@ class InAppNotificationsAdapter(val context: Context, var list : MutableList<Not
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
         return if (viewType == NotificationItemType.FOLLOW_REQUEST_GROUP.type) {
-            FollowRequestGroupViewHolder(LayoutInflater.from(context).inflate(R.layout.item_follow_request_group,parent,false),context)
+            FollowRequestGroupViewHolder(LayoutInflater.from(context).inflate(R.layout.item_follow_request_group,parent,false),context,itemClickListener)
         } else if (viewType == NotificationItemType.BANNER_ITEM.type) {
             BannerNotificationViewHolder(LayoutInflater.from(context).inflate(R.layout.item_banner_view,parent,false), context)
         } else if (viewType == NotificationItemType.FOLLOW_ITEM.type) {
@@ -85,6 +85,14 @@ class InAppNotificationsAdapter(val context: Context, var list : MutableList<Not
              list.add(0, NotificationListItem(NotificationItemType.FOLLOW_REQUEST_GROUP, data.data))
              notifyDataSetChanged()
         }
+    }
+
+    fun addAllFollowRequests(data: FollowRequests) {
+        list.clear()
+        data.requests.forEach {
+            list.add(NotificationListItem(NotificationItemType.FOLLOW_REQUEST,it))
+        }
+        notifyDataSetChanged()
     }
 }
 
@@ -247,38 +255,78 @@ class FollowNotificationViewHolder(
 
             val followBtn = itemView.findViewById<TextView>(R.id.follow_btn)
 
+            val isFollowRequest = data.type == NotificationType.FOLLOW_REQUEST.type
+
+            updateFollowButton( followBtn, profile, isFollowRequest)
+
             followBtn.setOnClickListener {
-                if (data.type == NotificationType.FOLLOW_REQUEST.type) {
+
+                if (profile.accepted.not() && isFollowRequest) {
+                    profile.accepted = true
                     itemClickListener.confirmFollowRequest(profile.profileId)
-                } else {
-                    itemClickListener.followUser(profile.profileId,profile.followed.not())
+                } else if (profile.followState == FollowState.FOLLOWING.state || profile.followState == FollowState.REQUESTED.state) {
+                    profile.followState = FollowState.NOT_FOLLOWING.state
+                    itemClickListener.followUser(profile.profileId, false)
+                } else if (profile.followState == FollowState.NOT_FOLLOWING.state) {
+                    if(profile.private) {
+                        profile.followState = FollowState.REQUESTED.state
+                    } else {
+                        profile.followState = FollowState.FOLLOWING.state
+                    }
+                    itemClickListener.followUser(profile.profileId, true)
                 }
+                updateFollowButton( followBtn, profile, isFollowRequest)
             }
+
+
 
             itemView.delete_request.setOnClickListener {
                 itemClickListener.deleteFollowRequest(profile.profileId)
             }
 
-            if (data.type == NotificationType.FOLLOW_REQUEST.type) {
-                itemView.delete_request.visibility = View.VISIBLE
-                followBtn.setTextColor(context.resources.getColor(R.color.turnipGreyDarkest))
-                followBtn.text = context.getText(R.string.confirm )
-                followBtn.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_rounded_corner_white_14dp,null)
-            } else if (profile.followed) {
-                followBtn.setTextColor(context.resources.getColor(R.color.turnipWhite))
-                followBtn.text = context.getText(R.string.following)
-                followBtn.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_rounded_corner_gray_black_14dp,null)
-            } else if (profile.followState == FollowState.REQUESTED.state) {
-                followBtn.setTextColor(context.resources.getColor(R.color.turnipWhite))
-                followBtn.text = context.getText(R.string.requested)
-                followBtn.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_rounded_corner_gray_black_14dp,null)
-            } else {
-                followBtn.setTextColor(context.resources.getColor(R.color.turnipGreyDarkest))
-                followBtn.text = context.getText(R.string.follow_back )
-                followBtn.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_rounded_corner_white_14dp,null)
-            }
             itemView.findViewById<TextView>(R.id.time_passed).text = UiUtil.getTimeElapsedInString(data.timestamp)
+        }
+    }
 
+    private fun updateFollowButton(
+        followBtn: TextView,
+        profile: ProfileInfo,
+        isFollowRequest: Boolean
+    ) {
+        itemView.delete_request.visibility = View.GONE
+        if (profile.accepted.not() && isFollowRequest) {
+            itemView.delete_request.visibility = View.VISIBLE
+            followBtn.setTextColor(context.resources.getColor(R.color.turnipGreyDarkest))
+            followBtn.text = context.getText(R.string.confirm)
+            followBtn.background = ResourcesCompat.getDrawable(
+                context.resources,
+                R.drawable.background_rounded_corner_white_14dp,
+                null
+            )
+        } else if (profile.followState == FollowState.FOLLOWING.state) {
+            followBtn.setTextColor(context.resources.getColor(R.color.turnipWhite))
+            followBtn.text = context.getText(R.string.following)
+            followBtn.background = ResourcesCompat.getDrawable(
+                context.resources,
+                R.drawable.background_rounded_corner_gray_black_14dp,
+                null
+            )
+        } else if (profile.followState == FollowState.REQUESTED.state ) {
+            followBtn.setTextColor(context.resources.getColor(R.color.turnipWhite))
+            followBtn.text = context.getText(R.string.requested)
+            followBtn.background = ResourcesCompat.getDrawable(
+                context.resources,
+                R.drawable.background_rounded_corner_gray_black_14dp,
+                null
+            )
+        } else {
+            followBtn.setTextColor(context.resources.getColor(R.color.turnipGreyDarkest))
+            followBtn.text = context.getText(R.string.follow_back)
+            followBtn.background = ResourcesCompat.getDrawable(
+                context.resources,
+                R.drawable.background_rounded_corner_white_14dp,
+                null
+            )
         }
     }
 }
@@ -292,10 +340,17 @@ class BannerNotificationViewHolder(val itemView : View, val context: Context) : 
     }
 }
 
-class FollowRequestGroupViewHolder(val itemView: View, context: Context) : BaseNotificationViewHolder(itemView,context) {
+class FollowRequestGroupViewHolder(
+    val itemView: View,
+    context: Context,
+    val itemClickListener: OnNotificationClickListener?
+) : BaseNotificationViewHolder(itemView,context) {
 
     override fun bind(data: Any?) {
         if (data is FollowRequests) {
+            itemView.setOnClickListener {
+                itemClickListener?.launchFollowRequestPage()
+            }
             if (data.requests.isEmpty()) {
                 itemView.no_requests_view.visibility = View.VISIBLE
                 itemView.request_group_view.visibility = View.GONE
@@ -316,6 +371,7 @@ interface OnNotificationClickListener {
     fun followUser(id : String, follow : Boolean)
     fun confirmFollowRequest(profileId: String)
     fun deleteFollowRequest(profileId: String)
+    fun launchFollowRequestPage()
 }
 
 const val TAG = "InAppAdapter"

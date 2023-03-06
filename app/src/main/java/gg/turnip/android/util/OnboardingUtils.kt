@@ -1,7 +1,5 @@
 package gg.turnip.android.util
 
-import com.rooms.network.remote.data.ContactListSharingPreference
-import com.rooms.network.remote.data.ContactListSharingPreference.*
 import gg.turnip.android.util.OnboardingUtils.OnboardingStage.*
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Constants
@@ -83,25 +81,7 @@ object OnboardingUtils {
         //
     }
 
-    fun saveUserContactListSharingPreference(value: String) =
-        Prefs.putString(Constants.CONTACT_LIST_SHARING_PREFERENCE, value)
 
-    fun getUserContactListSharingPreference(): ContactListSharingPreference {
-        return when (Prefs.getString(Constants.CONTACT_LIST_SHARING_PREFERENCE, OPTIONAL.value)) {
-            MANDATORY.value -> {
-                MANDATORY
-            }
-            OPTIONAL.value -> {
-                OPTIONAL
-            }
-            SYNCED.value -> {
-                SYNCED
-            }
-            else -> {
-                OPTIONAL
-            }
-        }
-    }
 
     fun saveUserOnboardingStage(onboardingStage: OnboardingStage) {
         Prefs.putString(ONBOARDING_STAGE, onboardingStage.value)

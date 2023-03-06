@@ -3,6 +3,8 @@ package gg.turnip.auth.util
 import android.content.Context
 import android.telephony.TelephonyManager
 import android.util.Log
+import androidx.annotation.Keep
+import gg.turnip.auth.util.UserUtil.ContactListSharingPreference.*
 
 object UserUtil {
     val TAG = UserUtil.javaClass.name
@@ -58,6 +60,63 @@ object UserUtil {
 
 
     fun hasRoomFeatureFlagEnabled() = Prefs.getBoolean(Constants.FEATURE_ROOMS, false)
+
+    fun save(value: String) =
+        Prefs.putString(Constants.HAS_SYNCED_CONTACT_LIST, value)
+
+    fun saveUserContactListSharingPreference(value: String) =
+        Prefs.putString(Constants.HAS_SYNCED_CONTACT_LIST, value)
+
+    fun getUserContactListSharingPreference(): ContactListSharingPreference {
+        return when (Prefs.getString(Constants.HAS_SYNCED_CONTACT_LIST, OPTIONAL.value)) {
+            MANDATORY.value -> {
+                MANDATORY
+            }
+            OPTIONAL.value -> {
+                OPTIONAL
+            }
+            SYNCED.value -> {
+                SYNCED
+            }
+            else -> {
+                OPTIONAL
+            }
+        }
+    }
+
+    fun hasUserSyncedContactList():Boolean{
+        return Prefs.getString(Constants.HAS_SYNCED_CONTACT_LIST, OPTIONAL.value) == SYNCED.value
+    }
+
+    @Keep
+    enum class ContactListSharingPreference(val value : String){
+        MANDATORY("mandatory"),
+        SYNCED("synced"),
+        OPTIONAL("optional");
+
+        companion object{
+
+            fun getUserContactListSharingPreference(contactList: String): ContactListSharingPreference {
+                return when (contactList) {
+                    MANDATORY.value -> {
+                        MANDATORY
+                    }
+                    OPTIONAL.value -> {
+                        OPTIONAL
+                    }
+                    SYNCED.value -> {
+                        SYNCED
+                    }
+                    else -> {
+                        OPTIONAL
+                    }
+                }
+            }
+
+        }
+
+
+    }
 
 
 

@@ -22,8 +22,9 @@ class TurnipPermissionApiImpl : TurnipPermissionApi {
         if (shouldShowRequestPermissionRationale(fragment, permissions)) {
             rationaleDialog(permissions)
         } else {
+            // this value is set, to check when user has permanently denied permission
             permissions.forEach {
-                setShouldShowStatus(fragment.requireContext(), it)
+                setPermissionRequestedState(fragment.requireContext(), it)
             }
             fragment.requestPermissions(permissions.toTypedArray(), REQUEST_CODE_PERMISSION)
         }
@@ -34,6 +35,10 @@ class TurnipPermissionApiImpl : TurnipPermissionApi {
         permissions: List<String>,
         requestCode: Int
     ) {
+        // this value is set, to check when user has permanently denied permission
+        permissions.forEach {
+            setPermissionRequestedState(fragment.requireContext(), it)
+        }
         fragment.requestPermissions(permissions.toTypedArray(), requestCode)
     }
 
@@ -51,19 +56,19 @@ class TurnipPermissionApiImpl : TurnipPermissionApi {
 
     override fun isPermissionPermanentlyDenied(fragment: Fragment, permissions: String): Boolean {
         val prevShouldShowStatus: Boolean =
-            getRatinaleDisplayStatus(fragment.requireContext(), permissions)
+            getPermissionRequestedState(fragment.requireContext(), permissions)
         val currShouldShowStatus: Boolean =
             shouldShowRequestPermissionRationale(fragment, listOf<String>(permissions))
         return prevShouldShowStatus != currShouldShowStatus
     }
 
-    fun getRatinaleDisplayStatus(context: Context, permission: String): Boolean {
+    fun getPermissionRequestedState(context: Context, permission: String): Boolean {
         val genPrefs: SharedPreferences =
             context.getSharedPreferences("GENERIC_PREFERENCES", Context.MODE_PRIVATE)
         return genPrefs.getBoolean(permission, false)
     }
 
-    fun setShouldShowStatus(context: Context, permission: String?) {
+    fun setPermissionRequestedState(context: Context, permission: String?) {
         val genPrefs = context.getSharedPreferences("GENERIC_PREFERENCES", Context.MODE_PRIVATE)
         val editor = genPrefs.edit()
         editor.putBoolean(permission, true)

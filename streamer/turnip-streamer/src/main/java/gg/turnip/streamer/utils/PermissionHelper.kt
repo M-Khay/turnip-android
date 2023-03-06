@@ -64,6 +64,15 @@ object PermissionHelper {
             ?.requestPermissions(fragment, permissions, REQUEST_CODE_PERMISSION, rationaleDialog)
     }
 
+    @RequiresApi(Build.VERSION_CODES.M)
+    fun requestPermissionsWithoutRationale(
+        fragment: Fragment, permissions: List<String>,
+        REQUEST_CODE_PERMISSION: Int
+    ) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipPermissionApi::class.java)
+            ?.requestPermissions(fragment, permissions, REQUEST_CODE_PERMISSION)
+    }
+
     fun shouldAskPermission(): Boolean {
         return TurnipPlatformApiImpl.getApp().getAPI(TurnipPermissionApi::class.java)
             ?.shouldAskPermission() ?: false

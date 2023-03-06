@@ -93,33 +93,3 @@ data class Statistics(
     val viewCount: Int? = null
 )
 
-@Keep
-enum class ContactListSharingPreference(val value : String){
-    MANDATORY("mandatory"),
-    SYNCED("synced"),
-    OPTIONAL("optional");
-
-    companion object{
-
-    fun getUserContactListSharingPreference(contactList: String): ContactListSharingPreference {
-        return when (contactList) {
-            MANDATORY.value -> {
-                MANDATORY
-            }
-            OPTIONAL.value -> {
-                OPTIONAL
-            }
-            SYNCED.value -> {
-                SYNCED
-            }
-            else -> {
-                OPTIONAL
-            }
-        }
-    }
-
-    }
-
-
-}
-

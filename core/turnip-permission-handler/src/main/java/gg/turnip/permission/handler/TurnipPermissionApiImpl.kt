@@ -7,6 +7,7 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import gg.turnip.auth.util.Prefs
 
 class TurnipPermissionApiImpl : TurnipPermissionApi {
 
@@ -62,17 +63,12 @@ class TurnipPermissionApiImpl : TurnipPermissionApi {
         return prevShouldShowStatus != currShouldShowStatus
     }
 
-    fun getPermissionRequestedState(context: Context, permission: String): Boolean {
-        val genPrefs: SharedPreferences =
-            context.getSharedPreferences("GENERIC_PREFERENCES", Context.MODE_PRIVATE)
-        return genPrefs.getBoolean(permission, false)
+    private fun getPermissionRequestedState(context: Context, permission: String): Boolean {
+       return Prefs.getBoolean(permission, false)
     }
 
-    fun setPermissionRequestedState(context: Context, permission: String?) {
-        val genPrefs = context.getSharedPreferences("GENERIC_PREFERENCES", Context.MODE_PRIVATE)
-        val editor = genPrefs.edit()
-        editor.putBoolean(permission, true)
-        editor.commit()
+    private fun setPermissionRequestedState(context: Context, permission: String) {
+        Prefs.putBoolean(permission, true)
     }
 
     /**

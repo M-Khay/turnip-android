@@ -3,6 +3,8 @@ package gg.turnip.auth.util
 object Constants {
     const val ROOM_AGORA_UID = "agoraUid"
     const val USER_ID = "user_id"
+    const val USER_COUNTRY_PHONE_CODE = "user_country_phone_code"
+    const val USER_COUNTRY_NAME_CODE = "user_country_name_code"
     const val PRIMARY_CLUB = "primary_club"
     const val PRIMARY_CLUB_NAME = "primary_club_name"
     const val PRIMARY_CLUB_HANDLE = "primary_club_handle"

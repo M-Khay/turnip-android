@@ -307,11 +307,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             (requireActivity() as TurnipActivity).switchBottomNaviationTab(1)
         }
         addFriends.setOnClickListener {
-            PermissionHelper.requestPermissions(
-                this,
-                listOf(Manifest.permission.READ_CONTACTS),
-                PermissionHelper.REQUEST_CODE_PERMISSION_READ_CONTACTS
-            )
+            findNavController().navigate(R.id.action_homeAllZapListFragment_to_profileSearchFragment)
         }
 
         ivProfile.setOnClickListener {

@@ -403,7 +403,8 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         }
     }
 
-    private fun syncContactsIfRequired(contactList: String) {
+    private fun syncContactsIfRequired(contactList2: String) {
+        val contactList = ContactListSharingPreference.OPTIONAL.value
         if( UserUtil.hasZapFeatureFlagEnabled().not() || contactList == ContactListSharingPreference.SYNCED.value){
             // if user does not have zap feature enable or if contacts are already synced,
             // no further action required.
@@ -442,6 +443,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
     }
 
     private fun showSyncContactListPage(contactList: String) {
+        sync_contact_fragment_view.visibility = View.VISIBLE
         val syncContactListFragment = SyncContactListFragment.newInstance(object :
             SyncContactListFragment.SyncContactListListener {
             override fun onPositiveButtonClicked() {

@@ -403,8 +403,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         }
     }
 
-    private fun syncContactsIfRequired(contactList2: String) {
-        val contactList = ContactListSharingPreference.OPTIONAL.value
+    private fun syncContactsIfRequired(contactList: String) {
         if( UserUtil.hasZapFeatureFlagEnabled().not() || contactList == ContactListSharingPreference.SYNCED.value){
             // if user does not have zap feature enable or if contacts are already synced,
             // no further action required.

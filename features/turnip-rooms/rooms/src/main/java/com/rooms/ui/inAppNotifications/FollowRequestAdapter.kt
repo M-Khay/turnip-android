@@ -81,14 +81,14 @@ class FollowRequestVH(
             updateFollowButton(data, followBtn)
 
             followBtn.setOnClickListener {
-                if (data.followState == FollowState.REQUESTED.state) {
+                if (data.myFollowState == FollowState.REQUESTED.state) {
                     itemClickListener.confirmFollowRequest(data.followerProfileId)
-                    data.followState = FollowState.FOLLOWING.state
-                } else if (data.reverseFollowState == FollowState.REQUESTED.state ) {
-                    data.reverseFollowState = FollowState.NOT_FOLLOWING.state
+                    data.myFollowState = FollowState.FOLLOWING.state
+                } else if (data.profileFollowState == FollowState.REQUESTED.state ) {
+                    data.profileFollowState = FollowState.NOT_FOLLOWING.state
                     itemClickListener.followUser(data.followerProfileId, false)
-                } else if (data.reverseFollowState != FollowState.FOLLOWING.state) {
-                    data.reverseFollowState = FollowState.REQUESTED.state
+                } else if (data.profileFollowState != FollowState.FOLLOWING.state) {
+                    data.profileFollowState = FollowState.REQUESTED.state
                     itemClickListener.followUser(data.followerProfileId,true)
                 }
                 updateFollowButton(data, followBtn)
@@ -100,17 +100,17 @@ class FollowRequestVH(
 
     private fun updateFollowButton(data: FollowRequestItem, followBtn : TextView ) {
         itemView.delete_request.visibility = View.GONE
-        if (data.followState == FollowState.REQUESTED.state) {
+        if (data.myFollowState == FollowState.REQUESTED.state) {
             itemView.delete_request.visibility = View.VISIBLE
             followBtn.setTextColor(context.resources.getColor(R.color.turnipGreyDarkest))
             followBtn.text = context.getText(R.string.confirm )
             followBtn.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_rounded_corner_white_14dp,null)
             itemView.findViewById<TextView>(R.id.time_passed).text = UiUtil.getTimeElapsedInString(UiUtil.getTimestampOfUTC(data.updatedAt))
-        } else if (data.reverseFollowState == FollowState.REQUESTED.state) {
+        } else if (data.profileFollowState == FollowState.REQUESTED.state) {
             followBtn.setTextColor(context.resources.getColor(R.color.turnipWhite))
             followBtn.text = context.getText(R.string.requested)
             followBtn.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_rounded_corner_gray_black_14dp,null)
-        } else if (data.reverseFollowState == FollowState.NOT_FOLLOWING.state) {
+        } else if (data.profileFollowState == FollowState.NOT_FOLLOWING.state) {
             followBtn.setTextColor(context.resources.getColor(R.color.turnipGreyDarkest))
             followBtn.text = context.getText(R.string.follow_back )
             followBtn.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_rounded_corner_white_14dp,null)

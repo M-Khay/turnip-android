@@ -264,14 +264,14 @@ class FollowNotificationViewHolder(
                 if (profile.accepted.not() && isFollowRequest) {
                     profile.accepted = true
                     itemClickListener.confirmFollowRequest(profile.profileId)
-                } else if (profile.followState == FollowState.FOLLOWING.state || profile.followState == FollowState.REQUESTED.state) {
-                    profile.followState = FollowState.NOT_FOLLOWING.state
+                } else if (profile.myFollowState == FollowState.FOLLOWING.state || profile.myFollowState == FollowState.REQUESTED.state) {
+                    profile.myFollowState = FollowState.NOT_FOLLOWING.state
                     itemClickListener.followUser(profile.profileId, false)
-                } else if (profile.followState == FollowState.NOT_FOLLOWING.state) {
+                } else if (profile.myFollowState == FollowState.NOT_FOLLOWING.state) {
                     if(profile.private) {
-                        profile.followState = FollowState.REQUESTED.state
+                        profile.myFollowState = FollowState.REQUESTED.state
                     } else {
-                        profile.followState = FollowState.FOLLOWING.state
+                        profile.myFollowState = FollowState.FOLLOWING.state
                     }
                     itemClickListener.followUser(profile.profileId, true)
                 }
@@ -303,7 +303,7 @@ class FollowNotificationViewHolder(
                 R.drawable.background_rounded_corner_white_14dp,
                 null
             )
-        } else if (profile.followState == FollowState.FOLLOWING.state) {
+        } else if (profile.myFollowState == FollowState.FOLLOWING.state) {
             followBtn.setTextColor(context.resources.getColor(R.color.turnipWhite))
             followBtn.text = context.getText(R.string.following)
             followBtn.background = ResourcesCompat.getDrawable(
@@ -311,7 +311,7 @@ class FollowNotificationViewHolder(
                 R.drawable.background_rounded_corner_gray_black_14dp,
                 null
             )
-        } else if (profile.followState == FollowState.REQUESTED.state ) {
+        } else if (profile.myFollowState == FollowState.REQUESTED.state ) {
             followBtn.setTextColor(context.resources.getColor(R.color.turnipWhite))
             followBtn.text = context.getText(R.string.requested)
             followBtn.background = ResourcesCompat.getDrawable(

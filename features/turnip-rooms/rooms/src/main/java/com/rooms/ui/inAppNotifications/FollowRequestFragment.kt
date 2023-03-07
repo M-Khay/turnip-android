@@ -103,7 +103,6 @@ class FollowRequestFragment : BaseNavFragment() {
             }
         }
 
-
         sharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<Any> -> {

@@ -131,7 +131,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
         sharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<Any> -> {
-                    fetchNotifications()
+                    //fetchNotifications()
                 }
             }
         }

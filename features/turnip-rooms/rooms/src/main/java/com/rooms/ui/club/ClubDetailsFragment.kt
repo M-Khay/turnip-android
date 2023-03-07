@@ -244,7 +244,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
 
         follow_state_button.setOnClickListener {
-            if (clubDetails!!.isFollowing && clubDetails!!.private) {
+            if (clubDetails!!.myFollowState == FollowState.FOLLOWING.state && clubDetails!!.private) {
                 UnFollowConfirmationBottomSheet.newInstance(clubDetails!!).show(childFragmentManager,"UnFollowConfirmationBottomSheet")
             } else {
                 onFollowConfirmed()
@@ -255,19 +255,25 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun onFollowConfirmed() {
         clubDetails?.let {
+            var follow = false
             if (it.private) {
-                if (clubDetails!!.isFollowing) {
-                    clubDetails!!.isFollowing = it.isFollowing.not()
+                if (it.myFollowState == FollowState.FOLLOWING.state || it.myFollowState == FollowState.REQUESTED.state) {
+                    clubDetails!!.myFollowState = FollowState.NOT_FOLLOWING.state
                 } else {
-                    clubDetails!!.state = if (clubDetails?.state == FollowState.REQUESTED.state) FollowState.NOT_FOLLOWING.state else FollowState.REQUESTED.state
+                    follow = true
+                    clubDetails!!.myFollowState = FollowState.REQUESTED.state
                 }
-            } else {
-                clubDetails!!.isFollowing = it.isFollowing.not()
+            } else if (it.myFollowState == FollowState.FOLLOWING.state){
+                clubDetails!!.myFollowState = FollowState.NOT_FOLLOWING.state
+            } else if (it.myFollowState == FollowState.NOT_FOLLOWING.state) {
+                clubDetails!!.myFollowState = FollowState.FOLLOWING.state
+                follow = true
             }
+
             updateNotificationIconVisibility(it)
             sharedViewModel.followClub(
                 getSelectedClubId(),
-                clubDetails!!.isFollowing || clubDetails!!.state == FollowState.REQUESTED.state,
+                follow,
                 requireContext()
             )
         }
@@ -444,7 +450,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun updateNotificationIconVisibility(clubDetails: ClubDetails) {
         notification_iv.visibility =
-            if (clubDetails.isFollowing && clubDetails.owner.not()) View.VISIBLE else View.GONE
+            if (clubDetails.myFollowState != FollowState.NOT_FOLLOWING.state && clubDetails.owner.not()) View.VISIBLE else View.GONE
     }
 
     private fun onDeleteClubSuccess() {
@@ -623,15 +629,15 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             follow_state_button.visibility = View.VISIBLE
             edit_details_btn.visibility = View.GONE
 
-            if (clubDetails?.isFollowing == true || clubDetails?.state ==FollowState.REQUESTED.state) {
+            if (clubDetails?.myFollowState != FollowState.NOT_FOLLOWING.state) {
                 follow_state_button.setTextColor(resources.getColor(R.color.turnipWhite))
-                follow_state_button.text = getText( if (clubDetails?.isFollowing == true) R.string.following else R.string.requested)
+                follow_state_button.text = getText( if (clubDetails?.myFollowState == FollowState.FOLLOWING.state) R.string.following else R.string.requested)
                 follow_state_button.background =
                     resources.getDrawable(R.drawable.background_rounded_corner_gray_black_14dp)
             } else {
                 follow_state_button.setTextColor(resources.getColor(R.color.turnipGreyDarkest))
                 follow_state_button.text =
-                    getText(if (clubDetails?.isFollower == true) R.string.follow_back else R.string.follow)
+                    getText(if (clubDetails?.profileFollowState == FollowState.FOLLOWING.state) R.string.follow_back else R.string.follow)
                 follow_state_button.background =
                     resources.getDrawable(R.drawable.background_rounded_corner_white_14dp)
             }

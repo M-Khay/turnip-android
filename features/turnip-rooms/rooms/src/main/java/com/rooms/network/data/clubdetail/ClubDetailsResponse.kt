@@ -38,11 +38,10 @@ data class ClubDetails(
     val following: Int,
     val youtubeTierIntegration : Boolean? = true,
     var notificationSubscriptionType : NotificationType? = null,
-    var isFollowing: Boolean,
-    var isFollower: Boolean,
     val clubToken: String?,
     val private : Boolean,
-    var state : String,
+    var myFollowState : String,
+    val profileFollowState : String
     ) : Parcelable,Serializable
 
 

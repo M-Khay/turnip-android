@@ -20,13 +20,15 @@ class TurnipPermissionApiImpl : TurnipPermissionApi {
         REQUEST_CODE_PERMISSION: Int,
         rationaleDialog: (permissions: List<String>) -> Unit
     ) {
+        // this function needs to be called with every permission request,
+        // so we can later determine if required  that weather a user has permanently denied a
+        // particular permission
+         permissions.forEach {
+            isPermissionPermanentlyDenied(fragment, permissions = it)
+        }
         if (shouldShowRequestPermissionRationale(fragment, permissions)) {
             rationaleDialog(permissions)
         } else {
-            // this value is set, to check when user has permanently denied permission
-            permissions.forEach {
-                setPermissionRequestedState(fragment.requireContext(), it)
-            }
             fragment.requestPermissions(permissions.toTypedArray(), REQUEST_CODE_PERMISSION)
         }
     }
@@ -36,9 +38,12 @@ class TurnipPermissionApiImpl : TurnipPermissionApi {
         permissions: List<String>,
         requestCode: Int
     ) {
-        // this value is set, to check when user has permanently denied permission
+
+        // this function needs to be called with every permission request,
+        // so we can later determine if required  that weather a user has permanently denied a
+        // particular permission
         permissions.forEach {
-            setPermissionRequestedState(fragment.requireContext(), it)
+            isPermissionPermanentlyDenied(fragment, permissions = it)
         }
         fragment.requestPermissions(permissions.toTypedArray(), requestCode)
     }
@@ -56,15 +61,19 @@ class TurnipPermissionApiImpl : TurnipPermissionApi {
         }
 
     override fun isPermissionPermanentlyDenied(fragment: Fragment, permissions: String): Boolean {
-        val prevShouldShowStatus: Boolean =
+        var prevShouldShowStatus: Boolean =
             getPermissionRequestedState(fragment.requireContext(), permissions)
         val currShouldShowStatus: Boolean =
             shouldShowRequestPermissionRationale(fragment, listOf<String>(permissions))
+        if (currShouldShowStatus) {
+            setPermissionRequestedState(fragment.requireContext(), permissions)
+            prevShouldShowStatus = getPermissionRequestedState(fragment.requireContext(), permissions)
+        }
         return prevShouldShowStatus != currShouldShowStatus
     }
 
     private fun getPermissionRequestedState(context: Context, permission: String): Boolean {
-       return Prefs.getBoolean(permission, false)
+        return Prefs.getBoolean(permission, false)
     }
 
     private fun setPermissionRequestedState(context: Context, permission: String) {

@@ -104,8 +104,9 @@ open class BaseLoginActivity : AppCompatActivity() {
         }
     }
 
-    private fun saveContactListSyncInfo(contactList: String) {
-        UserUtil.saveUserContactListSharingPreference(contactList)
+    private fun saveContactListSyncInfo(contactList: String?) {
+        // default value for contact list sharing preference is OPTIONAL
+        UserUtil.saveUserContactListSharingPreference(contactList?:UserUtil.ContactListSharingPreference.OPTIONAL.value)
     }
 
     fun saveFeatureFlags(featureFlags: FeatureFlags?) {

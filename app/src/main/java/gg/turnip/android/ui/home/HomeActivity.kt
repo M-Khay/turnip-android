@@ -372,7 +372,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                         meData.data.phoneNumberRequired,
                         meData.data.profilePicUrl, meData.data.name
                     )
-                    syncContactsIfRequired(meData.data.contactList)
+                    syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
                     App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
                     App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
                     updateUserIdOnMixpanel()
@@ -403,8 +403,8 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         }
     }
 
-    private fun syncContactsIfRequired(contactList: String) {
-        if( UserUtil.hasZapFeatureFlagEnabled().not() || contactList == ContactListSharingPreference.SYNCED.value){
+    private fun syncContactsIfRequired(contactList: ContactListSharingPreference) {
+        if( UserUtil.hasZapFeatureFlagEnabled().not() || contactList == ContactListSharingPreference.SYNCED){
             // if user does not have zap feature enable or if contacts are already synced,
             // no further action required.
             return
@@ -416,12 +416,12 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                 )
             ) {
                 when (contactList) {
-                    ContactListSharingPreference.OPTIONAL.value -> {
+                    ContactListSharingPreference.OPTIONAL -> {
                         if (OnboardingUtils.hasShownContactSyncPage().not()) {
                             showSyncContactListPage(contactList)
                         }
                     }
-                    ContactListSharingPreference.MANDATORY.value -> {
+                    ContactListSharingPreference.MANDATORY -> {
                         showSyncContactListPage(contactList)
                     }
                 }
@@ -441,7 +441,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
             startContactSyncWorker()
     }
 
-    private fun showSyncContactListPage(contactList: String) {
+    private fun showSyncContactListPage(contactList: ContactListSharingPreference) {
         sync_contact_fragment_view.visibility = View.VISIBLE
         val syncContactListFragment = SyncContactListFragment.newInstance(object :
             SyncContactListFragment.SyncContactListListener {
@@ -460,7 +460,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                 }
             }
 
-        }, contactList = UserUtil.ContactListSharingPreference.getUserContactListSharingPreference(contactList))
+        }, contactList =contactList)
         supportFragmentManager.commit {
             add(R.id.sync_contact_fragment_view, syncContactListFragment)
         }

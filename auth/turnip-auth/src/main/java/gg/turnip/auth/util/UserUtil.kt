@@ -55,9 +55,6 @@ object UserUtil {
 
     fun hasRoomFeatureFlagEnabled() = Prefs.getBoolean(Constants.FEATURE_ROOMS, false)
 
-    fun save(value: String) =
-        Prefs.putString(Constants.HAS_SYNCED_CONTACT_LIST, value)
-
     fun saveUserContactListSharingPreference(value: String) =
         Prefs.putString(Constants.HAS_SYNCED_CONTACT_LIST, value)
 

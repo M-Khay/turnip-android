@@ -131,11 +131,11 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         wireObservers()
         initListeners()
         iv_club_cover.initialize(this)
-        if (ShowFeatureCoachmark.showNewFeatureCoachmark(FEATURE_NAME.COACHMARK_PROFILE_CLUB_SETTINGS)) {
-            val sourceString =
-                "${getString(R.string.most_selected_club)}<b>${getString(R.string.tap_to_switch_club)}</b>"
-            showSimpleTextCoachmark(Html.fromHtml(sourceString), null, setting)
-        }
+//        if (ShowFeatureCoachmark.showNewFeatureCoachmark(FEATURE_NAME.COACHMARK_PROFILE_CLUB_SETTINGS)) {
+//            val sourceString =
+//                "${getString(R.string.most_selected_club)}<b>${getString(R.string.tap_to_switch_club)}</b>"
+//            showSimpleTextCoachmark(Html.fromHtml(sourceString), null, setting)
+//        }
         activity?.actionBar?.setBackgroundDrawable(ColorDrawable(resources.getColor(R.color.turnipGreyDarkest)))
 
     }
@@ -628,7 +628,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         } else {
             follow_state_button.visibility = View.VISIBLE
             edit_details_btn.visibility = View.GONE
-
             if (clubDetails?.myFollowState != FollowState.NOT_FOLLOWING.state) {
                 follow_state_button.setTextColor(resources.getColor(R.color.turnipWhite))
                 follow_state_button.text = getText( if (clubDetails?.myFollowState == FollowState.FOLLOWING.state) R.string.following else R.string.requested)
@@ -717,10 +716,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun showSelectedFragmentView(page: Int) {
         if (AudioRoomCommonUtils.hasCreateRoomPermissions(clubDetails?.permissions ?: emptyList()))
-            //TODO
-            // make this tab visible based on the page is
-            // zaps or rooms not by hardcoding position.
-            if (page == 0 && false) {
+        //TODO
+        // make this tab visible based on the page is
+        // zaps or rooms not by hardcoding position.
+            if (page == 1) {
                 addNewRoomToClub.visibility = View.VISIBLE
             } else {
                 addNewRoomToClub.visibility = View.GONE
@@ -965,7 +964,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun logFeedViewEvent() {
         pageViewTimeStamp = System.currentTimeMillis()
-        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType =  ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType )
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType)
     }
 
     override fun onPause() {

@@ -50,13 +50,14 @@ class SplashScreenActivity : AppCompatActivity() {
                     if (it.data.data.features.onBoardingVersion == OnboardingVersions.V1.value) {
                         if (OnboardingUtils.getHasUserOnboarded()) {
                             goToHome()
-                        }else{ goToUserOnBoarding() }
+                        }else{
+                            goToUserOnBoarding()
+                        }
                     } else {
                         goToHome()
                     }
                 }
                 is Loading->{
-
                 }
                 else -> {
                     if (OnboardingUtils.getHasUserOnboarded())
@@ -74,9 +75,7 @@ class SplashScreenActivity : AppCompatActivity() {
             }else {
                 viewModel.getOnboardingVersionForUser(this)
             }
-
         }
-
 
     private fun goToHome() {
         startActivity(HomeActivity.getIntent(this))

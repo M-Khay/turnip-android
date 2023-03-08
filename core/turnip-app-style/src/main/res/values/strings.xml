@@ -57,6 +57,8 @@
     <string name="submit_text">Submit.</string>
     <string name="edit_profile_text">Edit Details</string>
     <string name="continue_text">Continue</string>
+    <string name="sync_contact_text">Sync Contacts</string>
+    <string name="goto_settings">Go to Settings</string>
     <string name="get_otp_text">Get OTP</string>
     <string name="stream_time_text">Stream Time</string>
     <string name="min_text">min</string>

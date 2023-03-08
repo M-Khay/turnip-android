@@ -34,7 +34,7 @@ class ImageAssetDownloadWorker(
     var url : String? = null
     var tag : String? = null
 
-    val overlayFile = AssetUtil.getZapOverlayDirectory()
+    val overlayFile = AssetUtil.getZapOverlayDirectory(applicationContext)
 
 
     private val notificationBuilder = NotificationCompat.Builder(applicationContext, CHANNEL_ID)

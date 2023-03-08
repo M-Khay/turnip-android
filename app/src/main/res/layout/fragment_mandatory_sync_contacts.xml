@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/turnip_pink_background"
+    tools:context=".ui.onBoarding.PhoneNumberSignupFragment">
+
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/sync_contacts_title"
+        style="@style/RubikBold28spGreyDarkest"
+        android:layout_width="0dp"
+        android:layout_height="32dp"
+        android:layout_marginStart="@dimen/fifty_six_dp"
+        android:layout_marginTop="@dimen/one_hundred_dp"
+        android:layout_marginEnd="@dimen/fifty_six_dp"
+        android:gravity="center"
+        android:lineHeight="32dp"
+        android:text="@string/phone_sync_failed_title"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/sync_contacts_sub_title"
+        style="@style/RubikRegular16spTurnipGreyDarkest"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/fifty_five_dp"
+        android:layout_marginTop="@dimen/eight_dp"
+        android:layout_marginEnd="@dimen/fifty_five_dp"
+        android:gravity="center"
+        android:lineSpacingExtra="5sp"
+        android:text="@string/phone_sync_failed_sub_title"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/sync_contacts_title" />
+
+
+    <ImageView
+        android:id="@+id/ic_sync_contact"
+        android:layout_width="240dp"
+        android:layout_height="240dp"
+        app:layout_constraintTop_toBottomOf="@id/sync_contacts_sub_title"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="@dimen/thirty_six_dp"
+        android:src="@drawable/ic_sync_contacts_mandatory"
+        android:scaleType="fitCenter"
+        />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/tnc_contact_sync"
+        style="@style/Rubik12spGreyDarkestNormal"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_margin="@dimen/thirty_two_dp"
+        android:lineSpacingExtra="2sp"
+        android:gravity="center"
+        android:paddingBottom="@dimen/eight_dp"
+        android:text="@string/sync_contact_failed_rationale"
+        app:layout_constraintTop_toBottomOf="@id/ic_sync_contact"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintVertical_bias="1" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/sync_contact_button"
+        style="@style/SpaceBold16spGrayDarkest"
+        android:layout_width="200dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="@dimen/fifty_two_dp"
+        android:layout_marginBottom="@dimen/sixteen_dp"
+        android:background="@drawable/selector_continue_button_background_black_border"
+        android:enabled="true"
+        android:gravity="center"
+        android:paddingTop="@dimen/eight_dp"
+        android:paddingBottom="@dimen/four_dp"
+        android:text="@string/sync_contact_text"
+        android:textColor="@drawable/selector_continue_button_text_color_black"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tnc_contact_sync"
+        app:layout_constraintVertical_bias="1" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/maybe_later_tv"
+        style="@style/RubikSemiBold14spTurnipGreyDarkest"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:padding="@dimen/four_dp"
+        android:text="@string/login_as_different_user_text_underline"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/sync_contact_button"
+        app:layout_constraintVertical_bias="1" />
+
+
+    <include
+        android:id="@+id/onboardingProgressBar"
+        android:layout_gravity="center"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:visibility="gone"
+        layout="@layout/progress_bar_with_transprent_background"
+        />
+
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

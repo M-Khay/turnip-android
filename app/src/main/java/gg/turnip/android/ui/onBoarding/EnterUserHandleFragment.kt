@@ -210,7 +210,11 @@ class EnterUserHandleFragment : Fragment() {
                 override fun afterTextChanged(s: Editable?) {
                     if (s?.contains("@") == false) {
                         enter_handle_et?.setText("@${s}")
-                        enter_handle_et?.setSelection(s.length + 1)
+                        try {
+                            enter_handle_et?.setSelection(enter_handle_et.length())
+                        }catch (exception:Exception){
+                            // do nothing
+                        }
                     } else {
                         val newString: StringBuilder = StringBuilder("")
                         var unwantedCharacterFound = false
@@ -224,7 +228,11 @@ class EnterUserHandleFragment : Fragment() {
                         if (unwantedCharacterFound) {
                             enter_handle_et.setText("$newString")
                             if (s != null) {
-                                enter_handle_et?.setSelection(newString.length)
+                                try {
+                                    enter_handle_et?.setSelection(newString.length)
+                                }catch (exception:Exception){
+                                    // do nothing
+                                }
                             }
                         }
                     }

@@ -13,7 +13,7 @@ data class VerifyOtpResponseBody(
     val user: OnboardingUser,
     val newUser: Boolean,
     val accessToken: String,
-    val firebaseToken: String
+    val firebaseToken: String,
 )
 
 @Keep
@@ -36,3 +36,4 @@ enum class OTPErrorResponseCode(val errorCode : String){
     OTP_NOT_GENERATED("OTP_NOT_GENERATED")
 
 }
+

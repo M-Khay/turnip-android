@@ -1,6 +1,5 @@
 package com.example.turnip_media_creator.view.activity
 
-import android.content.Context
 import android.content.Intent
 import android.graphics.*
 import android.net.Uri
@@ -108,7 +107,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
     private fun configureZapOverlays(settings: PhotoEditorSettingsList) {
         ImglyConfigManager.overlays?.let {
-            configureOverlay(settings, it)
+            configureOverlay(settings, it, this)
         }
     }
 
@@ -116,15 +115,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
     private fun configureStickers(settings: PhotoEditorSettingsList) {
 
-//        val customStickerCategory = StickerCategoryItem(
-//            "custom_sticker_category",
-//            "Custom",
-//            ImageSource.create(R.drawable.sticker_icon),
-//            getTurnipCustomStickers(settings,stickers))
-//
-//        settings.configure<UiConfigSticker> {
-//            it.setStickerLists(PersonalStickerAddItem(),customStickerCategory)
-//        }
         settings.configure<UiConfigSticker> {
 
             it.setStickerLists(

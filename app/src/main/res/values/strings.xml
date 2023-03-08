@@ -28,6 +28,9 @@
     <string name="facebook_client_token">4e7dabb4811ccbbb6e6e7c7b0f1559c4</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="phone_number_signup_title">Can we have your number?</string>
+    <string name="phone_sync_title">Connect with friends</string>
+    <string name="phone_sync_failed_title">Sync Contacts Failed!</string>
+    <string name="phone_sync_failed_sub_title">We can’t create a feed or recommend friends without your contact list :/</string>
     <string name="phone_number_login_title">Verify Your Phone Number</string>
     <string name="phone_number_login_sub_title">No spams, we promise!</string>
     <string name="phone_number_signup_heading">Let’s get started</string>
@@ -42,7 +45,9 @@
     <string name="name_hint_text">Name</string>
     <string name="handle_hint_text">       \@Handle</string>
     <string name="existing_user_text">Existing User? Login</string>
+    <string name="maybe_later_text">Maybe Later</string>
     <string name="login_as_different_user_text">Login as a different user?</string>
+    <string name="login_as_different_user_text_underline"><u>Login as a different user?</u></string>
     <string name="login_as_different_user_underline_text">Login as a different user?</string>
     <string name="continue_without_picture_text">Or go ahead with the one we’ve put for you!</string>
     <string name="existing_user_underline_text">Login</string>
@@ -52,9 +57,12 @@
     <string name="enter_otp_title">Check your SMS</string>
     <string name="enter_otp_sub_title">We’ve sent you an OTP on</string>
     <string name="turnip_signup_terms_n_condition_text">By continuing, you agree to our <a href="https://turnip.gg/terms">Terms  &amp; Conditions</a>,<a href="https://turnip.gg/privacy"> Privacy Policy</a> and that you are 13+ years of age</string>
+    <string name="turnip_sync_contact_terms_n_condition_text">Find friends on Turnip and personalise your experience. Your contacts are synced safely and can be turned off from settings at any time</string>
+    <string name="sync_contact_failed_rationale">Allow Turnip access to contacts from application settings to continue</string>
     <string name="turnip_login_terms_n_condition_text">This helps keep the Turnip Community safe. Your number will be added to your profile and will only be visible to you. To know more, read our updated <a href="https://turnip.gg/privacy">Privacy Policy</a></string>
+    <string name="sync_contact_sub_title">Sync contacts and follow friends who are on Turnip already!</string>
 
-<!--    <string name="turnip_signup_terms_n_condition_text">By clicking continue, you agree to our Terms &amp; Conditions, Privacy Policy and that you are 13+ years of age</string>-->
+    <!--    <string name="turnip_signup_terms_n_condition_text">By clicking continue, you agree to our Terms &amp; Conditions, Privacy Policy and that you are 13+ years of age</string>-->
     <string name="privacy_policy_underline_text">Privacy Policy</string>
     <string name="tnc_underline_text">Terms &amp; Conditions</string>
     <string name="didnt_receive_otp_timer">Didn’t receive it? Try again in %s</string>
@@ -63,11 +71,15 @@
     <string name="phone_number_text"><font size="20">Phone Number</font></string>
     <string name="correct_user_handle_text">Woohoo, this looks great!</string>
     <string name="otp_trouble_sending_sms">We’re having trouble reaching %s, \n\nCheck the number or try again with a different one</string>
+    <string name="contact_permission_denied_title">Contacts Permission Denied</string>
+    <string name="contact_permission_denied_subtitle">Without this, Turnip will not be able to personalise your feed or recommend friends.</string>
     <string name="no_account_found_text">Hey, you seem new here 👋 Try signing up with your phone number instead!</string>
     <string name="otp_maxium_attempt_reached">You have exceeded the maximum number of attempts, try again in a while!</string>
     <string name="otp_maximum_request_reached">You have exceeded the maximum number of OTP requests for this number, try again in a while</string>
     <string name="picture_from_camera_text">Take a picture</string>
     <string name="picture_from_gallery_text">Upload from Gallery</string>
     <string name="welcome_back_text">Welcome Back!</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
 
 </resources>

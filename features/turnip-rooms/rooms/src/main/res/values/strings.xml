@@ -45,6 +45,12 @@
     <string name="signup_now">Signup now</string>
     <string name="signup_text">Sign Up</string>
     <string name="explore_text">Explore</string>
+    <string name="who_else_zapping_text">See who else is zapping...</string>
+    <string name="take_a_peek_text">Take a peek at your contacts</string>
+    <string name="enable_contact_from_setting">Enable contacts syncing from settings</string>
+    <string name="add_friends_text">Add Friends</string>
+    <string name="search_in_contacts">Search in Contacts</string>
+    <string name="go_to_settings">Go to Settings</string>
     <string name="room_switch_warning">You can only join one room at a time. On \n entering the new room, you will be removed \n from this room.</string>
     <string name="room_continue">Continue</string>
     <string name="leave_room_of">Leave %s?</string>

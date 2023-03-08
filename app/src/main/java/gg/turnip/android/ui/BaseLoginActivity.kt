@@ -16,6 +16,7 @@ import gg.turnip.auth.util.Constants.FEATURE_REGISTRATION
 import gg.turnip.auth.util.Constants.FEATURE_ROOMS
 import gg.turnip.auth.util.Constants.FEATURE_STREAMER
 import gg.turnip.auth.util.Constants.FEATURE_ZAPS
+import gg.turnip.auth.util.UserUtil
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
@@ -79,6 +80,7 @@ open class BaseLoginActivity : AppCompatActivity() {
         Prefs.putString(Constants.FIREBASE_AUTH, userData.firebaseToken)
         storeKYCData(userData)
         saveFeatureFlags(userData.featureFlags)
+        saveContactListSyncInfo(userData.contactList)
         AuthPrefsUtil.saveClubsList(userData.clubs)
         // by default use first club in list as primary club.
         if (AuthPrefsUtil.getPrimaryClubId().isEmpty()) {
@@ -100,6 +102,11 @@ open class BaseLoginActivity : AppCompatActivity() {
 
             viewModel.updateOnMeDataSaved(true)
         }
+    }
+
+    private fun saveContactListSyncInfo(contactList: String?) {
+        // default value for contact list sharing preference is OPTIONAL
+        UserUtil.saveUserContactListSharingPreference(contactList?:UserUtil.ContactListSharingPreference.OPTIONAL.value)
     }
 
     fun saveFeatureFlags(featureFlags: FeatureFlags?) {

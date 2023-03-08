@@ -15,8 +15,6 @@ import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
 import com.google.gson.Gson
-import com.rooms.network.remote.data.ContactListSharingPreference
-import com.rooms.network.remote.data.ContactListSharingPreference.SYNCED
 import com.rooms.ui.views.listeners.TurnipSingleClickListener
 import gg.turnip.android.R
 import gg.turnip.android.network.data.onboarding.DefaultProfileImageList

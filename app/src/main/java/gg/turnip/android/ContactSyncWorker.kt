@@ -102,7 +102,6 @@ class ContactSyncWorker(
                 ResponseHandler(apiClient.syncUserContacts(SyncUserContactRequest(nameList)))
                     .handleResponse(appContext)
 
-
         }
         cur?.close()
     }

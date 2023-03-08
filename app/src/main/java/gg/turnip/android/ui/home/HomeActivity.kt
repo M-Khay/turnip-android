@@ -24,7 +24,6 @@ import com.google.android.gms.tasks.OnSuccessListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.google.firebase.messaging.FirebaseMessaging
 import com.rooms.impl.TurnipRoomAPI
-import com.rooms.network.remote.data.ContactListSharingPreference
 import com.rooms.network.remote.data.MeResponse
 import com.rooms.ui.navcontainer.RoomContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment
@@ -37,10 +36,10 @@ import gg.turnip.android.`attribution-partner`.AttributionApi
 import gg.turnip.android.network.data.EditFeatureResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.ui.BaseLoginActivity
-import gg.turnip.android.network.data.UserLocationFromIPResponse
 import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
 import gg.turnip.android.ui.onBoarding.SyncContactListFragment
 import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
+import gg.turnip.android.ui.onBoarding.dialogbox.MandatorySyncContactsFragment
 import gg.turnip.android.util.Constants.FCM_TOKEN
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.android.util.Util
@@ -55,6 +54,8 @@ import gg.turnip.auth.util.Constants.FEATURE_ROOMS
 import gg.turnip.auth.util.Constants.FEATURE_STREAMER
 import gg.turnip.auth.util.Constants.FEATURE_ZAPS
 import gg.turnip.auth.util.UserUtil
+import gg.turnip.auth.util.UserUtil.ContactListSharingPreference
+import gg.turnip.auth.util.UserUtil.ContactListSharingPreference.Companion
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
@@ -371,7 +372,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                         meData.data.phoneNumberRequired,
                         meData.data.profilePicUrl, meData.data.name
                     )
-                    showShareContactListScreenIfRequired(meData.data.contactList)
+                    syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
                     App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
                     App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
                     updateUserIdOnMixpanel()
@@ -402,53 +403,66 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         }
     }
 
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-    }
-
-    private fun showShareContactListScreenIfRequired(contactList: String) {
+    private fun syncContactsIfRequired(contactList: ContactListSharingPreference) {
+        if( UserUtil.hasZapFeatureFlagEnabled().not() || contactList == ContactListSharingPreference.SYNCED){
+            // if user does not have zap feature enable or if contacts are already synced,
+            // no further action required.
+            return
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
-                   this,
+                    this,
                     listOf(Manifest.permission.READ_CONTACTS)
                 )
             ) {
-                if (contactList != ContactListSharingPreference.SYNCED.value &&
-                    OnboardingUtils.hasShownContactSyncPage().not() &&
-                    UserUtil.hasZapFeatureFlagEnabled()
-                ) {
-                    val syncContactListFragment = SyncContactListFragment.newInstance(object :
-                        SyncContactListFragment.SyncContactListListener {
-                        override fun onPositiveButtonClicked() {
-                            sync_contact_fragment_view.visibility = View.GONE
-                            startContactSyncWorker()
+                when (contactList) {
+                    ContactListSharingPreference.OPTIONAL -> {
+                        if (OnboardingUtils.hasShownContactSyncPage().not()) {
+                            showSyncContactListPage(contactList)
                         }
-
-                        override fun onNegativeButtonClicked() {
-                            sync_contact_fragment_view.visibility = View.GONE
-                        }
-
-                    }, contactList = ContactListSharingPreference.getUserContactListSharingPreference(contactList))
-                    supportFragmentManager.commit {
-                        add(R.id.sync_contact_fragment_view, syncContactListFragment)
+                    }
+                    ContactListSharingPreference.MANDATORY -> {
+                        showSyncContactListPage(contactList)
                     }
                 }
+
             }else{
-                // if you already have contacts sync permission and
-                // contacts have not been synced before,
-                // sync them without showing contact sync screen.
-                if (contactList != ContactListSharingPreference.SYNCED.value &&   UserUtil.hasZapFeatureFlagEnabled()){
-                    startContactSyncWorker()
-                }
+                // if you already have contacts sync permission
+                startContactSyncWorker()
+
             }
         }else{
-            // Android version below M we don't need runtime permission so just sync contacts
-            // in the background without showing any screen.
+            // Android version below M we don't need runtime permission
             startContactSyncWorker()
+        }
+    }
+
+    private fun syncIfNotPreviouslySynced(contactList: String) {
+            startContactSyncWorker()
+    }
+
+    private fun showSyncContactListPage(contactList: ContactListSharingPreference) {
+        sync_contact_fragment_view.visibility = View.VISIBLE
+        val syncContactListFragment = SyncContactListFragment.newInstance(object :
+            SyncContactListFragment.SyncContactListListener {
+            override fun onPositiveButtonClicked() {
+                sync_contact_fragment_view.visibility = View.GONE
+                startContactSyncWorker()
+            }
+
+            override fun onNegativeButtonClicked() {
+                sync_contact_fragment_view.visibility = View.GONE
+            }
+
+            override fun showSyncContactBlockerPage() {
+                supportFragmentManager.commit {
+                    replace(R.id.sync_contact_fragment_view, MandatorySyncContactsFragment())
+                }
+            }
+
+        }, contactList =contactList)
+        supportFragmentManager.commit {
+            add(R.id.sync_contact_fragment_view, syncContactListFragment)
         }
     }
 
@@ -606,6 +620,13 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         ivProfile.setOnClickListener {
             initiateLogin(false)
         }
+
+        sync_contact_fragment_view.setOnClickListener {
+            // do nothing
+            // this is just implemented to prevent clicks passing
+           // from overlying fragment to underlaying zap view.
+        }
+
     }
 
     private fun showWelcomeBottomSheet() {
@@ -697,7 +718,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
     }
 
 
-    private fun startContactSyncWorker() {
+    override  fun startContactSyncWorker() {
         val workManager = WorkManager.getInstance(this)
         val workRequest = OneTimeWorkRequest.Builder(ContactSyncWorker::class.java)
             .build()

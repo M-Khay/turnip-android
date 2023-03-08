@@ -1,12 +1,12 @@
 package gg.turnip.permission.handler
 
 import android.content.Context
-import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import gg.turnip.permission.util.PermissionPrefs
 
 class TurnipPermissionApiImpl : TurnipPermissionApi {
 
@@ -19,12 +19,15 @@ class TurnipPermissionApiImpl : TurnipPermissionApi {
         REQUEST_CODE_PERMISSION: Int,
         rationaleDialog: (permissions: List<String>) -> Unit
     ) {
+        // this function needs to be called with every permission request,
+        // so we can later determine if required  that weather a user has permanently denied a
+        // particular permission
+         permissions.forEach {
+            isPermissionPermanentlyDenied(fragment, permissions = it)
+        }
         if (shouldShowRequestPermissionRationale(fragment, permissions)) {
             rationaleDialog(permissions)
         } else {
-            permissions.forEach {
-                setShouldShowStatus(fragment.requireContext(), it)
-            }
             fragment.requestPermissions(permissions.toTypedArray(), REQUEST_CODE_PERMISSION)
         }
     }
@@ -34,6 +37,13 @@ class TurnipPermissionApiImpl : TurnipPermissionApi {
         permissions: List<String>,
         requestCode: Int
     ) {
+
+        // this function needs to be called with every permission request,
+        // so we can later determine if required  that weather a user has permanently denied a
+        // particular permission
+        permissions.forEach {
+            isPermissionPermanentlyDenied(fragment, permissions = it)
+        }
         fragment.requestPermissions(permissions.toTypedArray(), requestCode)
     }
 
@@ -50,24 +60,23 @@ class TurnipPermissionApiImpl : TurnipPermissionApi {
         }
 
     override fun isPermissionPermanentlyDenied(fragment: Fragment, permissions: String): Boolean {
-        val prevShouldShowStatus: Boolean =
-            getRatinaleDisplayStatus(fragment.requireContext(), permissions)
+        var prevShouldShowStatus: Boolean =
+            getPermissionRequestedState(fragment.requireContext(), permissions)
         val currShouldShowStatus: Boolean =
             shouldShowRequestPermissionRationale(fragment, listOf<String>(permissions))
+        if (currShouldShowStatus) {
+            setPermissionRequestedState(fragment.requireContext(), permissions)
+            prevShouldShowStatus = getPermissionRequestedState(fragment.requireContext(), permissions)
+        }
         return prevShouldShowStatus != currShouldShowStatus
     }
 
-    fun getRatinaleDisplayStatus(context: Context, permission: String): Boolean {
-        val genPrefs: SharedPreferences =
-            context.getSharedPreferences("GENERIC_PREFERENCES", Context.MODE_PRIVATE)
-        return genPrefs.getBoolean(permission, false)
+    private fun getPermissionRequestedState(context: Context, permission: String): Boolean {
+        return PermissionPrefs.getBoolean(permission, false)
     }
 
-    fun setShouldShowStatus(context: Context, permission: String?) {
-        val genPrefs = context.getSharedPreferences("GENERIC_PREFERENCES", Context.MODE_PRIVATE)
-        val editor = genPrefs.edit()
-        editor.putBoolean(permission, true)
-        editor.commit()
+    private fun setPermissionRequestedState(context: Context, permission: String) {
+        PermissionPrefs.putBoolean(permission, true)
     }
 
     /**

@@ -1,15 +1,13 @@
 package com.rooms.ui.zap.home
 
 import android.Manifest
-import android.content.ContentResolver
 import android.content.Intent
-import android.database.Cursor
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.provider.ContactsContract
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -54,13 +52,15 @@ import com.rooms.util.Analytics.TRACK_VIEW_FRIENDS_FEED
 import com.rooms.util.enforceSingleScrollDirection
 import com.turnipstyle.util.RandomUtils.isInternetAvailable
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.android.AppApi
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.auth.util.UserUtil
+import gg.turnip.platform.App
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.PermissionHelper
@@ -272,6 +272,24 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             createZapFAB.visibility = View.VISIBLE
             ivSearchProfile.visibility = View.VISIBLE
         }
+        if (UserUtil.hasUserSyncedContactList().not()) {
+            if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
+                    requireContext(),
+                    listOf(Manifest.permission.READ_CONTACTS)
+                )
+            ) {
+                addFriends.visibility = View.VISIBLE
+                explore.visibility = View.GONE
+            } else {
+                (requireActivity() as TurnipActivity).startContactSyncWorker()
+                addFriends.visibility = View.GONE
+                explore.visibility = View.VISIBLE
+            }
+        }else{
+            addFriends.visibility = View.GONE
+            explore.visibility = View.VISIBLE
+        }
+
 //        manageLoginFlowOnZapsFeed()
     }
 
@@ -285,10 +303,11 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     private fun wireListener() {
 
-        btnExplore.setOnClickListener {
-            (requireActivity() as TurnipActivity).switchBottomNaviationTab(
-                1
-            )
+        explore.setOnClickListener {
+            (requireActivity() as TurnipActivity).switchBottomNaviationTab(1)
+        }
+        addFriends.setOnClickListener {
+            findNavController().navigate(R.id.action_homeAllZapListFragment_to_profileSearchFragment)
         }
 
         ivProfile.setOnClickListener {
@@ -806,5 +825,28 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             setupViews()
             fetchStickersOverlays()
         }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int, permissions: Array<out String>, grantResults: IntArray
+    ) {
+        when (requestCode) {
+            PermissionHelper.REQUEST_CODE_PERMISSION_READ_CONTACTS-> {
+                var allPermissionGranted: Boolean = true
+                for (result in grantResults) {
+                    if (result != PackageManager.PERMISSION_GRANTED) {
+                        allPermissionGranted = false
+                        break
+                    }
+                }
+                if (allPermissionGranted) {
+                    (requireActivity() as TurnipActivity).startContactSyncWorker()
+                }
+            }
+            else -> {
+                super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+            }
+        }
+
     }
 }

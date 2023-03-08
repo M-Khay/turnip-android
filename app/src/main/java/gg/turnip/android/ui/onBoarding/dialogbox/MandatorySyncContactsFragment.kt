@@ -95,7 +95,6 @@ class MandatorySyncContactsFragment : Fragment() {
                 Uri.parse("package:" + requireContext().packageName)
             )
             startActivity(i)
-            requireActivity().finish()
         }
     }
 

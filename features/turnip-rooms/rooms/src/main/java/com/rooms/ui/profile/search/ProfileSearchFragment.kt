@@ -141,7 +141,6 @@ class ProfileSearchFragment : BaseNavFragment() {
                 Uri.parse("package:" + requireContext().packageName)
             )
             startActivity(i)
-            requireActivity().finish()
         }
 
     }
@@ -171,11 +170,11 @@ class ProfileSearchFragment : BaseNavFragment() {
     }
 
     private fun showNoResultsState() {
-        searchHeader.visibility = View.VISIBLE
-        searchProgressBar.visibility = View.GONE
-        noResultsTV.visibility = View.VISIBLE
+        searchHeader?.visibility = View.VISIBLE
+        searchProgressBar?.visibility = View.GONE
+        noResultsTV?.visibility = View.VISIBLE
         adapter?.clearSearchResults()
-        noResultsTV.text = "No results found for \"${searchTextView.text.trim()}\""
+        noResultsTV?.text = "No results found for \"${searchTextView.text.trim()}\""
     }
 
     private fun resetSearchListView() {
@@ -217,33 +216,33 @@ class ProfileSearchFragment : BaseNavFragment() {
     }
 
     private fun setupEmptySearchView() {
-        searchHeader.visibility = View.GONE
+        searchHeader?.visibility = View.GONE
 //        clearRecentSearch.visibility = View.GONE
-        searchProgressBar.visibility = View.GONE
-        noResultsTV.visibility = View.GONE
-        noResultsTV.text = "No results found"
-        emptySearchView.visibility = View.VISIBLE
+        searchProgressBar?.visibility = View.GONE
+        noResultsTV?.visibility = View.GONE
+        noResultsTV?.text = "No results found"
+        emptySearchView?.visibility = View.VISIBLE
     }
 
     private fun setupSearchResultView() {
-        searchHeader.visibility = View.VISIBLE
+        searchHeader?.visibility = View.VISIBLE
 //        clearRecentSearch.visibility = View.GONE
-        searchHeader.text = "Top Results"
-        emptySearchView.visibility = View.GONE
-        searchProgressBar.visibility = View.GONE
-        noResultsTV.visibility = View.GONE
-        noResultsTV.text = "No results found"
+        searchHeader?.text = "Top Results"
+        emptySearchView?.visibility = View.GONE
+        searchProgressBar?.visibility = View.GONE
+        noResultsTV?.visibility = View.GONE
+        noResultsTV?.text = "No results found"
     }
 
     private fun setupSavedSearchResultView() {
         if (adapter?.getIsFreshResultShowing() == false) {
             searchHeader.visibility = View.VISIBLE
 //            clearRecentSearch.visibility = View.VISIBLE
-            searchHeader.text = "Recent Searches"
-            emptySearchView.visibility = View.GONE
-            searchProgressBar.visibility = View.GONE
-            noResultsTV.visibility = View.GONE
-            noResultsTV.text = "No results found"
+            searchHeader?.text = "Recent Searches"
+            emptySearchView?.visibility = View.GONE
+            searchProgressBar?.visibility = View.GONE
+            noResultsTV?.visibility = View.GONE
+            noResultsTV?.text = "No results found"
         }
     }
 
@@ -350,25 +349,25 @@ class ProfileSearchFragment : BaseNavFragment() {
 
     private fun showContactPermissionFromSettings() {
         syncContactHearder.visibility = View.VISIBLE
-        addFriends.visibility = View.GONE
-        sync_contact_image.visibility = View.GONE
-        sync_contact_failed_image.visibility = View.VISIBLE
-        goToSettings.visibility = View.VISIBLE
-        sync_contact_image.setImageResource(R.drawable.ic_sync_contact_failed_header)
-        sync_contact_sub_header.text = requireContext().getText(R.string.enable_contact_from_setting)
+        addFriends?.visibility = View.GONE
+        sync_contact_image?.visibility = View.GONE
+        sync_contact_failed_image?.visibility = View.VISIBLE
+        goToSettings?.visibility = View.VISIBLE
+        sync_contact_image?.setImageResource(R.drawable.ic_sync_contact_failed_header)
+        sync_contact_sub_header?.text = requireContext().getText(R.string.enable_contact_from_setting)
     }
     private fun showContactPermissionHeader() {
-        syncContactHearder.visibility = View.VISIBLE
-        addFriends.visibility = View.VISIBLE
-        sync_contact_image.visibility = View.VISIBLE
-        sync_contact_failed_image.visibility = View.GONE
-        goToSettings.visibility = View.GONE
-        sync_contact_image.setImageResource(R.drawable.ic_sync_contct_header)
-        sync_contact_sub_header.text = requireContext().getText(R.string.take_a_peek_text)
+        syncContactHearder?.visibility = View.VISIBLE
+        addFriends?.visibility = View.VISIBLE
+        sync_contact_image?.visibility = View.VISIBLE
+        sync_contact_failed_image?.visibility = View.GONE
+        goToSettings?.visibility = View.GONE
+        sync_contact_image?.setImageResource(R.drawable.ic_sync_contct_header)
+        sync_contact_sub_header?.text = requireContext().getText(R.string.take_a_peek_text)
     }
 
     private fun hideContactPermissionHeader() {
-        syncContactHearder.visibility = View.GONE
+        syncContactHearder?.visibility = View.GONE
     }
 
     private fun startContactSyncWorker() {

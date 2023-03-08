@@ -1,13 +1,12 @@
 package gg.turnip.permission.handler
 
 import android.content.Context
-import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import gg.turnip.auth.util.Prefs
+import gg.turnip.permission.util.PermissionPrefs
 
 class TurnipPermissionApiImpl : TurnipPermissionApi {
 
@@ -73,11 +72,11 @@ class TurnipPermissionApiImpl : TurnipPermissionApi {
     }
 
     private fun getPermissionRequestedState(context: Context, permission: String): Boolean {
-        return Prefs.getBoolean(permission, false)
+        return PermissionPrefs.getBoolean(permission, false)
     }
 
     private fun setPermissionRequestedState(context: Context, permission: String) {
-        Prefs.putBoolean(permission, true)
+        PermissionPrefs.putBoolean(permission, true)
     }
 
     /**

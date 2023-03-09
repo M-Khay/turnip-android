@@ -711,7 +711,6 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/fourteen_sp</item>
         <item name="android:fontFamily">@font/rubik_regular</item>
-        <item name="android:lineHeight">@dimen/twenty_dp</item>
     </style>
 
 
@@ -761,6 +760,14 @@
         <item name="android:fontFamily">@font/rubik_bold</item>
         <item name="android:lineHeight">@dimen/twenty_dp</item>
         <item name="android:fontWeight">400</item>
+    </style>
+
+    <style name="RubikBold24spTurnipWhite" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipWhite</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/twenty_four_sp</item>
+        <item name="android:fontFamily">@font/rubik_bold</item>
     </style>
 
     <style name="RubikRegular16spTurnipBlack" parent="@android:style/TextAppearance">

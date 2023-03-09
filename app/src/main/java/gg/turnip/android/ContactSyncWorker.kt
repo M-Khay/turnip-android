@@ -92,7 +92,6 @@ class ContactSyncWorker(
             Log.d(TAG,"result from api: ${result.toString()}")
             postUploadStatus(90)
 
-
         }
         cur?.close()
         when(_contactList.value){

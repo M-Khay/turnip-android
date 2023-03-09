@@ -1,11 +1,90 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:background="@color/turnipMainBlack"
     android:layout_height="match_parent"
+    android:background="@color/turnipMainBlack"
+
     tools:context=".ui.onBoarding.FollowUserRecommendationFragment">
 
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/recommendation_title"
+        style="@style/RubikBold24spTurnipWhite"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/thirty_two_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:gravity="start"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/recommendation_sub_title"
+        style="@style/Rubik14spGreyMediumNormal"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/twelve_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:gravity="start"
+        android:text="@string/recommendation_subtitle"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/recommendation_title" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recommended_profiles_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:layout_marginEnd="@dimen/twenty_four_dp"
+        android:layout_marginBottom="@dimen/sixteen_dp"
+        app:layout_constraintBottom_toTopOf="@id/recommendation_footer"
+        app:layout_constraintTop_toBottomOf="@id/recommendation_sub_title" />
 
 
-</FrameLayout>
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/recommendation_footer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/background_rounded_corner_top_right_left_12dp_border_grey_darkest"
+        android:paddingTop="@dimen/twelve_dp"
+        android:paddingBottom="@dimen/sixteen_dp"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/sixteen_dp"
+            android:text="@string/recommendation_footer_title"
+            app:layout_constraintBottom_toTopOf="@+id/start_zapping_button"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/start_zapping_button"
+            style="@style/SpaceBold16spGrayDarkest"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginTop="@dimen/ninety_six_dp"
+            android:background="@drawable/selector_continue_button_background_black_border"
+            android:enabled="true"
+            android:paddingStart="@dimen/twenty_four_dp"
+            android:paddingTop="@dimen/eight_dp"
+            android:paddingEnd="@dimen/twenty_four_dp"
+            android:paddingBottom="@dimen/eight_dp"
+            android:text="@string/start_zapping_text"
+            android:textColor="@drawable/selector_continue_button_text_color_black"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

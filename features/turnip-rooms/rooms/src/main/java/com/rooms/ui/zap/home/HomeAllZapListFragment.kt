@@ -294,10 +294,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     private fun manageZapFeedView() {
-        if (adapter!!.itemCount <= 0) {
-            emptyZapsFeedView.visibility = View.VISIBLE
+        if ((adapter?.itemCount ?: -1) <= 0) {
+            emptyZapsFeedView?.visibility = View.VISIBLE
         } else {
-            emptyZapsFeedView.visibility = View.GONE
+            emptyZapsFeedView?.visibility = View.GONE
         }
     }
 

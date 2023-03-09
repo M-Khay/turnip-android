@@ -12,6 +12,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.view.View
 import androidx.activity.viewModels
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.os.ConfigurationCompat
 import androidx.fragment.app.commit
 import androidx.lifecycle.Observer
@@ -55,7 +56,6 @@ import gg.turnip.auth.util.Constants.FEATURE_STREAMER
 import gg.turnip.auth.util.Constants.FEATURE_ZAPS
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.auth.util.UserUtil.ContactListSharingPreference
-import gg.turnip.auth.util.UserUtil.ContactListSharingPreference.Companion
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
@@ -118,7 +118,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                 }
                 R.id.notification -> {
                     bottomNavigationMenu.menu.findItem(R.id.notification).icon =
-                        resources.getDrawable(R.drawable.bottom_navigation_notification_icon_inactive)
+                        ResourcesCompat.getDrawable(resources,R.drawable.bottom_navigation_notification_read_selector,null)
                     viewPager.setCurrentItem(2, false)
                     return@setOnNavigationItemSelectedListener true
                 }
@@ -686,10 +686,10 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                     snapshot.result?.getValue(Int::class.java)?.let {
                         if (it > 0) {
                             bottomNavigationMenu.menu.findItem(R.id.notification).icon =
-                                resources.getDrawable(R.drawable.bottom_navigation_notification_icon_active)
+                                resources.getDrawable(R.drawable.unread_notification_icon_active)
                         } else {
                             bottomNavigationMenu.menu.findItem(R.id.notification).icon =
-                                resources.getDrawable(R.drawable.bottom_navigation_notification_icon_inactive)
+                                ResourcesCompat.getDrawable(resources,R.drawable.bottom_navigation_notification_read_selector,null)
                         }
                     }
                 }

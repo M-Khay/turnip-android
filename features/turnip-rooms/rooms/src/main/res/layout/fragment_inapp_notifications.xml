@@ -18,6 +18,35 @@
             android:background="@color/turnipGreyNewDarkest"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
+        
+        <LinearLayout
+            android:id="@+id/empty_notifications"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"
+            android:orientation="vertical"
+            android:gravity="center">
+            
+            <ImageView
+                android:layout_width="@dimen/two_hundred_forty_dp"
+                android:layout_height="@dimen/two_hundred_forty_dp"
+                android:src="@drawable/lonely_turnip_seesaw"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/it_s_a_little_lonely_in_here"
+                style="@style/RubikMedium20spTurnipWhite"
+                android:layout_marginTop="-25dp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/no_notifications_desc"
+                style="@style/Rubik14spGreyMediumNormal"
+                android:gravity="center"/>
+
+        </LinearLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

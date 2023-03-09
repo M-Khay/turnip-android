@@ -104,6 +104,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private var selectedClubId: String? = null
 
+    val clubList =  AuthPrefsUtil.getClubsList()
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -223,7 +225,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 ClubOptionsDialog.newInstance(
                     it,
                     it.memberCount,
-                    it._id == AuthPrefsUtil.getPrimaryClubId()
+                    it._id == AuthPrefsUtil.getPrimaryClubId() && clubList.size > 1
                 )
                     .show(childFragmentManager, tag)
             }

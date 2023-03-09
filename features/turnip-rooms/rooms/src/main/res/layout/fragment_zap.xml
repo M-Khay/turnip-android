@@ -4,14 +4,49 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <LinearLayout
+        android:id="@+id/empty_zaps"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/twenty_four_dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:visibility="gone"
+        android:orientation="vertical"
+        android:gravity="center">
+
+        <ImageView
+            android:id="@+id/icon_image"
+            android:layout_width="@dimen/two_hundred_forty_dp"
+            android:layout_height="@dimen/two_hundred_forty_dp"
+            android:src="@drawable/you_havent_zapped"/>
+
+        <TextView
+            android:id="@+id/text_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/you_haven_t_zapped_yet"
+            style="@style/RubikSemiBold14spWhite"
+            android:layout_marginTop="@dimen/four_dp"/>
+
+        <TextView
+            android:id="@+id/text_desc"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/no_zap_hint_self"
+            style="@style/Rubik12spGreyMediumNormal"
+            android:layout_marginTop="@dimen/four_dp"
+            android:gravity="center"/>
+
+    </LinearLayout>
+
     <com.rooms.ui.views.recyclerView.TPRecyclerView
         android:id="@+id/rvZaps"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="@dimen/twelve_dp"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:layout_marginTop="@dimen/twelve_dp" />
 
     <ImageView
         android:id="@+id/createZapFAB"
@@ -19,9 +54,8 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/twenty_four_dp"
         android:src="@drawable/ic_create_zap"
-        app:layout_constraintBottom_toBottomOf="@id/rvZaps"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
-
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintBottom_toBottomOf="@id/rvZaps" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

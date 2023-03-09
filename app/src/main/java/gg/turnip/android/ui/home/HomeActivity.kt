@@ -37,6 +37,7 @@ import gg.turnip.android.network.data.EditFeatureResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.ui.BaseLoginActivity
 import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
+import gg.turnip.android.ui.onBoarding.FollowUserRecommendationFragment
 import gg.turnip.android.ui.onBoarding.SyncContactListFragment
 import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
 import gg.turnip.android.ui.onBoarding.dialogbox.MandatorySyncContactsFragment
@@ -55,7 +56,6 @@ import gg.turnip.auth.util.Constants.FEATURE_STREAMER
 import gg.turnip.auth.util.Constants.FEATURE_ZAPS
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.auth.util.UserUtil.ContactListSharingPreference
-import gg.turnip.auth.util.UserUtil.ContactListSharingPreference.Companion
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
@@ -79,7 +79,8 @@ import java.util.*
 import kotlin.collections.set
 
 
-class HomeActivity : BaseLoginActivity(), TurnipActivity {
+class HomeActivity : BaseLoginActivity(), TurnipActivity ,
+    SyncContactListFragment.SyncContactFragmentListListener {
     private val streamerSharedViewModel: StreamerSharedViewModel by viewModels()
     private var appUpdateType: UpdateType = UpdateType.APP_STORE
     private var firebaseToken: String? = null
@@ -143,6 +144,8 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         }
         syncFirebaseToken()
         setupView()
+        showSyncContactListPage(ContactListSharingPreference.MANDATORY)
+
     }
 
 
@@ -429,7 +432,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
             }else{
                 // if you already have contacts sync permission
                 startContactSyncWorker()
-
             }
         }else{
             // Android version below M we don't need runtime permission
@@ -443,24 +445,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
 
     private fun showSyncContactListPage(contactList: ContactListSharingPreference) {
         sync_contact_fragment_view.visibility = View.VISIBLE
-        val syncContactListFragment = SyncContactListFragment.newInstance(object :
-            SyncContactListFragment.SyncContactListListener {
-            override fun onPositiveButtonClicked() {
-                sync_contact_fragment_view.visibility = View.GONE
-                startContactSyncWorker()
-            }
-
-            override fun onNegativeButtonClicked() {
-                sync_contact_fragment_view.visibility = View.GONE
-            }
-
-            override fun showSyncContactBlockerPage() {
-                supportFragmentManager.commit {
-                    replace(R.id.sync_contact_fragment_view, MandatorySyncContactsFragment())
-                }
-            }
-
-        }, contactList =contactList)
+        val syncContactListFragment = SyncContactListFragment.newInstance(contactList =contactList)
         supportFragmentManager.commit {
             add(R.id.sync_contact_fragment_view, syncContactListFragment)
         }
@@ -572,18 +557,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
     }
 
 
-    companion object {
-        const val TAG = "HomeActivity"
-        const val APP_UPDATE_REQUEST_CODE = 3
-
-        var overrideSelectedTabPosition: HomeActivityAdapter.TabName? = null
-
-        fun getIntent(activity: Activity): Intent {
-            val homeIntent = Intent(activity, HomeActivity::class.java)
-            homeIntent.data = activity.intent.data
-            return homeIntent
-        }
-    }
 
     private val dynamicLinkSuccessCallback =
         OnSuccessListener<PendingDynamicLinkData?> {
@@ -718,12 +691,40 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
     }
 
 
-    override  fun startContactSyncWorker() {
-        val workManager = WorkManager.getInstance(this)
-        val workRequest = OneTimeWorkRequest.Builder(ContactSyncWorker::class.java)
-            .build()
-        workManager.enqueue(workRequest)
+    override fun showRecommendationsPage() {
+        supportFragmentManager.commit {
+            replace(R.id.sync_contact_fragment_view, FollowUserRecommendationFragment())
+        }
     }
 
+    override fun removeSyncContactsPage() {
+        sync_contact_fragment_view.visibility = View.GONE
+    }
+
+    override fun showSyncContactBlockerPage() {
+        supportFragmentManager.commit {
+            replace(R.id.sync_contact_fragment_view, MandatorySyncContactsFragment())
+        }
+    }
+
+
+
+    companion object {
+        const val TAG = "HomeActivity"
+        const val APP_UPDATE_REQUEST_CODE = 3
+
+        var overrideSelectedTabPosition: HomeActivityAdapter.TabName? = null
+
+        fun getIntent(activity: Activity): Intent {
+            val homeIntent = Intent(activity, HomeActivity::class.java)
+            homeIntent.data = activity.intent.data
+            return homeIntent
+        }
+    }
+    override  fun startContactSyncWorker() {
+        val workManager = WorkManager.getInstance(this)
+        val workRequest = ContactSyncWorker.buildRequest("0")
+        workManager.enqueue(workRequest)
+    }
 
 }

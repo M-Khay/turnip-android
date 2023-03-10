@@ -6,6 +6,7 @@ import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.rooms.network.data.zap.EditFeatureRequest
 import gg.turnip.android.network.data.SyncFCMTokenRequest
+import gg.turnip.android.network.data.SyncUserContactRequest
 import gg.turnip.android.network.data.onboarding.OnboardUserRequest
 import gg.turnip.android.network.data.onboarding.OtpRequest
 import gg.turnip.android.network.data.onboarding.VerifyOtpRequest
@@ -96,6 +97,7 @@ class ApiClient(context: Context) {
 
     suspend fun syncFCMToken(fcmTokenRequest: SyncFCMTokenRequest) = apiService.syncFCMToken(fcmTokenRequest)
     suspend fun enabledFeature(request: EditFeatureRequest) = apiService.enabledFeature(request)
+    suspend fun syncUserContacts(request: SyncUserContactRequest) = apiService.syncContacts(request)
 
     suspend fun generateOtpRequest(request:OtpRequest) = apiService.generateOtpRequest(request)
     suspend fun resendOtpRequest(request:OtpRequest) = apiService.resendOtpRequest(request)

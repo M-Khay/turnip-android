@@ -100,8 +100,8 @@ dependencies {
     implementation 'com.github.esafirm:android-image-picker:3.0.0'
 
 
-    implementation 'com.google.android.gms:play-services-tagmanager:18.0.1'
-    implementation 'com.google.android.gms:play-services-analytics:18.0.1'
+    implementation 'com.google.android.gms:play-services-tagmanager:18.0.2'
+    implementation 'com.google.android.gms:play-services-analytics:18.0.2'
 
     kapt 'androidx.room:room-compiler:2.4.2'
     implementation "androidx.room:room-ktx:2.4.2"
@@ -113,5 +113,5 @@ dependencies {
     androidTestImplementation('androidx.test:rules:1.1.0')
     androidTestImplementation 'androidx.test.ext:junit:1.1.1'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.2.0'
-    implementation 'com.readystatesoftware.chuck:library:1.1.0'
+//    implementation 'com.readystatesoftware.chuck:library:1.1.0'
 }

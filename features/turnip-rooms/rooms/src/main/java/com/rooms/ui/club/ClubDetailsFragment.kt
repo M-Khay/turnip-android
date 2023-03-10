@@ -106,6 +106,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private var selectedClubId: String? = null
 
+    val clubList =  AuthPrefsUtil.getClubsList()
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -131,11 +133,11 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         wireObservers()
         initListeners()
         iv_club_cover.initialize(this)
-        if (ShowFeatureCoachmark.showNewFeatureCoachmark(FEATURE_NAME.COACHMARK_PROFILE_CLUB_SETTINGS)) {
-            val sourceString =
-                "${getString(R.string.most_selected_club)}<b>${getString(R.string.tap_to_switch_club)}</b>"
-            showSimpleTextCoachmark(Html.fromHtml(sourceString), null, setting)
-        }
+//        if (ShowFeatureCoachmark.showNewFeatureCoachmark(FEATURE_NAME.COACHMARK_PROFILE_CLUB_SETTINGS)) {
+//            val sourceString =
+//                "${getString(R.string.most_selected_club)}<b>${getString(R.string.tap_to_switch_club)}</b>"
+//            showSimpleTextCoachmark(Html.fromHtml(sourceString), null, setting)
+//        }
         activity?.actionBar?.setBackgroundDrawable(ColorDrawable(resources.getColor(R.color.turnipGreyDarkest)))
 
     }
@@ -225,7 +227,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 ClubOptionsDialog.newInstance(
                     it,
                     it.memberCount,
-                    it._id == AuthPrefsUtil.getPrimaryClubId()
+                    it._id == AuthPrefsUtil.getPrimaryClubId() && clubList.size > 1
                 )
                     .show(childFragmentManager, tag)
             }
@@ -660,15 +662,15 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun setupFragments() {
         clubDetailsFragmentList.clear()
-//        if (Prefs.getBoolean(FEATURE_ZAPS)) {
-//            clubDetailsFragmentList.add(AllZapListFragment.newInstance())
-//            zapsListTitle.visibility = View.VISIBLE
-//        }
-//
-//        if (Prefs.getBoolean(FEATURE_ROOMS)) {
-//            clubDetailsFragmentList.add(ClubRoomsListFragment.newInstance())
-//            roomsListTitle.visibility = View.VISIBLE
-//        }
+        if (Prefs.getBoolean(FEATURE_ZAPS)) {
+            clubDetailsFragmentList.add(AllZapListFragment.newInstance())
+            zapsListTitle.visibility = View.VISIBLE
+        }
+
+        if (Prefs.getBoolean(FEATURE_ROOMS)) {
+            clubDetailsFragmentList.add(ClubRoomsListFragment.newInstance())
+            roomsListTitle.visibility = View.VISIBLE
+        }
 
         if (clubDetails?.about?.banners?.isNotEmpty() == true) {
             clubDetailsFragmentList.add(SneakPeakFragment.newInstance())
@@ -717,10 +719,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun showSelectedFragmentView(page: Int) {
         if (AudioRoomCommonUtils.hasCreateRoomPermissions(clubDetails?.permissions ?: emptyList()))
-            //TODO
-            // make this tab visible based on the page is
-            // zaps or rooms not by hardcoding position.
-            if (page == 0 && false) {
+        //TODO
+        // make this tab visible based on the page is
+        // zaps or rooms not by hardcoding position.
+            if (page == 1) {
                 addNewRoomToClub.visibility = View.VISIBLE
             } else {
                 addNewRoomToClub.visibility = View.GONE
@@ -965,7 +967,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun logFeedViewEvent() {
         pageViewTimeStamp = System.currentTimeMillis()
-        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType =  ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType )
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType)
     }
 
     override fun onPause() {

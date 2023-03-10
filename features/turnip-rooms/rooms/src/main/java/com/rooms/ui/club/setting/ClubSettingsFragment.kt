@@ -14,6 +14,7 @@ import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
@@ -258,7 +259,7 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             clubDetails?.let {
                 club_name.text = it.name
                 Glide.with(this).load(it.thumbnailUrl)
-                    .transform(CenterCrop(), RoundedCorners(48))
+                    .transform(CircleCrop())
                     .into(club_image)
                 private_club_switch.isChecked = it.private
             }

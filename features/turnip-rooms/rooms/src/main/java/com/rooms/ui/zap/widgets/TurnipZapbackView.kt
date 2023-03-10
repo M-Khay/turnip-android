@@ -506,7 +506,7 @@ class TurnipZapbackView @JvmOverloads constructor(
                     }
                     layout.name.text = "${zapBackDetails.userUsername}"
                     layout.date.text =
-                        DateTimeUtil.getFormattedDateAndTimeAsHoursAgo(zapBackDetails.timestamp)
+                        DateTimeUtil.formattedTimeToTimeAgo(zapBackDetails.timestamp)
                     Glide.with(mContext).load(zapBackDetails.userProfilePic)
                         .circleCrop()
                         .into(layout.userImage)
@@ -577,7 +577,7 @@ class TurnipZapbackView @JvmOverloads constructor(
                     }
                     layout.name.text = "${zapBackDetails.parents!![finalPosition].userUsername}"
                     layout.date.text =
-                        DateTimeUtil.getFormattedDateAndTimeAsHoursAgo(zapBackDetails.parents!![finalPosition].timestamp)
+                        DateTimeUtil.formattedTimeToTimeAgo(zapBackDetails.parents!![finalPosition].timestamp)
                     Glide.with(mContext)
                         .load(zapBackDetails.parents!![finalPosition].userProfilePic)
                         .circleCrop()

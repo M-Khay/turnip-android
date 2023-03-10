@@ -147,8 +147,8 @@ object RoomMediaUtil {
         fileNameToSave: String,
         context: Context
     ): File? { // File name like "image.png"
-        //create a file to write bitmap data
 
+        //create a file to write bitmap data
         val file =
             File(context.getExternalFilesDir(Environment.DIRECTORY_PICTURES), "turnip_.jpeg")
 //        var file: File? = null
@@ -203,16 +203,16 @@ object RoomMediaUtil {
     }
 
     public fun getFileMimeType(uri: String?, context: Context): String {
-        var mimeType = "unknown"
+        var mimeType : String? = null
         val cr: ContentResolver = context.contentResolver
         val fileUri = uri?.toUri()
         fileUri?.let {
-            mimeType = cr.getType(it).toString()
-            if (mimeType.isNullOrEmpty() || mimeType == "unknown") {
-              mimeType=   MimeTypeMap.getSingleton().getMimeTypeFromExtension(File(uri).extension).toString()
+            mimeType = cr.getType(it)
+            if (mimeType.isNullOrEmpty()) {
+                mimeType=   MimeTypeMap.getSingleton().getMimeTypeFromExtension(File(uri).extension).toString()
             }
         }
-        return mimeType
+        return mimeType?:"unknown"
     }
 
     public fun getFileSize(uri: Uri?, context: Context): Long {

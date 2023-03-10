@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
@@ -37,8 +38,7 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
-import kotlinx.android.synthetic.main.fragment_zap.createZapFAB
-import kotlinx.android.synthetic.main.fragment_zap.rvZaps
+import kotlinx.android.synthetic.main.fragment_zap.*
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
@@ -307,9 +307,19 @@ open class AllZapListFragment : BaseZapFragment() {
                     zaps?.let {
                         val zapsList = mutableListOf<ZapDetails>()
                         zapsList.addAll(zaps)
-//                        zapEventTrackerHelper?.trackOpenProfileFeed(createTimestamp,clubDetails?._id?:"")
                         zapListAdapter?.setFreshZapList(zapsList)
                         rvZaps.setZapList(zapsList)
+
+                        if (zapListAdapter?.itemCount == 0) {
+                            if(clubDetails?.owner == false) {
+                                icon_image.setImageResource(R.drawable.no_zap_to_see)
+                                text_title.text = getString(R.string.title_nothing_to_see)
+                                text_desc.text = getString(R.string.zap_invite_friends)
+                            }
+                            empty_zaps.visibility = View.VISIBLE
+                        } else {
+                            empty_zaps.visibility = View.GONE
+                        }
                     }
                 }
             }

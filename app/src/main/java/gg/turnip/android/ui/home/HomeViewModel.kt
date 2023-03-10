@@ -21,6 +21,7 @@ import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.auth.util.UserUtil
 import kotlinx.coroutines.*
 import okhttp3.ResponseBody
+import java.lang.Exception
 import kotlin.coroutines.CoroutineContext
 
 class HomeViewModel(val app: Application) : AndroidViewModel(app) {

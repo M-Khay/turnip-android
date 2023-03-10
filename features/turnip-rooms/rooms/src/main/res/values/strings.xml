@@ -45,6 +45,12 @@
     <string name="signup_now">Signup now</string>
     <string name="signup_text">Sign Up</string>
     <string name="explore_text">Explore</string>
+    <string name="who_else_zapping_text">See who else is zapping...</string>
+    <string name="take_a_peek_text">Take a peek at your contacts</string>
+    <string name="enable_contact_from_setting">Enable contacts syncing from settings</string>
+    <string name="add_friends_text">Add Friends</string>
+    <string name="search_in_contacts">Search in Contacts</string>
+    <string name="go_to_settings">Go to Settings</string>
     <string name="room_switch_warning">You can only join one room at a time. On \n entering the new room, you will be removed \n from this room.</string>
     <string name="room_continue">Continue</string>
     <string name="leave_room_of">Leave %s?</string>
@@ -427,6 +433,13 @@
     <string name="zap_upload_failed_desc">Zap failed! Try again</string>
     <string name="zap_upload_success_desc">Yay! 💥 You just zapppppped...</string>
     <string name="retry">Retry</string>
+    <string name="it_s_a_little_lonely_in_here">It’s a little lonely in here</string>
+    <string name="no_notifications_desc">Invite friends, follow people you know\n and start zapping!</string>
+    <string name="you_haven_t_zapped_yet">You haven’t zapped yet!</string>
+    <string name="no_zap_hint_self">Zap a friend, your sunset view or what’s cooking</string>
+    <string name="title_nothing_to_see">Nothing to see here!</string>
+    <string name="zap_invite_friends">Zap and invite them to the party</string>
+    <string name="see_who_you_know">See who you know on Zaps?</string>
     <string name="unfollow_desc">You have to request to follow them again \n if you change your mind later.</string>
     <string name="unfollow">Unfollow</string>
     <string name="public_club_desc">Your profile is currently public. Switch to private for restricted access</string>

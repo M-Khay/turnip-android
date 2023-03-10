@@ -66,6 +66,7 @@ data class Banners(val imageUrl :String, val imageCTA: String?):Parcelable, Seri
 @Parcelize
 data class Boards(val imageUrl :String, val title: String):Parcelable, Serializable
 
+@Keep
 enum class FollowState(val state : String) {
     REQUESTED(state ="requested"),
     FOLLOWING(state = "following"),

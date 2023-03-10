@@ -452,7 +452,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun updateNotificationIconVisibility(clubDetails: ClubDetails) {
         notification_iv.visibility =
-            if (clubDetails.myFollowState != FollowState.NOT_FOLLOWING.state && clubDetails.owner.not()) View.VISIBLE else View.GONE
+            if (clubDetails.myFollowState == FollowState.FOLLOWING.state && clubDetails.owner.not()) View.VISIBLE else View.GONE
     }
 
     private fun onDeleteClubSuccess() {

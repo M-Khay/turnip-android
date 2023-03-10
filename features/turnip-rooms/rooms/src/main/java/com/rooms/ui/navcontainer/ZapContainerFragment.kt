@@ -23,6 +23,7 @@ import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.BaseZapFragment.Companion.WORKER_TAG
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.ui.zap.home.UploadStatus
+import com.turnipstyle.util.RandomUtils
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.data.InAppAction
 import gg.turnip.streamer.network.remote.Failed
@@ -80,15 +81,17 @@ class ZapContainerFragment(val feedType: ZapFeedType?, val startDestination: Sta
         if (feedType == ZapFeedType.HOME) {
             val action = intent?.getStringExtra(Constants.ACTION)
             if (action == InAppAction.OPEN_PROFILE.action || action == InAppAction.FOLLOW_REQUEST.action) {
+
                 intent.dataString?.let {
+                    val profileId = RandomUtils.getProfileIdFromDeeplink(it)
                     Handler(Looper.getMainLooper()).postDelayed(
                         {
                             navController?.navigate(
                                 R.id.clubDetailsFragment,
-                                bundleOf("clubId" to it)
+                                bundleOf("clubId" to profileId)
                             )
                         },
-                        1000
+                        500
                     )
                 }
             } else if (action == InAppAction.OPEN_ZAP.action) {
@@ -99,7 +102,7 @@ class ZapContainerFragment(val feedType: ZapFeedType?, val startDestination: Sta
                                 R.id.homeAllZapBackListFragment,
                                 bundleOf("zapId" to it)
                             )
-                        }, 1000
+                        }, 500
                     )
                 }
             }

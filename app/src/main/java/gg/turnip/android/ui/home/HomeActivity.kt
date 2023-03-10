@@ -486,9 +486,8 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                     }
                 }
 
-                InAppAction.OPEN_ZAP.action, InAppAction.OPEN_PROFILE.action -> {
+                InAppAction.OPEN_ZAP.action, InAppAction.OPEN_PROFILE.action, InAppAction.FOLLOW_REQUEST.action -> {
                     if (UserUtil.hasZapFeatureFlagEnabled()) {
-
                         if (bottomNavigationMenu.selectedItemId != R.id.navigation_zap) {
                             bottomNavigationMenu.selectedItemId = R.id.navigation_zap
                         }

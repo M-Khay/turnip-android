@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.RelativeLayout
 import android.widget.TextView
+import androidx.annotation.Keep
 import androidx.core.content.res.ResourcesCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
@@ -96,6 +97,7 @@ class InAppNotificationsAdapter(val context: Context, var list : MutableList<Not
     }
 }
 
+@Keep
 enum class NotificationItemType(val type : Int){
     BANNER_ITEM(0,),
     FOLLOW_ITEM(1),
@@ -376,5 +378,6 @@ interface OnNotificationClickListener {
 
 const val TAG = "InAppAdapter"
 
+@Keep
 data class NotificationListItem(val itemType : NotificationItemType, var data: Any?)
 

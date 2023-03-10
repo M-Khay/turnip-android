@@ -439,5 +439,6 @@
     <string name="no_zap_hint_self">Zap a friend, your sunset view or what’s cooking</string>
     <string name="title_nothing_to_see">Nothing to see here!</string>
     <string name="zap_invite_friends">Zap and invite them to the party</string>
+    <string name="see_who_you_know">See who you know on Zaps?</string>
 
 </resources>

@@ -659,7 +659,7 @@
         <item name="android:fontFamily">@font/rubik_medium</item>
     </style>
 
-    <style name="RubikMedium14spGreyDarkest" >
+    <style name="RubikMedium14spGreyDarkest" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipGreyDarkest</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>

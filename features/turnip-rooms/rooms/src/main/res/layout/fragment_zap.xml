@@ -8,7 +8,7 @@
         android:id="@+id/empty_zaps"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/twenty_four_dp"
+        android:layout_marginTop="@dimen/eighty_dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         android:visibility="gone"
@@ -17,8 +17,8 @@
 
         <ImageView
             android:id="@+id/icon_image"
-            android:layout_width="@dimen/two_hundred_forty_dp"
-            android:layout_height="@dimen/two_hundred_forty_dp"
+            android:layout_width="@dimen/one_hundred_thirty"
+            android:layout_height="@dimen/one_hundred_twenty_dp"
             android:src="@drawable/you_havent_zapped"/>
 
         <TextView

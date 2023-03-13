@@ -44,7 +44,8 @@
                 android:layout_height="wrap_content"
                 android:text="@string/no_notifications_desc"
                 style="@style/Rubik14spGreyMediumNormal"
-                android:gravity="center"/>
+                android:gravity="center"
+                android:layout_marginTop="@dimen/eight_dp"/>
 
         </LinearLayout>
 

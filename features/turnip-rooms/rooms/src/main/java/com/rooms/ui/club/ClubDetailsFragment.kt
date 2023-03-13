@@ -46,6 +46,7 @@ import com.rooms.ui.inAppNotification.SuccessFloatingNotificationView
 import com.rooms.ui.main.RoomSelected
 import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.navcontainer.ZapContainerFragment
+import com.rooms.ui.room.bottomsheet.UnFollowConfirmationBottomSheet
 import com.rooms.ui.room.container.ContainerFragmentPagerAdapter
 import com.rooms.ui.room.report.ReportClubOrRoomFragment
 import com.rooms.ui.room.report.ReportRoomOrClubBottomSheet
@@ -61,6 +62,7 @@ import com.rooms.util.Coachmark
 import com.rooms.util.RoomCommonUtil
 import com.rooms.util.RoomCommonUtil.getScopeURLYoutube
 import com.skydoves.balloon.balloon
+import com.turnipstyle.UiUtil.setBoldTextToTextView
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
@@ -615,6 +617,27 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
             followers_container.setOnClickListener {
                 navigateToClubMembers(false)
+            }
+
+
+            if (it.profileFollowState == FollowState.REQUESTED.state) {
+                follow_request_container.visibility = View.VISIBLE
+
+                setBoldTextToTextView(it.username ?: it.name,getString(R.string.wants_to_follow_you),text_title)
+
+                delete_icon.setOnClickListener {view ->
+                    sharedViewModel.followAction(it._id,false)
+                    clubDetails!!.profileFollowState = FollowState.NOT_FOLLOWING.state
+                    follow_request_container.visibility = View.GONE
+                    updateFollowButtonState()
+                }
+
+                confirm_button.setOnClickListener {view ->
+                    sharedViewModel.followAction(it._id,true)
+                    clubDetails!!.profileFollowState = FollowState.FOLLOWING.state
+                    follow_request_container.visibility = View.GONE
+                    updateFollowButtonState()
+                }
             }
         }
     }

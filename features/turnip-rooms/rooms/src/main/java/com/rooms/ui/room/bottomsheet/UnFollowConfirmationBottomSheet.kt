@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.clubdetail.ClubDetails
@@ -36,7 +37,7 @@ class UnFollowConfirmationBottomSheet(val club: ClubDetails) : BottomSheetDialog
             dismiss()
         }
 
-        Glide.with(requireContext()).load(club.thumbnailUrl).transform(CenterCrop()).into(room_icon)
+        Glide.with(requireContext()).load(club.thumbnailUrl).transform(CircleCrop()).into(room_icon)
 
         unfollow_btn.setOnClickListener {
             (parentFragment as? ClubDetailsFragment)?.unfollowClub(club._id)

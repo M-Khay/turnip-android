@@ -451,5 +451,8 @@
     <string name="all_requests">All Requests</string>
     <string name="no_pending_request_yet">No pending request yet</string>
     <string name="no_follow_request_desc">All incoming follow requests will appear here</string>
+    <string name="this_is_private_profile">This is a private profile</string>
+    <string name="follow_to_see_zapping">Follow them to see what they’re zappin’</string>
+    <string name="wants_to_follow_you"> wants to follow you</string>
 
 </resources>

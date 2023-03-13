@@ -19,6 +19,7 @@ import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.ui.club.ClubDetailsViewModel
@@ -46,7 +47,6 @@ open class AllZapListFragment : BaseZapFragment() {
 
     val allZapListViewMode: AllZapListFragmentViewModel by viewModels({ requireParentFragment() })
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
-    var itemTouchHelper: ItemTouchHelper? = null
 
     private val clubDetailsViewModel: ClubDetailsViewModel by viewModels(ownerProducer = { requireActivity() })
 
@@ -54,7 +54,6 @@ open class AllZapListFragment : BaseZapFragment() {
 
 
     private var clubDetails: ClubDetails? = null
-    var firstVisibleInListview: Int = 0
     var zapListAdapter: ZapListAdapter? = null
 
 
@@ -68,8 +67,6 @@ open class AllZapListFragment : BaseZapFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
-        setUpAdapter()
         wireObserver()
         wireListener()
         rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ZAPBACK.value, 0)
@@ -80,6 +77,9 @@ open class AllZapListFragment : BaseZapFragment() {
     }
 
     private fun setUpAdapter() {
+        if (zapListAdapter != null) {
+            return
+        }
         lifecycleScope.launch {
             zapEventTrackerHelper = ZapEventTrackerHelper(requireContext())
             rvZapLayoutManager = PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
@@ -96,28 +96,6 @@ open class AllZapListFragment : BaseZapFragment() {
             zapListAdapter?.setOpenProfileClickListener(openProfileClickListener)
             zapListAdapter?.setZapPageChangeListener(zapPageChangeListener)
 
-        }
-
-    }
-
-    private fun setupUI() {
-        if (clubDetails?.userId == AuthPrefsUtil.getUserId()) {
-            createZapFAB.visibility = View.VISIBLE
-        } else {
-            createZapFAB.visibility = View.GONE
-        }
-    }
-
-    override fun onZapUploaded(postedZap: ZapDetails) {
-        zapListAdapter?.onZapUploaded(postedZap)
-        rvZaps.scrollToPosition(0)
-        //allZapListViewMode.getAllZapList(clubDetails?._id ?: "")
-    }
-
-    private fun wireListener() {
-        createZapFAB.setOnClickListener {
-            ZapEventTrackerHelper(context).trackCreateNewZap(getFeedType().feedType)
-            launchZapMediaCreator()
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -177,6 +155,28 @@ open class AllZapListFragment : BaseZapFragment() {
             })
         }
 
+
+    }
+
+    private fun setupUI() {
+        if (clubDetails?.userId == AuthPrefsUtil.getUserId()) {
+            createZapFAB.visibility = View.VISIBLE
+        } else {
+            createZapFAB.visibility = View.GONE
+        }
+    }
+
+    override fun onZapUploaded(postedZap: ZapDetails) {
+        zapListAdapter?.onZapUploaded(postedZap)
+        rvZaps.scrollToPosition(0)
+        //allZapListViewMode.getAllZapList(clubDetails?._id ?: "")
+    }
+
+    private fun wireListener() {
+        createZapFAB.setOnClickListener {
+            ZapEventTrackerHelper(context).trackCreateNewZap(getFeedType().feedType)
+            launchZapMediaCreator()
+        }
     }
 
     var zapInFocus : ZapStateData? = null
@@ -382,7 +382,15 @@ open class AllZapListFragment : BaseZapFragment() {
             when (state) {
                 is Success<LiveEvent<ClubDetailsResponse>> -> {
                     clubDetails = state.data.peekContent().data
-                    allZapListViewMode.getAllZapList(clubDetails?._id ?: "")
+                    if (clubDetails?.myFollowState == FollowState.FOLLOWING.state) {
+                        setUpAdapter()
+                        allZapListViewMode.getAllZapList(clubDetails?._id ?: "")
+                    } else {
+                        icon_image.setImageResource(R.drawable.knocking_door)
+                        text_title.text = getString(R.string.this_is_private_profile)
+                        text_desc.text = getString(R.string.follow_to_see_zapping)
+                        empty_zaps.visibility = View.VISIBLE
+                    }
                     setupUI()
                 }
                 is Loading -> {

@@ -16,7 +16,7 @@ import com.rooms.network.data.notificaton.FollowRequestItem
 import com.rooms.network.data.notificaton.FollowRequests
 import com.rooms.ui.main.BaseViewHolder
 import com.turnipstyle.UiUtil
-import kotlinx.android.synthetic.main.item_follow_notification.view.*
+import kotlinx.android.synthetic.main.item_follow_request_notification.view.*
 
 class FollowRequestAdapter (val context: Context, var list : MutableList<FollowRequestItem>,
                             val itemClickListener : OnNotificationClickListener
@@ -24,7 +24,7 @@ class FollowRequestAdapter (val context: Context, var list : MutableList<FollowR
     RecyclerView.Adapter<BaseViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
-        return FollowRequestVH(LayoutInflater.from(context).inflate(R.layout.item_follow_notification,parent,false), context,itemClickListener)
+        return FollowRequestVH(LayoutInflater.from(context).inflate(R.layout.item_follow_request_notification,parent,false), context,itemClickListener)
     }
 
     override fun onBindViewHolder(holder: BaseViewHolder, position: Int) {
@@ -45,6 +45,14 @@ class FollowRequestAdapter (val context: Context, var list : MutableList<FollowR
         list.addAll(data.requests)
         notifyDataSetChanged()
     }
+
+    fun deleteRequest(profileId: String) {
+        val index = list.indexOfFirst { it._id == profileId }
+        if (index > -1) {
+            list.removeAt(index)
+            notifyItemRemoved(index)
+        }
+    }
 }
 
 class FollowRequestVH(
@@ -58,7 +66,8 @@ class FollowRequestVH(
 
 
             itemView.desc.text = data.followerName
-
+            itemView.user_name.text = data.followerUsername
+            itemView.time_passed.text = UiUtil.getTimeElapsedInString(data.timestamp)
 
             Glide.with(context).load(data.followerProfilePic)
                 .transform(CircleCrop())
@@ -81,14 +90,14 @@ class FollowRequestVH(
             updateFollowButton(data, followBtn)
 
             followBtn.setOnClickListener {
-                if (data.myFollowState == FollowState.REQUESTED.state) {
+                if (data.profileFollowState == FollowState.REQUESTED.state) {
                     itemClickListener.confirmFollowRequest(data.followerProfileId)
-                    data.myFollowState = FollowState.FOLLOWING.state
-                } else if (data.profileFollowState == FollowState.REQUESTED.state ) {
-                    data.profileFollowState = FollowState.NOT_FOLLOWING.state
+                    data.profileFollowState = FollowState.FOLLOWING.state
+                } else if (data.myFollowState == FollowState.REQUESTED.state ) {
+                    data.myFollowState = FollowState.NOT_FOLLOWING.state
                     itemClickListener.followUser(data.followerProfileId, false)
-                } else if (data.profileFollowState != FollowState.FOLLOWING.state) {
-                    data.profileFollowState = FollowState.REQUESTED.state
+                } else if (data.myFollowState != FollowState.FOLLOWING.state) {
+                    data.myFollowState = FollowState.REQUESTED.state
                     itemClickListener.followUser(data.followerProfileId,true)
                 }
                 updateFollowButton(data, followBtn)
@@ -100,17 +109,17 @@ class FollowRequestVH(
 
     private fun updateFollowButton(data: FollowRequestItem, followBtn : TextView ) {
         itemView.delete_request.visibility = View.GONE
-        if (data.myFollowState == FollowState.REQUESTED.state) {
+        if (data.profileFollowState == FollowState.REQUESTED.state) {
             itemView.delete_request.visibility = View.VISIBLE
             followBtn.setTextColor(context.resources.getColor(R.color.turnipGreyDarkest))
             followBtn.text = context.getText(R.string.confirm )
             followBtn.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_rounded_corner_white_14dp,null)
             itemView.findViewById<TextView>(R.id.time_passed).text = UiUtil.getTimeElapsedInString(UiUtil.getTimestampOfUTC(data.updatedAt))
-        } else if (data.profileFollowState == FollowState.REQUESTED.state) {
+        } else if (data.myFollowState == FollowState.REQUESTED.state) {
             followBtn.setTextColor(context.resources.getColor(R.color.turnipWhite))
             followBtn.text = context.getText(R.string.requested)
             followBtn.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_rounded_corner_gray_black_14dp,null)
-        } else if (data.profileFollowState == FollowState.NOT_FOLLOWING.state) {
+        } else if (data.myFollowState == FollowState.NOT_FOLLOWING.state) {
             followBtn.setTextColor(context.resources.getColor(R.color.turnipGreyDarkest))
             followBtn.text = context.getText(R.string.follow_back )
             followBtn.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_rounded_corner_white_14dp,null)

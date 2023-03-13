@@ -41,7 +41,9 @@ data class ClubDetails(
     val clubToken: String?,
     val private : Boolean,
     var myFollowState : String,
-    val profileFollowState : String
+    var profileFollowState : String,
+    val username : String?,
+    val usernameNormalised : String?
     ) : Parcelable,Serializable
 
 

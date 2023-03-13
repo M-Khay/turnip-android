@@ -98,6 +98,11 @@ class InAppNotificationsFragment : BaseNavFragment() {
         viewModel.allNotifications.observe(viewLifecycleOwner) {
             if (it is Success<InAppNotificationsResponse>) {
                 swipe_refresh.isRefreshing = false
+                if (it.data.data.isEmpty()) {
+                    empty_notifications.visibility = View.VISIBLE
+                } else {
+                    empty_notifications.visibility = View.GONE
+                }
                 if (adapter?.itemCount == 0) {
                     populateNotifications(it.data.data)
                 } else {

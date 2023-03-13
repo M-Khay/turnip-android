@@ -5,7 +5,6 @@ import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.text.Html
 import android.text.TextUtils
 import android.util.Log
 import android.view.LayoutInflater
@@ -47,9 +46,6 @@ import com.rooms.ui.inAppNotification.SuccessFloatingNotificationView
 import com.rooms.ui.main.RoomSelected
 import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.navcontainer.ZapContainerFragment
-import com.rooms.ui.onboarding.FEATURE_NAME
-import com.rooms.ui.onboarding.ShowFeatureCoachmark
-import com.rooms.ui.room.bottomsheet.UnFollowConfirmationBottomSheet
 import com.rooms.ui.room.container.ContainerFragmentPagerAdapter
 import com.rooms.ui.room.report.ReportClubOrRoomFragment
 import com.rooms.ui.room.report.ReportRoomOrClubBottomSheet
@@ -222,16 +218,16 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             )
         }
 
-        setting.setOnClickListener {
-            clubDetails?.let {
-                ClubOptionsDialog.newInstance(
-                    it,
-                    it.memberCount,
-                    it._id == AuthPrefsUtil.getPrimaryClubId() && clubList.size > 1
-                )
-                    .show(childFragmentManager, tag)
+            setting.setOnClickListener {
+                clubDetails?.let {
+                    ClubOptionsDialog.newInstance(
+                        it,
+                        it.memberCount,
+                        it._id == AuthPrefsUtil.getPrimaryClubId() && clubList.size > 1
+                    )
+                        .show(childFragmentManager, tag)
+                }
             }
-        }
 
         share_room.setOnClickListener {
             shareClubLink()

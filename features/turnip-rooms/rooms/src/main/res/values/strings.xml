@@ -16,11 +16,11 @@
     <string name="enter_button_text">Enter</string>
     <string name="claim_audio_room">Claim Room</string>
     <string name="zaps_onboarding_title">Zapping is better with friends</string>
-    <string name="zaps_empty_feed_title">Zapping is better with friends</string>
+    <string name="zaps_empty_feed_title">Zap it, one friend at a time!</string>
     <string name="profile_search_empty_heading">Looking for something?</string>
-    <string name="profile_search_empty_sub_heading">Search for people you know or topics you like</string>
+    <string name="profile_search_empty_sub_heading">Start typing to search for your friends</string>
     <string name="zaps_onboarding_sub_title">Follow your friends to see their zaps here. Start Zapping!</string>
-    <string name="zaps_empty_feed_sub_title">Follow your friends to see their zaps here. Start Zapping!</string>
+    <string name="zaps_empty_feed_sub_title">Zaps from friends you follow will appear here. Make new friends and start zapping!</string>
     <string name="claim_now_text">Claim Now</string>
     <string name="your_audio_room_title">Audio room</string>
     <string name="get_started_with_clubs_tex">Start Your Club</string>

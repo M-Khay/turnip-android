@@ -685,7 +685,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                     snapshot.result?.getValue(Int::class.java)?.let {
                         if (it > 0) {
                             bottomNavigationMenu.menu.findItem(R.id.notification).icon =
-                                resources.getDrawable(R.drawable.unread_notification_icon_active)
+                                ResourcesCompat.getDrawable(resources,R.drawable.bottom_navigation_notification_unread_selector,null)
                         } else {
                             bottomNavigationMenu.menu.findItem(R.id.notification).icon =
                                 ResourcesCompat.getDrawable(resources,R.drawable.bottom_navigation_notification_read_selector,null)

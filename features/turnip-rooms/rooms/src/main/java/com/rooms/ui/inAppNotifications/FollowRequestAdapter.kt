@@ -65,8 +65,8 @@ class FollowRequestVH(
         if (data is FollowRequestItem) {
 
 
-            itemView.desc.text = data.followerName
-            itemView.user_name.text = data.followerUsername
+            itemView.user_name.text = data.followerName
+            itemView.desc.text = data.followerUsername
             itemView.time_passed.text = UiUtil.getTimeElapsedInString(data.timestamp)
 
             Glide.with(context).load(data.followerProfilePic)

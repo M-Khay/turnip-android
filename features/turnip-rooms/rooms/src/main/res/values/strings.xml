@@ -458,5 +458,6 @@
     <string name="desc_switch_public">if you switch, anyone on turnip can see your zaps and follow you. Are you sure?</string>
     <string name="switch_to_public">Switch to public</string>
     <string name="private_account">Private Account</string>
+    <string name="edit_profile">Edit Profile</string>
 
 </resources>

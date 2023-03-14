@@ -11,6 +11,7 @@ import android.widget.CompoundButton
 import android.widget.ImageView
 import android.widget.RadioGroup
 import android.widget.RadioGroup.OnCheckedChangeListener
+import android.widget.Toast
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
@@ -79,10 +80,12 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         super.onViewCreated(view, savedInstanceState)
 
         val data : StatefulResult<LiveEvent<ClubDetailsResponse>>? = viewModel.clubDetails.value
+
         if (data is Success) {
             clubDetails = data.data.peekContent().data
             onClubDataUpdated()
         }
+
         initView()
         wireObservers()
         initListeners()
@@ -91,6 +94,8 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         turnipBannerView.setDataAndListener(
             TurnipBannerView.BannerViewData(clubDetails?.details?.coverImageUrl),
             TurnipBannerView.UploadBannerRequestData("image/jpeg",5000,"clubCover",null,clubDetails?._id),turnipBannerViewCallback)
+
+
     }
 
     private fun initView() {
@@ -102,6 +107,7 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun initListeners() {
         back_icon.setOnClickListener {
+            progress_bar.visibility = View.VISIBLE
             updateClubDetailsAndGoBack()
         }
 
@@ -121,17 +127,18 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private val checkedChangeListener = CompoundButton.OnCheckedChangeListener { _, isChecked ->
-            if (isChecked) {
+            if (isChecked.not()) {
                 onPublicProfileChecked()
             } else {
-                updatePrivateDesc(false)
+                updatePrivateDesc(true)
             }
         }
 
     private fun onPublicProfileChecked() {
         private_club_switch.setOnCheckedChangeListener(null)
-        private_club_switch.isChecked = false
+        private_club_switch.isChecked = true
         private_club_switch.setOnCheckedChangeListener(checkedChangeListener)
+        updatePrivateDesc(true)
         SwitchToPublicBottomSheet.newInstance()
             .show(childFragmentManager, "SwitchToPublicBottomSheet")
     }
@@ -243,6 +250,7 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                     Log.d(RoomSettingsFragment.TAG, "club delete Loading ")
                 }
                 is Failed -> {
+                    progress_bar.visibility = View.GONE
                     Log.d(RoomSettingsFragment.TAG, "club delete api failed")
                 }
             }
@@ -281,6 +289,7 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                     .transform(CircleCrop())
                     .into(club_image)
                 private_club_switch.isChecked = it.private
+                updatePrivateDesc(it.private)
             }
     }
 
@@ -304,7 +313,8 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     fun enablePublicConfirmed() {
         private_club_switch.setOnCheckedChangeListener(null)
-        private_club_switch.isChecked = true
+        private_club_switch.isChecked = false
+        updatePrivateDesc(false)
         private_club_switch.setOnCheckedChangeListener(checkedChangeListener)
     }
 

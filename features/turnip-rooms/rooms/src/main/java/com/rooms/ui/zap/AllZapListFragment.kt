@@ -5,16 +5,13 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.content.res.ResourcesCompat
 import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
-import com.example.tunrip_mqtt.TurnipMqttAPI
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.clubdetail.ClubDetails
@@ -67,6 +64,8 @@ open class AllZapListFragment : BaseZapFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        setUpAdapter()
         wireObserver()
         wireListener()
         rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ZAPBACK.value, 0)
@@ -77,9 +76,6 @@ open class AllZapListFragment : BaseZapFragment() {
     }
 
     private fun setUpAdapter() {
-        if (zapListAdapter != null) {
-            return
-        }
         lifecycleScope.launch {
             zapEventTrackerHelper = ZapEventTrackerHelper(requireContext())
             rvZapLayoutManager = PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
@@ -382,8 +378,7 @@ open class AllZapListFragment : BaseZapFragment() {
             when (state) {
                 is Success<LiveEvent<ClubDetailsResponse>> -> {
                     clubDetails = state.data.peekContent().data
-                    if (clubDetails?.myFollowState == FollowState.FOLLOWING.state) {
-                        setUpAdapter()
+                    if (clubDetails?.myFollowState == FollowState.FOLLOWING.state || clubDetails?.private == false) {
                         allZapListViewMode.getAllZapList(clubDetails?._id ?: "")
                     } else {
                         icon_image.setImageResource(R.drawable.knocking_door)

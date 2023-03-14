@@ -127,7 +127,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        scheduleFetchClubDetails()
         wireObservers()
         initListeners()
         iv_club_cover.initialize(this)
@@ -142,6 +141,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     override fun onStart() {
         super.onStart()
+        scheduleFetchClubDetails()
         if (linkYoutubeInitiated) {
             linkingProgressBar.visibility = View.VISIBLE
             Handler(Looper.getMainLooper()).postDelayed({
@@ -366,7 +366,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     fun navigateToClubMembers(showFollowing: Boolean) {
         clubDetails?.let {
-            if (it.myFollowState == FollowState.FOLLOWING.state) {
+            if (it.myFollowState == FollowState.FOLLOWING.state || it.private.not()) {
                 findNavController().navigate(
                     R.id.clubMembersFragment,
                     bundleOf(
@@ -630,7 +630,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             if (it.profileFollowState == FollowState.REQUESTED.state) {
                 follow_request_container.visibility = View.VISIBLE
 
-                setBoldTextToTextView(it.username ?: it.name,getString(R.string.wants_to_follow_you),text_title)
+                setBoldTextToTextView( it.name,getString(R.string.wants_to_follow_you),text_title)
 
                 delete_icon.setOnClickListener {view ->
                     sharedViewModel.followAction(it._id,false)

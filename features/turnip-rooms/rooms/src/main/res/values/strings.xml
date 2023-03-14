@@ -454,5 +454,9 @@
     <string name="this_is_private_profile">This is a private profile</string>
     <string name="follow_to_see_zapping">Follow them to see what they’re zappin’</string>
     <string name="wants_to_follow_you"> wants to follow you</string>
+    <string name="switch_to_public_profile">Switch to public profile?</string>
+    <string name="desc_switch_public">if you switch, anyone on turnip can see your zaps and follow you. Are you sure?</string>
+    <string name="switch_to_public">Switch to public</string>
+    <string name="private_account">Private Account</string>
 
 </resources>

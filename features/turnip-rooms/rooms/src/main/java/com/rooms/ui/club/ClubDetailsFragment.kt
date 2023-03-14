@@ -366,15 +366,17 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     fun navigateToClubMembers(showFollowing: Boolean) {
         clubDetails?.let {
-            findNavController().navigate(
-                R.id.clubMembersFragment,
-                bundleOf(
-                    "memberId" to it.userId,
-                    "clubId" to it._id,
-                    "isOwner" to it.owner,
-                    "showFollowing" to showFollowing
+            if (it.myFollowState == FollowState.FOLLOWING.state) {
+                findNavController().navigate(
+                    R.id.clubMembersFragment,
+                    bundleOf(
+                        "memberId" to it.userId,
+                        "clubId" to it._id,
+                        "isOwner" to it.owner,
+                        "showFollowing" to showFollowing
+                    )
                 )
-            )
+            }
         }
     }
 
@@ -619,6 +621,11 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 navigateToClubMembers(false)
             }
 
+            if (it.private && it.myFollowState != FollowState.FOLLOWING.state) {
+                view_pager_header.visibility = View.GONE
+            } else {
+                view_pager_header.visibility = View.VISIBLE
+            }
 
             if (it.profileFollowState == FollowState.REQUESTED.state) {
                 follow_request_container.visibility = View.VISIBLE

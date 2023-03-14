@@ -7,7 +7,10 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.CompoundButton
 import android.widget.ImageView
+import android.widget.RadioGroup
+import android.widget.RadioGroup.OnCheckedChangeListener
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
@@ -25,6 +28,7 @@ import com.rooms.network.data.roomList.Room
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.club.ClubDetailsViewModel
+import com.rooms.ui.room.bottomsheet.SwitchToPublicBottomSheet
 import com.rooms.ui.widget.bannerView.TurnipBannerView
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.RoomCommonUtil
@@ -113,9 +117,23 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             iv_club_cover.onBannerImageClicked()
         }
 
-        private_club_switch.setOnCheckedChangeListener { buttonView, isChecked ->
-            updatePrivateDesc(isChecked)
+        private_club_switch.setOnCheckedChangeListener(checkedChangeListener)
+    }
+
+    private val checkedChangeListener = CompoundButton.OnCheckedChangeListener { _, isChecked ->
+            if (isChecked) {
+                onPublicProfileChecked()
+            } else {
+                updatePrivateDesc(false)
+            }
         }
+
+    private fun onPublicProfileChecked() {
+        private_club_switch.setOnCheckedChangeListener(null)
+        private_club_switch.isChecked = false
+        private_club_switch.setOnCheckedChangeListener(checkedChangeListener)
+        SwitchToPublicBottomSheet.newInstance()
+            .show(childFragmentManager, "SwitchToPublicBottomSheet")
     }
 
     private fun updatePrivateDesc(enabled: Boolean) {
@@ -191,21 +209,22 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             }
         }
         viewModel.clubDetails.observe(
-            viewLifecycleOwner,
-            Observer<StatefulResult<LiveEvent<ClubDetailsResponse>>> { state ->
+            /* owner = */ viewLifecycleOwner
+        )
+        /* observer = */ { state ->
             when (state) {
                 is Success<LiveEvent<ClubDetailsResponse>> -> {
-                        clubDetails = state.data.peekContent().data
-                        onClubDataUpdated()
-                    }
-                    is Loading -> {
-                        Log.d(RoomSettingsFragment.TAG, "room details Loading ")
-                    }
-                    is Failed -> {
-                        Log.d(RoomSettingsFragment.TAG,"error api failed")
-                    }
+                    clubDetails = state.data.peekContent().data
+                    onClubDataUpdated()
                 }
-            })
+                is Loading -> {
+                    Log.d(RoomSettingsFragment.TAG, "room details Loading ")
+                }
+                is Failed -> {
+                    Log.d(RoomSettingsFragment.TAG, "error api failed")
+                }
+            }
+        }
 
         clubSettingViewModel.clubDetailsUpdateResponse.observe(
             viewLifecycleOwner
@@ -281,6 +300,12 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         userProperties[Constants.NAME] = userName
         userProperties[Constants.USER_ID] = userId
         AnalyticsApiImpl.setMixPanelUserProperty(userProperties)
+    }
+
+    fun enablePublicConfirmed() {
+        private_club_switch.setOnCheckedChangeListener(null)
+        private_club_switch.isChecked = true
+        private_club_switch.setOnCheckedChangeListener(checkedChangeListener)
     }
 
 }

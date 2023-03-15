@@ -35,6 +35,7 @@ import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.util.RoomCommonUtil
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.Constants.FEATURE_ZAPS
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -103,6 +104,9 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 tvEditBanner.visibility = View.GONE
                 remove_banner.visibility = View.GONE
             }
+        if (Prefs.getBoolean(FEATURE_ZAPS)) {
+            private_switch_container.visibility = View.VISIBLE
+        }
     }
 
     private fun initListeners() {

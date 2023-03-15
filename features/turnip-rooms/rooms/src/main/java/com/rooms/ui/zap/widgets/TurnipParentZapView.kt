@@ -180,7 +180,7 @@ class TurnipParentZapView @JvmOverloads constructor(
                 }
             }
 
-            if(zapDetails?.viewable?.not()?:true){
+            if(zapDetails.viewable.not()){
                 setZapNotViewable(zapDetails)
             }else{
                 setZapViewable()

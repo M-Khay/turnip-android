@@ -25,6 +25,7 @@ public class ParentZapDetails extends ZapDetails {
         this.dominantColor = zapBackDetails.dominantColor;
         this.dominantDarkColor = zapBackDetails.dominantDarkColor;
         this.baseGradientColor = zapBackDetails.baseGradientColor;
+        this.viewable = zapBackDetails.viewable;
 
         this.type = ZapType.ORIGINAL.getType();
 
@@ -49,6 +50,7 @@ public class ParentZapDetails extends ZapDetails {
         this.dominantColor = zapDetails.dominantColor;
         this.dominantDarkColor = zapDetails.dominantDarkColor;
         this.baseGradientColor = zapDetails.baseGradientColor;
+        this.viewable = zapDetails.viewable;
 
         this.type = ZapType.ORIGINAL.getType();
 

@@ -716,13 +716,10 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         AnalyticsApiImpl.setMixPanelUserPropertyOnce(userProperties)
     }
 
-
     override  fun startContactSyncWorker() {
         val workManager = WorkManager.getInstance(this)
         val workRequest = OneTimeWorkRequest.Builder(ContactSyncWorker::class.java)
             .build()
         workManager.enqueue(workRequest)
     }
-
-
 }

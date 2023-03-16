@@ -12,7 +12,6 @@ object ApiConstant {
     const val ONBOARD_USER = "/api/v1/users/onboard"
     const val CHECK_USER_HANDLE = "/api/v1/clubs/validate/handle"
     const val SYNC_CONTACT = "/api/v1/contact"
-
     const val GET_UPLOAD_URL = "/api/v1/uploadUrl"
     const val PRE_BOARD = "/api/v1/settings/pre-board"
     const val LOGOUT = "/api/v1/users/logout"

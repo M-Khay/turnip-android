@@ -147,7 +147,6 @@ dependencies {
     // Image picker lib.
     implementation 'com.github.esafirm:android-image-picker:3.0.0'
 
-
     implementation 'io.michaelrocks:libphonenumber-android:8.13.2'
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$rootProject.kotlinVersion"
     implementation "androidx.appcompat:appcompat:$appcompat_version"

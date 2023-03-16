@@ -234,8 +234,8 @@ class EnterOtpFragment : Fragment() {
                     })
                 }
             }
-
         }
+
         userOnboardingViewModel.resendOtpResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<LiveEvent<ResendOtpResponse>> -> {

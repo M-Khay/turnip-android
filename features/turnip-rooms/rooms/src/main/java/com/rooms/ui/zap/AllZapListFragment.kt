@@ -26,6 +26,7 @@ import com.rooms.ui.zap.adapter.*
 import com.rooms.ui.zap.home.ZapStateData
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
+
 import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
 import com.rooms.util.Analytics
 import com.rooms.util.enforceSingleScrollDirection
@@ -215,7 +216,7 @@ open class AllZapListFragment : BaseZapFragment() {
             reaction: ZapReactionItem?,
             xPosition: Int,
             chainLength: Int
-            ) {
+        ) {
             if (reaction != null && data.reactions?.userReaction?.reactionId != reaction.id) {
 
                 zapEventTrackerHelper?.trackAddZapReaction(
@@ -283,6 +284,7 @@ open class AllZapListFragment : BaseZapFragment() {
 //            userUpdatedZap.userId = Prefs.getString(USER_ID)
 //            (rvZaps.adapter as ZapListAdapter).addNewZap(userUpdatedZap)
 //            rvZaps.scrollToPosition(0)
+
             zapEventTrackerHelper?.trackAddZapBack(data, getFeedType().feedType, position,xPosition,chainLength)
             selectedZapId = data._id
             launchZapMediaCreator()

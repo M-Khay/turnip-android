@@ -157,7 +157,6 @@ class PhoneNumberSignupFragment : Fragment() {
 
         continue_button.text = resources.getString(R.string.get_otp_text)
         iv_phone_number.setBackgroundResource(R.drawable.phone_number_sign_in_image)
-
     }
 
     private fun showAddPhoneNumberView() {
@@ -301,7 +300,7 @@ class PhoneNumberSignupFragment : Fragment() {
 
     companion object {
         val isLogginIn = "isLogginIn"
-        val userName = "userName"
+        const val userName = "userName"
         val profilePictureUrl = "profilePicUrl"
 
 //        @JvmStatic

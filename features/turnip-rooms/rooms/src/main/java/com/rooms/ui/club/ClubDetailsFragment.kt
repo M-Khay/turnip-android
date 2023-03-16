@@ -46,6 +46,7 @@ import com.rooms.ui.inAppNotification.SuccessFloatingNotificationView
 import com.rooms.ui.main.RoomSelected
 import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.navcontainer.ZapContainerFragment
+import com.rooms.ui.room.bottomsheet.OnUnfollowConfirmationListener
 import com.rooms.ui.room.bottomsheet.UnFollowConfirmationBottomSheet
 import com.rooms.ui.room.container.ContainerFragmentPagerAdapter
 import com.rooms.ui.room.report.ReportClubOrRoomFragment
@@ -245,12 +246,17 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
         follow_state_button.setOnClickListener {
             if (clubDetails!!.myFollowState == FollowState.FOLLOWING.state && clubDetails!!.private) {
-                UnFollowConfirmationBottomSheet.newInstance(clubDetails!!).show(childFragmentManager,"UnFollowConfirmationBottomSheet")
+                UnFollowConfirmationBottomSheet.newInstance(clubDetails!!._id,clubDetails!!.thumbnailUrl,
+                    object : OnUnfollowConfirmationListener {
+                    override fun onUnFollowConfirmed(profileId: String, thumbnail: String) {
+                        unfollowClub(profileId)
+                    }
+
+                }).show(childFragmentManager,"UnFollowConfirmationBottomSheet")
             } else {
                 onFollowConfirmed()
             }
         }
-
     }
 
     private fun onFollowConfirmed() {

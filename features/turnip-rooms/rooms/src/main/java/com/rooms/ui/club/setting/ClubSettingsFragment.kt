@@ -4,17 +4,14 @@ import android.Manifest
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CompoundButton
 import android.widget.ImageView
-import android.widget.RadioGroup
-import android.widget.RadioGroup.OnCheckedChangeListener
-import android.widget.Toast
-import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
@@ -30,8 +27,8 @@ import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.club.ClubDetailsViewModel
 import com.rooms.ui.room.bottomsheet.SwitchToPublicBottomSheet
-import com.rooms.ui.widget.bannerView.TurnipBannerView
 import com.rooms.ui.settings.RoomSettingsFragment
+import com.rooms.ui.widget.bannerView.TurnipBannerView
 import com.rooms.util.RoomCommonUtil
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.util.AuthPrefsUtil
@@ -47,7 +44,7 @@ import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_club_settings.*
 import java.io.File
-import java.util.*
+
 
 class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.CreateNewRoomListener {
 
@@ -87,7 +84,7 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             onClubDataUpdated()
         }
 
-        initView()
+        initView(view)
         wireObservers()
         initListeners()
         val turnipBannerView =  iv_club_cover
@@ -96,10 +93,9 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             TurnipBannerView.BannerViewData(clubDetails?.details?.coverImageUrl),
             TurnipBannerView.UploadBannerRequestData("image/jpeg",5000,"clubCover",null,clubDetails?._id),turnipBannerViewCallback)
 
-
     }
 
-    private fun initView() {
+    private fun initView(view: View) {
             if(clubDetails?.details?.coverImageUrl == null){
                 tvEditBanner.visibility = View.GONE
                 remove_banner.visibility = View.GONE
@@ -107,11 +103,19 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         if (Prefs.getBoolean(FEATURE_ZAPS)) {
             private_switch_container.visibility = View.VISIBLE
         }
+
+        view.isFocusableInTouchMode = true
+        view.requestFocus()
+        view.setOnKeyListener { v, keyCode, event ->
+            if (keyCode == KeyEvent.KEYCODE_BACK && event.action === KeyEvent.ACTION_UP) {
+                updateClubDetailsAndGoBack()
+            }
+            true
+        }
     }
 
     private fun initListeners() {
         back_icon.setOnClickListener {
-            progress_bar.visibility = View.VISIBLE
             updateClubDetailsAndGoBack()
         }
 
@@ -152,7 +156,8 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun updateClubDetailsAndGoBack() {
-       val clubName =  club_name.text
+        progress_bar.visibility = View.VISIBLE
+        val clubName =  club_name.text
         clubName?.let { clubName ->
             clubDetails?.let {
                 clubSettingViewModel.updateClubDetails(it._id, requireContext(), clubName.toString(), newClubImageUrl?.split("?")?.get(0), private_club_switch.isChecked)

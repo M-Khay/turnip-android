@@ -12,6 +12,8 @@ import com.example.rooms_ui.R
 import com.rooms.network.data.notificaton.FollowRequestsResponse
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.main.RoomSharedViewModel
+import com.rooms.ui.room.bottomsheet.OnUnfollowConfirmationListener
+import com.rooms.ui.room.bottomsheet.UnFollowConfirmationBottomSheet
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_follow_request.*
@@ -61,8 +63,8 @@ class FollowRequestFragment : BaseNavFragment() {
                     )
                 }
 
-                override fun followUser(id: String, follow: Boolean) {
-                    sharedViewModel.followClub(id, follow, requireContext())
+                override fun followUser(id: String) {
+                    sharedViewModel.followClub(id, true, requireContext())
                 }
 
                 override fun confirmFollowRequest(profileId: String) {
@@ -77,8 +79,28 @@ class FollowRequestFragment : BaseNavFragment() {
                 override fun launchFollowRequestPage() {
                     //do nothing
                 }
-            })
 
+                override fun unFollowUser(
+                    profileId: String,
+                    profilePic: String,
+                    needConfirmation: Boolean
+                ) {
+                    if (needConfirmation) {
+                                UnFollowConfirmationBottomSheet.newInstance(profileId,profilePic,object : OnUnfollowConfirmationListener {
+                                    override fun onUnFollowConfirmed(
+                                        profileId: String,
+                                        thumbnail: String
+                                    ) {
+                                        sharedViewModel.followClub(profileId,false,requireContext())
+                                        adapter?.unFollowConfirmed(profileId)
+                                    }
+                                }).show(childFragmentManager,"UnFollowConfirmationBottomSheet")
+                            } else {
+                                adapter?.unFollowConfirmed(profileId)
+                            }
+                        }
+
+                    })
         followRequestRV.adapter = adapter
     }
 

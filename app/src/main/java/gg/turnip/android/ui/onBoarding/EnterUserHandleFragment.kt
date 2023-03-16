@@ -2,14 +2,12 @@ package gg.turnip.android.ui.onBoarding
 
 import android.os.Bundle
 import android.text.Editable
-
 import android.text.InputType
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
-
 import android.widget.TextView
 import androidx.annotation.CheckResult
 import androidx.fragment.app.Fragment
@@ -74,7 +72,6 @@ class EnterUserHandleFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-
         enter_handle_et.setInputType(InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or InputType.TYPE_TEXT_VARIATION_PERSON_NAME)
         checkUserHandle(
             userOnboardingViewModel.getTrimmedUserName(enter_handle_et.text.toString()) ?: ""
@@ -90,7 +87,6 @@ class EnterUserHandleFragment : Fragment() {
                         setUserHandleState(null, UserHandleState.AVAILABLE)
                         userOnboardingViewModel.setEnteredProfileHandle(it.data.data.username)
                     } else {
-
                         setUserHandleState(null, UserHandleState.UNAVAILABLE,it.data.data.reason)
                     }
                 }
@@ -119,7 +115,6 @@ class EnterUserHandleFragment : Fragment() {
         back_button.setOnClickListener {
             findNavController().popBackStack()
         }
-
         enter_handle_et.textChanges().debounce(200)
             .onEach {
                 checkUserHandle(userOnboardingViewModel.getTrimmedUserName(it.toString()) ?: "")
@@ -150,7 +145,6 @@ class EnterUserHandleFragment : Fragment() {
         }
         return true
     }
-
 
     private fun setUserHandleState(userHandleText: String?, userHandleSate: UserHandleState,reason:String="") {
         var trimmedUserHandleText = userOnboardingViewModel.getTrimmedUserName(userHandleText ?: "")
@@ -203,7 +197,6 @@ class EnterUserHandleFragment : Fragment() {
                 user_handle_error.visibility = View.VISIBLE
                 handle_character_count.visibility = View.VISIBLE
                 handle_available_iv.visibility = View.INVISIBLE
-
                 user_handle_error.text = reason
             }
         }
@@ -216,7 +209,6 @@ class EnterUserHandleFragment : Fragment() {
             val listener = object : TextWatcher {
                 override fun afterTextChanged(s: Editable?) {
                     if (s?.contains("@") == false) {
-
                         enter_handle_et?.setText("@${s}")
                         try {
                             enter_handle_et?.setSelection(enter_handle_et.length())
@@ -236,7 +228,6 @@ class EnterUserHandleFragment : Fragment() {
                         if (unwantedCharacterFound) {
                             enter_handle_et.setText("$newString")
                             if (s != null) {
-
                                 try {
                                     enter_handle_et?.setSelection(newString.length)
                                 }catch (exception:Exception){

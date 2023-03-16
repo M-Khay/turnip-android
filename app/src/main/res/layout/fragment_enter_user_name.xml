@@ -56,7 +56,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/enter_username_heading" />
 
-
     <TextView
         android:id="@+id/enter_username_tv"
         style="@style/SansHeavy28spDarkPurple"
@@ -70,7 +69,6 @@
         android:hint="@string/name_hint_text"
         android:inputType="textCapWords|textMultiLine"
         android:maxLength="50"
-
         android:maxLines="1"
         android:lines="1"
         android:minWidth="150dp"
@@ -118,7 +116,6 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/enter_username_title"
-
        />
 
     <TextView

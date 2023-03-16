@@ -107,7 +107,7 @@
                     android:gravity="center"
                     android:paddingStart="@dimen/sixteen_dp"
                     android:paddingEnd="@dimen/sixteen_dp"
-                    android:text="@string/edit_details" />
+                    android:text="@string/edit_profile" />
 
 
                 <ImageView
@@ -144,9 +144,7 @@
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/sixteen_dp"
                 android:layout_marginTop="180dp"
-                android:layout_marginEnd="@dimen/sixteen_dp"
                 app:layout_collapseMode="parallax">
 
                 <TextView
@@ -157,7 +155,10 @@
                     android:ellipsize="end"
                     android:gravity="center"
                     android:letterSpacing="0.02"
-                    tools:text="The Creative Hats" />
+                    tools:text="The Creative Hats"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    android:layout_marginStart="@dimen/sixteen_dp" />
 
                 <com.skyhope.showmoretextview.ShowMoreTextView
                     android:id="@+id/clubDescriptionTv"
@@ -167,6 +168,7 @@
                     android:layout_marginTop="@dimen/eight_dp"
                     android:gravity="center_vertical"
                     android:visibility="gone"
+                    android:layout_marginStart="@dimen/sixteen_dp"
                     app:layout_constraintTop_toBottomOf="@id/clubName"
                     tools:text="Place for everything art 🖌. Attend workshops, fun sessions, contests and learn daily. 📸🎨✍🏼🎩"
                     tools:visibility="visible" />
@@ -178,6 +180,8 @@
                     android:layout_marginTop="@dimen/sixteen_dp"
                     android:orientation="vertical"
                     android:visibility="gone"
+                    app:layout_constraintStart_toStartOf="parent"
+                    android:layout_marginStart="@dimen/sixteen_dp"
                     app:layout_constraintTop_toBottomOf="@id/clubDescriptionTv"
                     tools:visibility="visible">
 
@@ -231,12 +235,67 @@
                 </LinearLayout>
 
                 <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/follow_request_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    app:layout_constraintTop_toBottomOf="@id/following_container"
+                    android:layout_marginTop="@dimen/sixteen_dp"
+                    android:background="@color/colorPrimaryDark"
+                    android:paddingTop="@dimen/twelve_dp"
+                    android:paddingBottom="@dimen/twelve_dp"
+                    android:paddingStart="@dimen/sixteen_dp"
+                    android:paddingEnd="@dimen/sixteen_dp">
+
+                    <ImageView
+                        android:id="@+id/delete_icon"
+                        android:layout_width="@dimen/thirty_two_dp"
+                        android:layout_height="@dimen/thirty_two_dp"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        android:src="@drawable/delete_trash"/>
+                    
+                    <TextView
+                        android:id="@+id/confirm_button"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/confirm"
+                        style="@style/RubikMedium12spTurnipGreyBlack"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        android:layout_marginEnd="@dimen/eight_dp"
+                        android:background="@drawable/background_rounded_corner_white_14dp"
+                        app:layout_constraintEnd_toStartOf="@id/delete_icon"
+                        android:paddingTop="@dimen/eight_dp"
+                        android:paddingBottom="@dimen/eight_dp"
+                        android:paddingStart="@dimen/twelve_dp"
+                        android:paddingEnd="@dimen/twelve_dp"/>
+
+                    <TextView
+                        android:id="@+id/text_title"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toStartOf="@id/confirm_button"
+                        style="@style/Rubik14spWhiteNormal"
+                        />
+
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <androidx.constraintlayout.widget.ConstraintLayout
                     android:id="@+id/link_youtube_action"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="200dp"
                     android:background="@drawable/button_grey_bg_rounded_16"
                     android:padding="@dimen/sixteen_dp"
+                    android:layout_marginStart="@dimen/sixteen_dp"
+                    android:layout_marginEnd="@dimen/sixteen_dp"
+                    app:layout_constraintTop_toBottomOf="@id/follow_request_container"
                     android:visibility="gone">
 
                     <ProgressBar

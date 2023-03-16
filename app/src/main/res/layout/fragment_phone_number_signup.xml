@@ -20,7 +20,6 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/fifty_six_dp"
-
         android:layout_marginTop="@dimen/one_hundred_eighteen_dp"
         android:layout_marginEnd="@dimen/fifty_six_dp"
         android:gravity="center"
@@ -76,7 +75,6 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/fifty_six_dp"
-
         android:layout_marginTop="@dimen/eighteen_dp"
         android:layout_marginEnd="@dimen/fifty_six_dp"
         android:lineHeight="32dp"
@@ -93,7 +91,6 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/twenty_four_dp"
-
         android:layout_marginTop="@dimen/forty_dp"
         android:background="@drawable/background_rounded_corner_36dp_white_with_border_black"
         android:paddingStart="@dimen/sixteen_dp"
@@ -114,7 +111,6 @@
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/country_code_tv"
-
             style="@style/Sans16spTurnipGreyDarkest"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -230,7 +226,6 @@
         style="@style/Sans12spGreyBlack"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintBottom_toBottomOf="parent" />
-
 
     <include
         android:id="@+id/loading_view"

@@ -38,9 +38,12 @@ data class ClubDetails(
     val following: Int,
     val youtubeTierIntegration : Boolean? = true,
     var notificationSubscriptionType : NotificationType? = null,
-    var isFollowing: Boolean,
-    var isFollower: Boolean,
-    val clubToken: String?
+    val clubToken: String?,
+    val private : Boolean,
+    var myFollowState : String,
+    var profileFollowState : String,
+    val username : String?,
+    val usernameNormalised : String?
     ) : Parcelable,Serializable
 
 
@@ -64,6 +67,13 @@ data class Banners(val imageUrl :String, val imageCTA: String?):Parcelable, Seri
 @Keep
 @Parcelize
 data class Boards(val imageUrl :String, val title: String):Parcelable, Serializable
+
+@Keep
+enum class FollowState(val state : String) {
+    REQUESTED(state ="requested"),
+    FOLLOWING(state = "following"),
+    NOT_FOLLOWING(state = "notFollowing"),
+}
 
 
 

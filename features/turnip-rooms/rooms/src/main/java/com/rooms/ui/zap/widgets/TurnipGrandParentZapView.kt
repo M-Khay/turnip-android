@@ -48,7 +48,7 @@ class TurnipGrandParentZapView @JvmOverloads constructor(
 
         binding.name.text = originalZapDetails.userUsername
         binding.date.text =
-            DateTimeUtil.getFormattedDateAndTimeAsHoursAgo(originalZapDetails.timestamp)
+            DateTimeUtil.formattedTimeToTimeAgo(originalZapDetails.timestamp)
 //        binding.date.text= DateTimeUtil.getFormattedDateAndTimeAsHoursAgo(originalZapDetails.updatedAt)
         Glide.with(context).load(originalZapDetails.userProfilePic)
             .circleCrop()

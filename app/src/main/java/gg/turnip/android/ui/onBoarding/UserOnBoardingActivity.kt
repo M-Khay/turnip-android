@@ -32,7 +32,6 @@ class UserOnBoardingActivity : BaseLoginActivity() {
         val navController = navHost.navController
         val navInflater = navController?.navInflater
         val bundle = Bundle()
-
         bundle.putBoolean(PhoneNumberSignupFragment.isLogginIn, isLoggingIn)
         bundle.putString(PhoneNumberSignupFragment.profilePictureUrl, profilePicUrl)
         bundle.putString(PhoneNumberSignupFragment.userName, userName)
@@ -53,14 +52,12 @@ class UserOnBoardingActivity : BaseLoginActivity() {
 
     override fun onStart() {
         super.onStart()
-
     }
 
     override fun onResume() {
         super.onResume()
         wireObserver()
     }
-
 
     private fun onMeDataReceived(it: StatefulResult<LiveEvent<MeResponse>>) {
 
@@ -103,7 +100,6 @@ class UserOnBoardingActivity : BaseLoginActivity() {
     companion object {
         val IS_LOGGING_IN = "is_logging_in"
         var isLoggingIn: Boolean = false
-
         var profilePicUrl: String? = ""
         var userName: String? = ""
 

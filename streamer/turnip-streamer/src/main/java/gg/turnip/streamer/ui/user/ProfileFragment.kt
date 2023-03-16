@@ -113,6 +113,9 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
         loading_view.visibility = View.GONE
         setUpTabsView()
         onTabSelected(true)
+        if (AuthUtils.isUserTokenPresent()) {
+            sharedViewModel.meData(AuthUtils.getAccessToken())
+        }
     }
 
     private fun wireClickListeners(view: View) {

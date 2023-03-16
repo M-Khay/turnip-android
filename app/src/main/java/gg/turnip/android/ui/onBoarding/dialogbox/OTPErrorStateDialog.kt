@@ -4,7 +4,6 @@ import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
-
 import android.view.View
 import android.view.Window
 import android.widget.ImageView
@@ -20,8 +19,6 @@ class OTPErrorStateDialog(val context: Context) {
         fun onOkayButtonClicked()
     }
 
-
-
     fun showDialog(phoneNumber:String, otpErrorResponseCode: OTPErrorResponseCode,otpErrorBoxPositiveButtonListener: OTPErrorBoxPositiveButtonListener? = null) {
         val dialog = Dialog(context)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
@@ -30,13 +27,11 @@ class OTPErrorStateDialog(val context: Context) {
         dialog.setContentView(R.layout.otp_error_state_dialog_fragment)
         val errorTitle = dialog.findViewById(R.id.otp_error_text) as TextView
         val errorImage = dialog.findViewById(R.id.otp_error_image) as ImageView
-
         val errorTitleText = getErrorTitle(phoneNumber,otpErrorResponseCode)
         val errorTitleImageId = getErrorImage(otpErrorResponseCode)
         errorImage.setImageResource(errorTitleImageId)
         errorTitle.text = errorTitleText
         val cta = dialog.findViewById(R.id.otp_error_cta) as TextView
-
         cta.setOnClickListener(object : TurnipSingleClickListener() {
             override fun performClick(v: View?) {
                 otpErrorBoxPositiveButtonListener?.onOkayButtonClicked()

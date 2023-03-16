@@ -1,6 +1,5 @@
 package com.example.turnip_media_creator.view.activity
 
-import android.content.Context
 import android.content.Intent
 import android.graphics.*
 import android.net.Uri
@@ -108,7 +107,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
     private fun configureZapOverlays(settings: PhotoEditorSettingsList) {
         ImglyConfigManager.overlays?.let {
-            configureOverlay(settings, it)
+            configureOverlay(settings, it, this)
         }
     }
 
@@ -116,15 +115,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
     private fun configureStickers(settings: PhotoEditorSettingsList) {
 
-//        val customStickerCategory = StickerCategoryItem(
-//            "custom_sticker_category",
-//            "Custom",
-//            ImageSource.create(R.drawable.sticker_icon),
-//            getTurnipCustomStickers(settings,stickers))
-//
-//        settings.configure<UiConfigSticker> {
-//            it.setStickerLists(PersonalStickerAddItem(),customStickerCategory)
-//        }
         settings.configure<UiConfigSticker> {
 
             it.setStickerLists(
@@ -210,7 +200,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             Log.i("PESDK", "Selected image is located here ${selectedImageUri}")
 
             val originalBitmap: Bitmap = getBitmapFromUri(selectedImageUri!!)
-
             val originalBitmapRotationRestored =
                 MediaUtil.rotateImageIfRequired(this, originalBitmap, selectedImageUri)
             val scaledBitmap = MediaUtil.scaleImageWhilePreservingAspectRatio(
@@ -246,7 +235,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             Log.d(TAG, "onActivityResult: ")
         }
     }
-
 
     var pageViewTimeStamp : kotlin.Long? = null
 
@@ -290,48 +278,4 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         return image
     }
 
-
-    fun scalePreserveRatio(
-        imageToScale: Bitmap?, destinationWidth: Int,
-        destinationHeight: Int
-    ): Bitmap? {
-        var imageToScale = imageToScale
-        return if (destinationHeight > 0 && destinationWidth > 0 && imageToScale != null) {
-            val width = imageToScale.width
-            val height = imageToScale.height
-
-            val widthRatio = destinationWidth.toFloat() / width.toFloat()
-            val heightRatio = destinationHeight.toFloat() / height.toFloat()
-
-            var finalWidth = Math.floor((width * widthRatio).toDouble()).toInt()
-            var finalHeight = Math.floor((height * widthRatio).toDouble()).toInt()
-            if (finalWidth > destinationWidth || finalHeight > destinationHeight) {
-                finalWidth = Math.floor((width * heightRatio).toDouble()).toInt()
-                finalHeight = Math.floor((height * heightRatio).toDouble()).toInt()
-            }
-
-            imageToScale = Bitmap.createScaledBitmap(imageToScale, finalWidth, finalHeight, true)
-
-            val scaledImage =
-                Bitmap.createBitmap(destinationWidth, destinationHeight, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(scaledImage)
-
-            val paint = Paint()
-            paint.color = resources.getColor(R.color.black)
-            paint.style = Paint.Style.FILL
-            canvas.drawRect(0f, 0f, canvas.width.toFloat(), canvas.height.toFloat(), paint)
-
-            //Calculate the ratios and decide which part will have empty areas (width or height)
-            val ratioBitmap = finalWidth.toFloat() / finalHeight.toFloat()
-            val destinationRatio = destinationWidth.toFloat() / destinationHeight.toFloat()
-            val left: Float =
-                if (ratioBitmap >= destinationRatio) 0f else (destinationWidth - finalWidth).toFloat() / 2
-            val top: Float =
-                if (ratioBitmap < destinationRatio) 0f else (destinationHeight - finalHeight).toFloat() / 2
-            canvas.drawBitmap(imageToScale, left, top, null)
-            scaledImage
-        } else {
-            imageToScale
-        }
-    }
 }

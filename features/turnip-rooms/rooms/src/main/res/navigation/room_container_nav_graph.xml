@@ -402,9 +402,12 @@
             android:name="zapId"
             app:argType="string" />
 
-
-
     </fragment>
+
+    <fragment
+        android:id="@+id/followRequestFragment"
+        android:name="com.rooms.ui.inAppNotifications.FollowRequestFragment"
+        android:label="FollowRequestFragment" />
 
 
 </navigation>

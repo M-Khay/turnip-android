@@ -176,11 +176,18 @@
             android:id="@+id/action_allZapBackListFragment_self"
             app:destination="@id/allZapBackListFragment" />
     </fragment>
+
     <fragment
         android:id="@+id/profileSearchFragment"
         android:name="com.rooms.ui.profile.search.ProfileSearchFragment"
         android:label="fragment_profile_search"
         tools:layout="@layout/fragment_profile_search" />
+
+
+    <fragment
+        android:id="@+id/followRequestFragment"
+        android:name="com.rooms.ui.inAppNotifications.FollowRequestFragment"
+        android:label="FollowRequestFragment" />
 
 
 </navigation>

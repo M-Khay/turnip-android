@@ -29,8 +29,8 @@ object AssetUtil {
         return customStickersList
     }
 
-    fun getAllOverlaysDownloaded(): Array<File>? {
-        val path: String = getZapOverlayDirectory()
+    fun getAllOverlaysDownloaded(context: Context): Array<File>? {
+        val path: String = getZapOverlayDirectory(context)!!.path
         val directory = File(path)
         val files: Array<File>? = directory?.listFiles()
         return files
@@ -41,17 +41,14 @@ object AssetUtil {
         return directory?.listFiles()
     }
 
-    fun stickersPath() = Environment.DIRECTORY_DCIM + File.separator + "Turnip_Zap_Reactions"
 
     private fun getZapReactionDirectory(context: Context): File? = context.filesDir
 
-    fun getZapOverlayDirectory() =
-        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + "Turnip_Zap_Overlays")
-            .toString()
+    fun getZapOverlayDirectory(context: Context) = context.getExternalFilesDir(Environment.DIRECTORY_DCIM)
 
-     fun configureOverlay(settings: PhotoEditorSettingsList, overlays: List<CustomZapAsset>) {
+     fun configureOverlay(settings: PhotoEditorSettingsList, overlays: List<CustomZapAsset>,context: Context) {
          val customOverlaysList = mutableListOf<OverlayItem>()
-         val files = getAllOverlaysDownloaded()
+         val files = getAllOverlaysDownloaded(context)
          files?.let { allFiles ->
              overlays.forEach { asset ->
                  allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
@@ -60,17 +57,7 @@ object AssetUtil {
              }
          }
 
-         val staticOverlays = arrayListOf(
-             getOverlayItemForID("overlay_now_playing",R.drawable.overlay_now_playing,settings),
-             getOverlayItemForID("overlay_sweat_it_out",R.drawable.overlay_sweat_it_out,settings),
-             getOverlayItemForID("overlay_dizzy_frame",R.drawable.overlay_dizzy_frames,settings),
-             getOverlayItemForID("turnip_overlay_game_mode_on",R.drawable.overlay_game_mode_on,settings),
-             getOverlayItemForID("overlay_pets_pastel",R.drawable.overlay_pets_pastel,settings),
-             getOverlayItemForID("overlay_sunset",R.drawable.overlay_sunset,settings),
-             getOverlayItemForID("overlay_view_for_the_day",R.drawable.overlay_view_for_the_day,settings),
-             getOverlayItemForID("overlay_watching_now",R.drawable.overlay_watching_now,settings),
-             getOverlayItemForID("overlay_zap_it",R.drawable.overlay_zap_it,settings),
-         )
+         val staticOverlays = arrayListOf<OverlayItem>()
          staticOverlays.addAll(0,customOverlaysList)
 
         settings.configure<UiConfigOverlay> {

@@ -78,7 +78,7 @@ class TurnipFCMService : FirebaseMessagingService() {
             val title = message.data["title"]
             val body = message.data["description"]
             val action = message.data["action"]
-            val deeplink =  message.data["zapId"] ?: message.data["deepLink"] ?: message.data["profileId"] ?: ""
+            val deeplink =  if (action == InAppAction.FOLLOW_REQUEST.action) message.data["profileId"] else message.data["zapId"] ?: message.data["deepLink"] ?: message.data["profileId"] ?: ""
             val replyToMessageId = message.data["messageId"]
 
             AnalyticsApiImpl.trackOnFirebase(applicationContext,Constants.TRACK_PN_RECEIVED, listOf(
@@ -99,7 +99,7 @@ class TurnipFCMService : FirebaseMessagingService() {
             .setSound(defaultSoundUri)
             .setContentIntent(intent)
 
-        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager;
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val channelId = CHANNEL_ID
@@ -125,7 +125,8 @@ class TurnipFCMService : FirebaseMessagingService() {
         val intent = Intent(applicationContext, HomeActivity::class.java)
         if (action == InAppAction.OPEN_ROOM.action ||
             action == InAppAction.OPEN_ZAP.action ||
-            action == InAppAction.OPEN_PROFILE.action) {
+            action == InAppAction.OPEN_PROFILE.action ||
+            action == InAppAction.FOLLOW_REQUEST.action) {
             intent.apply {
                 deeplink?.let {
                     data = Uri.parse(it)

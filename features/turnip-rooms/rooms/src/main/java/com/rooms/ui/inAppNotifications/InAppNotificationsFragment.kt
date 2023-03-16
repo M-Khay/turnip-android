@@ -10,6 +10,7 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.rooms.network.data.notificaton.FollowRequestsResponse
 import com.rooms.network.data.notificaton.InAppNotificationItem
 import com.rooms.network.data.notificaton.InAppNotificationsResponse
 import com.rooms.ui.BaseNavFragment
@@ -20,6 +21,7 @@ import com.rooms.util.Analytics
 import com.turnipstyle.UiUtil.getTodayTimeStamp
 import com.turnipstyle.UiUtil.getWeekTimeStamp
 import com.turnipstyle.UiUtil.getYesterdayTimestamp
+import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
@@ -77,6 +79,18 @@ class InAppNotificationsFragment : BaseNavFragment() {
                 override fun followUser(id: String, follow: Boolean) {
                     sharedViewModel.followClub(id, follow, requireContext())
                 }
+
+                override fun confirmFollowRequest(profileId: String) {
+                    sharedViewModel.followAction(profileId, true)
+                }
+
+                override fun deleteFollowRequest(profileId: String) {
+                    sharedViewModel.followAction(profileId, false)
+                }
+
+                override fun launchFollowRequestPage() {
+                    findNavController().navigate(R.id.followRequestFragment)
+                }
             })
 
 
@@ -98,20 +112,37 @@ class InAppNotificationsFragment : BaseNavFragment() {
         viewModel.allNotifications.observe(viewLifecycleOwner) {
             if (it is Success<InAppNotificationsResponse>) {
                 swipe_refresh.isRefreshing = false
+
                 if (it.data.data.isEmpty()) {
                     empty_notifications.visibility = View.VISIBLE
                 } else {
                     empty_notifications.visibility = View.GONE
                 }
-                if (adapter?.itemCount == 0) {
+
+                if ((adapter?.itemCount ?: 0) < 2) {
                     populateNotifications(it.data.data)
                 } else {
-                    adapter!!.onListUpdated(it.data.data)
+                    populateNotifications(it.data.data)
+                    //adapter!!.onListUpdated(it.data.data)
                 }
             } else swipe_refresh.isRefreshing = it is Loading
         }
 
+        viewModel.allFollowRequest.observe(viewLifecycleOwner) {
+            if (it is Success<FollowRequestsResponse>) {
+                adapter?.onFollowRequestFetched(it.data)
+            }
+        }
+
         sharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<Any> -> {
+                    fetchNotifications()
+                }
+            }
+        }
+
+        sharedViewModel.followActionResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<Any> -> {
                     fetchNotifications()
@@ -122,6 +153,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
 
     private fun fetchNotifications() {
         viewModel.fetchAllNotifications()
+        viewModel.fetchAllFollowRequest(AuthPrefsUtil.getPrimaryClubId())
     }
 
     private fun populateNotifications(data: List<InAppNotificationItem>) {
@@ -162,7 +194,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
             new.forEach {
                 notificationsListToShow.add(
                     NotificationListItem(
-                        if (it.zapId == null) NotificationItemType.FOLLOW_ITEM else NotificationItemType.ZAP_ITEM,
+                        getAdapterItemTypeForItem(it.type),
                         it
                     )
                 )
@@ -179,7 +211,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
             today.forEach {
                 notificationsListToShow.add(
                     NotificationListItem(
-                        if (it.zapId == null) NotificationItemType.FOLLOW_ITEM else NotificationItemType.ZAP_ITEM,
+                        getAdapterItemTypeForItem(it.type),
                         it
                     )
                 )
@@ -196,7 +228,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
             yesterday.forEach {
                 notificationsListToShow.add(
                     NotificationListItem(
-                        if (it.zapId == null) NotificationItemType.FOLLOW_ITEM else NotificationItemType.ZAP_ITEM,
+                        getAdapterItemTypeForItem(it.type),
                         it
                     )
                 )
@@ -213,7 +245,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
             week.forEach {
                 notificationsListToShow.add(
                     NotificationListItem(
-                        if (it.zapId == null) NotificationItemType.FOLLOW_ITEM else NotificationItemType.ZAP_ITEM,
+                        getAdapterItemTypeForItem(it.type),
                         it
                     )
                 )
@@ -230,13 +262,23 @@ class InAppNotificationsFragment : BaseNavFragment() {
             month.forEach {
                 notificationsListToShow.add(
                     NotificationListItem(
-                        if (it.zapId == null) NotificationItemType.FOLLOW_ITEM else NotificationItemType.ZAP_ITEM,
+                        getAdapterItemTypeForItem(it.type),
                         it
                     )
                 )
             }
         }
         populateItemList(notificationsListToShow)
+    }
+
+    private fun getAdapterItemTypeForItem(type: String): NotificationItemType {
+        return when(type) {
+            "follow" -> NotificationItemType.FOLLOW_ITEM
+            "followRequest" -> NotificationItemType.FOLLOW_REQUEST
+            else -> {
+                NotificationItemType.ZAP_ITEM
+            }
+        }
     }
 
     private fun getRecentNotificationTimestamp(): Long {

@@ -440,5 +440,24 @@
     <string name="title_nothing_to_see">Nothing to see here!</string>
     <string name="zap_invite_friends">Zap and invite them to the party</string>
     <string name="see_who_you_know">See who you know on Zaps?</string>
+    <string name="unfollow_desc">You have to request to follow them again \n if you change your mind later.</string>
+    <string name="unfollow">Unfollow</string>
+    <string name="public_club_desc">Your profile is currently public. Switch to private for restricted access</string>
+    <string name="private_club_desc">Your profile is now private. Only your followers can see your content</string>
+    <string name="requested">Requested</string>
+    <string name="follow_requests">Follow Requests</string>
+    <string name="no_follow_requests">No pending request</string>
+    <string name="confirm">Confirm</string>
+    <string name="all_requests">All Requests</string>
+    <string name="no_pending_request_yet">No pending request yet</string>
+    <string name="no_follow_request_desc">All incoming follow requests will appear here</string>
+    <string name="this_is_private_profile">This is a private profile</string>
+    <string name="follow_to_see_zapping">Follow them to see their content</string>
+    <string name="wants_to_follow_you"> wants to follow you</string>
+    <string name="switch_to_public_profile">Switch to public profile?</string>
+    <string name="desc_switch_public">if you switch, anyone on turnip can see your zaps and follow you. Are you sure?</string>
+    <string name="switch_to_public">Switch to public</string>
+    <string name="private_account">Private Account</string>
+    <string name="edit_profile">Edit Profile</string>
 
 </resources>

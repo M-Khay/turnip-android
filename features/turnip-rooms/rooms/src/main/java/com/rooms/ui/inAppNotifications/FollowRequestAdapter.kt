@@ -1,0 +1,133 @@
+package com.rooms.ui.inAppNotifications
+
+import android.content.Context
+import android.util.Log
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.core.content.res.ResourcesCompat
+import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CircleCrop
+import com.example.rooms_ui.R
+import com.rooms.network.data.clubdetail.FollowState
+import com.rooms.network.data.notificaton.FollowRequestItem
+import com.rooms.network.data.notificaton.FollowRequests
+import com.rooms.ui.main.BaseViewHolder
+import com.turnipstyle.UiUtil
+import kotlinx.android.synthetic.main.item_follow_request_notification.view.*
+
+class FollowRequestAdapter (val context: Context, var list : MutableList<FollowRequestItem>,
+                            val itemClickListener : OnNotificationClickListener
+) :
+    RecyclerView.Adapter<BaseViewHolder>() {
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
+        return FollowRequestVH(LayoutInflater.from(context).inflate(R.layout.item_follow_request_notification,parent,false), context,itemClickListener)
+    }
+
+    override fun onBindViewHolder(holder: BaseViewHolder, position: Int) {
+        Log.d(TAG, "onBindViewHolder: $position")
+        holder.bind(list[position])
+    }
+
+    override fun getItemViewType(position: Int): Int {
+        return NotificationItemType.FOLLOW_REQUEST.type
+    }
+
+    override fun getItemCount(): Int {
+        return list.size
+    }
+
+    fun addAllFollowRequests(data: FollowRequests) {
+        list.clear()
+        list.addAll(data.requests)
+        notifyDataSetChanged()
+    }
+
+    fun deleteRequest(profileId: String) {
+        val index = list.indexOfFirst { it._id == profileId }
+        if (index > -1) {
+            list.removeAt(index)
+            notifyItemRemoved(index)
+        }
+    }
+}
+
+class FollowRequestVH(
+    val itemView: View,
+    val context: Context,
+    private val itemClickListener: OnNotificationClickListener
+) : BaseViewHolder(itemView) {
+
+    override fun bind(data: Any?) {
+        if (data is FollowRequestItem) {
+
+
+            itemView.user_name.text = data.followerName
+            itemView.desc.text = data.followerUsername
+            itemView.time_passed.text = UiUtil.getTimeElapsedInString(data.timestamp)
+
+            Glide.with(context).load(data.followerProfilePic)
+                .transform(CircleCrop())
+                .into(itemView.findViewById(R.id.user_image))
+
+            itemView.findViewById<View>(R.id.profile_image_container).setOnClickListener {
+                itemClickListener.openProfile(data.followerProfileId)
+            }
+
+            itemView.findViewById<View>(R.id.desc_container).setOnClickListener {
+                itemClickListener.openProfile(data.followerProfileId)
+            }
+
+            val followBtn = itemView.findViewById<TextView>(R.id.follow_btn)
+
+            itemView.delete_request.setOnClickListener {
+                itemClickListener.deleteFollowRequest(data.followerProfileId)
+            }
+
+            updateFollowButton(data, followBtn)
+
+            followBtn.setOnClickListener {
+                if (data.profileFollowState == FollowState.REQUESTED.state) {
+                    itemClickListener.confirmFollowRequest(data.followerProfileId)
+                    data.profileFollowState = FollowState.FOLLOWING.state
+                } else if (data.myFollowState == FollowState.REQUESTED.state ) {
+                    data.myFollowState = FollowState.NOT_FOLLOWING.state
+                    itemClickListener.followUser(data.followerProfileId, false)
+                } else if (data.myFollowState != FollowState.FOLLOWING.state) {
+                    data.myFollowState = FollowState.REQUESTED.state
+                    itemClickListener.followUser(data.followerProfileId,true)
+                }
+                updateFollowButton(data, followBtn)
+            }
+
+        }
+
+    }
+
+    private fun updateFollowButton(data: FollowRequestItem, followBtn : TextView ) {
+        itemView.delete_request.visibility = View.GONE
+        if (data.profileFollowState == FollowState.REQUESTED.state) {
+            itemView.delete_request.visibility = View.VISIBLE
+            followBtn.setTextColor(context.resources.getColor(R.color.turnipGreyDarkest))
+            followBtn.text = context.getText(R.string.confirm )
+            followBtn.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_rounded_corner_white_14dp,null)
+            itemView.findViewById<TextView>(R.id.time_passed).text = UiUtil.getTimeElapsedInString(UiUtil.getTimestampOfUTC(data.updatedAt))
+        } else if (data.myFollowState == FollowState.REQUESTED.state) {
+            followBtn.setTextColor(context.resources.getColor(R.color.turnipWhite))
+            followBtn.text = context.getText(R.string.requested)
+            followBtn.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_rounded_corner_gray_black_14dp,null)
+        } else if (data.myFollowState == FollowState.NOT_FOLLOWING.state) {
+            followBtn.setTextColor(context.resources.getColor(R.color.turnipGreyDarkest))
+            followBtn.text = context.getText(R.string.follow_back )
+            followBtn.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_rounded_corner_white_14dp,null)
+        } else {
+            followBtn.setTextColor(context.resources.getColor(R.color.turnipWhite))
+            followBtn.text = context.getText(R.string.following)
+            followBtn.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_rounded_corner_gray_black_14dp,null)
+        }
+    }
+
+}

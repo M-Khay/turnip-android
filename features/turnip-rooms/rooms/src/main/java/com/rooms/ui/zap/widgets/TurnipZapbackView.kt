@@ -39,6 +39,7 @@ import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.DateTimeUtil
 import com.rooms.util.ZapReactionUtil
+import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.streamer.utils.Constants.USER_ID
@@ -134,9 +135,9 @@ class TurnipZapbackView @JvmOverloads constructor(
                 zapBackViewPager
             )
         pagerAdapter?.let {
-            zapBackViewPager.offscreenPageLimit = it.count
             zapBackViewPager.adapter = it
             zapBackViewPager.clipChildren = false
+            zapBackViewPager.offscreenPageLimit = it.count
         }
 
 
@@ -358,17 +359,20 @@ class TurnipZapbackView @JvmOverloads constructor(
 
     fun toggleAllReactionsList(
         zapReactionClickListener: OnItemClickListener<String>,
-        reactionList: List<ZapReactionItem>
+        reactionList: List<ZapReactionItem>,
+        feedType: String,
+        positionInView: Int
     ) {
         if (binding.rvAllEmojiReactionList.visibility == View.VISIBLE) {
             binding.rvAllEmojiReactionList.visibility = View.GONE
             binding.allReactionListContainer.visibility = View.GONE
         } else {
-            zapBackDetails?.parentZapDetails?.let {
-                ZapEventTrackerHelper(context).trackClickAddZapReaction(
-                    it, "", verticalScrollbarPosition, selectedZapView,
-                    pagerAdapter?.count ?: (selectedZapView + 1)
-                )
+
+            binding.feedRank = positionInView
+            if (zapBackDetails?.parentZapDetails == null) {
+                ZapEventTrackerHelper(context).trackClickAddZapReaction(zapBackDetails!!,feedType,positionInView, binding.zapBackViewPager.currentItem,pagerAdapter?.count ?: 1)
+            } else {
+                ZapEventTrackerHelper(context).trackClickAddZapReaction(zapBackDetails!!,feedType,positionInView, binding.zapBackViewPager.currentItem,pagerAdapter?.count ?: 1)
             }
             val allReactions =
                 ZapReactionUtil.getZapReactionsList(reactionList, context)
@@ -392,7 +396,7 @@ class TurnipZapbackView @JvmOverloads constructor(
         OnItemClickListener<String> { view, position, reactionId ->
             binding.rvAllEmojiReactionList.visibility = View.GONE
             binding.allReactionListContainer.visibility = View.GONE
-            zapReactionClickListener?.onItemClick(view, position, reactionId)
+            zapReactionClickListener?.onItemClick(view, binding.feedRank, reactionId)
         }
 
     fun playReactionAnimation(
@@ -487,7 +491,7 @@ class TurnipZapbackView @JvmOverloads constructor(
                             .into(layout.ImageZapBackView)
                         layout.deleteZapContainer.visibility = View.GONE
 
-                        if (zapBackDetails.userId == Prefs.getString(USER_ID))
+                        if (zapBackDetails.profileId == AuthPrefsUtil.getPrimaryClubId())
                             layout.zap_options.visibility = View.VISIBLE
                         else {
                             layout.zap_options.visibility = View.GONE
@@ -591,10 +595,7 @@ class TurnipZapbackView @JvmOverloads constructor(
                         layout.deleteZapContainer.visibility = View.GONE
 
 //                        fetchZapBackCounts(zapBackDetails.parents?.get(finalPosition))
-                        if (zapBackDetails.parents?.get(finalPosition)?.userId == Prefs.getString(
-                                USER_ID
-                            )
-                        ) {
+                        if (zapBackDetails.parents?.get(finalPosition)?.profileId == AuthPrefsUtil.getPrimaryClubId()) {
                             layout.zap_options.visibility = View.VISIBLE
                         } else {
                             layout.zap_options.visibility = View.GONE
@@ -764,7 +765,7 @@ class TurnipZapbackView @JvmOverloads constructor(
         }
 
         override fun getCount(): Int {
-            return (zapBackDetails.parents!!.size + 1)
+            return (zapBackDetails.parents?.size ?: 0) + 1
         }
 
         override fun destroyItem(container: ViewGroup, position: Int, `object`: Any) {

@@ -22,7 +22,6 @@ import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.worker.ImageAssetDownloadWorker
 import com.rooms.worker.ZapReactionDownloadWorker
-import gg.turnip.analytics.MixpanelLogger
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Success
@@ -41,6 +40,7 @@ open class BaseZapFragment : BaseNavFragment() {
     var overlays: List<CustomZapAsset>? = null
     var selectedZapId: String? = null
 
+
     val intentLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             when(result.resultCode) {
@@ -49,7 +49,7 @@ open class BaseZapFragment : BaseNavFragment() {
                    Log.d(TAG, "uri: $uri")
                    uri?.let {
                        homeZapSharedViewModel.startZapUploadJob(uri,this.viewLifecycleOwner,selectedZapId)
-                       logZapCreationCompleted()
+                       logZapCreationCompleted(selectedZapId)
                        selectedZapId = null
                    }
                 }
@@ -146,7 +146,9 @@ open class BaseZapFragment : BaseNavFragment() {
                 workManager.enqueue(workRequest)
                 Log.d("ZapReactionWorker", "enqueued: ${it.url}")
             }
-            reloadFeedOnReaction(reactions)
+            if (toDownloadReactions.size > 0) {
+                reloadFeedOnReaction(reactions)
+            }
         }
 
     }
@@ -189,20 +191,20 @@ open class BaseZapFragment : BaseNavFragment() {
         zapCreationStartTime = System.currentTimeMillis()
     }
 
-    private fun logZapCreationCompleted() {
-        selectedZapId?.let {
-            ZapEventTrackerHelper(requireContext()).trackClickPostZap(it,zapCreationStartTime)
-        }
+    private fun logZapCreationCompleted(selectedZapId: String?) {
+        ZapEventTrackerHelper(requireContext()).trackClickPostZap(zapCreationStartTime,selectedZapId)
     }
 
     private fun isMediaPermissionGranted(): Boolean {
-        if (PermissionHelper.hasPermissionsGranted(requireContext(), listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE))) {
+        if (PermissionHelper.hasPermissionsGranted(requireContext(),
+                getPermissionsNeededForCreate()
+            )) {
             return true
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             PermissionHelper.requestPermissions(
                 requireParentFragment().requireParentFragment(),
-                listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
+                getPermissionsNeededForCreate(),
                 PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
             ) {
                 PermissionConfirmationDialog.getInstance(
@@ -216,6 +218,8 @@ open class BaseZapFragment : BaseNavFragment() {
         }
         return false
     }
+
+    private fun getPermissionsNeededForCreate() = listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.CAMERA)
 
     open fun onZapUploaded(postedZap : ZapDetails) {
         //define in the respective class

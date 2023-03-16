@@ -4,12 +4,11 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.zap.ZapListForHome
 import com.rooms.network.remote.ApiClient
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
-import gg.turnip.streamer.network.remote.StatefulResponseHandler
-import gg.turnip.streamer.network.remote.StatefulResponseHandlerWithLiveEvent
-import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.utils.LiveEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -41,6 +40,10 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
     private var fetchedZapListSize: Int = 0
     private var fetchedZapToken: String? = null
     private var fetchedZapFeedId: String? = null
+
+    val _joinClubDetails = MutableLiveData<StatefulResult<ClubDetailsResponse>>()
+    val joinClubDetails: LiveData<StatefulResult<ClubDetailsResponse>>
+        get() = _joinClubDetails
 
 
     fun getFreshZapList(feedType: ZapFeedType) {
@@ -105,7 +108,15 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
 
     }
 
-
+    fun joinInvitedClub(inviteCode: String) {
+        scope.launch(ApiConstant.context) {
+            val data =
+                ResponseHandler(repository.joinInvitedClub(inviteCode)).handleResponse(context)
+            data?.let {
+                _joinClubDetails.postValue(Success(data as ClubDetailsResponse, false))
+            }
+        }
+    }
 
 
 

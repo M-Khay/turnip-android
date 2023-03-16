@@ -9,7 +9,16 @@ class MixpanelLogger {
     private var mMixpanel: MixpanelAPI? = null
 
     fun createInstance(context: Context) {
-        mMixpanel = MixpanelAPI.getInstance(context, MIXPANEL_API_TOKEN,true);
+        //mMixpanel = MixpanelAPI.getInstance(context, MIXPANEL_API_TOKEN,true,false)
+    }
+
+    fun optInTracking(optIn : Boolean, context: Context) {
+        if (optIn) {
+            mMixpanel = MixpanelAPI.getInstance(context, MIXPANEL_API_TOKEN,true)
+            mMixpanel?.optInTracking()
+        } else {
+            mMixpanel?.optOutTracking()
+        }
     }
 
     fun setUserId(userId : String) {

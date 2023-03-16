@@ -24,6 +24,7 @@ import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.profile.search.adapter.ProfileSearchListAdapter
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.OnItemClickListener
+import com.rooms.util.Analytics
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
@@ -238,11 +239,30 @@ class ProfileSearchFragment : BaseNavFragment() {
             addTextChangedListener(listener)
             awaitClose { removeTextChangedListener(listener) }
         }.onStart { }
+
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        ZapEventTrackerHelper(requireContext()).trackViewSearchPage(createTimestamp)
+    private fun logFeedViewEvent() {
+        pageViewTimeStamp = System.currentTimeMillis()
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = Analytics.TRACK_SEARCH_PAGE)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        logFeedViewEvent()
+    }
+
+    override fun onPause() {
+        super.onPause()
+
+        pageViewTimeStamp?.let {
+            ZapEventTrackerHelper(requireContext()).trackPageViewDuration(
+                eventName =  Analytics.TRACK_VIEW_SEARCH_PAGE,
+                startTime = pageViewTimeStamp,
+                null,
+                null
+            )
+        }
     }
 
     companion object {

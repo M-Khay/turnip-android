@@ -188,10 +188,7 @@ object Constants {
     const val CUSTOM_BANNER_URI = "custom_banner_uri"
     const val IS_CUSTOM_BANNER_URI_GIF = "is_custom_banner_uri_gif"
 //    const val ROOM_AGORA_UID = "agoraUid"
-    const val FEATURE_REGISTRATION = "FEATURE_REGISTRATION"
-    const val FEATURE_ZAPS = "FEATURE_ZAPS"
-    const val FEATURE_ROOMS = "FEATURE_ROOMS"
-    const val FEATURE_STREAMER = "FEATURE_STREAMER"
+
     const val KYC_STATUS = "kycStatus"
     const val KYC_DETAILS = "kycDetails"
     const val ROOM_PUSHER_CHANNELS = "roomPusherChannel"
@@ -213,6 +210,8 @@ object Constants {
     const val FA_STREAM_INFO = "STREAM_INFO"
     const val FA_STREAM_SETTINGS = "STREAM_SETTINGS"
     const val FA_STREAM_PREVIEW = "STREAM_PREVIEW"
+
+    const val TRACK_STREAM_PAGE_VIEW = "streaming_page"
 
 
     object Analytics {

@@ -2,24 +2,24 @@ package com.example.turnip_media_creator.view.activity
 
 import android.content.Context
 import android.content.Intent
-import android.database.Cursor
 import android.graphics.*
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
-import android.provider.MediaStore
 import android.util.Log
-import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
+import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.AssetUtil.configureOverlay
 import com.example.turnip_media_creator.view.fragment.TurnipCustomStickersFragment
 import com.example.turnip_media_creator.view.getFilterPackWithoutFolders
 import com.example.turnip_media_creator.view.getFonts
 import com.example.turnip_media_creator.view.getToolsList
+import gg.turnip.analytics.ScreenViewEventsLogger
+import gg.turnip.auth.util.AuthPrefsUtil
 import ly.img.android.pesdk.PhotoEditorSettingsList
 import ly.img.android.pesdk.assets.font.basic.FontPackBasic
 import ly.img.android.pesdk.assets.sticker.emoticons.StickerPackEmoticons
@@ -29,6 +29,7 @@ import ly.img.android.pesdk.backend.layer.TextGlLayer
 import ly.img.android.pesdk.backend.model.EditorSDKResult
 import ly.img.android.pesdk.backend.model.state.CameraSettings
 import ly.img.android.pesdk.backend.model.state.LoadSettings
+import ly.img.android.pesdk.backend.model.config.CropAspectAsset
 import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
 import ly.img.android.pesdk.ui.activity.CameraPreviewBuilder
 import ly.img.android.pesdk.ui.activity.PhotoEditorBuilder
@@ -164,7 +165,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_media_creator)
         openCamera()
-        Log.d(TAG, "onCreate: ")
+        logFeedViewEvent()
     }
 
     private fun openCamera() {
@@ -209,8 +210,17 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             Log.i("PESDK", "Selected image is located here ${selectedImageUri}")
 
             val originalBitmap: Bitmap = getBitmapFromUri(selectedImageUri!!)
-            val scaledBitmap = scalePreserveRatio(originalBitmap,768,1024)
-            val scaledFile = bitmapToFile(scaledBitmap!!,this)
+
+            val originalBitmapRotationRestored =
+                MediaUtil.rotateImageIfRequired(this, originalBitmap, selectedImageUri)
+            val scaledBitmap = MediaUtil.scaleImageWhilePreservingAspectRatio(
+                originalBitmapRotationRestored,
+                768,
+                1024,
+                this
+            )
+            val scaledFile = MediaUtil.bitmapToFile(scaledBitmap!!, this)
+
 
 
             // Start imgly photo editor sdk.
@@ -238,11 +248,29 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
 
 
+    var pageViewTimeStamp : kotlin.Long? = null
+
+    private fun logFeedViewEvent() {
+        pageViewTimeStamp = System.currentTimeMillis()
+        ScreenViewEventsLogger(baseContext).trackPageViewEvent(pageType = "creation_page",AuthPrefsUtil.getPrimaryClubId(),AuthPrefsUtil.getUserId())
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        pageViewTimeStamp?.let {
+            ScreenViewEventsLogger(baseContext).trackPageViewDuration(
+                eventName =  "view_creation_page",
+                startTime = pageViewTimeStamp,
+                AuthPrefsUtil.getPrimaryClubId(),
+                AuthPrefsUtil.getUserId()
+            )
+        }
+    }
+
     companion object {
         const val TAG = "MediaCreatorActivity"
         const val PESDK_RESULT_IMAGE_CAPTURE_RESULT = 1
         const val PESDK_RESULT_IMAGE_PROCESSED_RESULT = 2
-        const val MEDIA_FROM_CAMERA = 12321
         const val MEDIA_PATH = "uri"
     }
 
@@ -262,44 +290,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         return image
     }
 
-
-    fun bitmapToFile(
-        bitmap: Bitmap,
-        context: Context
-    ): File? {
-        // File name like "image.png"
-        //create a file to write bitmap data
-
-        val filePath =
-            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + "turnip_zaps")
-                .toString()
-
-        val file = File(
-            filePath, "Turnip-zap-" +
-                    Long.toHexString(System.currentTimeMillis()) + ".jpeg"
-        )
-
-        if(!file.parentFile.exists()){
-            file.parentFile.mkdirs()
-        }
-//        val file =
-//            File(context.getExternalFilesDir(Environment.DIRECTORY_PICTURES), "turnip_zap.jpeg")
-        return try {
-            //Convert bitmap to byte array
-            val bos = ByteArrayOutputStream()
-            bitmap.compress(Bitmap.CompressFormat.PNG, 0, bos) // YOU can also save it in JPEG
-            val bitmapdata = bos.toByteArray()
-            //write the bytes in file
-            val fos = FileOutputStream(file)
-            fos.write(bitmapdata)
-            fos.flush()
-            fos.close()
-            file
-        } catch (e: Exception) {
-            e.printStackTrace()
-            file // it will return null
-        }
-    }
 
     fun scalePreserveRatio(
         imageToScale: Bitmap?, destinationWidth: Int,

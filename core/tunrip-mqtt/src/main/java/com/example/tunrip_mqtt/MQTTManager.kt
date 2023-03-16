@@ -3,6 +3,7 @@ package com.example.tunrip_mqtt
 import android.content.Context
 import android.util.Log
 import com.example.tunrip_mqtt.data.ChatData
+import com.example.tunrip_mqtt.data.HeartBeatData
 import com.example.tunrip_mqtt.data.LobbyReactionData
 import com.example.tunrip_mqtt.data.ZapInfo
 import com.example.tunrip_mqtt.data.ZapSeenMetadata
@@ -15,6 +16,10 @@ import org.eclipse.paho.client.mqttv3.MqttCallback
 const val VERSION = "0.1"
 const val PLATFORM = "Android"
 
+sealed class Topic(val topic: String) {
+    data class RoomMetaData(val roomId: String) : Topic("/comm/$roomId/meta")
+    object HeartBeat : Topic("/be/hb/")
+}
 class MQTTManager(val context: Context) {
 
     var mqttClient: MQTTClient? = null
@@ -71,8 +76,76 @@ class MQTTManager(val context: Context) {
         }
     }
 
+    fun emitHeartBeat(context: Context,
+                      userName: String,
+                      token: String,data: HeartBeatData) {
+        if (mqttClient?.isConnected() == true) {
+            val topic = Topic.HeartBeat.topic
+            val heartBeatData : String= Gson().toJson(data)
+
+            mqttClient?.publish(topic,heartBeatData, object : IMqttActionListener {
+                override fun onSuccess(asyncActionToken: IMqttToken?) {
+                    Log.d(TAG, "onSuccess: emitRoomHeartBeat $topic")
+                }
+
+                override fun onFailure(asyncActionToken: IMqttToken?, exception: Throwable?) {
+                    Log.d(TAG, "onFailure: emitRoomHeartBeat")
+                }
+
+            },context)
+        } /*else {
+            getClient().connect(userName, token, object : MqttCallback {
+                override fun connectionLost(cause: Throwable?) {
+                }
+
+                override fun messageArrived(topic: String?, message: MqttMessage?) {
+                }
+
+                override fun deliveryComplete(token: IMqttDeliveryToken?) {
+                }
+            },
+            object : IMqttActionListener {
+                override fun onSuccess(asyncActionToken: IMqttToken?) {
+                }
+
+                override fun onFailure(asyncActionToken: IMqttToken?, exception: Throwable?) {
+                }
+            }, context)
+            Log.d(TAG, " emitRoomHeartBeat mqtt not connected")
+        }*/
+    }
+
+    fun subscribeForRoomMetaData(
+        context: Context,
+        userName: String,
+        token: String,
+        roomId: String,
+        callback: MqttCallback
+    ) {
+        val topic = Topic.RoomMetaData(roomId).topic
+        getClient().subscribe(topic,callback, context)
+
+    }
+
+    fun unSubscribeForRoomMetaData(
+        roomId: String,
+    ) {
+
+        val topic = Topic.RoomMetaData(roomId).topic
+        mqttClient?.unsubscribe(topic, object : IMqttActionListener {
+            override fun onSuccess(asyncActionToken: IMqttToken?) {
+                Log.d(TAG, "onSuccess: $topic")
+            }
+
+            override fun onFailure(asyncActionToken: IMqttToken?, exception: Throwable?) {
+                Log.d(TAG, "onFailure: ")
+            }
+
+        })
+    }
+
     fun publishZapSeen(zapId: String, zapTimestamp: Long) {
-        val topic = "/be/zaps/seen"
+        val topic = "/api/v2/zaps/feed/friends"
         val reactionString: String =
             Gson().toJson(ZapSeenMetadata(getUserId(), getProfileId(), ZapInfo(zapId, zapTimestamp)))
         getClient().publish(topic, reactionString, publishListener,context)

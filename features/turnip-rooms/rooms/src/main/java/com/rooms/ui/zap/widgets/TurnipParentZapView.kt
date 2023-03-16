@@ -34,6 +34,8 @@ import com.rooms.util.DateTimeUtil
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import com.rooms.util.ZapReactionUtil
+import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.AuthUtils
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.utils.Constants
@@ -116,17 +118,16 @@ class TurnipParentZapView @JvmOverloads constructor(
         Glide.with(context).load(parentZapDetails.userProfilePic)
             .circleCrop()
             .into(binding.userImage)
-        if (zapDetails.userId == Prefs.getString(Constants.USER_ID))
-            binding.zapOptions.visibility = View.VISIBLE
-        else {
-            binding.zapOptions.visibility = View.GONE
-        }
-        binding.zapBackCount.visibility = View.GONE
+//        if (zapDetails.profileId == AuthPrefsUtil.getPrimaryClubId())
+//            binding.zapOptions.visibility = View.VISIBLE
+//        else {
+//            binding.zapOptions.visibility = View.GONE
+//        }
         binding.zapHeader.zapHeaderbackgroundGradientDrawable(Color.parseColor(zapDetails.dominantDarkColor),Color.parseColor(zapDetails.baseGradientColor))
         binding.zapContainer.zapContainerbackgroundGradientDrawable(Color.parseColor(zapDetails.dominantColor),Color.parseColor(zapDetails.baseGradientColor))
         drawOriginalZap(parentZapDetails)
         wireListeners()
-        fetchZapBackCounts(zapDetails)
+//        fetchZapBackCounts(zapDetails)
     }
 
 
@@ -142,13 +143,27 @@ class TurnipParentZapView @JvmOverloads constructor(
 //            binding.mediaContainer.visibility = View.GONE
             binding.zapBack.visibility = View.GONE
         } else {
+            binding.zapBackCount.visibility = View.GONE
             binding.zapBack.visibility = View.VISIBLE
             binding.deletedZapView.visibility = View.GONE
             binding.deleteZapContainer.visibility = View.GONE
-            if (zapDetails.userId == Prefs.getString(Constants.USER_ID)) {
+            if (zapDetails.profileId == AuthPrefsUtil.getPrimaryClubId()) {
                 binding.zapOptions.visibility = View.VISIBLE
             } else {
                 binding.zapOptions.visibility = View.GONE
+            }
+            if ((zapDetails.zapBackCount ?: 0) > 0) {
+                binding.zapBackCount.visibility = View.VISIBLE
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    binding.zapBackCount.setTextAppearance(R.style.Rubik14spWhiteNormal)
+                }
+                binding.zapBackCount.text = resources.getString(R.string.zapping_this_text, zapDetails.zapBackCount)
+                binding.zapBackCount.setCompoundDrawablesWithIntrinsicBounds(
+                    R.drawable.ic_zap_icon_active,
+                    0,
+                    0,
+                    0
+                )
             }
             when (zapDetails.contentType) {
                 ZapContentType.IMAGE.value -> {
@@ -218,36 +233,6 @@ class TurnipParentZapView @JvmOverloads constructor(
         }
     }
 
-    private fun fetchZapBackCounts(data: ZapDetails) {
-        if (data.profileId != null && data._id != null)
-            TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)?.getZapBackCounts(
-                clubId = data.profileId, zapId = data._id,
-                zapBackCountOnCompleteListener
-            )
-    }
-
-    private val zapBackCountOnCompleteListener: OnCompleteListener<DataSnapshot> =
-        OnCompleteListener<DataSnapshot> { zapBackDetails ->
-            try {
-                zapBackDetails.result?.getValue(ZapBackCountDetails::class.java)?.let { info ->
-                    if (info.zapBackCount > 0) {
-                        binding.zapBackCount.visibility = View.VISIBLE
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                            binding.zapBackCount.setTextAppearance(R.style.Rubik14spWhiteNormal)
-                        }
-                        binding.zapBackCount.text = resources.getString(R.string.zapping_this_text, info.zapBackCount)
-                        binding.zapBackCount.setCompoundDrawablesWithIntrinsicBounds(
-                            R.drawable.ic_zap_icon_active,
-                            0,
-                            0,
-                            0
-                        )
-                    }
-                }
-            } catch (e: java.lang.Exception) {
-
-            }
-        }
 
     fun removeVideoView(playerView: PlayerView) {
         originalZapVideoPlayer?.removeListener(originalPlayerEventListener)
@@ -295,14 +280,18 @@ class TurnipParentZapView @JvmOverloads constructor(
 
     fun toggleAllReactionsList(
         zapReactionClickListener: OnItemClickListener<String>,
-        reactionList: List<ZapReactionItem>
+        reactionList: List<ZapReactionItem>,
+        feedType: String,
+        positionInView: Int
     ) {
         if (binding.rvAllEmojiReactionList.visibility == View.VISIBLE) {
             binding.rvAllEmojiReactionList.visibility = View.GONE
             binding.rvAllEmojiReactionListBackground.visibility = View.GONE
         } else {
-            parentZapDetails?.parentZapDetails?.let {
-                ZapEventTrackerHelper(context).trackClickAddZapReaction(it,"",verticalScrollbarPosition, 1,1)
+            if (parentZapDetails?.parentZapDetails == null) {
+                ZapEventTrackerHelper(context).trackClickAddZapReaction(parentZapDetails!!,feedType,positionInView, 0,1)
+            } else {
+                ZapEventTrackerHelper(context).trackClickAddZapReaction(parentZapDetails!!.parentZapDetails!!,feedType,positionInView, 0,1)
             }
             val allReactions =
                 ZapReactionUtil.getZapReactionsList(reactionList,context)
@@ -316,9 +305,6 @@ class TurnipParentZapView @JvmOverloads constructor(
             binding.rvAllEmojiReactionListBackground.visibility = View.VISIBLE
             binding.rvAllEmojiReactionList.setEmojiReactionClickListener(reactionClickListener)
             binding.rvAllEmojiReactionList.setReactionViewType(EmojiReactionListAdapter.VIEW_ZAP_ALL_EMOJI_REACTION)
-            parentZapDetails?.parentZapDetails?.let {
-                ZapEventTrackerHelper(context).trackClickAddZapReaction(it,"",verticalScrollbarPosition,1,1)
-            }
         }
     }
 

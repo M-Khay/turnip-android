@@ -19,7 +19,11 @@ import kotlinx.android.synthetic.main.tp_parent_zap_view.view.*
 import kotlinx.android.synthetic.main.tp_parent_zap_view.view.name
 import kotlinx.android.synthetic.main.tp_parent_zap_view.view.userImage
 
-class ParentZapViewHolder(viewDataBinding: ViewDataBinding, val reactionList: List<ZapReactionItem>) :
+class ParentZapViewHolder(
+    viewDataBinding: ViewDataBinding,
+    val reactionList: List<ZapReactionItem>,
+    val feedType: String
+) :
     ZapBaseViewHolder(viewDataBinding) {
 
     private val emojiReactionListView: ZapEmojiReactionListView
@@ -35,14 +39,17 @@ class ParentZapViewHolder(viewDataBinding: ViewDataBinding, val reactionList: Li
         emojiReactionListView = rootView.rvZapEmojiReactionList
     }
 
+    var positionInView = 0
+
     override fun bind(data: ZapDetails,  position: Int) {
+        positionInView = position
         binding.setVariable(BR.zapDetails, data)
     }
 
     override fun showAllReactionsList(
         zapReactionClickListener: OnItemClickListener<String>
     ) {
-        rootView.toggleAllReactionsList(zapReactionClickListener, reactionList)
+        rootView.toggleAllReactionsList(zapReactionClickListener, reactionList, feedType = feedType,positionInView)
     }
 
     override fun playReactionAnimation(
@@ -76,7 +83,9 @@ class ParentZapViewHolder(viewDataBinding: ViewDataBinding, val reactionList: Li
             }
             rootView.toggleAllReactionsList(
                 zapReactionClickListener,
-                this.reactionList
+                this.reactionList,
+                feedType,
+                positionInView
             )
         }
         emojiReactionListView.setReactionCountButtonClickListener {

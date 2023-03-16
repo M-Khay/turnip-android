@@ -303,12 +303,12 @@
                 android:layout_height="wrap_content">
 
                 <TextView
-                    android:id="@+id/roomsListTitle"
+                    android:id="@+id/zapsListTitle"
                     style="@style/Space16spWhiteLightBold"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:lineHeight="@dimen/twenty_dp"
-                    android:text="@string/all_rooms"
+                    android:text="@string/zaps_text"
                     android:textColor="@drawable/selector_text_color_white_70_opacity_white"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
@@ -316,14 +316,15 @@
                     android:visibility="gone"/>
 
                 <TextView
-                    android:id="@+id/zapsListTitle"
+                    android:id="@+id/roomsListTitle"
                     style="@style/Space16spWhiteLightBold"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:lineHeight="@dimen/twenty_dp"
-                    android:text="@string/zaps_text"
+                    android:text="@string/all_rooms"
+                    android:textColor="@drawable/selector_text_color_white_70_opacity_white"
                     android:visibility="gone"
-                    app:layout_constraintStart_toEndOf="@id/roomsListTitle"
+                    app:layout_constraintStart_toEndOf="@id/zapsListTitle"
                     app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
@@ -416,6 +417,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/twenty_four_dp"
+        android:visibility="gone"
         android:background="@drawable/background_round_corner_accent_18dp"
         android:padding="@dimen/twelve_dp"
         app:layout_constraintBottom_toBottomOf="parent"

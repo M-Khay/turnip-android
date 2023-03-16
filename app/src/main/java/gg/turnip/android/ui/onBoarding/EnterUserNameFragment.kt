@@ -1,7 +1,11 @@
 package gg.turnip.android.ui.onBoarding
 
 import android.os.Bundle
+
+import android.text.Editable
 import android.text.InputType
+import android.text.TextWatcher
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -16,7 +20,10 @@ import gg.turnip.android.util.OnboardingUtils
 import kotlinx.android.synthetic.main.fragment_enter_user_name.*
 import kotlinx.android.synthetic.main.fragment_enter_user_name.view.*
 
+import java.lang.Float.min
+
 class EnterUserNameFragment : Fragment() {
+
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
 
     override fun onCreateView(
@@ -52,7 +59,20 @@ class EnterUserNameFragment : Fragment() {
             R.string.existing_user_text,
             R.string.existing_user_underline_text
         )
-        enter_username_et.setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS)
+
+    }
+
+    override fun onResume() {
+        super.onResume()
+        enter_username_et.setInputType(InputType.TYPE_TEXT_FLAG_CAP_WORDS or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or InputType.TYPE_TEXT_VARIATION_PERSON_NAME)
+        updateEditTextViewSize()
+    }
+
+    private fun updateEditTextViewSize() {
+        enter_username_tv.text = enter_username_et?.text.toString()
+        var size = enter_username_tv.textSize
+        size /= 3
+        enter_username_et.textSize = size
     }
 
     private fun wireListener() {
@@ -76,8 +96,51 @@ class EnterUserNameFragment : Fragment() {
                 OnboardingUtils.saveUserOnboardedName(enter_username_et.text.toString())
                 findNavController().navigate(R.id.action_enterUserNameFragment_to_enterUserHandleFragment)
         }
+
+//
+        enter_username_et.addTextChangedListener(textWatcher)
+
     }
 
+    private val textWatcher: TextWatcher = object : TextWatcher {
+        override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) {
+        }
+        override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {
+          updateEditTextViewSize()
+        }
+
+        override fun afterTextChanged(s: Editable?) {
+        }
+    }
+
+    private val initialTextSize: Float by lazy {
+        resources.getDimensionPixelSize(R.dimen.default_text_size).toFloat()
+    }
+
+    private fun updateTextSize(s: CharSequence) {
+        // Auto resizing text
+        val editWidth = enter_username_et.width
+        if (editWidth > 0) { // when the screen is opened, the width is zero
+            var textWidth = enter_username_et.paint.measureText(s, 0, s.length)
+            if (textWidth > editWidth) {
+                var fontSize = initialTextSize
+                while (textWidth > editWidth && fontSize > 12) { // minFontSize=12
+                    fontSize -= 1
+                    enter_username_et.setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize)
+                    textWidth = enter_username_et.paint.measureText(s, 0, s.length)
+                }
+                // As long the text grows, the font size decreases,
+                // so here I'm increasing it to set the correct text s
+            } else {
+                var fontSize = enter_username_et.textSize
+                while (textWidth <= editWidth && fontSize < initialTextSize) {
+                    fontSize = min(fontSize + 1, initialTextSize)
+                    enter_username_et.setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize)
+                    textWidth = enter_username_et.paint.measureText(s, 0, s.length)
+                }
+            }
+        }
+    }
     private fun initiateLogin(isLoggingIn: Boolean) {
         gg.turnip.android.ui.bottomsheet.SignInDialogFragment(requireActivity()).showDialog(false)
     }

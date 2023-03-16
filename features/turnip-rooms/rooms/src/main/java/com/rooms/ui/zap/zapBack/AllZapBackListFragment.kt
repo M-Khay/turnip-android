@@ -15,12 +15,13 @@ import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
+import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.*
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
-import com.rooms.util.Analytics.TRACK_ZAP_DETAIL
+import com.rooms.util.Analytics
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.rvZaps
@@ -32,7 +33,7 @@ class AllZapBackListFragment : BaseZapFragment() {
     val allZapBackListViewModel: AllZapBackListViewModel by viewModels({ requireParentFragment() })
     val arguments: AllZapBackListFragmentArgs by navArgs()
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
-
+    var adapter : ZapListAdapter?  = null
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -57,15 +58,15 @@ class AllZapBackListFragment : BaseZapFragment() {
             rvZaps.layoutManager =
                 PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
             val list = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
-            val adapter = ZapListAdapter(mutableListOf(),list)
+            adapter = ZapListAdapter(mutableListOf(),list, ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType)
             rvZaps.adapter = adapter
-            adapter.setOnZapBackClickListener(zapBackClickListener)
-            adapter.setViewOriginalZapListener(viewOriginalZapClickListener)
-            adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
-            adapter.setOnZapOptionsClickListener(viewZapOptionsClickListener)
-            adapter.setOnZapReactionClickListener(zapReactionClickListener)
-            adapter.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
-            adapter.setOpenProfileClickListener(openProfileClickListener)
+            adapter?.setOnZapBackClickListener(zapBackClickListener)
+            adapter?.setViewOriginalZapListener(viewOriginalZapClickListener)
+            adapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
+            adapter?.setOnZapOptionsClickListener(viewZapOptionsClickListener)
+            adapter?.setOnZapReactionClickListener(zapReactionClickListener)
+            adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
+            adapter?.setOpenProfileClickListener(openProfileClickListener)
         }
 
     }
@@ -127,12 +128,8 @@ class AllZapBackListFragment : BaseZapFragment() {
 
                         allZapBackList.add(originalZapDetails)
                     }
-                    rvZaps.adapter?.let {
-                        (rvZaps.adapter as ZapListAdapter).setFreshZapList(
-                            allZapBackList,
-                            forceRefresh
-                        )
-                    }
+
+                    adapter?.setFreshZapList(allZapBackList, forceRefresh)
 
                 }
             }
@@ -148,7 +145,7 @@ class AllZapBackListFragment : BaseZapFragment() {
         homeZapSharedViewModel.zapReactionResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ZapReactionResponse> -> {
-                    (rvZaps.adapter as ZapListAdapter).updateZap(it.data.data)
+                    adapter?.updateZap(it.data.data)
                 }
             }
         }
@@ -205,7 +202,7 @@ class AllZapBackListFragment : BaseZapFragment() {
 //            rvZaps.scrollToPosition(0)
 
 //            selectedZapId = data._id
-            zapEventTrackerHelper?.trackAddZapBack(data, "zap_page", position,xPosition,chainLength)
+            zapEventTrackerHelper?.trackAddZapBack(data, ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType, position,xPosition,chainLength)
             selectedZapId = data._id
             launchZapMediaCreator()
         }
@@ -216,7 +213,6 @@ class AllZapBackListFragment : BaseZapFragment() {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             // only navigate when user is clicking on some zap other then current zap whose zap back list is already showing.
             if (arguments.zapId != data._id) {
-                zapEventTrackerHelper?.trackClickZap(data, "zap_page", position)
                 findNavController().navigate(
                     AllZapBackListFragmentDirections.actionAllZapBackListFragmentSelf(
                         data._id
@@ -239,7 +235,7 @@ class AllZapBackListFragment : BaseZapFragment() {
             if (reaction != null && data.reactions?.userReaction?.reactionId != reaction.id) {
                 zapEventTrackerHelper?.trackAddZapReaction(
                     data,
-                   "zap_page",
+                   ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType,
                     position,
                     reaction.tag,
                     xPosition,
@@ -265,7 +261,7 @@ class AllZapBackListFragment : BaseZapFragment() {
             homeZapSharedViewModel.getAllReactionsOnZap(data._id)
             zapEventTrackerHelper?.trackClickViewZapReaction(
                 data,
-                "zap_page",
+                ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType,
                 position,
                 xPosition,
                 chainLength
@@ -284,9 +280,27 @@ class AllZapBackListFragment : BaseZapFragment() {
         findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to profileId))
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        ZapEventTrackerHelper(context).trackViewZapDetails(arguments.zapId,System.currentTimeMillis() - createTimestamp!!)
+    private fun logFeedViewEvent() {
+        pageViewTimeStamp = System.currentTimeMillis()
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        logFeedViewEvent()
+    }
+
+    override fun onPause() {
+        super.onPause()
+
+        pageViewTimeStamp?.let {
+            ZapEventTrackerHelper(requireContext()).trackPageViewDuration(
+                eventName =  Analytics.TRACK_VIEW_ZAP_DETAIL,
+                startTime = pageViewTimeStamp,
+                zap_id = arguments.zapId,
+                null
+            )
+        }
     }
 
 

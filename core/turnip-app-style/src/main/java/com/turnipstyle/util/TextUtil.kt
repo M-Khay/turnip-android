@@ -13,13 +13,19 @@ object TextUtil {
     ): SpannableString {
 
         val resultText = SpannableString(context.getString(completeText))
-        val textToUnderlineSpan = context.getString(textToUnderline)
-
-        val startIndex = resultText.indexOf(textToUnderlineSpan, 0, true)
-
-        resultText.setSpan(UnderlineSpan(), startIndex, startIndex + textToUnderlineSpan.length, 0)
-        return resultText
-
+        return try {
+            val textToUnderlineSpan = context.getString(textToUnderline)
+            val startIndex = resultText.indexOf(textToUnderlineSpan, 0, true)
+            resultText.setSpan(
+                UnderlineSpan(),
+                startIndex,
+                startIndex + textToUnderlineSpan.length,
+                0
+            )
+            resultText
+        } catch (exception: Exception) {
+            resultText
+        }
     }
 
     fun getUnderLinedText(

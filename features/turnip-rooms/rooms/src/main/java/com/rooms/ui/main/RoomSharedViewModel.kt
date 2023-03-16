@@ -7,6 +7,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.appState.PusherEventListener
+import com.rooms.network.data.notificaton.FollowActionRequest
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.remote.ApiClient
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
@@ -66,12 +67,35 @@ class RoomSharedViewModel(val context: Application) : AndroidViewModel(context) 
         MutableLiveData()
     val followClubResponse: LiveData<StatefulResult<Any>> get() = _followClubResponse
 
+    //follow action
+    private val _followActionResponse: MutableLiveData<StatefulResult<Any>> =
+        MutableLiveData()
+    val followActionResponse: LiveData<StatefulResult<Any>> get() = _followActionResponse
+
     fun followClub(clubId: String,follow : Boolean, context: Context) {
         scope.launch(ApiConstant.context) {
             try {
                 val data =
                     StatefulResponseHandler(_followClubResponse) {
                         repository.followClub(clubId, follow)
+                    }.handleResponse(
+                        context
+                    )
+                gg.turnip.streamer.utils.Log.d("follow club response", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : follow club")
+
+            }
+        }
+    }
+
+    fun followAction(profileId: String, accept: Boolean) {
+        scope.launch(ApiConstant.context) {
+            try {
+                val data =
+                    StatefulResponseHandler(_followActionResponse) {
+                        repository.followAction(FollowActionRequest(accept,profileId))
                     }.handleResponse(
                         context
                     )

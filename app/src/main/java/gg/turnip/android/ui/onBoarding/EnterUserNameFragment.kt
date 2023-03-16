@@ -1,7 +1,6 @@
 package gg.turnip.android.ui.onBoarding
 
 import android.os.Bundle
-
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
@@ -19,7 +18,6 @@ import gg.turnip.android.R
 import gg.turnip.android.util.OnboardingUtils
 import kotlinx.android.synthetic.main.fragment_enter_user_name.*
 import kotlinx.android.synthetic.main.fragment_enter_user_name.view.*
-
 import java.lang.Float.min
 
 class EnterUserNameFragment : Fragment() {
@@ -59,7 +57,6 @@ class EnterUserNameFragment : Fragment() {
             R.string.existing_user_text,
             R.string.existing_user_underline_text
         )
-
     }
 
     override fun onResume() {
@@ -96,7 +93,6 @@ class EnterUserNameFragment : Fragment() {
                 OnboardingUtils.saveUserOnboardedName(enter_username_et.text.toString())
                 findNavController().navigate(R.id.action_enterUserNameFragment_to_enterUserHandleFragment)
         }
-
 //
         enter_username_et.addTextChangedListener(textWatcher)
 

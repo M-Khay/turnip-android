@@ -47,7 +47,7 @@ class ClubSettingsViewModel(val context: Application) : AndroidViewModel(context
 
 
 
-    fun updateClubDetails(clubId: String, context: Context, roomName : String, thumbnail : String?) {
+    fun updateClubDetails(clubId: String, context: Context, roomName : String, thumbnail : String?, private : Boolean?) {
         scope.launch(ApiConstant.context) {
             try {
                 val data =
@@ -58,7 +58,8 @@ class ClubSettingsViewModel(val context: Application) : AndroidViewModel(context
                                 UpdateClubRequestBody(
                                     "Club",
                                     roomName,
-                                    thumbnail
+                                    thumbnail,
+                                    private
                                 )
                             )
                         )
@@ -97,7 +98,6 @@ class ClubSettingsViewModel(val context: Application) : AndroidViewModel(context
             }catch (e :Exception){
                 _imageUploadResult.postValue(false)
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logExceptionWithMessage(e,"API : /api/v1/streams/thumbnails")
-
             }
         }
     }

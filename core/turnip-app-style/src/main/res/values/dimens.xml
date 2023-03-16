@@ -40,10 +40,12 @@
     <dimen name="eighty_eight_dp">88dp</dimen>
     <dimen name="one_hundred_dp">100dp</dimen>
     <dimen name="one_hundred_twenty_dp">120dp</dimen>
+    <dimen name="one_hundred_thirty">130dp</dimen>
     <dimen name="one_hundred_thirty_six">136dp</dimen>
     <dimen name="one_hundred_forty_five">145dp</dimen>
     <dimen name="one_hundred_fifty_eight">158dp</dimen>
     <dimen name="two_hundred_sixteen_dp">216dp</dimen>
+    <dimen name="two_hundred_forty_dp">240dp</dimen>
     <dimen name="two_hundred_ninety_six">296dp</dimen>
     <dimen name="twenty_four_dp">24dp</dimen>
     <dimen name="twenty_dp">20dp</dimen>

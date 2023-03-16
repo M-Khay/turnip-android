@@ -19,7 +19,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-
 import okhttp3.ResponseBody
 import java.io.File
 import kotlin.coroutines.CoroutineContext
@@ -52,7 +51,6 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     private val _userNameAvailabilityResponse: MutableLiveData<StatefulResult<CheckUserHandleResponse>> =
         MutableLiveData()
     val userNameAvailabilityResponse: LiveData<StatefulResult<CheckUserHandleResponse>> get() = _userNameAvailabilityResponse
-
 
     private val _logoutResponse: MutableLiveData<StatefulResult<ResponseBody>> =
         MutableLiveData()

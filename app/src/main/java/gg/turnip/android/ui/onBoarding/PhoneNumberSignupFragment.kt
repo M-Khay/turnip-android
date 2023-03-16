@@ -10,13 +10,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
 import androidx.fragment.app.Fragment
-
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -27,13 +25,11 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.rooms.util.AudioRoomCommonUtils
 import com.turnipstyle.util.TextUtil
-
 import gg.turnip.android.AppApi
 import gg.turnip.android.R
 import gg.turnip.android.ui.onBoarding.bottomsheet.AllCountryListBottomSheet
 import gg.turnip.android.ui.onBoarding.bottomsheet.Country
 import gg.turnip.android.util.OnboardingUtils
-
 import gg.turnip.platform.App
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.network.remote.Failed
@@ -53,7 +49,6 @@ class PhoneNumberSignupFragment : Fragment() {
     var phoneNumberUtil: PhoneNumberUtil? = null
     var userCountry: Country? = null
     val args: PhoneNumberSignupFragmentArgs by navArgs()
-
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
 
@@ -101,7 +96,6 @@ class PhoneNumberSignupFragment : Fragment() {
     }
 
     private fun setupView() {
-
         val isLoggingIn = args?.isLogginIn
         Log.d("IsLoggingIn", "Value : $isLoggingIn")
         if (isLoggingIn == true) {
@@ -125,7 +119,6 @@ class PhoneNumberSignupFragment : Fragment() {
 
     private fun showSignUpView() {
         phone_number_signup_heading.visibility = View.VISIBLE
-
         phone_number_login_heading.visibility = View.GONE
         login_as_different_user_tv.visibility = View.GONE
         login_tv.visibility = View.VISIBLE
@@ -141,7 +134,6 @@ class PhoneNumberSignupFragment : Fragment() {
             requireContext(),
             R.string.existing_user_text,
             R.string.login_text,
-
         )}catch (exception: Exception){
             view?.login_tv?.text = resources.getString(R.string.existing_user_text)
 
@@ -154,7 +146,6 @@ class PhoneNumberSignupFragment : Fragment() {
         phone_number_signup_heading.visibility = View.GONE
         tnc.visibility = View.GONE
         login_tv.visibility = View.GONE
-
         login_as_different_user_tv.visibility = View.VISIBLE
 
 //        phone_number_signup_sub_title.visibility = View.VISIBLE
@@ -167,8 +158,6 @@ class PhoneNumberSignupFragment : Fragment() {
 
         continue_button.text = resources.getString(R.string.get_otp_text)
         iv_phone_number.setBackgroundResource(R.drawable.phone_number_sign_in_image)
-
-
     }
 
     private fun showAddPhoneNumberView() {
@@ -209,7 +198,6 @@ class PhoneNumberSignupFragment : Fragment() {
     }
 
     private fun wireListeners() {
-
         login_as_different_user_tv.setOnClickListener {
             userOnboardingViewModel.logoutUser(requireContext())
         }
@@ -244,7 +232,6 @@ class PhoneNumberSignupFragment : Fragment() {
     }
 
     private fun wireObserver() {
-
         userOnboardingViewModel.logoutResponse.observe(
             viewLifecycleOwner,
             androidx.lifecycle.Observer {
@@ -292,7 +279,6 @@ class PhoneNumberSignupFragment : Fragment() {
                                 userCountry?.countryNameCode?.toUpperCase()
                             )
                         ) == true
-
                 } catch (exception: Exception) {
                     Log.d("NumberParseException", "${exception.message}")
                 }
@@ -314,18 +300,10 @@ class PhoneNumberSignupFragment : Fragment() {
     }
 
     companion object {
-
         val isLogginIn = "isLogginIn"
-        val userName = "userName"
+        const val userName = "userName"
         val profilePictureUrl = "profilePicUrl"
 
-//        @JvmStatic
-//        fun newInstance(isLoggingIn: Boolean): PhoneNumberSignupFragment {
-//            return PhoneNumberSignupFragment().apply {
-//                arguments = Bundle().apply {
-//                    putBoolean(IS_LOGGING_IN, isLoggingIn)
-//                }
-//            }
-//        }
+
     }
 }

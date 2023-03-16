@@ -11,7 +11,6 @@ object TextUtil {
         completeText: Int,
         textToUnderline: Int
     ): SpannableString {
-
         val resultText = SpannableString(context.getString(completeText))
         return try {
             val textToUnderlineSpan = context.getString(textToUnderline)

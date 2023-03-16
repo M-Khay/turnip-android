@@ -288,7 +288,10 @@ object UiUtil {
     fun getTimeElapsedInString(timeStampMillis: Long): String {
         return when (val minutesPassed: Long =
             (System.currentTimeMillis() - timeStampMillis) / 60000) {
-            in 0..59 -> {
+            in  0 .. 0 -> {
+                "Now"
+            }
+            in 1..59 -> {
                 "$minutesPassed m"
             }
             in 60..1440 -> {
@@ -308,6 +311,15 @@ object UiUtil {
             Log.e(TAG, "getStringAsHTML: ", e)
         }
         return text
+    }
+
+    fun setBoldTextToTextView(text: String, text2 : String, textView: TextView){
+        try {
+            setHTMLToTextView("<b>$text</b> $text2", textView)
+        } catch ( e : Exception) {
+            Log.e(TAG, "createBoldStringHTMLText: ", e)
+            setHTMLToTextView( "$text $text2", textView)
+        }
     }
 
     fun setHTMLToTextView(text: String?, textView: TextView) {

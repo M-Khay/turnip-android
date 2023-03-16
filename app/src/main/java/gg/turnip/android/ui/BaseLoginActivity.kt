@@ -16,6 +16,7 @@ import gg.turnip.auth.util.Constants.FEATURE_REGISTRATION
 import gg.turnip.auth.util.Constants.FEATURE_ROOMS
 import gg.turnip.auth.util.Constants.FEATURE_STREAMER
 import gg.turnip.auth.util.Constants.FEATURE_ZAPS
+import gg.turnip.auth.util.UserUtil
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
@@ -23,7 +24,6 @@ import gg.turnip.streamer.ui.streamSetup.gameSelect.FeatureFlags
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
-
 
 open class BaseLoginActivity : AppCompatActivity() {
     val viewModel: HomeViewModel by viewModels()
@@ -46,7 +46,6 @@ open class BaseLoginActivity : AppCompatActivity() {
             }
         }
     }
-
 
     private fun onFBAccessToken(token: String, createAccountIfNotExist: Boolean = true) {
         viewModel.syncFBAccessToken(token, createAccountIfNotExist, this)
@@ -81,6 +80,7 @@ open class BaseLoginActivity : AppCompatActivity() {
         Prefs.putString(Constants.FIREBASE_AUTH, userData.firebaseToken)
         storeKYCData(userData)
         saveFeatureFlags(userData.featureFlags)
+        saveContactListSyncInfo(userData.contactList)
         AuthPrefsUtil.saveClubsList(userData.clubs)
         // by default use first club in list as primary club.
         if (AuthPrefsUtil.getPrimaryClubId().isEmpty()) {
@@ -102,6 +102,11 @@ open class BaseLoginActivity : AppCompatActivity() {
 
             viewModel.updateOnMeDataSaved(true)
         }
+    }
+
+    private fun saveContactListSyncInfo(contactList: String?) {
+        // default value for contact list sharing preference is OPTIONAL
+        UserUtil.saveUserContactListSharingPreference(contactList?:UserUtil.ContactListSharingPreference.OPTIONAL.value)
     }
 
     fun saveFeatureFlags(featureFlags: FeatureFlags?) {

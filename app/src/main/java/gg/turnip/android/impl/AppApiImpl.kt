@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.Intent
 import androidx.core.content.ContextCompat.startActivity
 import gg.turnip.android.AppApi
-
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.home.HomeActivityAdapter
 import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity

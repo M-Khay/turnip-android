@@ -102,7 +102,6 @@ object UserUtil {
                     }
                 }
             }
-
         }
     }
 
@@ -128,6 +127,7 @@ object UserUtil {
     fun getUserCountryNameCode(): String {
         return Prefs.getString(Constants.USER_COUNTRY_NAME_CODE, USER_DAFULT_COUNTRY_NAME_CODE)?:USER_DAFULT_COUNTRY_NAME_CODE
     }
+
 
 }
 

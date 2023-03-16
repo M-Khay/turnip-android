@@ -17,7 +17,6 @@ import gg.turnip.android.network.data.UserLocationFromIPResponse
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResponseHandlerWithLiveEvent
 import gg.turnip.streamer.network.remote.StatefulResult
-
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.auth.util.UserUtil
 import kotlinx.coroutines.*
@@ -35,7 +34,7 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
         MutableLiveData()
     val zapResponse: MutableLiveData<StatefulResult<EditFeatureResponse>> = _zapResponse
     val syncFirebaseToken: MutableLiveData<StatefulResult<ResponseBody>> = MutableLiveData()
-    val _meResponse: MutableLiveData<StatefulResult<LiveEvent<MeResponse>>> = MutableLiveData()
+     val _meResponse: MutableLiveData<StatefulResult<LiveEvent<MeResponse>>> = MutableLiveData()
     val meResponse: LiveData<StatefulResult<LiveEvent<MeResponse>>> get() = _meResponse
     var meDataSaved = MutableLiveData<Boolean?>()
 
@@ -46,7 +45,7 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
     ) {
         scope.launch(ApiConstant.context) {
             StatefulResponseHandlerWithLiveEvent(_meResponse) {
-                repository.googleAuth(GoogleAuthParam(token), createAccountIfNotExist)
+                repository.googleAuth(GoogleAuthParam(token),createAccountIfNotExist)
             }.handleResponse(activity)
         }
     }
@@ -58,7 +57,7 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
     ) {
         scope.launch(ApiConstant.context) {
             StatefulResponseHandlerWithLiveEvent(_meResponse) {
-                repository.facebookAuth(FacebookAuthParam(token), createAccountIfNotExist)
+                repository.facebookAuth(FacebookAuthParam(token),createAccountIfNotExist)
             }.handleResponse(activity)
         }
     }
@@ -76,6 +75,15 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
         meDataSaved.postValue(saved)
 
     }
+
+    /*
+    fun updateZapEnabled(activity: Activity) {
+        scope.launch(ApiConstant.context) {
+            StatefulResponseHandler(_zapResponse) {
+                homeRepository.enabledFeature(EditFeatureRequest(true))
+            }.handleResponse(activity)
+        }
+    }*/
 
     fun getMeData(accessToken: String, context: Context) {
         scope.launch(ApiConstant.context) {

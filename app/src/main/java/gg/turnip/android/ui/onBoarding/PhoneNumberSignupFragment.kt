@@ -128,7 +128,6 @@ class PhoneNumberSignupFragment : Fragment() {
         val tncTextView = view?.findViewById<TextView>(R.id.tnc)
         tncTextView?.movementMethod = LinkMovementMethod.getInstance();
         tncTextView?.setLinkTextColor(resources.getColor(gg.turnip.auth.R.color.turnipGreyBlack))
-
         try{
         view?.login_tv?.text = TextUtil.getUnderLinedText(
             requireContext(),
@@ -304,6 +303,13 @@ class PhoneNumberSignupFragment : Fragment() {
         const val userName = "userName"
         val profilePictureUrl = "profilePicUrl"
 
-
+//        @JvmStatic
+//        fun newInstance(isLoggingIn: Boolean): PhoneNumberSignupFragment {
+//            return PhoneNumberSignupFragment().apply {
+//                arguments = Bundle().apply {
+//                    putBoolean(IS_LOGGING_IN, isLoggingIn)
+//                }
+//            }
+//        }
     }
 }

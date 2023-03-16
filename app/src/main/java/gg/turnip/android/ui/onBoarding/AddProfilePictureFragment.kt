@@ -38,7 +38,6 @@ import java.io.File
 import kotlin.random.Random
 
 class AddProfilePictureFragment : Fragment() {
-
     val editUserDetailsViewModel: EditUserDetailsViewModel by viewModels()
 
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
@@ -69,7 +68,6 @@ class AddProfilePictureFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
         val callback: OnBackPressedCallback =
             object : OnBackPressedCallback(true /* enabled by default */) {
                 override fun handleOnBackPressed() {
@@ -114,7 +112,6 @@ class AddProfilePictureFragment : Fragment() {
         progress_bar_continer.setOnClickListener {
             // do Nothing.
         }
-
 
         back_button.setOnClickListener {
             onBackPressed()

@@ -146,7 +146,6 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
             }
         }
     }
-
     fun logoutUser(context:Context) {
         scope.launch {
             StatefulResponseHandler(_logoutResponse) {

@@ -2,7 +2,7 @@ package gg.turnip.streamer.network.remote
 
 import android.content.Context
 import com.facebook.stetho.okhttp3.StethoInterceptor
-import com.readystatesoftware.chuck.ChuckInterceptor
+//import com.readystatesoftware.chuck.ChuckInterceptor
 import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.network.data.*
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatReplyOverlayModel
@@ -69,7 +69,7 @@ class ApiClient(context: Context) {
                     })
                 if (BuildConfig.DEBUG) {
                     addInterceptor(interceptor)
-                    addInterceptor(ChuckInterceptor(context))
+//                    addInterceptor(ChuckInterceptor(context))
                     addNetworkInterceptor(StethoInterceptor())
                 }
 //                addInterceptor(ConnectivityAwareClient(context))

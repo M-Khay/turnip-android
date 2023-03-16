@@ -15,6 +15,8 @@ import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
 import com.google.gson.Gson
+import com.rooms.network.remote.data.ContactListSharingPreference
+import com.rooms.network.remote.data.ContactListSharingPreference.SYNCED
 import com.rooms.ui.views.listeners.TurnipSingleClickListener
 import gg.turnip.android.R
 import gg.turnip.android.network.data.onboarding.DefaultProfileImageList
@@ -95,19 +97,26 @@ class AddProfilePictureFragment : Fragment() {
         continue_button.setOnClickListener(object : TurnipSingleClickListener() {
             override fun performClick(v: View?) {
                 continue_button.isEnabled = false
+//                when(OnboardingUtils.getUserContactListSharingPreference()){
+//                    SYNCED ->{
                 userOnboardingViewModel.onboardUser(requireContext())
+//                    }
+//                    else->{
+//                        findNavController().navigate(AddProfilePictureFragmentDirections.actionAddProfilePictureFragmentToSyncContactListFragment())
+//                    }
+//                }
             }
         })
 
-        select_picture_container.setOnClickListener{
+        select_picture_container.setOnClickListener {
             onGalleryIconClicked()
         }
-        progress_bar_continer.setOnClickListener{
+        progress_bar_continer.setOnClickListener {
             // do Nothing.
         }
 
-        back_button.setOnClickListener{
-           onBackPressed()
+        back_button.setOnClickListener {
+            onBackPressed()
         }
     }
 
@@ -163,7 +172,10 @@ class AddProfilePictureFragment : Fragment() {
                 userOnboardingViewModel.userselectedImage = true
                 add_profile_picture_backgorund.setImageResource(R.drawable.added_profile_picture_background_image)
                 add_profile_picture_backgorund_2.setImageResource(R.drawable.added_profile_picture_background_image_2)
-                add_profile_picture_title.text = resources.getString(R.string.added_profile_picture_title,userOnboardingViewModel.enteredProfileHandle)
+                add_profile_picture_title.text = resources.getString(
+                    R.string.added_profile_picture_title,
+                    userOnboardingViewModel.enteredProfileHandle
+                )
                 add_profile_picture_heading.visibility = View.INVISIBLE
                 add_picture_footer.visibility = View.INVISIBLE
             } else {
@@ -193,7 +205,10 @@ class AddProfilePictureFragment : Fragment() {
         if (userOnboardingViewModel.userselectedImage) {
             add_profile_picture_backgorund.setImageResource(R.drawable.added_profile_picture_background_image)
             add_profile_picture_backgorund_2.setImageResource(R.drawable.added_profile_picture_background_image_2)
-            add_profile_picture_title.text = resources.getString(R.string.added_profile_picture_title,userOnboardingViewModel.enteredProfileHandle)
+            add_profile_picture_title.text = resources.getString(
+                R.string.added_profile_picture_title,
+                userOnboardingViewModel.enteredProfileHandle
+            )
             add_profile_picture_heading.visibility = View.INVISIBLE
             add_picture_footer.visibility = View.GONE
         } else {
@@ -259,6 +274,7 @@ class AddProfilePictureFragment : Fragment() {
         progress_bar_continer.visibility = View.GONE
 
     }
+
     private fun initiateLogin(isLoggingIn: Boolean) {
         gg.turnip.android.ui.bottomsheet.SignInDialogFragment(requireActivity()).showDialog(false)
     }

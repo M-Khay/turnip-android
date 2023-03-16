@@ -7,14 +7,24 @@
     android:padding="@dimen/sixteen_dp"
     tools:context="com.rooms.ui.profile.search.ProfileSearchFragment">
 
+    <include
+        android:id="@+id/syncContactHearder"
+        android:layout_height="wrap_content"
+        android:layout_width="match_parent"
+        layout="@layout/sync_contact_header_view"
+        />
+
+
+
     <TextView
         android:id="@+id/searchHeader"
         style="@style/RubikMedium16spWhite"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:visibility="gone"
+        android:layout_marginTop="@dimen/sixteen_dp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toBottomOf="@id/syncContactHearder" />
 
 <!--    <TextView-->
 <!--        android:id="@+id/clearRecentSearch"-->
@@ -122,7 +132,7 @@
         app:layout_constraintBottom_toTopOf="@id/bottomSearchView"
         android:layout_height="0dp"
 
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/syncContactHearder"
         android:layout_width="match_parent"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

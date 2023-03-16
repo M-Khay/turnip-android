@@ -4,6 +4,7 @@ import androidx.annotation.Keep
 import gg.turnip.auth.network.data.MyClubInfo
 import gg.turnip.auth.util.Constants
 import gg.turnip.auth.util.Prefs
+import gg.turnip.auth.util.UserUtil
 import gg.turnip.streamer.ui.streamSetup.gameSelect.FeatureFlags
 
 @Keep
@@ -37,7 +38,7 @@ data class MeData(
     val phoneNumberRequired:Boolean,
     var onboarded:Boolean,
     val name:String,
-    val contactList:String
+    val contactList:String?
 
 )
 
@@ -92,34 +93,4 @@ data class Statistics(
     val videoCount: Int? = null,
     val viewCount: Int? = null
 )
-
-@Keep
-enum class ContactListSharingPreference(val value : String){
-    MANDATORY("mandatory"),
-    SYNCED("synced"),
-    OPTIONAL("optional");
-
-    companion object{
-
-    fun getUserContactListSharingPreference(contactList: String): ContactListSharingPreference {
-        return when (contactList) {
-            MANDATORY.value -> {
-                MANDATORY
-            }
-            OPTIONAL.value -> {
-                OPTIONAL
-            }
-            SYNCED.value -> {
-                SYNCED
-            }
-            else -> {
-                OPTIONAL
-            }
-        }
-    }
-
-    }
-
-
-}
 

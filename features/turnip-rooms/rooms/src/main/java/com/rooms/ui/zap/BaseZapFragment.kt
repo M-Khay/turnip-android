@@ -239,8 +239,6 @@ open class BaseZapFragment : BaseNavFragment() {
         }
     }
 
-    private fun getPermissionsNeededForCreate() = listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.CAMERA)
-
     open fun onZapUploaded(postedZap : ZapDetails) {
         //define in the respective class
     }

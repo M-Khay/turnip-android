@@ -16,7 +16,6 @@ import androidx.core.os.ConfigurationCompat
 import androidx.fragment.app.commit
 import androidx.lifecycle.Observer
 import androidx.viewpager2.widget.ViewPager2
-import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.android.gms.tasks.OnFailureListener
@@ -37,7 +36,7 @@ import gg.turnip.android.network.data.EditFeatureResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.ui.BaseLoginActivity
 import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
-import gg.turnip.android.ui.onBoarding.FollowUserRecommendationFragment
+import gg.turnip.android.ui.onBoarding.followrecommendation.FollowUserRecommendationFragment
 import gg.turnip.android.ui.onBoarding.SyncContactListFragment
 import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
 import gg.turnip.android.ui.onBoarding.dialogbox.MandatorySyncContactsFragment
@@ -144,8 +143,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity ,
         }
         syncFirebaseToken()
         setupView()
-        showSyncContactListPage(ContactListSharingPreference.MANDATORY)
-
     }
 
 
@@ -376,6 +373,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity ,
                         meData.data.profilePicUrl, meData.data.name
                     )
                     syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
+                    showRecommendationPage(UserUtil.getUserContactListSharingPreference())
                     App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
                     App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
                     updateUserIdOnMixpanel()
@@ -436,6 +434,14 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity ,
         }else{
             // Android version below M we don't need runtime permission
             startContactSyncWorker()
+        }
+    }
+
+    private fun showRecommendationPage(contactList: ContactListSharingPreference){
+        // if user has already synced contacts but not yet finished
+        // following users from recommendation page, show this page
+        if( OnboardingUtils.hasCompletedMandatoryFollowingFromRecommendation().not() && contactList == ContactListSharingPreference.SYNCED) {
+            showRecommendationsPage()
         }
     }
 
@@ -690,8 +696,8 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity ,
         AnalyticsApiImpl.setMixPanelUserPropertyOnce(userProperties)
     }
 
-
     override fun showRecommendationsPage() {
+        sync_contact_fragment_view.visibility = View.VISIBLE
         supportFragmentManager.commit {
             replace(R.id.sync_contact_fragment_view, FollowUserRecommendationFragment())
         }

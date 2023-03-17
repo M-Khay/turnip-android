@@ -86,33 +86,30 @@ class ContactSyncWorker(
                 }
             }
             postUploadStatus(30)
-             StatefulResponseHandler(_contactList){
-                 apiClient.syncUserContacts(SyncUserContactRequest(nameList))
-             }.handleResponse(appContext)
-            Log.d(TAG,"result from api: ${result.toString()}")
+            StatefulResponseHandler(_contactList) {
+                apiClient.syncUserContacts(SyncUserContactRequest(nameList))
+            }.handleResponse(appContext)
+            Log.d(TAG, "result from api: ${result.toString()}")
             postUploadStatus(90)
 
         }
         cur?.close()
-        when(_contactList.value){
-           is Success<ResponseBody> ->{
-               Result.success( workDataOf(ARG_PROGRESS to 100))
-           }
-            is Loading->{
-
+        return when (_contactList.value) {
+            is Success<ResponseBody> -> {
+                Result.success(workDataOf(ARG_PROGRESS to 100))
             }
-            is Failed->{
+            is Failed -> {
                 Result.failure()
             }
-            else ->{
-
+            else -> {
+                Result.failure()
             }
         }
-        return if (result != null) {
-            Result.success( workDataOf(ARG_PROGRESS to 200))
-        } else {
-            Result.failure()
-        }
+//        return if (result != null) {
+//            Result.success( workDataOf(ARG_PROGRESS to 200))
+//        } else {
+//            Result.failure()
+//        }
     }
 
 
@@ -145,9 +142,9 @@ class ContactSyncWorker(
         const val ARG_PROGRESS = "Progress"
         const val WORK_ID = "work_"
         const val ARG_WORK_TYPE = "work_type"
-        const val CONTACT_SYNC_FOR_RECOMMENDATION="contact_sync_for_recommendation"
+        const val CONTACT_SYNC_FOR_RECOMMENDATION = "contact_sync_for_recommendation"
 
-        fun buildRequest(tag:String):OneTimeWorkRequest{
+        fun buildRequest(tag: String): OneTimeWorkRequest {
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build()

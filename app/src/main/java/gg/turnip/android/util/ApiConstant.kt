@@ -16,6 +16,7 @@ object ApiConstant {
     const val GET_UPLOAD_URL = "/api/v1/uploadUrl"
     const val PRE_BOARD = "/api/v1/settings/pre-board"
     const val LOGOUT = "/api/v1/users/logout"
+    const val FOLLOW_PROFILE_RECOMMENDATION = "/api/v1/clubs/recommended/profiles"
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()

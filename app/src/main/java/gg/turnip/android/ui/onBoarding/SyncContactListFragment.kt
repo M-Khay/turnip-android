@@ -114,7 +114,7 @@ class SyncContactListFragment : Fragment() {
     }
 
     private fun dontSyncContactAndRemoveFragment() {
-        // since we don't "Maybe later"  option for mandatory user.
+        // since we don't show "Maybe later" option for mandatory user.
             if(contactList != MANDATORY && activity is SyncContactFragmentListListener){
                 (activity as SyncContactFragmentListListener).removeSyncContactsPage()
             }
@@ -185,10 +185,8 @@ class SyncContactListFragment : Fragment() {
     fun startContactSyncWorker() {
         val workManager = WorkManager.getInstance(requireContext())
         val workRequest = ContactSyncWorker.buildRequest(CONTACT_SYNC_FOR_RECOMMENDATION)
-
         workManager.enqueue(workRequest)
     }
-
 
     override fun onDestroy() {
         super.onDestroy()

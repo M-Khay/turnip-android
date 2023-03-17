@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:background="@color/turnipMainBlack"
 
-    tools:context=".ui.onBoarding.FollowUserRecommendationFragment">
+    tools:context=".ui.onBoarding.followrecommendation.FollowUserRecommendationFragment">
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/recommendation_title"

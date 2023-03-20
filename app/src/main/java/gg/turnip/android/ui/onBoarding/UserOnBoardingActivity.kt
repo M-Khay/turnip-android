@@ -52,7 +52,6 @@ class UserOnBoardingActivity : BaseLoginActivity() {
 
     override fun onStart() {
         super.onStart()
-
     }
 
     override fun onResume() {

@@ -4,9 +4,11 @@ import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.view.View
 import android.view.Window
 import android.widget.ImageView
 import android.widget.TextView
+import com.rooms.ui.views.listeners.TurnipSingleClickListener
 import gg.turnip.android.R
 import gg.turnip.android.network.data.onboarding.OTPErrorResponseCode
 
@@ -16,7 +18,6 @@ class OTPErrorStateDialog(val context: Context) {
     interface OTPErrorBoxPositiveButtonListener {
         fun onOkayButtonClicked()
     }
-
 
     fun showDialog(phoneNumber:String, otpErrorResponseCode: OTPErrorResponseCode,otpErrorBoxPositiveButtonListener: OTPErrorBoxPositiveButtonListener? = null) {
         val dialog = Dialog(context)
@@ -31,10 +32,13 @@ class OTPErrorStateDialog(val context: Context) {
         errorImage.setImageResource(errorTitleImageId)
         errorTitle.text = errorTitleText
         val cta = dialog.findViewById(R.id.otp_error_cta) as TextView
-        cta.setOnClickListener {
-            otpErrorBoxPositiveButtonListener?.onOkayButtonClicked()
-            dialog.dismiss()
-        }
+        cta.setOnClickListener(object : TurnipSingleClickListener() {
+            override fun performClick(v: View?) {
+                otpErrorBoxPositiveButtonListener?.onOkayButtonClicked()
+                dialog.dismiss()
+            }
+
+        })
         dialog.show()
     }
 

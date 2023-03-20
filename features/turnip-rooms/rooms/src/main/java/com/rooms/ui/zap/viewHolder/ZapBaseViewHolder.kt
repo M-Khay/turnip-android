@@ -21,6 +21,7 @@ abstract class ZapBaseViewHolder(viewDataBinding: ViewDataBinding) :
     abstract fun showAllReactionsList(zapReactionClickListener: OnItemClickListener<String>)
     abstract fun playReactionAnimation(reactionId: String,view:View,reactionPosition:Int)
     abstract fun setEmojiReaction(
+        isReactionsDisabled:Boolean,
         reactionList: ZapReactions,
         zapReactionClickListener: OnItemClickListener<String>,
         zapReactionLongClickListener: OnItemLongClickListener<String>,

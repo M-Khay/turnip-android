@@ -23,8 +23,7 @@
         android:id="@+id/notification"
         app:showAsAction="always"
         android:visible="false"
-
-        android:icon="@drawable/bottom_navigation_notification_icon_inactive"
+        android:icon="@drawable/bottom_navigation_notification_read_selector"
         android:title="@string/notification_text" />
 
     <item

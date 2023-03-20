@@ -9,6 +9,7 @@ import com.turnipstyle.util.RandomUtils.getDeviceLocale
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
 import gg.turnip.android.network.data.SyncFCMTokenRequest
+import gg.turnip.android.network.data.SyncUserContactRequest
 import gg.turnip.android.network.data.onboarding.OnboardUserRequest
 import gg.turnip.android.network.data.onboarding.OtpRequest
 import gg.turnip.android.network.data.onboarding.VerifyOtpRequest
@@ -99,7 +100,7 @@ class ApiClient(context: Context) {
 
     suspend fun syncFCMToken(fcmTokenRequest: SyncFCMTokenRequest) = apiService.syncFCMToken(fcmTokenRequest)
     suspend fun enabledFeature(request: EditFeatureRequest) = apiService.enabledFeature(request)
-
+    suspend fun syncUserContacts(request: SyncUserContactRequest) = apiService.syncContacts(request)
     suspend fun generateOtpRequest(request:OtpRequest) = apiService.generateOtpRequest(request)
     suspend fun resendOtpRequest(request:OtpRequest) = apiService.resendOtpRequest(request)
     suspend fun verifyOtp(verifyOtpRequest: VerifyOtpRequest) = apiService.verifyOtp(verifyOtpRequest)
@@ -112,7 +113,6 @@ class ApiClient(context: Context) {
 //        val body = MultipartBody.Part.createFormData("turnip_overlay",file.name,requestFile)
         return apiService.uploadImage(url, requestFile)
     }
-
     suspend fun logoutUser() = apiService.logoutUser()
 
 }

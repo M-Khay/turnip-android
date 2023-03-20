@@ -21,6 +21,7 @@ import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.auth.util.UserUtil
 import kotlinx.coroutines.*
 import okhttp3.ResponseBody
+import java.lang.Exception
 import kotlin.coroutines.CoroutineContext
 
 class HomeViewModel(val app: Application) : AndroidViewModel(app) {
@@ -37,7 +38,11 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
     val meResponse: LiveData<StatefulResult<LiveEvent<MeResponse>>> get() = _meResponse
     var meDataSaved = MutableLiveData<Boolean?>()
 
-    fun syncGoogleAccessToken(token: String,createAccountIfNotExist: Boolean = true , activity: Activity) {
+    fun syncGoogleAccessToken(
+        token: String,
+        createAccountIfNotExist: Boolean = true,
+        activity: Activity
+    ) {
         scope.launch(ApiConstant.context) {
             StatefulResponseHandlerWithLiveEvent(_meResponse) {
                 repository.googleAuth(GoogleAuthParam(token),createAccountIfNotExist)
@@ -45,7 +50,11 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun syncFBAccessToken(token: String,createAccountIfNotExist: Boolean  = true, activity: Activity) {
+    fun syncFBAccessToken(
+        token: String,
+        createAccountIfNotExist: Boolean = true,
+        activity: Activity
+    ) {
         scope.launch(ApiConstant.context) {
             StatefulResponseHandlerWithLiveEvent(_meResponse) {
                 repository.facebookAuth(FacebookAuthParam(token),createAccountIfNotExist)
@@ -61,7 +70,6 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
 
         }
     }
-
 
     fun updateOnMeDataSaved(saved: Boolean) {
         meDataSaved.postValue(saved)
@@ -84,6 +92,5 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
             }.handleResponse(context)
         }
     }
-
 
 }

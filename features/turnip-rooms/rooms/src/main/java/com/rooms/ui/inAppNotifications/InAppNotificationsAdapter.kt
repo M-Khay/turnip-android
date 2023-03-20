@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.RelativeLayout
 import android.widget.TextView
+import androidx.annotation.Keep
 import androidx.core.content.res.ResourcesCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
@@ -15,14 +16,15 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
-import com.rooms.network.data.notificaton.InAppNotificationItem
-import com.rooms.network.data.notificaton.NotificationType
+import com.rooms.network.data.clubdetail.FollowState
+import com.rooms.network.data.notificaton.*
 import com.rooms.ui.main.BaseViewHolder
 import com.turnipstyle.UiUtil
 import com.turnipstyle.UiUtil.setHTMLToTextView
-import gg.turnip.streamer.utils.RandomUtils
 import gg.turnip.streamer.utils.RandomUtils.dpToPx
-import kotlinx.android.synthetic.main.fragment_club_details.*
+import kotlinx.android.synthetic.main.item_follow_notification.view.*
+import kotlinx.android.synthetic.main.item_follow_request_group.view.*
+import kotlinx.android.synthetic.main.item_follow_request_group.view.user_image
 
 class InAppNotificationsAdapter(val context: Context, var list : MutableList<NotificationListItem> ,
                                 val itemClickListener : OnNotificationClickListener
@@ -30,9 +32,13 @@ class InAppNotificationsAdapter(val context: Context, var list : MutableList<Not
     RecyclerView.Adapter<BaseViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
-        return if (viewType == NotificationItemType.BANNER_ITEM.type) {
+        return if (viewType == NotificationItemType.FOLLOW_REQUEST_GROUP.type) {
+            FollowRequestGroupViewHolder(LayoutInflater.from(context).inflate(R.layout.item_follow_request_group,parent,false),context,itemClickListener)
+        } else if (viewType == NotificationItemType.BANNER_ITEM.type) {
             BannerNotificationViewHolder(LayoutInflater.from(context).inflate(R.layout.item_banner_view,parent,false), context)
         } else if (viewType == NotificationItemType.FOLLOW_ITEM.type) {
+            FollowNotificationViewHolder(LayoutInflater.from(context).inflate(R.layout.item_follow_notification,parent,false), context,itemClickListener)
+        } else if (viewType == NotificationItemType.FOLLOW_REQUEST.type) {
             FollowNotificationViewHolder(LayoutInflater.from(context).inflate(R.layout.item_follow_notification,parent,false), context,itemClickListener)
         } else {
             ZapNotificationViewHolder(LayoutInflater.from(context).inflate(R.layout.item_inapp_notification,parent,false), context, itemClickListener)
@@ -50,7 +56,7 @@ class InAppNotificationsAdapter(val context: Context, var list : MutableList<Not
 
     fun onListUpdated(data: List<InAppNotificationItem>) {
         data.forEach { item ->
-            if (item.type == NotificationType.FOLLOW.type) {
+            if (item.type == NotificationType.FOLLOW.type || item.type == NotificationType.FOLLOW_REQUEST.type) {
                 val index = list.indexOfFirst { item.id == (it.data as? InAppNotificationItem)?.id}
                 if (index > -1) {
                     list[index].data = item
@@ -61,7 +67,9 @@ class InAppNotificationsAdapter(val context: Context, var list : MutableList<Not
     }
 
     fun onListFetched(data: MutableList<NotificationListItem>) {
+        val requestItem = if (list.isNotEmpty() && list[0].itemType == NotificationItemType.FOLLOW_REQUEST_GROUP) list[0] else null
         list.clear()
+        requestItem?.let { list.add(it) }
         list.addAll(data)
         notifyDataSetChanged()
     }
@@ -69,37 +77,73 @@ class InAppNotificationsAdapter(val context: Context, var list : MutableList<Not
     override fun getItemCount(): Int {
         return list.size
     }
+
+    fun onFollowRequestFetched(data: FollowRequestsResponse) {
+         if (list.isNotEmpty() && list[0].itemType == NotificationItemType.FOLLOW_REQUEST_GROUP) {
+             list[0] = NotificationListItem(NotificationItemType.FOLLOW_REQUEST_GROUP, data.data)
+             notifyItemChanged(0)
+        } else {
+             list.add(0, NotificationListItem(NotificationItemType.FOLLOW_REQUEST_GROUP, data.data))
+             notifyDataSetChanged()
+        }
+    }
+
+    fun addAllFollowRequests(data: FollowRequests) {
+        list.clear()
+        data.requests.forEach {
+            list.add(NotificationListItem(NotificationItemType.FOLLOW_REQUEST,it))
+        }
+        notifyDataSetChanged()
+    }
 }
 
+@Keep
 enum class NotificationItemType(val type : Int){
-    BANNER_ITEM(0),
+    BANNER_ITEM(0,),
     FOLLOW_ITEM(1),
-    ZAP_ITEM(2)
+    ZAP_ITEM(2),
+    FOLLOW_REQUEST_GROUP(3),
+    FOLLOW_REQUEST(4)
 }
 
 abstract class BaseNotificationViewHolder(itemView: View, var context: Context) : BaseViewHolder(itemView) {
 
+    fun createProfileUrlList(profileList: List<ProfileInfo>): MutableList<String> {
+        val list : MutableList<String> = mutableListOf()
+        profileList.forEach {
+            list.add(it.profilePic)
+        }
+        return list
+    }
+
+    fun createProfileUrls(profileList: List<FollowRequestItem>): MutableList<String> {
+        val list : MutableList<String> = mutableListOf()
+        profileList.forEach {
+            list.add(it.followerProfilePic)
+        }
+        return list
+    }
 
     fun setProfileForPeople(
-        data: InAppNotificationItem,
+        profileList: List<String>,
         singleImageView: ImageView,
         container: RelativeLayout
     ) {
-        if (data.profileList.size == 1) {
+        if (profileList.size == 1) {
             singleImageView.visibility = View.VISIBLE
             container.visibility = View.GONE
-            setProfileImage(data.profileList[0].profilePic, singleImageView)
-        } else if (data.profileList.size == 2) {
+            setProfileImage(profileList[0], singleImageView)
+        } else if (profileList.size == 2) {
             container.removeAllViews()
-            container.addView(getSplitScreenProfileIV(data.profileList[1].profilePic, false))
-            container.addView(getSplitScreenProfileIV(data.profileList[0].profilePic, true))
+            container.addView(getSplitScreenProfileIV(profileList[1], false))
+            container.addView(getSplitScreenProfileIV(profileList[0], true))
             singleImageView.visibility = View.GONE
             container.visibility = View.VISIBLE
-        } else if (data.profileList.size >= 3) {
+        } else if (profileList.size >= 3) {
             container.removeAllViews()
-            container.addView(getSplitScreenProfileIV(data.profileList[0].profilePic, true))
-            container.addView(getEndAlignProfileIV(data.profileList[1].profilePic, true))
-            container.addView(getEndAlignProfileIV(data.profileList[2].profilePic, false))
+            container.addView(getSplitScreenProfileIV(profileList[0], true))
+            container.addView(getEndAlignProfileIV(profileList[1], true))
+            container.addView(getEndAlignProfileIV(profileList[2], false))
             singleImageView.visibility = View.GONE
             container.visibility = View.VISIBLE
         }
@@ -158,7 +202,7 @@ class ZapNotificationViewHolder(
             val singleImageView = itemView.findViewById<ImageView>(R.id.user_image)
             val container = itemView.findViewById<RelativeLayout>(R.id.profiles_collage)
 
-            setProfileForPeople(data, singleImageView, container)
+            setProfileForPeople(createProfileUrlList(data.profileList), singleImageView, container)
 
             val zapIV = itemView.findViewById<ImageView>(R.id.zap_image)
 
@@ -187,7 +231,7 @@ class ZapNotificationViewHolder(
 class FollowNotificationViewHolder(
     val itemView: View,
     context: Context,
-    val itemClickListener: OnNotificationClickListener
+    private val itemClickListener: OnNotificationClickListener
 ) : BaseNotificationViewHolder(itemView,context) {
 
     override fun bind(data: Any?) {
@@ -213,21 +257,78 @@ class FollowNotificationViewHolder(
 
             val followBtn = itemView.findViewById<TextView>(R.id.follow_btn)
 
+            val isFollowRequest = data.type == NotificationType.FOLLOW_REQUEST.type
+
+            updateFollowButton( followBtn, profile, isFollowRequest)
+
             followBtn.setOnClickListener {
-                itemClickListener.followUser(profile.profileId,profile.followed.not())
+
+                if (profile.accepted.not() && isFollowRequest) {
+                    profile.accepted = true
+                    itemClickListener.confirmFollowRequest(profile.profileId)
+                } else if (profile.myFollowState == FollowState.FOLLOWING.state || profile.myFollowState == FollowState.REQUESTED.state) {
+                    profile.myFollowState = FollowState.NOT_FOLLOWING.state
+                    itemClickListener.followUser(profile.profileId, false)
+                } else if (profile.myFollowState == FollowState.NOT_FOLLOWING.state) {
+                    if(profile.private) {
+                        profile.myFollowState = FollowState.REQUESTED.state
+                    } else {
+                        profile.myFollowState = FollowState.FOLLOWING.state
+                    }
+                    itemClickListener.followUser(profile.profileId, true)
+                }
+                updateFollowButton( followBtn, profile, isFollowRequest)
             }
 
-            if (profile.followed) {
-                followBtn.setTextColor(context.resources.getColor(R.color.turnipWhite))
-                followBtn.text = context.getText(R.string.following)
-                followBtn.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_rounded_corner_gray_black_14dp,null)
-            } else {
-                followBtn.setTextColor(context.resources.getColor(R.color.turnipGreyDarkest))
-                followBtn.text = context.getText(R.string.follow_back )
-                followBtn.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_rounded_corner_white_14dp,null)
+
+
+            itemView.delete_request.setOnClickListener {
+                itemClickListener.deleteFollowRequest(profile.profileId)
             }
+
             itemView.findViewById<TextView>(R.id.time_passed).text = UiUtil.getTimeElapsedInString(data.timestamp)
+        }
+    }
 
+    private fun updateFollowButton(
+        followBtn: TextView,
+        profile: ProfileInfo,
+        isFollowRequest: Boolean
+    ) {
+        itemView.delete_request.visibility = View.GONE
+        if (profile.accepted.not() && isFollowRequest) {
+            itemView.delete_request.visibility = View.VISIBLE
+            followBtn.setTextColor(context.resources.getColor(R.color.turnipGreyDarkest))
+            followBtn.text = context.getText(R.string.confirm)
+            followBtn.background = ResourcesCompat.getDrawable(
+                context.resources,
+                R.drawable.background_rounded_corner_white_14dp,
+                null
+            )
+        } else if (profile.myFollowState == FollowState.FOLLOWING.state) {
+            followBtn.setTextColor(context.resources.getColor(R.color.turnipWhite))
+            followBtn.text = context.getText(R.string.following)
+            followBtn.background = ResourcesCompat.getDrawable(
+                context.resources,
+                R.drawable.background_rounded_corner_gray_black_14dp,
+                null
+            )
+        } else if (profile.myFollowState == FollowState.REQUESTED.state ) {
+            followBtn.setTextColor(context.resources.getColor(R.color.turnipWhite))
+            followBtn.text = context.getText(R.string.requested)
+            followBtn.background = ResourcesCompat.getDrawable(
+                context.resources,
+                R.drawable.background_rounded_corner_gray_black_14dp,
+                null
+            )
+        } else {
+            followBtn.setTextColor(context.resources.getColor(R.color.turnipGreyDarkest))
+            followBtn.text = context.getText(R.string.follow_back)
+            followBtn.background = ResourcesCompat.getDrawable(
+                context.resources,
+                R.drawable.background_rounded_corner_white_14dp,
+                null
+            )
         }
     }
 }
@@ -241,13 +342,42 @@ class BannerNotificationViewHolder(val itemView : View, val context: Context) : 
     }
 }
 
+class FollowRequestGroupViewHolder(
+    val itemView: View,
+    context: Context,
+    val itemClickListener: OnNotificationClickListener?
+) : BaseNotificationViewHolder(itemView,context) {
+
+    override fun bind(data: Any?) {
+        if (data is FollowRequests) {
+            itemView.setOnClickListener {
+                itemClickListener?.launchFollowRequestPage()
+            }
+            if (data.requests.isEmpty()) {
+                itemView.no_requests_view.visibility = View.VISIBLE
+                itemView.request_group_view.visibility = View.GONE
+            } else {
+                itemView.no_requests_view.visibility = View.GONE
+                itemView.request_group_view.visibility = View.VISIBLE
+                itemView.follow_message.text = data.metaData.message
+
+                setProfileForPeople(createProfileUrls(data.requests),itemView.user_image,itemView.profiles_collage)
+            }
+        }
+    }
+}
+
 interface OnNotificationClickListener {
     fun openProfile(id : String)
     fun openZap(zapId : String)
     fun followUser(id : String, follow : Boolean)
+    fun confirmFollowRequest(profileId: String)
+    fun deleteFollowRequest(profileId: String)
+    fun launchFollowRequestPage()
 }
 
 const val TAG = "InAppAdapter"
 
+@Keep
 data class NotificationListItem(val itemType : NotificationItemType, var data: Any?)
 

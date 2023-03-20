@@ -1,8 +1,15 @@
 package com.rooms.ui.profile.search
 
+import android.Manifest
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -21,12 +28,16 @@ import com.rooms.ui.profile.search.adapter.ProfileSearchListAdapter
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.util.Analytics
+import gg.turnip.auth.util.UserUtil
+import gg.turnip.platform.TurnipActivity
 import com.turnipstyle.util.TextUtil.textChanges
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
+import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.fragment_profile_search.*
+import kotlinx.android.synthetic.main.sync_contact_header_view.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.*
@@ -63,6 +74,7 @@ class ProfileSearchFragment : BaseNavFragment() {
         setupUI()
         wireObserver()
         wireListener()
+
     }
 
     private fun setupUI() {
@@ -71,7 +83,29 @@ class ProfileSearchFragment : BaseNavFragment() {
         val inputMethodManager =
             context?.getSystemService(Activity.INPUT_METHOD_SERVICE) as InputMethodManager
         inputMethodManager.showSoftInput(searchTextView, InputMethodManager.SHOW_IMPLICIT)
+        if (UserUtil.hasUserSyncedContactList().not()) {
+            if (PermissionHelper.hasPermissionsGranted(
+                    requireContext(), listOf(Manifest.permission.READ_CONTACTS)
+                )
+            ) {
+                startContactSyncWorker()
+            } else if (PermissionHelper.isPermissionPermanentlyDenied(
+                    this,
+                    Manifest.permission.READ_CONTACTS
+                )
+            ) {
+                // check if its mandatory for this user, then show sync contacts from settings page.
+                showContactPermissionFromSettings()
+            } else {
+                showContactPermissionHeader()
+            }
+
+        } else {
+            hideContactPermissionHeader()
+        }
     }
+
+
 
     private fun wireListener() {
         searchTextView.textChanges().debounce(400)
@@ -91,6 +125,23 @@ class ProfileSearchFragment : BaseNavFragment() {
         cancelSearch.setOnClickListener {
             closeSearchListView()
         }
+
+        addFriends.setOnClickListener {
+            PermissionHelper.requestPermissions(
+                this,
+                listOf(Manifest.permission.READ_CONTACTS),
+                PermissionHelper.REQUEST_CODE_PERMISSION_READ_CONTACTS
+            )
+        }
+
+        goToSettings.setOnClickListener {
+            val i = Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:" + requireContext().packageName)
+            )
+            startActivity(i)
+        }
+
     }
 
     private fun wireObserver() {
@@ -118,11 +169,11 @@ class ProfileSearchFragment : BaseNavFragment() {
     }
 
     private fun showNoResultsState() {
-        searchHeader.visibility = View.VISIBLE
-        searchProgressBar.visibility = View.GONE
-        noResultsTV.visibility = View.VISIBLE
+        searchHeader?.visibility = View.VISIBLE
+        searchProgressBar?.visibility = View.GONE
+        noResultsTV?.visibility = View.VISIBLE
         adapter?.clearSearchResults()
-        noResultsTV.text = "No results found for \"${searchTextView.text.trim()}\""
+        noResultsTV?.text = "No results found for \"${searchTextView.text.trim()}\""
     }
 
     private fun resetSearchListView() {
@@ -164,33 +215,33 @@ class ProfileSearchFragment : BaseNavFragment() {
     }
 
     private fun setupEmptySearchView() {
-        searchHeader.visibility = View.GONE
+        searchHeader?.visibility = View.GONE
 //        clearRecentSearch.visibility = View.GONE
-        searchProgressBar.visibility = View.GONE
-        noResultsTV.visibility = View.GONE
-        noResultsTV.text = "No results found"
-        emptySearchView.visibility = View.VISIBLE
+        searchProgressBar?.visibility = View.GONE
+        noResultsTV?.visibility = View.GONE
+        noResultsTV?.text = "No results found"
+        emptySearchView?.visibility = View.VISIBLE
     }
 
     private fun setupSearchResultView() {
-        searchHeader.visibility = View.VISIBLE
+        searchHeader?.visibility = View.VISIBLE
 //        clearRecentSearch.visibility = View.GONE
-        searchHeader.text = "Top Results"
-        emptySearchView.visibility = View.GONE
-        searchProgressBar.visibility = View.GONE
-        noResultsTV.visibility = View.GONE
-        noResultsTV.text = "No results found"
+        searchHeader?.text = "Top Results"
+        emptySearchView?.visibility = View.GONE
+        searchProgressBar?.visibility = View.GONE
+        noResultsTV?.visibility = View.GONE
+        noResultsTV?.text = "No results found"
     }
 
     private fun setupSavedSearchResultView() {
         if (adapter?.getIsFreshResultShowing() == false) {
             searchHeader.visibility = View.VISIBLE
 //            clearRecentSearch.visibility = View.VISIBLE
-            searchHeader.text = "Recent Searches"
-            emptySearchView.visibility = View.GONE
-            searchProgressBar.visibility = View.GONE
-            noResultsTV.visibility = View.GONE
-            noResultsTV.text = "No results found"
+            searchHeader?.text = "Recent Searches"
+            emptySearchView?.visibility = View.GONE
+            searchProgressBar?.visibility = View.GONE
+            noResultsTV?.visibility = View.GONE
+            noResultsTV?.text = "No results found"
         }
     }
 
@@ -231,7 +282,7 @@ class ProfileSearchFragment : BaseNavFragment() {
 
         pageViewTimeStamp?.let {
             ZapEventTrackerHelper(requireContext()).trackPageViewDuration(
-                eventName =  Analytics.TRACK_VIEW_SEARCH_PAGE,
+                eventName = Analytics.TRACK_VIEW_SEARCH_PAGE,
                 startTime = pageViewTimeStamp,
                 null,
                 null
@@ -239,6 +290,68 @@ class ProfileSearchFragment : BaseNavFragment() {
         }
     }
 
+    override fun onRequestPermissionsResult(
+        requestCode: Int, permissions: Array<out String>, grantResults: IntArray
+    ) {
+        when (requestCode) {
+            PermissionHelper.REQUEST_CODE_PERMISSION_READ_CONTACTS -> {
+                var allPermissionGranted: Boolean = true
+                for (result in grantResults) {
+                    if (result != PackageManager.PERMISSION_GRANTED) {
+                        allPermissionGranted = false
+                        break
+                    }
+                }
+                if (allPermissionGranted) {
+                    startContactSyncWorker()
+                } else {
+                    if (PermissionHelper.isPermissionPermanentlyDenied(
+                            this,
+                            Manifest.permission.READ_CONTACTS
+                        )
+                    ) {
+                        // check if its mandatory for this user, then show sync contacts from settings page.
+                        showContactPermissionFromSettings()
+                    }
+
+                }
+            }
+            else -> {
+                super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+            }
+        }
+
+    }
+
+    private fun showContactPermissionFromSettings() {
+        syncContactHearder.visibility = View.VISIBLE
+        addFriends?.visibility = View.GONE
+        sync_contact_image?.visibility = View.GONE
+        sync_contact_failed_image?.visibility = View.VISIBLE
+        goToSettings?.visibility = View.VISIBLE
+        sync_contact_image?.setImageResource(R.drawable.ic_sync_contact_failed_header)
+        sync_contact_sub_header?.text = requireContext().getText(R.string.enable_contact_from_setting)
+        sync_contact_header?.text = getString(R.string.see_who_you_know)
+    }
+    private fun showContactPermissionHeader() {
+        syncContactHearder?.visibility = View.VISIBLE
+        addFriends?.visibility = View.VISIBLE
+        sync_contact_image?.visibility = View.VISIBLE
+        sync_contact_failed_image?.visibility = View.GONE
+        goToSettings?.visibility = View.GONE
+        sync_contact_image?.setImageResource(R.drawable.ic_sync_contct_header)
+        sync_contact_sub_header?.text = requireContext().getText(R.string.take_a_peek_text)
+        sync_contact_header?.text = getString(R.string.who_else_zapping_text)
+    }
+
+    private fun hideContactPermissionHeader() {
+        syncContactHearder?.visibility = View.GONE
+    }
+
+    private fun startContactSyncWorker() {
+        hideContactPermissionHeader()
+        (requireActivity() as TurnipActivity).startContactSyncWorker()
+    }
     companion object {
         @JvmStatic
         fun newInstance() =

@@ -9,7 +9,6 @@ import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
-import android.view.View
 import android.widget.Toast
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
@@ -273,13 +272,14 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
     private fun configureZapOverlays(settings: PhotoEditorSettingsList) {
         ImglyConfigManager.overlays?.let {
-            configureOverlay(settings, it)
+            configureOverlay(settings, it, this)
         }
     }
 
     var stickers: List<CustomZapAsset>? = null
 
     private fun configureStickers(settings: PhotoEditorSettingsList) {
+
         settings.configure<UiConfigSticker> {
 
             it.setStickerLists(

@@ -8,6 +8,7 @@ data class OnboardingVersionResponse(val data : OnboardingVersionResponseBody)
 @Keep
 data class OnboardingVersionResponseBody(val geo:GeoDetails, val features:OnboardingFeatures)
 
+// here country code is the country name code.
 @Keep
 data class GeoDetails(val countryCode: String, val city : String)
 

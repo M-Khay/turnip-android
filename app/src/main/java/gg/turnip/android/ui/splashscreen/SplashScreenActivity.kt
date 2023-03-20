@@ -79,7 +79,7 @@ class SplashScreenActivity : AppCompatActivity() {
 
 
     private fun goToHome() {
-        startActivity(HomeActivity.getIntent(this))
+        startActivity(Intent(this, HomeActivity::class.java))
         finish()
     }
 
@@ -89,7 +89,7 @@ class SplashScreenActivity : AppCompatActivity() {
     }
 
     private fun goToUserOnBoarding() {
-        startActivity(UserOnBoardingActivity.getIntent(this,false))
+        startActivity(Intent(this, UserOnBoardingActivity.newInstance(false)::class.java))
         finish()
     }
 

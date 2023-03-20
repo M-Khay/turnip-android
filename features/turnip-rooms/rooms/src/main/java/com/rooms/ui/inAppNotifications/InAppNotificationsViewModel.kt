@@ -4,6 +4,8 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
+import com.rooms.network.data.notificaton.FollowRequestsResponse
 import com.rooms.network.data.notificaton.InAppNotificationsResponse
 import com.rooms.network.remote.ApiClient
 import com.rooms.ui.auditLogs.AuditLogsViewModel
@@ -30,6 +32,10 @@ class InAppNotificationsViewModel(val context: Application) : AndroidViewModel(c
         MutableLiveData()
     val allNotifications: LiveData<StatefulResult<InAppNotificationsResponse>> get() = _allNotifications
 
+    private val _allFollowRequest: MutableLiveData<StatefulResult<FollowRequestsResponse>> =
+        MutableLiveData()
+    val allFollowRequest: LiveData<StatefulResult<FollowRequestsResponse>> get() = _allFollowRequest
+
     fun fetchAllNotifications() {
         scope.launch(ApiConstant.context) {
             try{
@@ -43,6 +49,24 @@ class InAppNotificationsViewModel(val context: Application) : AndroidViewModel(c
             } catch (e: Exception) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : fetchAllNotifications")
+
+            }
+        }
+    }
+
+    fun fetchAllFollowRequest(clubId : String) {
+        scope.launch(ApiConstant.context) {
+            try{
+                val data =
+                    StatefulResponseHandler(_allFollowRequest) {
+                        repository.getFollowRequests(clubId)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("fetchAllFollowRequest", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : fetchAllFollowRequest")
 
             }
         }

@@ -3,20 +3,16 @@ package gg.turnip.auth.util
 import android.content.Context
 import android.telephony.TelephonyManager
 import android.util.Log
+import androidx.annotation.Keep
+import gg.turnip.auth.util.UserUtil.ContactListSharingPreference.*
 
 object UserUtil {
     val TAG = UserUtil.javaClass.name
 
+    val USER_DAFULT_COUNTRY_NAME_CODE = "IN"
+    val USER_DAFULT_COUNTRY_PHONE_CODE = 91
     fun getUserCountry(context: Context): String {
-        detectNetworkCountry(context)?.let {
-            return it
-        }
-
-        detectSIMCountry(context)?.let {
-            return it
-        }
-
-        return "" // return empty string.
+       return getUserCountryNameCode()
     }
 
 
@@ -52,13 +48,85 @@ object UserUtil {
         ?.map { it.codePointAt(0) + 0x1F1A5 }
         ?.joinToString("") { String(Character.toChars(it)) }
 
-
     fun hasZapFeatureFlagEnabled() =
-         Prefs.getBoolean(Constants.FEATURE_ZAPS, false)
+        Prefs.getBoolean(Constants.FEATURE_ZAPS, false)
 
 
     fun hasRoomFeatureFlagEnabled() = Prefs.getBoolean(Constants.FEATURE_ROOMS, false)
 
+    fun saveUserContactListSharingPreference(value: String) =
+        Prefs.putString(Constants.HAS_SYNCED_CONTACT_LIST, value)
+
+    fun getUserContactListSharingPreference(): ContactListSharingPreference {
+        return when (Prefs.getString(Constants.HAS_SYNCED_CONTACT_LIST, OPTIONAL.value)) {
+            MANDATORY.value -> {
+                MANDATORY
+            }
+            OPTIONAL.value -> {
+                OPTIONAL
+            }
+            SYNCED.value -> {
+                SYNCED
+            }
+            else -> {
+                OPTIONAL
+            }
+        }
+    }
+
+    fun hasUserSyncedContactList(): Boolean {
+        return Prefs.getString(Constants.HAS_SYNCED_CONTACT_LIST, OPTIONAL.value) == SYNCED.value
+    }
+
+    @Keep
+    enum class ContactListSharingPreference(val value: String) {
+        MANDATORY("mandatory"),
+        SYNCED("synced"),
+        OPTIONAL("optional");
+
+        companion object {
+
+            fun getUserContactListSharingPreference(contactList: String): ContactListSharingPreference {
+                return when (contactList) {
+                    MANDATORY.value -> {
+                        MANDATORY
+                    }
+                    OPTIONAL.value -> {
+                        OPTIONAL
+                    }
+                    SYNCED.value -> {
+                        SYNCED
+                    }
+                    else -> {
+                        OPTIONAL
+                    }
+                }
+            }
+        }
+    }
+
+
+    fun saveUserCountryPhoneCode(userCountryCode: Int) {
+        try {
+            Prefs.putInt(Constants.USER_COUNTRY_PHONE_CODE, userCountryCode)
+        } catch (npe: java.lang.NumberFormatException) {
+            // in case of any exception save default country as India.
+            Prefs.putInt(Constants.USER_COUNTRY_PHONE_CODE, 91)
+
+        }
+    }
+
+    fun saveUserCountryNameCode(userCountryNameCode: String) {
+            Prefs.putString(Constants.USER_COUNTRY_NAME_CODE, userCountryNameCode)
+
+    }
+    fun getUserCountryPhoneCode(): Int {
+        return Prefs.getInt(Constants.USER_COUNTRY_PHONE_CODE, 91)
+    }
+
+    fun getUserCountryNameCode(): String {
+        return Prefs.getString(Constants.USER_COUNTRY_NAME_CODE, USER_DAFULT_COUNTRY_NAME_CODE)?:USER_DAFULT_COUNTRY_NAME_CODE
+    }
 
 
 }

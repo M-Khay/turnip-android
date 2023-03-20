@@ -2,10 +2,9 @@ package gg.turnip.streamer.utils
 
 import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
+import android.content.SharedPreferences
 import android.os.Build
 import androidx.annotation.RequiresApi
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import gg.turnip.permission.handler.TurnipPermissionApi
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -18,6 +17,7 @@ object PermissionHelper {
     const val REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE = 4
     const val REQUEST_CODE_SELECT_THUMBNAIL_IMAGE = 8
     const val REQUEST_CODE_SELECT_OVERLAY_IMAGE = 16
+    const val REQUEST_CODE_PERMISSION_READ_CONTACTS = 32
     const val REQUEST_CODE_AUDIO = 32
     const val REQUEST_CODE_SCREEN_CAPTURE_FOR_RECORDING = 64
 
@@ -64,6 +64,15 @@ object PermissionHelper {
             ?.requestPermissions(fragment, permissions, REQUEST_CODE_PERMISSION, rationaleDialog)
     }
 
+    @RequiresApi(Build.VERSION_CODES.M)
+    fun requestPermissionsWithoutRationale(
+        fragment: Fragment, permissions: List<String>,
+        REQUEST_CODE_PERMISSION: Int
+    ) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipPermissionApi::class.java)
+            ?.requestPermissions(fragment, permissions, REQUEST_CODE_PERMISSION)
+    }
+
     fun shouldAskPermission(): Boolean {
         return TurnipPlatformApiImpl.getApp().getAPI(TurnipPermissionApi::class.java)
             ?.shouldAskPermission() ?: false
@@ -73,7 +82,12 @@ object PermissionHelper {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipPermissionApi::class.java)
             ?.hasPermissionsGranted(context, permissions) ?: false
 
-    fun requestPermissions(fragment: Fragment, permissions: List<String>, requestCode : Int) {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipPermissionApi::class.java)?.requestPermissions(fragment,permissions,requestCode);
+    fun isPermissionPermanentlyDenied(fragment: Fragment, permission: String): Boolean =
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipPermissionApi::class.java)
+            ?.isPermissionPermanentlyDenied(fragment, permission) ?: false
+
+    fun requestPermissions(fragment: Fragment, permissions: List<String>, requestCode: Int) {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipPermissionApi::class.java)
+            ?.requestPermissions(fragment, permissions, requestCode);
     }
 }

@@ -18,6 +18,7 @@ import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
 import com.facebook.appevents.AppEventsConstants
+import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
@@ -660,7 +661,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private fun updateServerRecordingStarted( dimension: ScreenCaptureManager.ProjectionDimensions, bitrate: Int, fps: Int) {
         coroutineScope.launch(ApiConstant.context) {
             try {
-                val versionDetails = Config.getVersionAndBuildNumber(applicationContext)
+                val versionDetails = getVersionAndBuildNumber(applicationContext)
                 val data = ResponseHandler(repository.createRecording(CreateRecordingRequest(
                     CreateRecordingRequestData(
                         Video(

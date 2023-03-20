@@ -596,16 +596,19 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
 
         homeZapSharedViewModel.uploadStateResponse.observe(viewLifecycleOwner) { data ->
-            if (data is Success<ZapUploadStateResponse>) {
-                val state = data.data.data.state
-                if (state == "processed") {
-                    if (getFeedType() == ZapFeedType.HOME) {
-                        onZapUploaded(data.data.data)
+            if (data is Success<LiveEvent<ZapUploadStateResponse>>) {
+                data.data.getContentIfNotHandled()?.data?.let {
+                    val state = it.state
+                    if (state == "processed") {
+                        if (getFeedType() == ZapFeedType.HOME) {
+                            onZapUploaded(it)
+                        }
+                        showZapSuccessToast()
+                    } else if (state == "processing" || state == "uploading" && getFeedType() == ZapFeedType.HOME) {
+                        scheduleStatusUpdate(it._id)
                     }
-                    showZapSuccessToast()
-                } else if (state == "processing" || state == "uploading" && getFeedType() == ZapFeedType.HOME) {
-                    scheduleStatusUpdate(data.data.data._id)
                 }
+
             } else if (data is Failed) {
                 //hiding the state
                 homeZapSharedViewModel.updateUploadState(null)

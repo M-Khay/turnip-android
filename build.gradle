@@ -2,7 +2,7 @@
 
 buildscript {
     ext{
-        kotlin_version = '1.6.21'
+        kotlin_version = '1.7.10'
         navigation_fragment_version = '2.5.3'
         navigation_ui_version = '2.5.3'
         androidx_fragment_version = '1.5.5'

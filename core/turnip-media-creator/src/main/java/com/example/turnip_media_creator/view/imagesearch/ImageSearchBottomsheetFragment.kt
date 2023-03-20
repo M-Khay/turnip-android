@@ -1,0 +1,186 @@
+package com.example.turnip_media_creator.view.imagesearch
+
+import android.app.Activity
+import android.content.Context
+import android.os.Bundle
+import android.util.Log
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
+import android.widget.Toast
+import androidx.core.net.toUri
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.StaggeredGridLayoutManager
+import androidx.work.Data
+import androidx.work.OneTimeWorkRequest
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import com.example.turnip_media_creator.R
+import com.example.turnip_media_creator.network.Failed
+import com.example.turnip_media_creator.network.LiveEvent
+import com.example.turnip_media_creator.network.Loading
+import com.example.turnip_media_creator.network.Success
+import com.example.turnip_media_creator.network.data.ImageSearchResponse
+import com.example.turnip_media_creator.network.data.SearchImageItem
+import com.example.turnip_media_creator.view.AssetUtil.getImagePathForDownload
+import com.example.turnip_media_creator.view.ItemClickListener
+import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
+import com.example.turnip_media_creator.view.worker.ImageDownloadWorker
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import kotlinx.android.synthetic.main.bottomsheet_image_search.*
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import com.turnipstyle.util.TextUtil.textChanges
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
+
+@Suppress("OPT_IN_IS_NOT_ENABLED")
+class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
+
+    val viewModel : ImageSearchViewModel by viewModels()
+    var adapter : ImageSearchAdapter? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setStyle(STYLE_NORMAL, R.style.BottomSheetDialog)
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        return inflater.inflate(R.layout.bottomsheet_image_search,container,false)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        setupUI()
+        wireListener()
+        wireObservers()
+    }
+
+    private fun wireObservers() {
+        viewModel.searchImageList.observe(viewLifecycleOwner) { it ->
+            when (it) {
+                is Success<LiveEvent<ImageSearchResponse>> -> {
+                    val searchedImages = it.data.peekContent().data.images
+                    if (searchedImages.isNotEmpty()) {
+                        showFreshSearchedResultsState(searchedImages)
+                    } else {
+                        //showNoResultsState()
+                    }
+                }
+                is Loading -> {
+                    //searchProgressBar.visibility = View.VISIBLE
+                }
+                is Failed -> {
+                    removeAllLoader()
+                    //searchProgressBar.visibility = View.GONE
+                }
+                else -> {
+
+                }
+            }
+        }
+    }
+
+    private fun removeAllLoader() {
+        adapter?.removeAllLoader()
+    }
+
+    private fun showFreshSearchedResultsState(searchedImages: List<SearchImageItem>) {
+        adapter?.setSearchedImagesList(searchedImages)
+    }
+
+    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
+    private fun wireListener() {
+        searchTextView.textChanges().debounce(400)
+            .onEach {
+                if (it.isNullOrBlank().not()) {
+                    viewModel.getImageListForSearchText(it.toString().trim())
+                } else {
+                    resetSearchListView()
+                }
+            }
+            .launchIn(lifecycleScope)
+
+        searchCancel.setOnClickListener {
+            resetSearchListView()
+        }
+
+        cancelSearch.setOnClickListener {
+            closeSearchListView()
+        }
+    }
+
+    private fun closeSearchListView() {
+        val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as
+                InputMethodManager
+        imm.hideSoftInputFromWindow(view?.windowToken, 0)
+        dismiss()
+    }
+
+    private fun resetSearchListView() {
+        searchTextView.text.clear()
+        adapter?.clearSearchResults()
+    }
+
+    private fun setupUI() {
+        searchTextView.requestFocus()
+        val inputMethodManager =
+            context?.getSystemService(Activity.INPUT_METHOD_SERVICE) as InputMethodManager
+        inputMethodManager.showSoftInput(searchTextView, InputMethodManager.SHOW_IMPLICIT)
+
+        val layoutmanager =
+             StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL)
+        layoutmanager.gapStrategy = StaggeredGridLayoutManager.GAP_HANDLING_MOVE_ITEMS_BETWEEN_SPANS
+        imagesRecyclerView.layoutManager = layoutmanager
+        imagesRecyclerView.setHasFixedSize(true)
+
+        adapter = ImageSearchAdapter(requireContext(), mutableListOf(), object : ItemClickListener<SearchImageItem> {
+            override fun onItemClick(data: SearchImageItem) {
+                Toast.makeText(context, "type : ${data.encodingFormat} width : ${data.width} height : ${data.height}", Toast.LENGTH_LONG).show()
+                downloadImage(data)
+            }
+        })
+        imagesRecyclerView.adapter = adapter
+    }
+
+    private fun downloadImage(data: SearchImageItem) {
+        val workManager = WorkManager.getInstance(requireContext())
+        val workManagerData: Data.Builder = Data.Builder()
+        workManagerData.putString("url", data.contentUrl)
+        workManagerData.putString("tag", data.imageId)
+        val workRequest = OneTimeWorkRequest.Builder(ImageDownloadWorker::class.java)
+            .setInputData(workManagerData.build())
+            .build()
+        workManager.enqueue(workRequest)
+
+        workManager.getWorkInfoByIdLiveData(workRequest.id)
+            .observe(this.viewLifecycleOwner) { workInfo: WorkInfo? ->
+                Log.d(TAG, "downloadImage: $workInfo")
+                if (workInfo?.state ==WorkInfo.State.SUCCEEDED ) {
+                    if (requireActivity() is MediaCreatorActivity) {
+                        getImagePathForDownload(data.imageId)?.toUri().let {
+                            (requireActivity() as MediaCreatorActivity).onImageSelected(it)
+                            //dismiss()
+                        }
+                    }
+                } else if (workInfo?.state == WorkInfo.State.FAILED) {
+                }
+            }
+    }
+
+    companion object {
+        fun newInstance(): ImageSearchBottomsheetFragment {
+            return ImageSearchBottomsheetFragment()
+        }
+        const val TAG = "ImageSearchBottomsheet"
+    }
+}

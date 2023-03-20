@@ -65,6 +65,22 @@ object AssetUtil {
         }
     }
 
+    fun getZapImageDownloadDirectory() =
+        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + "Turnip_download_images")
+            .toString()
+
+    fun getImagePathForDownload(name: String): File? {
+        val path: String = getZapImageDownloadDirectory()
+        val directory = File(path)
+        val files: Array<File>? = directory?.listFiles()
+        files?.forEach {
+            if (it.path.contains(name)) {
+                return it
+            }
+        }
+        return null
+    }
+
     fun getOverlayItemForID(name: String, id: Int, settings: PhotoEditorSettingsList): OverlayItem {
         settings.config.addAsset(OverlayAsset(name, id,BlendMode.NORMAL,1f))
         return OverlayItem(

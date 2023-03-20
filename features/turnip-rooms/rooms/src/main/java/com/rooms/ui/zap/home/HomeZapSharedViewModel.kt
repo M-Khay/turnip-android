@@ -21,7 +21,9 @@ import com.rooms.ui.zap.worker.UploadZapWorker
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
+import gg.turnip.streamer.network.remote.StatefulResponseHandlerWithLiveEvent
 import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.utils.LiveEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -50,8 +52,8 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
     val _customOverlays : MutableLiveData<StatefulResult<CustomZapAssetsResponse>> = MutableLiveData()
     val customOverlays : LiveData<StatefulResult<CustomZapAssetsResponse>> get() = _customOverlays
 
-    val _uploadStateResponse : MutableLiveData<StatefulResult<ZapUploadStateResponse>> = MutableLiveData()
-    val uploadStateResponse : LiveData<StatefulResult<ZapUploadStateResponse>> get() = _uploadStateResponse
+    val _uploadStateResponse : MutableLiveData<StatefulResult<LiveEvent<ZapUploadStateResponse>>> = MutableLiveData()
+    val uploadStateResponse : LiveData<StatefulResult<LiveEvent<ZapUploadStateResponse>>> get() = _uploadStateResponse
 
     val _customReactions : MutableLiveData<StatefulResult<CustomZapReactionsResponse>> = MutableLiveData()
     val customReactions : LiveData<StatefulResult<CustomZapReactionsResponse>> get() = _customReactions
@@ -151,7 +153,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
 
     fun getZapStatusForId(zapId: String,context: Context) {
         scope.launch {
-            val response = StatefulResponseHandler (_uploadStateResponse) {
+            StatefulResponseHandlerWithLiveEvent (_uploadStateResponse) {
                 repository.getZapStatus(zapId)
             }.handleResponse(context)
         }

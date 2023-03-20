@@ -164,7 +164,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 it.doOpenEditorAfterCapture = false
             }
 
-        CameraPreviewBuilder(this)
+        PhotoEditorBuilder(this, CustomPhotoEditorActivity::class.java)
             .setSettingsList(cameraSettingsList)
             .startActivityForResult(this, PESDK_RESULT_IMAGE_CAPTURE_RESULT)
 

@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.databinding.ViewDataBinding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
@@ -12,23 +11,30 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import com.bumptech.glide.Glide
+import com.rooms.ui.zap.adapter.OnItemClickListener
 import gg.turnip.android.ContactSyncWorker
 import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentFollowUserRecommendationBinding
 import gg.turnip.android.network.data.onboarding.RecommendedProfileResponse
 import gg.turnip.android.ui.onBoarding.SyncContactListFragment
 import gg.turnip.android.ui.onBoarding.followrecommendation.adapter.FollowUserRecommendationAdapter
+import gg.turnip.android.ui.onBoarding.followrecommendation.adapter.data.FollowUserData
+import gg.turnip.android.ui.onBoarding.followrecommendation.adapter.data.RecommendedUserBaseData
 import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.launch
+import okhttp3.ResponseBody
 
 class FollowUserRecommendationFragment : Fragment() {
 
     val viewModel: FollowUserRecommendationViewModel by viewModels()
-    private var binding: FragmentFollowUserRecommendationBinding?= null
-    private var followUserRecommendationAdapter : FollowUserRecommendationAdapter? =null
-    private  var linearLayoutManager: LinearLayoutManager? = null
+    private var binding: FragmentFollowUserRecommendationBinding? = null
+    private var followUserRecommendationAdapter: FollowUserRecommendationAdapter? = null
+    private var linearLayoutManager: LinearLayoutManager? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
     }
@@ -45,8 +51,16 @@ class FollowUserRecommendationFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        setupViewBeforeFetchingData()
         setupAdapter()
+        wireListeners()
         wireObserver()
+    }
+
+    private fun wireListeners() {
+        binding?.startZappingButton?.setOnClickListener {
+            viewModel.followSelectedUsersFromRecommendation(requireContext())
+        }
     }
 
     private fun setupAdapter() {
@@ -55,35 +69,111 @@ class FollowUserRecommendationFragment : Fragment() {
                 context, LinearLayoutManager.VERTICAL, false
             )
             binding?.recommendedProfilesList?.layoutManager = linearLayoutManager
-
         }
+        followUserRecommendationAdapter = FollowUserRecommendationAdapter()
+        binding?.recommendedProfilesList?.adapter = followUserRecommendationAdapter
+        followUserRecommendationAdapter?.setShowMoreUserClickListener(showMoreUserClickListener)
+        followUserRecommendationAdapter?.setFollowUserClickListener(followUserButtonClickListener)
     }
 
     private fun wireObserver() {
-        viewModel.recommendedProfiles.observe(viewLifecycleOwner){
-            when(it){
-                is Success<RecommendedProfileResponse>->{
-                    binding?.recommendedProfilesList?.adapter = FollowUserRecommendationAdapter(it.data)
+        viewModel.recommendedProfiles.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<RecommendedProfileResponse> -> {
+                    followUserRecommendationAdapter?.setContractedRecommendedUserList(
+                        viewModel.getContractedRecommendedProfilesList(
+                            it.data
+                        )
+                    )
+                    setupViewAfterFeatchingData(it)
                 }
+                is Failed -> {
+                }
+                else -> {
+                }
+            }
+        }
 
-                is Failed->{
+        viewModel.usersSelected.observe(viewLifecycleOwner) {
+            if(it.allSelectedUsers.size >= 1){
+            binding?.startZappingButton?.isEnabled = true
+                binding?.recommendationFooterTitle?.text =
+                    getString(R.string.recommendation_footer_title, it.allSelectedUsers.size)
+            }else{
+                binding?.startZappingButton?.isEnabled = false
+                binding?.recommendationFooterTitle?.text =
+                    getString(R.string.atleast_1_friend_text)
+            }
+
+            it.selectedUser?.let { updatedUser ->
+                followUserRecommendationAdapter?.updateFollowUserState(updatedUser)
+            }
+        }
+        viewModel.followSelectedProfileResponse.observe(viewLifecycleOwner){
+            when(it){
+                is Success<ResponseBody>->{
+                    // close this page and move ahead in life
+                    Log.d(SyncContactListFragment.TAG,"FollowResponse ${it.data}")
+                    (activity as FollowUserRecommendationFragmentListneer).finishRecommendationFlow()
+
+                }
+                is Loading->{
+
+                }
+                is Failed ->{
 
                 }
             }
+        }
+    }
+
+    private fun setupViewBeforeFetchingData() {
+       binding?.loadingDialogbox?.visibility = View.VISIBLE
+       binding?.loadingBackground?.visibility = View.VISIBLE
+       binding?.recommendationFooter?.visibility = View.INVISIBLE
+       binding?.recommendationSubTitle?.visibility = View.GONE
+    }
+
+    private fun setupViewAfterFeatchingData(recommendedProfileResponse: Success<RecommendedProfileResponse>) {
+       binding?.loadingDialogbox?.visibility = View.GONE
+       binding?.loadingBackground?.visibility = View.GONE
+       binding?.recommendationFooter?.visibility = View.VISIBLE
+       binding?.recommendationSubTitle?.visibility = View.VISIBLE
+
+        Glide.with(requireContext()).load(R.drawable.loader)
+            .into(binding!!.loader)
+
+        binding?.recommendationTitle?.text =
+            getString(R.string.recommendation_title,recommendedProfileResponse.data.count)
+    }
+
+    private val followUserButtonClickListener = object : OnItemClickListener<FollowUserData> {
+        override fun onItemClick(view: View?, position: Int, data: FollowUserData) {
+            if (data.isSelected) {
+                viewModel.removeSelectedUserFromFollowingList(data)
+            } else {
+                viewModel.addSelectedUserToFollowingList(data)
+            }
+        }
+    }
+
+    private val showMoreUserClickListener = object : OnItemClickListener<RecommendedUserBaseData> {
+        override fun onItemClick(view: View?, position: Int, data: RecommendedUserBaseData) {
+            followUserRecommendationAdapter?.setExpandedRecommendedUserList(viewModel.getExpandedRecommendedProfilesList())
         }
     }
 
     private val contactListSyncObserver: Observer<List<WorkInfo>> =
         Observer<List<WorkInfo>> { workInfo ->
             Log.d(SyncContactListFragment.TAG, "Contact Sync progress 1 ${workInfo}")
-            if(workInfo.isNullOrEmpty()){
+            if (workInfo.isNullOrEmpty()) {
                 viewModel.getFollowUserRecommendation(requireContext())
                 return@Observer
             }
-            val lastStartedWorker = workInfo.size-1
-            if(workInfo[lastStartedWorker].state == WorkInfo.State.SUCCEEDED){
+            val lastStartedWorker = workInfo.size - 1
+            if (workInfo[lastStartedWorker].state == WorkInfo.State.SUCCEEDED) {
                 viewModel.getFollowUserRecommendation(requireContext())
-            }else if (workInfo[lastStartedWorker].state == WorkInfo.State.FAILED){
+            } else if (workInfo[lastStartedWorker].state == WorkInfo.State.FAILED) {
                 startContactSyncWorker()
             }
         }
@@ -98,14 +188,21 @@ class FollowUserRecommendationFragment : Fragment() {
 
     fun startContactSyncWorker() {
         val workManager = WorkManager.getInstance(requireContext())
-        val workRequest = ContactSyncWorker.buildRequest(ContactSyncWorker.CONTACT_SYNC_FOR_RECOMMENDATION)
+        val workRequest =
+            ContactSyncWorker.buildRequest(ContactSyncWorker.CONTACT_SYNC_FOR_RECOMMENDATION)
         workManager.enqueue(workRequest)
     }
+
     companion object {
         @JvmStatic
         fun newInstance() =
             FollowUserRecommendationFragment().apply {
 
             }
+    }
+
+    interface FollowUserRecommendationFragmentListneer {
+        fun finishRecommendationFlow()
+
     }
 }

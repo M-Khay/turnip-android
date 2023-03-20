@@ -3,7 +3,7 @@ package gg.turnip.android.util
 import gg.turnip.android.util.OnboardingUtils.OnboardingStage.*
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Constants
-import gg.turnip.auth.util.Constants.HAS_COMPLETED_MANDATORY_FOLLOWING_FROM_RECOMMENDATION
+import gg.turnip.auth.util.Constants.SHOULD_SHOW_RECOMMENDATION
 import gg.turnip.auth.util.Constants.HAS_SHOWN_CONTACT_SYNC_PAGE
 import gg.turnip.auth.util.Constants.ONBOARDING_STAGE
 import gg.turnip.auth.util.Prefs
@@ -115,12 +115,6 @@ object OnboardingUtils {
         Prefs.putBoolean(HAS_SHOWN_CONTACT_SYNC_PAGE,value)
     }
 
-    fun hasCompletedMandatoryFollowingFromRecommendation() = Prefs.getBoolean(
-        HAS_COMPLETED_MANDATORY_FOLLOWING_FROM_RECOMMENDATION, false)
-
-    fun setHasCompletedMandatoryFollowingFromRecommendation(value: Boolean) {
-        Prefs.putBoolean(HAS_COMPLETED_MANDATORY_FOLLOWING_FROM_RECOMMENDATION, value)
-    }
 
 
 

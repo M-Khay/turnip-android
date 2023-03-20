@@ -5,8 +5,20 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/turnipMainBlack"
-
     tools:context=".ui.onBoarding.followrecommendation.FollowUserRecommendationFragment">
+
+    <ImageView
+        android:id="@+id/loading_background"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginStart="-12dp"
+        android:layout_marginTop="@dimen/thirty_two_dp"
+        android:src="@drawable/recommendations_loading_background"
+        app:layout_constraintBottom_toTopOf="@id/recommendation_footer"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/recommendation_title"
@@ -42,7 +54,6 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginStart="@dimen/sixteen_dp"
-        android:layout_marginTop="@dimen/sixteen_dp"
         android:layout_marginEnd="@dimen/twenty_four_dp"
         android:layout_marginBottom="@dimen/sixteen_dp"
         app:layout_constraintBottom_toTopOf="@id/recommendation_footer"
@@ -59,6 +70,7 @@
         app:layout_constraintBottom_toBottomOf="parent">
 
         <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/recommendation_footer_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/sixteen_dp"
@@ -73,18 +85,72 @@
             android:layout_width="wrap_content"
             android:layout_height="40dp"
             android:layout_marginTop="@dimen/ninety_six_dp"
-            android:background="@drawable/selector_continue_button_background_black_border"
+            android:background="@drawable/selector_start_zapping_button_background_black_border"
             android:enabled="true"
             android:paddingStart="@dimen/twenty_four_dp"
             android:paddingTop="@dimen/eight_dp"
+            android:gravity="center"
             android:paddingEnd="@dimen/twenty_four_dp"
             android:paddingBottom="@dimen/eight_dp"
             android:text="@string/start_zapping_text"
-            android:textColor="@drawable/selector_continue_button_text_color_black"
+            android:textColor="@drawable/selector_start_zapping_button_text_color"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/loading_dialogbox"
+        android:layout_width="match_parent"
+        android:background="@color/turnipBlackOpacity70"
+        android:layout_height="match_parent">
+
+        <ImageView
+            android:layout_width="0dp"
+            android:layout_marginBottom="-16dp"
+            android:layout_marginTop="-16dp"
+            android:background="@drawable/background_rounded_corners_gray_darkest_16dp"
+            android:layout_height="0dp"
+            app:layout_constraintTop_toTopOf="@id/iv_recommendation_loading"
+            app:layout_constraintBottom_toBottomOf="@id/loader"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginStart="@dimen/sixteen_dp"
+            android:layout_marginEnd="@dimen/sixteen_dp"/>
+
+
+        <ImageView
+            android:layout_width="96dp"
+            android:src="@drawable/ic_recommendation_loading"
+            android:layout_height="96dp"
+            android:id="@+id/iv_recommendation_loading"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintVertical_bias=".45"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:id="@+id/tv_recommendation_loading"
+            android:text="Getting your friends here"
+            style="@style/RubikBold16spWhiteNormal"
+            app:layout_constraintTop_toBottomOf="@id/iv_recommendation_loading"
+            android:layout_marginTop="@dimen/twenty_four_dp"/>
+
+        <ImageView
+            android:id="@+id/loader"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/loader"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            app:layout_constraintTop_toBottomOf="@id/tv_recommendation_loading" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -116,7 +116,7 @@ class SyncContactListFragment : Fragment() {
     private fun dontSyncContactAndRemoveFragment() {
         // since we don't show "Maybe later" option for mandatory user.
             if(contactList != MANDATORY && activity is SyncContactFragmentListListener){
-                (activity as SyncContactFragmentListListener).removeSyncContactsPage()
+                (activity as SyncContactFragmentListListener).showRecommendationsPage ()
             }
 
     }
@@ -172,6 +172,9 @@ class SyncContactListFragment : Fragment() {
                         OPTIONAL -> {
                             dontSyncContactAndRemoveFragment()
                         }
+                        else -> {
+
+                        }
                     }
 
                 }
@@ -208,5 +211,6 @@ class SyncContactListFragment : Fragment() {
         fun showRecommendationsPage()
         fun removeSyncContactsPage()
         fun showSyncContactBlockerPage()
+
     }
 }

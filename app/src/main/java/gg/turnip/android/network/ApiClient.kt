@@ -8,6 +8,7 @@ import com.rooms.network.data.zap.EditFeatureRequest
 import com.rooms.util.Constants
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.network.data.SyncUserContactRequest
+import gg.turnip.android.network.data.onboarding.AllSelectedProfilesFollowRequest
 import gg.turnip.android.network.data.onboarding.OnboardUserRequest
 import gg.turnip.android.network.data.onboarding.OtpRequest
 import gg.turnip.android.network.data.onboarding.VerifyOtpRequest
@@ -72,8 +73,10 @@ class ApiClient(context: Context) {
                             .addHeader("Accept-Language", Config.getDeviceLocale())
 
                         if (Prefs.getString(Constants.PRIMARY_CLUB_TOKEN).isNotEmpty()) {
-                            requestBuilder.addHeader("x-profile",
-                                Prefs.getString(Constants.PRIMARY_CLUB_TOKEN))
+                            requestBuilder.addHeader(
+                                "x-profile",
+                                Prefs.getString(Constants.PRIMARY_CLUB_TOKEN)
+                            )
                         }
 
                         if (AuthUtils.isUserTokenPresent()) {
@@ -102,16 +105,26 @@ class ApiClient(context: Context) {
             apiService = retrofit.create(ApiService::class.java)
     }
 
-    suspend fun syncFCMToken(fcmTokenRequest: SyncFCMTokenRequest) = apiService.syncFCMToken(fcmTokenRequest)
+    suspend fun syncFCMToken(fcmTokenRequest: SyncFCMTokenRequest) =
+        apiService.syncFCMToken(fcmTokenRequest)
+
     suspend fun enabledFeature(request: EditFeatureRequest) = apiService.enabledFeature(request)
     suspend fun syncUserContacts(request: SyncUserContactRequest) = apiService.syncContacts(request)
 
-    suspend fun generateOtpRequest(request:OtpRequest) = apiService.generateOtpRequest(request)
-    suspend fun resendOtpRequest(request:OtpRequest) = apiService.resendOtpRequest(request)
-    suspend fun verifyOtp(verifyOtpRequest: VerifyOtpRequest) = apiService.verifyOtp(verifyOtpRequest)
-    suspend fun onboardUser(onboardUserRequest: OnboardUserRequest) = apiService.onboardUser(onboardUserRequest)
-    suspend fun checkUserHandleAvailability(userNameToCheck: String) = apiService.checkUserHandleAvailability(userNameToCheck)
-    suspend fun getUploadUrl(data : GetOverlayUrlRequestBody) = apiService.getUploadUrl(data.mimeType,data.size,data.reason)
+    suspend fun generateOtpRequest(request: OtpRequest) = apiService.generateOtpRequest(request)
+    suspend fun resendOtpRequest(request: OtpRequest) = apiService.resendOtpRequest(request)
+    suspend fun verifyOtp(verifyOtpRequest: VerifyOtpRequest) =
+        apiService.verifyOtp(verifyOtpRequest)
+
+    suspend fun onboardUser(onboardUserRequest: OnboardUserRequest) =
+        apiService.onboardUser(onboardUserRequest)
+
+    suspend fun checkUserHandleAvailability(userNameToCheck: String) =
+        apiService.checkUserHandleAvailability(userNameToCheck)
+
+    suspend fun getUploadUrl(data: GetOverlayUrlRequestBody) =
+        apiService.getUploadUrl(data.mimeType, data.size, data.reason)
+
     suspend fun getOnboardingVersionForUser() = apiService.getOnboardingVersionForUser()
     suspend fun uploadImage(url: String, file: File): Response<ResponseBody> {
         val requestFile = RequestBody.create(MediaType.parse("application/octet-stream"), file);
@@ -121,5 +134,7 @@ class ApiClient(context: Context) {
 
     suspend fun logoutUser() = apiService.logoutUser()
     suspend fun getRecommendedProfiles() = apiService.getFollowProfileRecommendation()
+    suspend fun followSelectedUsersFromRecommendation(allSelectedProfilesFollowRequest: AllSelectedProfilesFollowRequest) =
+        apiService.followSelectedUsersFromRecommendation(allSelectedProfilesFollowRequest)
 
 }

@@ -24,6 +24,6 @@ object Constants {
     const val HAS_SYNCED_CONTACT_LIST = "has_synced_contact_list"
     const val ONBOARDING_STAGE = "onboarding_stage"
     const val HAS_SHOWN_CONTACT_SYNC_PAGE = "has_shown_contact_sync_page"
-    const val HAS_COMPLETED_MANDATORY_FOLLOWING_FROM_RECOMMENDATION = "has_completed_mandatory_following_from_recommendation"
+    const val SHOULD_SHOW_RECOMMENDATION = "should_show_recommendation"
 
 }

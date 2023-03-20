@@ -8,7 +8,7 @@ import android.view.WindowManager
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import gg.turnip.android.R
-import gg.turnip.android.`attribution-partner`.AttributionApi
+import gg.turnip.android.attributionpartner.AttributionApi
 import gg.turnip.android.network.data.onboarding.OnboardingVersionResponse
 import gg.turnip.android.network.data.onboarding.OnboardingVersions
 import gg.turnip.android.ui.home.HomeActivity
@@ -18,7 +18,6 @@ import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.auth.util.UserUtil.USER_DAFULT_COUNTRY_PHONE_CODE
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import io.branch.referral.Branch

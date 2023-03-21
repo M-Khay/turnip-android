@@ -22,16 +22,16 @@
             android:id="@+id/user_profile_pic2"
             android:layout_width="@dimen/twenty_dp"
             android:layout_height="@dimen/twenty_dp"
+            android:layout_marginTop="-12dp"
             roundedImageUrl="@{recommendedProfile.moreUserThumbnailUrl2}"
             app:layout_constraintStart_toEndOf="@id/user_profile_pic1"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="@id/user_profile_pic1" />
         <ImageView
             android:id="@+id/user_profile_pic3"
             android:layout_width="@dimen/twenty_dp"
             android:layout_height="@dimen/twenty_dp"
             android:layout_marginTop="@dimen/four_dp"
             roundedImageUrl="@{recommendedProfile.moreUserThumbnailUrl3}"
-            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintTop_toBottomOf="@id/user_profile_pic2"
             app:layout_constraintStart_toEndOf="@id/user_profile_pic1"
              />
@@ -56,7 +56,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/four_dp"
                 android:text="@{recommendedProfile.username}"
-                tools:text="KK Blowing "
+                tools:text="KK Blowing \n ndadsf "
                 android:maxLines="2"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
@@ -71,7 +71,6 @@
                 app:layout_constraintTop_toBottomOf="@id/user_name"
                 android:layout_height="wrap_content" />
         </androidx.constraintlayout.widget.ConstraintLayout>
-
 
 
         <androidx.appcompat.widget.SwitchCompat

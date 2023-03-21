@@ -23,8 +23,9 @@ import kotlin.coroutines.CoroutineContext
 class FollowUserRecommendationViewModel(val app: Application) : AndroidViewModel(app) {
 
     companion object {
-        val FOLLOW_PROFILE_SHOWN_COUNT = 6
-        val MAX_ITEM_SHOWN_IN_RECOMMENDATION = FOLLOW_PROFILE_SHOWN_COUNT + 1
+        var FOLLOW_PROFILE_SHOWN_COUNT = 6
+        var PRESELECTED_PROFILE_COUNT = 6
+        var MAX_ITEM_SHOWN_IN_RECOMMENDATION = FOLLOW_PROFILE_SHOWN_COUNT + 1
 
     }
 
@@ -85,8 +86,9 @@ class FollowUserRecommendationViewModel(val app: Application) : AndroidViewModel
                     true
                 )
                 recommendedProfileList.add(data)
-                followingProfileList.allSelectedUsers.add(data)
-                _usersSelected.postValue(followingProfileList)
+                if (index < PRESELECTED_PROFILE_COUNT) {
+                    followingProfileList.allSelectedUsers.add(data)
+                }
             } else {
                 val data = ShowMoreUserData(
                     item.username + " and ${
@@ -109,6 +111,7 @@ class FollowUserRecommendationViewModel(val app: Application) : AndroidViewModel
             }
             index++
         }
+        _usersSelected.postValue(followingProfileList)
         return recommendedProfileList
     }
 
@@ -146,10 +149,16 @@ class FollowUserRecommendationViewModel(val app: Application) : AndroidViewModel
         val currentList = _usersSelected.value
         data.isSelected = false
         currentList?.selectedUser = data
-        currentList?.allSelectedUsers?.remove(data)
+        var i = -1
+        currentList?.allSelectedUsers?.forEachIndexed { index, item ->
+            if (data.profileId == item.profileId)
+                i = index
+        }
+        if(i!=-1) {
+            currentList?.allSelectedUsers?.removeAt(i)
+        }
         currentList?.let {
             _usersSelected.value = it
-            _usersSelected.postValue(it)
         }
     }
 

@@ -14,6 +14,7 @@ import androidx.fragment.app.viewModels
 import gg.turnip.android.AppApi
 import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentMandatorySyncContactsBinding
+import gg.turnip.android.ui.onBoarding.SyncContactListFragment
 import gg.turnip.android.ui.onBoarding.UserOnboardingViewModel
 import gg.turnip.platform.App
 import gg.turnip.streamer.StreamerSharedViewModel
@@ -99,7 +100,7 @@ class MandatorySyncContactsFragment : Fragment() {
     }
 
     companion object {
-
+        val TAG = MandatorySyncContactsFragment::class.java.name
         @JvmStatic
         fun newInstance(param1: String, param2: String) =
             MandatorySyncContactsFragment().apply {

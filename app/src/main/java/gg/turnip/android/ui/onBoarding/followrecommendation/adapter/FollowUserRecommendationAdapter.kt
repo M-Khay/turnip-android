@@ -105,14 +105,16 @@ class FollowUserRecommendationAdapter() :
     }
 
     fun setContractedRecommendedUserList(recommendedUserList: List<RecommendedUserBaseData>) {
-        this.recommendedUserList.addAll(recommendedUserList)
-        notifyDataSetChanged()
+        if (this.recommendedUserList.isNullOrEmpty()) {
+            this.recommendedUserList.addAll(recommendedUserList)
+            notifyDataSetChanged()
+        }
     }
 
     fun setExpandedRecommendedUserList(recommendedUserList: List<RecommendedUserBaseData>) {
-        this.recommendedUserList.removeAt(6)
-        recommendedUserList.forEachIndexed{index, item ->
-            if(index>= FOLLOW_PROFILE_SHOWN_COUNT){
+        this.recommendedUserList.removeAt(FOLLOW_PROFILE_SHOWN_COUNT)
+        recommendedUserList.forEachIndexed { index, item ->
+            if (index >= FOLLOW_PROFILE_SHOWN_COUNT) {
                 this.recommendedUserList.add(item)
             }
         }
@@ -123,7 +125,7 @@ class FollowUserRecommendationAdapter() :
         val index = this.recommendedUserList.indexOf(recommendedUser)
         if (index > -1) {
             this.recommendedUserList.remove(recommendedUser)
-            this.recommendedUserList.add(index,recommendedUser)
+            this.recommendedUserList.add(index, recommendedUser)
             notifyItemChanged(index)
         }
     }

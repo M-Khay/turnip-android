@@ -14,6 +14,7 @@ import android.view.View
 import androidx.activity.viewModels
 import androidx.core.os.ConfigurationCompat
 import androidx.fragment.app.commit
+import androidx.fragment.app.commitNow
 import androidx.lifecycle.Observer
 import androidx.viewpager2.widget.ViewPager2
 import androidx.work.WorkManager
@@ -437,9 +438,17 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     }
 
     private fun showRecommendationPage(contactList: ContactListSharingPreference) {
+        if (UserUtil.hasZapFeatureFlagEnabled().not()) {
+            // if user does not have zap feature enable,
+            // no further action required.
+            return
+        }
         // if user has already synced contacts but not yet finished
         // following users from recommendation page, show this page
-        if (UserUtil.shouldShowRecommendation() && (OnboardingUtils.hasShownContactSyncPage() && contactList != ContactListSharingPreference.MANDATORY)) {
+        if (UserUtil.shouldShowRecommendation() && OnboardingUtils.isShowingContactSyncPage(
+                supportFragmentManager
+            ).not()
+        ) {
             showRecommendationsPage()
         }
     }
@@ -448,13 +457,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         startContactSyncWorker()
     }
 
-    private fun showSyncContactListPage(contactList: ContactListSharingPreference) {
-        sync_contact_fragment_view.visibility = View.VISIBLE
-        val syncContactListFragment = SyncContactListFragment.newInstance(contactList = contactList)
-        supportFragmentManager.commit {
-            add(R.id.sync_contact_fragment_view, syncContactListFragment)
-        }
-    }
 
     @SuppressLint("MissingSuperCall")
     override fun onNewIntent(intent: Intent?) {
@@ -468,8 +470,8 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                         }
 
                         supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)?.run {
-                                (this as? RoomContainerFragment)?.onNewIntent(intent)
-                            }
+                            (this as? RoomContainerFragment)?.onNewIntent(intent)
+                        }
                     } else {
                         //do nothing
                     }
@@ -482,8 +484,8 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                             bottomNavigationMenu.selectedItemId = R.id.navigation_zap
                         }
                         supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)?.run {
-                                (this as? ZapContainerFragment)?.onNewIntent(intent)
-                            }
+                            (this as? ZapContainerFragment)?.onNewIntent(intent)
+                        }
                     } else {
                         //do nothing
                     }
@@ -680,6 +682,19 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         AnalyticsApiImpl.setMixPanelUserPropertyOnce(userProperties)
     }
 
+    private fun showSyncContactListPage(contactList: ContactListSharingPreference) {
+        sync_contact_fragment_view.visibility = View.VISIBLE
+        val syncContactListFragment = SyncContactListFragment.newInstance(contactList = contactList)
+        supportFragmentManager.commitNow(true) {
+            add(
+                R.id.sync_contact_fragment_view,
+                syncContactListFragment,
+                SyncContactListFragment.TAG
+            )
+        }
+
+    }
+
     override fun showRecommendationsPage() {
         sync_contact_fragment_view.visibility = View.VISIBLE
         supportFragmentManager.commit {
@@ -694,8 +709,13 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
     override fun showSyncContactBlockerPage() {
         supportFragmentManager.commit {
-            replace(R.id.sync_contact_fragment_view, MandatorySyncContactsFragment())
+            replace(
+                R.id.sync_contact_fragment_view,
+                MandatorySyncContactsFragment(),
+                MandatorySyncContactsFragment.TAG
+            )
         }
+        supportFragmentManager.executePendingTransactions()
     }
 
 
@@ -722,7 +742,8 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
     override fun startContactSyncWorker() {
         val workManager = WorkManager.getInstance(this)
-        val workRequest = ContactSyncWorker.buildRequest("0")
+        val workRequest =
+            ContactSyncWorker.buildRequest(ContactSyncWorker.CONTACT_SYNC_FOR_RECOMMENDATION)
         workManager.enqueue(workRequest)
     }
 

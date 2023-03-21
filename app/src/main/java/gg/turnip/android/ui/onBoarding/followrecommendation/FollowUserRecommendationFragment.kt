@@ -1,5 +1,6 @@
 package gg.turnip.android.ui.onBoarding.followrecommendation
 
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -80,6 +81,9 @@ class FollowUserRecommendationFragment : Fragment() {
         viewModel.recommendedProfiles.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<RecommendedProfileResponse> -> {
+                    FollowUserRecommendationViewModel.FOLLOW_PROFILE_SHOWN_COUNT = it.data.expanded
+                    FollowUserRecommendationViewModel.MAX_ITEM_SHOWN_IN_RECOMMENDATION = it.data.expanded+1
+                    FollowUserRecommendationViewModel.PRESELECTED_PROFILE_COUNT = it.data.selected
                     followUserRecommendationAdapter?.setContractedRecommendedUserList(
                         viewModel.getContractedRecommendedProfilesList(
                             it.data
@@ -173,16 +177,21 @@ class FollowUserRecommendationFragment : Fragment() {
             val lastStartedWorker = workInfo.size - 1
             if (workInfo[lastStartedWorker].state == WorkInfo.State.SUCCEEDED) {
                 viewModel.getFollowUserRecommendation(requireContext())
-            } else if (workInfo[lastStartedWorker].state == WorkInfo.State.FAILED) {
-                startContactSyncWorker()
             }
+            /*else if (workInfo[lastStartedWorker].state == WorkInfo.State.FAILED) {
+                startContactSyncWorker()
+            }*/
         }
 
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+
+    }
     override fun onResume() {
         super.onResume()
         val workManager = WorkManager.getInstance(requireContext())
         workManager.getWorkInfosByTagLiveData(ContactSyncWorker.CONTACT_SYNC_FOR_RECOMMENDATION)
-            .observeForever(contactListSyncObserver)
+            .observe(viewLifecycleOwner,contactListSyncObserver)
     }
 
 

@@ -1,5 +1,8 @@
 package gg.turnip.android.util
 
+import androidx.fragment.app.FragmentManager
+import gg.turnip.android.ui.onBoarding.SyncContactListFragment
+import gg.turnip.android.ui.onBoarding.dialogbox.MandatorySyncContactsFragment
 import gg.turnip.android.util.OnboardingUtils.OnboardingStage.*
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Constants
@@ -83,7 +86,6 @@ object OnboardingUtils {
     }
 
 
-
     fun saveUserOnboardingStage(onboardingStage: OnboardingStage) {
         Prefs.putString(ONBOARDING_STAGE, onboardingStage.value)
     }
@@ -109,13 +111,22 @@ object OnboardingUtils {
         }
     }
 
-    fun hasShownContactSyncPage() = Prefs.getBoolean(HAS_SHOWN_CONTACT_SYNC_PAGE,false)
+    fun hasShownContactSyncPage() = Prefs.getBoolean(HAS_SHOWN_CONTACT_SYNC_PAGE, false)
 
-    fun setHasShownContactSyncPage(value: Boolean){
-        Prefs.putBoolean(HAS_SHOWN_CONTACT_SYNC_PAGE,value)
+    fun setHasShownContactSyncPage(value: Boolean) {
+        Prefs.putBoolean(HAS_SHOWN_CONTACT_SYNC_PAGE, value)
     }
 
-
+    fun isShowingContactSyncPage(fragmentManager: FragmentManager): Boolean {
+        if (fragmentManager.findFragmentByTag(SyncContactListFragment.TAG)?.isVisible == true
+            || fragmentManager.findFragmentByTag(SyncContactListFragment.TAG)?.isAdded == true
+            || fragmentManager.findFragmentByTag(MandatorySyncContactsFragment.TAG)?.isVisible == true
+            || fragmentManager.findFragmentByTag(MandatorySyncContactsFragment.TAG)?.isAdded == true
+        ) {
+            return true
+        }
+        return false
+    }
 
 
     enum class OnboardingStage(val value: String) {

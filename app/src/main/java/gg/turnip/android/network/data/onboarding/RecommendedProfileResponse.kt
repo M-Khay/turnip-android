@@ -1,6 +1,6 @@
 package gg.turnip.android.network.data.onboarding
 
-data class RecommendedProfileResponse(val profiles: List<RecommendedProfileResponseBody>,val count : Int?)
+data class RecommendedProfileResponse(val selected:Int ,val expanded:Int ,val profiles: List<RecommendedProfileResponseBody>,val count : Int?)
 
 data class RecommendedProfileResponseBody(
     val _id: String,

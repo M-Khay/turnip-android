@@ -374,7 +374,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
         // Start imgly photo editor sdk.
         val settingsList = createPESDKSettingsList(scaledFile?.toUri())
-        PhotoEditorBuilder(this)
+        PhotoEditorBuilder(this, CustomPhotoEditorActivity::class.java)
             .setSettingsList(settingsList)
             .startActivityForResult(this, PESDK_RESULT_IMAGE_PROCESSED_RESULT)
         settingsList.release()

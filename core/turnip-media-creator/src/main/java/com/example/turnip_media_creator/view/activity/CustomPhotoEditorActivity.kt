@@ -19,12 +19,6 @@ class CustomPhotoEditorActivity : PhotoEditorActivity() {
         // Without thread annotation the method is called in sync. Depending on the event it's called on the UI/MainThread or a WorkerThread.
     }
 
-    @OnEvent(value = [UiStateMenu.Event.ENTER_GROUND,UiStateMenu.Event.SAVE_CLICKED,UiStateMenu.Event.REFRESH_PANEL], ignoreReverts = true)
-    internal fun someCustomMethodName3(){
-        Log.d(TAG, "someCustomMethodName3: ")
-        // Without thread annotation the method is called in sync. Depending on the event it's called on the UI/MainThread or a WorkerThread.
-    }
-
     var showDialog = true
 
     @MainThread

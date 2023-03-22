@@ -52,7 +52,8 @@
     <string name="search_in_contacts">Search in Contacts</string>
     <string name="recommendation_title">%d friends are zapping!</string>
     <string name="recommendation_subtitle">We went ahead and selected a few for you to follow. Tap to add or remove friends</string>
-    <string name="recommendation_footer_title">You made %d friends ✨</string>
+    <string name="recommendation_footer_title_multiple_follow">You made %d friends ✨</string>
+    <string name="recommendation_footer_title_single_follow">You made %d friend ✨</string>
     <string name="atleast_1_friend_text">Add at least 1 friend to continue</string>
     <string name="go_to_settings">Go to Settings</string>
     <string name="room_switch_warning">You can only join one room at a time. On \n entering the new room, you will be removed \n from this room.</string>

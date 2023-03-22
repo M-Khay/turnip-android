@@ -103,10 +103,13 @@ class FollowUserRecommendationFragment : Fragment() {
         }
 
         viewModel.usersSelected.observe(viewLifecycleOwner) {
-            if(it.allSelectedUsers.size >= 1){
+            if(it.allSelectedUsers.size > 1){
             binding?.startZappingButton?.isEnabled = true
                 binding?.recommendationFooterTitle?.text =
-                    getString(R.string.recommendation_footer_title, it.allSelectedUsers.size)
+                    getString(R.string.recommendation_footer_title_multiple_follow, it.allSelectedUsers.size)
+            }else if(it.allSelectedUsers.size == 1) {
+                binding?.recommendationFooterTitle?.text =
+                    getString(R.string.recommendation_footer_title_single_follow, it.allSelectedUsers.size)
             }else{
                 binding?.startZappingButton?.isEnabled = false
                 binding?.recommendationFooterTitle?.text =
@@ -140,6 +143,8 @@ class FollowUserRecommendationFragment : Fragment() {
        binding?.loadingBackground?.visibility = View.VISIBLE
        binding?.recommendationFooter?.visibility = View.INVISIBLE
        binding?.recommendationSubTitle?.visibility = View.GONE
+        Glide.with(requireContext()).load(R.drawable.loader)
+            .into(binding!!.loader)
     }
 
     private fun setupViewAfterFeatchingData(recommendedProfileResponse: Success<RecommendedProfileResponse>) {
@@ -148,8 +153,7 @@ class FollowUserRecommendationFragment : Fragment() {
        binding?.recommendationFooter?.visibility = View.VISIBLE
        binding?.recommendationSubTitle?.visibility = View.VISIBLE
 
-        Glide.with(requireContext()).load(R.drawable.loader)
-            .into(binding!!.loader)
+
 
         binding?.recommendationTitle?.text =
             getString(R.string.recommendation_title,recommendedProfileResponse.data.count)

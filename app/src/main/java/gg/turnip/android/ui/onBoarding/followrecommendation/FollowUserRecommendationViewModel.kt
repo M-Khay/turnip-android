@@ -91,7 +91,7 @@ class FollowUserRecommendationViewModel(val app: Application) : AndroidViewModel
                 }
             } else {
                 val data = ShowMoreUserData(
-                    item.username + " and ${
+                    item.name + " and ${
                         recommendedProfiles.count?.minus(
                             FOLLOW_PROFILE_SHOWN_COUNT
                         ) ?: FOLLOW_PROFILE_SHOWN_COUNT

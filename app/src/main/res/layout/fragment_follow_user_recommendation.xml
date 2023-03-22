@@ -74,7 +74,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/sixteen_dp"
-            android:text="@string/recommendation_footer_title"
+            android:text="@string/recommendation_footer_title_multiple_follow"
             app:layout_constraintBottom_toTopOf="@+id/start_zapping_button"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
@@ -145,7 +145,6 @@
             android:id="@+id/loader"
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:src="@drawable/loader"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             android:layout_marginTop="@dimen/sixteen_dp"

@@ -20,12 +20,12 @@ data class FollowUserData(
 
 @Keep
 data class ShowMoreUserData(
-    val username: String,
+    val name: String,
     val subText: String,
     val moreUserThumbnailUrl1: String,
     val moreUserThumbnailUrl2: String,
     val moreUserThumbnailUrl3: String,
-     val isSelected: Boolean = false
+    val isSelected: Boolean = false
 ) : RecommendedUserBaseData()
 
 @Keep

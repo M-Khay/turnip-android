@@ -164,7 +164,7 @@ class ZapListAdapter(var zapList: MutableList<ZapDetails>, var reactionList : Li
                     this.topReactions = emptyList()
                     this.userReaction = UserZapReaction()
                 }
-                holderOriginal.setEmojiReaction(zapList.elementAt(position).reactions
+                holderOriginal.setEmojiReaction(zapList.elementAt(position)?.viewable?.not()?:false,zapList.elementAt(position).reactions
                     ?: emptyZapReactions,
                     { view, reactionPosition, reactionKey ->
                         val zapPosition = holderOriginal.bindingAdapterPosition

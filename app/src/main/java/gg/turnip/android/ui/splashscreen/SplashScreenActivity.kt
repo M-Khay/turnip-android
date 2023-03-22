@@ -15,13 +15,10 @@ import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.onBoarding.FeatureOnBoardingActivity
 import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
 import gg.turnip.android.util.OnboardingUtils
-import gg.turnip.auth.util.UserUtil
-import gg.turnip.auth.util.UserUtil.USER_DAFULT_COUNTRY_PHONE_CODE
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import io.branch.referral.Branch
-import io.michaelrocks.libphonenumber.android.PhoneNumberUtil
 
 
 class SplashScreenActivity : AppCompatActivity() {
@@ -49,23 +46,16 @@ class SplashScreenActivity : AppCompatActivity() {
         viewModel.onboardingVersionResponse.observe(this) {
             when (it) {
                 is Success<OnboardingVersionResponse> -> {
-                    val phoneNumberUtil = PhoneNumberUtil.createInstance(this)
-                    UserUtil.saveUserCountryNameCode(it.data.data.geo.countryCode)
-                    val countryPhoneCode =
-                        phoneNumberUtil?.getCountryCodeForRegion(it.data.data.geo.countryCode)
-                    UserUtil.saveUserCountryPhoneCode(countryPhoneCode?:USER_DAFULT_COUNTRY_PHONE_CODE)
-
                     if (it.data.data.features.onBoardingVersion == OnboardingVersions.V1.value) {
                         if (OnboardingUtils.getHasUserOnboarded()) {
                             goToHome()
-                        } else {
-                            goToUserOnBoarding()
-                        }
+                        }else{ goToUserOnBoarding() }
                     } else {
                         goToHome()
                     }
                 }
-                is Loading -> {
+                is Loading->{
+
                 }
                 else -> {
                     if (OnboardingUtils.getHasUserOnboarded())
@@ -78,15 +68,17 @@ class SplashScreenActivity : AppCompatActivity() {
 
     private val branchDeepLinkListener =
         Branch.BranchReferralInitListener { _, _ ->
-            if (OnboardingUtils.getHasUserOnboarded()) {
+            if(OnboardingUtils.getHasUserOnboarded()){
                 goToHome()
-            } else {
+            }else {
                 viewModel.getOnboardingVersionForUser(this)
             }
+
         }
 
+
     private fun goToHome() {
-        startActivity(HomeActivity.getIntent(this))
+        startActivity(Intent(this, HomeActivity::class.java))
         finish()
     }
 
@@ -96,7 +88,7 @@ class SplashScreenActivity : AppCompatActivity() {
     }
 
     private fun goToUserOnBoarding() {
-        startActivity(UserOnBoardingActivity.getIntent(this, false))
+        startActivity(Intent(this, UserOnBoardingActivity.newInstance(false)::class.java))
         finish()
     }
 

@@ -774,7 +774,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         leaderboardTitle.setOnClickListener {
             clubViewPager.currentItem = 3
         }
-
         headerList.add(zapsListTitle)
         headerList.add(roomsListTitle)
         headerList.add(sneakPeakTitle)

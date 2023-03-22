@@ -110,28 +110,18 @@ class ApiClient(context: Context) {
 
     suspend fun enabledFeature(request: EditFeatureRequest) = apiService.enabledFeature(request)
     suspend fun syncUserContacts(request: SyncUserContactRequest) = apiService.syncContacts(request)
-
-    suspend fun generateOtpRequest(request: OtpRequest) = apiService.generateOtpRequest(request)
-    suspend fun resendOtpRequest(request: OtpRequest) = apiService.resendOtpRequest(request)
-    suspend fun verifyOtp(verifyOtpRequest: VerifyOtpRequest) =
-        apiService.verifyOtp(verifyOtpRequest)
-
-    suspend fun onboardUser(onboardUserRequest: OnboardUserRequest) =
-        apiService.onboardUser(onboardUserRequest)
-
-    suspend fun checkUserHandleAvailability(userNameToCheck: String) =
-        apiService.checkUserHandleAvailability(userNameToCheck)
-
-    suspend fun getUploadUrl(data: GetOverlayUrlRequestBody) =
-        apiService.getUploadUrl(data.mimeType, data.size, data.reason)
-
+    suspend fun generateOtpRequest(request:OtpRequest) = apiService.generateOtpRequest(request)
+    suspend fun resendOtpRequest(request:OtpRequest) = apiService.resendOtpRequest(request)
+    suspend fun verifyOtp(verifyOtpRequest: VerifyOtpRequest) = apiService.verifyOtp(verifyOtpRequest)
+    suspend fun onboardUser(onboardUserRequest: OnboardUserRequest) = apiService.onboardUser(onboardUserRequest)
+    suspend fun checkUserHandleAvailability(userNameToCheck: String) = apiService.checkUserHandleAvailability(userNameToCheck)
+    suspend fun getUploadUrl(data : GetOverlayUrlRequestBody) = apiService.getUploadUrl(data.mimeType,data.size,data.reason)
     suspend fun getOnboardingVersionForUser() = apiService.getOnboardingVersionForUser()
     suspend fun uploadImage(url: String, file: File): Response<ResponseBody> {
         val requestFile = RequestBody.create(MediaType.parse("application/octet-stream"), file);
 //        val body = MultipartBody.Part.createFormData("turnip_overlay",file.name,requestFile)
         return apiService.uploadImage(url, requestFile)
     }
-
     suspend fun logoutUser() = apiService.logoutUser()
     suspend fun getRecommendedProfiles() = apiService.getFollowProfileRecommendation()
     suspend fun followSelectedUsersFromRecommendation(allSelectedProfilesFollowRequest: AllSelectedProfilesFollowRequest) =

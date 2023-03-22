@@ -738,5 +738,4 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
             ContactSyncWorker.buildRequest(ContactSyncWorker.CONTACT_SYNC_FOR_RECOMMENDATION)
         workManager.enqueue(workRequest)
     }
-
 }

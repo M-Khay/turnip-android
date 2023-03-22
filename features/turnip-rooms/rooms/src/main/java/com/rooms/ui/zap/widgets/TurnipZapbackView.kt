@@ -29,7 +29,10 @@ import com.google.android.exoplayer2.source.TrackGroupArray
 import com.google.android.exoplayer2.trackselection.TrackSelectionArray
 import com.google.android.exoplayer2.ui.PlayerView
 import com.rooms.database.zapReaction.ZapReactionItem
-import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.ZapBackDetails
+import com.rooms.network.data.zap.ZapDetails
+import com.rooms.network.data.zap.ZapReactionInfo
+import com.rooms.network.data.zap.ZapReactions
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.views.carousel.CoverFlow
 import com.rooms.ui.zap.ZapEventTrackerHelper
@@ -44,8 +47,6 @@ import gg.turnip.streamer.utils.Prefs
 import jp.wasabeef.glide.transformations.BlurTransformation
 import kotlinx.android.synthetic.main.fragment_overlap.view.*
 import kotlinx.android.synthetic.main.turnip_zap_back_view.view.*
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.supervisorScope
 
 class TurnipZapbackView @JvmOverloads constructor(
     context: Context,
@@ -107,7 +108,20 @@ class TurnipZapbackView @JvmOverloads constructor(
                 36,
                 context
             )) * zapBackWidthToHeightRation).toInt()
+        setZapViewableView(zapBackDetails?.viewable==true)
+
     }
+
+     fun setZapViewableView(viewable: Boolean) {
+        postZapBack.setImageResource(
+            if (viewable)
+            R.drawable.ic_zap_back_button
+            else R.drawable.ic_zap_back_button_disabled
+        )
+         postZapBack.isEnabled = viewable
+         rvZapEmojiReactionList?.disableZapReactions(viewable.not())
+
+     }
 
     private fun drawZapBackCarouselView(zapBackDetails: ZapBackDetails) {
         pagerAdapter =
@@ -353,6 +367,7 @@ class TurnipZapbackView @JvmOverloads constructor(
             binding.rvAllEmojiReactionList.visibility = View.GONE
             binding.allReactionListContainer.visibility = View.GONE
         } else {
+
             binding.feedRank = positionInView
             if (zapBackDetails?.parentZapDetails == null) {
                 ZapEventTrackerHelper(context).trackClickAddZapReaction(zapBackDetails!!,feedType,positionInView, binding.zapBackViewPager.currentItem,pagerAdapter?.count ?: 1)
@@ -360,7 +375,7 @@ class TurnipZapbackView @JvmOverloads constructor(
                 ZapEventTrackerHelper(context).trackClickAddZapReaction(zapBackDetails!!,feedType,positionInView, binding.zapBackViewPager.currentItem,pagerAdapter?.count ?: 1)
             }
             val allReactions =
-                ZapReactionUtil.getZapReactionsList(reactionList,context)
+                ZapReactionUtil.getZapReactionsList(reactionList, context)
             val zapReactions = ZapReactions()
             zapReactions.count = allReactions.size
             zapReactions.allReactions = allReactions
@@ -390,10 +405,15 @@ class TurnipZapbackView @JvmOverloads constructor(
         position: Int,
         reactionList: List<ZapReactionItem>,
     ) {
-        val zapReactionInfo : ZapReactionInfo? = ZapReactionUtil.getZapReactionsList(reactionList,context).firstOrNull{it.reactionId == reactionId}
+        val zapReactionInfo: ZapReactionInfo? =
+            ZapReactionUtil.getZapReactionsList(reactionList, context)
+                .firstOrNull { it.reactionId == reactionId }
         zapReactionInfo?.let {
             binding.reactionLottieAnimationView.visibility = View.VISIBLE
-            binding.reactionLottieAnimationView.setAnimation(zapReactionInfo.reactionAnimationResource, null)
+            binding.reactionLottieAnimationView.setAnimation(
+                zapReactionInfo.reactionAnimationResource,
+                null
+            )
             binding.reactionLottieAnimationView.playAnimation()
             binding.reactionLottieAnimationView.addAnimatorListener(object :
                 Animator.AnimatorListener {
@@ -436,9 +456,7 @@ class TurnipZapbackView @JvmOverloads constructor(
 
 
         override fun instantiateItem(container: ViewGroup, position: Int): Any {
-
             val inflater = LayoutInflater.from(mContext)
-
             var finalPosition = position
             if (position != 0) {
                 finalPosition = position - 1
@@ -498,7 +516,18 @@ class TurnipZapbackView @JvmOverloads constructor(
 
                         }
 //                        fetchZapBackCounts(zapBackDetails)
+                        if (zapBackDetails?.viewable?.not()?:true) {
+                            Glide.with(mContext).load(zapBackDetails.fileUrl)
+                                .transform( BlurTransformation(40),
+                                    CenterCrop(),
+                                    RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS))
+                                .diskCacheStrategy(DiskCacheStrategy.ALL)
+                                .into(layout.ImageZapBackView)
+                            layout.privateZapView.visibility = View.VISIBLE
 
+                        } else {
+                            layout.privateZapView.visibility = View.GONE
+                        }
                     } else {
                         Glide.with(mContext).load(R.drawable.ic_deleted_zap_back)
                             .transform(RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS))
@@ -537,7 +566,8 @@ class TurnipZapbackView @JvmOverloads constructor(
                                     .load(zapBackDetails.parents!![finalPosition].fileThumbnailUrl)
                                     .priority(Priority.IMMEDIATE)
                                     .transform(
-                                        BlurTransformation(25),
+
+                                        BlurTransformation(40),
                                         CenterCrop(),
                                         RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS)
                                     )
@@ -569,6 +599,17 @@ class TurnipZapbackView @JvmOverloads constructor(
                             layout.zap_options.visibility = View.VISIBLE
                         } else {
                             layout.zap_options.visibility = View.GONE
+                        }
+                        if (zapBackDetails.parents!![finalPosition]?.viewable?.not()?:true) {
+                            Glide.with(mContext).load(zapBackDetails.parents!![finalPosition].fileUrl)
+                                .transform( BlurTransformation(25),
+                                    CenterCrop(),
+                                    RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS))
+                                .diskCacheStrategy(DiskCacheStrategy.ALL)
+                                .into(layout.ImageZapBackView)
+                            layout.privateZapView.visibility = View.VISIBLE
+                        } else {
+                            layout.privateZapView.visibility = View.GONE
                         }
                     } else {
                         Glide.with(mContext).load(R.drawable.ic_deleted_zap_back)
@@ -692,7 +733,7 @@ class TurnipZapbackView @JvmOverloads constructor(
                 viewZappingThisClickListener?.let { viewZappingThisClickListener ->
                     if (position == 0) {
                         viewZappingThisClickListener.onItemClick(it, finalPosition, zapBackDetails)
-                    } else if(zapBackDetails.parents != null){
+                    } else if (zapBackDetails.parents != null) {
                         viewZappingThisClickListener.onItemClick(
                             it,
                             finalPosition,
@@ -747,6 +788,9 @@ class TurnipZapbackView @JvmOverloads constructor(
             val initialZapBackWidth = (width * zapBackWidthToScreenPercent).toInt()
             view.ImageZapBackView.layoutParams.width = initialZapBackWidth
             view.ImageZapBackView.layoutParams.height =
+                (initialZapBackWidth * zapBackWidthToHeightRation).toInt()
+            view.privateZapView.layoutParams.width = initialZapBackWidth
+            view.privateZapView.layoutParams.height =
                 (initialZapBackWidth * zapBackWidthToHeightRation).toInt()
 //            view.ThumbnailImageZapBackView.layoutParams.width = initialZapBackWidth
 

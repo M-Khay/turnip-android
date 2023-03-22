@@ -48,7 +48,6 @@ object UserUtil {
         ?.map { it.codePointAt(0) + 0x1F1A5 }
         ?.joinToString("") { String(Character.toChars(it)) }
 
-
     fun hasZapFeatureFlagEnabled() =
         Prefs.getBoolean(Constants.FEATURE_ZAPS, false)
 
@@ -117,10 +116,7 @@ object UserUtil {
                     }
                 }
             }
-
         }
-
-
     }
 
 
@@ -147,6 +143,7 @@ object UserUtil {
         return Prefs.getString(Constants.USER_COUNTRY_NAME_CODE, USER_DAFULT_COUNTRY_NAME_CODE)
             ?: USER_DAFULT_COUNTRY_NAME_CODE
     }
+
 
 }
 

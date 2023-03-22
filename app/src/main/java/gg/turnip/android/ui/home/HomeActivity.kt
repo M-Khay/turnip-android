@@ -573,6 +573,10 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         }
     }
 
+    private fun restartApp(){
+        startApp(false,null)
+    }
+
     private fun wireListener() {
         btnSignup.setOnClickListener {
             initiateLogin(false)
@@ -712,7 +716,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
             remove(FollowUserRecommendationFragment())
         }
         sync_contact_fragment_view.visibility = View.GONE
-
+        restartApp()
     }
 
     companion object {

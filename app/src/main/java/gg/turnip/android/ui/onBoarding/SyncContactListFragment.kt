@@ -2,16 +2,12 @@ package gg.turnip.android.ui.onBoarding
 
 import android.Manifest
 import android.content.pm.PackageManager
-import android.database.Observable
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.Observer
-import androidx.work.OneTimeWorkRequest
-import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import gg.turnip.android.ContactSyncWorker
 import gg.turnip.android.ContactSyncWorker.Companion.CONTACT_SYNC_FOR_RECOMMENDATION
@@ -23,7 +19,6 @@ import gg.turnip.android.util.OnboardingUtils.OnboardingStage.SYNC_CONTACTS
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.auth.util.UserUtil.ContactListSharingPreference.MANDATORY
 import gg.turnip.auth.util.UserUtil.ContactListSharingPreference.OPTIONAL
-import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION_READ_CONTACTS
@@ -83,7 +78,7 @@ class SyncContactListFragment : Fragment() {
 
         binding?.maybeLaterTv?.setOnClickListener {
             OnboardingUtils.setHasShownContactSyncPage(true)
-            dontSyncContactAndRemoveFragment()
+            dontSyncContactAndShowRecommendation()
         }
 
         binding?.onboardingProgressBar?.setOnClickListener {
@@ -106,14 +101,14 @@ class SyncContactListFragment : Fragment() {
         }
     }
 
-    private fun showRecommendationsPage() {
+    private fun syncContactsAndShowRecommendation() {
         startContactSyncWorker()
         if(activity is SyncContactFragmentListListener){
             (activity as SyncContactFragmentListListener).showRecommendationsPage()
         }
     }
 
-    private fun dontSyncContactAndRemoveFragment() {
+    private fun dontSyncContactAndShowRecommendation() {
         // since we don't show "Maybe later" option for mandatory user.
             if(contactList != MANDATORY && activity is SyncContactFragmentListListener){
                 (activity as SyncContactFragmentListListener).showRecommendationsPage ()
@@ -142,7 +137,7 @@ class SyncContactListFragment : Fragment() {
                     }
                 }
                 if (allPermissionGranted) {
-                    showRecommendationsPage()
+                    syncContactsAndShowRecommendation()
                 } else {
                     when (contactList) {
                         MANDATORY -> {
@@ -170,7 +165,7 @@ class SyncContactListFragment : Fragment() {
                             }
                         }
                         OPTIONAL -> {
-                            dontSyncContactAndRemoveFragment()
+                            dontSyncContactAndShowRecommendation()
                         }
                         else -> {
 

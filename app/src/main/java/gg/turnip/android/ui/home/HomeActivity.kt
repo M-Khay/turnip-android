@@ -371,7 +371,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                         meData.data.phoneNumberRequired, meData.data.profilePicUrl, meData.data.name
                     )
                     syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
-                    showRecommendationPage(UserUtil.getUserContactListSharingPreference())
+                    shouldShowRecommendations()
                     App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
                     App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
                     updateUserIdOnMixpanel()
@@ -437,26 +437,17 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         }
     }
 
-    private fun showRecommendationPage(contactList: ContactListSharingPreference) {
+    private fun shouldShowRecommendations() {
         if (UserUtil.hasZapFeatureFlagEnabled().not()) {
             // if user does not have zap feature enable,
             // no further action required.
             return
         }
-        // if user has already synced contacts but not yet finished
-        // following users from recommendation page, show this page
-        if (UserUtil.shouldShowRecommendation() && OnboardingUtils.isShowingContactSyncPage(
-                supportFragmentManager
-            ).not()
-        ) {
+        // don't show if share contact screen is visible
+        if (UserUtil.shouldShowRecommendation() && OnboardingUtils.isShowingContactSyncPage(supportFragmentManager).not()) {
             showRecommendationsPage()
         }
     }
-
-    private fun syncIfNotPreviouslySynced(contactList: String) {
-        startContactSyncWorker()
-    }
-
 
     @SuppressLint("MissingSuperCall")
     override fun onNewIntent(intent: Intent?) {
@@ -541,7 +532,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         }
 
     }
-
 
     private fun hideShowLoader(show: Boolean) {
         homeProgressBar.visibility = if (show) View.VISIBLE else View.GONE
@@ -692,7 +682,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                 SyncContactListFragment.TAG
             )
         }
-
     }
 
     override fun showRecommendationsPage() {
@@ -704,7 +693,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
     override fun removeSyncContactsPage() {
         sync_contact_fragment_view.visibility = View.GONE
-
     }
 
     override fun showSyncContactBlockerPage() {

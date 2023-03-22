@@ -1,5 +1,6 @@
 package gg.turnip.android.ui.onBoarding.dialogbox
 
+import android.Manifest
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -11,7 +12,9 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
+import androidx.work.WorkManager
 import gg.turnip.android.AppApi
+import gg.turnip.android.ContactSyncWorker
 import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentMandatorySyncContactsBinding
 import gg.turnip.android.ui.onBoarding.SyncContactListFragment
@@ -22,6 +25,7 @@ import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.Prefs
 import okhttp3.ResponseBody
 
@@ -48,6 +52,19 @@ class MandatorySyncContactsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         wireListener()
         wireObserver()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (PermissionHelper.hasPermissionsGranted(
+                requireContext(), listOf(Manifest.permission.READ_CONTACTS)
+            )
+        ) {
+            startContactSyncWorker()
+            if(activity is SyncContactListFragment.SyncContactFragmentListListener){
+                (activity as SyncContactListFragment.SyncContactFragmentListListener).showRecommendationsPage()
+            }
+        }
     }
 
     private fun wireObserver() {
@@ -99,8 +116,15 @@ class MandatorySyncContactsFragment : Fragment() {
         }
     }
 
+    fun startContactSyncWorker() {
+        val workManager = WorkManager.getInstance(requireContext())
+        val workRequest = ContactSyncWorker.buildRequest(ContactSyncWorker.CONTACT_SYNC_FOR_RECOMMENDATION)
+        workManager.enqueue(workRequest)
+    }
+
     companion object {
         val TAG = MandatorySyncContactsFragment::class.java.name
+
         @JvmStatic
         fun newInstance(param1: String, param2: String) =
             MandatorySyncContactsFragment().apply {

@@ -1,7 +1,11 @@
 package gg.turnip.android.ui.onBoarding.followrecommendation.adapter.data
 
+import com.google.errorprone.annotations.Keep
+
+@Keep
 open class RecommendedUserBaseData()
 
+@Keep
 data class FollowUserData(
     val userId: String,
     val profileId: String,
@@ -13,6 +17,7 @@ data class FollowUserData(
      var isSelected: Boolean = false
 ) : RecommendedUserBaseData()
 
+@Keep
 data class ShowMoreUserData(
     val username: String,
     val subText: String,
@@ -22,5 +27,5 @@ data class ShowMoreUserData(
      val isSelected: Boolean = false
 ) : RecommendedUserBaseData()
 
-
+@Keep
 data class UpdatedUserData(var selectedUser: FollowUserData?,val  allSelectedUsers:MutableList<FollowUserData>)

@@ -50,7 +50,7 @@
             android:paddingTop="@dimen/ten_dp"
             android:paddingBottom="@dimen/ten_dp"
             style="@style/Space14spDangerRedBold"
-            android:layout_marginTop="@dimen/twenty_four_dp"
+            android:layout_marginTop="@dimen/sixteen_dp"
             android:gravity="center"
             android:background="@drawable/background_rounded_corners_gray_black_16dp" />
 

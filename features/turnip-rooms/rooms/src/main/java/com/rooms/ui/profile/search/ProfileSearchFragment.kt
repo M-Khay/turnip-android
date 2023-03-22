@@ -355,6 +355,7 @@ class ProfileSearchFragment : BaseNavFragment() {
         goToSettings?.visibility = View.VISIBLE
         sync_contact_image?.setImageResource(R.drawable.ic_sync_contact_failed_header)
         sync_contact_sub_header?.text = requireContext().getText(R.string.enable_contact_from_setting)
+        sync_contact_header?.text = getString(R.string.see_who_you_know)
     }
     private fun showContactPermissionHeader() {
         syncContactHearder?.visibility = View.VISIBLE
@@ -364,6 +365,7 @@ class ProfileSearchFragment : BaseNavFragment() {
         goToSettings?.visibility = View.GONE
         sync_contact_image?.setImageResource(R.drawable.ic_sync_contct_header)
         sync_contact_sub_header?.text = requireContext().getText(R.string.take_a_peek_text)
+        sync_contact_header?.text = getString(R.string.who_else_zapping_text)
     }
 
     private fun hideContactPermissionHeader() {

@@ -204,7 +204,7 @@ open class BaseZapFragment : BaseNavFragment() {
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             PermissionHelper.requestPermissions(
-                requireParentFragment().requireParentFragment(),
+                this,
                 getPermissionsNeededForCreate(),
                 PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
             ) {
@@ -219,6 +219,8 @@ open class BaseZapFragment : BaseNavFragment() {
         }
         return false
     }
+
+    private fun getPermissionsNeededForCreate() = listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.CAMERA)
 
     override fun onRequestPermissionsResult(
         requestCode: Int,
@@ -236,7 +238,6 @@ open class BaseZapFragment : BaseNavFragment() {
             launchZapMediaCreator()
         }
     }
-    private fun getPermissionsNeededForCreate() = listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.CAMERA)
 
     open fun onZapUploaded(postedZap : ZapDetails) {
         //define in the respective class

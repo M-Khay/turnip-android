@@ -1,6 +1,6 @@
 package com.rooms.network.data.notificaton
 
-import com.google.errorprone.annotations.Keep
+import androidx.annotation.Keep
 
 @Keep
 data class FollowRequestsResponse(val data : FollowRequests)
@@ -13,5 +13,8 @@ data class FollowRequestMeta(val count : Int, val message : String, val profileP
 
 @Keep
 data class FollowRequestItem(val _id : String, val deleted : Boolean, val followedProfileId : String, val followedUserId : String,
-val followerName : String, val followerProfileId: String, val followerProfilePic : String,
-                             val followerUserId : String, var myFollowState : String, val updatedAt : String, var profileFollowState : String)
+                             val followerName : String, val followerProfileId: String,
+                             val followerProfilePic : String, val followerUsername : String,
+                             val followerUserId : String, var myFollowState : String,
+                             val updatedAt : String, var profileFollowState : String,
+                             val timestamp : Long)

@@ -71,6 +71,7 @@ class FollowRequestFragment : BaseNavFragment() {
 
                 override fun deleteFollowRequest(profileId: String) {
                     sharedViewModel.followAction(profileId, false)
+                    adapter?.deleteRequest(profileId)
                 }
 
                 override fun launchFollowRequestPage() {
@@ -98,7 +99,7 @@ class FollowRequestFragment : BaseNavFragment() {
         sharedViewModel.followActionResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<Any> -> {
-                    fetchFollowRequest()
+                    //fetchFollowRequest()
                 }
             }
         }

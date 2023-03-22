@@ -112,6 +112,13 @@ class InAppNotificationsFragment : BaseNavFragment() {
         viewModel.allNotifications.observe(viewLifecycleOwner) {
             if (it is Success<InAppNotificationsResponse>) {
                 swipe_refresh.isRefreshing = false
+
+                if (it.data.data.isEmpty()) {
+                    empty_notifications.visibility = View.VISIBLE
+                } else {
+                    empty_notifications.visibility = View.GONE
+                }
+
                 if ((adapter?.itemCount ?: 0) < 2) {
                     populateNotifications(it.data.data)
                 } else {
@@ -130,7 +137,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
         sharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<Any> -> {
-                    //fetchNotifications()
+                    fetchNotifications()
                 }
             }
         }
@@ -138,7 +145,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
         sharedViewModel.followActionResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<Any> -> {
-                    //fetchNotifications()
+                    fetchNotifications()
                 }
             }
         }

@@ -12,6 +12,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.view.View
 import androidx.activity.viewModels
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.os.ConfigurationCompat
 import androidx.fragment.app.commit
 import androidx.fragment.app.commitNow
@@ -118,7 +119,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                 }
                 R.id.notification -> {
                     bottomNavigationMenu.menu.findItem(R.id.notification).icon =
-                        resources.getDrawable(R.drawable.bottom_navigation_notification_icon_inactive)
+                        ResourcesCompat.getDrawable(resources,R.drawable.bottom_navigation_notification_read_selector,null)
                     viewPager.setCurrentItem(2, false)
                     return@setOnNavigationItemSelectedListener true
                 }
@@ -468,9 +469,8 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                     }
                 }
 
-                InAppAction.OPEN_ZAP.action, InAppAction.OPEN_PROFILE.action -> {
+                InAppAction.OPEN_ZAP.action, InAppAction.OPEN_PROFILE.action, InAppAction.FOLLOW_REQUEST.action -> {
                     if (UserUtil.hasZapFeatureFlagEnabled()) {
-
                         if (bottomNavigationMenu.selectedItemId != R.id.navigation_zap) {
                             bottomNavigationMenu.selectedItemId = R.id.navigation_zap
                         }
@@ -645,10 +645,10 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                     snapshot.result?.getValue(Int::class.java)?.let {
                         if (it > 0) {
                             bottomNavigationMenu.menu.findItem(R.id.notification).icon =
-                                resources.getDrawable(R.drawable.bottom_navigation_notification_icon_active)
+                                ResourcesCompat.getDrawable(resources,R.drawable.bottom_navigation_notification_unread_selector,null)
                         } else {
                             bottomNavigationMenu.menu.findItem(R.id.notification).icon =
-                                resources.getDrawable(R.drawable.bottom_navigation_notification_icon_inactive)
+                                ResourcesCompat.getDrawable(resources,R.drawable.bottom_navigation_notification_read_selector,null)
                         }
                     }
                 }

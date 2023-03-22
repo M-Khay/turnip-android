@@ -1,6 +1,7 @@
 package gg.turnip.android.network.data.onboarding
 
-import com.google.errorprone.annotations.Keep
+import androidx.annotation.Keep
+
 
 @Keep
 data class AllSelectedProfilesFollowRequest(

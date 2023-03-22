@@ -1,6 +1,7 @@
 package gg.turnip.android.ui.onBoarding.followrecommendation.adapter.data
 
-import com.google.errorprone.annotations.Keep
+import androidx.annotation.Keep
+
 
 @Keep
 open class RecommendedUserBaseData()

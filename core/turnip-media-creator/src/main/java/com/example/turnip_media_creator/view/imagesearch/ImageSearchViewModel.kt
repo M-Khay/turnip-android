@@ -23,17 +23,31 @@ class ImageSearchViewModel(val context : Application) : AndroidViewModel(context
         MutableLiveData()
     val searchImageList: LiveData<StatefulResult<LiveEvent<ImageSearchResponse>>> get() = _searchImageList
 
+    var _paginatedImageList: MutableLiveData<StatefulResult<LiveEvent<ImageSearchResponse>>> =
+        MutableLiveData()
+    val paginatedImageList: LiveData<StatefulResult<LiveEvent<ImageSearchResponse>>> get() = _paginatedImageList
+
     var job: Job? = null
     private var lastSearchedText: String = ""
+    private var lastOffset : Int = 1
 
 
-    fun getImageListForSearchText(searchText: String) {
+    fun getImageListForSearchText(searchText: String, offset : Int) {
+        if (lastOffset == offset && lastSearchedText == searchText) {
+            return
+        }
         if (lastSearchedText != searchText) {
             lastSearchedText = searchText
             job?.cancel()
             job = scope.launch {
                 StatefulResponseHandlerWithLiveEvent(_searchImageList) {
-                    repository.getSearchResultForImage(searchText, limit = 24, offset = 10)
+                    repository.getSearchResultForImage(searchText, limit = 10, offset = offset)
+                }.handleResponse(context)
+            }
+        } else {
+            job = scope.launch {
+                StatefulResponseHandlerWithLiveEvent(_paginatedImageList) {
+                    repository.getSearchResultForImage(searchText, limit = 10, offset = offset)
                 }.handleResponse(context)
             }
         }

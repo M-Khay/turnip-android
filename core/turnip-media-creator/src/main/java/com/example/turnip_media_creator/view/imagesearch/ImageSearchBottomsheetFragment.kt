@@ -13,6 +13,7 @@ import androidx.core.net.toUri
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
 import androidx.work.Data
 import androidx.work.OneTimeWorkRequest
@@ -30,6 +31,7 @@ import com.example.turnip_media_creator.view.ItemClickListener
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
 import com.example.turnip_media_creator.view.worker.ImageDownloadWorker
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.turnipstyle.adapter.StaggeredPaginationScrollListener
 import kotlinx.android.synthetic.main.bottomsheet_image_search.*
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.launchIn
@@ -88,6 +90,30 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
                 }
             }
         }
+
+        viewModel.paginatedImageList.observe(viewLifecycleOwner) { it ->
+            when (it) {
+                is Success<LiveEvent<ImageSearchResponse>> -> {
+                    val searchedImages = it.data.peekContent().data.images
+                    if (searchedImages.isNotEmpty()) {
+                        adapter?.addNewResults(searchedImages)
+                    } else {
+                        //showNoResultsState()
+                    }
+                }
+                is Loading -> {
+                    //searchProgressBar.visibility = View.VISIBLE
+                }
+                is Failed -> {
+                    removeAllLoader()
+                    //searchProgressBar.visibility = View.GONE
+                }
+                else -> {
+
+                }
+            }
+        }
+
     }
 
     private fun removeAllLoader() {
@@ -103,7 +129,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
         searchTextView.textChanges().debounce(400)
             .onEach {
                 if (it.isNullOrBlank().not()) {
-                    viewModel.getImageListForSearchText(it.toString().trim())
+                    viewModel.getImageListForSearchText(it.toString().trim(), 1)
                 } else {
                     resetSearchListView()
                 }
@@ -150,7 +176,21 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
             }
         })
         imagesRecyclerView.adapter = adapter
+
+        imagesRecyclerView.addOnScrollListener(object : StaggeredPaginationScrollListener(layoutmanager) {
+
+            override fun loadMoreItems() {
+                val offset = (adapter?.itemCount ?: 0 ) + 1
+                if (offset != nextOffset) {
+                    viewModel.getImageListForSearchText(searchText = searchTextView.text.toString(), offset = offset)
+                    nextOffset = offset
+                }
+            }
+
+        })
     }
+
+    var nextOffset = 1
 
     private fun downloadImage(data: SearchImageItem) {
         val workManager = WorkManager.getInstance(requireContext())

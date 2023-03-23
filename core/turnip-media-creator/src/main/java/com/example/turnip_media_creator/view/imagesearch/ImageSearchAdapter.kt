@@ -69,6 +69,12 @@ class ImageSearchAdapter(private val context: Context,private val results : Muta
     fun removeAllLoader() {
         notifyDataSetChanged()
     }
+
+    fun addNewResults(searchedImages: List<SearchImageItem>) {
+        val size = results.size
+        results.addAll(searchedImages)
+        notifyItemRangeInserted(size,searchedImages.size)
+    }
 }
 
 class ImageSearchResultHolder(

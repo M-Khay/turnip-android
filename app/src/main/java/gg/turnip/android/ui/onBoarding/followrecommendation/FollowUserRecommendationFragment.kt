@@ -87,7 +87,6 @@ class FollowUserRecommendationFragment : Fragment() {
         viewModel.recommendedProfiles.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<RecommendedProfileResponse> -> {
-
                     FollowUserRecommendationViewModel.FOLLOW_PROFILE_SHOWN_COUNT = min(
                         it.data.profiles.size, it.data.expanded
                     )
@@ -107,6 +106,7 @@ class FollowUserRecommendationFragment : Fragment() {
                         )
                     )
                     setupViewAfterFeatchingData(it)
+
                 }
                 is Failed -> {
                 }
@@ -124,6 +124,7 @@ class FollowUserRecommendationFragment : Fragment() {
                         it.allSelectedUsers.size
                     )
             } else if (it.allSelectedUsers.size == 1) {
+                binding?.startZappingButton?.isEnabled = true
                 binding?.recommendationFooterTitle?.text =
                     getString(
                         R.string.recommendation_footer_title_single_follow,

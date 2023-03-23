@@ -18,6 +18,7 @@ import gg.turnip.android.ContactSyncWorker
 import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentFollowUserRecommendationBinding
 import gg.turnip.android.network.data.onboarding.RecommendedProfileResponse
+import gg.turnip.android.network.data.onboarding.RecommendedProfileResponseBody
 import gg.turnip.android.ui.onBoarding.SyncContactListFragment
 import gg.turnip.android.ui.onBoarding.followrecommendation.adapter.FollowUserRecommendationAdapter
 import gg.turnip.android.ui.onBoarding.followrecommendation.adapter.data.FollowUserData
@@ -28,6 +29,7 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
+import kotlin.math.min
 
 class FollowUserRecommendationFragment : Fragment() {
 
@@ -80,14 +82,25 @@ class FollowUserRecommendationFragment : Fragment() {
     private fun wireObserver() {
         val workManager = WorkManager.getInstance(requireContext())
         workManager.getWorkInfosByTagLiveData(ContactSyncWorker.CONTACT_SYNC_FOR_RECOMMENDATION)
-            .observe(viewLifecycleOwner,contactListSyncObserver)
+            .observe(viewLifecycleOwner, contactListSyncObserver)
 
         viewModel.recommendedProfiles.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<RecommendedProfileResponse> -> {
-                    FollowUserRecommendationViewModel.FOLLOW_PROFILE_SHOWN_COUNT = it.data.expanded
-                    FollowUserRecommendationViewModel.MAX_ITEM_SHOWN_IN_RECOMMENDATION = it.data.expanded+1
-                    FollowUserRecommendationViewModel.PRESELECTED_PROFILE_COUNT = it.data.selected
+
+                    FollowUserRecommendationViewModel.FOLLOW_PROFILE_SHOWN_COUNT = min(
+                        it.data.profiles.size, it.data.expanded
+                    )
+                    if (it.data.profiles.size > it.data.expanded) {
+                        FollowUserRecommendationViewModel.MAX_ITEM_SHOWN_IN_RECOMMENDATION =
+                            it.data.expanded + 1
+                    } else {
+                        FollowUserRecommendationViewModel.MAX_ITEM_SHOWN_IN_RECOMMENDATION =
+                            it.data.profiles.size
+                    }
+                    FollowUserRecommendationViewModel.PRESELECTED_PROFILE_COUNT = min(
+                        it.data.profiles.size, it.data.selected
+                    )
                     followUserRecommendationAdapter?.setContractedRecommendedUserList(
                         viewModel.getContractedRecommendedProfilesList(
                             it.data
@@ -103,14 +116,20 @@ class FollowUserRecommendationFragment : Fragment() {
         }
 
         viewModel.usersSelected.observe(viewLifecycleOwner) {
-            if(it.allSelectedUsers.size > 1){
-            binding?.startZappingButton?.isEnabled = true
+            if (it.allSelectedUsers.size > 1) {
+                binding?.startZappingButton?.isEnabled = true
                 binding?.recommendationFooterTitle?.text =
-                    getString(R.string.recommendation_footer_title_multiple_follow, it.allSelectedUsers.size)
-            }else if(it.allSelectedUsers.size == 1) {
+                    getString(
+                        R.string.recommendation_footer_title_multiple_follow,
+                        it.allSelectedUsers.size
+                    )
+            } else if (it.allSelectedUsers.size == 1) {
                 binding?.recommendationFooterTitle?.text =
-                    getString(R.string.recommendation_footer_title_single_follow, it.allSelectedUsers.size)
-            }else{
+                    getString(
+                        R.string.recommendation_footer_title_single_follow,
+                        it.allSelectedUsers.size
+                    )
+            } else {
                 binding?.startZappingButton?.isEnabled = false
                 binding?.recommendationFooterTitle?.text =
                     getString(R.string.atleast_1_friend_text)
@@ -120,18 +139,18 @@ class FollowUserRecommendationFragment : Fragment() {
                 followUserRecommendationAdapter?.updateFollowUserState(updatedUser)
             }
         }
-        viewModel.followSelectedProfileResponse.observe(viewLifecycleOwner){
-            when(it){
-                is Success<ResponseBody>->{
+        viewModel.followSelectedProfileResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<ResponseBody> -> {
                     // close this page and move ahead in life
-                    Log.d(SyncContactListFragment.TAG,"FollowResponse ${it.data}")
+                    Log.d(SyncContactListFragment.TAG, "FollowResponse ${it.data}")
                     (activity as FollowUserRecommendationFragmentListneer).finishRecommendationFlow()
 
                 }
-                is Loading->{
+                is Loading -> {
 
                 }
-                is Failed ->{
+                is Failed -> {
 
                 }
             }
@@ -139,24 +158,24 @@ class FollowUserRecommendationFragment : Fragment() {
     }
 
     private fun setupViewBeforeFetchingData() {
-       binding?.loadingDialogbox?.visibility = View.VISIBLE
-       binding?.loadingBackground?.visibility = View.VISIBLE
-       binding?.recommendationFooter?.visibility = View.INVISIBLE
-       binding?.recommendationSubTitle?.visibility = View.GONE
+        binding?.loadingDialogbox?.visibility = View.VISIBLE
+        binding?.loadingBackground?.visibility = View.VISIBLE
+        binding?.recommendationFooter?.visibility = View.INVISIBLE
+        binding?.recommendationSubTitle?.visibility = View.GONE
         Glide.with(requireContext()).load(R.drawable.loader)
             .into(binding!!.loader)
     }
 
     private fun setupViewAfterFeatchingData(recommendedProfileResponse: Success<RecommendedProfileResponse>) {
-       binding?.loadingDialogbox?.visibility = View.GONE
-       binding?.loadingBackground?.visibility = View.GONE
-       binding?.recommendationFooter?.visibility = View.VISIBLE
-       binding?.recommendationSubTitle?.visibility = View.VISIBLE
+        binding?.loadingDialogbox?.visibility = View.GONE
+        binding?.loadingBackground?.visibility = View.GONE
+        binding?.recommendationFooter?.visibility = View.VISIBLE
+        binding?.recommendationSubTitle?.visibility = View.VISIBLE
 
 
 
         binding?.recommendationTitle?.text =
-            getString(R.string.recommendation_title,recommendedProfileResponse.data.count)
+            getString(R.string.recommendation_title, recommendedProfileResponse.data.count)
     }
 
     private val followUserButtonClickListener = object : OnItemClickListener<FollowUserData> {

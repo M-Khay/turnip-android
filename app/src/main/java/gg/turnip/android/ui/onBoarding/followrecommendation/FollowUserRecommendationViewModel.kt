@@ -25,7 +25,7 @@ class FollowUserRecommendationViewModel(val app: Application) : AndroidViewModel
     companion object {
         var FOLLOW_PROFILE_SHOWN_COUNT = 6
         var PRESELECTED_PROFILE_COUNT = 6
-        var MAX_ITEM_SHOWN_IN_RECOMMENDATION = FOLLOW_PROFILE_SHOWN_COUNT + 1
+        var MAX_ITEM_SHOWN_IN_RECOMMENDATION = 7
 
     }
 

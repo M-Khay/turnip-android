@@ -10,11 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
-import com.bumptech.glide.load.resource.bitmap.CenterCrop
-import com.bumptech.glide.load.resource.bitmap.FitCenter
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
-import com.bumptech.glide.load.resource.bitmap.TransformationUtils.fitCenter
-import com.bumptech.glide.request.RequestOptions
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.network.data.SearchImageItem
 import com.example.turnip_media_creator.view.ItemClickListener
@@ -25,6 +21,8 @@ class ImageSearchAdapter(private val context: Context,private val results : Muta
     private var isFreshResultsShowing: Boolean = false
 
     val fixWidth =  (Resources.getSystem().displayMetrics.widthPixels - dpToPixel(36,context))/2
+
+    var downloadIndex = -1
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ImageSearchResultHolder {
         return ImageSearchResultHolder(LayoutInflater.from(context).inflate(R.layout.item_search_result,parent,false),context,itemListener)
@@ -42,7 +40,7 @@ class ImageSearchAdapter(private val context: Context,private val results : Muta
     }
 
     override fun onBindViewHolder(holder: ImageSearchResultHolder, position: Int) {
-        holder.bind(results[position],fixWidth)
+        holder.bind(results[position],fixWidth, downloadIndex == position, position)
     }
 
     @SuppressLint("NotifyDataSetChanged")
@@ -66,14 +64,15 @@ class ImageSearchAdapter(private val context: Context,private val results : Muta
         }
     }
 
-    fun removeAllLoader() {
-        notifyDataSetChanged()
-    }
-
     fun addNewResults(searchedImages: List<SearchImageItem>) {
         val size = results.size
         results.addAll(searchedImages)
         notifyItemRangeInserted(size,searchedImages.size)
+    }
+
+    fun notifyItemStartedDownload(index: Int) {
+        downloadIndex = index
+        notifyDataSetChanged()
     }
 }
 
@@ -83,7 +82,7 @@ class ImageSearchResultHolder(
     val itemListener: ItemClickListener<SearchImageItem>
 ) : RecyclerView.ViewHolder(view) {
 
-    fun bind(resultItem: SearchImageItem, fixWidth: Int) {
+    fun bind(resultItem: SearchImageItem, fixWidth: Int, showProgress: Boolean, index: Int) {
         val imageView = view.resultImage
         val params = imageView.layoutParams
         val height = ( fixWidth* (resultItem.height.toFloat()/resultItem.width.toFloat())).toInt()
@@ -95,13 +94,13 @@ class ImageSearchResultHolder(
             .transform(RoundedCorners(12))
             .into(imageView)
 
+        view.progress.visibility = if (showProgress) View.VISIBLE else View.GONE
+
         view.setOnClickListener {
-            view.progress.visibility = View.VISIBLE
-            itemListener.onItemClick(resultItem)
+            itemListener.onItemClick(resultItem, index)
         }
 
     }
-
 
 
 }

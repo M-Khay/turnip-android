@@ -230,6 +230,10 @@
         <item name="android:windowSoftInputMode">adjustResize</item>
     </style>
 
+    <style name="BottomSheetDialogAdjustNothing" parent="BottomSheetDialog">
+        <item name="android:windowSoftInputMode">adjustNothing</item>
+    </style>
+
     <style name="bottomSheetStyleWrapper" parent="Widget.Design.BottomSheet.Modal">
         <item name="android:background">@drawable/top_left_right_corners_round_color150</item>
     </style>

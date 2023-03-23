@@ -8,12 +8,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
-import android.widget.Toast
 import androidx.core.net.toUri
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
 import androidx.work.Data
 import androidx.work.OneTimeWorkRequest
@@ -48,7 +45,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setStyle(STYLE_NORMAL, R.style.BottomSheetDialog)
+        setStyle(STYLE_NORMAL, R.style.BottomSheetDialogAdjustNothing)
     }
 
     override fun onCreateView(
@@ -61,7 +58,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
+        downloadInProgress = false
         setupUI()
         wireListener()
         wireObservers()
@@ -117,7 +114,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
     }
 
     private fun removeAllLoader() {
-        adapter?.removeAllLoader()
+        adapter?.notifyItemStartedDownload(-1)
     }
 
     private fun showFreshSearchedResultsState(searchedImages: List<SearchImageItem>) {
@@ -129,6 +126,8 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
         searchTextView.textChanges().debounce(400)
             .onEach {
                 if (it.isNullOrBlank().not()) {
+                    empty_results_container.visibility = View.GONE
+                    searchCancel.visibility = View.VISIBLE
                     viewModel.getImageListForSearchText(it.toString().trim(), 1)
                 } else {
                     resetSearchListView()
@@ -155,6 +154,8 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
     private fun resetSearchListView() {
         searchTextView.text.clear()
         adapter?.clearSearchResults()
+        empty_results_container.visibility = View.VISIBLE
+        searchCancel.visibility = View.GONE
     }
 
     private fun setupUI() {
@@ -170,9 +171,11 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
         imagesRecyclerView.setHasFixedSize(true)
 
         adapter = ImageSearchAdapter(requireContext(), mutableListOf(), object : ItemClickListener<SearchImageItem> {
-            override fun onItemClick(data: SearchImageItem) {
-                Toast.makeText(context, "type : ${data.encodingFormat} width : ${data.width} height : ${data.height}", Toast.LENGTH_LONG).show()
-                downloadImage(data)
+
+            override fun onItemClick(data: SearchImageItem, index: Int) {
+                Log.d(TAG, "onItemClick: type : ${data.encodingFormat}")
+                //Toast.makeText(context, "type : ${data.encodingFormat} width : ${data.width} height : ${data.height}", Toast.LENGTH_LONG).show()
+                downloadImage(data, index)
             }
         })
         imagesRecyclerView.adapter = adapter
@@ -191,8 +194,14 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
     }
 
     var nextOffset = 1
+    var downloadInProgress = false
 
-    private fun downloadImage(data: SearchImageItem) {
+    private fun downloadImage(data: SearchImageItem, index: Int) {
+        if (downloadInProgress) {
+            return
+        }
+        adapter?.notifyItemStartedDownload(index)
+        downloadInProgress = true
         val workManager = WorkManager.getInstance(requireContext())
         val workManagerData: Data.Builder = Data.Builder()
         workManagerData.putString("url", data.contentUrl)
@@ -208,11 +217,13 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
                 if (workInfo?.state ==WorkInfo.State.SUCCEEDED ) {
                     if (requireActivity() is MediaCreatorActivity) {
                         getImagePathForDownload(data.imageId)?.toUri().let {
+                            adapter?.notifyItemStartedDownload(-1)
                             (requireActivity() as MediaCreatorActivity).onImageSelected(it)
                             //dismiss()
                         }
                     }
                 } else if (workInfo?.state == WorkInfo.State.FAILED) {
+                    downloadInProgress = false
                 }
             }
     }

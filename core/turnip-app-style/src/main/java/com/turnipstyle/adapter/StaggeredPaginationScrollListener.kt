@@ -23,8 +23,8 @@ abstract class StaggeredPaginationScrollListener(layoutManager: StaggeredGridLay
         Log.d("Mukesh", "onScrolled: ${firstVisibleItemPosition?.get(0)} ,  ${firstVisibleItemPosition?.get(1)}")
         firstVisibleItemPosition?.let {
             if (it.isNotEmpty() && it[0] != -1 && it[0] != lastScrolledItem) {
-                lastScrolledItem = it[0]
-                    if (lastScrolledItem > totalItemCount -9) {
+                lastScrolledItem = it[0];
+                if (lastScrolledItem > (totalItemCount -12)) {
                         loadMoreItems()
                     }
             }

@@ -17,9 +17,16 @@ import gg.turnip.android.ui.onBoarding.followrecommendation.adapter.viewHolder.S
 
 class FollowUserRecommendationAdapter() :
     RecyclerView.Adapter<FollowUserBaseViewHolder>() {
+    enum class ListStyle {
+        EXPANDED,
+        CONTRACTED
+    }
+
     val recommendedUserList = mutableListOf<RecommendedUserBaseData>()
     private var showMoreUserClickListener: OnItemClickListener<RecommendedUserBaseData>? = null
     private var followUserClickListener: OnItemClickListener<FollowUserData>? = null
+
+    private var listStyle = ListStyle.CONTRACTED
 
     enum class FollowUserRecommendationType(val value: Int) {
         SINGLE(0),
@@ -91,13 +98,21 @@ class FollowUserRecommendationAdapter() :
     }
 
     override fun getItemViewType(position: Int): Int {
-        return if (recommendedUserList.size > MAX_ITEM_SHOWN_IN_RECOMMENDATION) {
-            FollowUserRecommendationType.SINGLE.value
-        } else if (position < FOLLOW_PROFILE_SHOWN_COUNT) {
-            FollowUserRecommendationType.SINGLE.value
-        } else {
-            FollowUserRecommendationType.ACCUMULATED.value
+        if (listStyle == ListStyle.CONTRACTED) {
+            /*return if (recommendedUserList.size > MAX_ITEM_SHOWN_IN_RECOMMENDATION) {
+                FollowUserRecommendationType.SINGLE.value
+            } else*/
+            return if (position < FOLLOW_PROFILE_SHOWN_COUNT) {
+                FollowUserRecommendationType.SINGLE.value
+            } else {
+                FollowUserRecommendationType.ACCUMULATED.value
+            }
+        } else if (listStyle == ListStyle.EXPANDED) {
+            return FollowUserRecommendationType.SINGLE.value
+
         }
+        return FollowUserRecommendationType.SINGLE.value
+
     }
 
     private fun getItem(position: Int): RecommendedUserBaseData {
@@ -106,6 +121,7 @@ class FollowUserRecommendationAdapter() :
 
     fun setContractedRecommendedUserList(recommendedUserList: List<RecommendedUserBaseData>) {
         if (this.recommendedUserList.isNullOrEmpty()) {
+            listStyle = ListStyle.CONTRACTED
             this.recommendedUserList.addAll(recommendedUserList)
             notifyDataSetChanged()
         }
@@ -118,6 +134,7 @@ class FollowUserRecommendationAdapter() :
                 this.recommendedUserList.add(item)
             }
         }
+        listStyle = ListStyle.EXPANDED
         notifyDataSetChanged()
     }
 

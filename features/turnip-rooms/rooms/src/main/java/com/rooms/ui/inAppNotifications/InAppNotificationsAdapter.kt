@@ -20,8 +20,8 @@ import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.notificaton.*
 import com.rooms.ui.main.BaseViewHolder
 import com.turnipstyle.UiUtil
+import com.turnipstyle.UiUtil.dpToPx
 import com.turnipstyle.UiUtil.setHTMLToTextView
-import gg.turnip.streamer.utils.RandomUtils.dpToPx
 import kotlinx.android.synthetic.main.item_follow_notification.view.*
 import kotlinx.android.synthetic.main.item_follow_request_group.view.*
 import kotlinx.android.synthetic.main.item_follow_request_group.view.user_image

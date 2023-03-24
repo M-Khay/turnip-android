@@ -37,6 +37,7 @@ class ImageSearchViewModel(val context : Application) : AndroidViewModel(context
             return
         }
         if (lastSearchedText != searchText) {
+            lastOffset = offset
             lastSearchedText = searchText
             job?.cancel()
             job = scope.launch {

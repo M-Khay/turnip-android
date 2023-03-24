@@ -32,12 +32,12 @@ class ImageDownloadWorker(
     var url : String? = null
     var tag : String? = null
 
-    val overlayFile = AssetUtil.getZapImageDownloadDirectory()
+    val overlayFile = AssetUtil.getZapImageDownloadDirectory(appContext)
 
 
     private val notificationBuilder = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
         .setSmallIcon(R.drawable.ic_image_upload_icon)
-        .setContentTitle("Downloading overlays")
+        .setContentTitle("Downloading image")
 
     private val apiClient = ApiClient(appContext)
 
@@ -48,7 +48,7 @@ class ImageDownloadWorker(
         url = inputData.getString("url")
         tag = inputData.getString("tag")
 
-        notificationBuilder.setContentTitle("Downloading Overlay")
+        notificationBuilder.setContentTitle("Downloading Image")
         val notification = notificationBuilder.build()
         val foregroundInfo = ForegroundInfo(NOTIFICATION_ID, notification)
         setForeground(foregroundInfo)
@@ -92,7 +92,7 @@ class ImageDownloadWorker(
                 ResponseHandler(apiClient.downloadFile(it.split("?")[0])).handleResponse(
                     appContext
                 )?.let {
-                    saveImageToDevice(it, extension,tag)
+                    saveImageToDevice(it, extension.ifEmpty { "jpeg" },tag)
                 }
             } catch (e: java.lang.Exception) {
                 Log.d("Exception ", "${e.printStackTrace()}")

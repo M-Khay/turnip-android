@@ -12,8 +12,7 @@
     <application
         android:requestLegacyExternalStorage="true">
         <activity android:name=".view.activity.MediaCreatorActivity"
-            android:exported="true"
-            android:windowSoftInputMode="adjustNothing"/>
+            android:exported="true"/>
 
         <activity android:name=".view.activity.CustomPhotoEditorActivity"/>
     </application>

@@ -34,6 +34,7 @@ import com.example.turnip_media_creator.view.getFilterPackWithoutFolders
 import com.example.turnip_media_creator.view.getFonts
 import com.example.turnip_media_creator.view.getToolsList
 import com.example.turnip_media_creator.view.imagesearch.ImageSearchBottomsheetFragment
+import com.turnipstyle.UiUtil.setBoldTextToTextView
 import gg.turnip.analytics.ScreenViewEventsLogger
 import gg.turnip.auth.util.AuthPrefsUtil
 import kotlinx.android.synthetic.main.activity_media_creator.*
@@ -102,8 +103,10 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
     private fun initImagePicker() {
         imagePickerLauncher = registerImagePicker {
-            onImageSelected(it[0].uri)
+            if (it.isNotEmpty()) {
+                onImageSelected(it[0].uri)
             }
+        }
     }
 
     private fun initView() {
@@ -149,7 +152,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             )
         }
 
-        zapper_name.text = getString(R.string.user_zapping,AuthPrefsUtil.getPrimaryClubName())
+        setBoldTextToTextView(AuthPrefsUtil.getPrimaryClubName(),getString(R.string.user_zapping),zapper_name)
         Glide.with(baseContext).load(AuthPrefsUtil.getPrimaryClubIcon()).transform(CircleCrop()).into(zapper_profile)
     }
 
@@ -173,7 +176,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         )
 
         // Create output options object which contains file + metadata
-        val outputOptions = ImageCapture.OutputFileOptions.Builder(photoFile)
+        val outputOptions = OutputFileOptions.Builder(photoFile)
             .build()
 
         // Set up image capture listener,
@@ -182,7 +185,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         imageCapture.takePicture(
             outputOptions,
             ContextCompat.getMainExecutor(this),
-            object : ImageCapture.OnImageSavedCallback {
+            object : OnImageSavedCallback {
                 override fun onError(exc: ImageCaptureException) {
                     Log.e(TAG, "Photo capture failed: ${exc.message}", exc)
                 }

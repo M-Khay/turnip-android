@@ -13,7 +13,6 @@ abstract class StaggeredPaginationScrollListener(layoutManager: StaggeredGridLay
         this.layoutManager = layoutManager
     }
 
-    var lastScrolledItem : Int = -1
 
     override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
         super.onScrolled(recyclerView, dx, dy)
@@ -22,11 +21,10 @@ abstract class StaggeredPaginationScrollListener(layoutManager: StaggeredGridLay
         val firstVisibleItemPosition: IntArray? = layoutManager.findFirstVisibleItemPositions(null)
         Log.d("Mukesh", "onScrolled: ${firstVisibleItemPosition?.get(0)} ,  ${firstVisibleItemPosition?.get(1)}")
         firstVisibleItemPosition?.let {
-            if (it.isNotEmpty() && it[0] != -1 && it[0] != lastScrolledItem) {
-                lastScrolledItem = it[0];
-                if (lastScrolledItem > (totalItemCount -12)) {
+            if (it.isNotEmpty() && it[0] != -1 ) {
+                if (it[0] > (totalItemCount -11)) {
                         loadMoreItems()
-                    }
+                }
             }
         }
 

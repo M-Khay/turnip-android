@@ -29,13 +29,14 @@ import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
 import com.example.turnip_media_creator.view.worker.ImageDownloadWorker
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.turnipstyle.adapter.StaggeredPaginationScrollListener
+import com.turnipstyle.util.TextUtil.textChanges
 import kotlinx.android.synthetic.main.bottomsheet_image_search.*
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import com.turnipstyle.util.TextUtil.textChanges
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
+
 
 @Suppress("OPT_IN_IS_NOT_ENABLED")
 class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
@@ -58,10 +59,17 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        downloadInProgress = false
         setupUI()
         wireListener()
         wireObservers()
+
+        val imm = requireActivity().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager?
+        imm?.toggleSoftInput(InputMethodManager.SHOW_FORCED, InputMethodManager.HIDE_IMPLICIT_ONLY)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        downloadInProgress = false
     }
 
     private fun wireObservers() {
@@ -128,6 +136,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
                 if (it.isNullOrBlank().not()) {
                     empty_results_container.visibility = View.GONE
                     searchCancel.visibility = View.VISIBLE
+                    imagesRecyclerView.visibility = View.VISIBLE
                     viewModel.getImageListForSearchText(it.toString().trim(), 1)
                 } else {
                     resetSearchListView()
@@ -155,6 +164,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
         searchTextView.text.clear()
         adapter?.clearSearchResults()
         empty_results_container.visibility = View.VISIBLE
+        imagesRecyclerView.visibility = View.INVISIBLE
         searchCancel.visibility = View.GONE
     }
 
@@ -183,17 +193,13 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
         imagesRecyclerView.addOnScrollListener(object : StaggeredPaginationScrollListener(layoutmanager) {
 
             override fun loadMoreItems() {
-                val offset = (adapter?.itemCount ?: 0 ) + 1
-                if (offset != nextOffset) {
-                    viewModel.getImageListForSearchText(searchText = searchTextView.text.toString(), offset = offset)
-                    nextOffset = offset
-                }
+                val offset = (adapter?.itemCount ?: 0 ) + 1;
+                viewModel.getImageListForSearchText(searchText = searchTextView.text.toString(), offset = offset)
             }
 
         })
     }
 
-    var nextOffset = 1
     var downloadInProgress = false
 
     private fun downloadImage(data: SearchImageItem, index: Int) {
@@ -216,7 +222,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
                 Log.d(TAG, "downloadImage: $workInfo")
                 if (workInfo?.state ==WorkInfo.State.SUCCEEDED ) {
                     if (requireActivity() is MediaCreatorActivity) {
-                        getImagePathForDownload(data.imageId)?.toUri().let {
+                        getImagePathForDownload(data.imageId, requireContext())?.toUri().let {
                             adapter?.notifyItemStartedDownload(-1)
                             (requireActivity() as MediaCreatorActivity).onImageSelected(it)
                             //dismiss()

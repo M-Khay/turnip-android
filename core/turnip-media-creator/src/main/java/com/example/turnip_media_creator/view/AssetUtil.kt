@@ -65,12 +65,13 @@ object AssetUtil {
         }
     }
 
-    fun getZapImageDownloadDirectory() =
-        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + "Turnip_download_images")
-            .toString()
+    fun getZapImageDownloadDirectory(appContext: Context) =
+        appContext.getExternalFilesDir("downloaded_zap_images")?.path
+            ?: Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + "Turnip_download_images").toString()
 
-    fun getImagePathForDownload(name: String): File? {
-        val path: String = getZapImageDownloadDirectory()
+
+    fun getImagePathForDownload(name: String, context: Context): File? {
+        val path: String = getZapImageDownloadDirectory(context)
         val directory = File(path)
         val files: Array<File>? = directory?.listFiles()
         files?.forEach {

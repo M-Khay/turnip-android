@@ -13,8 +13,8 @@ import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapReactions
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.zap.adapter.OnZapScrollListener
-import com.rooms.ui.zap.widgets.TurnipZapbackView
 import com.rooms.ui.zap.adapter.ZapViewClickableIdentifiers
+import com.rooms.ui.zap.widgets.TurnipZapbackView
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
@@ -75,25 +75,30 @@ class TurnipZapBackViewHolder(
         reactionPosition: Int,
     ) {
 
-        rootView.playReactionAnimation(reactionId,view,reactionPosition,reactionList)
+        rootView.playReactionAnimation(reactionId, view, reactionPosition, reactionList)
 
     }
 
     override fun setEmojiReaction(
+        isReactionsDisabled: Boolean,
         reactionList: ZapReactions,
         zapReactionClickListener: OnItemClickListener<String>,
         zapReactionLongClickListener: OnItemLongClickListener<String>,
         zapReactionCountClickListener: View.OnClickListener,
         zapUserReactionClickListener: OnItemClickListener<String>
     ) {
+        emojiReactionListView?.disableZapReactions(isReactionsDisabled)
         emojiReactionListView?.setUseMoreButton(true)
         emojiReactionListView?.setShowTotalReactionCount(true)
-        emojiReactionListView?.setReactionList(reactionList,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
+        emojiReactionListView?.setReactionList(
+            reactionList,
+            ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL
+        )
         emojiReactionListView?.setEmojiReactionClickListener(zapUserReactionClickListener)
         emojiReactionListView?.setMoreButtonClickListener {
             // if user is not logged In, don't let him open the all reaction list view.
             // and open signup bottom sheet.
-            if(AuthUtils.isUserLoggedIn().not()){
+            if (AuthUtils.isUserLoggedIn().not()) {
                 zapReactionCountClickListener.onClick(it)
                 return@setMoreButtonClickListener
             }
@@ -125,23 +130,35 @@ class TurnipZapBackViewHolder(
 
                 if (position == 0) {
                     zapBackDetails?.let {
-                        pageChangeClickListener?.onZapFocusChanged(positionInView,position,it,rootView.pagerAdapter!!.count)
+                        pageChangeClickListener?.onZapFocusChanged(
+                            positionInView,
+                            position,
+                            it,
+                            rootView.pagerAdapter!!.count
+                        )
                     }
                     emojiReactionListView?.setReactionList(zapBackDetails?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
+                    rootView.setZapViewableView(zapBackDetails?.viewable == true)
 
                 } else if (zapBackDetails?.parents != null && (position <= (zapBackDetails!!.parents?.size
                         ?: 0))
                 ) {
+
                     var finalPosition = position - 1
 
                     zapBackDetails?.parents?.get(finalPosition)?.let {
                         pageChangeClickListener?.onZapFocusChanged(positionInView,position,it,rootView.pagerAdapter!!.count)
                     }
                     emojiReactionListView?.setReactionList(zapBackDetails?.parents?.get(finalPosition)?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
-
+                    rootView.setZapViewableView(
+                        zapBackDetails?.parents?.get(
+                            finalPosition
+                        )?.viewable == true
+                    )
                 }
                 //fire event then change item
                 lastSelectedItem = position
+
             }
 
             override fun onPageScrollStateChanged(state: Int) {
@@ -189,33 +206,40 @@ class TurnipZapBackViewHolder(
         deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
         onZapPageChangeListener: OnZapScrollListener<ZapDetails>?
     ) {
-        rootView.setZapBackClickListenerOnViewPager(viewZapBackClickListener,viewProfileClickListener,
-            viewZappingThisClickListener,deleteZapClickListener)
+        rootView.setZapBackClickListenerOnViewPager(
+            viewZapBackClickListener, viewProfileClickListener,
+            viewZappingThisClickListener, deleteZapClickListener
+        )
         this.pageChangeClickListener = onZapPageChangeListener
     }
 
-    fun getCurrentlyFocusedZapOnCorousal():ZapDetails?{
+    fun getCurrentlyFocusedZapOnCorousal(): ZapDetails? {
         return rootView.getCurrentlyFocusedZapOnCorousal()
     }
 
-    fun getZapChainLength() : Int = rootView.pagerAdapter?.count ?: 1
+    fun getZapChainLength(): Int = rootView.pagerAdapter?.count ?: 1
 
     fun getItemXPosition(): Int {
         return rootView.zapBackViewPager.currentItem
     }
 
 
-    override fun updateReactionList(zapDetails: ZapDetails){
+    override fun updateReactionList(zapDetails: ZapDetails) {
         this.zapBackDetails = zapDetails as ZapBackDetails
         var finalPosition = lastSelectedItem
-        if(lastSelectedItem==0){
-            emojiReactionListView?.setReactionList(zapDetails.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
-        }else {
+        if (lastSelectedItem == 0) {
+            emojiReactionListView?.setReactionList(
+                zapDetails.reactions,
+                ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL
+            )
+        } else {
             finalPosition -= 1
-            emojiReactionListView?.setReactionList(zapDetails.parents?.get(finalPosition)?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
+            emojiReactionListView?.setReactionList(
+                zapDetails.parents?.get(finalPosition)?.reactions,
+                ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL
+            )
         }
     }
-
 
 
     companion object {

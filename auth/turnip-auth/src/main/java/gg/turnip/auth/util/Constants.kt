@@ -3,6 +3,8 @@ package gg.turnip.auth.util
 object Constants {
     const val ROOM_AGORA_UID = "agoraUid"
     const val USER_ID = "user_id"
+    const val USER_COUNTRY_PHONE_CODE = "user_country_phone_code"
+    const val USER_COUNTRY_NAME_CODE = "user_country_name_code"
     const val PRIMARY_CLUB = "primary_club"
     const val PRIMARY_CLUB_NAME = "primary_club_name"
     const val PRIMARY_CLUB_HANDLE = "primary_club_handle"
@@ -19,5 +21,9 @@ object Constants {
     const val FEATURE_ROOMS = "FEATURE_ROOMS"
     const val FEATURE_STREAMER = "FEATURE_STREAMER"
     const val FEATURE_REGISTRATION = "FEATURE_REGISTRATION"
+    const val HAS_SYNCED_CONTACT_LIST = "has_synced_contact_list"
+    const val ONBOARDING_STAGE = "onboarding_stage"
+    const val HAS_SHOWN_CONTACT_SYNC_PAGE = "has_shown_contact_sync_page"
+    const val SHOULD_SHOW_RECOMMENDATION = "should_show_recommendation"
 
 }

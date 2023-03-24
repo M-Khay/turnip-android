@@ -11,10 +11,12 @@ object ApiConstant {
     const val VERIFY_OTP = "/api/v1/otp/verify-otp"
     const val ONBOARD_USER = "/api/v1/users/onboard"
     const val CHECK_USER_HANDLE = "/api/v1/clubs/validate/handle"
-
+    const val SYNC_CONTACT = "/api/v1/contact"
     const val GET_UPLOAD_URL = "/api/v1/uploadUrl"
     const val PRE_BOARD = "/api/v1/settings/pre-board"
     const val LOGOUT = "/api/v1/users/logout"
+    const val FOLLOW_PROFILE_RECOMMENDATION = "/api/v1/clubs/recommended/profiles"
+    const val FOLLOW_SELECTED_USERS_FROM_RECOMMENDATION = "/api/v1/clubs/follow/multi"
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->
         t.printStackTrace()

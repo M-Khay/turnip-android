@@ -1,6 +1,5 @@
 package com.example.turnip_media_creator.view.activity
 
-import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -119,7 +118,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
     private fun configureZapOverlays(settings: PhotoEditorSettingsList) {
         ImglyConfigManager.overlays?.let {
-            configureOverlay(settings, it)
+            configureOverlay(settings, it, this)
         }
     }
 

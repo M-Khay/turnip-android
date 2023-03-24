@@ -2,6 +2,7 @@ package com.rooms.ui.zap
 
 import android.Manifest
 import android.app.Activity
+import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -99,7 +100,7 @@ open class BaseZapFragment : BaseNavFragment() {
                 is Success<CustomZapAssetsResponse> -> {
                     overlays = it.data.data.overlays
                     overlays?.let {
-                        downloadOverlaysIfNotAlready(it)
+                        downloadOverlaysIfNotAlready(it, requireContext())
                     }
                 }
                 else -> {
@@ -154,8 +155,8 @@ open class BaseZapFragment : BaseNavFragment() {
 
     }
 
-    private fun downloadOverlaysIfNotAlready(overlayList: List<CustomZapAsset>) {
-        val list = getAllOverlaysDownloaded()
+    private fun downloadOverlaysIfNotAlready(overlayList: List<CustomZapAsset>, context : Context) {
+        val list = getAllOverlaysDownloaded(context)
         val fileNames: MutableList<String> = mutableListOf()
         list?.forEach {
             fileNames.add(it.name.split(".")[0])
@@ -197,13 +198,15 @@ open class BaseZapFragment : BaseNavFragment() {
     }
 
     private fun isMediaPermissionGranted(): Boolean {
-        if (PermissionHelper.hasPermissionsGranted(requireContext(), listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE))) {
+        if (PermissionHelper.hasPermissionsGranted(requireContext(),
+                getPermissionsNeededForCreate()
+            )) {
             return true
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             PermissionHelper.requestPermissions(
-                requireParentFragment().requireParentFragment(),
-                listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
+                this,
+                getPermissionsNeededForCreate(),
                 PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
             ) {
                 PermissionConfirmationDialog.getInstance(
@@ -216,6 +219,25 @@ open class BaseZapFragment : BaseNavFragment() {
             }
         }
         return false
+    }
+
+    private fun getPermissionsNeededForCreate() = listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.CAMERA)
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        var launchMediaCreator = true
+        grantResults.forEach {
+            if (it != 0) {
+                launchMediaCreator = false
+            }
+        }
+        if (launchMediaCreator) {
+            launchZapMediaCreator()
+        }
     }
 
     open fun onZapUploaded(postedZap : ZapDetails) {

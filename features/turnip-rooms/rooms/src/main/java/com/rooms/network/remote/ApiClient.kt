@@ -11,6 +11,7 @@ import com.rooms.network.data.clubsettings.*
 import com.rooms.network.data.donation.SendDonationRequest
 import com.rooms.network.data.editClub.ClubBannerUploadUrlRequest
 import com.rooms.network.data.editroom.*
+import com.rooms.network.data.notificaton.FollowActionRequest
 import com.rooms.network.data.poll.AddPollData
 import com.rooms.network.data.poll.SubmitPollResponseRequest
 import com.rooms.network.data.registration.CreateRoomRegistrationRequest
@@ -391,6 +392,11 @@ class ApiClient(context: Context) {
     suspend fun getZapStatus(zapId: String) = apiService.getZapStatus(zapId)
 
     suspend fun getReactions() = apiService.getReactions()
+
+    suspend fun getFollowRequests(clubId: String) = apiService.getFollowRequests(clubId)
+
+    suspend fun followAction(followActionRequest: FollowActionRequest) = apiService.followAction(followActionRequest)
+
 }
 
 

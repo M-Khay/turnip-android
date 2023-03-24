@@ -113,6 +113,13 @@ object RandomUtils {
         return result
     }
 
+    fun getProfileIdFromDeeplink(it: String): Any {
+        val values = it.split("/")
+        if (values.isNotEmpty()) {
+         return values[values.size-1]
+        }
+        return it
+    }
 
 
 }

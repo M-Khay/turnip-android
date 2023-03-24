@@ -47,18 +47,6 @@ public class ZapEmojiReactionListView extends FrameLayout {
         binding = DataBindingUtil.inflate(LayoutInflater.from(getContext()), R.layout.view_zap_emoji_reaction_list, this, true);
 
         zapEventTrackerHelper = new ZapEventTrackerHelper(getContext());
-//        layoutManager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
-//            @Override
-//            public int getSpanSize(int position) {
-//                //define span size for this position
-//                //some example for your first three items
-//                if (position == 0) {
-//                    return 1; //item will take 1/3 space of row
-//                }
-//                Float spanCount = (float) layoutManager.getSpanCount();
-//                return (int) Math.ceil(spanCount / 4.0);
-//            }
-//        });
         adapter = new ZapEmojiReactionListAdapter(getContext());
         adapter.setZapEventTracker(zapEventTrackerHelper);
         binding.rvEmojiReactionList.setAdapter(adapter);
@@ -170,6 +158,10 @@ public class ZapEmojiReactionListView extends FrameLayout {
 
     public ViewZapEmojiReactionListBinding getBinding() {
         return binding;
+    }
+
+    public void disableZapReactions(Boolean disableReactions) {
+        adapter.setIsReactionsDisabled(disableReactions);
     }
 
     public enum REACTION_LIST_STYLE{

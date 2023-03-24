@@ -24,6 +24,7 @@ import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.BaseZapFragment.Companion.WORKER_TAG
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.ui.zap.home.UploadStatus
+import com.turnipstyle.util.RandomUtils
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.data.InAppAction
 import gg.turnip.streamer.network.remote.Failed
@@ -78,19 +79,22 @@ class ZapContainerFragment(val feedType: ZapFeedType?, val startDestination: Sta
         // only consume push notification newIntent() call from HomeActivity when its the first tab here when FeedType == Home.
         // since both explore and home use the same ZapContainerFragment, push notification newIntent is consumed at two places otherwise.
         if (feedType == ZapFeedType.HOME) {
-            if (intent?.getStringExtra(Constants.ACTION) == InAppAction.OPEN_PROFILE.action) {
+            val action = intent?.getStringExtra(Constants.ACTION)
+            if (action == InAppAction.OPEN_PROFILE.action || action == InAppAction.FOLLOW_REQUEST.action) {
+
                 intent.dataString?.let {
+                    val profileId = RandomUtils.getProfileIdFromDeeplink(it)
                     Handler(Looper.getMainLooper()).postDelayed(
                         {
                             navController?.navigate(
                                 R.id.clubDetailsFragment,
-                                bundleOf("clubId" to it)
+                                bundleOf("clubId" to profileId)
                             )
                         },
-                        1000
+                        500
                     )
                 }
-            } else if (intent?.getStringExtra(Constants.ACTION) == InAppAction.OPEN_ZAP.action) {
+            } else if (action == InAppAction.OPEN_ZAP.action) {
                 intent.dataString?.let {
                     Handler(Looper.getMainLooper()).postDelayed(
                         {
@@ -98,7 +102,7 @@ class ZapContainerFragment(val feedType: ZapFeedType?, val startDestination: Sta
                                 R.id.homeAllZapBackListFragment,
                                 bundleOf("zapId" to it)
                             )
-                        }, 1000
+                        }, 500
                     )
                 }
             }

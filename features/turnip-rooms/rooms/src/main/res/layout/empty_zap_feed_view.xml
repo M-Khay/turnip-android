@@ -43,8 +43,8 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvZapOnboardingTitle" />
 
-    <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/btnExplore"
+    <TextView
+        android:id="@+id/explore"
         style="@style/RubikMedium16spGreyDarkest"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -53,8 +53,26 @@
         android:paddingStart="@dimen/forty_eight_dp"
         android:paddingTop="@dimen/twelve_dp"
         android:paddingEnd="@dimen/forty_eight_dp"
+        android:visibility="gone"
         android:paddingBottom="@dimen/twelve_dp"
         android:text="@string/explore_text"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvZapOnboardingSubTitle" />
+
+    <TextView
+        android:id="@+id/addFriends"
+        style="@style/RubikMedium16spGreyDarkest"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/twenty_four_dp"
+        android:background="@drawable/background_rounded_corner_white_20dp"
+        android:paddingStart="@dimen/thirty_two_dp"
+        android:paddingTop="@dimen/twelve_dp"
+        android:paddingEnd="@dimen/thirty_two_dp"
+        android:paddingBottom="@dimen/twelve_dp"
+        android:text="@string/add_friends_text"
+        android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvZapOnboardingSubTitle" />

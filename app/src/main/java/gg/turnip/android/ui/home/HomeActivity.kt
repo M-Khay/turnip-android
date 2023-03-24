@@ -1,20 +1,24 @@
 package gg.turnip.android.ui.home
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.res.Configuration
 import android.net.ConnectivityManager
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
 import androidx.activity.viewModels
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.os.ConfigurationCompat
+import androidx.fragment.app.commit
+import androidx.fragment.app.commitNow
 import androidx.lifecycle.Observer
 import androidx.viewpager2.widget.ViewPager2
+import androidx.work.WorkManager
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
@@ -27,18 +31,19 @@ import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import com.turnipstyle.util.RandomUtils.isInternetAvailable
 import gg.turnip.analytics.AnalyticsApiImpl
-import gg.turnip.analytics.Property
+import gg.turnip.android.ContactSyncWorker
 import gg.turnip.android.R
-import gg.turnip.android.`attribution-partner`.AttributionApi
+import gg.turnip.android.attributionpartner.AttributionApi
 import gg.turnip.android.network.data.EditFeatureResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
-import gg.turnip.android.network.data.UserLocationFromIPResponse
 import gg.turnip.android.ui.BaseLoginActivity
 import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
+import gg.turnip.android.ui.onBoarding.followrecommendation.FollowUserRecommendationFragment
+import gg.turnip.android.ui.onBoarding.SyncContactListFragment
 import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
+import gg.turnip.android.ui.onBoarding.dialogbox.MandatorySyncContactsFragment
 import gg.turnip.android.util.Constants.FCM_TOKEN
-import gg.turnip.android.util.Constants.ZAP_CLICK_EXPLORE_TAB
-import gg.turnip.android.util.Constants.ZAP_CLICK_FRIENDS_TAB
+import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.android.util.Util
 import gg.turnip.api.StreamerApi
 import gg.turnip.app.update.AppUpdateApi
@@ -51,6 +56,7 @@ import gg.turnip.auth.util.Constants.FEATURE_ROOMS
 import gg.turnip.auth.util.Constants.FEATURE_STREAMER
 import gg.turnip.auth.util.Constants.FEATURE_ZAPS
 import gg.turnip.auth.util.UserUtil
+import gg.turnip.auth.util.UserUtil.ContactListSharingPreference
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
@@ -64,21 +70,19 @@ import gg.turnip.streamer.data.InAppAction
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.Constants.ACTION
-import gg.turnip.streamer.utils.LiveEvent
-import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.activity_main.*
 import kotlinx.android.synthetic.main.activity_main.viewPager
 import kotlinx.android.synthetic.main.login_zap_feed_view.*
 import okhttp3.ResponseBody
-import org.json.JSONObject
 import java.util.*
 import kotlin.collections.set
 
 
-class HomeActivity : BaseLoginActivity(), TurnipActivity {
+class HomeActivity : BaseLoginActivity(), TurnipActivity,
+    SyncContactListFragment.SyncContactFragmentListListener,
+    FollowUserRecommendationFragment.FollowUserRecommendationFragmentListneer {
     private val streamerSharedViewModel: StreamerSharedViewModel by viewModels()
     private var appUpdateType: UpdateType = UpdateType.APP_STORE
     private var firebaseToken: String? = null
@@ -88,9 +92,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         TurnipPlatformApiImpl.getApp().getAPI(AttributionApi::class.java)?.getFirebaseDynamicLink(
-            this,
-            dynamicLinkSuccessCallback,
-            dynamicLinkFailureCallback
+            this, dynamicLinkSuccessCallback, dynamicLinkFailureCallback
         )
         bottomNavigationMenu.itemIconTintList = null
         viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
@@ -117,7 +119,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                 }
                 R.id.notification -> {
                     bottomNavigationMenu.menu.findItem(R.id.notification).icon =
-                        resources.getDrawable(R.drawable.bottom_navigation_notification_icon_inactive)
+                        ResourcesCompat.getDrawable(resources,R.drawable.bottom_navigation_notification_read_selector,null)
                     viewPager.setCurrentItem(2, false)
                     return@setOnNavigationItemSelectedListener true
                 }
@@ -144,6 +146,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         setupView()
     }
 
+
     private fun setupView() {
         if (!AuthUtils.isUserTokenPresent()) {
 //            loginZapsFeedView.visibility = View.VISIBLE
@@ -167,7 +170,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
     }
 
     private fun setupViewPager() {
-        if(fragmentsAdapter==null) {
+        if (fragmentsAdapter == null) {
             fragmentsAdapter = HomeActivityAdapter(this)
             viewPager.adapter = fragmentsAdapter
             viewPager.isUserInputEnabled = false
@@ -176,16 +179,14 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
 
     private fun updateTabsVisibility() {
         setupViewPager()
-        val hasStreamAccess =  Prefs.getBoolean(FEATURE_STREAMER)
-        bottomNavigationMenu.menu.findItem(R.id.navigation_streamer).isVisible =
-            hasStreamAccess
-        if(hasStreamAccess){
+        val hasStreamAccess = Prefs.getBoolean(FEATURE_STREAMER)
+        bottomNavigationMenu.menu.findItem(R.id.navigation_streamer).isVisible = hasStreamAccess
+        if (hasStreamAccess) {
             bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
         }
-        val hasRoomAccess =  Prefs.getBoolean(FEATURE_ROOMS)
-        bottomNavigationMenu.menu.findItem(R.id.navigation_room).isVisible =
-            hasRoomAccess
-        if(hasRoomAccess){
+        val hasRoomAccess = Prefs.getBoolean(FEATURE_ROOMS)
+        bottomNavigationMenu.menu.findItem(R.id.navigation_room).isVisible = hasRoomAccess
+        if (hasRoomAccess) {
             bottomNavigationMenu.selectedItemId = R.id.navigation_room
         }
         if (Prefs.getBoolean(FEATURE_ZAPS).not()) {
@@ -213,7 +214,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
     // before showing the respective tab
     private fun shouldShowOverriddenTab(tabName: HomeActivityAdapter.TabName) {
         when (tabName) {
-            HomeActivityAdapter.TabName.ZAP_FRIEND_FEED,HomeActivityAdapter.TabName.ZAP_EXPLORE_FEED -> {
+            HomeActivityAdapter.TabName.ZAP_FRIEND_FEED, HomeActivityAdapter.TabName.ZAP_EXPLORE_FEED -> {
                 if (UserUtil.hasZapFeatureFlagEnabled()) {
                     viewPager.setCurrentItem(tabName.value, false)
                 }
@@ -222,6 +223,9 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                 if (UserUtil.hasRoomFeatureFlagEnabled()) {
                     viewPager.setCurrentItem(tabName.value, false)
                 }
+            }
+            else -> {
+
             }
         }
     }
@@ -237,8 +241,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
             if (Prefs.getString(FCM_TOKEN) != firebaseToken && AuthUtils.isUserTokenPresent()) {
                 //send token to server.
                 val deviceID = Settings.Secure.getString(
-                    applicationContext.contentResolver,
-                    Settings.Secure.ANDROID_ID
+                    applicationContext.contentResolver, Settings.Secure.ANDROID_ID
                 )
 
                 val syncFCMTokenRequest = SyncFCMTokenRequest(firebaseToken ?: "", deviceID)
@@ -275,8 +278,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         inAppHeaderNotificationFragment?.let {
             if (inAppHeaderNotificationFragment.isAdded.not()) {
                 fragmentTransaction.replace(
-                    R.id.in_app_header_notification_container,
-                    it
+                    R.id.in_app_header_notification_container, it
                 )
                 fragmentTransaction.commitAllowingStateLoss()
             }
@@ -290,8 +292,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         inAppFloatingNotificationFragment?.let {
             if (it.isAdded.not()) {
                 fragmentTransaction.replace(
-                    R.id.in_app_floating_notification_container,
-                    it
+                    R.id.in_app_floating_notification_container, it
                 )
                 fragmentTransaction.commitAllowingStateLoss()
             }
@@ -342,6 +343,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                 }
                 is Failed -> {
                 }
+                else -> {}
             }
         })
     }
@@ -355,6 +357,8 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         }
         setupBottomNavigationNotificaitonIcon()
         updateTabsVisibility()
+        // if contact list is not synced yet.
+
     }
 
     private fun onMeDataReceived(it: StatefulResult<LiveEvent<MeResponse>>) {
@@ -364,11 +368,11 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                 meData?.let {
                     hideShowLoader(false)
                     saveMeResponse(meData)
-                if(meData.data.phoneNumberRequired){
-                    showEnterPhoneNumberScreen(
-                        meData.data.profilePicUrl,meData.data.name
+                    showEnterPhoneNumberScreenIfRequired(
+                        meData.data.phoneNumberRequired, meData.data.profilePicUrl, meData.data.name
                     )
-                }
+                    syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
+                    shouldShowRecommendations()
                     App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
                     App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
                     updateUserIdOnMixpanel()
@@ -383,14 +387,67 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         }
     }
 
-    private fun showEnterPhoneNumberScreen(profilePicUrl: String?, userName: String?) {
-        startActivity(
-            Intent(
-                this,
-                UserOnBoardingActivity.newInstance(true, profilePicUrl, userName)::class.java
+    private fun showEnterPhoneNumberScreenIfRequired(
+        phoneNumberRequired: Boolean, profilePicUrl: String?, userName: String?
+    ) {
+        if (phoneNumberRequired) {
+            startActivity(
+                Intent(
+                    this,
+                    UserOnBoardingActivity.newInstance(true, profilePicUrl, userName)::class.java
+                )
             )
-        )
-        finish()
+            finish()
+        }
+    }
+
+    private fun syncContactsIfRequired(contactList: ContactListSharingPreference) {
+        if (UserUtil.hasZapFeatureFlagEnabled()
+                .not() || contactList == ContactListSharingPreference.SYNCED
+        ) {
+            // if user does not have zap feature enable or if contacts are already synced,
+            // no further action required.
+            return
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
+                    this, listOf(Manifest.permission.READ_CONTACTS)
+                )
+            ) {
+                when (contactList) {
+                    ContactListSharingPreference.OPTIONAL -> {
+                        if (OnboardingUtils.hasShownContactSyncPage().not()) {
+                            showSyncContactListPage(contactList)
+                        }
+                    }
+                    ContactListSharingPreference.MANDATORY -> {
+                        showSyncContactListPage(contactList)
+                    }
+                    else -> {
+
+                    }
+                }
+
+            } else {
+                // if you already have contacts sync permission
+                startContactSyncWorker()
+            }
+        } else {
+            // Android version below M we don't need runtime permission
+            startContactSyncWorker()
+        }
+    }
+
+    private fun shouldShowRecommendations() {
+        if (UserUtil.hasZapFeatureFlagEnabled().not()) {
+            // if user does not have zap feature enable,
+            // no further action required.
+            return
+        }
+        // don't show if share contact screen is visible
+        if (UserUtil.shouldShowRecommendation() && OnboardingUtils.isShowingContactSyncPage(supportFragmentManager).not()) {
+            showRecommendationsPage()
+        }
     }
 
     @SuppressLint("MissingSuperCall")
@@ -399,45 +456,42 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         action.let {
             when (it) {
                 InAppAction.OPEN_ROOM.action -> {
-                    if(UserUtil.hasRoomFeatureFlagEnabled()) {
+                    if (UserUtil.hasRoomFeatureFlagEnabled()) {
                         if (bottomNavigationMenu.selectedItemId != R.id.navigation_room) {
                             bottomNavigationMenu.selectedItemId = R.id.navigation_room
                         }
 
-                        supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
-                            ?.run {
-                                (this as? RoomContainerFragment)?.onNewIntent(intent)
-                            }
-                    }else{
+                        supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)?.run {
+                            (this as? RoomContainerFragment)?.onNewIntent(intent)
+                        }
+                    } else {
                         //do nothing
                     }
                 }
 
-                InAppAction.OPEN_ZAP.action, InAppAction.OPEN_PROFILE.action -> {
-                    if(UserUtil.hasZapFeatureFlagEnabled()){
-
-                    if (bottomNavigationMenu.selectedItemId != R.id.navigation_zap) {
-                        bottomNavigationMenu.selectedItemId = R.id.navigation_zap
-                    }
-                    supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
-                        ?.run {
+                InAppAction.OPEN_ZAP.action, InAppAction.OPEN_PROFILE.action, InAppAction.FOLLOW_REQUEST.action -> {
+                    if (UserUtil.hasZapFeatureFlagEnabled()) {
+                        if (bottomNavigationMenu.selectedItemId != R.id.navigation_zap) {
+                            bottomNavigationMenu.selectedItemId = R.id.navigation_zap
+                        }
+                        supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)?.run {
                             (this as? ZapContainerFragment)?.onNewIntent(intent)
                         }
-                    }else{
+                    } else {
                         //do nothing
                     }
 
                 }
                 else -> {
                     when (viewPager.currentItem) {
-                        0 -> {
+                        3 -> {
                             supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
                                 ?.run {
                                     this as RoomContainerFragment
                                     onNewIntent(intent)
                                 }
                         }
-                        1 -> {
+                        4 -> {
                             supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
                                 ?.run {
                                     this as StreamerNavHostFragment
@@ -469,12 +523,8 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                 }
             }
             APP_UPDATE_REQUEST_CODE -> TurnipPlatformApiImpl.getApp()
-                .getAPI<AppUpdateApi>(AppUpdateApi::class.java)
-                ?.handleUpdateResponse(
-                    this,
-                    APP_UPDATE_REQUEST_CODE,
-                    resultCode,
-                    inAppUpdateCallback
+                .getAPI<AppUpdateApi>(AppUpdateApi::class.java)?.handleUpdateResponse(
+                    this, APP_UPDATE_REQUEST_CODE, resultCode, inAppUpdateCallback
                 ) { versionCode ->
                     updateChecked = true
                     Prefs.putInt(Constants.UPDATE_VERSION_CODE, versionCode)
@@ -482,7 +532,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         }
 
     }
-
 
     private fun hideShowLoader(show: Boolean) {
         homeProgressBar.visibility = if (show) View.VISIBLE else View.GONE
@@ -499,32 +548,16 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
     }
 
 
-    companion object {
-        const val TAG = "HomeActivity"
-        const val APP_UPDATE_REQUEST_CODE = 3
-
-        var overrideSelectedTabPosition: HomeActivityAdapter.TabName? = null
-
-        fun getIntent(activity: Activity): Intent {
-            val homeIntent = Intent(activity, HomeActivity::class.java)
-            homeIntent.data = activity.intent.data
-            return homeIntent
-        }
+    private val dynamicLinkSuccessCallback = OnSuccessListener<PendingDynamicLinkData?> {
+        startApp(true, it)
     }
 
-    private val dynamicLinkSuccessCallback =
-        OnSuccessListener<PendingDynamicLinkData?> {
-            startApp(true, it)
-        }
-
-    private val dynamicLinkFailureCallback =
-        OnFailureListener {
-            startApp(false, null)
-        }
+    private val dynamicLinkFailureCallback = OnFailureListener {
+        startApp(false, null)
+    }
 
     private fun startApp(
-        showBottomSheet: Boolean,
-        pendingDynamicLinkData: PendingDynamicLinkData?
+        showBottomSheet: Boolean, pendingDynamicLinkData: PendingDynamicLinkData?
     ) {
         if (showBottomSheet && Prefs.getBoolean(Constants.IS_FIRST_TIME_USER) && resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
             // TODO uncomment this in development.
@@ -540,6 +573,10 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         }
     }
 
+    private fun restartApp(){
+        startApp(false,null)
+    }
+
     private fun wireListener() {
         btnSignup.setOnClickListener {
             initiateLogin(false)
@@ -547,6 +584,13 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         ivProfile.setOnClickListener {
             initiateLogin(false)
         }
+
+        sync_contact_fragment_view.setOnClickListener {
+            // do nothing
+            // this is just implemented to prevent clicks passing
+            // from overlying fragment to underlaying zap view.
+        }
+
     }
 
     private fun showWelcomeBottomSheet() {
@@ -560,8 +604,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
 
     fun checkForUpdate() {
         if (!BuildConfig.DEBUG && (!updateChecked || appUpdateType == UpdateType.BLOCKING)) {
-            TurnipPlatformApiImpl.getApp()
-                .getAPI<AppUpdateApi>(AppUpdateApi::class.java)
+            TurnipPlatformApiImpl.getApp().getAPI<AppUpdateApi>(AppUpdateApi::class.java)
                 ?.checkForUpdate(
                     this,
                     APP_UPDATE_REQUEST_CODE,
@@ -580,36 +623,32 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
 
             AlertDialog.Builder(this, gg.turnip.streamer.R.style.AlertDialogTheme)
 //                .setTitle(this.getString(R.string.stop_streaming))
-                .setMessage("Turnip just downloaded an update.")
-                .setPositiveButton(
+                .setMessage("Turnip just downloaded an update.").setPositiveButton(
                     "Reload"
                 ) { dialog, which ->
-                    TurnipPlatformApiImpl.getApp()
-                        .getAPI<AppUpdateApi>(AppUpdateApi::class.java)?.run {
+                    TurnipPlatformApiImpl.getApp().getAPI<AppUpdateApi>(AppUpdateApi::class.java)
+                        ?.run {
                             restartApp()
                             unRegisterFlexibleUpdateListener()
                         }
                 } // A null listener allows the button to dismiss the dialog and take no further action.
-                .setNegativeButton(android.R.string.no, null)
-                .create()
-                .show()
+                .setNegativeButton(android.R.string.no, null).create().show()
         }
     }
 
     private fun setupBottomNavigationNotificaitonIcon() {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.fetchNotificationsCount(
-                AuthPrefsUtil.getPrimaryClubId(),
-                AuthPrefsUtil.getUserId()
+                AuthPrefsUtil.getPrimaryClubId(), AuthPrefsUtil.getUserId()
             ) { snapshot ->
                 if (snapshot.isSuccessful) {
                     snapshot.result?.getValue(Int::class.java)?.let {
                         if (it > 0) {
                             bottomNavigationMenu.menu.findItem(R.id.notification).icon =
-                                resources.getDrawable(R.drawable.bottom_navigation_notification_icon_active)
+                                ResourcesCompat.getDrawable(resources,R.drawable.bottom_navigation_notification_unread_selector,null)
                         } else {
                             bottomNavigationMenu.menu.findItem(R.id.notification).icon =
-                                resources.getDrawable(R.drawable.bottom_navigation_notification_icon_inactive)
+                                ResourcesCompat.getDrawable(resources,R.drawable.bottom_navigation_notification_read_selector,null)
                         }
                     }
                 }
@@ -637,6 +676,66 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         AnalyticsApiImpl.setMixPanelUserPropertyOnce(userProperties)
     }
 
+    private fun showSyncContactListPage(contactList: ContactListSharingPreference) {
+        sync_contact_fragment_view.visibility = View.VISIBLE
+        val syncContactListFragment = SyncContactListFragment.newInstance(contactList = contactList)
+        supportFragmentManager.commitNow(true) {
+            add(
+                R.id.sync_contact_fragment_view,
+                syncContactListFragment,
+                SyncContactListFragment.TAG
+            )
+        }
+    }
+
+    override fun showRecommendationsPage() {
+        sync_contact_fragment_view.visibility = View.VISIBLE
+        supportFragmentManager.commit {
+            replace(R.id.sync_contact_fragment_view, FollowUserRecommendationFragment())
+        }
+    }
+
+    override fun removeSyncContactsPage() {
+        sync_contact_fragment_view.visibility = View.GONE
+    }
+
+    override fun showSyncContactBlockerPage() {
+        supportFragmentManager.commit {
+            replace(
+                R.id.sync_contact_fragment_view,
+                MandatorySyncContactsFragment(),
+                MandatorySyncContactsFragment.TAG
+            )
+        }
+        supportFragmentManager.executePendingTransactions()
+    }
 
 
+    override fun finishRecommendationFlow() {
+        supportFragmentManager.commit {
+            remove(FollowUserRecommendationFragment())
+        }
+        sync_contact_fragment_view.visibility = View.GONE
+        restartApp()
+    }
+
+    companion object {
+        const val TAG = "HomeActivity"
+        const val APP_UPDATE_REQUEST_CODE = 3
+
+        var overrideSelectedTabPosition: HomeActivityAdapter.TabName? = null
+
+        fun getIntent(activity: Activity): Intent {
+            val homeIntent = Intent(activity, HomeActivity::class.java)
+            homeIntent.data = activity.intent.data
+            return homeIntent
+        }
+    }
+
+    override fun startContactSyncWorker() {
+        val workManager = WorkManager.getInstance(this)
+        val workRequest =
+            ContactSyncWorker.buildRequest(ContactSyncWorker.CONTACT_SYNC_FOR_RECOMMENDATION)
+        workManager.enqueue(workRequest)
+    }
 }

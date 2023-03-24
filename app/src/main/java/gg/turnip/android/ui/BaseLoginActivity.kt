@@ -11,11 +11,13 @@ import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.home.HomeViewModel
 import gg.turnip.auth.helper.activity.SignInActivity
 import gg.turnip.auth.helper.activity.SignInActivity.Companion.CREATE_ACCOUNT_IF_NOT_EXIST
+import gg.turnip.auth.network.data.MyClubInfo
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.Constants.FEATURE_REGISTRATION
 import gg.turnip.auth.util.Constants.FEATURE_ROOMS
 import gg.turnip.auth.util.Constants.FEATURE_STREAMER
 import gg.turnip.auth.util.Constants.FEATURE_ZAPS
+import gg.turnip.auth.util.UserUtil
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
@@ -34,7 +36,6 @@ open class BaseLoginActivity : AppCompatActivity() {
                 val token = data?.getStringExtra(SignInActivity.ACCESS_TOKEN)
                 token?.let {
                     val type = data.getStringExtra("type")
-
                     val createAccountIfNotExist =
                         data.getBooleanExtra(CREATE_ACCOUNT_IF_NOT_EXIST, true)
                     if (type == SignInActivity.GOOGLE_SIGN_IN) {
@@ -80,8 +81,9 @@ open class BaseLoginActivity : AppCompatActivity() {
         Prefs.putString(Constants.FIREBASE_AUTH, userData.firebaseToken)
         storeKYCData(userData)
         saveFeatureFlags(userData.featureFlags)
-
+        saveContactListSyncInfo(userData.contactList)
         AuthPrefsUtil.saveClubsList(userData.clubs)
+        saveShouldShowRecommendation(userData.clubs)
         // by default use first club in list as primary club.
         if (AuthPrefsUtil.getPrimaryClubId().isEmpty()) {
             AuthPrefsUtil.savePrimaryClub(userData.clubs[0])
@@ -101,6 +103,22 @@ open class BaseLoginActivity : AppCompatActivity() {
                 )
 
             viewModel.updateOnMeDataSaved(true)
+        }
+
+
+    }
+
+    private fun saveContactListSyncInfo(contactList: String?) {
+        // default value for contact list sharing preference is OPTIONAL
+        UserUtil.saveUserContactListSharingPreference(
+            contactList ?: UserUtil.ContactListSharingPreference.OPTIONAL.value
+        )
+    }
+
+
+    private fun saveShouldShowRecommendation(userData: List<MyClubInfo>) {
+        userData.forEach {
+            UserUtil.setShouldShowRecommendations(it.shouldShowRecommendedProfiles ?: false, it._id)
         }
     }
 
@@ -122,10 +140,8 @@ open class BaseLoginActivity : AppCompatActivity() {
             featureFlags?.stream ?: false
         )
 
-        AnalyticsApiImpl.optInMixpanel(featureFlags?.zaps == true,this)
+        AnalyticsApiImpl.optInMixpanel(featureFlags?.zaps == true, this)
     }
-
-
 
     private fun storeKYCData(userData: MeData) {
         try {

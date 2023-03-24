@@ -3,6 +3,7 @@ package gg.turnip.android.network
 import com.rooms.network.data.zap.EditFeatureRequest
 import gg.turnip.android.network.data.EditFeatureResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
+import gg.turnip.android.network.data.SyncUserContactRequest
 import gg.turnip.android.network.data.onboarding.*
 import gg.turnip.android.network.data.UserLocationFromIPResponse
 import gg.turnip.android.util.ApiConstant
@@ -30,6 +31,11 @@ interface ApiService {
         @Body request: EditFeatureRequest
     ): Response<EditFeatureResponse>
 
+    @POST(ApiConstant.SYNC_CONTACT)
+    suspend fun syncContacts(
+        @Body request: SyncUserContactRequest
+    ): Response<ResponseBody>
+
     @POST(ApiConstant.GENERATE_OTP)
     suspend fun generateOtpRequest(
         @Body request: OtpRequest
@@ -53,9 +59,9 @@ interface ApiService {
         @Body request: OnboardUserRequest
     ): Response<OnboardUserResponse>
 
-   @GET(ApiConstant.CHECK_USER_HANDLE)
+    @GET(ApiConstant.CHECK_USER_HANDLE)
     suspend fun checkUserHandleAvailability(
-       @Query("username") userName: String
+        @Query("username") userName: String
     ): Response<CheckUserHandleResponse>
 
 
@@ -68,15 +74,26 @@ interface ApiService {
 
     @GET(ApiConstant.GET_UPLOAD_URL)
     suspend fun getUploadUrl(
-        @Query("mimeType") mimeType : String,
-        @Query("size") size : Long,
-        @Query("reason") reason : String): Response<GetOverlayUrlResponse>
+        @Query("mimeType") mimeType: String,
+        @Query("size") size: Long,
+        @Query("reason") reason: String
+    ): Response<GetOverlayUrlResponse>
 
 
     @GET(ApiConstant.PRE_BOARD)
-    suspend fun getOnboardingVersionForUser():Response<OnboardingVersionResponse>
+    suspend fun getOnboardingVersionForUser(): Response<OnboardingVersionResponse>
 
     @POST(ApiConstant.LOGOUT)
     suspend fun logoutUser(): Response<ResponseBody>
+
+    @GET(ApiConstant.FOLLOW_PROFILE_RECOMMENDATION)
+    suspend fun getFollowProfileRecommendation(): Response<RecommendedProfileResponse>
+
+    @POST(ApiConstant.FOLLOW_SELECTED_USERS_FROM_RECOMMENDATION)
+    suspend fun followSelectedUsersFromRecommendation(
+        @Body request: AllSelectedProfilesFollowRequest
+    ): Response<ResponseBody>
+
+
 }
 

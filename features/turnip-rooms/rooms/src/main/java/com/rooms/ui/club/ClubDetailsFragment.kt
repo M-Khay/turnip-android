@@ -5,7 +5,6 @@ import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.text.Html
 import android.text.TextUtils
 import android.util.Log
 import android.view.LayoutInflater
@@ -28,6 +27,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.clubsettings.NotificationType
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomList.Room
@@ -46,8 +46,7 @@ import com.rooms.ui.inAppNotification.SuccessFloatingNotificationView
 import com.rooms.ui.main.RoomSelected
 import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.navcontainer.ZapContainerFragment
-import com.rooms.ui.onboarding.FEATURE_NAME
-import com.rooms.ui.onboarding.ShowFeatureCoachmark
+import com.rooms.ui.room.bottomsheet.UnFollowConfirmationBottomSheet
 import com.rooms.ui.room.container.ContainerFragmentPagerAdapter
 import com.rooms.ui.room.report.ReportClubOrRoomFragment
 import com.rooms.ui.room.report.ReportRoomOrClubBottomSheet
@@ -63,6 +62,7 @@ import com.rooms.util.Coachmark
 import com.rooms.util.RoomCommonUtil
 import com.rooms.util.RoomCommonUtil.getScopeURLYoutube
 import com.skydoves.balloon.balloon
+import com.turnipstyle.UiUtil.setBoldTextToTextView
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
@@ -104,6 +104,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private var selectedClubId: String? = null
 
+    val clubList =  AuthPrefsUtil.getClubsList()
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -125,21 +127,21 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        scheduleFetchClubDetails()
         wireObservers()
         initListeners()
         iv_club_cover.initialize(this)
-        if (ShowFeatureCoachmark.showNewFeatureCoachmark(FEATURE_NAME.COACHMARK_PROFILE_CLUB_SETTINGS)) {
-            val sourceString =
-                "${getString(R.string.most_selected_club)}<b>${getString(R.string.tap_to_switch_club)}</b>"
-            showSimpleTextCoachmark(Html.fromHtml(sourceString), null, setting)
-        }
+//        if (ShowFeatureCoachmark.showNewFeatureCoachmark(FEATURE_NAME.COACHMARK_PROFILE_CLUB_SETTINGS)) {
+//            val sourceString =
+//                "${getString(R.string.most_selected_club)}<b>${getString(R.string.tap_to_switch_club)}</b>"
+//            showSimpleTextCoachmark(Html.fromHtml(sourceString), null, setting)
+//        }
         activity?.actionBar?.setBackgroundDrawable(ColorDrawable(resources.getColor(R.color.turnipGreyDarkest)))
 
     }
 
     override fun onStart() {
         super.onStart()
+        scheduleFetchClubDetails()
         if (linkYoutubeInitiated) {
             linkingProgressBar.visibility = View.VISIBLE
             Handler(Looper.getMainLooper()).postDelayed({
@@ -218,16 +220,16 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             )
         }
 
-        setting.setOnClickListener {
-            clubDetails?.let {
-                ClubOptionsDialog.newInstance(
-                    it,
-                    it.memberCount,
-                    it._id == AuthPrefsUtil.getPrimaryClubId()
-                )
-                    .show(childFragmentManager, tag)
+            setting.setOnClickListener {
+                clubDetails?.let {
+                    ClubOptionsDialog.newInstance(
+                        it,
+                        it.memberCount,
+                        it._id == AuthPrefsUtil.getPrimaryClubId() && clubList.size > 1
+                    )
+                        .show(childFragmentManager, tag)
+                }
             }
-        }
 
         share_room.setOnClickListener {
             shareClubLink()
@@ -242,17 +244,39 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
 
         follow_state_button.setOnClickListener {
-            clubDetails?.let {
-                clubDetails!!.isFollowing = it.isFollowing.not()
-                updateNotificationIconVisibility(it)
-                sharedViewModel.followClub(
-                    getSelectedClubId(),
-                    clubDetails!!.isFollowing,
-                    requireContext()
-                )
+            if (clubDetails!!.myFollowState == FollowState.FOLLOWING.state && clubDetails!!.private) {
+                UnFollowConfirmationBottomSheet.newInstance(clubDetails!!).show(childFragmentManager,"UnFollowConfirmationBottomSheet")
+            } else {
+                onFollowConfirmed()
             }
         }
 
+    }
+
+    private fun onFollowConfirmed() {
+        clubDetails?.let {
+            var follow = false
+            if (it.private) {
+                if (it.myFollowState == FollowState.FOLLOWING.state || it.myFollowState == FollowState.REQUESTED.state) {
+                    clubDetails!!.myFollowState = FollowState.NOT_FOLLOWING.state
+                } else {
+                    follow = true
+                    clubDetails!!.myFollowState = FollowState.REQUESTED.state
+                }
+            } else if (it.myFollowState == FollowState.FOLLOWING.state){
+                clubDetails!!.myFollowState = FollowState.NOT_FOLLOWING.state
+            } else if (it.myFollowState == FollowState.NOT_FOLLOWING.state) {
+                clubDetails!!.myFollowState = FollowState.FOLLOWING.state
+                follow = true
+            }
+
+            updateNotificationIconVisibility(it)
+            sharedViewModel.followClub(
+                getSelectedClubId(),
+                follow,
+                requireContext()
+            )
+        }
     }
 
     fun openClubSelect() {
@@ -342,15 +366,17 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     fun navigateToClubMembers(showFollowing: Boolean) {
         clubDetails?.let {
-            findNavController().navigate(
-                R.id.clubMembersFragment,
-                bundleOf(
-                    "memberId" to it.userId,
-                    "clubId" to it._id,
-                    "isOwner" to it.owner,
-                    "showFollowing" to showFollowing
+            if (it.myFollowState == FollowState.FOLLOWING.state || it.private.not()) {
+                findNavController().navigate(
+                    R.id.clubMembersFragment,
+                    bundleOf(
+                        "memberId" to it.userId,
+                        "clubId" to it._id,
+                        "isOwner" to it.owner,
+                        "showFollowing" to showFollowing
+                    )
                 )
-            )
+            }
         }
     }
 
@@ -426,7 +452,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun updateNotificationIconVisibility(clubDetails: ClubDetails) {
         notification_iv.visibility =
-            if (clubDetails.isFollowing && clubDetails.owner.not()) View.VISIBLE else View.GONE
+            if (clubDetails.myFollowState == FollowState.FOLLOWING.state && clubDetails.owner.not()) View.VISIBLE else View.GONE
     }
 
     private fun onDeleteClubSuccess() {
@@ -594,6 +620,32 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             followers_container.setOnClickListener {
                 navigateToClubMembers(false)
             }
+
+            if (it.private && it.myFollowState != FollowState.FOLLOWING.state) {
+                view_pager_header.visibility = View.GONE
+            } else {
+                view_pager_header.visibility = View.VISIBLE
+            }
+
+            if (it.profileFollowState == FollowState.REQUESTED.state) {
+                follow_request_container.visibility = View.VISIBLE
+
+                setBoldTextToTextView( it.name,getString(R.string.wants_to_follow_you),text_title)
+
+                delete_icon.setOnClickListener {view ->
+                    sharedViewModel.followAction(it._id,false)
+                    clubDetails!!.profileFollowState = FollowState.NOT_FOLLOWING.state
+                    follow_request_container.visibility = View.GONE
+                    updateFollowButtonState()
+                }
+
+                confirm_button.setOnClickListener {view ->
+                    sharedViewModel.followAction(it._id,true)
+                    clubDetails!!.profileFollowState = FollowState.FOLLOWING.state
+                    follow_request_container.visibility = View.GONE
+                    updateFollowButtonState()
+                }
+            }
         }
     }
 
@@ -604,16 +656,15 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         } else {
             follow_state_button.visibility = View.VISIBLE
             edit_details_btn.visibility = View.GONE
-
-            if (clubDetails?.isFollowing == true) {
+            if (clubDetails?.myFollowState != FollowState.NOT_FOLLOWING.state) {
                 follow_state_button.setTextColor(resources.getColor(R.color.turnipWhite))
-                follow_state_button.text = getText(R.string.following)
+                follow_state_button.text = getText( if (clubDetails?.myFollowState == FollowState.FOLLOWING.state) R.string.following else R.string.requested)
                 follow_state_button.background =
                     resources.getDrawable(R.drawable.background_rounded_corner_gray_black_14dp)
             } else {
                 follow_state_button.setTextColor(resources.getColor(R.color.turnipGreyDarkest))
                 follow_state_button.text =
-                    getText(if (clubDetails?.isFollower == true) R.string.follow_back else R.string.follow)
+                    getText(if (clubDetails?.profileFollowState == FollowState.FOLLOWING.state) R.string.follow_back else R.string.follow)
                 follow_state_button.background =
                     resources.getDrawable(R.drawable.background_rounded_corner_white_14dp)
             }
@@ -693,10 +744,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun showSelectedFragmentView(page: Int) {
         if (AudioRoomCommonUtils.hasCreateRoomPermissions(clubDetails?.permissions ?: emptyList()))
-            //TODO
-            // make this tab visible based on the page is
-            // zaps or rooms not by hardcoding position.
-            if (page == 0 && false) {
+        //TODO
+        // make this tab visible based on the page is
+        // zaps or rooms not by hardcoding position.
+            if (page == 1) {
                 addNewRoomToClub.visibility = View.VISIBLE
             } else {
                 addNewRoomToClub.visibility = View.GONE
@@ -723,7 +774,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         leaderboardTitle.setOnClickListener {
             clubViewPager.currentItem = 3
         }
-
         headerList.add(zapsListTitle)
         headerList.add(roomsListTitle)
         headerList.add(sneakPeakTitle)
@@ -941,7 +991,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun logFeedViewEvent() {
         pageViewTimeStamp = System.currentTimeMillis()
-        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType =  ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType )
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType)
     }
 
     override fun onPause() {
@@ -954,5 +1004,9 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 whose_profile = args.clubId
             )
         }
+    }
+
+    fun unfollowClub(id: String) {
+        onFollowConfirmed()
     }
 }

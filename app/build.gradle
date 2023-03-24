@@ -3,6 +3,8 @@ apply plugin: 'com.google.gms.google-services'
 apply plugin: 'com.google.firebase.crashlytics'
 apply plugin: 'com.google.firebase.firebase-perf'
 apply plugin: 'kotlin-android'
+apply plugin: 'kotlin-kapt'
+
 apply plugin: 'kotlin-android-extensions'
 apply plugin: "androidx.navigation.safeargs"
 
@@ -91,6 +93,7 @@ android {
             //minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+
     }
 
 // To inline the bytecode built with JVM target 1.8 into
@@ -111,6 +114,10 @@ android {
     }
     lint {
         abortOnError false
+    }
+
+    buildFeatures {
+        viewBinding = true
     }
 }
 
@@ -141,7 +148,6 @@ dependencies {
 
     // Image picker lib.
     implementation 'com.github.esafirm:android-image-picker:3.0.0'
-
 
     implementation 'io.michaelrocks:libphonenumber-android:8.13.2'
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$rootProject.kotlinVersion"
@@ -193,6 +199,7 @@ dependencies {
     implementation project(path: ':features:turnip-screen-recorder:recorder')
     implementation project(path: ':features:turnip-screen-recorder:recorder')
     implementation 'com.google.android.gms:play-services-auth:20.4.1'
+    implementation 'androidx.work:work-runtime-ktx:2.7.1'
     annotationProcessor 'com.github.bumptech.glide:compiler:4.11.0'
     testImplementation 'junit:junit:4.12'
     androidTestImplementation 'androidx.test.ext:junit:1.1.1'

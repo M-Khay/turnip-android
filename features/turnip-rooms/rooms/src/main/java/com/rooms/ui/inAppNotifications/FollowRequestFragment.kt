@@ -1,0 +1,120 @@
+package com.rooms.ui.inAppNotifications
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.core.os.bundleOf
+import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.rooms_ui.R
+import com.rooms.network.data.notificaton.FollowRequestsResponse
+import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.main.RoomSharedViewModel
+import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.streamer.network.remote.Success
+import kotlinx.android.synthetic.main.fragment_follow_request.*
+
+class FollowRequestFragment : BaseNavFragment() {
+
+    private val sharedViewModel: RoomSharedViewModel by viewModels()
+    private val viewModel: InAppNotificationsViewModel by viewModels()
+
+    private var adapter: FollowRequestAdapter? = null
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        return inflater.inflate(R.layout.fragment_follow_request, container, false)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        initView()
+        wireObservers()
+        fetchFollowRequest()
+    }
+
+
+    private fun initView() {
+
+        back_icon.setOnClickListener {
+            findNavController().popBackStack()
+        }
+
+        followRequestRV.layoutManager = LinearLayoutManager(requireContext())
+
+        adapter = FollowRequestAdapter(requireContext(), mutableListOf(),
+            object : OnNotificationClickListener {
+                override fun openProfile(id: String) {
+                    findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to id))
+                }
+
+                override fun openZap(zapId: String) {
+
+                    findNavController().navigate(
+                        R.id.homeAllZapBackListFragment,
+                        bundleOf("zapId" to zapId)
+                    )
+                }
+
+                override fun followUser(id: String, follow: Boolean) {
+                    sharedViewModel.followClub(id, follow, requireContext())
+                }
+
+                override fun confirmFollowRequest(profileId: String) {
+                    sharedViewModel.followAction(profileId, true)
+                }
+
+                override fun deleteFollowRequest(profileId: String) {
+                    sharedViewModel.followAction(profileId, false)
+                    adapter?.deleteRequest(profileId)
+                }
+
+                override fun launchFollowRequestPage() {
+                    //do nothing
+                }
+            })
+
+        followRequestRV.adapter = adapter
+    }
+
+    private fun wireObservers() {
+
+        viewModel.allFollowRequest.observe(viewLifecycleOwner) {
+            if (it is Success<FollowRequestsResponse>) {
+                val requests = it.data.data
+                if (requests.requests.isEmpty()){
+                    no_request_view.visibility = View.VISIBLE
+                } else {
+                    no_request_view.visibility = View.GONE
+                }
+                adapter?.addAllFollowRequests(requests)
+            }
+        }
+
+        sharedViewModel.followActionResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<Any> -> {
+                    //fetchFollowRequest()
+                }
+            }
+        }
+
+        sharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<Any> -> {
+                    //fetchFollowRequest()
+                }
+            }
+        }
+    }
+
+    private fun fetchFollowRequest() {
+        viewModel.fetchAllFollowRequest(AuthPrefsUtil.getPrimaryClubId())
+    }
+
+}

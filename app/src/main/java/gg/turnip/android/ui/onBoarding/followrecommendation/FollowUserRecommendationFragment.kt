@@ -83,7 +83,6 @@ class FollowUserRecommendationFragment : Fragment() {
         val workManager = WorkManager.getInstance(requireContext())
         workManager.getWorkInfosByTagLiveData(ContactSyncWorker.CONTACT_SYNC_FOR_RECOMMENDATION)
             .observe(viewLifecycleOwner, contactListSyncObserver)
-
         viewModel.recommendedProfiles.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<RecommendedProfileResponse> -> {
@@ -106,7 +105,6 @@ class FollowUserRecommendationFragment : Fragment() {
                         )
                     )
                     setupViewAfterFeatchingData(it)
-
                 }
                 is Failed -> {
                 }

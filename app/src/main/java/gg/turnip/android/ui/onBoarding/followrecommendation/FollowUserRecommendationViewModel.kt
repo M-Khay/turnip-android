@@ -26,7 +26,6 @@ class FollowUserRecommendationViewModel(val app: Application) : AndroidViewModel
         var FOLLOW_PROFILE_SHOWN_COUNT = 6
         var PRESELECTED_PROFILE_COUNT = 6
         var MAX_ITEM_SHOWN_IN_RECOMMENDATION = 7
-
     }
 
     private val repository = ApiClient(app)

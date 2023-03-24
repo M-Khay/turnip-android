@@ -160,6 +160,16 @@
                 app:layout_constraintStart_toStartOf="parent"
                 tools:src="@drawable/dummy" />
 
+            <include
+                android:id="@+id/privateZapView"
+                android:layout_width="match_parent"
+                layout="@layout/layout_private_zap_view"
+                android:layout_height="0dp"
+                android:adjustViewBounds="true"
+                android:visibility="gone"
+                app:layout_constraintDimensionRatio="4:5"
+                app:layout_constraintTop_toTopOf="parent"/>
+
             <!-- <com.google.android.exoplayer2.ui.PlayerView
                  android:id="@+id/VideoZapBackView"
                  android:layout_width="240dp"

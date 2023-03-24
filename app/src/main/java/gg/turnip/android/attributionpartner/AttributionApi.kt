@@ -1,7 +1,6 @@
-package gg.turnip.android.`attribution-partner`
+package gg.turnip.android.attributionpartner
 
 import android.app.Activity
-import android.content.Context
 import android.content.Intent
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener

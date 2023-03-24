@@ -61,6 +61,7 @@ class ParentZapViewHolder(
     }
 
     override fun setEmojiReaction(
+        isReactionsDisabled:Boolean,
         reactionList: ZapReactions,
         zapReactionClickListener: OnItemClickListener<String>,
         zapReactionLongClickListener: OnItemLongClickListener<String>,
@@ -68,6 +69,7 @@ class ParentZapViewHolder(
         zapUserReactionClickListener: OnItemClickListener<String>
 
     ) {
+        emojiReactionListView.disableZapReactions(isReactionsDisabled)
         emojiReactionListView.setUseMoreButton(true)
         emojiReactionListView.setShowTotalReactionCount(true)
         emojiReactionListView.setReactionList(reactionList,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)

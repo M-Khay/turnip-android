@@ -40,6 +40,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
 
     val arguments: HomeAllZapBackListFragmentArgs by navArgs()
 
+
     private var rvZapLayoutManager: PreCachingLayoutManager? = null
     var adapter : ZapListAdapter? = null
 
@@ -68,6 +69,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
             rvZapLayoutManager = PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
             rvZaps.layoutManager = rvZapLayoutManager
             val list = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
+
             adapter = ZapListAdapter(mutableListOf(),list,
                 getFeedType()
             )
@@ -152,11 +154,11 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
     }
 
     override fun onZapUploaded(postedZap: ZapDetails) {
-            findNavController().navigate(
-                HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentSelf3(
-                    postedZap._id
-                )
+        findNavController().navigate(
+            HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentSelf3(
+                postedZap._id
             )
+        )
     }
 
     override fun reloadFeedOnReaction(reactions: MutableList<ZapReactionItem>) {
@@ -173,7 +175,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                         allZapBackList.add(it.data.data.zaps.parentZap)
                     } else {
                         val zapBackDetails = it.data.data.zaps.parentZap as ZapBackDetails
-                        if(zapBackDetails.parentZapDetails !=null) {
+                        if (zapBackDetails.parentZapDetails != null) {
                             val grandParentZap = zapBackDetails.parentZapDetails
                             grandParentZap?.type = ZapType.GRAND_PARENT.type
                             grandParentZap?.let {
@@ -182,7 +184,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                         }
                         var originalZapDetails =
                             ParentZapDetails()
-                        originalZapDetails.copyZapBackDetailsIntoParentZapDetails( zapBackDetails)
+                        originalZapDetails.copyZapBackDetailsIntoParentZapDetails(zapBackDetails)
                         allZapBackList.add(originalZapDetails)
                     }
 
@@ -198,6 +200,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
 
                         allZapBackList.add(originalZapDetails)
                     }
+
                     adapter?.setFreshZapList(allZapBackList, forceRefresh)
                     forceRefresh = false
                     rvZaps.smoothScrollBy(0, 5)
@@ -215,6 +218,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         homeZapSharedViewModel.zapReactionResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ZapReactionResponse> -> {
+
                     adapter?.updateReactionOnZap(it.data.data)
                 }
             }
@@ -273,6 +277,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
 //            rvZaps.scrollToPosition(0)
 
 //            selectedZapId = data._id
+
             zapEventTrackerHelper?.trackAddZapBack(data, feedType = getFeedType(), position,xPosition,chainLength)
             selectedZapId = data._id
             launchZapMediaCreator()
@@ -316,6 +321,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         ) {
 
             if (reaction != null && data.reactions?.userReaction?.reactionId != reaction.id) {
+
                 zapEventTrackerHelper?.trackAddZapReaction(data,
                     getFeedType(), position, reaction.tag,xPosition,chainLength)
                 homeZapSharedViewModel.postZapReaction(data._id, reaction.id,reaction.thumbnailUrl)
@@ -421,7 +427,6 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         }
         zapInFocus = null
     }
-
 
 
 

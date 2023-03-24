@@ -12,7 +12,7 @@ object UserUtil {
     val USER_DAFULT_COUNTRY_NAME_CODE = "IN"
     val USER_DAFULT_COUNTRY_PHONE_CODE = 91
     fun getUserCountry(context: Context): String {
-       return getUserCountryNameCode()
+        return getUserCountryNameCode()
     }
 
 
@@ -48,7 +48,6 @@ object UserUtil {
         ?.map { it.codePointAt(0) + 0x1F1A5 }
         ?.joinToString("") { String(Character.toChars(it)) }
 
-
     fun hasZapFeatureFlagEnabled() =
         Prefs.getBoolean(Constants.FEATURE_ZAPS, false)
 
@@ -57,6 +56,7 @@ object UserUtil {
 
     fun saveUserContactListSharingPreference(value: String) =
         Prefs.putString(Constants.HAS_SYNCED_CONTACT_LIST, value)
+
 
     fun getUserContactListSharingPreference(): ContactListSharingPreference {
         return when (Prefs.getString(Constants.HAS_SYNCED_CONTACT_LIST, OPTIONAL.value)) {
@@ -78,6 +78,19 @@ object UserUtil {
     fun hasUserSyncedContactList(): Boolean {
         return Prefs.getString(Constants.HAS_SYNCED_CONTACT_LIST, OPTIONAL.value) == SYNCED.value
     }
+
+    fun shouldShowRecommendation(): Boolean {
+        val clubId = AuthPrefsUtil.getPrimaryClubId()
+        return Prefs.getBoolean(
+            Constants.SHOULD_SHOW_RECOMMENDATION + clubId, false
+        )
+    }
+
+
+    fun setShouldShowRecommendations(value: Boolean, clubId: String) {
+        Prefs.putBoolean(Constants.SHOULD_SHOW_RECOMMENDATION + clubId, value)
+    }
+
 
     @Keep
     enum class ContactListSharingPreference(val value: String) {
@@ -103,10 +116,7 @@ object UserUtil {
                     }
                 }
             }
-
         }
-
-
     }
 
 
@@ -121,16 +131,19 @@ object UserUtil {
     }
 
     fun saveUserCountryNameCode(userCountryNameCode: String) {
-            Prefs.putString(Constants.USER_COUNTRY_NAME_CODE, userCountryNameCode)
+        Prefs.putString(Constants.USER_COUNTRY_NAME_CODE, userCountryNameCode)
 
     }
+
     fun getUserCountryPhoneCode(): Int {
         return Prefs.getInt(Constants.USER_COUNTRY_PHONE_CODE, 91)
     }
 
     fun getUserCountryNameCode(): String {
-        return Prefs.getString(Constants.USER_COUNTRY_NAME_CODE, USER_DAFULT_COUNTRY_NAME_CODE)?:USER_DAFULT_COUNTRY_NAME_CODE
+        return Prefs.getString(Constants.USER_COUNTRY_NAME_CODE, USER_DAFULT_COUNTRY_NAME_CODE)
+            ?: USER_DAFULT_COUNTRY_NAME_CODE
     }
+
 
 }
 

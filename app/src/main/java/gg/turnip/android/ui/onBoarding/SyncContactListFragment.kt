@@ -8,6 +8,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.work.WorkManager
+import gg.turnip.android.ContactSyncWorker
+import gg.turnip.android.ContactSyncWorker.Companion.CONTACT_SYNC_FOR_RECOMMENDATION
 import gg.turnip.android.databinding.FragmentSyncContactListBinding
 import gg.turnip.android.ui.dialogbox.ContactsPermissionDeniedDialogBox
 import gg.turnip.android.ui.dialogbox.ContactsPermissionDeniedDialogBox.ContactPermissionDialogBoxListener
@@ -22,7 +25,6 @@ import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION_READ_CO
 
 class SyncContactListFragment : Fragment() {
 
-    var syncContactListListener: SyncContactListListener? = null
     var contactList: UserUtil.ContactListSharingPreference? = null
 
 
@@ -76,7 +78,7 @@ class SyncContactListFragment : Fragment() {
 
         binding?.maybeLaterTv?.setOnClickListener {
             OnboardingUtils.setHasShownContactSyncPage(true)
-            dontSyncContactAndRemoveFragment()
+            dontSyncContactAndShowRecommendation()
         }
 
         binding?.onboardingProgressBar?.setOnClickListener {
@@ -99,19 +101,25 @@ class SyncContactListFragment : Fragment() {
         }
     }
 
-    private fun syncContactAndRemoveFragment() {
-        syncContactListListener?.onPositiveButtonClicked()
+    private fun syncContactsAndShowRecommendation() {
+        startContactSyncWorker()
+        if(activity is SyncContactFragmentListListener){
+            (activity as SyncContactFragmentListListener).showRecommendationsPage()
+        }
     }
 
-    private fun dontSyncContactAndRemoveFragment() {
-        // since we don't "Maybe later"  option for mandatory user.
-        if (contactList != MANDATORY)
-            syncContactListListener?.onNegativeButtonClicked()
+    private fun dontSyncContactAndShowRecommendation() {
+        // since we don't show "Maybe later" option for mandatory user.
+            if(contactList != MANDATORY && activity is SyncContactFragmentListListener){
+                (activity as SyncContactFragmentListListener).showRecommendationsPage ()
+            }
 
     }
 
     private fun showSyncContactBlockerPage() {
-        syncContactListListener?.showSyncContactBlockerPage()
+        if(activity is SyncContactFragmentListListener) {
+            (activity as SyncContactFragmentListListener).showSyncContactBlockerPage()
+        }
 
     }
 
@@ -129,7 +137,7 @@ class SyncContactListFragment : Fragment() {
                     }
                 }
                 if (allPermissionGranted) {
-                    syncContactAndRemoveFragment()
+                    syncContactsAndShowRecommendation()
                 } else {
                     when (contactList) {
                         MANDATORY -> {
@@ -157,7 +165,10 @@ class SyncContactListFragment : Fragment() {
                             }
                         }
                         OPTIONAL -> {
-                            dontSyncContactAndRemoveFragment()
+                            dontSyncContactAndShowRecommendation()
+                        }
+                        else -> {
+
                         }
                     }
 
@@ -169,30 +180,32 @@ class SyncContactListFragment : Fragment() {
         }
 
     }
-
+    fun startContactSyncWorker() {
+        val workManager = WorkManager.getInstance(requireContext())
+        val workRequest = ContactSyncWorker.buildRequest(CONTACT_SYNC_FOR_RECOMMENDATION)
+        workManager.enqueue(workRequest)
+    }
 
     override fun onDestroy() {
         super.onDestroy()
         binding = null
     }
 
-
     companion object {
+        val TAG = SyncContactListFragment::class.java.name
         @JvmStatic
         fun newInstance(
-            syncContactListListener: SyncContactListListener,
             contactList: UserUtil.ContactListSharingPreference
         ) = SyncContactListFragment().apply {
-            this.syncContactListListener = syncContactListListener
             this.contactList = contactList
         }
 
     }
 
-    interface SyncContactListListener {
-        fun onPositiveButtonClicked()
-        fun onNegativeButtonClicked()
-
+    interface SyncContactFragmentListListener {
+        fun showRecommendationsPage()
+        fun removeSyncContactsPage()
         fun showSyncContactBlockerPage()
+
     }
 }

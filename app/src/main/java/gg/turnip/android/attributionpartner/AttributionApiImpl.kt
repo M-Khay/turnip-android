@@ -1,4 +1,4 @@
-package gg.turnip.android.`attribution-partner`
+package gg.turnip.android.attributionpartner
 
 import android.app.Activity
 import android.content.Context
@@ -15,7 +15,6 @@ import gg.turnip.analytics.Property
 import gg.turnip.android.AppApi
 import gg.turnip.android.ui.home.HomeActivityAdapter
 import gg.turnip.android.util.Constants
-import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.platform.App
 import gg.turnip.streamer.utils.Log

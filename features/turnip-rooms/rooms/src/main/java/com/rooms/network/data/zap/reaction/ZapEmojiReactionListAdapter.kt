@@ -30,6 +30,8 @@ class ZapEmojiReactionListAdapter(val context: Context) :
     private var clickable = true
     private var longClickable = true
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
+    private var isReactionsDisabled: Boolean = false
+
     override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
         super.onAttachedToRecyclerView(recyclerView)
     }
@@ -65,6 +67,15 @@ class ZapEmojiReactionListAdapter(val context: Context) :
                     )
                 )
             }
+            VIEW_EMOJI_REACTION_MORE_DISABLED -> {
+                return EmojiReactionMoreDisabledViewHolder(
+                    inflater.inflate(
+                        R.layout.zap_more_emoji_reaction_disabled_view,
+                        parent,
+                        false
+                    )
+                )
+            }
             VIEW_ZAP_EMOJI_REACTION_COUNT -> {
                 return ZapEmojiReactionCountViewHolder(
                     DataBindingUtil.inflate(
@@ -91,6 +102,11 @@ class ZapEmojiReactionListAdapter(val context: Context) :
                     if (reactionPosition != RecyclerView.NO_POSITION && moreReactionsButtonClickListener != null) {
                         moreReactionsButtonClickListener!!.onClick(v)
                     }
+                }
+            }
+            VIEW_EMOJI_REACTION_MORE_DISABLED -> {
+                holder.itemView.setOnClickListener { v: View? ->
+
                 }
             }
             VIEW_ZAP_EMOJI_REACTION_COUNT -> {
@@ -166,7 +182,11 @@ class ZapEmojiReactionListAdapter(val context: Context) :
 
     override fun getItemViewType(position: Int): Int {
         if (useMoreButton && position == 0) {
-            return VIEW_EMOJI_REACTION_MORE
+            return if(isReactionsDisabled){
+                VIEW_EMOJI_REACTION_MORE_DISABLED
+            }else {
+                VIEW_EMOJI_REACTION_MORE
+            }
         }
         return if (showTotalReactionCount && position == MAX_REACTION_SHOWN_WITH_REACTION_COUNT + 1) {
             VIEW_ZAP_EMOJI_REACTION_COUNT
@@ -231,11 +251,16 @@ class ZapEmojiReactionListAdapter(val context: Context) :
         this.longClickable = longClickable
     }
 
+    fun setIsReactionsDisabled(isReactionsDisabled:Boolean){
+        this.isReactionsDisabled = isReactionsDisabled
+        notifyDataSetChanged()
+    }
     companion object {
         const val VIEW_ZAP_EMOJI_REACTION = 1
         const val VIEW_ZAP_ALL_EMOJI_REACTION = 2
         const val VIEW_EMOJI_REACTION_MORE = 3
-        const val VIEW_ZAP_EMOJI_REACTION_COUNT = 4
+        const val VIEW_EMOJI_REACTION_MORE_DISABLED = 4
+        const val VIEW_ZAP_EMOJI_REACTION_COUNT = 5
         const val MAX_REACTION_SHOWN_WITH_REACTION_COUNT = 3
     }
 }

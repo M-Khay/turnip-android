@@ -656,7 +656,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         } else {
             follow_state_button.visibility = View.VISIBLE
             edit_details_btn.visibility = View.GONE
-
             if (clubDetails?.myFollowState != FollowState.NOT_FOLLOWING.state) {
                 follow_state_button.setTextColor(resources.getColor(R.color.turnipWhite))
                 follow_state_button.text = getText( if (clubDetails?.myFollowState == FollowState.FOLLOWING.state) R.string.following else R.string.requested)
@@ -775,7 +774,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         leaderboardTitle.setOnClickListener {
             clubViewPager.currentItem = 3
         }
-
         headerList.add(zapsListTitle)
         headerList.add(roomsListTitle)
         headerList.add(sneakPeakTitle)

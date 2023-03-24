@@ -19,7 +19,6 @@ class OTPErrorStateDialog(val context: Context) {
         fun onOkayButtonClicked()
     }
 
-
     fun showDialog(phoneNumber:String, otpErrorResponseCode: OTPErrorResponseCode,otpErrorBoxPositiveButtonListener: OTPErrorBoxPositiveButtonListener? = null) {
         val dialog = Dialog(context)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)

@@ -7,7 +7,7 @@
 
     <ImageView
         android:id="@+id/resultImage"
-        app:layout_constraintCircleRadius="@dimen/twelve_dp"
+        app:layout_constraintCircleRadius="@dimen/sixteen_dp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:scaleType="fitXY"/>

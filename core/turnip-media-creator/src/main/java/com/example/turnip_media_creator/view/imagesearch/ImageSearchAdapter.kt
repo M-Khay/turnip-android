@@ -91,7 +91,7 @@ class ImageSearchResultHolder(
         imageView.layoutParams = params
 
         Glide.with(context).load(resultItem.thumbnailUrl)
-            .transform(RoundedCorners(12))
+            .transform(RoundedCorners(16))
             .placeholder(R.drawable.background_rounded_corner_16dp_grey_darkest_with_border_grey_black)
             .into(imageView)
 

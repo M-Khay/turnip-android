@@ -232,6 +232,7 @@
 
     <style name="BottomSheetDialogAdjustNothing" parent="BottomSheetDialog">
         <item name="android:windowSoftInputMode">adjustNothing</item>
+        <item name="bottomSheetStyle">@style/SignupToJoinRoomBottomSheetStyle</item>
     </style>
 
     <style name="bottomSheetStyleWrapper" parent="Widget.Design.BottomSheet.Modal">

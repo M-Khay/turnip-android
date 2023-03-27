@@ -29,6 +29,7 @@ import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
 import com.example.turnip_media_creator.view.worker.ImageDownloadWorker
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.turnipstyle.adapter.StaggeredPaginationScrollListener
+import com.turnipstyle.util.RandomUtils.hideKeyboard
 import com.turnipstyle.util.TextUtil.textChanges
 import kotlinx.android.synthetic.main.bottomsheet_image_search.*
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -137,6 +138,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
                     empty_results_container.visibility = View.GONE
                     searchCancel.visibility = View.VISIBLE
                     imagesRecyclerView.visibility = View.VISIBLE
+                    images_source_title.visibility = View.VISIBLE
                     viewModel.getImageListForSearchText(it.toString().trim(), 1)
                 } else {
                     resetSearchListView()
@@ -165,6 +167,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
         adapter?.clearSearchResults()
         empty_results_container.visibility = View.VISIBLE
         imagesRecyclerView.visibility = View.INVISIBLE
+        images_source_title.visibility = View.INVISIBLE
         searchCancel.visibility = View.GONE
     }
 
@@ -185,6 +188,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
             override fun onItemClick(data: SearchImageItem, index: Int) {
                 Log.d(TAG, "onItemClick: type : ${data.encodingFormat}")
                 //Toast.makeText(context, "type : ${data.encodingFormat} width : ${data.width} height : ${data.height}", Toast.LENGTH_LONG).show()
+                hideKeyboard(requireContext(),searchTextView)
                 downloadImage(data, index)
             }
         })
@@ -224,6 +228,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
                     if (requireActivity() is MediaCreatorActivity) {
                         getImagePathForDownload(data.imageId, requireContext())?.toUri().let {
                             adapter?.notifyItemStartedDownload(-1)
+                            downloadInProgress = false
                             (requireActivity() as MediaCreatorActivity).onImageSelected(it)
                             //dismiss()
                         }

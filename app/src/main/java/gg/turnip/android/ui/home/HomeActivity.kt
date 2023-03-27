@@ -119,7 +119,11 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                 }
                 R.id.notification -> {
                     bottomNavigationMenu.menu.findItem(R.id.notification).icon =
-                        ResourcesCompat.getDrawable(resources,R.drawable.bottom_navigation_notification_read_selector,null)
+                        ResourcesCompat.getDrawable(
+                            resources,
+                            R.drawable.bottom_navigation_notification_read_selector,
+                            null
+                        )
                     viewPager.setCurrentItem(2, false)
                     return@setOnNavigationItemSelectedListener true
                 }
@@ -369,7 +373,9 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                     hideShowLoader(false)
                     saveMeResponse(meData)
                     showEnterPhoneNumberScreenIfRequired(
-                        meData.data.phoneNumberRequired, meData.data.profilePicUrl, meData.data.name
+                        meData.data.phoneNumberRequired,
+                        meData.data.profilePicUrl,
+                        meData.data.name
                     )
                     syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
                     shouldShowRecommendations()
@@ -402,10 +408,8 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     }
 
     private fun syncContactsIfRequired(contactList: ContactListSharingPreference) {
-        if (UserUtil.hasZapFeatureFlagEnabled()
-                .not() || contactList == ContactListSharingPreference.SYNCED
-        ) {
-            // if user does not have zap feature enable or if contacts are already synced,
+        if ( contactList == ContactListSharingPreference.SYNCED) {
+            // if contacts are already synced
             // no further action required.
             return
         }
@@ -445,7 +449,10 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
             return
         }
         // don't show if share contact screen is visible
-        if (UserUtil.shouldShowRecommendation() && OnboardingUtils.isShowingContactSyncPage(supportFragmentManager).not()) {
+        if (UserUtil.shouldShowRecommendation() && OnboardingUtils.isShowingContactSyncPage(
+                supportFragmentManager
+            ).not()
+        ) {
             showRecommendationsPage()
         }
     }
@@ -573,8 +580,8 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         }
     }
 
-    private fun restartApp(){
-        startApp(false,null)
+    private fun restartApp() {
+        startApp(false, null)
     }
 
     private fun wireListener() {
@@ -645,10 +652,18 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                     snapshot.result?.getValue(Int::class.java)?.let {
                         if (it > 0) {
                             bottomNavigationMenu.menu.findItem(R.id.notification).icon =
-                                ResourcesCompat.getDrawable(resources,R.drawable.bottom_navigation_notification_unread_selector,null)
+                                ResourcesCompat.getDrawable(
+                                    resources,
+                                    R.drawable.bottom_navigation_notification_unread_selector,
+                                    null
+                                )
                         } else {
                             bottomNavigationMenu.menu.findItem(R.id.notification).icon =
-                                ResourcesCompat.getDrawable(resources,R.drawable.bottom_navigation_notification_read_selector,null)
+                                ResourcesCompat.getDrawable(
+                                    resources,
+                                    R.drawable.bottom_navigation_notification_read_selector,
+                                    null
+                                )
                         }
                     }
                 }

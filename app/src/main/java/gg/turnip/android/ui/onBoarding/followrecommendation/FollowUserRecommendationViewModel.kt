@@ -56,7 +56,7 @@ class FollowUserRecommendationViewModel(val app: Application) : AndroidViewModel
         scope.launch(ApiConstant.context) {
             val selectedUsersClubsIds = mutableListOf<String>()
             usersSelected.value?.allSelectedUsers?.forEach {
-                selectedUsersClubsIds.add(it.profileId)
+                it.profileId?.let { it1 -> selectedUsersClubsIds.add(it1) }
             }
             val allSelectedProfilesFollowRequest =
                 AllSelectedProfilesFollowRequest(true, selectedUsersClubsIds, true)

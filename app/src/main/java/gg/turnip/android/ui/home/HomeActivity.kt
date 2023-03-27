@@ -704,6 +704,12 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     }
 
     override fun showRecommendationsPage() {
+        if (UserUtil.hasZapFeatureFlagEnabled().not()) {
+            // if user does not have zap feature enable,
+            // no further action required.
+            sync_contact_fragment_view.visibility = View.GONE
+            return
+        }
         sync_contact_fragment_view.visibility = View.VISIBLE
         supportFragmentManager.commit {
             replace(R.id.sync_contact_fragment_view, FollowUserRecommendationFragment())
@@ -722,7 +728,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                 MandatorySyncContactsFragment.TAG
             )
         }
-        supportFragmentManager.executePendingTransactions()
     }
 
 

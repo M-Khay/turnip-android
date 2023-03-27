@@ -16,6 +16,9 @@ import ly.img.android.pesdk.backend.model.chunk.MultiRect
 import ly.img.android.pesdk.backend.model.chunk.recycleAfter
 import ly.img.android.pesdk.backend.smart.SmartSticker
 import ly.img.android.pesdk.kotlin_extension.ColorValue
+import ly.img.android.pesdk.kotlin_extension.draw
+import ly.img.android.pesdk.ui.smart.MetadataProvider
+import ly.img.android.pesdk.ui.smart.StickerMetadataListener
 import kotlin.math.roundToInt
 
 // <code-region>
@@ -29,9 +32,9 @@ open class ExampleSmartLinkTextSticker(
     metadata: Map<String, String>?,
     private val textColor: ColorValue,
     font: Font = Font.OpenSans,
-    boxColor: ColorValue = Color.TRANSPARENT
-) : SmartSticker(context) {
-
+    boxColor: ColorValue = Color.TRANSPARENT,
+) : SmartSticker(context), MetadataProvider {
+    override lateinit var stickerMetadataListener: StickerMetadataListener
     private val fontSize = 17.0f
     private val verticalMargin = 4.0f
     private val leftMargin = 8.0f
@@ -108,6 +111,7 @@ open class ExampleSmartLinkTextSticker(
         drawBackground(canvas)
 
         val drawable = AppCompatResources.getDrawable(context!!, R.drawable.ic_add_members)!!
+
         drawable.setTint(textColor)
         drawable.setBounds(
             (leftMargin).toInt(),
@@ -120,12 +124,13 @@ open class ExampleSmartLinkTextSticker(
         canvas.drawText(
             text, drawable.bounds.right + drawablePadding, (drawable.bounds.centerY() - textBounds.height / 2), textPaint
         )
-
         if (textColor == Color.TRANSPARENT) {
             canvas.restore()
         }
         canvas.restore()
     }
+
+
 }
 
 // We have two different variants of the smart sticker here. Similarly, more variants can be created.

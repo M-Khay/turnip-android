@@ -134,7 +134,8 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                     TurnipCustomStickersFragment::class.java,
                     "Turnip Custom Stickers",
                     ImageSource.create(R.drawable.sticker_icon)
-                ), StickerCategoryItem(
+                ),
+                StickerCategoryItem(
                     "custom_smart_sticker_category",
                     "Tag",
                     ImageSource.create(SmartLinkTextSticker0::class.java),

@@ -16,6 +16,10 @@ import ly.img.android.pesdk.ui.smart.StickerMetadataListener
  * Implementation of [DialogFragment] that provides the metadata for [ExampleSmartLinkTextSticker]
  */
 class ExampleMetadataFragment : DialogFragment(), MetadataProvider {
+    interface SmartStickerMetaDataListener {
+        fun onMetaDataAdded(mapOf: Map<String, String>)
+
+    }
 
     // this is auto-initialised by the SDK
     override lateinit var stickerMetadataListener: StickerMetadataListener
@@ -40,6 +44,7 @@ class ExampleMetadataFragment : DialogFragment(), MetadataProvider {
                  * This metadata is passed to `CustomSmartLinkTextSticker` in our example.
                  */
                 stickerMetadataListener.setMetadata(mapOf(Pair("text", et.text.toString())))
+//                smartStickerListner.onMetaDataAdded(mapOf(Pair("text", et.text.toString())))
                 true
             } else false
         }

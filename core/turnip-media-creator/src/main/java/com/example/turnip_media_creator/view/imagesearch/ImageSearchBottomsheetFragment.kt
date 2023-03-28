@@ -22,6 +22,7 @@ import com.example.turnip_media_creator.network.LiveEvent
 import com.example.turnip_media_creator.network.Loading
 import com.example.turnip_media_creator.network.Success
 import com.example.turnip_media_creator.network.data.ImageSearchResponse
+import com.example.turnip_media_creator.network.data.ImageSearchResult
 import com.example.turnip_media_creator.network.data.SearchImageItem
 import com.example.turnip_media_creator.view.AssetUtil.getImagePathForDownload
 import com.example.turnip_media_creator.view.ItemClickListener
@@ -77,8 +78,8 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
         viewModel.searchImageList.observe(viewLifecycleOwner) { it ->
             when (it) {
                 is Success<LiveEvent<ImageSearchResponse>> -> {
-                    val searchedImages = it.data.peekContent().data.images
-                    if (searchedImages.isNotEmpty()) {
+                    val searchedImages = it.data.peekContent().data
+                    if (searchedImages.images.isNotEmpty()) {
                         showFreshSearchedResultsState(searchedImages)
                     } else {
                         //showNoResultsState()
@@ -100,9 +101,9 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
         viewModel.paginatedImageList.observe(viewLifecycleOwner) { it ->
             when (it) {
                 is Success<LiveEvent<ImageSearchResponse>> -> {
-                    val searchedImages = it.data.peekContent().data.images
-                    if (searchedImages.isNotEmpty()) {
-                        adapter?.addNewResults(searchedImages)
+                    val searchedImages = it.data.peekContent().data
+                    if (searchedImages.images.isNotEmpty()) {
+                        showNewImageList(searchedImages)
                     } else {
                         //showNoResultsState()
                     }
@@ -122,12 +123,20 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
 
     }
 
+    private fun showNewImageList(searchedImages: ImageSearchResult) {
+        nextOffset = searchedImages.nextOffset
+        adapter?.addNewResults(searchedImages.images)
+    }
+
     private fun removeAllLoader() {
         adapter?.notifyItemStartedDownload(-1)
     }
 
-    private fun showFreshSearchedResultsState(searchedImages: List<SearchImageItem>) {
-        adapter?.setSearchedImagesList(searchedImages)
+    var nextOffset = 1
+
+    private fun showFreshSearchedResultsState(searchedImages: ImageSearchResult) {
+        nextOffset = searchedImages.nextOffset
+        adapter?.setSearchedImagesList(searchedImages.images)
     }
 
     @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
@@ -191,14 +200,17 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
                 hideKeyboard(requireContext(),searchTextView)
                 downloadImage(data, index)
             }
+
+            override fun removeItem(data: SearchImageItem, index: Int) {
+                adapter?.removeItemOnFollow(index)
+            }
         })
         imagesRecyclerView.adapter = adapter
 
         imagesRecyclerView.addOnScrollListener(object : StaggeredPaginationScrollListener(layoutmanager) {
 
             override fun loadMoreItems() {
-                val offset = (adapter?.itemCount ?: 0 ) + 1;
-                viewModel.getImageListForSearchText(searchText = searchTextView.text.toString(), offset = offset)
+                viewModel.getImageListForSearchText(searchText = searchTextView.text.toString(), offset = nextOffset)
             }
 
         })

@@ -78,10 +78,9 @@ class SplashScreenActivity : AppCompatActivity() {
 
 
     private fun goToHome() {
-        startActivity(Intent(this, HomeActivity::class.java))
+        startActivity(HomeActivity.getIntent(this))
         finish()
     }
-
     private fun goToOnBoarding() {
         startActivity(Intent(this, FeatureOnBoardingActivity::class.java))
         finish()

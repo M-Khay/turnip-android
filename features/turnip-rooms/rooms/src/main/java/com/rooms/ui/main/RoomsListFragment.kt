@@ -71,6 +71,7 @@ import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.auth.util.UserUtil
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
@@ -92,7 +93,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     AppEventListener, CreateNewRoomDialogFragment.CreateNewRoomListener {
 
     private val viewModel: RoomsListViewModel by viewModels()
-    val pollsViewModel : PollBottomsheetViewModel by viewModels()
+    val pollsViewModel: PollBottomsheetViewModel by viewModels()
 
     private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
     private val TAG = RoomsListFragment::javaClass.name
@@ -103,7 +104,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     private var userUpdatedRoomList = mutableListOf<RoomsActivity>()
     private var updatedClubsList = mutableListOf<Club>()
 
-    private var roomListAdapter : RoomListAdapter? = null
+    private var roomListAdapter: RoomListAdapter? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -263,7 +264,6 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     }
 
 
-
     private fun checkForAnnouncements() {
         val announcement = RoomRemoteConfigHelper.getString(KEY_ROOM_ANNOUNCEMENT)
         val announcementTitle = RoomRemoteConfigHelper.getString(KEY_ROOM_ANNOUNCEMENT_TITLE)
@@ -409,7 +409,10 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                             roomList.visibility = View.VISIBLE
                             userUpdatedRoomList.clear()
                             val roomsHomeData = state.data.getContentIfNotHandled()
-                            Log.d(TAG,"pusher channels  ${roomsHomeData?.data?.pusherChannels.toString()}")
+                            Log.d(
+                                TAG,
+                                "pusher channels  ${roomsHomeData?.data?.pusherChannels.toString()}"
+                            )
 
 
                             roomsHomeData?.data?.activities?.let {
@@ -490,34 +493,39 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     }
 
     private fun showOnboardingCoachmark() {
-        if (Coachmark.showCoachmark(COACHMARK_1_ROOM_ONBOARDING) && isVisible) {
-            val clubOnboardingCoachmark by balloon(ClubOnboardingCoachmark::class)
+        if (UserUtil.hasZapFeatureFlagEnabled()) {
+            if (Coachmark.showCoachmark(COACHMARK_1_ROOM_ONBOARDING) && isVisible) {
+                val clubOnboardingCoachmark by balloon(ClubOnboardingCoachmark::class)
 //                    view, event -> Log.d("outside of ", "baloon touched") })
-            val roomOnboardingCoachmark by balloon(RoomOnboardingCoachMark::class)
-            clubOnboardingCoachmark?.showAlignBottom(
-                clubList?.findViewHolderForAdapterPosition(0)?.itemView ?: clubList
-            )
+                val roomOnboardingCoachmark by balloon(RoomOnboardingCoachMark::class)
+                clubOnboardingCoachmark?.showAlignBottom(
+                    clubList?.findViewHolderForAdapterPosition(0)?.itemView ?: clubList
+                )
 
-            val next: TextView? = clubOnboardingCoachmark?.getContentView()?.findViewById(R.id.next)
-            val skip: TextView? = clubOnboardingCoachmark?.getContentView()?.findViewById(R.id.skip)
-            val done: TextView? = roomOnboardingCoachmark?.getContentView()?.findViewById(R.id.done)
+                val next: TextView? =
+                    clubOnboardingCoachmark?.getContentView()?.findViewById(R.id.next)
+                val skip: TextView? =
+                    clubOnboardingCoachmark?.getContentView()?.findViewById(R.id.skip)
+                val done: TextView? =
+                    roomOnboardingCoachmark?.getContentView()?.findViewById(R.id.done)
 
-            next?.setOnClickListener {
-                clubOnboardingCoachmark?.dismiss()
-                roomList?.let {
-                    roomOnboardingCoachmark?.showAlignBottom(
-                        it.findViewHolderForAdapterPosition(0)?.itemView ?: it
-                    )
+                next?.setOnClickListener {
+                    clubOnboardingCoachmark?.dismiss()
+                    roomList?.let {
+                        roomOnboardingCoachmark?.showAlignBottom(
+                            it.findViewHolderForAdapterPosition(0)?.itemView ?: it
+                        )
+                    }
+
                 }
 
-            }
+                skip?.setOnClickListener {
+                    clubOnboardingCoachmark?.dismiss()
+                }
 
-            skip?.setOnClickListener {
-                clubOnboardingCoachmark?.dismiss()
-            }
-
-            done?.setOnClickListener {
-                roomOnboardingCoachmark?.dismiss()
+                done?.setOnClickListener {
+                    roomOnboardingCoachmark?.dismiss()
+                }
             }
         }
     }
@@ -545,7 +553,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             saveDefaultClub(primary)
         } else {
             val primaryClub = myClubList.firstOrNull { it._id == AuthPrefsUtil.getPrimaryClubId() }
-            if (primaryClub  == null) {
+            if (primaryClub == null) {
                 val primary = myClubList[0]
                 setProfileIcon(primary.thumbnailUrl)
                 saveDefaultClub(primary)
@@ -555,9 +563,13 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             }
         }
         AuthPrefsUtil.saveClubsList(myClubList)
-        if (ShowFeatureCoachmark.showNewFeatureCoachmark(FEATURE_NAME.COACHMARK_PROFILE_ICON)) {
-            val sourceString = "${getString(R.string.club_position_coachmark)}<b>${getString(R.string.explore_my_clubs)}</b>"
-            showSimpleTextCoachmark(Html.fromHtml(sourceString),null,ivProfile)
+        if (UserUtil.hasZapFeatureFlagEnabled()) {
+
+            if (ShowFeatureCoachmark.showNewFeatureCoachmark(FEATURE_NAME.COACHMARK_PROFILE_ICON)) {
+                val sourceString =
+                    "${getString(R.string.club_position_coachmark)}<b>${getString(R.string.explore_my_clubs)}</b>"
+                showSimpleTextCoachmark(Html.fromHtml(sourceString), null, ivProfile)
+            }
         }
     }
 
@@ -565,7 +577,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         AuthPrefsUtil.savePrimaryClub(primary)
     }
 
-    private fun setProfileIcon(uri : String?) {
+    private fun setProfileIcon(uri: String?) {
         ivProfile.visibility = View.VISIBLE
         Glide.with(requireContext()).load(uri)
             .fitCenter()
@@ -604,7 +616,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                         "All Rooms"
                     )
                 )
-            }else{
+            } else {
                 roomListWithType.add(
                     RoomsListWithType(
                         ContentType.ALL_ROOMS_HEADER,
@@ -615,12 +627,19 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             repeat(it.size) { count ->
                 val roomActivity = allRoomsList[count]
                 if (roomActivity.room == null) {
-                    roomActivity.room = RoomShortInfo(roomActivity._id,roomActivity.name,roomActivity.inviteDynamicLink,roomActivity.thumbnailUrl,roomActivity.agoraChannel,false)
+                    roomActivity.room = RoomShortInfo(
+                        roomActivity._id,
+                        roomActivity.name,
+                        roomActivity.inviteDynamicLink,
+                        roomActivity.thumbnailUrl,
+                        roomActivity.agoraChannel,
+                        false
+                    )
                 }
                 roomActivity.room?.joined =
                     currentJoinedChannel == roomActivity.agoraChannel
 
-                when(roomActivity.activityType) {
+                when (roomActivity.activityType) {
                     ActivityType.AUDIO_ROOM.type -> {
                         if (roomActivity.club == null) {
                             roomListWithType.add(
@@ -684,14 +703,18 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     private fun setRoomListAdapter(roomListWithType: MutableList<RoomsListWithType>) {
         if (roomListAdapter == null) {
             roomListAdapter = RoomListAdapter(
-               requireContext(),
+                requireContext(),
                 roomListWithType,
                 this,
                 findNavController().currentDestination?.id,
                 object : PollSelectionListener {
                     override fun onOptionSelection(pollId: String, optionId: String) {
                         roomListAdapter?.onPollResponseSubmitted(pollId)
-                        pollsViewModel.submitPollResponse(requireContext(),pollId, responseId = optionId )
+                        pollsViewModel.submitPollResponse(
+                            requireContext(),
+                            pollId,
+                            responseId = optionId
+                        )
                     }
 
                     override fun deletePoll(pollId: String) {
@@ -815,7 +838,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         UserStateManager.removeAppStateListener(this)
         pageViewTimeStamp?.let {
             ZapEventTrackerHelper(requireContext()).trackPageViewDuration(
-                eventName =  Analytics.TRACK_VIEW_CLUBS_PAGE,
+                eventName = Analytics.TRACK_VIEW_CLUBS_PAGE,
                 startTime = pageViewTimeStamp,
                 null,
                 null
@@ -852,7 +875,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                     data.data.club?._id ?: ""
                 )
             )
-        } catch (e : Exception) {
+        } catch (e: Exception) {
             Log.e(TAG, "gotoInvitedRoom: ", e)
         }
     }

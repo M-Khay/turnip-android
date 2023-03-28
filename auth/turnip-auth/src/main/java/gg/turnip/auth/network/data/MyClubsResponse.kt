@@ -21,5 +21,7 @@ data class MyClubInfo(
     val inviteDynamicLink: String,
     val inviteCode: String,
     val clubToken: String,
-    val agoraUid: Int
+    val agoraUid: Int,
+    val shouldShowRecommendedProfiles : Boolean?
+
 )

@@ -8,8 +8,10 @@ import com.rooms.network.data.zap.EditFeatureRequest
 import com.turnipstyle.util.RandomUtils.getDeviceLocale
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
+import com.rooms.util.Constants
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.network.data.SyncUserContactRequest
+import gg.turnip.android.network.data.onboarding.AllSelectedProfilesFollowRequest
 import gg.turnip.android.network.data.onboarding.OnboardUserRequest
 import gg.turnip.android.network.data.onboarding.OtpRequest
 import gg.turnip.android.network.data.onboarding.VerifyOtpRequest
@@ -17,6 +19,7 @@ import gg.turnip.auth.util.AuthUtils
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.streamer.network.remote.RetrofitInternetCheckInterceptor
 import gg.turnip.streamer.utils.Config
+import gg.turnip.streamer.utils.Prefs
 import okhttp3.*
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Response
@@ -72,6 +75,13 @@ class ApiClient(context: Context) {
                             )
                             .addHeader("Accept-Language", getDeviceLocale())
 
+                        if (Prefs.getString(Constants.PRIMARY_CLUB_TOKEN).isNotEmpty()) {
+                            requestBuilder.addHeader(
+                                "x-profile",
+                                Prefs.getString(Constants.PRIMARY_CLUB_TOKEN)
+                            )
+                        }
+
                         if (AuthUtils.isUserTokenPresent()) {
                             requestBuilder.addHeader(
                                 "Authorization", "Bearer ${AuthUtils.getAccessToken()}"
@@ -81,8 +91,8 @@ class ApiClient(context: Context) {
                         chain.proceed(request)
                     })
                 if (BuildConfig.DEBUG) {
-                    addInterceptor(interceptor)
                     addNetworkInterceptor(StethoInterceptor())
+                    addInterceptor(interceptor)
                 }
                 addInterceptor(RetrofitInternetCheckInterceptor(context))
             }
@@ -98,7 +108,9 @@ class ApiClient(context: Context) {
             apiService = retrofit.create(ApiService::class.java)
     }
 
-    suspend fun syncFCMToken(fcmTokenRequest: SyncFCMTokenRequest) = apiService.syncFCMToken(fcmTokenRequest)
+    suspend fun syncFCMToken(fcmTokenRequest: SyncFCMTokenRequest) =
+        apiService.syncFCMToken(fcmTokenRequest)
+
     suspend fun enabledFeature(request: EditFeatureRequest) = apiService.enabledFeature(request)
     suspend fun syncUserContacts(request: SyncUserContactRequest) = apiService.syncContacts(request)
     suspend fun generateOtpRequest(request:OtpRequest) = apiService.generateOtpRequest(request)
@@ -114,5 +126,8 @@ class ApiClient(context: Context) {
         return apiService.uploadImage(url, requestFile)
     }
     suspend fun logoutUser() = apiService.logoutUser()
+    suspend fun getRecommendedProfiles() = apiService.getFollowProfileRecommendation()
+    suspend fun followSelectedUsersFromRecommendation(allSelectedProfilesFollowRequest: AllSelectedProfilesFollowRequest) =
+        apiService.followSelectedUsersFromRecommendation(allSelectedProfilesFollowRequest)
 
 }

@@ -21,8 +21,8 @@ import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.AppApi
 import gg.turnip.android.BuildConfig
-import gg.turnip.android.`attribution-partner`.AttributionApi
-import gg.turnip.android.`attribution-partner`.AttributionApiImpl
+import gg.turnip.android.attributionpartner.AttributionApi
+import gg.turnip.android.attributionpartner.AttributionApiImpl
 import gg.turnip.android.impl.AppApiImpl
 import gg.turnip.android.recorder.ScreenRecorderApiImpl
 import gg.turnip.android.recorder_api.ScreenRecorderApi

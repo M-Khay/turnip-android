@@ -32,10 +32,10 @@ data class ClubDetails(
     var owner: Boolean,
     var permissions: List<String>,
     var about:  About,
-    var leaderBoard: LeaderBoard,
+    var leaderBoard: LeaderBoard?,
     val totalViews: Int,
-    val followers: Int,
-    val following: Int,
+    val followers: Int?,
+    val following: Int?,
     val youtubeTierIntegration : Boolean? = true,
     var notificationSubscriptionType : NotificationType? = null,
     val clubToken: String?,
@@ -53,11 +53,11 @@ data class Details(val description: String?,val coverImageUrl : String?): Parcel
 
 @Keep
 @Parcelize
-data class About(val banners: List<Banners>?, val title:String) :Parcelable, Serializable
+data class About(val banners: List<Banners>?, val title:String?) :Parcelable, Serializable
 
 @Keep
 @Parcelize
-data class LeaderBoard(val boards: List<Boards>?,val title:String):Parcelable,Serializable
+data class LeaderBoard(val boards: List<Boards>?,val title:String?):Parcelable,Serializable
 
 @Keep
 @Parcelize

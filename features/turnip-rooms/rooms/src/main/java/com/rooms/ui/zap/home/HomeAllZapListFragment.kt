@@ -284,7 +284,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 addFriends.visibility = View.VISIBLE
                 explore.visibility = View.GONE
             } else {
-                (requireActivity() as TurnipActivity).startContactSyncWorker()
                 addFriends.visibility = View.GONE
                 explore.visibility = View.VISIBLE
             }

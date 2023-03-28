@@ -38,7 +38,7 @@ data class MeData(
     val phoneNumberRequired:Boolean,
     var onboarded:Boolean,
     val name:String,
-    val contactList:String?
+    val contactList:String?,
 )
 
 @Keep

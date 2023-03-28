@@ -8,7 +8,7 @@ import android.view.WindowManager
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import gg.turnip.android.R
-import gg.turnip.android.`attribution-partner`.AttributionApi
+import gg.turnip.android.attributionpartner.AttributionApi
 import gg.turnip.android.network.data.onboarding.OnboardingVersionResponse
 import gg.turnip.android.network.data.onboarding.OnboardingVersions
 import gg.turnip.android.ui.home.HomeActivity
@@ -16,7 +16,6 @@ import gg.turnip.android.ui.onBoarding.FeatureOnBoardingActivity
 import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import io.branch.referral.Branch
@@ -79,10 +78,9 @@ class SplashScreenActivity : AppCompatActivity() {
 
 
     private fun goToHome() {
-        startActivity(Intent(this, HomeActivity::class.java))
+        startActivity(HomeActivity.getIntent(this))
         finish()
     }
-
     private fun goToOnBoarding() {
         startActivity(Intent(this, FeatureOnBoardingActivity::class.java))
         finish()

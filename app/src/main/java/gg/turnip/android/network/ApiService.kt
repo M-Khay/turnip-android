@@ -85,5 +85,15 @@ interface ApiService {
 
     @POST(ApiConstant.LOGOUT)
     suspend fun logoutUser(): Response<ResponseBody>
+
+    @GET(ApiConstant.FOLLOW_PROFILE_RECOMMENDATION)
+    suspend fun getFollowProfileRecommendation(): Response<RecommendedProfileResponse>
+
+    @POST(ApiConstant.FOLLOW_SELECTED_USERS_FROM_RECOMMENDATION)
+    suspend fun followSelectedUsersFromRecommendation(
+        @Body request: AllSelectedProfilesFollowRequest
+    ): Response<ResponseBody>
+
+
 }
 

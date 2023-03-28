@@ -574,10 +574,15 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 .transform(CenterCrop(), RoundedCorners(76))
                 .into(clubImage as ImageView)
             clubName.text = it.name
-            followingCount.text =
-                RoomCommonUtil.getFormattedCount(it.following.toLong())
-            followerCount.text =
-                RoomCommonUtil.getFormattedCount(it.followers.toLong())
+
+            it.following?.let {following ->
+                followingCount.text = RoomCommonUtil.getFormattedCount(following.toLong())
+            }
+
+            it.followers?.let {followers ->
+                followerCount.text =
+                    RoomCommonUtil.getFormattedCount(followers.toLong())
+            }
 
             if (it.details?.coverImageUrl != null) {
                 clubCoverIv.visibility = View.VISIBLE
@@ -662,7 +667,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         } else {
             follow_state_button.visibility = View.VISIBLE
             edit_details_btn.visibility = View.GONE
-
             if (clubDetails?.myFollowState != FollowState.NOT_FOLLOWING.state) {
                 follow_state_button.setTextColor(resources.getColor(R.color.turnipWhite))
                 follow_state_button.text = getText( if (clubDetails?.myFollowState == FollowState.FOLLOWING.state) R.string.following else R.string.requested)

@@ -12,6 +12,7 @@ import androidx.lifecycle.*
 import androidx.work.*
 import com.example.rooms_ui.R
 import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.Metadata
 import com.rooms.network.data.zap.upload.NewProgressRequestBody
 import com.rooms.network.remote.ApiClient
 import com.rooms.ui.zap.ZapEventTrackerHelper
@@ -40,6 +41,7 @@ class UploadZapWorker(
         const val PARENT_ZAP_ID = "parent_zap_id"
         const val CONTENT_TYPE = "content_type"
         const val POST_ZAP_BACK = "post_zap_back"
+        const val METADATA = "metadata"
     }
 
     private var finalWorkUpdate: Data? = null
@@ -48,8 +50,9 @@ class UploadZapWorker(
     var workType: String? = null
     var contentType: String? = null
     var fileUri: String? = null
+    var metadata: String? = null
     var zapId: String? = null
-    var startTimestamp : Long? = null
+    var startTimestamp: Long? = null
 
     private lateinit var repository: ApiClient
     private val scope = CoroutineScope(coroutineContext)
@@ -79,10 +82,11 @@ class UploadZapWorker(
         repository = ApiClient(appContext.applicationContext)
         zapEventTrackerHelper = ZapEventTrackerHelper(appContext)
         clubId = inputData.getString("club_id")
-        fileUri = inputData.getString("image_uri")
+        fileUri = inputData.getString(FILE_URI)
         parentZapId = inputData.getString(PARENT_ZAP_ID)
         workType = inputData.getString(ARG_WORK_TYPE)
         contentType = inputData.getString(CONTENT_TYPE)
+        metadata = inputData.getString(METADATA)
         notificationBuilder.setContentTitle("Uploading Zap")
         val notification = notificationBuilder.build()
         val foregroundInfo = ForegroundInfo(FileDownloadWorker.NOTIFICATION_ID, notification)
@@ -124,14 +128,15 @@ class UploadZapWorker(
                     postUploadStatus(FETCH_URL_WEIGHTAGE)
                 }
 
-                val postResponse : Result = if (workType == POST_ZAP_BACK) {
+                val postResponse: Result = if (workType == POST_ZAP_BACK) {
                     postZapBack(
                         PostZapBackRequest(
                             PostZapBackRequestBody(
                                 contentType ?: "",
                                 response.uploadUrl?.split("?")?.get(0),
                                 response.uploadUrlThumbnail?.split("?")?.get(0),
-                                parentZapId = parentZapId
+                                parentZapId = parentZapId,
+                                metadata = Metadata(metadata)
                             )
                         ), appContext
                     )
@@ -142,7 +147,8 @@ class UploadZapWorker(
                                 contentType ?: "",
                                 fileUrl = response.uploadUrl?.split("?")?.get(0),
                                 fileThumbnailUrl = response.uploadUrlThumbnail?.split("?")
-                                    ?.get(0)
+                                    ?.get(0),
+                                metadata = Metadata(metadata)
                             )
                         ), appContext
                     )

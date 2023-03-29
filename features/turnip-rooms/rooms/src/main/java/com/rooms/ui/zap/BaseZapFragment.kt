@@ -16,6 +16,8 @@ import com.example.turnip_media_creator.api.MediaCreatorAPI
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
 import com.example.turnip_media_creator.view.AssetUtil.getAllOverlaysDownloaded
+import com.example.turnip_media_creator.view.activity.MediaCreatorActivity.Companion.MEDIA_METADATA
+import com.example.turnip_media_creator.view.activity.MediaCreatorActivity.Companion.MEDIA_PATH
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.ZapDetails
@@ -47,10 +49,12 @@ open class BaseZapFragment : BaseNavFragment() {
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             when(result.resultCode) {
                Activity.RESULT_OK-> {
-                   val uri = result.data?.getParcelableExtra<Uri>("uri")
+                   val uri = result.data?.getParcelableExtra<Uri>(MEDIA_PATH)
+                   val imageMetadata = result.data?.getStringExtra(MEDIA_METADATA)
                    Log.d(TAG, "uri: $uri")
+                   Log.d(TAG, "imageMetaData: $imageMetadata")
                    uri?.let {
-                       homeZapSharedViewModel.startZapUploadJob(uri,this.viewLifecycleOwner,selectedZapId)
+                       homeZapSharedViewModel.startZapUploadJob(uri,this.viewLifecycleOwner,selectedZapId,"")
                        logZapCreationCompleted(selectedZapId)
                        selectedZapId = null
                    }

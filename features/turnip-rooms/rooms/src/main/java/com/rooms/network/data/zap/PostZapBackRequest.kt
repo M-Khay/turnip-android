@@ -11,5 +11,6 @@ data class PostZapBackRequestBody(
     val fileUrl: String?,
     val fileThumbnailUrl: String?,
     val type: String = "zapBack",
-    val parentZapId: String?
+    val parentZapId: String?,
+    val metadata: Metadata
 )

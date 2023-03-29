@@ -15,10 +15,7 @@ class MediaCreatorAPIImpl : MediaCreatorAPI {
         overlays: List<CustomZapAsset>,
         context: Activity
     ) {
-//         TODO
-//         uncomment this code when merging zaps into development.
-
-        val intent = Intent(context,MediaCreatorActivity::class.java)
+        val intent = Intent(context, MediaCreatorActivity::class.java)
         // to be changed with csdk
         ImglyConfigManager.storeStickers(stickers)
         ImglyConfigManager.storeOverlays(overlays)

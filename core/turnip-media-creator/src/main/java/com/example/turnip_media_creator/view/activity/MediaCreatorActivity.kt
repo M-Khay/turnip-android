@@ -252,6 +252,8 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         } else if (resultCode == RESULT_OK && requestCode == PESDK_RESULT_IMAGE_PROCESSED_RESULT) {
             val data = EditorSDKResult(intent!!)
             Log.i("PESDK", "Result image is located here ${data.resultUri}")
+            val imageMetadata  = StringBuilder()
+
             data.settingsList.use { settingsList ->
                 try {
                     val file = File(this.getExternalFilesDir(null), "pesdk.json")
@@ -262,6 +264,9 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                     // Serialize the settingsList as JSON into the file
                     IMGLYFileWriter(settingsList).writeJson(file)
 
+                    file.forEachLine {
+                        imageMetadata.append(it)
+                    }
 //                    withContext(Dispatchers.Main) {
 //                        showMessage("Serialisation saved successfully")
 //                    }
@@ -275,6 +280,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             // send result back to our app activity that started imgly.
             setResult(RESULT_OK, Intent().apply {
                 putExtra(MEDIA_PATH, data.resultUri)
+                putExtra(MEDIA_METADATA, imageMetadata.toString())
             })
             finish()
 
@@ -310,6 +316,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         const val PESDK_RESULT_IMAGE_CAPTURE_RESULT = 1
         const val PESDK_RESULT_IMAGE_PROCESSED_RESULT = 2
         const val MEDIA_PATH = "uri"
+        const val MEDIA_METADATA = "media_metadata"
     }
 
     override fun onBackPressed() {

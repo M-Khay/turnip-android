@@ -3,11 +3,10 @@ package com.example.turnip_media_creator.view.activity
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Canvas
-import android.graphics.Paint
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
@@ -24,7 +23,6 @@ import com.example.turnip_media_creator.view.getFonts
 import com.example.turnip_media_creator.view.getToolsList
 import gg.turnip.analytics.ScreenViewEventsLogger
 import gg.turnip.auth.util.AuthPrefsUtil
-import kotlinx.coroutines.withContext
 import ly.img.android.pesdk.PhotoEditorSettingsList
 import ly.img.android.pesdk.assets.font.basic.FontPackBasic
 import ly.img.android.pesdk.assets.sticker.emoticons.StickerPackEmoticons
@@ -32,7 +30,6 @@ import ly.img.android.pesdk.assets.sticker.shapes.StickerPackShapes
 import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.layer.TextGlLayer
 import ly.img.android.pesdk.backend.model.EditorSDKResult
-import ly.img.android.pesdk.backend.model.config.ColorAsset
 import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
 import ly.img.android.pesdk.backend.model.config.MultiImageStickerAsset
 import ly.img.android.pesdk.backend.model.constant.OutputMode
@@ -45,18 +42,12 @@ import ly.img.android.pesdk.ui.model.state.UiConfigFilter
 import ly.img.android.pesdk.ui.model.state.UiConfigMainMenu
 import ly.img.android.pesdk.ui.model.state.UiConfigSticker
 import ly.img.android.pesdk.ui.model.state.UiConfigText
-import ly.img.android.pesdk.ui.panels.StickerOptionToolPanel
 import ly.img.android.pesdk.ui.panels.item.*
 import ly.img.android.pesdk.ui.utils.PermissionRequest
 import ly.img.android.serializer._3.IMGLYFileWriter
-import java.io.ByteArrayOutputStream
 import java.io.File
-import java.io.FileOutputStream
 import java.io.IOException
-import java.lang.Long
 import kotlin.Array
-import kotlin.Exception
-import kotlin.Float
 import kotlin.Int
 import kotlin.IntArray
 import kotlin.String
@@ -252,11 +243,11 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         } else if (resultCode == RESULT_OK && requestCode == PESDK_RESULT_IMAGE_PROCESSED_RESULT) {
             val data = EditorSDKResult(intent!!)
             Log.i("PESDK", "Result image is located here ${data.resultUri}")
-            val imageMetadata  = StringBuilder()
+            val file = File(this.getExternalFilesDir(null), "${SystemClock.elapsedRealtime()}pesdk.json")
 
             data.settingsList.use { settingsList ->
                 try {
-                    val file = File(this.getExternalFilesDir(null), "pesdk.json")
+//                    val file = File(this.getExternalFilesDir(null), "${SystemClock.elapsedRealtime()}pesdk.json")
                     if (file.exists()) {
                         file.delete()
                     }
@@ -264,9 +255,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                     // Serialize the settingsList as JSON into the file
                     IMGLYFileWriter(settingsList).writeJson(file)
 
-                    file.forEachLine {
-                        imageMetadata.append(it)
-                    }
+//
 //                    withContext(Dispatchers.Main) {
 //                        showMessage("Serialisation saved successfully")
 //                    }
@@ -280,7 +269,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             // send result back to our app activity that started imgly.
             setResult(RESULT_OK, Intent().apply {
                 putExtra(MEDIA_PATH, data.resultUri)
-                putExtra(MEDIA_METADATA, imageMetadata.toString())
+                putExtra(MEDIA_METADATA_PATH, file.path)
             })
             finish()
 
@@ -316,7 +305,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         const val PESDK_RESULT_IMAGE_CAPTURE_RESULT = 1
         const val PESDK_RESULT_IMAGE_PROCESSED_RESULT = 2
         const val MEDIA_PATH = "uri"
-        const val MEDIA_METADATA = "media_metadata"
+        const val MEDIA_METADATA_PATH = "media_metadata_path"
     }
 
     override fun onBackPressed() {

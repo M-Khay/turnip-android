@@ -9,14 +9,13 @@ import android.view.View
 import android.net.Uri
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.activityViewModels
-import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.work.*
 import com.example.turnip_media_creator.api.MediaCreatorAPI
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
 import com.example.turnip_media_creator.view.AssetUtil.getAllOverlaysDownloaded
-import com.example.turnip_media_creator.view.activity.MediaCreatorActivity.Companion.MEDIA_METADATA
+import com.example.turnip_media_creator.view.activity.MediaCreatorActivity.Companion.MEDIA_METADATA_PATH
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity.Companion.MEDIA_PATH
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
@@ -50,11 +49,11 @@ open class BaseZapFragment : BaseNavFragment() {
             when(result.resultCode) {
                Activity.RESULT_OK-> {
                    val uri = result.data?.getParcelableExtra<Uri>(MEDIA_PATH)
-                   val imageMetadata = result.data?.getStringExtra(MEDIA_METADATA)
+                   val imageMetadata = result.data?.getStringExtra(MEDIA_METADATA_PATH)
                    Log.d(TAG, "uri: $uri")
                    Log.d(TAG, "imageMetaData: $imageMetadata")
                    uri?.let {
-                       homeZapSharedViewModel.startZapUploadJob(uri,this.viewLifecycleOwner,selectedZapId,"")
+                       homeZapSharedViewModel.startZapUploadJob(uri,this.viewLifecycleOwner,selectedZapId,imageMetadata)
                        logZapCreationCompleted(selectedZapId)
                        selectedZapId = null
                    }

@@ -339,9 +339,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         retry_button.setOnClickListener {
             homeZapSharedViewModel.fileUri?.let {
                 val parentZapId = homeZapSharedViewModel.uploadParentZapId ?: ""
-                val uploadZapMetaDAta = homeZapSharedViewModel.uploadZapMetadata ?: ""
+                val uploadZapMetadataFilePath = homeZapSharedViewModel.uploadZapMetadataFilePath ?: ""
                 ZapEventTrackerHelper(context).trackClickRetryPostZap(parentZapId)
-                homeZapSharedViewModel.startZapUploadJob(Uri.parse(it),this.viewLifecycleOwner,parentZapId,uploadZapMetaDAta)
+                homeZapSharedViewModel.startZapUploadJob(Uri.parse(it),this.viewLifecycleOwner,parentZapId,uploadZapMetadataFilePath)
             }
         }
 

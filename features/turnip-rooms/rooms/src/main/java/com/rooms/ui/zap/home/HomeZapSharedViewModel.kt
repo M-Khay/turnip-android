@@ -1,10 +1,8 @@
 package com.rooms.ui.zap.home
 
-import android.app.Activity
 import android.app.Application
 import android.content.Context
 import android.net.Uri
-import android.util.Log
 import androidx.lifecycle.*
 import androidx.work.*
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
@@ -20,7 +18,7 @@ import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.CLUB_ID
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.FILE_URI
-import com.rooms.ui.zap.worker.UploadZapWorker.Companion.METADATA
+import com.rooms.ui.zap.worker.UploadZapWorker.Companion.METADATA_FILE_PATH
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
@@ -64,7 +62,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
     val uploadStatusData : MutableLiveData<UploadStatus?> = MutableLiveData(null)
     var fileUri : String? = null
     var uploadParentZapId : String? = null
-    var uploadZapMetadata : String? = null
+    var uploadZapMetadataFilePath : String? = null
 
     var workRequest : WorkRequest? = null
     var workManager : WorkManager? = null
@@ -161,7 +159,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
         }
     }
 
-    fun startZapUploadJob(selectedMediaUri : Uri, lifecycleOwner: LifecycleOwner, selectedZapId : String?,photoEditModel: String?) {
+    fun startZapUploadJob(selectedMediaUri : Uri, lifecycleOwner: LifecycleOwner, selectedZapId : String?,metadataFilePath: String?) {
 
         workManager = WorkManager.getInstance(context)
 
@@ -170,7 +168,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
         workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "image")
         workManagerData.putString(FILE_URI, selectedMediaUri.toString())
         workManagerData.putString(CLUB_ID, AuthPrefsUtil.getPrimaryClubId())
-        workManagerData.putString(METADATA, photoEditModel)
+        workManagerData.putString(METADATA_FILE_PATH, metadataFilePath)
         if (selectedZapId == null) {
             workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap")
         } else {
@@ -178,7 +176,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
             workManagerData.putString(UploadZapWorker.PARENT_ZAP_ID, selectedZapId)
         }
         uploadParentZapId = selectedZapId
-        uploadZapMetadata = photoEditModel
+        uploadZapMetadataFilePath = metadataFilePath
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED).build()
 

@@ -3,10 +3,10 @@ package com.rooms.ui.zap.widgets
 import android.animation.Animator
 import android.content.Context
 import android.graphics.Color
-import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
 import android.os.Build
 import android.util.AttributeSet
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import androidx.databinding.DataBindingUtil
@@ -23,8 +23,7 @@ import com.google.android.exoplayer2.source.TrackGroupArray
 import com.google.android.exoplayer2.trackselection.TrackSelectionArray
 import com.google.android.exoplayer2.ui.PlayerView
 import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
-import com.google.android.gms.tasks.OnCompleteListener
-import com.google.firebase.database.DataSnapshot
+import com.google.gson.Gson
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
@@ -35,11 +34,6 @@ import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import com.rooms.util.ZapReactionUtil
 import gg.turnip.auth.util.AuthPrefsUtil
-import gg.turnip.auth.util.AuthUtils
-import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.realtime.TurnipRealTimeApi
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Prefs
 import jp.wasabeef.glide.transformations.BlurTransformation
 import kotlinx.android.synthetic.main.tp_parent_zap_view.view.deleteZapContainer
 
@@ -127,6 +121,19 @@ class TurnipParentZapView @JvmOverloads constructor(
         binding.zapContainer.zapContainerbackgroundGradientDrawable(Color.parseColor(zapDetails.dominantColor),Color.parseColor(zapDetails.baseGradientColor))
         drawOriginalZap(parentZapDetails)
         wireListeners()
+        try {
+            val imglyPhotoMetadata = parentZapDetails.metadata
+            if (imglyPhotoMetadata?.photoEditModel.isNullOrEmpty().not()) {
+                val data = Gson().fromJson(
+                    imglyPhotoMetadata?.photoEditModel,
+                    ZapImageMetadata::class.java
+                )
+                Log.d("asdg", data.toString())
+            }
+
+        }catch (exception:Exception){
+            // do nothing. Won't show tags
+        }
 //        fetchZapBackCounts(zapDetails)
     }
 

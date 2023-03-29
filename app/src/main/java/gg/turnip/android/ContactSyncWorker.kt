@@ -67,6 +67,10 @@ class ContactSyncWorker(
                         cur.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NORMALIZED_NUMBER)
                     val numberIndex =
                         cur.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
+                    val userProfilePicIndex =
+                        cur.getColumnIndex(ContactsContract.CommonDataKinds.Phone.PHOTO_THUMBNAIL_URI)
+                    val userProfilePic =
+                        cur.getString(userProfilePicIndex)
                     val id = cur.getString(idIndex)
                     val name = cur.getString(nameIndex)
                     var normalizedPhoneNo: String? = null
@@ -78,7 +82,7 @@ class ContactSyncWorker(
                     val isStarred = cur.getInt(hasStarredIndex)
                     nameList.add(
                         TurnipContacts(
-                            name, normalizedPhoneNo ?: phoneNo, isStarred == 1
+                            name, normalizedPhoneNo ?: phoneNo, isStarred == 1,userProfilePic.isNullOrEmpty().not()
                         )
                     )
                 } catch (exception: Exception) {

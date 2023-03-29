@@ -8,8 +8,8 @@ open class RecommendedUserBaseData()
 
 @Keep
 data class FollowUserData(
-    val userId: String,
-    val profileId: String,
+    val userId: String?,
+    val profileId: String?,
     val username: String,
     val name: String,
     val thumbnailUrl: String,

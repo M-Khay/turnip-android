@@ -110,10 +110,16 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         bottomNavigationMenu.setOnNavigationItemSelectedListener {
             when (it.itemId) {
                 R.id.navigation_zap -> {
+                    if (viewPager.currentItem == 0) {
+                        fragmentsAdapter?.refreshPageOnSameTabClick(HomeActivityAdapter.TabName.ZAP_FRIEND_FEED)
+                    }
                     viewPager.setCurrentItem(0, false)
                     return@setOnNavigationItemSelectedListener true
                 }
                 R.id.explore_zap -> {
+                    if (viewPager.currentItem == 1) {
+                        fragmentsAdapter?.refreshPageOnSameTabClick(HomeActivityAdapter.TabName.ZAP_EXPLORE_FEED)
+                    }
                     viewPager.setCurrentItem(1, false)
                     return@setOnNavigationItemSelectedListener true
                 }

@@ -8,4 +8,4 @@ data class SyncUserContactRequest(val contacts:List<TurnipContacts>)
 
 
 @Keep
-data class TurnipContacts(val name: String, val phoneNumber: String,val favourite:Boolean=false)
+data class TurnipContacts(val name: String, val phoneNumber: String,val favourite:Boolean=false,val profilePhotoExists : Boolean)

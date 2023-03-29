@@ -176,8 +176,16 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             } else {
                 showFab()
             }
-
         }
+
+        createZapFAB.setOnClickListener {
+            clubDetailsFragmentList.forEach { fragment ->
+                if (fragment is AllZapListFragment) {
+                    fragment.launchZapCreation()
+                }
+            }
+        }
+
         fab_overlay.setOnClickListener {
             dismissFab()
         }
@@ -250,6 +258,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             } else {
                 onFollowConfirmed()
             }
+        }
+
+        clubImage.setOnClickListener {
+            findNavController().navigate(R.id.profilePictureFragment)
         }
 
     }
@@ -758,6 +770,12 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             } else {
                 addNewRoomToClub.visibility = View.GONE
             }
+
+        if (page == 0 && clubDetails?.userId == AuthPrefsUtil.getUserId()) {
+            createZapFAB.visibility = View.VISIBLE
+        } else {
+            createZapFAB.visibility = View.GONE
+        }
     }
 
 

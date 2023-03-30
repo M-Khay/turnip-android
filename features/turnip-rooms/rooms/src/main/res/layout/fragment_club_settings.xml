@@ -95,7 +95,8 @@
         android:layout_marginStart="@dimen/sixteen_dp"
         android:hint="@string/add_your_bio_here"
         android:layout_marginEnd="@dimen/sixteen_dp"
-        app:layout_constraintStart_toStartOf="@+id/tv_club_desc"
+        android:inputType="textCapSentences"
+    app:layout_constraintStart_toStartOf="@+id/tv_club_desc"
         app:layout_constraintTop_toBottomOf="@+id/tv_club_desc" />
 
 
@@ -216,16 +217,5 @@
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>
-
-
-    <ProgressBar
-        android:id="@+id/progress_bar"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:visibility="gone"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

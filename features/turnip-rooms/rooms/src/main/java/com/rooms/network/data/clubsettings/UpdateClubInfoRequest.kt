@@ -7,4 +7,7 @@ import com.rooms.network.data.clubdetail.Details
 data class UpdateClubInfoRequest(val data : UpdateClubRequestBody)
 
 @Keep
-data class UpdateClubRequestBody(val type : String, val name : String, val thumbnailUrl : String?, val private : Boolean?, val details : Details?)
+data class UpdateClubRequestBody(val type : String, val name : String, val thumbnailUrl : String?, val private : Boolean?, val details : ClubDescription?)
+
+@Keep
+data class ClubDescription(var description: String?)

@@ -8,6 +8,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubdetail.Details
+import com.rooms.network.data.clubsettings.ClubDescription
 import com.rooms.network.data.clubsettings.ClubImageUploadUrlRequest
 import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.clubsettings.UpdateClubRequestBody
@@ -53,7 +54,7 @@ class ClubSettingsViewModel(val context: Application) : AndroidViewModel(context
         roomName: String,
         thumbnail: String?,
         private: Boolean?,
-        details: Details
+        details: ClubDescription
     ) {
         scope.launch(ApiConstant.context) {
             try {

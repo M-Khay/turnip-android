@@ -324,7 +324,7 @@ class TurnipBannerView : LinearLayout {
                 it, context, UpdateClubBannerRequest(
                     UpdateClubBannerDetails(
                         details =
-                        UpdateClubBannerRequestBody(coverImageUrl = null)
+                        UpdateClubBannerRequestBody(coverImageUrl = "")
                     )
                 )
             )
@@ -335,7 +335,7 @@ class TurnipBannerView : LinearLayout {
                 context,
                 UpdateRoomBannerRequest(
                     UpdateRoomBannerDetails(
-                        details = UpdateRoomBannerRequestBody(coverImageUrl = null)
+                        details = UpdateRoomBannerRequestBody(coverImageUrl = "")
                     )
                 )
             )

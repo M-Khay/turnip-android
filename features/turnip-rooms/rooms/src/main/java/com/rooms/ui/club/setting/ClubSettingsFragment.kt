@@ -3,6 +3,8 @@ package com.rooms.ui.club.setting
 import android.Manifest
 import android.os.Build
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.util.Log
 import android.view.KeyEvent
 import android.view.LayoutInflater
@@ -22,6 +24,7 @@ import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.clubdetail.Details
 import com.rooms.network.data.roomList.Room
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
@@ -55,6 +58,7 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private var newClubImageUrl :String?= null
 
     var selectedImage: Image? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         imagePickerLauncher = registerImagePicker {
@@ -160,7 +164,8 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         val clubName =  club_name.text
         clubName?.let { clubName ->
             clubDetails?.let {
-                clubSettingViewModel.updateClubDetails(it._id, requireContext(), clubName.toString(), newClubImageUrl?.split("?")?.get(0), private_club_switch.isChecked)
+                clubSettingViewModel.updateClubDetails(it._id, requireContext(), clubName.toString(), newClubImageUrl?.split("?")?.get(0),
+                    private_club_switch.isChecked, Details(club_desc.text.toString(),if (it.details == null) null else it.details.description))
             }
         }
     }
@@ -299,6 +304,33 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                     .into(club_image)
                 private_club_switch.isChecked = it.private
                 updatePrivateDesc(it.private)
+                club_desc.text = it.details?.description
+
+                club_name.addTextChangedListener(object :TextWatcher {
+                    override fun beforeTextChanged(
+                        s: CharSequence?,
+                        start: Int,
+                        count: Int,
+                        after: Int
+                    ) {
+
+                    }
+
+                    override fun onTextChanged(
+                        s: CharSequence?,
+                        start: Int,
+                        before: Int,
+                        count: Int
+                    ) {
+                        s?.let {
+                            tv_club_name_length.text = "${it.length}/30"
+                        }
+                    }
+
+                    override fun afterTextChanged(s: Editable?) {
+                    }
+
+                })
             }
     }
 

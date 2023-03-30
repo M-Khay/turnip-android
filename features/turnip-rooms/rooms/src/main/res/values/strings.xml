@@ -464,5 +464,7 @@
     <string name="switch_to_public">Switch to public</string>
     <string name="private_account">Private Account</string>
     <string name="edit_profile">Edit Profile</string>
+    <string name="bio">Bio</string>
+    <string name="add_your_bio_here">Add your bio here...</string>
 
 </resources>

@@ -877,4 +877,12 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         }
 
     }
+
+    fun scrollToTop() {
+        if ((rvZaps.layoutManager as LinearLayoutManager).findFirstVisibleItemPosition() < 15) {
+            rvZaps.smoothScrollToPosition(0)
+        } else {
+            rvZaps.scrollToPosition(0)
+        }
+    }
 }

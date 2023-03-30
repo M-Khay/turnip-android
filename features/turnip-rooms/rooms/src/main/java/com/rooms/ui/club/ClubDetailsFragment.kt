@@ -23,6 +23,7 @@ import androidx.navigation.fragment.navArgs
 import androidx.viewpager2.widget.ViewPager2
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.ClubDetails
@@ -176,7 +177,14 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             } else {
                 showFab()
             }
+        }
 
+        createZapFAB.setOnClickListener {
+            clubDetailsFragmentList.forEach { fragment ->
+                if (fragment is AllZapListFragment) {
+                    fragment.launchZapCreation()
+                }
+            }
         }
         fab_overlay.setOnClickListener {
             dismissFab()
@@ -257,6 +265,11 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 onFollowConfirmed()
             }
         }
+
+        clubImage.setOnClickListener {
+            findNavController().navigate(R.id.profilePictureFragment)
+        }
+
     }
 
     private fun onFollowConfirmed() {
@@ -571,7 +584,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 empty_ghost_view_cta.visibility = View.GONE
             }
             Glide.with(requireContext()).load(it.thumbnailUrl)
-                .transform(CenterCrop(), RoundedCorners(76))
+                .transform(CircleCrop())
                 .into(clubImage as ImageView)
             clubName.text = it.name
 
@@ -763,6 +776,12 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             } else {
                 addNewRoomToClub.visibility = View.GONE
             }
+
+        if (page == 0 && clubDetails?.userId == AuthPrefsUtil.getUserId()) {
+            createZapFAB.visibility = View.VISIBLE
+        } else {
+            createZapFAB.visibility = View.GONE
+        }
     }
 
 

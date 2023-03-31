@@ -41,7 +41,7 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
             adapter = CustomStickersAdapter(requireContext(), it, object : OnStickerSelected {
                 override fun onStickerClicked(sticker: CustomZapAsset) {
 //
-                    val metadata = mapOf(Pair("text", "kush"),Pair("profielurl", "kushprofiel"))
+                    val metadata = mapOf(Pair("text", "Kush"),Pair("profileUrl", "https://club.turnip.gg/CRDEN8GhgJFKZnU3A"))
 
                     val originalImageStickerAsset =   ImageStickerAsset(
                         "imgly_smart_sticker_custom_text_0",

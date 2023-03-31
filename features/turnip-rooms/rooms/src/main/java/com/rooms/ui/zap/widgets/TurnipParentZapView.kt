@@ -130,11 +130,28 @@ class TurnipParentZapView @JvmOverloads constructor(
                 )
                 Log.d("asdg", data.toString())
             }
+            drawTagsOnZap()
 
         }catch (exception:Exception){
             // do nothing. Won't show tags
         }
 //        fetchZapBackCounts(zapDetails)
+    }
+
+    private fun drawTagsOnZap() {
+
+        val emptyTaggedView = LayoutInflater.from(context).inflate(R.layout.empty_tagged_view,null)
+
+        this.addView(emptyTaggedView)
+        val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
+        emptyTaggedViewLayoutParams.width =300
+        emptyTaggedViewLayoutParams.height=100
+        emptyTaggedView.x = (this.width/2).toFloat()
+        emptyTaggedView.y  = (this.height/2).toFloat()
+        this.background = resources.getDrawable(R.drawable.background_rounded_corners_turnip_pink_20dp)
+        emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
+
+
     }
 
 

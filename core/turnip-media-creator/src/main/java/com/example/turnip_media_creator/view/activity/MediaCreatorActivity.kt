@@ -42,6 +42,7 @@ import ly.img.android.pesdk.ui.model.state.UiConfigFilter
 import ly.img.android.pesdk.ui.model.state.UiConfigMainMenu
 import ly.img.android.pesdk.ui.model.state.UiConfigSticker
 import ly.img.android.pesdk.ui.model.state.UiConfigText
+import ly.img.android.pesdk.ui.panels.StickerOptionToolPanel
 import ly.img.android.pesdk.ui.panels.item.*
 import ly.img.android.pesdk.ui.utils.PermissionRequest
 import ly.img.android.serializer._3.IMGLYFileWriter
@@ -91,7 +92,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             it.setFontList(getFonts())
         }.configure<PhotoEditorSaveSettings> {
             it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
-            it.outputMode = OutputMode.EXPORT_ONLY_SETTINGS_LIST
         }.configure<UiConfigFilter> {
             it.setFilterList(getFilterPackWithoutFolders())
         }.configure<UiConfigMainMenu> {
@@ -126,17 +126,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                     "Turnip Custom Stickers",
                     ImageSource.create(R.drawable.sticker_icon)
                 ),
-                StickerCategoryItem(
-                    "custom_smart_sticker_category",
-                    "Tag",
-                    ImageSource.create(SmartLinkTextSticker0::class.java),
-                    MetadataImageStickerItem(
-                        "imgly_smart_sticker_custom_text",
-                        ExampleMetadataFragment::class.java,
-                        "Tag",
-                        ImageSource.create(SmartLinkTextSticker0::class.java)
-                    )
-                )
 
             )
 

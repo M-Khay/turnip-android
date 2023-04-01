@@ -2,6 +2,7 @@ package com.example.turnip_media_creator.view.imagesearch
 
 import android.app.Activity
 import android.content.Context
+import android.content.DialogInterface
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -78,6 +79,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
         viewModel.searchImageList.observe(viewLifecycleOwner) { it ->
             when (it) {
                 is Success<LiveEvent<ImageSearchResponse>> -> {
+                    progress_bar.visibility = View.GONE
                     val searchedImages = it.data.peekContent().data
                     if (searchedImages.images.isNotEmpty()) {
                         showFreshSearchedResultsState(searchedImages)
@@ -86,11 +88,11 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
                     }
                 }
                 is Loading -> {
-                    //searchProgressBar.visibility = View.VISIBLE
+                    progress_bar.visibility = View.VISIBLE
                 }
                 is Failed -> {
                     removeAllLoader()
-                    //searchProgressBar.visibility = View.GONE
+                    progress_bar.visibility = View.GONE
                 }
                 else -> {
 
@@ -202,7 +204,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
             }
 
             override fun removeItem(data: SearchImageItem, index: Int) {
-                adapter?.removeItemOnFollow(index)
+                adapter?.removeItemOnFollow(data)
             }
         })
         imagesRecyclerView.adapter = adapter
@@ -214,6 +216,11 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
             }
 
         })
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        hideKeyboard(requireContext(),searchTextView)
+        super.onDismiss(dialog)
     }
 
     var downloadInProgress = false

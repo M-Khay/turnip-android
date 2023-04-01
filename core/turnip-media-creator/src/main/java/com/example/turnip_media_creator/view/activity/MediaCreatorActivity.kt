@@ -111,6 +111,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
     private fun initView() {
         camera_capture_button.setOnClickListener {
+            Log.d(TAG, "initView: ")
             camera_capture_button.setBackgroundResource(R.drawable.imgly_button_shutter_animation_frame_00005)
             takePhoto()
         }
@@ -190,7 +191,8 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                     Log.e(TAG, "Photo capture failed: ${exc.message}", exc)
                 }
 
-                override fun onImageSaved(output: ImageCapture.OutputFileResults) {
+                override fun onImageSaved(output: OutputFileResults) {
+                    Log.d(TAG, "onImageSaved: ")
                     val savedUri = Uri.fromFile(photoFile)
                     onImageSelected(savedUri)
                 }
@@ -216,8 +218,9 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 .build()
                 .also { it.setSurfaceProvider(viewFinder.surfaceProvider)
                 }
-            imageCapture = ImageCapture.Builder()
+            imageCapture = Builder()
                 .setFlashMode(FLASH_MODE_OFF)
+                .setCaptureMode(CAPTURE_MODE_MINIMIZE_LATENCY)
                 .build()
 
             // Select back camera as a default
@@ -298,19 +301,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
     }
 
-    private fun openCamera() {
-        val cameraSettingsList = PhotoEditorSettingsList(false)
-            .configure<CameraSettings> {
-                it.doOpenEditorAfterCapture = false
-            }
-
-        PhotoEditorBuilder(this, CustomPhotoEditorActivity::class.java)
-            .setSettingsList(cameraSettingsList)
-            .startActivityForResult(this, PESDK_RESULT_IMAGE_CAPTURE_RESULT)
-
-        cameraSettingsList.release()
-    }
-
     override fun onActivityResult(requestCode: Int, resultCode: Int, intent: Intent?) {
 
         super.onActivityResult(requestCode, resultCode, intent)
@@ -359,6 +349,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
 
     fun onImageSelected(selectedImageUri: Uri?) {
+        Log.d(TAG, "onImageSelected: ")
         if (selectedImageUri == null) {
             Toast.makeText(this,getString(R.string.error),Toast.LENGTH_SHORT).show()
             return
@@ -375,6 +366,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         )
         val scaledFile = MediaUtil.bitmapToFile(scaledBitmap!!, this)
 
+        Log.d(TAG, "onImageSelected: 2")
         // Start imgly photo editor sdk.
         val settingsList = createPESDKSettingsList(scaledFile?.toUri())
         PhotoEditorBuilder(this, CustomPhotoEditorActivity::class.java)

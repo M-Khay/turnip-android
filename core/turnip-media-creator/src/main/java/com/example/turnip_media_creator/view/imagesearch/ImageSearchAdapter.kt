@@ -11,7 +11,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
-import com.bumptech.glide.RequestBuilder
 import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
@@ -81,9 +80,17 @@ class ImageSearchAdapter(private val context: Context,private val results : Muta
         notifyDataSetChanged()
     }
 
-    fun removeItemOnFollow(index: Int) {
-        results.removeAt(index)
-        notifyItemRemoved(index)
+    fun removeItemOnFollow(data: SearchImageItem) {
+        try {
+            val index = results.indexOfFirst { it.imageId == data.imageId }
+            if (index > -1) {
+                results.removeAt(index)
+                notifyItemRemoved(index)
+            }
+        } catch (e :Exception) {
+            Log.e("ImageSearchAdapter", "removeItemOnFollow: ", )
+        }
+
     }
 }
 

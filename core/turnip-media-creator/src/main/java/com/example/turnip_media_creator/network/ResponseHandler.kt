@@ -17,7 +17,7 @@ open class ResponseHandler<out T>(private val response: Response<T>) {
             }
             401 -> {
                 try {
-                    AuthUtils.clearAccessToken()
+                    //AuthUtils.clearAccessToken()
                 } catch (e: Exception) {
                     e.printStackTrace()
                 }

@@ -100,7 +100,7 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun initView(view: View) {
-            if(clubDetails?.details?.coverImageUrl == null){
+            if(clubDetails?.details?.coverImageUrl.isNullOrEmpty()){
                 tvEditBanner.visibility = View.GONE
                 remove_banner.visibility = View.GONE
             }
@@ -287,18 +287,17 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun onClubDataUpdated() {
             clubDetails?.let {
-                club_name.text = it.name
                 Glide.with(this).load(it.thumbnailUrl)
                     .transform(CircleCrop())
                     .into(club_image)
                 private_club_switch.isChecked = it.private
                 updatePrivateDesc(it.private)
-                club_desc.text = it.details?.description
+                club_desc.setText(it.details?.description)
 
                 club_name.onFocusChangeListener = focusChangeListener
                 club_desc.onFocusChangeListener = focusChangeListener
 
-                club_desc.addTextChangedListener(object : TextWatcher {
+                club_name.addTextChangedListener(object : TextWatcher {
                     override fun beforeTextChanged(
                         s: CharSequence?,
                         start: Int,
@@ -313,13 +312,16 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                         before: Int,
                         count: Int
                     ) {
+                        s?.let {
+                            tv_club_name_length.text = "${it.length}/30"
+                        }
                     }
 
                     override fun afterTextChanged(s: Editable?) {
                     }
 
                 })
-
+                club_name.text = it.name
                 private_club_switch.setOnCheckedChangeListener(checkedChangeListener)
             }
     }

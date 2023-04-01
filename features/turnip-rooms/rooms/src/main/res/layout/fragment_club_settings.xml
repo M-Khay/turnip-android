@@ -86,17 +86,25 @@
         app:layout_constraintStart_toStartOf="@+id/back_icon"
         app:layout_constraintTop_toBottomOf="@+id/club_name" />
 
-    <TextView
+    <EditText
         android:id="@+id/club_desc"
-        style="@style/EditTextBackgroundGrayBlack12SpaceMedium16sp"
+        style="@style/EditTextBGGrayBlack12Space18spW208"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/forty_eight_dp"
+        android:layout_height="@dimen/ninety_six_dp"
         android:layout_marginTop="8dp"
         android:layout_marginStart="@dimen/sixteen_dp"
         android:hint="@string/add_your_bio_here"
         android:layout_marginEnd="@dimen/sixteen_dp"
-        android:inputType="textCapSentences"
-    app:layout_constraintStart_toStartOf="@+id/tv_club_desc"
+        android:inputType="textMultiLine"
+        android:maxLines="3"
+        android:gravity="top"
+        android:paddingTop="@dimen/eight_dp"
+        android:paddingBottom="@dimen/eight_dp"
+        android:paddingStart="@dimen/twelve_dp"
+        android:paddingEnd="@dimen/twelve_dp"
+        android:scrollHorizontally="false"
+        android:scrollbars = "vertical"
+        app:layout_constraintStart_toStartOf="@+id/tv_club_desc"
         app:layout_constraintTop_toBottomOf="@+id/tv_club_desc" />
 
 

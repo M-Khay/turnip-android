@@ -195,7 +195,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
         adapter = ImageSearchAdapter(requireContext(), mutableListOf(), object : ItemClickListener<SearchImageItem> {
 
             override fun onItemClick(data: SearchImageItem, index: Int) {
-                Log.d(TAG, "onItemClick: type : ${data.encodingFormat}")
+                Log.d(TAG, "onItemClick: type : ${data.encodingFormat} url : ${data.contentUrl}  \n thumnail ${data.thumbnailUrl}")
                 //Toast.makeText(context, "type : ${data.encodingFormat} width : ${data.width} height : ${data.height}", Toast.LENGTH_LONG).show()
                 hideKeyboard(requireContext(),searchTextView)
                 downloadImage(data, index)

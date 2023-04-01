@@ -597,7 +597,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                     RoomCommonUtil.getFormattedCount(followers.toLong())
             }
 
-            if (it.details?.coverImageUrl != null) {
+            if (it.details?.coverImageUrl != null ) {
                 clubCoverIv.visibility = View.VISIBLE
                 Glide.with(requireContext()).load(it.details.coverImageUrl)
                     .transform(CenterCrop())
@@ -606,9 +606,9 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 clubCoverIv.visibility = View.GONE
             }
 
-            if (it.details?.description != null) {
+            if (it.details?.description.isNullOrEmpty().not()) {
                 clubDescriptionTv.visibility = View.VISIBLE
-                clubDescriptionTv.text = it.details.description
+                clubDescriptionTv.text = it.details?.description
                 clubDescriptionTv.setShowingLine(2)
                 clubDescriptionTv.addShowMoreText(" more")
                 clubDescriptionTv.addShowLessText(" less")

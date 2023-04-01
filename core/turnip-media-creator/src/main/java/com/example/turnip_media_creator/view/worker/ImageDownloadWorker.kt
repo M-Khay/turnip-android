@@ -89,7 +89,7 @@ class ImageDownloadWorker(
                 val extension = MimeTypeMap.getFileExtensionFromUrl(it)
                 Log.d("WorkerProgress", "Sent 50")
 
-                ResponseHandler(apiClient.downloadFile(it.split("?")[0])).handleResponse(
+                ResponseHandler(apiClient.downloadFile(it)).handleResponse(
                     appContext
                 )?.let {
                     saveImageToDevice(it, extension.ifEmpty { "jpeg" },tag)

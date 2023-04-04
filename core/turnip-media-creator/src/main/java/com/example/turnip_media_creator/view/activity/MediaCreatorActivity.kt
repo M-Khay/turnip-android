@@ -83,21 +83,18 @@ import kotlin.let
 class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
 
-    private var imageCapture: ImageCapture? = null
     private lateinit var outputDirectory: File
     private lateinit var cameraExecutor: ExecutorService
-
-    var cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA
-
     private var imagePickerLauncher: ImagePickerLauncher? = null
 
-    private val ORIENTATIONS: SparseIntArray = SparseIntArray()
+    private var lensFacing: Int = CameraSelector.LENS_FACING_FRONT
 
-    init {
-        ORIENTATIONS.put(Surface.ROTATION_0, 90)
-        ORIENTATIONS.put(Surface.ROTATION_90, 0)
-        ORIENTATIONS.put(Surface.ROTATION_180, 270)
-        ORIENTATIONS.put(Surface.ROTATION_270, 180)
+    private fun getRotation() : Int{
+        return if (lensFacing == CameraSelector.LENS_FACING_BACK) {
+            270
+        } else {
+            90
+        }
     }
 
     private var cameraId: String? = null
@@ -224,7 +221,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             captureBuilder[CaptureRequest.CONTROL_MODE] = CameraMetadata.CONTROL_MODE_AUTO
             // Orientation
             val rotation = windowManager.defaultDisplay.rotation
-            captureBuilder[CaptureRequest.JPEG_ORIENTATION] = ORIENTATIONS[rotation]
+            captureBuilder[CaptureRequest.JPEG_ORIENTATION] = getRotation()
              file = File(outputDirectory.path + File.separator + "new_zap.jpg")
             val readerListener: ImageReader.OnImageAvailableListener =
                 object : ImageReader.OnImageAvailableListener {
@@ -346,7 +343,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         val manager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
         Log.e(TAG, "is camera open")
         try {
-            cameraId = manager.cameraIdList[0]
+            cameraId = manager.cameraIdList[lensFacing]
             val characteristics = manager.getCameraCharacteristics(cameraId!!)
             val map: StreamConfigurationMap =
                 characteristics[CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP]!!
@@ -466,8 +463,12 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
 
     private fun flipCamera() {
-
-        //startCamera()
+        if (lensFacing == CameraSelector.LENS_FACING_BACK) {
+            lensFacing = CameraSelector.LENS_FACING_FRONT
+        } else {
+            lensFacing = CameraSelector.LENS_FACING_BACK
+        }
+        openCamera()
     }
 
     // creates a folder inside internal storage

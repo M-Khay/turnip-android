@@ -25,11 +25,7 @@ import android.widget.Toast
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCapture.*
-import androidx.camera.core.ImageCaptureException
-import androidx.camera.core.Preview
-import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
 import com.bumptech.glide.Glide
@@ -68,23 +64,17 @@ import ly.img.android.pesdk.ui.model.state.UiConfigText
 import ly.img.android.pesdk.ui.panels.item.CustomStickerCategoryItem
 import ly.img.android.pesdk.ui.utils.PermissionRequest
 import java.io.*
-import java.lang.Long
 import java.nio.ByteBuffer
-import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
-import kotlin.Any
 import kotlin.Array
 import kotlin.Boolean
 import kotlin.ByteArray
-import kotlin.Exception
-import kotlin.Float
 import kotlin.Int
 import kotlin.IntArray
 import kotlin.String
 import kotlin.Throws
-import kotlin.also
 import kotlin.apply
 import kotlin.arrayOf
 import kotlin.let
@@ -270,21 +260,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                     }
                 }
             reader.setOnImageAvailableListener(readerListener, mBackgroundHandler)
-            val captureListener: CameraCaptureSession.CaptureCallback = object :
-                CameraCaptureSession.CaptureCallback() {
-
-                override fun onCaptureCompleted(
-                    session: CameraCaptureSession,
-                    request: CaptureRequest,
-                    result: TotalCaptureResult
-                ) {
-                    super.onCaptureCompleted(session, request, result)
-//                    file?.let {
-//                        onImageSelected(it.toUri())
-//                    }
-                    //createCameraPreview()
-                }
-            }
 
             cameraDevice!!.createCaptureSession(outputSurfaces, object : CameraCaptureSession.StateCallback() {
                 override fun onConfigured(session: CameraCaptureSession) {
@@ -301,6 +276,22 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             }, mBackgroundHandler)
         } catch (e: CameraAccessException) {
             e.printStackTrace()
+        }
+    }
+
+    val captureListener: CameraCaptureSession.CaptureCallback = object :
+        CameraCaptureSession.CaptureCallback() {
+
+        override fun onCaptureCompleted(
+            session: CameraCaptureSession,
+            request: CaptureRequest,
+            result: TotalCaptureResult
+        ) {
+            super.onCaptureCompleted(session, request, result)
+//                    file?.let {
+//                        onImageSelected(it.toUri())
+//                    }
+            //createCameraPreview()
         }
     }
 
@@ -351,6 +342,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         }
     }
     private fun openCamera() {
+        flash_icon.isActivated = false
         val manager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
         Log.e(TAG, "is camera open")
         try {
@@ -430,15 +422,26 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         }
 
         flash_icon.setOnClickListener {
-            imageCapture?.let {
-                if (it.flashMode == FLASH_MODE_ON) {
-                    it.flashMode = FLASH_MODE_OFF
-                    flash_icon.isActivated = false
-                } else {
-                    it.flashMode = FLASH_MODE_ON
+            captureRequestBuilder?.let {
+                if (it.get(CaptureRequest.FLASH_MODE) == CaptureRequest.FLASH_MODE_OFF) {
+                    captureRequestBuilder!!.set(CaptureRequest.FLASH_MODE, CaptureRequest.FLASH_MODE_TORCH)
                     flash_icon.isActivated = true
+                } else {
+                    captureRequestBuilder!!.set(CaptureRequest.FLASH_MODE, CaptureRequest.FLASH_MODE_OFF)
+                    flash_icon.isActivated = false
                 }
+                cameraCaptureSessions?.setRepeatingRequest(captureRequestBuilder!!.build(),
+                    captureListener, null)
             }
+//            imageCapture?.let {
+//                if (it.flashMode == FLASH_MODE_ON) {
+//                    it.flashMode = FLASH_MODE_OFF
+//                    flash_icon.isActivated = false
+//                } else {
+//                    it.flashMode = FLASH_MODE_ON
+//                    flash_icon.isActivated = true
+//                }
+//            }
         }
 
         gallery_icon.setOnClickListener {
@@ -463,10 +466,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
 
     private fun flipCamera() {
-        if (cameraSelector === CameraSelector.DEFAULT_FRONT_CAMERA)
-            cameraSelector =
-            CameraSelector.DEFAULT_BACK_CAMERA else if (cameraSelector === CameraSelector.DEFAULT_BACK_CAMERA) cameraSelector =
-            CameraSelector.DEFAULT_FRONT_CAMERA
+
         //startCamera()
     }
 

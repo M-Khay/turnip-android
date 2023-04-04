@@ -234,7 +234,6 @@ class RoomAudioLobbyViewModel(val context: Application) : AndroidViewModel(conte
         }
 
         override fun messageArrived(topic: String?, message: MqttMessage?) {
-
             Log.d(TAG, "topic: $topic | messageArrived: $message")
             try {
                 val messageData = message.toString()

@@ -1,14 +1,26 @@
 package com.example.turnip_media_creator.view.activity
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.database.Cursor
 import android.graphics.*
+import android.hardware.camera2.*
+import android.hardware.camera2.params.StreamConfigurationMap
+import android.media.Image
+import android.media.ImageReader
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
+import android.os.Handler
+import android.os.HandlerThread
 import android.provider.MediaStore
 import android.util.Log
+import android.util.Size
+import android.util.SparseIntArray
+import android.view.Surface
+import android.view.TextureView
 import android.widget.Toast
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
@@ -16,6 +28,7 @@ import androidx.camera.core.ImageCapture.*
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
@@ -45,7 +58,6 @@ import ly.img.android.pesdk.assets.sticker.shapes.StickerPackShapes
 import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.layer.TextGlLayer
 import ly.img.android.pesdk.backend.model.EditorSDKResult
-import ly.img.android.pesdk.backend.model.state.CameraSettings
 import ly.img.android.pesdk.backend.model.state.LoadSettings
 import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
 import ly.img.android.pesdk.ui.activity.PhotoEditorBuilder
@@ -55,16 +67,17 @@ import ly.img.android.pesdk.ui.model.state.UiConfigSticker
 import ly.img.android.pesdk.ui.model.state.UiConfigText
 import ly.img.android.pesdk.ui.panels.item.CustomStickerCategoryItem
 import ly.img.android.pesdk.ui.utils.PermissionRequest
-import java.io.ByteArrayOutputStream
-import java.io.File
-import java.io.FileOutputStream
-import java.io.IOException
+import java.io.*
 import java.lang.Long
+import java.nio.ByteBuffer
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import kotlin.Any
 import kotlin.Array
+import kotlin.Boolean
+import kotlin.ByteArray
 import kotlin.Exception
 import kotlin.Float
 import kotlin.Int
@@ -73,6 +86,7 @@ import kotlin.String
 import kotlin.Throws
 import kotlin.also
 import kotlin.apply
+import kotlin.arrayOf
 import kotlin.let
 
 
@@ -87,6 +101,27 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
     private var imagePickerLauncher: ImagePickerLauncher? = null
 
+    private val ORIENTATIONS: SparseIntArray = SparseIntArray()
+
+    init {
+        ORIENTATIONS.put(Surface.ROTATION_0, 90)
+        ORIENTATIONS.put(Surface.ROTATION_90, 0)
+        ORIENTATIONS.put(Surface.ROTATION_180, 270)
+        ORIENTATIONS.put(Surface.ROTATION_270, 180)
+    }
+
+    private var cameraId: String? = null
+    protected var cameraDevice: CameraDevice? = null
+    protected var cameraCaptureSessions: CameraCaptureSession? = null
+    protected var captureRequestBuilder: CaptureRequest.Builder? = null
+    private var imageDimension: Size? = null
+    private var imageReader: ImageReader? = null
+    private var file: File? = null
+    private val REQUEST_CAMERA_PERMISSION = 200
+    private val mFlashSupported = false
+    private var mBackgroundHandler: Handler? = null
+    private var mBackgroundThread: HandlerThread? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_media_creator)
@@ -94,11 +129,12 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         actionBar?.hide()
         logFeedViewEvent()
         initImagePicker()
-        startCamera()
         initView()
         setGalleryIcon()
         outputDirectory = getOutputDirectory()
         cameraExecutor = Executors.newSingleThreadExecutor()
+
+        textureView.surfaceTextureListener = textureListener
     }
 
     private fun initImagePicker() {
@@ -109,11 +145,280 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         }
     }
 
+    private var textureListener: TextureView.SurfaceTextureListener =
+        object : TextureView.SurfaceTextureListener {
+            override fun onSurfaceTextureAvailable(
+                surface: SurfaceTexture,
+                width: Int,
+                height: Int
+            ) {
+                openCamera()
+            }
+
+            override fun onSurfaceTextureSizeChanged(
+                surface: SurfaceTexture,
+                width: Int,
+                height: Int
+            ) {}
+
+            override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
+                return false
+            }
+
+            override fun onSurfaceTextureUpdated(surface: SurfaceTexture) {
+            }
+        }
+
+    private val stateCallback: CameraDevice.StateCallback = object : CameraDevice.StateCallback() {
+        override fun onOpened(camera: CameraDevice) {
+            //This is called when the camera is open
+            Log.e(TAG, "onOpened")
+            cameraDevice = camera
+            createCameraPreview()
+        }
+
+        override fun onDisconnected(camera: CameraDevice) {
+            cameraDevice!!.close()
+        }
+
+        override fun onError(camera: CameraDevice, error: Int) {
+            cameraDevice!!.close()
+            cameraDevice = null
+        }
+
+    }
+
+    private fun startBackgroundThread() {
+        mBackgroundThread = HandlerThread("Camera Background")
+        mBackgroundThread!!.start()
+        mBackgroundHandler = Handler(mBackgroundThread!!.looper)
+    }
+
+    private fun stopBackgroundThread() {
+        mBackgroundThread!!.quitSafely()
+        try {
+            mBackgroundThread!!.join()
+            mBackgroundThread = null
+            mBackgroundHandler = null
+        } catch (e: InterruptedException) {
+            e.printStackTrace()
+        }
+    }
+
+    fun takePicture() {
+        if (null == cameraDevice) {
+            Log.e(TAG, "cameraDevice is null")
+            return
+        }
+        val manager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
+        try {
+            val characteristics = manager.getCameraCharacteristics(
+                cameraDevice!!.id
+            )
+            var jpegSizes: Array<Size>? = null
+            jpegSizes = characteristics[CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP]!!
+                .getOutputSizes(ImageFormat.JPEG)
+            var width = 384
+            var height = 512
+            if (jpegSizes != null && jpegSizes.isNotEmpty()) {
+                width = jpegSizes[0].width
+                height = jpegSizes[0].height
+            }
+            val reader = ImageReader.newInstance(width, height, ImageFormat.JPEG, 1)
+            val outputSurfaces: MutableList<Surface> = ArrayList(2)
+            outputSurfaces.add(reader.surface)
+            outputSurfaces.add(Surface(textureView.surfaceTexture))
+            val captureBuilder =
+                cameraDevice!!.createCaptureRequest(CameraDevice.TEMPLATE_STILL_CAPTURE)
+            captureBuilder.addTarget(reader.surface)
+            captureBuilder[CaptureRequest.CONTROL_MODE] = CameraMetadata.CONTROL_MODE_AUTO
+            // Orientation
+            val rotation = windowManager.defaultDisplay.rotation
+            captureBuilder[CaptureRequest.JPEG_ORIENTATION] = ORIENTATIONS[rotation]
+             file = File(outputDirectory.path + File.separator + "new_zap.jpg")
+            val readerListener: ImageReader.OnImageAvailableListener =
+                object : ImageReader.OnImageAvailableListener {
+                    override fun onImageAvailable(reader: ImageReader) {
+                        var image: Image? = null
+                        try {
+                            image = reader.acquireLatestImage()
+                            val buffer: ByteBuffer = image.getPlanes().get(0).getBuffer()
+                            val bytes = ByteArray(buffer.capacity())
+                            buffer.get(bytes)
+                            save(bytes)
+                            onImageSelected(file!!.toUri())
+                        } catch (e: FileNotFoundException) {
+                            e.printStackTrace()
+                        } catch (e: IOException) {
+                            e.printStackTrace()
+                        } finally {
+                            image?.close()
+                        }
+                    }
+
+                    @Throws(IOException::class)
+                    private fun save(bytes: ByteArray) {
+                        var output: OutputStream? = null
+                        try {
+                            output = FileOutputStream(file)
+                            output.write(bytes)
+                        } finally {
+                            if (null != output) {
+                                output.close()
+                            }
+                        }
+                    }
+                }
+            reader.setOnImageAvailableListener(readerListener, mBackgroundHandler)
+            val captureListener: CameraCaptureSession.CaptureCallback = object :
+                CameraCaptureSession.CaptureCallback() {
+
+                override fun onCaptureCompleted(
+                    session: CameraCaptureSession,
+                    request: CaptureRequest,
+                    result: TotalCaptureResult
+                ) {
+                    super.onCaptureCompleted(session, request, result)
+//                    file?.let {
+//                        onImageSelected(it.toUri())
+//                    }
+                    //createCameraPreview()
+                }
+            }
+
+            cameraDevice!!.createCaptureSession(outputSurfaces, object : CameraCaptureSession.StateCallback() {
+                override fun onConfigured(session: CameraCaptureSession) {
+                    try {
+                        session.capture(captureBuilder.build(), captureListener, mBackgroundHandler)
+                    } catch (e: CameraAccessException) {
+                        e.printStackTrace()
+                    }
+                }
+
+                override fun onConfigureFailed(session: CameraCaptureSession) {
+
+                }
+            }, mBackgroundHandler)
+        } catch (e: CameraAccessException) {
+            e.printStackTrace()
+        }
+    }
+
+     fun createCameraPreview() {
+        try {
+            val texture = textureView.surfaceTexture!!
+            texture.setDefaultBufferSize(imageDimension!!.width, imageDimension!!.height)
+            val surface = Surface(texture)
+            captureRequestBuilder =
+                cameraDevice!!.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW)
+            captureRequestBuilder!!.addTarget(surface)
+            cameraDevice!!.createCaptureSession(Arrays.asList(surface), object : CameraCaptureSession.StateCallback() {
+                override fun onConfigured(cameraCaptureSession: CameraCaptureSession) {
+                    //The camera is already closed
+                    if (null == cameraDevice) {
+                        return
+                    }
+                    // When the session is ready, we start displaying the preview.
+                    cameraCaptureSessions = cameraCaptureSession
+                    updatePreview()
+                }
+
+                override fun onConfigureFailed(session: CameraCaptureSession) {
+                }
+
+            }, null)
+        } catch (e: CameraAccessException) {
+            e.printStackTrace()
+        }
+    }
+
+    fun updatePreview() {
+        if (null == cameraDevice) {
+            Log.e(TAG, "updatePreview error, return")
+        }
+        captureRequestBuilder!!.set(
+            CaptureRequest.CONTROL_MODE,
+            CameraMetadata.CONTROL_MODE_AUTO
+        )
+        try {
+            cameraCaptureSessions!!.setRepeatingRequest(
+                captureRequestBuilder!!.build(),
+                null,
+                mBackgroundHandler
+            )
+        } catch (e: CameraAccessException) {
+            e.printStackTrace()
+        }
+    }
+    private fun openCamera() {
+        val manager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
+        Log.e(TAG, "is camera open")
+        try {
+            cameraId = manager.cameraIdList[0]
+            val characteristics = manager.getCameraCharacteristics(cameraId!!)
+            val map: StreamConfigurationMap =
+                characteristics[CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP]!!
+            imageDimension = map.getOutputSizes(SurfaceTexture::class.java).get(0)
+            // Add permission for camera and let user grant the permission
+            if (ActivityCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.CAMERA
+                ) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE
+                ) != PackageManager.PERMISSION_GRANTED
+            ) {
+                ActivityCompat.requestPermissions(
+                    this,
+                    arrayOf<String>(
+                        Manifest.permission.CAMERA,
+                        Manifest.permission.WRITE_EXTERNAL_STORAGE
+                    ),
+                    REQUEST_CAMERA_PERMISSION
+                )
+                return
+            }
+            manager.openCamera(cameraId!!, stateCallback, null)
+        } catch (e: CameraAccessException) {
+            e.printStackTrace()
+        }
+        Log.e(TAG, "openCamera X")
+    }
+
+    private fun closeCamera() {
+        if (null != cameraDevice) {
+            cameraDevice!!.close()
+            cameraDevice = null
+        }
+        if (null != imageReader) {
+            imageReader!!.close()
+            imageReader = null
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Log.e(TAG, "onResume")
+        startBackgroundThread()
+        if (textureView.isAvailable) {
+            openCamera()
+        } else {
+            textureView.surfaceTextureListener = textureListener
+        }
+    }
+
+    override fun onPause() {
+        Log.e(TAG, "onPause")
+        //closeCamera();
+        stopBackgroundThread()
+        super.onPause()
+    }
+
     private fun initView() {
         camera_capture_button.setOnClickListener {
             Log.d(TAG, "initView: ")
             camera_capture_button.setBackgroundResource(R.drawable.imgly_button_shutter_animation_frame_00005)
-            takePhoto()
+            takePicture()
         }
 
         rotate_camera.setOnClickListener {
@@ -162,41 +467,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             cameraSelector =
             CameraSelector.DEFAULT_BACK_CAMERA else if (cameraSelector === CameraSelector.DEFAULT_BACK_CAMERA) cameraSelector =
             CameraSelector.DEFAULT_FRONT_CAMERA
-        startCamera()
-    }
-
-
-    private fun takePhoto() {
-        // Get a stable reference of the
-        // modifiable image capture use case
-        val imageCapture = imageCapture ?: return
-        // Create time-stamped output file to hold the image
-        val photoFile = File(
-            outputDirectory,
-            SimpleDateFormat(FILENAME_FORMAT, Locale.US).format(System.currentTimeMillis()) + ".jpg"
-        )
-
-        // Create output options object which contains file + metadata
-        val outputOptions = OutputFileOptions.Builder(photoFile)
-            .build()
-
-        // Set up image capture listener,
-        // which is triggered after photo has
-        // been taken
-        imageCapture.takePicture(
-            outputOptions,
-            ContextCompat.getMainExecutor(this),
-            object : OnImageSavedCallback {
-                override fun onError(exc: ImageCaptureException) {
-                    Log.e(TAG, "Photo capture failed: ${exc.message}", exc)
-                }
-
-                override fun onImageSaved(output: OutputFileResults) {
-                    Log.d(TAG, "onImageSaved: ")
-                    val savedUri = Uri.fromFile(photoFile)
-                    onImageSelected(savedUri)
-                }
-            })
+        //startCamera()
     }
 
     // creates a folder inside internal storage
@@ -208,33 +479,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             mediaDir else filesDir
     }
 
-    private fun startCamera() {
-        val cameraProviderFuture = ProcessCameraProvider.getInstance(this)
-
-        cameraProviderFuture.addListener(Runnable {
-            // Used to bind the lifecycle of cameras to the lifecycle owner
-            val cameraProvider: ProcessCameraProvider = cameraProviderFuture.get()
-            val preview = Preview.Builder()
-                .build()
-                .also { it.setSurfaceProvider(viewFinder.surfaceProvider)
-                }
-            imageCapture = Builder()
-                .setFlashMode(FLASH_MODE_OFF)
-                .setCaptureMode(CAPTURE_MODE_MINIMIZE_LATENCY)
-                .build()
-
-            // Select back camera as a default
-            try {
-                cameraProvider.unbindAll()
-                cameraProvider.bindToLifecycle(
-                    this, cameraSelector, preview, imageCapture
-                )
-            } catch (exc: Exception) {
-                Log.e(TAG, "Use case binding failed", exc)
-            }
-
-        }, ContextCompat.getMainExecutor(this))
-    }
 
     // Create a empty new SettingsList and apply the changes on this reference.
     // If you have included our asset Packs and you want to use our default UI you also need to add them to the UI config,
@@ -418,89 +662,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         val image = BitmapFactory.decodeFileDescriptor(fileDescriptor)
         parcelFileDescriptor?.close()
         return image
-    }
-
-
-    fun bitmapToFile(
-        bitmap: Bitmap,
-        context: Context
-    ): File? {
-        // File name like "image.png"
-        //create a file to write bitmap data
-
-        val filePath =
-            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + "turnip_zaps")
-                .toString()
-
-        val file = File(
-            filePath, "Turnip-zap-" +
-                    Long.toHexString(System.currentTimeMillis()) + ".jpeg"
-        )
-
-        if(!file.parentFile.exists()){
-            file.parentFile.mkdirs()
-        }
-//        val file =
-//            File(context.getExternalFilesDir(Environment.DIRECTORY_PICTURES), "turnip_zap.jpeg")
-        return try {
-            //Convert bitmap to byte array
-            val bos = ByteArrayOutputStream()
-            bitmap.compress(Bitmap.CompressFormat.PNG, 0, bos) // YOU can also save it in JPEG
-            val bitmapdata = bos.toByteArray()
-            //write the bytes in file
-            val fos = FileOutputStream(file)
-            fos.write(bitmapdata)
-            fos.flush()
-            fos.close()
-            file
-        } catch (e: Exception) {
-            e.printStackTrace()
-            file // it will return null
-        }
-    }
-
-    fun scalePreserveRatio(
-        imageToScale: Bitmap?, destinationWidth: Int,
-        destinationHeight: Int
-    ): Bitmap? {
-        var imageToScale = imageToScale
-        return if (destinationHeight > 0 && destinationWidth > 0 && imageToScale != null) {
-            val width = imageToScale.width
-            val height = imageToScale.height
-
-            val widthRatio = destinationWidth.toFloat() / width.toFloat()
-            val heightRatio = destinationHeight.toFloat() / height.toFloat()
-
-            var finalWidth = Math.floor((width * widthRatio).toDouble()).toInt()
-            var finalHeight = Math.floor((height * widthRatio).toDouble()).toInt()
-            if (finalWidth > destinationWidth || finalHeight > destinationHeight) {
-                finalWidth = Math.floor((width * heightRatio).toDouble()).toInt()
-                finalHeight = Math.floor((height * heightRatio).toDouble()).toInt()
-            }
-
-            imageToScale = Bitmap.createScaledBitmap(imageToScale, finalWidth, finalHeight, true)
-
-            val scaledImage =
-                Bitmap.createBitmap(destinationWidth, destinationHeight, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(scaledImage)
-
-            val paint = Paint()
-            paint.color = resources.getColor(R.color.black)
-            paint.style = Paint.Style.FILL
-            canvas.drawRect(0f, 0f, canvas.width.toFloat(), canvas.height.toFloat(), paint)
-
-            //Calculate the ratios and decide which part will have empty areas (width or height)
-            val ratioBitmap = finalWidth.toFloat() / finalHeight.toFloat()
-            val destinationRatio = destinationWidth.toFloat() / destinationHeight.toFloat()
-            val left: Float =
-                if (ratioBitmap >= destinationRatio) 0f else (destinationWidth - finalWidth).toFloat() / 2
-            val top: Float =
-                if (ratioBitmap < destinationRatio) 0f else (destinationHeight - finalHeight).toFloat() / 2
-            canvas.drawBitmap(imageToScale, left, top, null)
-            scaledImage
-        } else {
-            imageToScale
-        }
     }
 
     // Important permission request for Android 6.0 and above, don't forget to add this!

@@ -75,8 +75,8 @@
         app:layout_constraintDimensionRatio="H,3:4"
         app:cardCornerRadius="@dimen/sixteen_dp">
 
-        <androidx.camera.view.PreviewView
-            android:id="@+id/viewFinder"
+        <TextureView
+            android:id="@+id/textureView"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 

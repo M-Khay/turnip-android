@@ -11,6 +11,9 @@ import androidx.core.net.toUri
 import androidx.lifecycle.*
 import androidx.work.*
 import com.example.rooms_ui.R
+import com.example.turnip_media_creator.network.data.Profile
+import com.example.turnip_media_creator.network.data.TaggedProfile
+import com.google.gson.Gson
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.Metadata
 import com.rooms.network.data.zap.upload.NewProgressRequestBody
@@ -42,7 +45,7 @@ class UploadZapWorker(
         const val PARENT_ZAP_ID = "parent_zap_id"
         const val CONTENT_TYPE = "content_type"
         const val POST_ZAP_BACK = "post_zap_back"
-        const val METADATA_FILE_PATH= "metadata_file_path"
+        const val METADATA_FILE_PATH = "metadata_file_path"
     }
 
     private var finalWorkUpdate: Data? = null
@@ -128,12 +131,34 @@ class UploadZapWorker(
                 } else {
                     postUploadStatus(FETCH_URL_WEIGHTAGE)
                 }
-                val imageMetadata  = StringBuilder()
+                val imageMetadata = StringBuilder()
+                val taggedProfiles = mutableListOf<TaggedProfile>()
 
                 try {
                     val file = File(metadataFilePath)
                     file.forEachLine {
                         imageMetadata.append(it)
+                    }
+                    val data = Gson().fromJson(
+                        imageMetadata.toString(), ZapImageMetadata::class.java
+                    )
+                    data.operations.forEach { operation ->
+                        if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
+                            operation.options.sprites.forEach { sprite ->
+                                sprite.options.metadata.let {
+                                    taggedProfiles.add(
+                                        TaggedProfile(
+                                            it.profileId,
+                                            it.username,
+                                            it.name,
+                                            it.thumbnailUrl,
+                                            it.source
+                                        )
+                                    )
+                                }
+
+                            }
+                        }
                     }
                 } catch (e: IOException) {
                     e.printStackTrace()
@@ -146,7 +171,8 @@ class UploadZapWorker(
                                 response.uploadUrl?.split("?")?.get(0),
                                 response.uploadUrlThumbnail?.split("?")?.get(0),
                                 parentZapId = parentZapId,
-                                metadata = Metadata(imageMetadata.toString())
+                                metadata = Metadata(imageMetadata.toString()),
+                                taggedProfiles = taggedProfiles
                             )
                         ), appContext
                     )
@@ -158,7 +184,9 @@ class UploadZapWorker(
                                 fileUrl = response.uploadUrl?.split("?")?.get(0),
                                 fileThumbnailUrl = response.uploadUrlThumbnail?.split("?")
                                     ?.get(0),
-                                metadata = Metadata(imageMetadata.toString())
+                                metadata = Metadata(imageMetadata.toString()),
+                                taggedProfiles = taggedProfiles
+
                             )
                         ), appContext
                     )

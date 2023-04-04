@@ -162,6 +162,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
                 adapter?.setOpenProfileClickListener(openProfileClickListener)
                 adapter?.setZapPageChangeListener(zapPageChangeListener)
+                adapter?.setOnTagClickListener(onTagClickListener)
             }
             rvZaps.adapter = adapter
         }
@@ -771,6 +772,14 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         }
     }
 
+
+    private val onTagClickListener = object : OnItemClickListener<Sprites> {
+        override fun onItemClick(view: View?, position: Int, data: Sprites) {
+            gg.turnip.streamer.utils.Log.d("SPRITEEE", data.options.metadata.toString())
+            openProfile(data.options.metadata.profileId)
+        }
+
+    }
     private val zapPageChangeListener = object : OnZapScrollListener<ZapDetails> {
 
         override fun onZapFocusChanged(

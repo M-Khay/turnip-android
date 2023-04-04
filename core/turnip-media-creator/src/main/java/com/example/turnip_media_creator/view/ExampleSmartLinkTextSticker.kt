@@ -2,14 +2,14 @@ package com.example.turnip_media_creator.view
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffXfermode
+import android.graphics.*
+import android.graphics.drawable.Drawable
 import android.graphics.fonts.Font
 import android.text.TextPaint
 import androidx.appcompat.content.res.AppCompatResources
+import com.bumptech.glide.Glide
+import com.bumptech.glide.request.target.CustomTarget
+import com.bumptech.glide.request.transition.Transition
 import com.example.turnip_media_creator.R
 import ly.img.android.pesdk.backend.model.ImageSize
 import ly.img.android.pesdk.backend.model.chunk.MultiRect
@@ -36,10 +36,10 @@ open class ExampleSmartLinkTextSticker(
 ) : SmartSticker(context), MetadataProvider {
     override lateinit var stickerMetadataListener: StickerMetadataListener
     private val fontSize = 17.0f
-    private val verticalMargin = 4.0f
+    private val verticalMargin = 12.0f
     private val leftMargin = 8.0f
-    private val rightMargin = 16.0f
-    private val cornerRadius = 10.0f
+    private val rightMargin = 8.0f
+    private val cornerRadius = 8.0f
     private val drawableSize = 24.0f
     private val drawablePadding = 4.0f
 
@@ -75,16 +75,17 @@ open class ExampleSmartLinkTextSticker(
         }
     }
 
-    private val text = metadata?.get("text")?.takeWhile { it != '/' } ?: "Tag"
+    private val userName = metadata?.get("name")?.takeWhile { it != '/' } ?: "Tag"
+    private val profileUrl = metadata?.get("thumbnailUrl") ?: ""
 
     private val textBounds by lazy {
-        drawableFont.boundsOf(text, fontSize = fontSize)
+        drawableFont.boundsOf(userName, fontSize = fontSize)
     }
 
     override fun calculateSize(): ImageSize {
         return ImageSize(
-            width = (textBounds.width() + leftMargin + rightMargin + drawableSize + drawablePadding).roundToInt(),
-            height = (drawableSize + verticalMargin * 2).roundToInt()
+            width = (textBounds.width() + leftMargin + rightMargin).roundToInt(),
+            height = (verticalMargin * 2).roundToInt()
         )
     }
 
@@ -105,24 +106,31 @@ open class ExampleSmartLinkTextSticker(
         canvas.save()
 
         if (textColor == Color.TRANSPARENT) {
-            @Suppress("DEPRECATION") canvas.saveLayer(0f, 0f, size.width.toFloat(), size.height.toFloat(), Paint(), Canvas.ALL_SAVE_FLAG)
+            @Suppress("DEPRECATION") canvas.saveLayer(
+                0f,
+                0f,
+                size.width.toFloat(),
+                size.height.toFloat(),
+                Paint(),
+                Canvas.ALL_SAVE_FLAG
+            )
         }
 
         drawBackground(canvas)
 
-        val drawable = AppCompatResources.getDrawable(context!!, R.drawable.ic_add_members)!!
-
-        drawable.setTint(textColor)
-        drawable.setBounds(
-            (leftMargin).toInt(),
-            (verticalMargin).toInt(),
-            (leftMargin + drawableSize).toInt(),
-            (verticalMargin + drawableSize).toInt()
-        )
-        drawable.draw(canvas)
+//        val drawable = AppCompatResources.getDrawable(context!!, R.drawable.ic_add_members)!!
+//        drawable.setTint(textColor)
+//        drawable.setBounds(
+//            (leftMargin).toInt(),
+//            (verticalMargin).toInt(),
+//            (leftMargin ).toInt(),
+//            (verticalMargin).toInt()
+//        )
+//        drawable.draw(canvas)
         canvas.translate(-textBounds.left, -textBounds.top)
+
         canvas.drawText(
-            text, drawable.bounds.right + drawablePadding, (drawable.bounds.centerY() - textBounds.height / 2), textPaint
+            userName, 8f, 4f, textPaint
         )
         if (textColor == Color.TRANSPARENT) {
             canvas.restore()
@@ -134,11 +142,19 @@ open class ExampleSmartLinkTextSticker(
 }
 
 // We have two different variants of the smart sticker here. Similarly, more variants can be created.
-class SmartLinkTextSticker0(context: Context, metadata: Map<String, String>?) : ExampleSmartLinkTextSticker(
-    context, metadata, textColor = Color.parseColor("#333337"), boxColor = Color.parseColor("#8CF6F6F6")
-)
+class SmartLinkTextSticker0(context: Context, metadata: Map<String, String>?) :
+    ExampleSmartLinkTextSticker(
+        context,
+        metadata,
+        textColor = Color.parseColor("#17202A"),
+        boxColor = Color.parseColor("#FFFFFF")
+    )
 
-class SmartLinkTextSticker1(context: Context, metadata: Map<String, String>?) : ExampleSmartLinkTextSticker(
-    context, metadata, textColor = Color.parseColor("#F6F6F6"), boxColor = Color.parseColor("#8C333337")
-)
+class SmartLinkTextSticker1(context: Context, metadata: Map<String, String>?) :
+    ExampleSmartLinkTextSticker(
+        context,
+        metadata,
+        textColor = Color.parseColor("#F6F6F6"),
+        boxColor = Color.parseColor("#8C333337")
+    )
 // <code-region>

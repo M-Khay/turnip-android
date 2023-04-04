@@ -67,6 +67,8 @@ class AllZapBackListFragment : BaseZapFragment() {
             adapter?.setOnZapReactionClickListener(zapReactionClickListener)
             adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
             adapter?.setOpenProfileClickListener(openProfileClickListener)
+            adapter?.setOnTagClickListener(onTagClickListener)
+
         }
 
     }
@@ -77,6 +79,14 @@ class AllZapBackListFragment : BaseZapFragment() {
         }
     }
 
+    private val onTagClickListener = object : OnItemClickListener<Sprites> {
+        override fun onItemClick(view: View?, position: Int, data: Sprites) {
+            gg.turnip.streamer.utils.Log.d("SPRITEEE", data.options.metadata.toString())
+            openProfile(data.options.metadata.profileId)
+
+        }
+
+    }
 
     private fun wireClickListener() {
         exit.setOnClickListener {

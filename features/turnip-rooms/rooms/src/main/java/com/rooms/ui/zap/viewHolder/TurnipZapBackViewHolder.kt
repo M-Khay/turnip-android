@@ -8,6 +8,7 @@ import androidx.viewpager.widget.ViewPager
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.PlayerView
 import com.rooms.database.zapReaction.ZapReactionItem
+import com.rooms.network.data.zap.Sprites
 import com.rooms.network.data.zap.ZapBackDetails
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapReactions
@@ -170,6 +171,12 @@ class TurnipZapBackViewHolder(
     override fun closeAllOpenFloatingViews() {
         rootView.closeAllOpenFloatingViews()
     }
+
+    override fun setOnTagClickListener(onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<Sprites>) {
+        rootView.setOnTagClickListener(onTagClickListener)
+    }
+
+
 
     override fun getZapView(): View {
         return rootView

@@ -58,6 +58,11 @@ class TurnipZapbackView @JvmOverloads constructor(
         null
     private var deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>? =
         null
+
+
+    private var onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<Sprites>? =
+        null
+
     private var zapReactionClickListener: OnItemClickListener<String>? = null
     private var originalZapVideoPlayer: SimpleExoPlayer? = null
     private var zapBackVideoPlayer: SimpleExoPlayer? = null
@@ -103,6 +108,7 @@ class TurnipZapbackView @JvmOverloads constructor(
 
     }
 
+
     private fun setZapBackViewContinerDimension() {
         val density = Resources.getSystem().displayMetrics.density
         val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -142,6 +148,7 @@ class TurnipZapbackView @JvmOverloads constructor(
                 viewProfileClickListener,
                 viewZappingThisClickListener,
                 deleteZapClickListener,
+                onTagClickListener,
                 zapBackViewPager
             )
         pagerAdapter?.let {
@@ -471,6 +478,7 @@ class TurnipZapbackView @JvmOverloads constructor(
         val viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<String>?,
         val viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         val deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
+        val onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<Sprites>?,
         val viewPager: ViewPager
     ) : PagerAdapter() {
         private lateinit var layout: View
@@ -551,6 +559,26 @@ class TurnipZapbackView @JvmOverloads constructor(
 
                         } else {
                             layout.privateZapView.visibility = View.GONE
+                        }
+                        try {
+                            val imglyPhotoMetadata = zapBackDetails.metadata
+                            if (imglyPhotoMetadata?.photoEditModel.isNullOrEmpty().not()) {
+                                val data = Gson().fromJson(
+                                    imglyPhotoMetadata?.photoEditModel, ZapImageMetadata::class.java
+                                )
+
+                                data.operations.forEach {operation->
+                                    if(operation.type== ZapImageMetadataOperationsType.SPRITE.type){
+                                        operation.options.sprites.forEach {sprite->
+                                            drawTagsOnZap(container,sprite)
+
+                                        }
+                                    }
+                                }
+                            }
+
+                        } catch (exception: Exception) {
+                            // do nothing. Won't show tags
                         }
                     } else {
                         Glide.with(mContext).load(R.drawable.ic_deleted_zap_back)
@@ -637,6 +665,26 @@ class TurnipZapbackView @JvmOverloads constructor(
                             layout.privateZapView.visibility = View.VISIBLE
                         } else {
                             layout.privateZapView.visibility = View.GONE
+                        }
+                        try {
+                            val imglyPhotoMetadata = zapBackDetails.parents!![finalPosition]?.metadata
+                            if (imglyPhotoMetadata?.photoEditModel.isNullOrEmpty().not()) {
+                                val data = Gson().fromJson(
+                                    imglyPhotoMetadata?.photoEditModel, ZapImageMetadata::class.java
+                                )
+
+                                data.operations.forEach {operation->
+                                    if(operation.type== ZapImageMetadataOperationsType.SPRITE.type){
+                                        operation.options.sprites.forEach {sprite->
+                                            drawTagsOnZap(container,sprite)
+
+                                        }
+                                    }
+                                }
+                            }
+
+                        } catch (exception: Exception) {
+                            // do nothing. Won't show tags
                         }
                     } else {
                         Glide.with(mContext).load(R.drawable.ic_deleted_zap_back)
@@ -863,6 +911,42 @@ class TurnipZapbackView @JvmOverloads constructor(
             shapeDrawable.colors = intArrayOf(startColor, endColor)
             this.background = shapeDrawable
         }
+        private fun drawTagsOnZap(currentZapView : ViewGroup , sprite: Sprites) {
+            val emptyTaggedView = LayoutInflater.from(mContext).inflate(R.layout.empty_tagged_view, null)
+            layout.zapBackContainer.addView(emptyTaggedView)
+            val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
+            emptyTaggedViewLayoutParams.width =
+                ((sprite.options?.dimensions?.x
+                    ?: 1).toFloat() * currentZapView.width).toInt()
+            emptyTaggedViewLayoutParams.height =
+                ((sprite.options?.dimensions?.y
+                    ?: 1).toDouble() * currentZapView.height).toInt()
+
+
+//            val xCoordinate =
+//               100
+//            val yCoordinate =
+//               100
+            val xCoordinate =
+                (sprite.options?.position?.x
+                    ?: 1).toDouble() * (layout.zapBackContainer.width.toFloat() - (emptyTaggedViewLayoutParams.width).toFloat())
+            val yCoordinate =
+                (sprite.options?.position?.y
+                    ?: 1).toDouble() * (layout.zapBackContainer.height.toFloat() - (emptyTaggedViewLayoutParams.height).toFloat())
+
+            emptyTaggedView.x = xCoordinate.toFloat()
+            emptyTaggedView.y = yCoordinate.toFloat()
+            emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
+            emptyTaggedView.rotation =
+                (sprite.options?.rotation
+                    ?: 0f) * 57.29f
+            emptyTaggedView.setOnClickListener {
+                onTagClickListener?.onItemClick(it,-1,sprite)
+            }
+        }
+    }
+    fun setOnTagClickListener(onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<Sprites>){
+        this.onTagClickListener = onTagClickListener
     }
 
 }

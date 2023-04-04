@@ -1,6 +1,7 @@
 package com.rooms.network.data.zap
 
 import androidx.annotation.Keep
+import com.example.turnip_media_creator.network.data.TaggedProfile
 
 @Keep
 data class PostZapBackRequest(val data: PostZapBackRequestBody)
@@ -12,5 +13,7 @@ data class PostZapBackRequestBody(
     val fileThumbnailUrl: String?,
     val type: String = "zapBack",
     val parentZapId: String?,
-    val metadata: Metadata
+    val metadata: Metadata,
+    val taggedProfiles:List<TaggedProfile>
+
 )

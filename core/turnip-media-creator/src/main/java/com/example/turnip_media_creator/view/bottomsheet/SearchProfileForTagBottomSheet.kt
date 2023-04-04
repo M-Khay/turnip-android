@@ -1,0 +1,154 @@
+package com.example.turnip_media_creator.view.bottomsheet
+
+import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.EditText
+import androidx.annotation.CheckResult
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.turnip_media_creator.R
+import com.example.turnip_media_creator.network.data.Profile
+import com.example.turnip_media_creator.network.data.SearchProfileForTagResponse
+import com.example.turnip_media_creator.view.OnItemClickListener
+import com.example.turnip_media_creator.view.adapter.ProfileSearchListAdapter
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.Loading
+import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.LiveEvent
+import kotlinx.android.synthetic.main.bottomsheet_search_profile_for_tag.*
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.*
+import ly.img.android.pesdk.backend.exif.Exify.TAG
+
+class SearchProfileForTagBottomSheet(val profileForTagClickListener: ProfileForTagClickListener) : BottomSheetDialogFragment() {
+    companion object{
+        val TAG = this.javaClass.name
+    }
+    interface ProfileForTagClickListener {
+        fun onProfileIconClicked(data: Profile)
+    }
+
+    var adapter: ProfileSearchListAdapter? = null
+
+    val profileSearchViewModel: SearchProfileForTagViewModel by viewModels()
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setStyle(STYLE_NORMAL, R.style.MyBottomSheetDialogTheme)
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        return inflater.inflate(R.layout.bottomsheet_search_profile_for_tag, container, false)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        wireListeners()
+        wireObservers()
+        adapter = ProfileSearchListAdapter()
+        rvProfileList.layoutManager =
+            LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
+        rvProfileList.adapter = adapter
+        adapter?.setOnProfileClickListener(onProfileIconClickListener)
+        resetSearchListView()
+    }
+
+    private fun wireListeners() {
+        searchTextView.textChanges().debounce(400)
+            .onEach {
+                if (it.isNullOrBlank().not()) {
+                    profileSearchViewModel.getProfileListForSearchText(it.toString().trim())
+                } else {
+                    resetSearchListView()
+                }
+            }
+            .launchIn(lifecycleScope)
+
+        cancelSearch.setOnClickListener {
+            resetSearchListView()
+            dismiss()
+        }
+
+        clearSearch.setOnClickListener {
+            resetSearchListView()
+        }
+
+    }
+
+    private fun wireObservers() {
+        profileSearchViewModel.profileList.observe(viewLifecycleOwner) { it ->
+            when (it) {
+                is Success<LiveEvent<SearchProfileForTagResponse>> -> {
+                    val searchedProfiles = it.data.peekContent().profiles
+                    if (searchedProfiles.isNotEmpty()) {
+                        showFreshSearchedResultsState(searchedProfiles)
+                    }
+                }
+                is Loading -> {
+                }
+                is Failed -> {
+                }
+                else -> {
+
+                }
+            }
+        }
+
+    }
+
+    val onProfileIconClickListener =
+        object : OnItemClickListener<Profile> {
+            override fun onItemClick(view: View?, position: Int, data: Profile) {
+                profileForTagClickListener.onProfileIconClicked(data)
+                dismiss()
+            }
+        }
+
+    private fun showFreshSearchedResultsState(searchedProfiles: List<Profile>) {
+        adapter?.setSearchedProfileList(searchedProfiles)
+        empty_tag_search_view.visibility = View.GONE
+        search_result_header.visibility = View.VISIBLE
+    }
+
+    private fun resetSearchListView() {
+        searchTextView.text.clear()
+        empty_tag_search_view.visibility = View.VISIBLE
+        clearSearch.visibility = View.GONE
+        search_result_header.visibility = View.GONE
+        adapter?.clearSearchResults()
+    }
+
+
+    @ExperimentalCoroutinesApi
+    @CheckResult
+    fun EditText.textChanges(): Flow<CharSequence?> {
+        return callbackFlow<CharSequence?> {
+            val listener = object : TextWatcher {
+                override fun afterTextChanged(s: Editable?) = Unit
+                override fun beforeTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    count: Int,
+                    after: Int
+                ) = Unit
+
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                    trySend(s)
+                }
+            }
+            addTextChangedListener(listener)
+            awaitClose { removeTextChangedListener(listener) }
+        }.onStart { }
+
+    }
+
+}

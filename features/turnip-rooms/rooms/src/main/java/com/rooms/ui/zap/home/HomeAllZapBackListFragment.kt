@@ -81,6 +81,8 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
             adapter?.setOnZapReactionClickListener(zapReactionClickListener)
             adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
             adapter?.setOpenProfileClickListener(openProfileClickListener)
+            adapter?.setOnTagClickListener(onTagClickListener)
+
         }
 
     }
@@ -368,6 +370,15 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         }
     }
 
+
+    private val onTagClickListener = object : OnItemClickListener<Sprites> {
+        override fun onItemClick(view: View?, position: Int, data: Sprites) {
+            gg.turnip.streamer.utils.Log.d("SPRITEEE", data.options.metadata.toString())
+            openProfile(data.options.metadata.profileId)
+
+        }
+
+    }
     private fun openProfile(data: String) {
         findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to data))
     }

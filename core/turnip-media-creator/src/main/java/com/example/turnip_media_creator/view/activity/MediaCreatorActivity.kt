@@ -8,8 +8,7 @@ import android.database.Cursor
 import android.graphics.*
 import android.hardware.camera2.*
 import android.hardware.camera2.params.StreamConfigurationMap
-import android.media.Image
-import android.media.ImageReader
+import android.media.*
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
@@ -18,12 +17,10 @@ import android.os.HandlerThread
 import android.provider.MediaStore
 import android.util.Log
 import android.util.Size
-import android.util.SparseIntArray
 import android.view.Surface
 import android.view.TextureView
 import android.widget.Toast
 import androidx.camera.core.CameraSelector
-import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCapture.*
 import androidx.core.app.ActivityCompat
 import androidx.core.net.toUri
@@ -68,16 +65,6 @@ import java.nio.ByteBuffer
 import java.util.*
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
-import kotlin.Array
-import kotlin.Boolean
-import kotlin.ByteArray
-import kotlin.Int
-import kotlin.IntArray
-import kotlin.String
-import kotlin.Throws
-import kotlin.apply
-import kotlin.arrayOf
-import kotlin.let
 
 
 class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
@@ -87,13 +74,13 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     private lateinit var cameraExecutor: ExecutorService
     private var imagePickerLauncher: ImagePickerLauncher? = null
 
-    private var lensFacing: Int = CameraSelector.LENS_FACING_FRONT
+    private var mCameraLensFacingDirection = CameraCharacteristics.LENS_FACING_BACK
 
     private fun getRotation() : Int{
-        return if (lensFacing == CameraSelector.LENS_FACING_BACK) {
-            270
-        } else {
+        return if (mCameraLensFacingDirection == CameraSelector.LENS_FACING_BACK) {
             90
+        } else {
+            270
         }
     }
 
@@ -197,66 +184,30 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             Log.e(TAG, "cameraDevice is null")
             return
         }
+        playShutterSound()
         val manager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
         try {
             val characteristics = manager.getCameraCharacteristics(
                 cameraDevice!!.id
             )
             var jpegSizes: Array<Size>? = null
-            jpegSizes = characteristics[CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP]!!
-                .getOutputSizes(ImageFormat.JPEG)
-            var width = 384
-            var height = 512
-            if (jpegSizes != null && jpegSizes.isNotEmpty()) {
-                width = jpegSizes[0].width
-                height = jpegSizes[0].height
-            }
-            val reader = ImageReader.newInstance(width, height, ImageFormat.JPEG, 1)
+
+            val previewSize = characteristics.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)!!.getOutputSizes(ImageFormat.JPEG).maxByOrNull { it.height * it.width }!!
+            imageReader = ImageReader.newInstance(previewSize.width, previewSize.height, ImageFormat.JPEG, 1)
+
             val outputSurfaces: MutableList<Surface> = ArrayList(2)
-            outputSurfaces.add(reader.surface)
+            outputSurfaces.add(imageReader!!.surface)
             outputSurfaces.add(Surface(textureView.surfaceTexture))
             val captureBuilder =
-                cameraDevice!!.createCaptureRequest(CameraDevice.TEMPLATE_STILL_CAPTURE)
-            captureBuilder.addTarget(reader.surface)
+                cameraDevice!!.createCaptureRequest(getCameraTemplate())
+
+            captureBuilder.addTarget(imageReader!!.surface)
             captureBuilder[CaptureRequest.CONTROL_MODE] = CameraMetadata.CONTROL_MODE_AUTO
-            // Orientation
+            // Orientation`
             val rotation = windowManager.defaultDisplay.rotation
             captureBuilder[CaptureRequest.JPEG_ORIENTATION] = getRotation()
              file = File(outputDirectory.path + File.separator + "new_zap.jpg")
-            val readerListener: ImageReader.OnImageAvailableListener =
-                object : ImageReader.OnImageAvailableListener {
-                    override fun onImageAvailable(reader: ImageReader) {
-                        var image: Image? = null
-                        try {
-                            image = reader.acquireLatestImage()
-                            val buffer: ByteBuffer = image.getPlanes().get(0).getBuffer()
-                            val bytes = ByteArray(buffer.capacity())
-                            buffer.get(bytes)
-                            save(bytes)
-                            onImageSelected(file!!.toUri())
-                        } catch (e: FileNotFoundException) {
-                            e.printStackTrace()
-                        } catch (e: IOException) {
-                            e.printStackTrace()
-                        } finally {
-                            image?.close()
-                        }
-                    }
-
-                    @Throws(IOException::class)
-                    private fun save(bytes: ByteArray) {
-                        var output: OutputStream? = null
-                        try {
-                            output = FileOutputStream(file)
-                            output.write(bytes)
-                        } finally {
-                            if (null != output) {
-                                output.close()
-                            }
-                        }
-                    }
-                }
-            reader.setOnImageAvailableListener(readerListener, mBackgroundHandler)
+            imageReader?.setOnImageAvailableListener(readerListener, mBackgroundHandler)
 
             cameraDevice!!.createCaptureSession(outputSurfaces, object : CameraCaptureSession.StateCallback() {
                 override fun onConfigured(session: CameraCaptureSession) {
@@ -270,11 +221,46 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 override fun onConfigureFailed(session: CameraCaptureSession) {
 
                 }
+
             }, mBackgroundHandler)
         } catch (e: CameraAccessException) {
             e.printStackTrace()
         }
     }
+
+    val readerListener: ImageReader.OnImageAvailableListener =
+        object : ImageReader.OnImageAvailableListener {
+            override fun onImageAvailable(reader: ImageReader) {
+                var image: Image? = null
+                try {
+                    image = reader.acquireLatestImage()
+                    val buffer: ByteBuffer = image.getPlanes().get(0).getBuffer()
+                    val bytes = ByteArray(buffer.capacity())
+                    buffer.get(bytes)
+                    save(bytes)
+                    onImageSelected(file!!.toUri())
+                } catch (e: FileNotFoundException) {
+                    e.printStackTrace()
+                } catch (e: IOException) {
+                    e.printStackTrace()
+                } finally {
+                    image?.close()
+                }
+            }
+
+            @Throws(IOException::class)
+            private fun save(bytes: ByteArray) {
+                var output: OutputStream? = null
+                try {
+                    output = FileOutputStream(file)
+                    output.write(bytes)
+                } finally {
+                    if (null != output) {
+                        output.close()
+                    }
+                }
+            }
+        }
 
     val captureListener: CameraCaptureSession.CaptureCallback = object :
         CameraCaptureSession.CaptureCallback() {
@@ -298,7 +284,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             texture.setDefaultBufferSize(imageDimension!!.width, imageDimension!!.height)
             val surface = Surface(texture)
             captureRequestBuilder =
-                cameraDevice!!.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW)
+                cameraDevice!!.createCaptureRequest(getCameraTemplate())
             captureRequestBuilder!!.addTarget(surface)
             cameraDevice!!.createCaptureSession(Arrays.asList(surface), object : CameraCaptureSession.StateCallback() {
                 override fun onConfigured(cameraCaptureSession: CameraCaptureSession) {
@@ -319,6 +305,8 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             e.printStackTrace()
         }
     }
+
+    private fun getCameraTemplate() = CameraDevice.TEMPLATE_ZERO_SHUTTER_LAG
 
     fun updatePreview() {
         if (null == cameraDevice) {
@@ -341,13 +329,38 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     private fun openCamera() {
         flash_icon.isActivated = false
         val manager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
-        Log.e(TAG, "is camera open")
         try {
-            cameraId = manager.cameraIdList[lensFacing]
-            val characteristics = manager.getCameraCharacteristics(cameraId!!)
-            val map: StreamConfigurationMap =
-                characteristics[CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP]!!
-            imageDimension = map.getOutputSizes(SurfaceTexture::class.java).get(0)
+
+            val cameraIds: Array<String> = manager.cameraIdList
+            var cameraId = ""
+            for (id in cameraIds) {
+                val cameraCharacteristics = manager.getCameraCharacteristics(id)
+                //If we want to choose the rear facing camera instead of the front facing one
+
+                val facing: Int? = cameraCharacteristics.get(CameraCharacteristics.LENS_FACING)
+                if (facing != null && facing !== mCameraLensFacingDirection) {
+                    continue
+                }
+
+                val map: StreamConfigurationMap =
+                    cameraCharacteristics[CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP]!!
+
+
+                val previewSize =
+                    map.getOutputSizes(ImageFormat.JPEG).maxByOrNull { it.height * it.width }!!
+                imageDimension = Size(previewSize.width,previewSize.height)
+
+                val imageReader = ImageReader.newInstance(
+                    previewSize.width,
+                    previewSize.height,
+                    ImageFormat.JPEG,
+                    1
+                )
+                imageReader.setOnImageAvailableListener(readerListener, mBackgroundHandler)
+                cameraId = id
+            }
+
+
             // Add permission for camera and let user grant the permission
             if (ActivityCompat.checkSelfPermission(
                     this,
@@ -367,7 +380,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 )
                 return
             }
-            manager.openCamera(cameraId!!, stateCallback, null)
+            manager.openCamera(cameraId, stateCallback, null)
         } catch (e: CameraAccessException) {
             e.printStackTrace()
         }
@@ -463,11 +476,12 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
 
     private fun flipCamera() {
-        if (lensFacing == CameraSelector.LENS_FACING_BACK) {
-            lensFacing = CameraSelector.LENS_FACING_FRONT
-        } else {
-            lensFacing = CameraSelector.LENS_FACING_BACK
+        if (mCameraLensFacingDirection == CameraCharacteristics.LENS_FACING_BACK) {
+            mCameraLensFacingDirection = CameraCharacteristics.LENS_FACING_FRONT;
+        } else if (mCameraLensFacingDirection == CameraCharacteristics.LENS_FACING_FRONT) {
+            mCameraLensFacingDirection = CameraCharacteristics.LENS_FACING_BACK;
         }
+        closeCamera()
         openCamera()
     }
 
@@ -517,7 +531,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         configureZapOverlays(settings)
         configureStickers(settings)
         TextGlLayer.ALLOW_SYSTEM_EMOJI = true
-        TextGlLayer.BOUNDING_BOX_WIDTH_AUTO_FIT = false
+        //TextGlLayer.BOUNDING_BOX_WIDTH_AUTO_FIT = false
         return settings
     }
 
@@ -709,6 +723,18 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         }
 
         cursor.close()
+    }
+
+    fun playShutterSound()  {
+        val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        when (audio.ringerMode) {
+            AudioManager.RINGER_MODE_NORMAL -> {
+                val sound = MediaActionSound()
+                sound.play(MediaActionSound.SHUTTER_CLICK)
+            }
+            AudioManager.RINGER_MODE_SILENT -> {}
+            AudioManager.RINGER_MODE_VIBRATE -> {}
+        }
     }
 
 }

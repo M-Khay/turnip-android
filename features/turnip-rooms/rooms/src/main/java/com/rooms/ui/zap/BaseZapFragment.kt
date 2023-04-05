@@ -175,7 +175,7 @@ open class BaseZapFragment : BaseNavFragment() {
     }
 
     fun launchZapMediaCreator() {
-        if (isResumed && isMediaPermissionGranted()) {
+        if (isAdded && isMediaPermissionGranted()) {
             logAddZapClick()
             TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)
                 ?.launchZapMediaCreator(

@@ -33,7 +33,9 @@ import gg.turnip.streamer.ui.user.EditUserDetailsViewModel
 import gg.turnip.streamer.utils.ImageUtil
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.fragment_add_profile_picture.*
+import kotlinx.android.synthetic.main.fragment_add_profile_picture.back_button
 import kotlinx.android.synthetic.main.fragment_add_profile_picture.continue_button
+import kotlinx.android.synthetic.main.fragment_add_profile_picture.login_flow
 import java.io.File
 import kotlin.random.Random
 
@@ -75,10 +77,27 @@ class AddProfilePictureFragment : Fragment() {
                 }
             }
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
+        OnboardingUtils.getUserAddedProfilePicOnlyOnce()?.let {
+            if (it.isNotEmpty()) {
+                userOnboardingViewModel.setSelectedProfileImage(it)
+                Glide.with(requireContext()).load(userOnboardingViewModel.selectedProfileImage)
+                    .transform(CircleCrop())
+                    .into(selected_profile_picture)
+                userOnboardingViewModel.userselectedImage = true
+                findNavController().navigate(R.id.action_addProfilePictureFragment_to_addGraduationInfoFragment)
+            }
+        }
+
+        OnboardingUtils.getUserAddedProfilePic()?.let {
+            Glide.with(requireContext()).load(userOnboardingViewModel.selectedProfileImage)
+                .transform(CircleCrop())
+                .into(selected_profile_picture)
+        }
 
         setupVieW()
         wireObservers()
         wireListener()
+
 
     }
 
@@ -95,14 +114,8 @@ class AddProfilePictureFragment : Fragment() {
         continue_button.setOnClickListener(object : TurnipSingleClickListener() {
             override fun performClick(v: View?) {
                 continue_button.isEnabled = false
-//                when(OnboardingUtils.getUserContactListSharingPreference()){
-//                    SYNCED ->{
-                userOnboardingViewModel.onboardUser(requireContext())
-//                    }
-//                    else->{
-//                        findNavController().navigate(AddProfilePictureFragmentDirections.actionAddProfilePictureFragmentToSyncContactListFragment())
-//                    }
-//                }
+                findNavController().navigate(R.id.action_addProfilePictureFragment_to_addGraduationInfoFragment)
+//                userOnboardingViewModel.onboardUser(requireContext())
             }
         })
 
@@ -162,13 +175,14 @@ class AddProfilePictureFragment : Fragment() {
         editUserDetailsViewModel.imageUploadResult.observe(viewLifecycleOwner) {
             if (it) {
                 newProfilePicUrl = userOnboardingViewModel.uploadedImageUrl
+                newProfilePicUrl?.let { OnboardingUtils.saveUserAddedProfilePic(it) }
                 newProfilePicUrl?.let { userOnboardingViewModel.setSelectedProfileImage(it) }
                 Glide.with(requireContext()).load(userOnboardingViewModel.selectedProfileImage)
                     .transform(CircleCrop())
                     .into(selected_profile_picture)
-                hideImageUploadingView()
                 userOnboardingViewModel.userselectedImage = true
-                add_profile_picture_backgorund.setImageResource(R.drawable.added_profile_picture_background_image)
+                hideImageUploadingView()
+                add_profile_picture_background.setImageResource(R.drawable.added_profile_picture_background_image)
                 add_profile_picture_backgorund_2.setImageResource(R.drawable.added_profile_picture_background_image_2)
                 add_profile_picture_title.text = resources.getString(
                     R.string.added_profile_picture_title,
@@ -194,14 +208,14 @@ class AddProfilePictureFragment : Fragment() {
             if (userOnboardingViewModel.userselectedImage.not()) {
                 userOnboardingViewModel.setSelectedProfileImage(profileImageList.defaultProfileImages[selectRandomUserImage])
             }
-        }catch (exception:Exception){
+        } catch (exception: Exception) {
             userOnboardingViewModel.setSelectedProfileImage("https://user-profile-prod.s3.ap-south-1.amazonaws.com/default/1.jpg")
         }
         Glide.with(requireContext()).load(userOnboardingViewModel.selectedProfileImage)
             .transform(CircleCrop())
             .into(selected_profile_picture)
         if (userOnboardingViewModel.userselectedImage) {
-            add_profile_picture_backgorund.setImageResource(R.drawable.added_profile_picture_background_image)
+            add_profile_picture_background.setImageResource(R.drawable.added_profile_picture_background_image)
             add_profile_picture_backgorund_2.setImageResource(R.drawable.added_profile_picture_background_image_2)
             add_profile_picture_title.text = resources.getString(
                 R.string.added_profile_picture_title,
@@ -210,7 +224,7 @@ class AddProfilePictureFragment : Fragment() {
             add_profile_picture_heading.visibility = View.INVISIBLE
             add_picture_footer.visibility = View.GONE
         } else {
-            add_profile_picture_backgorund.setImageResource(R.drawable.add_profile_picture_background_image)
+            add_profile_picture_background.setImageResource(R.drawable.add_profile_picture_background_image)
             add_profile_picture_backgorund_2.setImageResource(R.drawable.add_profile_picture_background_image_2)
             add_profile_picture_title.text = resources.getString(R.string.add_profile_picture_title)
             add_profile_picture_heading.visibility = View.VISIBLE

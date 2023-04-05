@@ -36,10 +36,17 @@
     <string name="phone_number_signup_heading">Let’s get started</string>
     <string name="hey_text">Hey,</string>
     <string name="enteR_user_name_heading">It seems like you’re new here</string>
+    <string name="enter_graduation_info_heading">Where do we know you from? </string>
+    <string name="studying_at_text">I am studying at</string>
+    <string name="gruadted_from_text">I graduated from</string>
+    <string name="select_from_list">Select from list</string>
+    <string name="institution_text">School/University</string>
+    <string name="enter_graduation_info_heading">Where do we know you from? </string>
     <string name="enter_user_name_title">What’s your name?</string>
     <string name="enter_user_handle_title">Create a handle</string>
     <string name="entee_user_handle_sub_heading">These are unique and can’t be changed later</string>
     <string name="add_profile_picture_heading">One last thing...</string>
+    <string name="when_is_your_birthday_text">When is your birthday?</string>
     <string name="add_profile_picture_title">Let’s add a profile picture</string>
     <string name="added_profile_picture_title">Looking gooood,\n @%s</string>
     <string name="name_hint_text">Name</string>

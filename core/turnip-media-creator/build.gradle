@@ -29,7 +29,8 @@ imglyConfig {
         include  "ui:filter"
         // Add the serializer if you need
         include 'backend:serializer'
-
+        // smart stickers
+        include("backend:sticker-smart")
         // Add asset packs if you need
         include 'assets:font-basic'
         include 'assets:frame-basic'

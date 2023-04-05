@@ -22,7 +22,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/eight_dp"
-        android:id="@+id/add_profile_picture_backgorund"
+        android:id="@+id/add_profile_picture_background"
         android:src="@drawable/add_profile_picture_background_image"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />

@@ -82,6 +82,9 @@
         <action
             android:id="@+id/action_addProfilePictureFragment_to_syncContactListFragment"
             app:destination="@id/syncContactListFragment" />
+        <action
+            android:id="@+id/action_addProfilePictureFragment_to_addGraduationInfoFragment"
+            app:destination="@id/addGraduationInfoFragment" />
     </fragment>
     <fragment
         android:id="@+id/syncContactListFragment"
@@ -95,4 +98,18 @@
         android:id="@+id/mandatorySyncContactsFragment"
         android:name="gg.turnip.android.ui.onBoarding.dialogbox.MandatorySyncContactsFragment"
         android:label="MandatorySyncContactsFragment" />
+    <fragment
+        android:id="@+id/addGraduationInfoFragment"
+        android:name="gg.turnip.android.ui.onBoarding.AddGraduationInfoFragment"
+        android:label="fragment_add_graduation_info"
+        tools:layout="@layout/fragment_add_graduation_info" >
+        <action
+            android:id="@+id/action_addGraduationInfoFragment_to_addBirthdayFragment"
+            app:destination="@id/addBirthdayFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/addBirthdayFragment"
+        android:name="gg.turnip.android.ui.onBoarding.followrecommendation.AddBirthdayFragment"
+        android:label="fragment_add_birthday"
+        tools:layout="@layout/fragment_add_birthday" />
 </navigation>

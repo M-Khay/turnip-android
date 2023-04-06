@@ -160,7 +160,7 @@
                     app:layout_constraintTop_toTopOf="parent"
                     android:layout_marginStart="@dimen/sixteen_dp" />
 
-                <com.skyhope.showmoretextview.ShowMoreTextView
+                <TextView
                     android:id="@+id/clubDescriptionTv"
                     style="@style/Rubik14spGreyMediumNormal"
                     android:layout_width="match_parent"
@@ -170,6 +170,8 @@
                     android:visibility="gone"
                     android:layout_marginStart="@dimen/sixteen_dp"
                     app:layout_constraintTop_toBottomOf="@id/clubName"
+                    android:ellipsize="end"
+                    android:maxLines="3"
                     tools:text="Place for everything art 🖌. Attend workshops, fun sessions, contests and learn daily. 📸🎨✍🏼🎩"
                     tools:visibility="visible" />
 

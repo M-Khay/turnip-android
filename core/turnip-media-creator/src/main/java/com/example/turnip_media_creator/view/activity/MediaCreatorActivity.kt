@@ -1,25 +1,23 @@
 package com.example.turnip_media_creator.view.activity
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.database.Cursor
 import android.graphics.*
 import android.hardware.camera2.*
-import android.hardware.camera2.params.StreamConfigurationMap
 import android.media.*
 import android.net.Uri
-import android.os.Bundle
-import android.os.Environment
-import android.os.Handler
-import android.os.HandlerThread
+import android.os.*
 import android.provider.MediaStore
 import android.util.Log
 import android.util.Size
 import android.view.Surface
 import android.view.TextureView
 import android.widget.Toast
+import androidx.annotation.RequiresApi
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture.*
 import androidx.core.app.ActivityCompat
@@ -92,7 +90,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     private var imageReader: ImageReader? = null
     private var file: File? = null
     private val REQUEST_CAMERA_PERMISSION = 200
-    private val mFlashSupported = false
     private var mBackgroundHandler: Handler? = null
     private var mBackgroundThread: HandlerThread? = null
 
@@ -152,11 +149,12 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         }
 
         override fun onDisconnected(camera: CameraDevice) {
-            cameraDevice!!.close()
+
+            cameraDevice?.close()
         }
 
         override fun onError(camera: CameraDevice, error: Int) {
-            cameraDevice!!.close()
+            cameraDevice?.close()
             cameraDevice = null
         }
 
@@ -185,15 +183,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             return
         }
         playShutterSound()
-        val manager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
         try {
-            val characteristics = manager.getCameraCharacteristics(
-                cameraDevice!!.id
-            )
-            var jpegSizes: Array<Size>? = null
-
-            val previewSize = characteristics.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)!!.getOutputSizes(ImageFormat.JPEG).maxByOrNull { it.height * it.width }!!
-            imageReader = ImageReader.newInstance(previewSize.width, previewSize.height, ImageFormat.JPEG, 1)
 
             val outputSurfaces: MutableList<Surface> = ArrayList(2)
             outputSurfaces.add(imageReader!!.surface)
@@ -202,9 +192,17 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 cameraDevice!!.createCaptureRequest(getCameraTemplate())
 
             captureBuilder.addTarget(imageReader!!.surface)
+
             captureBuilder[CaptureRequest.CONTROL_MODE] = CameraMetadata.CONTROL_MODE_AUTO
-            // Orientation`
-            val rotation = windowManager.defaultDisplay.rotation
+
+            if (flash_icon.isActivated) {
+                captureBuilder.set(CaptureRequest.FLASH_MODE, CaptureRequest.FLASH_MODE_TORCH)
+                captureBuilder.set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_ON);
+            } else {
+                captureBuilder.set(CaptureRequest.FLASH_MODE, CaptureRequest.FLASH_MODE_OFF)
+                //captureBuilder.set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.Aemo)
+            }
+
             captureBuilder[CaptureRequest.JPEG_ORIENTATION] = getRotation()
              file = File(outputDirectory.path + File.separator + "new_zap.jpg")
             imageReader?.setOnImageAvailableListener(readerListener, mBackgroundHandler)
@@ -213,6 +211,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 override fun onConfigured(session: CameraCaptureSession) {
                     try {
                         session.capture(captureBuilder.build(), captureListener, mBackgroundHandler)
+                        //captureBuilder.set(CaptureRequest.FLASH_MODE, CaptureRequest.FLASH_MODE_OFF)
                     } catch (e: CameraAccessException) {
                         e.printStackTrace()
                     }
@@ -271,12 +270,9 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             result: TotalCaptureResult
         ) {
             super.onCaptureCompleted(session, request, result)
-//                    file?.let {
-//                        onImageSelected(it.toUri())
-//                    }
-            //createCameraPreview()
         }
     }
+
 
      fun createCameraPreview() {
         try {
@@ -286,6 +282,9 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             captureRequestBuilder =
                 cameraDevice!!.createCaptureRequest(getCameraTemplate())
             captureRequestBuilder!!.addTarget(surface)
+
+            captureRequestBuilder!![CaptureRequest.CONTROL_MODE] = CameraMetadata.CONTROL_MODE_AUTO
+
             cameraDevice!!.createCaptureSession(Arrays.asList(surface), object : CameraCaptureSession.StateCallback() {
                 override fun onConfigured(cameraCaptureSession: CameraCaptureSession) {
                     //The camera is already closed
@@ -330,9 +329,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         flash_icon.isActivated = false
         val manager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
         try {
-
             val cameraIds: Array<String> = manager.cameraIdList
-            var cameraId = ""
             for (id in cameraIds) {
                 val cameraCharacteristics = manager.getCameraCharacteristics(id)
                 //If we want to choose the rear facing camera instead of the front facing one
@@ -342,21 +339,11 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                     continue
                 }
 
-                val map: StreamConfigurationMap =
-                    cameraCharacteristics[CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP]!!
-
-
-                val previewSize =
-                    map.getOutputSizes(ImageFormat.JPEG).maxByOrNull { it.height * it.width }!!
+                //new
+                val previewSize = cameraCharacteristics.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)!!.getOutputSizes(ImageFormat.JPEG).maxByOrNull { it.height * it.width }!!
                 imageDimension = Size(previewSize.width,previewSize.height)
-
-                val imageReader = ImageReader.newInstance(
-                    previewSize.width,
-                    previewSize.height,
-                    ImageFormat.JPEG,
-                    1
-                )
-                imageReader.setOnImageAvailableListener(readerListener, mBackgroundHandler)
+                imageReader = ImageReader.newInstance(previewSize.width, previewSize.height, ImageFormat.JPEG, 1)
+                imageReader!!.setOnImageAvailableListener(readerListener, mBackgroundHandler)
                 cameraId = id
             }
 
@@ -380,7 +367,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 )
                 return
             }
-            manager.openCamera(cameraId, stateCallback, null)
+            manager.openCamera(cameraId!!, stateCallback, null)
         } catch (e: CameraAccessException) {
             e.printStackTrace()
         }
@@ -433,25 +420,20 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
         flash_icon.setOnClickListener {
             captureRequestBuilder?.let {
-                if (it.get(CaptureRequest.FLASH_MODE) == CaptureRequest.FLASH_MODE_OFF) {
-                    captureRequestBuilder!!.set(CaptureRequest.FLASH_MODE, CaptureRequest.FLASH_MODE_TORCH)
-                    flash_icon.isActivated = true
-                } else {
-                    captureRequestBuilder!!.set(CaptureRequest.FLASH_MODE, CaptureRequest.FLASH_MODE_OFF)
-                    flash_icon.isActivated = false
-                }
-                cameraCaptureSessions?.setRepeatingRequest(captureRequestBuilder!!.build(),
-                    captureListener, null)
-            }
-//            imageCapture?.let {
-//                if (it.flashMode == FLASH_MODE_ON) {
-//                    it.flashMode = FLASH_MODE_OFF
-//                    flash_icon.isActivated = false
+                flash_icon.isActivated = flash_icon.isActivated.not()
+//
+//                if (flash_icon.isActivated) {
+//                    captureRequestBuilder?.set(CaptureRequest.FLASH_MODE, CaptureRequest.FLASH_MODE_SINGLE)
+//                    captureRequestBuilder?.set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_ON);
 //                } else {
-//                    it.flashMode = FLASH_MODE_ON
-//                    flash_icon.isActivated = true
+//                    captureRequestBuilder?.set(CaptureRequest.FLASH_MODE, CaptureRequest.FLASH_MODE_OFF)
+//                    captureRequestBuilder?.set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_OFF);
 //                }
-//            }
+//
+//                cameraCaptureSessions?.setRepeatingRequest(captureRequestBuilder!!.build(),
+//                    captureListener, null)
+            }
+
         }
 
         gallery_icon.setOnClickListener {

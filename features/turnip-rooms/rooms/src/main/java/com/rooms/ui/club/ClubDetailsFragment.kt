@@ -609,11 +609,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             if (it.details?.description.isNullOrEmpty().not()) {
                 clubDescriptionTv.visibility = View.VISIBLE
                 clubDescriptionTv.text = it.details?.description
-                clubDescriptionTv.setShowingLine(2)
-                clubDescriptionTv.addShowMoreText(" more")
-                clubDescriptionTv.addShowLessText(" less")
-                clubDescriptionTv.setShowMoreColor(resources.getColor(R.color.colorAccent))
-                clubDescriptionTv.setShowLessTextColor(resources.getColor(R.color.colorAccent))
             } else {
                 clubDescriptionTv.visibility = View.GONE
             }

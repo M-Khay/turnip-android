@@ -174,7 +174,7 @@ open class BaseZapFragment : BaseNavFragment() {
         }
     }
 
-    fun launchZapMediaCreator() {
+    fun launchZapMediaCreator(userZapping : String?) {
         if (isAdded && isMediaPermissionGranted()) {
             logAddZapClick()
             TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)
@@ -182,7 +182,8 @@ open class BaseZapFragment : BaseNavFragment() {
                     intentLauncher,
                     stickers ?: emptyList(),
                     overlays ?: emptyList(),
-                    requireActivity()
+                    requireActivity(),
+                    userZapping
                 )
         }
     }
@@ -235,7 +236,7 @@ open class BaseZapFragment : BaseNavFragment() {
             }
         }
         if (launchMediaCreator) {
-            launchZapMediaCreator()
+            launchZapMediaCreator(null)
         }
     }
 

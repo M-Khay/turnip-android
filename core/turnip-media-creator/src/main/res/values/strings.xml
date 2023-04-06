@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">turnip-media-creator</string>
     <string name="user_zapping"> zapping</string>
+    <string name="user_zapping_back"> zapping %s</string>
     <string name="add_images_from_the_web">Add images from the web</string>
     <string name="cancel">Cancel</string>
     <string name="search_for_cats_memes_or">Search for cats, memes, or...</string>

@@ -77,6 +77,7 @@ import kotlin.apply
 import kotlin.arrayOf
 import kotlin.let
 
+const val ZAPPING_USER ="zapping_user"
 
 class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
@@ -526,7 +527,8 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             )
         }
 
-        setBoldTextToTextView(AuthPrefsUtil.getPrimaryClubName(),getString(R.string.user_zapping),zapper_name)
+        val zappingUser = intent.getStringExtra(ZAPPING_USER)
+        setBoldTextToTextView(AuthPrefsUtil.getPrimaryClubName(),if (zappingUser.isNullOrEmpty()) getString(R.string.user_zapping) else getString(R.string.user_zapping_back,zappingUser),zapper_name)
         Glide.with(baseContext).load(AuthPrefsUtil.getPrimaryClubIcon()).transform(CircleCrop()).into(zapper_profile)
     }
 

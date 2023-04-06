@@ -279,7 +279,7 @@ open class AllZapListFragment : BaseZapFragment() {
 
             zapEventTrackerHelper?.trackAddZapBack(data, getFeedType().feedType, position,xPosition,chainLength)
             selectedZapId = data._id
-            launchZapMediaCreator()
+            launchZapMediaCreator(data.userUsername)
 
 
             // get upload Urls
@@ -406,7 +406,7 @@ open class AllZapListFragment : BaseZapFragment() {
 
     fun launchZapCreation() {
         ZapEventTrackerHelper(context).trackCreateNewZap(getFeedType().feedType)
-        launchZapMediaCreator()
+        launchZapMediaCreator(null)
     }
 
     companion object {

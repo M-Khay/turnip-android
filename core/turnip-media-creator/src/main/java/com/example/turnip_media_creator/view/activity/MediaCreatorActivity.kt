@@ -1,7 +1,6 @@
 package com.example.turnip_media_creator.view.activity
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -18,10 +17,8 @@ import android.util.Size
 import android.view.Surface
 import android.view.TextureView
 import android.widget.Toast
-import androidx.annotation.RequiresApi
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture.*
-import androidx.camera.core.impl.utils.CompareSizesByArea
 import androidx.core.app.ActivityCompat
 import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
@@ -66,6 +63,19 @@ import java.nio.ByteBuffer
 import java.util.*
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import kotlin.Array
+import kotlin.Boolean
+import kotlin.ByteArray
+import kotlin.Comparator
+import kotlin.Exception
+import kotlin.Int
+import kotlin.IntArray
+import kotlin.RuntimeException
+import kotlin.String
+import kotlin.Throws
+import kotlin.apply
+import kotlin.arrayOf
+import kotlin.let
 
 
 class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
@@ -191,7 +201,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             val outputSurfaces: MutableList<Surface> = ArrayList(2)
             outputSurfaces.add(imageReader!!.surface)
             outputSurfaces.add(Surface(textureView.surfaceTexture))
-            val captureBuilder =
+            captureBuilder =
                 cameraDevice!!.createCaptureRequest(getCameraTemplate())
 
             captureBuilder.addTarget(imageReader!!.surface)
@@ -200,7 +210,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
             if (flash_icon.isActivated) {
                 captureBuilder.set(CaptureRequest.FLASH_MODE, CaptureRequest.FLASH_MODE_TORCH)
-                captureBuilder.set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_ON);
+                captureBuilder.set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AF_MODE_AUTO);
             } else {
                 captureBuilder.set(CaptureRequest.FLASH_MODE, CaptureRequest.FLASH_MODE_OFF)
                 //captureBuilder.set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.Aemo)
@@ -213,7 +223,9 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             cameraDevice!!.createCaptureSession(outputSurfaces, object : CameraCaptureSession.StateCallback() {
                 override fun onConfigured(session: CameraCaptureSession) {
                     try {
+                        captureSession = session
                         session.capture(captureBuilder.build(), captureListener, mBackgroundHandler)
+
                         //captureBuilder.set(CaptureRequest.FLASH_MODE, CaptureRequest.FLASH_MODE_OFF)
                     } catch (e: CameraAccessException) {
                         e.printStackTrace()
@@ -230,6 +242,9 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         }
     }
 
+    lateinit var captureBuilder : CaptureRequest.Builder
+    lateinit var captureSession : CameraCaptureSession
+
     val readerListener: ImageReader.OnImageAvailableListener =
         object : ImageReader.OnImageAvailableListener {
             override fun onImageAvailable(reader: ImageReader) {
@@ -241,6 +256,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                     buffer.get(bytes)
                     save(bytes)
                     onImageSelected(file!!.toUri())
+                    turnOffFlashLight()
                 } catch (e: FileNotFoundException) {
                     e.printStackTrace()
                 } catch (e: IOException) {
@@ -762,6 +778,15 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         }
 
         cursor.close()
+    }
+
+    fun turnOffFlashLight() {
+        try {
+            captureBuilder.set(CaptureRequest.FLASH_MODE, CameraMetadata.FLASH_MODE_OFF)
+            captureSession.setRepeatingRequest(captureBuilder.build(), null, null)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     fun playShutterSound()  {

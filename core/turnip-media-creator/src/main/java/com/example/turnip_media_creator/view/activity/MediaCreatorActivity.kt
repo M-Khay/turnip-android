@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.database.Cursor
 import android.graphics.*
 import android.hardware.camera2.*
@@ -20,6 +21,7 @@ import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture.*
+import androidx.camera.core.impl.utils.CompareSizesByArea
 import androidx.core.app.ActivityCompat
 import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
@@ -59,6 +61,7 @@ import ly.img.android.pesdk.ui.model.state.UiConfigText
 import ly.img.android.pesdk.ui.panels.item.CustomStickerCategoryItem
 import ly.img.android.pesdk.ui.utils.PermissionRequest
 import java.io.*
+import java.lang.Long
 import java.nio.ByteBuffer
 import java.util.*
 import java.util.concurrent.ExecutorService
@@ -123,7 +126,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 width: Int,
                 height: Int
             ) {
-                openCamera()
+                openCamera(width, height)
             }
 
             override fun onSurfaceTextureSizeChanged(
@@ -325,7 +328,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             e.printStackTrace()
         }
     }
-    private fun openCamera() {
+    private fun openCamera(width: Int,height: Int) {
         flash_icon.isActivated = false
         val manager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
         try {
@@ -340,7 +343,25 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 }
 
                 //new
-                val previewSize = cameraCharacteristics.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)!!.getOutputSizes(ImageFormat.JPEG).maxByOrNull { it.height * it.width }!!
+                val map = cameraCharacteristics.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
+                    ?: throw RuntimeException("Cannot get available preview sizes")
+
+                val previewSize = chooseOptimalSize(
+                    map.getOutputSizes(SurfaceTexture::class.java),
+                    width, height, Size(textureView.width, textureView.height)
+                )
+
+
+                previewSize.let {
+                    if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+                        Log.d(TAG, "Preview size: width: ${it.width}  height: ${it.height}")
+                        textureView.setAspectRatio(it.width, it.height)
+                    } else {
+                        Log.d(TAG, "Preview size: width: ${it.height}  height: ${it.width}")
+                        textureView.setAspectRatio(it.height, it.width)
+                    }
+                }
+
                 imageDimension = Size(previewSize.width,previewSize.height)
                 imageReader = ImageReader.newInstance(previewSize.width, previewSize.height, ImageFormat.JPEG, 1)
                 imageReader!!.setOnImageAvailableListener(readerListener, mBackgroundHandler)
@@ -385,12 +406,48 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         }
     }
 
+    private fun chooseOptimalSize(
+        choices: Array<Size>,
+        width: Int,
+        height: Int,
+        aspectRatio: Size
+    ): Size {
+
+        // Collect the supported resolutions that are at least as big as the preview Surface
+        val w = aspectRatio.width
+        val h = aspectRatio.height
+
+        val bigEnough = choices.filter {
+            it.height == it.width * h / w && it.width >= width && it.height >= height
+        }
+
+        // Pick the smallest of those, assuming we found any
+        if (bigEnough.isNotEmpty()) {
+             return Collections.min(bigEnough, CompareSizesByArea())
+        }
+        val matchRatio = choices.filter {
+            it.width == it.height * h / w && it.width >= width
+        }
+
+        if (matchRatio.isNotEmpty()) {
+            return matchRatio[0]
+        } else {
+            return choices[1]
+        }
+    }
+
+    class CompareSizesByArea : Comparator<Size> {
+
+        override fun compare(lhs: Size, rhs: Size) =
+            Long.signum(lhs.width.toLong() * lhs.height - rhs.width.toLong() * rhs.height)
+    }
+
     override fun onResume() {
         super.onResume()
         Log.e(TAG, "onResume")
         startBackgroundThread()
         if (textureView.isAvailable) {
-            openCamera()
+            openCamera(textureView.width,textureView.height)
         } else {
             textureView.surfaceTextureListener = textureListener
         }
@@ -464,7 +521,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             mCameraLensFacingDirection = CameraCharacteristics.LENS_FACING_BACK;
         }
         closeCamera()
-        openCamera()
+        openCamera(textureView.width,textureView.height)
     }
 
     // creates a folder inside internal storage

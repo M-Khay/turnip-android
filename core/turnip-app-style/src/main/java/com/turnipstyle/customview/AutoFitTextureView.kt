@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package gg.turnip.streamer.camera.ui
+package com.turnipstyle.customview
 
 import android.content.Context
 import android.util.AttributeSet

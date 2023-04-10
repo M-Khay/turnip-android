@@ -325,7 +325,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         }
     }
 
-    private fun getCameraTemplate() = CameraDevice.TEMPLATE_ZERO_SHUTTER_LAG
+    private fun getCameraTemplate() = CameraDevice.TEMPLATE_PREVIEW
 
     fun updatePreview() {
         if (null == cameraDevice) {
@@ -709,6 +709,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 AuthPrefsUtil.getUserId()
             )
         }
+        closeCamera()
     }
 
     companion object {

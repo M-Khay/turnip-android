@@ -4,13 +4,12 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.core.widget.doOnTextChanged
 import com.example.turnip_media_creator.R
-import com.example.turnip_media_creator.data.CustomLinkStickerData
-import com.example.turnip_media_creator.view.adapter.ProfileSearchListAdapter
+import com.example.turnip_media_creator.data.CustomLinkStickerMetaData
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import kotlinx.android.synthetic.main.bottomsheet_add_custom_link.*
-import kotlinx.android.synthetic.main.bottomsheet_search_profile_for_tag.*
+import kotlinx.android.synthetic.main.bottomsheet_add_custom_link.add_link_button
 
 class AddCustomLinkBottomSheet(val customLinkAddedListener: AddCustomLinkBottomSheet.OnCustomLinkAddedListener) :
     BottomSheetDialogFragment() {
@@ -37,12 +36,33 @@ class AddCustomLinkBottomSheet(val customLinkAddedListener: AddCustomLinkBottomS
 
     private fun wireListeners() {
         add_link_button.setOnClickListener {
-//            customLinkAddedListener.onCustomLinkAdded()
+            customLinkAddedListener.onCustomLinkAdded(
+                CustomLinkStickerMetaData(
+                    field_url_value.text.toString(),
+                    field_custom_text_value.text.toString()
+                )
+            )
+            dismiss()
+
         }
+
+        field_url_value.doOnTextChanged { text, start, before, count ->
+            updateButtonState()
+        }
+        field_custom_text_value.doOnTextChanged { _, _, _, _ ->
+            updateButtonState()
+
+        }
+
+    }
+
+    private fun updateButtonState() {
+        add_link_button.isEnabled =
+            (field_custom_text_value.text.isNullOrEmpty() || field_url_value.text.isNullOrEmpty()).not()
     }
 
     interface OnCustomLinkAddedListener {
-        fun onCustomLinkAdded(data: CustomLinkStickerData)
+        fun onCustomLinkAdded(data: CustomLinkStickerMetaData)
     }
 
 }

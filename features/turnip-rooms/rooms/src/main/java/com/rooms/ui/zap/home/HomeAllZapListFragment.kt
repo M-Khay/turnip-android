@@ -16,7 +16,6 @@ import android.widget.ImageView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.core.os.bundleOf
-import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
@@ -29,6 +28,8 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.example.rooms_ui.R
 import com.example.tunrip_mqtt.TurnipMqttAPI
+import com.example.turnip_media_creator.data.CustomLinkStickerMetaData
+import com.example.turnip_media_creator.data.Profile
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.rooms.appState.AppEventListener
@@ -53,11 +54,9 @@ import com.rooms.util.Analytics.TRACK_VIEW_FRIENDS_FEED
 import com.rooms.util.enforceSingleScrollDirection
 import com.turnipstyle.util.RandomUtils.isInternetAvailable
 import gg.turnip.analytics.AnalyticsApiImpl
-import gg.turnip.android.AppApi
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.UserUtil
-import gg.turnip.platform.App
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
@@ -773,10 +772,14 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
 
-    private val onTagClickListener = object : OnItemClickListener<Sprites> {
-        override fun onItemClick(view: View?, position: Int, data: Sprites) {
+    private val onTagClickListener = object : OnItemClickListener<TaggingStickerSprites> {
+        override fun onItemClick(view: View?, position: Int, data: TaggingStickerSprites) {
             gg.turnip.streamer.utils.Log.d("SPRITEEE", data.options.metadata.toString())
-            openProfile(data.options.metadata.profileId)
+//            if (data.options.metadata is Profile) {
+                openProfile(data.options.metadata.profileId)
+//            }else if (data.options.metadata is CustomLinkStickerMetaData){
+//
+//            }
         }
 
     }

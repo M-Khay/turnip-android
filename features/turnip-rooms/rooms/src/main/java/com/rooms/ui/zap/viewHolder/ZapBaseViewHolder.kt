@@ -3,7 +3,7 @@ package com.rooms.ui.zap.viewHolder
 import android.view.View
 import androidx.databinding.ViewDataBinding
 import androidx.recyclerview.widget.RecyclerView
-import com.rooms.network.data.zap.Sprites
+import com.rooms.network.data.zap.TaggingStickerSprites
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapReactions
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
@@ -32,6 +32,6 @@ abstract class ZapBaseViewHolder(viewDataBinding: ViewDataBinding) :
     abstract fun updateReactionList(zapDetails: ZapDetails)
     abstract fun closeAllOpenFloatingViews()
 
-    abstract fun setOnTagClickListener( onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<Sprites>)
+    abstract fun setOnTagClickListener( onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>)
 }
 

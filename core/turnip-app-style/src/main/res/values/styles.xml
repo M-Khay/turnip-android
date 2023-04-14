@@ -98,7 +98,7 @@
     </style>
 
     <style name="EditTextBackgroundGrayBlack16Rubik16spWhite" parent="@android:style/Widget.EditText">
-        <item name="android:background">@drawable/background_rounded_corners_gray_black_16dp</item>
+        <item name="android:background">@drawable/background_rounded_corners_gray_darkest_20dp</item>
         <item name="android:textColor">@color/turnipWhite</item>
         <item name="android:layout_height">@dimen/forty_eight_dp</item>
         <item name="android:layout_width">match_parent</item>

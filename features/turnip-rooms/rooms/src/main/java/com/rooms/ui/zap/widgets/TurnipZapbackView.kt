@@ -60,7 +60,7 @@ class TurnipZapbackView @JvmOverloads constructor(
         null
 
 
-    private var onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<Sprites>? =
+    private var onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>? =
         null
 
     private var zapReactionClickListener: OnItemClickListener<String>? = null
@@ -90,14 +90,14 @@ class TurnipZapbackView @JvmOverloads constructor(
     override fun drawZap(zapDetails: ZapDetails) {
         val zapBackDetails = zapDetails as ZapBackDetails
         try {
-            val imglyPhotoMetadata = zapBackDetails.metadata
-            if (imglyPhotoMetadata?.photoEditModel.isNullOrEmpty().not()) {
-                val data = Gson().fromJson(
-                    imglyPhotoMetadata?.photoEditModel,
-                    ZapImageMetadata::class.java
-                )
-                Log.d("asdg", data.toString())
-            }
+//            val imglyPhotoMetadata = zapBackDetails.metadata
+//            if (imglyPhotoMetadata?.photoEditModel.isNullOrEmpty().not()) {
+//                val data = Gson().fromJson(
+//                    imglyPhotoMetadata?.photoEditModel,
+//                    ZapImageMetadata::class.java
+//                )
+//                Log.d("asdg", data.toString())
+//            }
         } catch (exception: Exception) {
             // do nothing. Won't show tags
         }
@@ -478,7 +478,7 @@ class TurnipZapbackView @JvmOverloads constructor(
         val viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<String>?,
         val viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         val deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
-        val onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<Sprites>?,
+        val onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>?,
         val viewPager: ViewPager
     ) : PagerAdapter() {
         private lateinit var layout: View
@@ -564,13 +564,18 @@ class TurnipZapbackView @JvmOverloads constructor(
                             val imglyPhotoMetadata = zapBackDetails.metadata
                             if (imglyPhotoMetadata?.photoEditModel.isNullOrEmpty().not()) {
                                 val data = Gson().fromJson(
-                                    imglyPhotoMetadata?.photoEditModel, ZapImageMetadata::class.java
+                                    imglyPhotoMetadata?.photoEditModel,
+                                    TaggingStickerMetadata::class.java
                                 )
 
-                                data.operations.forEach {operation->
-                                    if(operation.type== ZapImageMetadataOperationsType.SPRITE.type){
-                                        operation.options.sprites.forEach {sprite->
-                                            drawTagsOnZap(container,sprite)
+                                data.operations.forEach { operation ->
+                                    if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
+                                        operation.options.sprites.forEach { sprite ->
+                                            if (sprite.options.metadata.profileId.isNullOrEmpty()
+                                                    .not()
+                                            )
+                                                drawTagsOnZap(container, sprite)
+
 
                                         }
                                     }
@@ -667,16 +672,21 @@ class TurnipZapbackView @JvmOverloads constructor(
                             layout.privateZapView.visibility = View.GONE
                         }
                         try {
-                            val imglyPhotoMetadata = zapBackDetails.parents!![finalPosition]?.metadata
+                            val imglyPhotoMetadata =
+                                zapBackDetails.parents!![finalPosition]?.metadata
                             if (imglyPhotoMetadata?.photoEditModel.isNullOrEmpty().not()) {
                                 val data = Gson().fromJson(
-                                    imglyPhotoMetadata?.photoEditModel, ZapImageMetadata::class.java
+                                    imglyPhotoMetadata?.photoEditModel,
+                                    TaggingStickerMetadata::class.java
                                 )
 
-                                data.operations.forEach {operation->
-                                    if(operation.type== ZapImageMetadataOperationsType.SPRITE.type){
-                                        operation.options.sprites.forEach {sprite->
-                                            drawTagsOnZap(container,sprite)
+                                data.operations.forEach { operation ->
+                                    if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
+                                        operation.options.sprites.forEach { sprite ->
+                                            if (sprite.options.metadata.profileId.isNullOrEmpty()
+                                                    .not()
+                                            )
+                                                drawTagsOnZap(container, sprite)
 
                                         }
                                     }
@@ -911,8 +921,10 @@ class TurnipZapbackView @JvmOverloads constructor(
             shapeDrawable.colors = intArrayOf(startColor, endColor)
             this.background = shapeDrawable
         }
-        private fun drawTagsOnZap(currentZapView : ViewGroup , sprite: Sprites) {
-            val emptyTaggedView = LayoutInflater.from(mContext).inflate(R.layout.empty_tagged_view, null)
+
+        private fun drawTagsOnZap(currentZapView: ViewGroup, sprite: TaggingStickerSprites) {
+            val emptyTaggedView =
+                LayoutInflater.from(mContext).inflate(R.layout.empty_tagged_view, null)
             layout.zapBackContainer.addView(emptyTaggedView)
             val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
             emptyTaggedViewLayoutParams.width =
@@ -941,11 +953,12 @@ class TurnipZapbackView @JvmOverloads constructor(
                 (sprite.options?.rotation
                     ?: 0f) * 57.29f
             emptyTaggedView.setOnClickListener {
-                onTagClickListener?.onItemClick(it,-1,sprite)
+                onTagClickListener?.onItemClick(it, -1, sprite)
             }
         }
     }
-    fun setOnTagClickListener(onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<Sprites>){
+
+    fun setOnTagClickListener(onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>) {
         this.onTagClickListener = onTagClickListener
     }
 

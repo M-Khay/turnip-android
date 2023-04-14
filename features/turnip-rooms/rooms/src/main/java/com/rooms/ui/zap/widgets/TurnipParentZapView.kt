@@ -16,7 +16,6 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.TpParentZapViewBinding
-import com.example.turnip_media_creator.view.bottomsheet.SearchProfileForTagBottomSheet
 import com.google.android.exoplayer2.*
 import com.google.android.exoplayer2.source.ProgressiveMediaSource
 import com.google.android.exoplayer2.source.TrackGroupArray
@@ -48,7 +47,7 @@ class TurnipParentZapView @JvmOverloads constructor(
     private var originalZapVideoPlayer: SimpleExoPlayer? = null
     private var zapReactionClickListener: OnItemClickListener<String>? = null
 
-    private var onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<Sprites>? =
+    private var onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>? =
         null
 
     val originalPlayerEventListener = object : Player.EventListener {
@@ -128,12 +127,13 @@ class TurnipParentZapView @JvmOverloads constructor(
             val imglyPhotoMetadata = parentZapDetails.metadata
             if (imglyPhotoMetadata?.photoEditModel.isNullOrEmpty().not()) {
                 val data = Gson().fromJson(
-                    imglyPhotoMetadata?.photoEditModel, ZapImageMetadata::class.java
+                    imglyPhotoMetadata?.photoEditModel, TaggingStickerMetadata::class.java
                 )
-                data.operations.forEach {operation->
-                    if(operation.type== ZapImageMetadataOperationsType.SPRITE.type){
-                        operation.options.sprites.forEach {sprite->
-                        drawTagsOnZap(sprite)
+                data.operations.forEach { operation ->
+                    if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
+                        operation.options.sprites.forEach { sprite ->
+                            if (sprite.options.metadata.profileId.isNullOrEmpty().not())
+                                drawTagsOnZap(sprite)
 
                         }
                     }
@@ -146,7 +146,7 @@ class TurnipParentZapView @JvmOverloads constructor(
 //        fetchZapBackCounts(zapDetails)
     }
 
-    private fun drawTagsOnZap(sprite: Sprites) {
+    private fun drawTagsOnZap(sprite: TaggingStickerSprites) {
         val emptyTaggedView = LayoutInflater.from(context).inflate(R.layout.empty_tagged_view, null)
         this.addView(emptyTaggedView)
         val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
@@ -177,7 +177,7 @@ class TurnipParentZapView @JvmOverloads constructor(
             (sprite.options?.rotation
                 ?: 0f) * 57.29f
         emptyTaggedView.setOnClickListener {
-            onTagClickListener?.onItemClick(it,-1,sprite)
+            onTagClickListener?.onItemClick(it, -1, sprite)
         }
     }
 
@@ -398,7 +398,7 @@ class TurnipParentZapView @JvmOverloads constructor(
         binding.rvAllEmojiReactionListBackground.visibility = View.GONE
     }
 
-    fun setOnTagClickListener(onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<Sprites>){
+    fun setOnTagClickListener(onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>) {
         this.onTagClickListener = onTagClickListener
     }
 }

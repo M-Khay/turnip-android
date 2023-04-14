@@ -5,7 +5,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.turnip_media_creator.R
-import com.example.turnip_media_creator.network.data.Profile
+import com.example.turnip_media_creator.data.Profile
 import com.example.turnip_media_creator.view.OnItemClickListener
 
 class ProfileSearchListAdapter : RecyclerView.Adapter<SearchProfileBaseViewHolder>() {

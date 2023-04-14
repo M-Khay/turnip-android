@@ -8,7 +8,7 @@ import androidx.viewpager.widget.ViewPager
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.PlayerView
 import com.rooms.database.zapReaction.ZapReactionItem
-import com.rooms.network.data.zap.Sprites
+import com.rooms.network.data.zap.TaggingStickerSprites
 import com.rooms.network.data.zap.ZapBackDetails
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapReactions
@@ -20,7 +20,6 @@ import gg.turnip.auth.util.AuthUtils
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
-import kotlinx.android.synthetic.main.bottomsheet_room_info_container.view.*
 import kotlinx.android.synthetic.main.turnip_zap_back_view.view.*
 
 
@@ -172,7 +171,7 @@ class TurnipZapBackViewHolder(
         rootView.closeAllOpenFloatingViews()
     }
 
-    override fun setOnTagClickListener(onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<Sprites>) {
+    override fun setOnTagClickListener(onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>) {
         rootView.setOnTagClickListener(onTagClickListener)
     }
 

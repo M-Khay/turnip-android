@@ -7,14 +7,9 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
-import com.example.turnip_media_creator.ExampleMetadataFragment
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
-import com.example.turnip_media_creator.view.SmartLinkTextSticker0
 import kotlinx.android.synthetic.main.item_custom_sticker.view.*
-import ly.img.android.pesdk.backend.decoder.ImageSource
-import ly.img.android.pesdk.kotlin_extension.getInstantiableClass
-import ly.img.android.pesdk.ui.panels.item.MetadataImageStickerItem
 
 const val VIEW_TYPE_STICKER = 0
 const val VIEW_TYPE_ADD = 1

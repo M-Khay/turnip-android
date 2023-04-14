@@ -10,13 +10,12 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
-import com.example.turnip_media_creator.ExampleMetadataFragment
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
 import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.AssetUtil.configureOverlay
-import com.example.turnip_media_creator.view.SmartLinkTextSticker0
+import com.example.turnip_media_creator.view.SmartStickerForTagging
 import com.example.turnip_media_creator.view.fragment.TurnipCustomStickersFragment
 import com.example.turnip_media_creator.view.getFilterPackWithoutFolders
 import com.example.turnip_media_creator.view.getFonts
@@ -32,7 +31,6 @@ import ly.img.android.pesdk.backend.layer.TextGlLayer
 import ly.img.android.pesdk.backend.model.EditorSDKResult
 import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
 import ly.img.android.pesdk.backend.model.config.MultiImageStickerAsset
-import ly.img.android.pesdk.backend.model.constant.OutputMode
 import ly.img.android.pesdk.backend.model.state.CameraSettings
 import ly.img.android.pesdk.backend.model.state.LoadSettings
 import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
@@ -42,7 +40,6 @@ import ly.img.android.pesdk.ui.model.state.UiConfigFilter
 import ly.img.android.pesdk.ui.model.state.UiConfigMainMenu
 import ly.img.android.pesdk.ui.model.state.UiConfigSticker
 import ly.img.android.pesdk.ui.model.state.UiConfigText
-import ly.img.android.pesdk.ui.panels.StickerOptionToolPanel
 import ly.img.android.pesdk.ui.panels.item.*
 import ly.img.android.pesdk.ui.utils.PermissionRequest
 import ly.img.android.serializer._3.IMGLYFileWriter
@@ -135,7 +132,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                     id = "imgly_smart_sticker_custom_text", stickerAssets = arrayListOf(
                         ImageStickerAsset(
                             "imgly_smart_sticker_custom_text_0",
-                            ImageSource.create(SmartLinkTextSticker0::class.java)
+                            ImageSource.create(SmartStickerForTagging::class.java)
                         ),
                     )
                 )

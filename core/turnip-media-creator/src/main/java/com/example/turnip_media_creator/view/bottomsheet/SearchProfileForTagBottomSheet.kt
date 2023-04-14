@@ -12,7 +12,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.turnip_media_creator.R
-import com.example.turnip_media_creator.network.data.Profile
+import com.example.turnip_media_creator.data.Profile
 import com.example.turnip_media_creator.network.data.SearchProfileForTagResponse
 import com.example.turnip_media_creator.view.OnItemClickListener
 import com.example.turnip_media_creator.view.adapter.ProfileSearchListAdapter
@@ -25,7 +25,6 @@ import kotlinx.android.synthetic.main.bottomsheet_search_profile_for_tag.*
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.*
-import ly.img.android.pesdk.backend.exif.Exify.TAG
 
 class SearchProfileForTagBottomSheet(val profileForTagClickListener: ProfileForTagClickListener) : BottomSheetDialogFragment() {
     companion object{

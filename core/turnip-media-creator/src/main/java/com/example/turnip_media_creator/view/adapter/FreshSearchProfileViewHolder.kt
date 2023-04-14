@@ -2,7 +2,7 @@ package com.example.turnip_media_creator.view.adapter
 
 import android.view.View
 import com.bumptech.glide.Glide
-import com.example.turnip_media_creator.network.data.Profile
+import com.example.turnip_media_creator.data.Profile
 import com.example.turnip_media_creator.view.OnItemClickListener
 import kotlinx.android.synthetic.main.search_profile_for_tag_list_item.view.*
 

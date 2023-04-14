@@ -11,6 +11,8 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.example.turnip_media_creator.data.CustomLinkStickerMetaData
+import com.example.turnip_media_creator.data.Profile
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
@@ -79,10 +81,14 @@ class AllZapBackListFragment : BaseZapFragment() {
         }
     }
 
-    private val onTagClickListener = object : OnItemClickListener<Sprites> {
-        override fun onItemClick(view: View?, position: Int, data: Sprites) {
+    private val onTagClickListener = object : OnItemClickListener<TaggingStickerSprites> {
+        override fun onItemClick(view: View?, position: Int, data: TaggingStickerSprites) {
             gg.turnip.streamer.utils.Log.d("SPRITEEE", data.options.metadata.toString())
-            openProfile(data.options.metadata.profileId)
+//            if (data.options.metadata is Profile) {
+                openProfile(data.options.metadata.profileId)
+//            }else if (data.options.metadata is CustomLinkStickerMetaData){
+//
+//            }
 
         }
 

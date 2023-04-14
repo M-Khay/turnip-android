@@ -11,7 +11,8 @@ import androidx.core.net.toUri
 import androidx.lifecycle.*
 import androidx.work.*
 import com.example.rooms_ui.R
-import com.example.turnip_media_creator.network.data.Profile
+import com.example.turnip_media_creator.data.CustomLinkStickerMetaData
+import com.example.turnip_media_creator.data.Profile
 import com.example.turnip_media_creator.network.data.TaggedProfile
 import com.google.gson.Gson
 import com.rooms.network.data.zap.*
@@ -132,31 +133,56 @@ class UploadZapWorker(
                     postUploadStatus(FETCH_URL_WEIGHTAGE)
                 }
                 val imageMetadata = StringBuilder()
-                val taggedProfiles = mutableListOf<TaggedProfile>()
+                val taggedProfiles = emptyList<TaggedProfile>().toMutableList()
+                val taggedLinks = emptyList<CustomLinkStickerMetaData>().toMutableList()
 
                 try {
                     val file = File(metadataFilePath)
                     file.forEachLine {
                         imageMetadata.append(it)
                     }
-                    val data = Gson().fromJson(
-                        imageMetadata.toString(), ZapImageMetadata::class.java
-                    )
-                    data.operations.forEach { operation ->
-                        if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
-                            operation.options.sprites.forEach { sprite ->
-                                sprite.options.metadata.let {
-                                    taggedProfiles.add(
-                                        TaggedProfile(
-                                            it.profileId,
-                                            it.username,
-                                            it.name,
-                                            it.thumbnailUrl,
-                                            it.source
-                                        )
-                                    )
+                    if (imageMetadata.contains("profileId")) {
+                        val data = Gson().fromJson(
+                            imageMetadata.toString(), TaggingStickerMetadata::class.java
+                        )
+                        data.operations.forEach { operation ->
+                            if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
+                                operation.options.sprites.forEach { sprite ->
+                                    sprite.options.metadata.let {
+                                        if (it.profileId.isNullOrEmpty().not()) {
+                                            taggedProfiles.add(
+                                                TaggedProfile(
+                                                    it.profileId,
+                                                    it.username,
+                                                    it.name,
+                                                    it.thumbnailUrl,
+                                                    it.source
+                                                )
+                                            )
+                                        }
+                                    }
                                 }
+                            }
+                        }
+                    }
+                    if (imageMetadata.contains("customText")) {
+                        val data = Gson().fromJson(
+                            imageMetadata.toString(), LinkStickerMetadata::class.java
+                        )
+                        data.operations.forEach { operation ->
+                            if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
+                                operation.options.sprites.forEach { sprite ->
+                                    sprite.options.metadata.let {
+                                        if (it.link.isNullOrEmpty().not())
+                                            taggedLinks.add(
+                                                CustomLinkStickerMetaData(
+                                                    it.link,
+                                                    it.customText,
+                                                )
+                                            )
+                                    }
 
+                                }
                             }
                         }
                     }
@@ -172,7 +198,8 @@ class UploadZapWorker(
                                 response.uploadUrlThumbnail?.split("?")?.get(0),
                                 parentZapId = parentZapId,
                                 metadata = Metadata(imageMetadata.toString()),
-                                taggedProfiles = taggedProfiles
+                                taggedProfiles = taggedProfiles,
+                                taggedLinks = taggedLinks
                             )
                         ), appContext
                     )
@@ -185,7 +212,8 @@ class UploadZapWorker(
                                 fileThumbnailUrl = response.uploadUrlThumbnail?.split("?")
                                     ?.get(0),
                                 metadata = Metadata(imageMetadata.toString()),
-                                taggedProfiles = taggedProfiles
+                                taggedProfiles = taggedProfiles,
+                                taggedLinks = taggedLinks
 
                             )
                         ), appContext
@@ -240,7 +268,10 @@ class UploadZapWorker(
 
     }
 
-    private suspend fun postNewZap(postNewZapRequest: PostNewZapRequest, context: Context): Result {
+    private suspend fun postNewZap(
+        postNewZapRequest: PostNewZapRequest,
+        context: Context
+    ): Result {
         Log.d(TAG, "postNewZap: ")
         val postZapResponse = ResponseHandler(
             repository.postNewZap(

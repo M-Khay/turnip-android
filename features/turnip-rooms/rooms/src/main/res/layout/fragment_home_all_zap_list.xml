@@ -40,7 +40,7 @@
             android:visibility="gone"
             app:layout_constraintEnd_toStartOf="@id/ivProfile"
             app:layout_constraintTop_toTopOf="@id/ivProfile"
-            app:srcCompat="@drawable/ic_search_profile_with_background" />
+            app:srcCompat="@drawable/add_friends" />
 
         <com.rooms.ui.views.recyclerView.TPRecyclerView
             android:id="@+id/rvZaps"

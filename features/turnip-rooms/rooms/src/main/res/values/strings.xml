@@ -466,5 +466,6 @@
     <string name="edit_profile">Edit Profile</string>
     <string name="bio">Bio</string>
     <string name="add_your_bio_here">Add your bio here...</string>
+    <string name="profiles_you_may_know">People you may know</string>
 
 </resources>

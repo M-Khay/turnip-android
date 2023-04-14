@@ -33,6 +33,7 @@ import com.rooms.network.data.roomdetails.RoomMembersResponse
 import com.rooms.network.data.roomdetails.RoomStatsResponse
 import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
+import com.rooms.network.data.search.FollowRecommendationResponse
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.CustomZapReactionsResponse
@@ -524,5 +525,8 @@ interface ApiService {
     suspend fun followAction(
         @Body followActionRequest: FollowActionRequest
     ): Response<Any>
+
+    @GET(ApiConstant.GET_FRIENDS_RECOMMENDED)
+    suspend fun getRecommendedFriends(): Response<FollowRecommendationResponse>
 }
 

@@ -26,8 +26,8 @@ import kotlinx.android.synthetic.main.item_follow_notification.view.*
 import kotlinx.android.synthetic.main.item_follow_request_group.view.*
 import kotlinx.android.synthetic.main.item_follow_request_group.view.user_image
 
-class InAppNotificationsAdapter(val context: Context, var list : MutableList<NotificationListItem> ,
-                                val itemClickListener : OnNotificationClickListener
+class InAppNotificationsAdapter(val context: Context, var list : MutableList<NotificationListItem>,
+                                private val itemClickListener : OnNotificationClickListener
 ) :
     RecyclerView.Adapter<BaseViewHolder>() {
 

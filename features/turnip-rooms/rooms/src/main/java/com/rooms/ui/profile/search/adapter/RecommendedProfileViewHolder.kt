@@ -1,0 +1,53 @@
+package com.rooms.ui.profile.search.adapter
+
+import android.content.Context
+import android.view.View
+import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
+import com.example.rooms_ui.R
+import com.rooms.network.data.clubdetail.FollowState
+import com.rooms.network.data.profile.Profile
+import com.rooms.network.data.search.FollowRecommendationProfile
+import com.rooms.ui.zap.adapter.OnItemClickListener
+import kotlinx.android.synthetic.main.item_recommended_profile.view.*
+
+class RecommendedProfileViewHolder(val itemView: View) : RecyclerView.ViewHolder(itemView) {
+
+    fun bind(
+        data: FollowRecommendationProfile,
+        onProfileItemClickListener: OnItemClickListener<Profile>?,
+        recommendedProfileActionListener: RecommendedProfileActionListener?,
+    ) {
+        itemView.user_name.text = data.name
+        itemView.desc.text = data.subText
+        Glide.with(itemView.context).load(data.thumbnailUrl)
+            .circleCrop()
+            .placeholder(R.drawable.ic_profile_placeholder)
+            .into(itemView.user_image)
+        itemView.setOnClickListener {
+            onProfileItemClickListener?.onItemClick(it, bindingAdapterPosition, Profile(data._id,data.profileId,data.username,data.name,data.thumbnailUrl))
+        }
+
+        val context = itemView.context
+
+        itemView.follow_btn.setOnClickListener {
+            if (data.myFollowState == FollowState.NOT_FOLLOWING.state) {
+                recommendedProfileActionListener?.followProfile(data.profileId,true)
+                if (data.private) {
+                    data.myFollowState = FollowState.REQUESTED.state
+                    itemView.follow_btn.text = context.getText(R.string.requested)
+                    itemView.follow_btn.setTextColor(context.resources.getColor(R.color.turnipGreyMedium))
+                } else {
+                    data.myFollowState = FollowState.FOLLOWING.state
+                    itemView.follow_btn.text = context.getText(R.string.following)
+                    itemView.follow_btn.setTextColor(context.resources.getColor(R.color.turnipWhite))
+                }
+            } else {
+                data.myFollowState = FollowState.NOT_FOLLOWING.state
+                recommendedProfileActionListener?.followProfile(data.profileId,false)
+                itemView.follow_btn.text = context.getText(R.string.follow)
+                itemView.follow_btn.setTextColor(context.resources.getColor(R.color.turnipWhite))
+            }
+        }
+    }
+}

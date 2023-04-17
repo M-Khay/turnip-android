@@ -467,5 +467,9 @@
     <string name="bio">Bio</string>
     <string name="add_your_bio_here">Add your bio here...</string>
     <string name="profiles_you_may_know">People you may know</string>
+    <string name="view_all">View All</string>
+    <string name="recent_searches">Recent Searches</string>
+    <string name="friends_you_search_for_will_appear_here">Friends you search for will appear here</string>
+    <string name="clear_all">Clear All</string>
 
 </resources>

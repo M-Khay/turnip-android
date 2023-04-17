@@ -1,6 +1,5 @@
 package com.rooms.ui.profile.search.adapter
 
-import android.content.Context
 import android.view.View
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
@@ -10,44 +9,71 @@ import com.rooms.network.data.profile.Profile
 import com.rooms.network.data.search.FollowRecommendationProfile
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import kotlinx.android.synthetic.main.item_recommended_profile.view.*
+import kotlinx.android.synthetic.main.item_viewall_banner.view.*
 
 class RecommendedProfileViewHolder(val itemView: View) : RecyclerView.ViewHolder(itemView) {
 
     fun bind(
-        data: FollowRecommendationProfile,
+        data: Any,
         onProfileItemClickListener: OnItemClickListener<Profile>?,
         recommendedProfileActionListener: RecommendedProfileActionListener?,
     ) {
-        itemView.user_name.text = data.name
-        itemView.desc.text = data.subText
-        Glide.with(itemView.context).load(data.thumbnailUrl)
-            .circleCrop()
-            .placeholder(R.drawable.ic_profile_placeholder)
-            .into(itemView.user_image)
-        itemView.setOnClickListener {
-            onProfileItemClickListener?.onItemClick(it, bindingAdapterPosition, Profile(data._id,data.profileId,data.username,data.name,data.thumbnailUrl))
-        }
+        if (data is FollowRecommendationProfile) {
 
-        val context = itemView.context
+            itemView.user_name.text = data.name
+            itemView.desc.text = data.subText
+            Glide.with(itemView.context).load(data.thumbnailUrl)
+                .circleCrop()
+                .placeholder(R.drawable.ic_profile_placeholder)
+                .into(itemView.user_image)
+            itemView.setOnClickListener {
+                onProfileItemClickListener?.onItemClick(
+                    it,
+                    bindingAdapterPosition,
+                    Profile(data._id, data.profileId, data.username, data.name, data.thumbnailUrl)
+                )
+            }
 
-        itemView.follow_btn.setOnClickListener {
-            if (data.myFollowState == FollowState.NOT_FOLLOWING.state) {
-                recommendedProfileActionListener?.followProfile(data.profileId,true)
-                if (data.private) {
-                    data.myFollowState = FollowState.REQUESTED.state
-                    itemView.follow_btn.text = context.getText(R.string.requested)
-                    itemView.follow_btn.setTextColor(context.resources.getColor(R.color.turnipGreyMedium))
+            val context = itemView.context
+
+            itemView.follow_btn.setOnClickListener {
+                if (data.myFollowState == FollowState.NOT_FOLLOWING.state) {
+                    recommendedProfileActionListener?.followProfile(data.profileId, true)
+                    if (data.private) {
+                        data.myFollowState = FollowState.REQUESTED.state
+                        itemView.follow_btn.text = context.getText(R.string.requested)
+                        itemView.follow_btn.setTextColor(context.resources.getColor(R.color.turnipGreyMedium))
+                    } else {
+                        data.myFollowState = FollowState.FOLLOWING.state
+                        itemView.follow_btn.text = context.getText(R.string.following)
+                        itemView.follow_btn.setTextColor(context.resources.getColor(R.color.turnipWhite))
+                    }
                 } else {
-                    data.myFollowState = FollowState.FOLLOWING.state
-                    itemView.follow_btn.text = context.getText(R.string.following)
+                    data.myFollowState = FollowState.NOT_FOLLOWING.state
+                    recommendedProfileActionListener?.followProfile(data.profileId, false)
+                    itemView.follow_btn.text = context.getText(R.string.follow)
                     itemView.follow_btn.setTextColor(context.resources.getColor(R.color.turnipWhite))
                 }
-            } else {
-                data.myFollowState = FollowState.NOT_FOLLOWING.state
-                recommendedProfileActionListener?.followProfile(data.profileId,false)
-                itemView.follow_btn.text = context.getText(R.string.follow)
-                itemView.follow_btn.setTextColor(context.resources.getColor(R.color.turnipWhite))
             }
         }
+    }
+}
+
+class ResultBannerViewHolder(val itemView: View) : RecyclerView.ViewHolder(itemView) {
+
+    fun bind(
+        showViewAll: Boolean,
+        recommendedProfileActionListener: RecommendedProfileActionListener?,
+        bannerData: String
+    ) {
+        if (showViewAll) {
+            itemView.view_all_tv.visibility = View.VISIBLE
+            itemView.view_all_tv.setOnClickListener {
+                recommendedProfileActionListener?.openViewAllSearches()
+            }
+        } else {
+            itemView.view_all_tv.visibility = View.GONE
+        }
+        itemView.searchHeader.text = bannerData
     }
 }

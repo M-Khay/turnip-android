@@ -10,17 +10,20 @@ class FreshSearchProfileViewHolder(
     val itemView: View
 ) : SearchProfileBaseViewHolder(itemView) {
     override fun bind(
-        data: Profile, onProfileItemClickListener: OnItemClickListener<Profile>?,
+        data: Any, onProfileItemClickListener: OnItemClickListener<Profile>?,
         onRemoveProfileClickListener: OnItemClickListener<Profile>?
     ) {
-        itemView.profileName.text = data.name
-        itemView.profileHandle.text = data.username
-        Glide.with(itemView.context).load(data.thumbnailUrl)
-            .circleCrop()
-            .into(itemView.profileIcon)
-        itemView.setOnClickListener {
-            onProfileItemClickListener?.onItemClick(it, bindingAdapterPosition, data)
-        }
+        if (data is Profile) {
 
+            itemView.profileName.text = data.name
+            itemView.profileHandle.text = data.username
+            Glide.with(itemView.context).load(data.thumbnailUrl)
+                .circleCrop()
+                .into(itemView.profileIcon)
+            itemView.setOnClickListener {
+                onProfileItemClickListener?.onItemClick(it, bindingAdapterPosition, data)
+            }
+
+        }
     }
 }

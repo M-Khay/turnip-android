@@ -68,7 +68,7 @@ class ProfileSearchFragment : BaseNavFragment() {
         super.onViewCreated(view, savedInstanceState)
         rvProfileList.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
-        adapter = ProfileSearchListAdapter()
+        adapter = ProfileSearchListAdapter(requireContext())
         adapter?.setOnProfileClickListener(onProfileIconClickListener)
         adapter?.setOnRemoveProfileClickListener(onRemoveProfileClickListener)
         adapter?.setRecommendedProfileActionListener(profileActionListener)
@@ -77,6 +77,7 @@ class ProfileSearchFragment : BaseNavFragment() {
         wireObserver()
         wireListener()
         profileSearchViewModel.getRecommendedFriends()
+        showLastSearchedResultsState()
     }
 
     private fun setupUI() {
@@ -185,7 +186,6 @@ class ProfileSearchFragment : BaseNavFragment() {
     }
 
     private fun showNoResultsState() {
-        searchHeader?.visibility = View.VISIBLE
         searchProgressBar?.visibility = View.GONE
         noResultsTV?.visibility = View.VISIBLE
         adapter?.clearSearchResults()
@@ -195,18 +195,14 @@ class ProfileSearchFragment : BaseNavFragment() {
     private fun resetSearchListView() {
         searchTextView.text.clear()
         adapter?.clearSearchResults()
-        if (recommendedProfiles.isNullOrEmpty()) {
-            showLastSearchedResultsState()
-        } else {
+        if (recommendedProfiles.isNullOrEmpty().not()) {
             showRecommendedProfiles()
         }
     }
 
     private fun showRecommendedProfiles() {
         if (adapter?.getIsFreshResultShowing() == false) {
-            searchHeader.visibility = View.VISIBLE
 //            clearRecentSearch.visibility = View.VISIBLE
-            searchHeader?.text = getString(R.string.profiles_you_may_know)
             emptySearchView?.visibility = View.GONE
             searchProgressBar?.visibility = View.GONE
             noResultsTV?.visibility = View.GONE
@@ -248,7 +244,6 @@ class ProfileSearchFragment : BaseNavFragment() {
     }
 
     private fun setupEmptySearchView() {
-        searchHeader?.visibility = View.GONE
 //        clearRecentSearch.visibility = View.GONE
         searchProgressBar?.visibility = View.GONE
         noResultsTV?.visibility = View.GONE
@@ -257,9 +252,7 @@ class ProfileSearchFragment : BaseNavFragment() {
     }
 
     private fun setupSearchResultView() {
-        searchHeader?.visibility = View.VISIBLE
 //        clearRecentSearch.visibility = View.GONE
-        searchHeader?.text = "Top Results"
         emptySearchView?.visibility = View.GONE
         searchProgressBar?.visibility = View.GONE
         noResultsTV?.visibility = View.GONE
@@ -268,9 +261,7 @@ class ProfileSearchFragment : BaseNavFragment() {
 
     private fun setupSavedSearchResultView() {
         if (adapter?.getIsFreshResultShowing() == false) {
-            searchHeader.visibility = View.VISIBLE
 //            clearRecentSearch.visibility = View.VISIBLE
-            searchHeader?.text = "Recent Searches"
             emptySearchView?.visibility = View.GONE
             searchProgressBar?.visibility = View.GONE
             noResultsTV?.visibility = View.GONE
@@ -303,6 +294,10 @@ class ProfileSearchFragment : BaseNavFragment() {
     private val profileActionListener  = object  : RecommendedProfileActionListener {
         override fun followProfile(profile: String, follow: Boolean) {
             sharedViewModel.followClub(profile,follow,requireContext())
+        }
+
+        override fun openViewAllSearches() {
+            findNavController().navigate(R.id.viewAllProfileSearchFragment)
         }
     }
 

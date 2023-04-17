@@ -27,7 +27,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:id="@+id/view_all_tv"
+        android:id="@+id/clear_all_searches"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@id/recent_searches_tv"
         android:text="@string/clear_all"/>

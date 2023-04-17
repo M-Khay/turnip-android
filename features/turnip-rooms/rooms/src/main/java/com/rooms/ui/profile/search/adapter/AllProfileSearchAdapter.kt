@@ -6,8 +6,11 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
 import com.rooms.network.data.profile.Profile
+import com.rooms.ui.zap.adapter.OnItemClickListener
 
-class AllProfileSearchAdapter(val context : Context, val list : List<Profile>) : RecyclerView.Adapter<SearchProfileBaseViewHolder>() {
+class AllProfileSearchAdapter(val context : Context, val list : List<Profile>,
+                              private val clickListener : OnItemClickListener<Profile>?,
+                              private val removeSearchClickListener: OnItemClickListener<Profile>?) : RecyclerView.Adapter<SearchProfileBaseViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SearchProfileBaseViewHolder {
         return   SavedSearchProfileViewHolder(
@@ -24,7 +27,7 @@ class AllProfileSearchAdapter(val context : Context, val list : List<Profile>) :
     }
 
     override fun onBindViewHolder(holder: SearchProfileBaseViewHolder, position: Int) {
-        holder.bind(list[position],null,null)
+        holder.bind(list[position],clickListener,removeSearchClickListener)
     }
 
 }

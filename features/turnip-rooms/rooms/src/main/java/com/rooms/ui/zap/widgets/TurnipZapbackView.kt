@@ -928,27 +928,23 @@ class TurnipZapbackView @JvmOverloads constructor(
             layout.zapBackContainer.addView(emptyTaggedView)
             val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
             emptyTaggedViewLayoutParams.width =
-                ((sprite.options?.dimensions?.x
-                    ?: 1).toFloat() * currentZapView.width).toInt()
+                ((sprite.options?.dimensions?.x).toFloat() * layout.ImageZapBackView.width).toInt()
             emptyTaggedViewLayoutParams.height =
-                ((sprite.options?.dimensions?.y
-                    ?: 1).toDouble() * currentZapView.height).toInt()
+                ((sprite.options?.dimensions?.y).toFloat() * layout.ImageZapBackView.width).toInt()
 
+            emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
 
-//            val xCoordinate =
-//               100
-//            val yCoordinate =
-//               100
             val xCoordinate =
-                (sprite.options?.position?.x
-                    ?: 1).toDouble() * (layout.zapBackContainer.width.toFloat() - (emptyTaggedViewLayoutParams.width).toFloat())
+                ((sprite.options?.position?.x
+                     * (layout.ImageZapBackView.width))
+                        - emptyTaggedViewLayoutParams.width/2)
             val yCoordinate =
-                (sprite.options?.position?.y
-                    ?: 1).toDouble() * (layout.zapBackContainer.height.toFloat() - (emptyTaggedViewLayoutParams.height).toFloat())
+                ((sprite.options?.position?.y
+                        * (layout.ImageZapBackView.height))
+                        - emptyTaggedViewLayoutParams.height/2)
 
             emptyTaggedView.x = xCoordinate.toFloat()
             emptyTaggedView.y = yCoordinate.toFloat()
-            emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
             emptyTaggedView.rotation =
                 (sprite.options?.rotation
                     ?: 0f) * 57.29f

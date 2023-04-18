@@ -148,30 +148,37 @@ class TurnipParentZapView @JvmOverloads constructor(
 
     private fun drawTagsOnZap(sprite: TaggingStickerSprites) {
         val emptyTaggedView = LayoutInflater.from(context).inflate(R.layout.empty_tagged_view, null)
-        this.addView(emptyTaggedView)
+        binding.zapContainer.addView(emptyTaggedView)
         val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
-
         emptyTaggedViewLayoutParams.width =
             ((sprite.options?.dimensions?.x
                 ?: 1).toFloat() * binding.imageOriginalZap.width).toInt()
         emptyTaggedViewLayoutParams.height =
             ((sprite.options?.dimensions?.y
-                ?: 1).toDouble() * binding.imageOriginalZap.height).toInt()
-//        emptyTaggedViewLayoutParams.width =
-//            200
-//        emptyTaggedViewLayoutParams.height =
-//            200
+                ?: 1).toFloat() * binding.imageOriginalZap.height).toInt()
+        emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
 
         val xCoordinate =
-            (sprite.options?.position?.x
-                ?: 1).toDouble() * (this.width.toFloat() - (emptyTaggedViewLayoutParams.width).toFloat())
+            ((sprite.options?.position?.x
+                    * binding.imageOriginalZap.width )
+                    - emptyTaggedViewLayoutParams.width / 2)
         val yCoordinate =
-            (sprite.options?.position?.y
-                ?: 1).toDouble() * (this.height.toFloat() - (emptyTaggedViewLayoutParams.height).toFloat())
+            ((sprite.options?.position?.y
+                    * binding.imageOriginalZap.height )
+                    - emptyTaggedViewLayoutParams.height / 2)
 
-        emptyTaggedView.x = xCoordinate.toFloat()
-        emptyTaggedView.y = yCoordinate.toFloat()
-        emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
+        emptyTaggedView.translationX = xCoordinate.toFloat()
+        emptyTaggedView.translationY = yCoordinate.toFloat()
+////        emptyTaggedView.x = xCoordinate.toFloat()
+////        emptyTaggedView.y = yCoordinate.toFloat()
+//        val left = (xCoordinate - (200 / 2)).toInt()
+//        val right = (xCoordinate + (200 / 2)).toInt()
+//        val top = (yCoordinate - (200 / 2)).toInt()
+//        val bottom = (yCoordinate + (200 / 2)).toInt()
+//        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+////            emptyTaggedView.setLeftTopRightBottom(400, 400, 500, 500)
+
+//        }
 
         emptyTaggedView.rotation =
             (sprite.options?.rotation

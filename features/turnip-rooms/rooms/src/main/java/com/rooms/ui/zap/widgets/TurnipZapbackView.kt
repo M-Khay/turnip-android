@@ -503,6 +503,9 @@ class TurnipZapbackView @JvmOverloads constructor(
                         inflater.inflate(R.layout.fragment_overlap, container, false) as View
                     }
                 }
+
+            setZapBackViewContinerDimension(layout)
+
             when (position) {
                 0 -> {
                     if (zapBackDetails.deleted == false) {
@@ -841,7 +844,6 @@ class TurnipZapbackView @JvmOverloads constructor(
                 }
             }
             container.addView(layout)
-            setZapBackViewContinerDimension(layout)
             return layout
         }
 
@@ -928,23 +930,24 @@ class TurnipZapbackView @JvmOverloads constructor(
             layout.zapBackContainer.addView(emptyTaggedView)
             val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
             emptyTaggedViewLayoutParams.width =
-                ((sprite.options?.dimensions?.x).toFloat() * layout.ImageZapBackView.width).toInt()
+                (sprite.options.dimensions.x
+                     * layout.ImageZapBackView.layoutParams.width).toInt()
             emptyTaggedViewLayoutParams.height =
-                ((sprite.options?.dimensions?.y).toFloat() * layout.ImageZapBackView.width).toInt()
-
+                (sprite.options.dimensions.y
+                    * layout.ImageZapBackView.layoutParams.height).toInt()
             emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
 
             val xCoordinate =
                 ((sprite.options?.position?.x
-                     * (layout.ImageZapBackView.width))
+                     * (layout.ImageZapBackView.layoutParams.width))
                         - emptyTaggedViewLayoutParams.width/2)
             val yCoordinate =
                 ((sprite.options?.position?.y
-                        * (layout.ImageZapBackView.height))
+                        * (layout.ImageZapBackView.layoutParams.height))
                         - emptyTaggedViewLayoutParams.height/2)
 
-            emptyTaggedView.x = xCoordinate.toFloat()
-            emptyTaggedView.y = yCoordinate.toFloat()
+            emptyTaggedView.translationX = xCoordinate.toFloat()
+            emptyTaggedView.translationY = yCoordinate.toFloat()
             emptyTaggedView.rotation =
                 (sprite.options?.rotation
                     ?: 0f) * 57.29f

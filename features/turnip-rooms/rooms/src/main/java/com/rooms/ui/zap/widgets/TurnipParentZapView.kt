@@ -151,10 +151,10 @@ class TurnipParentZapView @JvmOverloads constructor(
         binding.zapContainer.addView(emptyTaggedView)
         val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
         emptyTaggedViewLayoutParams.width =
-            ((sprite.options?.dimensions?.x
+            ((sprite.options.dimensions.x
                 ?: 1).toFloat() * binding.imageOriginalZap.width).toInt()
         emptyTaggedViewLayoutParams.height =
-            ((sprite.options?.dimensions?.y
+            ((sprite.options.dimensions.y
                 ?: 1).toFloat() * binding.imageOriginalZap.height).toInt()
         emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
 
@@ -169,17 +169,6 @@ class TurnipParentZapView @JvmOverloads constructor(
 
         emptyTaggedView.translationX = xCoordinate.toFloat()
         emptyTaggedView.translationY = yCoordinate.toFloat()
-////        emptyTaggedView.x = xCoordinate.toFloat()
-////        emptyTaggedView.y = yCoordinate.toFloat()
-//        val left = (xCoordinate - (200 / 2)).toInt()
-//        val right = (xCoordinate + (200 / 2)).toInt()
-//        val top = (yCoordinate - (200 / 2)).toInt()
-//        val bottom = (yCoordinate + (200 / 2)).toInt()
-//        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-////            emptyTaggedView.setLeftTopRightBottom(400, 400, 500, 500)
-
-//        }
-
         emptyTaggedView.rotation =
             (sprite.options?.rotation
                 ?: 0f) * 57.29f

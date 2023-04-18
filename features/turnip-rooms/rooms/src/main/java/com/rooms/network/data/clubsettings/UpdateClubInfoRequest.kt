@@ -1,9 +1,18 @@
 package com.rooms.network.data.clubsettings
 
 import androidx.annotation.Keep
+import gg.turnip.auth.network.data.Institute
 
 @Keep
-data class UpdateClubInfoRequest(val data : UpdateClubRequestBody)
+data class UpdateClubInfoRequest(val data: UpdateClubRequestBody)
 
 @Keep
-data class UpdateClubRequestBody(val type : String, val name : String, val thumbnailUrl : String?, val private : Boolean?)
+data class UpdateClubRequestBody(
+    val type: String,
+    val name: String? = null,
+    val thumbnailUrl: String? = null,
+    val private: Boolean? = null,
+    val birthDate: Long? = null,
+    val graduationStatus: String? = null,
+    val institute: Institute? = null
+)

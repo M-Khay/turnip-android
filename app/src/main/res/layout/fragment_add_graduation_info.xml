@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/orange"
+    android:background="@color/yellow_2"
     android:fitsSystemWindows="true"
     tools:context=".ui.onBoarding.PhoneNumberSignupFragment">
 
@@ -23,18 +23,18 @@
         android:layout_height="96dp"
         android:layout_marginTop="@dimen/sixteen_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
-        android:src="@drawable/ic_add_graduation_info"
+        android:src="@drawable/ic_books_graduation_info"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/enter_username_title"
-        style="@style/SansHeavy28spDarkPurple"
+        style="@style/SansHeavy28spGreyBlack"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/thirty_six_dp"
-        android:layout_marginTop="@dimen/one_hundred_eight_dp"
+        android:layout_marginTop="@dimen/one_hundred_fifty_two_dp"
         android:layout_marginEnd="@dimen/thirty_six_dp"
         android:gravity="center"
         android:lineHeight="32dp"
@@ -51,25 +51,12 @@
         android:layout_width="160dp"
         android:layout_height="84dp"
         android:layout_marginStart="@dimen/sixteen_dp"
-        android:layout_marginTop="@dimen/ninety_six_dp"
-        android:background="@drawable/selector_background_white_or_transparent_border_grey"
-        android:clickable="true"
-        android:focusable="true"
+        android:layout_marginTop="@dimen/seventy_two_dp"
+        android:background="@drawable/square_box_background_transparent_border_grey"
         app:layout_constraintEnd_toStartOf="@+id/university_container"
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/enter_username_title">
-
-        <ImageView
-            android:id="@+id/graduating_iv"
-            android:layout_width="@dimen/twenty_four_dp"
-            android:layout_height="@dimen/twenty_four_dp"
-            android:src="@drawable/ic_books"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias=".3" />
 
         <TextView
             android:id="@+id/graduating_tv"
@@ -81,7 +68,8 @@
             android:text="@string/studying_at_text"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/graduating_iv" />
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -89,26 +77,13 @@
         android:id="@+id/university_container"
         android:layout_width="160dp"
         android:layout_height="84dp"
-        android:layout_marginTop="@dimen/ninety_six_dp"
+        android:layout_marginTop="@dimen/seventy_two_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
-        android:background="@drawable/selector_background_white_or_transparent_border_grey"
-        android:clickable="false"
-        android:focusable="false"
+        android:background="@drawable/square_box_background_transparent_border_grey"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toEndOf="@+id/graduating_container"
         app:layout_constraintTop_toBottomOf="@id/enter_username_title">
-
-        <ImageView
-            android:id="@+id/graduated_iv"
-            android:layout_width="@dimen/twenty_four_dp"
-            android:layout_height="@dimen/twenty_four_dp"
-            android:src="@drawable/ic_graudation"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias=".3" />
 
         <TextView
             android:id="@+id/graduated_tv"
@@ -120,7 +95,8 @@
             android:text="@string/gruadted_from_text"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/graduated_iv" />
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -166,6 +142,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center"
+            android:id="@+id/instituteName"
             android:text="@string/select_from_list"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintTop_toTopOf="parent"
@@ -179,7 +156,7 @@
         style="@style/RubikSemiBold16spMonoPurple"
         android:layout_width="200dp"
         android:layout_height="40dp"
-        android:layout_marginBottom="@dimen/eighty_eight_dp"
+        android:layout_marginBottom="@dimen/ninety_six_dp"
         android:background="@drawable/selector_continue_button_background_purple_border"
         android:enabled="false"
         android:gravity="center"
@@ -187,12 +164,42 @@
         android:paddingTop="@dimen/eight_dp"
         android:paddingEnd="@dimen/sixty_dp"
         android:paddingBottom="@dimen/eight_dp"
-        android:text="@string/continue_text"
+        android:text="@string/get_started"
         android:textColor="@drawable/selector_continue_button_text_color_purple"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintVertical_bias="1" />
+
+    <ImageView
+        android:id="@+id/graduating_iv"
+        android:layout_width="@dimen/forty_eight_dp"
+        android:layout_marginBottom="-28dp"
+        android:layout_marginStart="-8dp"
+        android:layout_height="@dimen/forty_eight_dp"
+        app:layout_constraintStart_toStartOf="@id/graduating_container"
+        android:src="@drawable/ic_books"
+       app:layout_constraintBottom_toTopOf="@id/graduating_container"/>
+
+    <ImageView
+        android:id="@+id/graduated_iv"
+        android:layout_width="@dimen/forty_eight_dp"
+        android:layout_height="@dimen/forty_eight_dp"
+        android:src="@drawable/ic_graudation"
+        android:layout_marginBottom="-28dp"
+        android:layout_marginEnd="-16dp"
+        app:layout_constraintEnd_toEndOf="@id/university_container"
+        app:layout_constraintBottom_toTopOf="@id/university_container" />
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="96dp"
+        android:layout_height="96dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:rotation="10"
+        android:src="@drawable/ic_pencil_case"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/continue_button" />
+
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

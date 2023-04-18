@@ -167,7 +167,7 @@
         android:paddingTop="@dimen/eight_dp"
         android:paddingEnd="@dimen/sixty_dp"
         android:paddingBottom="@dimen/eight_dp"
-        android:text="@string/get_started"
+        android:text="@string/continue_text"
         android:background="@drawable/selector_continue_button_background_black_border"
         android:textColor="@drawable/selector_continue_button_text_color_black"
         app:layout_constraintBottom_toTopOf="@id/login_flow"
@@ -194,6 +194,7 @@
         android:src="@drawable/ic_barcode"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
+
 
 
     <ProgressBar

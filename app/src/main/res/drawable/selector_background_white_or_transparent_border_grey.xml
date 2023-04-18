@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_enabled="true" android:drawable="@drawable/square_box_background_white_border_grey" />
-    <item  android:state_enabled="false" android:drawable="@drawable/square_box_background_transparent_border_grey"   />
+
+    <item android:drawable="@drawable/square_box_background_white_border_grey" android:state_focused="true" android:state_pressed="true" />
+
+    <item android:drawable="@drawable/square_box_background_white_border_grey" android:state_focused="false" android:state_pressed="true" />
+
+    <item android:drawable="@drawable/square_box_background_white_border_grey" android:state_focused="true" android:state_pressed="false" />
+
+    <item android:drawable="@drawable/square_box_background_transparent_border_grey" android:state_focused="false" android:state_pressed="false" />
 
 </selector>

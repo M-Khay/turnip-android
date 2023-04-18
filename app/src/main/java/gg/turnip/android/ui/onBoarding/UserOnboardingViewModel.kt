@@ -5,7 +5,11 @@ import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.viewModelScope
+import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
+import com.rooms.network.data.clubsettings.UpdateClubRequestBody
+import gg.turnip.auth.network.data.GraduationStatus
+import gg.turnip.auth.network.data.Institute
 import gg.turnip.android.network.ApiClient
 import gg.turnip.android.network.data.onboarding.*
 import gg.turnip.android.util.ApiConstant
@@ -15,15 +19,19 @@ import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
 import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.utils.LiveEvent
+import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.*
 import kotlin.coroutines.CoroutineContext
 
 class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
+
     var verifyingOtp: Boolean = false
 
     private val repository = ApiClient(app)
@@ -56,13 +64,14 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
         MutableLiveData()
     val logoutResponse: LiveData<StatefulResult<ResponseBody>> get() = _logoutResponse
 
-    val uploadImageUrl : LiveData<StatefulResult<GetOverlayUrlResponse>> get() = _uploadImageUrl
-    private val _uploadImageUrl : MutableLiveData<StatefulResult<GetOverlayUrlResponse>> = MutableLiveData()
-    var uploadedImageUrl : String? =null
-    var userselectedImage : Boolean = false
+    val uploadImageUrl: LiveData<StatefulResult<GetOverlayUrlResponse>> get() = _uploadImageUrl
+    private val _uploadImageUrl: MutableLiveData<StatefulResult<GetOverlayUrlResponse>> =
+        MutableLiveData()
+    var uploadedImageUrl: String? = null
+    var userselectedImage: Boolean = false
 
-    val imageUploadResult : LiveData<StatefulResult<Boolean>>get() = _imageUploadResult
-    private val _imageUploadResult : MutableLiveData<StatefulResult<Boolean>> = MutableLiveData()
+    val imageUploadResult: LiveData<StatefulResult<Boolean>> get() = _imageUploadResult
+    private val _imageUploadResult: MutableLiveData<StatefulResult<Boolean>> = MutableLiveData()
 
     private var _enteredOtpValue: String = ""
     val enteredOtpValue: String get() = _enteredOtpValue
@@ -75,6 +84,19 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
 
     private var _selectedProfileImage: String = ""
     val selectedProfileImage: String get() = _selectedProfileImage
+
+    private var _graduationStatus: GraduationStatus? = null
+    val graduationStatus: GraduationStatus? get() = _graduationStatus
+
+    private var _selectedInstitute: Institute? = null
+    val selectedInstitute: Institute? get() = _selectedInstitute
+
+    private var _birthdate: Long = getAverageUserDate().time
+    val birthdate: Long get() = _birthdate
+
+    private val _instituteListResponse: MutableLiveData<StatefulResult<InstitutionListResponse>> =
+        MutableLiveData()
+    val instituteListResponse: LiveData<StatefulResult<InstitutionListResponse>> get() = _instituteListResponse
 
     fun requestOtp(generateOtpRequest: OtpRequest, context: Context) {
         scope.launch(ApiConstant.context) {
@@ -104,7 +126,14 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     }
 
     fun onboardUser(context: Context) {
-        val onboardUserRequest = OnboardUserRequest(enteredProfileName, enteredProfileHandle, selectedProfileImage)
+        val onboardUserRequest = OnboardUserRequest(
+            enteredProfileName,
+            enteredProfileHandle,
+            selectedProfileImage,
+            graduationStatus?.value,
+            selectedInstitute,
+            birthdate
+        )
         scope.launch(ApiConstant.context) {
             StatefulResponseHandler(_onboardUserResponse) {
                 repository.onboardUser(onboardUserRequest)
@@ -122,31 +151,93 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun getProfileImageUploadUrl(context: Context,uploadUrlRequest: GetOverlayUrlRequestBody) {
+    fun getProfileImageUploadUrl(context: Context, uploadUrlRequest: GetOverlayUrlRequestBody) {
         scope.launch(ApiConstant.context) {
             try {
-                val result= StatefulResponseHandler(_uploadImageUrl) {
-                    repository.getUploadUrl(uploadUrlRequest)}.handleResponse(context)
-            }catch (e :Exception){
-                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logExceptionWithMessage(e,"API : /api/v1/streams/thumbnails")
+                val result = StatefulResponseHandler(_uploadImageUrl) {
+                    repository.getUploadUrl(uploadUrlRequest)
+                }.handleResponse(context)
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/streams/thumbnails")
 
             }
         }
     }
-    fun uploadProfileImage(context: Context,profilePicUploadUrl : String?, profilePic: File){
+
+    fun getInstituteList(context: Context, searchText :String){
+        scope.launch(ApiConstant.context) {
+            StatefulResponseHandler(_instituteListResponse) {
+                repository.getInstituteList(searchText)
+            }.handleResponse(context)
+        }
+    }
+
+    //update room info
+    private val _clubDetailsUpdateResponse: MutableLiveData<StatefulResult<ClubDetailsResponse>> =
+        MutableLiveData()
+    val clubDetailsUpdateResponse: LiveData<StatefulResult<ClubDetailsResponse>> get() = _clubDetailsUpdateResponse
+
+
+
+    fun updateClubDetails( context: Context,clubId: String) {
+        scope.launch(gg.turnip.streamer.network.remote.ApiConstant.context) {
+            try {
+                val data =
+                    StatefulResponseHandler(_clubDetailsUpdateResponse) {
+                        repository.addBirthdayAndUniversity(
+                            clubId,
+                            UpdateClubInfoRequest(
+                                UpdateClubRequestBody(
+                                    "Club",
+                                    null,
+                                    null,
+                                    null,
+                                    birthdate,
+                                    graduationStatus?.value,
+                                    selectedInstitute
+                                )
+                            )
+                        )
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("updateRoomDetails", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/clubs/{clubId}")
+
+            }
+        }
+    }
+    fun uploadProfileImage(context: Context, profilePicUploadUrl: String?, profilePic: File) {
         scope.launch(ApiConstant.context) {
             try {
-                ResponseHandler(repository.uploadImage(profilePicUploadUrl?:"",profilePic)).handleResponse(context)?.let {
-                    _imageUploadResult.postValue( Success<Boolean>(data = true, isLoading = false))
+                ResponseHandler(
+                    repository.uploadImage(
+                        profilePicUploadUrl ?: "",
+                        profilePic
+                    )
+                ).handleResponse(context)?.let {
+                    _imageUploadResult.postValue(Success<Boolean>(data = true, isLoading = false))
                 }
-            }catch (e :Exception){
-                _imageUploadResult.postValue(Failed(java.lang.Exception(),"Could not upload image",false))
-                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logExceptionWithMessage(e,"API : /api/v1/streams/thumbnails")
+            } catch (e: Exception) {
+                _imageUploadResult.postValue(
+                    Failed(
+                        java.lang.Exception(),
+                        "Could not upload image",
+                        false
+                    )
+                )
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/streams/thumbnails")
 
             }
         }
     }
-    fun logoutUser(context:Context) {
+
+
+    fun logoutUser(context: Context) {
         scope.launch {
             StatefulResponseHandler(_logoutResponse) {
                 repository.logoutUser()
@@ -176,9 +267,68 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
         _enteredProfileHandle = enteredUserHandle
     }
 
-    fun setSelectedProfileImage(selectedProfileImage : String) {
-       val trimmedProfilePicUrl =  selectedProfileImage?.split("?")?.get(0)
+    fun setSelectedProfileImage(selectedProfileImage: String) {
+        val trimmedProfilePicUrl = selectedProfileImage?.split("?")?.get(0)
         _selectedProfileImage = trimmedProfilePicUrl
+    }
+
+    fun getUserSelectedProfileImage(): String {
+        return selectedProfileImage
+    }
+
+    fun setSelectedGraduationStatus(status: GraduationStatus) {
+        _graduationStatus = status
+    }
+
+    fun getSelectedGraduationStatus(): GraduationStatus? {
+        return graduationStatus
+    }
+
+    fun setSelectedInstituteName(instituteName: Institute) {18
+        _selectedInstitute = instituteName
+    }
+
+    fun getSelectedInstituteName() = selectedInstitute
+
+    fun setBirthdate(birthdate: String) {
+        val format = "dd MMM yyyy, hh:mm a"
+        val b = "$birthdate, 12:30 AM"
+        _birthdate = SimpleDateFormat(format).parse(b)?.time?:0L
+    }
+    fun setBirthdate(epochBirthdate: Long) {
+        _birthdate = epochBirthdate
+    }
+
+    fun getBirthdateInDateFormat():Date{
+        val date = Date((_birthdate/ 1000) * 1000L)
+//        val birthdate = SimpleDateFormat("dd MMM yyyy HH:mm").format(d)
+        return date
+    }
+
+    fun getBirthdateInEpochFormat():Long{
+       return birthdate
+    }
+
+
+    fun getMinimumYearDate(): Date {
+        val cal = Calendar.getInstance()
+        cal.time = Date() //current date
+        cal.add(Calendar.YEAR, -100)
+        return cal.time
+    }
+
+    fun getMaximumYearDate(): Date {
+        val cal = Calendar.getInstance()
+        cal.time = Date() //current date
+        cal.add(Calendar.YEAR, -13)
+        return cal.time
+    }
+
+    fun getAverageUserDate():Date{
+        val cal = Calendar.getInstance()
+        cal.time = Date() //current date
+        cal.add(Calendar.YEAR, -23)
+        return cal.time
     }
 
 

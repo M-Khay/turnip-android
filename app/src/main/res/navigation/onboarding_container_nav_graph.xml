@@ -29,15 +29,8 @@
             app:argType="string"
             android:defaultValue=""
             app:nullable="true"/>
-        <action
-            android:id="@+id/action_phoneNumberSignupFragment_to_enterUserHandleFragment"
-            app:destination="@id/enterUserHandleFragment" />
-        <action
-            android:id="@+id/action_phoneNumberSignupFragment_to_addProfilePictureFragment"
-            app:destination="@id/addProfilePictureFragment" />
-        <action
-            android:id="@+id/action_phoneNumberSignupFragment_to_syncContactListFragment"
-            app:destination="@id/syncContactListFragment" />
+
+
     </fragment>
     <fragment
         android:id="@+id/enterOtpFragment"
@@ -80,11 +73,9 @@
         android:name="gg.turnip.android.ui.onBoarding.AddProfilePictureFragment"
         android:label="AddProfilePictureFragment" >
         <action
-            android:id="@+id/action_addProfilePictureFragment_to_syncContactListFragment"
-            app:destination="@id/syncContactListFragment" />
-        <action
-            android:id="@+id/action_addProfilePictureFragment_to_addGraduationInfoFragment"
-            app:destination="@id/addGraduationInfoFragment" />
+            android:id="@+id/action_addProfilePictureFragment_to_addBirthdayFragment"
+            app:destination="@id/addBirthdayFragment" />
+
     </fragment>
     <fragment
         android:id="@+id/syncContactListFragment"
@@ -102,14 +93,14 @@
         android:id="@+id/addGraduationInfoFragment"
         android:name="gg.turnip.android.ui.onBoarding.AddGraduationInfoFragment"
         android:label="fragment_add_graduation_info"
-        tools:layout="@layout/fragment_add_graduation_info" >
-        <action
-            android:id="@+id/action_addGraduationInfoFragment_to_addBirthdayFragment"
-            app:destination="@id/addBirthdayFragment" />
-    </fragment>
+        tools:layout="@layout/fragment_add_graduation_info" />
     <fragment
         android:id="@+id/addBirthdayFragment"
         android:name="gg.turnip.android.ui.onBoarding.followrecommendation.AddBirthdayFragment"
         android:label="fragment_add_birthday"
-        tools:layout="@layout/fragment_add_birthday" />
+        tools:layout="@layout/fragment_add_birthday" >
+        <action
+            android:id="@+id/action_addBirthdayFragment_to_addGraduationInfoFragment"
+            app:destination="@id/addGraduationInfoFragment" />
+    </fragment>
 </navigation>

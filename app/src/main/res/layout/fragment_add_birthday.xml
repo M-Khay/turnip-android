@@ -19,25 +19,24 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/add_birthday_iv"
         android:layout_width="144dp"
         android:layout_height="144dp"
         android:layout_marginTop="-8dp"
         android:rotation="20"
-        android:id="@+id/add_birthday_iv"
         android:src="@drawable/ic_add_birthday"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <androidx.appcompat.widget.AppCompatImageView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/eight_dp"
-        android:translationY="-16dp"
-
         android:id="@+id/add_profile_picture_backgorund_2"
-        android:src="@drawable/add_profile_picture_background_image_2"
+        android:layout_width="@dimen/eighty_eight_dp"
+        android:layout_height="@dimen/eighty_eight_dp"
+        android:layout_marginTop="@dimen/eight_dp"
+        android:src="@drawable/ic_birthday_ballons"
+        android:translationY="-16dp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/selected_birth_date" />
+        app:layout_constraintTop_toBottomOf="@id/add_profile_picture_heading" />
 
 
     <androidx.appcompat.widget.AppCompatTextView
@@ -45,9 +44,9 @@
         style="@style/SansHeavy28spTurnipWhite"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/twenty_eight_dp"
+        android:layout_marginStart="@dimen/fifty_six_dp"
         android:layout_marginTop="@dimen/ninety_six_dp"
-        android:layout_marginEnd="@dimen/twenty_eight_dp"
+        android:layout_marginEnd="@dimen/fifty_six_dp"
         android:gravity="center"
         android:text="@string/when_is_your_birthday_text"
         app:layout_constraintEnd_toEndOf="parent"
@@ -56,44 +55,42 @@
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/selected_birth_date"
+        style="@style/SansHeavy36spTurnipWhite"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/twenty_four_dp"
-        android:layout_marginTop="@dimen/forty_eight_dp"
+        android:layout_marginTop="@dimen/ninety_six_dp"
         android:layout_marginEnd="@dimen/twenty_four_dp"
-        style="@style/SansHeavy28spTurnipWhite"
         android:gravity="center"
         android:minLines="2"
-        tools:text="12th Dec 2021"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/add_profile_picture_heading" />
+        app:layout_constraintTop_toBottomOf="@id/add_profile_picture_heading"
+        tools:text="12th Dec 2021" />
 
 
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/ic_random_birthday_iv"
-        android:layout_width="120dp"
-        android:layout_height="120dp"
-        android:layout_marginTop="@dimen/forty_eight_dp"
-        android:background="@drawable/background_circular_white"
-        android:padding="@dimen/four_dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/selected_birth_date" />
-
+    <!--    <androidx.appcompat.widget.AppCompatImageView-->
+    <!--        android:id="@+id/ic_random_birthday_iv"-->
+    <!--        android:layout_width="120dp"-->
+    <!--        android:layout_height="120dp"-->
+    <!--        android:layout_marginTop="@dimen/forty_eight_dp"-->
+    <!--        android:background="@drawable/background_circular_white"-->
+    <!--        android:padding="@dimen/four_dp"-->
+    <!--        app:layout_constraintEnd_toEndOf="parent"-->
+    <!--        app:layout_constraintStart_toStartOf="parent"-->
+    <!--        app:layout_constraintTop_toBottomOf="@id/selected_birth_date" />-->
 
 
     <DatePicker
         android:id="@+id/date_time_picker"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="@dimen/seventy_eight_dp"
-        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginTop="@dimen/ninety_six_dp"
         android:calendarViewShown="false"
-        app:layout_constraintTop_toBottomOf="@+id/ic_random_birthday_iv"
-        android:datePickerMode="spinner"/>
-
+        android:datePickerMode="spinner"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/selected_birth_date" />
 
 
     <androidx.appcompat.widget.AppCompatTextView
@@ -101,28 +98,28 @@
         style="@style/SpaceBold16spGrayDarkest"
         android:layout_width="wrap_content"
         android:layout_height="40dp"
-        android:gravity="center"
-        android:layout_marginTop="@dimen/forty_eight_dp"
         android:layout_marginBottom="@dimen/sixteen_dp"
+        android:background="@drawable/selector_continue_button_background_black_border"
         android:enabled="false"
+        android:gravity="center"
         android:paddingStart="@dimen/sixty_dp"
         android:paddingTop="@dimen/eight_dp"
         android:paddingEnd="@dimen/sixty_dp"
         android:paddingBottom="@dimen/eight_dp"
-        android:text="@string/get_started"
-        android:background="@drawable/selector_continue_button_background_black_border"
+        android:text="@string/continue_text"
         android:textColor="@drawable/selector_continue_button_text_color_black"
-        app:layout_constraintTop_toBottomOf="@id/date_time_picker"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/date_time_picker" />
 
 
     <ProgressBar
         android:id="@+id/progressBar"
         android:layout_width="wrap_content"
-        android:visibility="gone"
         android:layout_height="wrap_content"
         android:indeterminateTint="@color/turnipWhite"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

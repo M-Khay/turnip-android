@@ -91,6 +91,28 @@ object UserUtil {
         Prefs.putBoolean(Constants.SHOULD_SHOW_RECOMMENDATION + clubId, value)
     }
 
+    fun shouldShowEnterBirthdayPage(clubId: String): Boolean {
+        return Prefs.getBoolean(
+            Constants.SHOULD_SHOW_BIRTHDATE_PAGE + clubId, false
+        )
+    }
+
+
+    fun setShouldShowBirthdayPage( clubId: String,value: Boolean ) {
+        Prefs.putBoolean(Constants.SHOULD_SHOW_BIRTHDATE_PAGE + clubId, value)
+    }
+
+    fun shouldShowEnterInstitutePage(): Boolean {
+        return Prefs.getBoolean(
+            Constants.SHOULD_SHOW_ADD_INSTITUTE_PAGE , false
+        )
+    }
+
+
+    fun setShouldShowEnterInstitutePage(value: Boolean ) {
+        Prefs.putBoolean(Constants.SHOULD_SHOW_ADD_INSTITUTE_PAGE , value)
+    }
+
 
     @Keep
     enum class ContactListSharingPreference(val value: String) {

@@ -84,7 +84,7 @@ class AddProfilePictureFragment : Fragment() {
                     .transform(CircleCrop())
                     .into(selected_profile_picture)
                 userOnboardingViewModel.userselectedImage = true
-                findNavController().navigate(R.id.action_addProfilePictureFragment_to_addGraduationInfoFragment)
+                findNavController().navigate(R.id.action_addProfilePictureFragment_to_addBirthdayFragment)
             }
         }
 
@@ -114,7 +114,8 @@ class AddProfilePictureFragment : Fragment() {
         continue_button.setOnClickListener(object : TurnipSingleClickListener() {
             override fun performClick(v: View?) {
                 continue_button.isEnabled = false
-                findNavController().navigate(R.id.action_addProfilePictureFragment_to_addGraduationInfoFragment)
+                OnboardingUtils.saveUserAddedProfilePic(userOnboardingViewModel.getUserSelectedProfileImage())
+                findNavController().navigate(R.id.action_addProfilePictureFragment_to_addBirthdayFragment)
 //                userOnboardingViewModel.onboardUser(requireContext())
             }
         })
@@ -132,22 +133,6 @@ class AddProfilePictureFragment : Fragment() {
     }
 
     private fun wireObservers() {
-        userOnboardingViewModel.onboardUserResponse.observe(viewLifecycleOwner) {
-            when (it) {
-                is Success<OnboardUserResponse> -> {
-                    AuthUtils.saveAccessToken(it.data.data.accessToken)
-                    OnboardingUtils.saveUserOnboardedState(it.data.data.onboarded)
-                    startActivity(HomeActivity.getIntent(requireActivity()))
-                    requireActivity().finish()
-                }
-                is Loading -> {
-                    continue_button.isEnabled = true
-                }
-                is Failed -> {
-                    continue_button.isEnabled = true
-                }
-            }
-        }
 
         userOnboardingViewModel.uploadImageUrl.observe(viewLifecycleOwner) {
             when (it) {

@@ -53,6 +53,16 @@ class FollowRequestAdapter (val context: Context, var list : MutableList<FollowR
             notifyItemRemoved(index)
         }
     }
+
+    fun unFollowConfirmed(profileId: String) {
+        val index = list.indexOfFirst { it.followerProfileId == profileId}
+        if (index > -1 ) {
+            val item = list[index]
+            item.myFollowState = FollowState.NOT_FOLLOWING.state
+            list[index] = item
+            notifyItemChanged(index)
+        }
+    }
 }
 
 class FollowRequestVH(
@@ -95,10 +105,12 @@ class FollowRequestVH(
                     data.profileFollowState = FollowState.FOLLOWING.state
                 } else if (data.myFollowState == FollowState.REQUESTED.state ) {
                     data.myFollowState = FollowState.NOT_FOLLOWING.state
-                    itemClickListener.followUser(data.followerProfileId, false)
+                    itemClickListener.unFollowUser(data.followerProfileId, data.followerProfilePic, false)
+                } else if (data.myFollowState == FollowState.FOLLOWING.state) {
+                    itemClickListener.unFollowUser(data.followerProfileId, data.followerProfilePic, true)
                 } else if (data.myFollowState != FollowState.FOLLOWING.state) {
                     data.myFollowState = FollowState.REQUESTED.state
-                    itemClickListener.followUser(data.followerProfileId,true)
+                    itemClickListener.followUser(data.followerProfileId)
                 }
                 updateFollowButton(data, followBtn)
             }

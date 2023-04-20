@@ -37,33 +37,6 @@ import java.util.*
 
 object Config {
 
-    fun createBg(
-        bgColor: Int,
-        borderColor: Int,
-        stroke: Int,
-        radius: Float
-    ): GradientDrawable {
-        val shape = GradientDrawable()
-        shape.shape = GradientDrawable.RECTANGLE
-        shape.cornerRadii =
-            floatArrayOf(radius, radius, radius, radius, radius, radius, radius, radius)
-        shape.setColor(bgColor)
-        shape.setStroke(stroke, borderColor)
-        return shape
-    }
-
-    fun createBg(
-        bgColor: String,
-        radius: FloatArray
-    ): GradientDrawable {
-        val shape = GradientDrawable()
-        shape.shape = GradientDrawable.RECTANGLE
-        shape.cornerRadii =
-            radius
-        shape.setColor(Color.parseColor(bgColor))
-        return shape
-    }
-
     fun showToast(message: String, context: Context) {
         GlobalScope.launch(Dispatchers.Main) {
             Toast.makeText(context, message, Toast.LENGTH_LONG).show()
@@ -190,37 +163,6 @@ object Config {
         return ""
     }
 
-    fun getVersionAndBuildNumber(activity: Context): Pair<String, String> {
-
-        try {
-            val pInfo: PackageInfo = activity.packageManager.getPackageInfo(activity.packageName, 0)
-            return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                Pair(pInfo.versionName.toString(), pInfo.longVersionCode.toString())
-            } else {
-                Pair(pInfo.versionName.toString(), pInfo.versionCode.toString())
-            }
-        } catch (e: PackageManager.NameNotFoundException) {
-            e.printStackTrace()
-        }
-        return Pair("", "")
-    }
-
-    fun getUniqueDeviceId(context: Context): String =  Settings.Secure.getString(
-        context.contentResolver,
-        Settings.Secure.ANDROID_ID
-    )
-
-
-    fun getDeviceLocale(): String{
-        return "${Locale.getDefault().language}-${Locale.getDefault().country}"
-    }
-
-    fun colorFromReference(context: Context, attr: Int): Int {
-        val typedValue = TypedValue()
-        val theme: Theme = context.theme
-        theme.resolveAttribute(attr, typedValue, true)
-        return typedValue.data
-    }
 
     fun getBitmapFromDrawable(drawable: Drawable): Bitmap {
         val bmp = Bitmap.createBitmap(

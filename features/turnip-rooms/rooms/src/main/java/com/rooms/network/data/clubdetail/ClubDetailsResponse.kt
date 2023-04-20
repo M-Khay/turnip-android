@@ -49,7 +49,7 @@ data class ClubDetails(
 
 @Keep
 @Parcelize
-data class Details(val description: String?,val coverImageUrl : String?): Parcelable,Serializable
+data class Details(var description: String?,val coverImageUrl : String?): Parcelable,Serializable
 
 @Keep
 @Parcelize

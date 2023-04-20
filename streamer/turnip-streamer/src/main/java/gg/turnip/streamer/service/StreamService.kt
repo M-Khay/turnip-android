@@ -18,6 +18,7 @@ import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
 import com.facebook.appevents.AppEventsConstants
+import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
@@ -42,7 +43,7 @@ import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_OVERLAY
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_QUALITY
 import gg.turnip.streamer.StreamerNavHostFragment.Companion.STREAM_TIMER
 import gg.turnip.streamer.camera.TurnipCameraManager
-import gg.turnip.streamer.camera.ui.AutoFitTextureView
+import com.turnipstyle.customview.AutoFitTextureView
 import gg.turnip.streamer.donation.DonationEffect
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.network.data.*
@@ -58,7 +59,6 @@ import gg.turnip.streamer.ui.overlay.expanded.bitrateSlider.DEFAULT_SELECTED_BIT
 import gg.turnip.streamer.ui.restart.StreamerRestartActivity
 import gg.turnip.streamer.ui.streamSetup.streamView.InfoBarBitmapPool
 import gg.turnip.streamer.utils.*
-import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Constants.Analytics.END_SCREEN_RECORDER
 import gg.turnip.streamer.utils.Constants.Analytics.END_STREAM_DIALOG
 import gg.turnip.streamer.utils.Constants.Analytics.Property.REASON
@@ -660,7 +660,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
     private fun updateServerRecordingStarted( dimension: ScreenCaptureManager.ProjectionDimensions, bitrate: Int, fps: Int) {
         coroutineScope.launch(ApiConstant.context) {
             try {
-                val versionDetails = Config.getVersionAndBuildNumber(applicationContext)
+                val versionDetails = getVersionAndBuildNumber(applicationContext)
                 val data = ResponseHandler(repository.createRecording(CreateRecordingRequest(
                     CreateRecordingRequestData(
                         Video(

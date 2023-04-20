@@ -11,14 +11,13 @@ import android.hardware.camera2.*
 import android.media.MediaRecorder
 import android.os.Handler
 import android.os.HandlerThread
-import android.os.Looper
 import gg.turnip.streamer.utils.Log
 import android.util.Size
 import android.view.Surface
 import android.view.TextureView
 import android.view.WindowManager
 import androidx.annotation.RequiresPermission
-import gg.turnip.streamer.camera.ui.AutoFitTextureView
+import com.turnipstyle.customview.AutoFitTextureView
 import gg.turnip.streamer.camera.ui.CompareSizesByArea
 import gg.turnip.streamer.utils.PermissionHelper
 import java.util.*

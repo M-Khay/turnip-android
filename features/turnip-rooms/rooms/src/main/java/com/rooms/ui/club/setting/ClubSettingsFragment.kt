@@ -3,18 +3,17 @@ package com.rooms.ui.club.setting
 import android.Manifest
 import android.os.Build
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.util.Log
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CompoundButton
 import android.widget.ImageView
-import android.widget.RadioGroup
-import android.widget.RadioGroup.OnCheckedChangeListener
-import android.widget.Toast
-import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
@@ -25,13 +24,15 @@ import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.clubdetail.Details
+import com.rooms.network.data.clubsettings.ClubDescription
 import com.rooms.network.data.roomList.Room
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.club.ClubDetailsViewModel
 import com.rooms.ui.room.bottomsheet.SwitchToPublicBottomSheet
-import com.rooms.ui.widget.bannerView.TurnipBannerView
 import com.rooms.ui.settings.RoomSettingsFragment
+import com.rooms.ui.widget.bannerView.TurnipBannerView
 import com.rooms.util.RoomCommonUtil
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.util.AuthPrefsUtil
@@ -47,7 +48,7 @@ import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_club_settings.*
 import java.io.File
-import java.util.*
+
 
 class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.CreateNewRoomListener {
 
@@ -58,6 +59,7 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private var newClubImageUrl :String?= null
 
     var selectedImage: Image? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         imagePickerLauncher = registerImagePicker {
@@ -84,10 +86,9 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
         if (data is Success) {
             clubDetails = data.data.peekContent().data
-            onClubDataUpdated()
         }
 
-        initView()
+        initView(view)
         wireObservers()
         initListeners()
         val turnipBannerView =  iv_club_cover
@@ -96,11 +97,10 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             TurnipBannerView.BannerViewData(clubDetails?.details?.coverImageUrl),
             TurnipBannerView.UploadBannerRequestData("image/jpeg",5000,"clubCover",null,clubDetails?._id),turnipBannerViewCallback)
 
-
     }
 
-    private fun initView() {
-            if(clubDetails?.details?.coverImageUrl == null){
+    private fun initView(view: View) {
+            if(clubDetails?.details?.coverImageUrl.isNullOrEmpty()){
                 tvEditBanner.visibility = View.GONE
                 remove_banner.visibility = View.GONE
             }
@@ -111,8 +111,7 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun initListeners() {
         back_icon.setOnClickListener {
-            progress_bar.visibility = View.VISIBLE
-            updateClubDetailsAndGoBack()
+            findNavController().popBackStack()
         }
 
         club_image.setOnClickListener {
@@ -127,7 +126,6 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             iv_club_cover.onBannerImageClicked()
         }
 
-        private_club_switch.setOnCheckedChangeListener(checkedChangeListener)
     }
 
     private val checkedChangeListener = CompoundButton.OnCheckedChangeListener { _, isChecked ->
@@ -135,6 +133,7 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 onPublicProfileChecked()
             } else {
                 updatePrivateDesc(true)
+                updateClubDetails()
             }
         }
 
@@ -151,11 +150,13 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         private_club_desc.text = getString(if (enabled) R.string.private_club_desc else R.string.public_club_desc)
     }
 
-    private fun updateClubDetailsAndGoBack() {
-       val clubName =  club_name.text
+    private fun updateClubDetails() {
+        val clubName =  club_name.text
         clubName?.let { clubName ->
             clubDetails?.let {
-                clubSettingViewModel.updateClubDetails(it._id, requireContext(), clubName.toString(), newClubImageUrl?.split("?")?.get(0), private_club_switch.isChecked)
+                clubSettingViewModel.updateClubDetails(it._id, requireContext(), clubName.toString(), newClubImageUrl?.split("?")?.get(0),
+                    private_club_switch.isChecked, ClubDescription(club_desc.text.toString())
+                )
             }
         }
     }
@@ -210,13 +211,13 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
         clubSettingViewModel.imageUploadResult.observe(viewLifecycleOwner){
             if(it){
-                newClubImageUrl= clubSettingViewModel.uploadImageUrl.value?.data?.uploadUrl
                 Glide.with(requireContext()).load(newClubImageUrl?.split("?")?.get(0))
                     .fitCenter()
                     .error(gg.turnip.streamer.R.drawable.ic_turnip_icon_rounded)
                     .transform(CenterCrop(), RoundedCorners(72))
                     .placeholder(gg.turnip.streamer.R.drawable.ic_turnip_icon_rounded)
                     .into(club_image as ImageView)
+                updateClubDetails()
             }
         }
         viewModel.clubDetails.observe(
@@ -248,13 +249,11 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                         state.data.data.thumbnailUrl,
                         state.data.data.clubToken
                     )
-                    findNavController().popBackStack()
                 }
                 is Loading -> {
                     Log.d(RoomSettingsFragment.TAG, "club delete Loading ")
                 }
                 is Failed -> {
-                    progress_bar.visibility = View.GONE
                     Log.d(RoomSettingsFragment.TAG, "club delete api failed")
                 }
             }
@@ -288,13 +287,49 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun onClubDataUpdated() {
             clubDetails?.let {
-                club_name.text = it.name
                 Glide.with(this).load(it.thumbnailUrl)
                     .transform(CircleCrop())
                     .into(club_image)
                 private_club_switch.isChecked = it.private
                 updatePrivateDesc(it.private)
+                club_desc.setText(it.details?.description)
+
+                club_name.onFocusChangeListener = focusChangeListener
+                club_desc.onFocusChangeListener = focusChangeListener
+
+                club_name.addTextChangedListener(object : TextWatcher {
+                    override fun beforeTextChanged(
+                        s: CharSequence?,
+                        start: Int,
+                        count: Int,
+                        after: Int
+                    ) {
+                    }
+
+                    override fun onTextChanged(
+                        s: CharSequence?,
+                        start: Int,
+                        before: Int,
+                        count: Int
+                    ) {
+                        s?.let {
+                            tv_club_name_length.text = "${it.length}/30"
+                        }
+                    }
+
+                    override fun afterTextChanged(s: Editable?) {
+                    }
+
+                })
+                club_name.text = it.name
+                private_club_switch.setOnCheckedChangeListener(checkedChangeListener)
             }
+    }
+
+    private val focusChangeListener = View.OnFocusChangeListener { v, hasFocus ->
+        if (hasFocus.not()) {
+            updateClubDetails()
+        }
     }
 
     override fun onNewRoomCreated(room: Room) {
@@ -320,6 +355,7 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         private_club_switch.isChecked = false
         updatePrivateDesc(false)
         private_club_switch.setOnCheckedChangeListener(checkedChangeListener)
+        updateClubDetails()
     }
 
 }

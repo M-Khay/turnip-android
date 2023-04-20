@@ -33,10 +33,10 @@ import com.rooms.util.AudioRoomCommonUtils.dpToPixel
 import gg.turnip.auth.util.AuthPrefsUtil
 
 import com.turnipstyle.UiUtil
+import com.turnipstyle.UiUtil.dpToPx
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.RandomUtils.dpToPx
 import kotlinx.android.synthetic.main.fragment_chat_room_with_club_item.view.*
 import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.live
 import kotlinx.android.synthetic.main.fragment_room_list_header_item.view.*

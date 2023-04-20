@@ -101,7 +101,7 @@ class RoomSettingsFragment : Fragment() {
     }
 
     private fun initViews() {
-        if(args.roomInfo?.details?.coverImageUrl == null){
+        if(args.roomInfo.details?.coverImageUrl.isNullOrEmpty()){
             tvEditBanner.visibility = View.GONE
             remove_banner.visibility = View.GONE
         }

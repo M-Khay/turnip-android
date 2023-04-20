@@ -84,7 +84,7 @@ class TurnipBannerView : LinearLayout {
             // only if no image has been selected using this view, or when there is not cover image already present,
             // only then clicking this view should start uploading a new cover image,
             // otherwise use Edit button flow and directly call onBannerImageClicked
-            if (selectedImage == null && bannerViewData?.coverImageUrl == null)
+            if (selectedImage == null && bannerViewData?.coverImageUrl.isNullOrEmpty())
                 onBannerImageClicked()
         }
 
@@ -324,7 +324,7 @@ class TurnipBannerView : LinearLayout {
                 it, context, UpdateClubBannerRequest(
                     UpdateClubBannerDetails(
                         details =
-                        UpdateClubBannerRequestBody(coverImageUrl = null)
+                        UpdateClubBannerRequestBody(coverImageUrl = "")
                     )
                 )
             )
@@ -335,7 +335,7 @@ class TurnipBannerView : LinearLayout {
                 context,
                 UpdateRoomBannerRequest(
                     UpdateRoomBannerDetails(
-                        details = UpdateRoomBannerRequestBody(coverImageUrl = null)
+                        details = UpdateRoomBannerRequestBody(coverImageUrl = "")
                     )
                 )
             )

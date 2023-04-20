@@ -20,8 +20,8 @@ import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.notificaton.*
 import com.rooms.ui.main.BaseViewHolder
 import com.turnipstyle.UiUtil
+import com.turnipstyle.UiUtil.dpToPx
 import com.turnipstyle.UiUtil.setHTMLToTextView
-import gg.turnip.streamer.utils.RandomUtils.dpToPx
 import kotlinx.android.synthetic.main.item_follow_notification.view.*
 import kotlinx.android.synthetic.main.item_follow_request_group.view.*
 import kotlinx.android.synthetic.main.item_follow_request_group.view.user_image
@@ -94,6 +94,16 @@ class InAppNotificationsAdapter(val context: Context, var list : MutableList<Not
             list.add(NotificationListItem(NotificationItemType.FOLLOW_REQUEST,it))
         }
         notifyDataSetChanged()
+    }
+
+    fun onUnfollowConfirmed(profileId: String) {
+        val index = list.indexOfFirst { (it.itemType == NotificationItemType.FOLLOW_REQUEST || it.itemType == NotificationItemType.FOLLOW_ITEM) && (it.data as? InAppNotificationItem)?.profileList?.get(0)?.profileId == profileId}
+        if (index > -1 ) {
+            val item = list[index].data as InAppNotificationItem
+            item.profileList[0].myFollowState = FollowState.NOT_FOLLOWING.state
+            list[index].data = item
+            notifyItemChanged(index)
+        }
     }
 }
 
@@ -267,15 +277,14 @@ class FollowNotificationViewHolder(
                     profile.accepted = true
                     itemClickListener.confirmFollowRequest(profile.profileId)
                 } else if (profile.myFollowState == FollowState.FOLLOWING.state || profile.myFollowState == FollowState.REQUESTED.state) {
-                    profile.myFollowState = FollowState.NOT_FOLLOWING.state
-                    itemClickListener.followUser(profile.profileId, false)
+                    itemClickListener.unFollowUser(profile.profileId,profile.profilePic,profile.myFollowState == FollowState.FOLLOWING.state)
                 } else if (profile.myFollowState == FollowState.NOT_FOLLOWING.state) {
                     if(profile.private) {
                         profile.myFollowState = FollowState.REQUESTED.state
                     } else {
                         profile.myFollowState = FollowState.FOLLOWING.state
                     }
-                    itemClickListener.followUser(profile.profileId, true)
+                    itemClickListener.followUser(profile.profileId)
                 }
                 updateFollowButton( followBtn, profile, isFollowRequest)
             }
@@ -370,10 +379,11 @@ class FollowRequestGroupViewHolder(
 interface OnNotificationClickListener {
     fun openProfile(id : String)
     fun openZap(zapId : String)
-    fun followUser(id : String, follow : Boolean)
+    fun followUser(id : String)
     fun confirmFollowRequest(profileId: String)
     fun deleteFollowRequest(profileId: String)
     fun launchFollowRequestPage()
+    fun unFollowUser(profileId: String, profilePic: String, needConfirmation : Boolean)
 }
 
 const val TAG = "InAppAdapter"

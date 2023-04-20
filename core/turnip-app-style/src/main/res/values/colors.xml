@@ -87,6 +87,7 @@
 
     <color name="yellow_amount">#EBD182</color>
     <color name="turnip_orange">#ff4f4f</color>
+    <color name="light_purple">#7D72FA</color>
 
     <color name="turnip_danger">#E75656</color>
     <color name="turnipDarthVaderDark">#11151A</color>
@@ -98,6 +99,8 @@
     <color name="turnip_yellow">#FCDF70</color>
     <color name="gradient_end_blue">#7D72FA</color>
     <color name="purple">#9b70ff</color>
+    <color name="orange">#FFA03F</color>
+    <color name="yellow_2">#FFCB46</color>
 
 
     <color name="title_gradient_end_lightgreen">#8de3ec</color>

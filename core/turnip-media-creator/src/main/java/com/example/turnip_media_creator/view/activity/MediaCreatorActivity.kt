@@ -13,6 +13,7 @@ import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
 import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.AssetUtil.configureOverlay
+import com.example.turnip_media_creator.view.SmartLinkTextSticker0
 import com.example.turnip_media_creator.view.fragment.TurnipCustomStickersFragment
 import com.example.turnip_media_creator.view.getFilterPackWithoutFolders
 import com.example.turnip_media_creator.view.getFonts
@@ -29,6 +30,9 @@ import ly.img.android.pesdk.backend.model.EditorSDKResult
 import ly.img.android.pesdk.backend.model.state.CameraSettings
 import ly.img.android.pesdk.backend.model.state.LoadSettings
 import ly.img.android.pesdk.backend.model.config.CropAspectAsset
+import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
+import ly.img.android.pesdk.backend.model.config.MultiImageStickerAsset
+import ly.img.android.pesdk.backend.model.constant.OutputMode
 import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
 import ly.img.android.pesdk.ui.activity.CameraPreviewBuilder
 import ly.img.android.pesdk.ui.activity.PhotoEditorBuilder
@@ -86,6 +90,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             }
             .configure<PhotoEditorSaveSettings> {
                 it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
+
             }
             .configure<UiConfigFilter> {
                 it.setFilterList(getFilterPackWithoutFolders())
@@ -125,6 +130,17 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                     ImageSource.create(R.drawable.sticker_icon)
                 )
             )
+//            // Add the asset for our custom smart sticker to the AssetConfig
+//            settings.config.addAsset(
+//                MultiImageStickerAsset(
+//                    id = "imgly_smart_sticker_custom_text", stickerAssets = arrayListOf(
+//                        ImageStickerAsset(
+//                            "imgly_smart_sticker_custom_text_0",
+//                            ImageSource.create(SmartLinkTextSticker0::class.java)
+//                        ),
+//                    )
+//                )
+//            )
 //
 //            it.optionList.set(it.optionList.filter { item ->
 //                item.id == StickerOptionToolPanel.OPTION_REPLACE

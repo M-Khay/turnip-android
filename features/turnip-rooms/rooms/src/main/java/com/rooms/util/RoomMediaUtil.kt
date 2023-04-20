@@ -186,7 +186,7 @@ object RoomMediaUtil {
     }
 
 
-    private fun getRealPathFromUri(contentUri: Uri, activity: Context): String? {
+    fun getRealPathFromUri(contentUri: Uri, activity: Context): String? {
         var cursor: Cursor? = null
         try {
             val proj = arrayOf(MediaStore.Images.Media.DATA)

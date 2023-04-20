@@ -32,6 +32,7 @@ import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
 import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.AssetUtil.configureOverlay
+import com.example.turnip_media_creator.view.SmartLinkTextSticker0
 import com.example.turnip_media_creator.view.fragment.TurnipCustomStickersFragment
 import com.example.turnip_media_creator.view.getFilterPackWithoutFolders
 import com.example.turnip_media_creator.view.getFonts
@@ -49,6 +50,10 @@ import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.layer.TextGlLayer
 import ly.img.android.pesdk.backend.model.EditorSDKResult
 import ly.img.android.pesdk.backend.model.state.LoadSettings
+import ly.img.android.pesdk.backend.model.config.CropAspectAsset
+import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
+import ly.img.android.pesdk.backend.model.config.MultiImageStickerAsset
+import ly.img.android.pesdk.backend.model.constant.OutputMode
 import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
 import ly.img.android.pesdk.ui.activity.PhotoEditorBuilder
 import ly.img.android.pesdk.ui.model.state.UiConfigFilter

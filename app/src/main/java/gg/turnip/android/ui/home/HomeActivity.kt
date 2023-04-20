@@ -44,6 +44,7 @@ import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
 import gg.turnip.android.ui.onBoarding.dialogbox.MandatorySyncContactsFragment
 import gg.turnip.android.util.Constants.FCM_TOKEN
 import gg.turnip.android.util.OnboardingUtils
+import gg.turnip.android.util.OnboardingUtils.isShowingBirthdatePage
 import gg.turnip.android.util.Util
 import gg.turnip.api.StreamerApi
 import gg.turnip.app.update.AppUpdateApi
@@ -383,6 +384,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                         meData.data.profilePicUrl,
                         meData.data.name
                     )
+                    showEnterBirthdateFragmentIfRequired(UserUtil.shouldShowEnterBirthdayPage(AuthPrefsUtil.getPrimaryClubId()))
                     syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
                     shouldShowRecommendations()
                     App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
@@ -396,6 +398,18 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                 hideShowLoader(false)
             }
             else -> {}
+        }
+    }
+
+    private fun showEnterBirthdateFragmentIfRequired(shouldShowEnterBirthdayPage: Boolean) {
+        if (shouldShowEnterBirthdayPage) {
+            startActivity(
+                Intent(
+                    this,
+                    UserOnBoardingActivity.newInstance(true, null, null,OnboardingUtils.OnboardingStage.ADD_BIRTHDATE)::class.java
+                )
+            )
+            finish()
         }
     }
 
@@ -413,8 +427,9 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         }
     }
 
+
     private fun syncContactsIfRequired(contactList: ContactListSharingPreference) {
-        if ( contactList == ContactListSharingPreference.SYNCED) {
+        if (contactList == ContactListSharingPreference.SYNCED) {
             // if contacts are already synced
             // no further action required.
             return
@@ -698,15 +713,16 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     }
 
     private fun showSyncContactListPage(contactList: ContactListSharingPreference) {
-        sync_contact_fragment_view.visibility = View.VISIBLE
-        val syncContactListFragment = SyncContactListFragment.newInstance(contactList = contactList)
-        supportFragmentManager.commitNow(true) {
-            add(
-                R.id.sync_contact_fragment_view,
-                syncContactListFragment,
-                SyncContactListFragment.TAG
-            )
-        }
+            sync_contact_fragment_view.visibility = View.VISIBLE
+            val syncContactListFragment =
+                SyncContactListFragment.newInstance(contactList = contactList)
+            supportFragmentManager.commitNow(true) {
+                add(
+                    R.id.sync_contact_fragment_view,
+                    syncContactListFragment,
+                    SyncContactListFragment.TAG
+                )
+            }
     }
 
     override fun showRecommendationsPage() {

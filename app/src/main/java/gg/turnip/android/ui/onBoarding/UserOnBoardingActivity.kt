@@ -12,6 +12,8 @@ import gg.turnip.android.ui.BaseLoginActivity
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.onBoarding.dialogbox.NoAccountFoundDialogBox
 import gg.turnip.android.util.OnboardingUtils
+import gg.turnip.android.util.OnboardingUtils.OnboardingStage.ADD_BIRTHDATE
+import gg.turnip.android.util.OnboardingUtils.OnboardingStage.ENTER_PHONE_NUMBER
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -39,6 +41,15 @@ class UserOnBoardingActivity : BaseLoginActivity() {
             bundle.putBoolean(PhoneNumberSignupFragment.isLogginIn, true)
         }
         val navGraph = navInflater?.inflate(R.navigation.onboarding_container_nav_graph)
+
+        when (onboardingStage) {
+            ADD_BIRTHDATE -> {
+                navGraph.setStartDestination(R.id.addBirthdayFragment)
+            }
+            else -> {
+                navGraph.setStartDestination(R.id.phoneNumberSignupFragment)
+            }
+        }
         navController.setGraph(navGraph, bundle)
     }
 
@@ -102,17 +113,21 @@ class UserOnBoardingActivity : BaseLoginActivity() {
         var isLoggingIn: Boolean = false
         var profilePicUrl: String? = ""
         var userName: String? = ""
+        var onboardingStage: OnboardingUtils.OnboardingStage = ENTER_PHONE_NUMBER
+
 
         @JvmStatic
         fun newInstance(
             isLoggingInValue: Boolean = false,
             profilePicUrlValue: String? = "",
-            userHandleValue: String? = ""
+            userHandleValue: String? = "",
+            onboardingStageValue: OnboardingUtils.OnboardingStage = ENTER_PHONE_NUMBER
         ): UserOnBoardingActivity {
             return UserOnBoardingActivity().apply {
                 isLoggingIn = isLoggingInValue
                 profilePicUrl = profilePicUrlValue
                 userName = userHandleValue
+                onboardingStage = onboardingStageValue
             }
         }
 
@@ -123,7 +138,8 @@ class UserOnBoardingActivity : BaseLoginActivity() {
             profilePicUrlValue: String? = "",
             userHandleValue: String? = ""
         ): Intent {
-            val userOnboardingItent = Intent(activity, UserOnBoardingActivity.newInstance(false)::class.java)
+            val userOnboardingItent =
+                Intent(activity, UserOnBoardingActivity.newInstance(false)::class.java)
             userOnboardingItent.data = activity.intent.data
             return userOnboardingItent
         }

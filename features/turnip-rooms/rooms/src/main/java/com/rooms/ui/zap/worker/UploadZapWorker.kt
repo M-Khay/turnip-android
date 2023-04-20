@@ -154,7 +154,7 @@ class UploadZapWorker(
 
                 val result =  uploadImage(
                     response.uploadUrl ?: "",
-                    File(RoomMediaUtil.getFilePath(Uri.parse(fileUri), appContext)!!),
+                    File(RoomMediaUtil.getRealPathFromUri(Uri.parse(fileUri), appContext)!!),
                     appContext
                 )
 

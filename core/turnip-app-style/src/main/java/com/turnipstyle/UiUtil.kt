@@ -7,6 +7,7 @@ import android.graphics.Shader
 import android.text.Html
 import android.text.format.DateUtils
 import android.util.Log
+import android.util.TypedValue
 import android.widget.EditText
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -326,6 +327,11 @@ object UiUtil {
         textView.text = Html.fromHtml(getStringAsHTML(text), HtmlCompat.FROM_HTML_MODE_LEGACY)
     }
 
+    fun dpToPx(dp: Float, context: Context): Int = TypedValue.applyDimension(
+        TypedValue.COMPLEX_UNIT_DIP,
+        dp,
+        context.resources.displayMetrics
+    ).toInt()
 
 }
 

@@ -50,7 +50,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
-            <gg.turnip.streamer.camera.ui.AutoFitTextureView
+            <com.turnipstyle.customview.AutoFitTextureView
                 android:id="@+id/camera_preview"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />

@@ -10,5 +10,5 @@ interface MediaCreatorAPI {
 
     fun launchZapMediaCreator(
         intentLauncher: ActivityResultLauncher<Intent>, stickers: List<CustomZapAsset>,
-        overlays: List<CustomZapAsset>, context: Activity)
+        overlays: List<CustomZapAsset>, context: Activity, zappingUserName : String?)
 }

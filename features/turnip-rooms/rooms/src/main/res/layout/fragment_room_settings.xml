@@ -94,7 +94,7 @@
         android:text="@string/club_cover_subtitle"
         android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
-        app:layout_constraintStart_toStartOf="@+id/tv_club_name"
+        app:layout_constraintStart_toStartOf="@+id/iv_room_cover"
         app:layout_constraintTop_toBottomOf="@+id/iv_room_cover" />
 
     <ImageView

@@ -4,8 +4,6 @@ import androidx.annotation.Keep
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.viewpager2.adapter.FragmentStateAdapter
-import com.google.android.material.tabs.TabLayout.Tab
-import com.rooms.ui.inAppNotifications.InAppNotificationsFragment
 import com.rooms.ui.navcontainer.RoomContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.StartDestination.DEFAULT
@@ -37,6 +35,14 @@ class HomeActivityAdapter(fragmentActivity: FragmentActivity) : FragmentStateAda
             4 -> return streamerNavHostFragment.value
         }
         return streamerNavHostFragment.value
+    }
+
+    fun refreshPageOnSameTabClick(tab: TabName) {
+        if (tab == TabName.ZAP_FRIEND_FEED) {
+            zapContainerFragment.value.scrollUserTop(true)
+        } else if (tab == TabName.ZAP_EXPLORE_FEED) {
+            zapExploreContainerFragment.value.scrollUserTop(false)
+        }
     }
 
 

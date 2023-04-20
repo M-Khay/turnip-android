@@ -23,6 +23,7 @@ import androidx.navigation.fragment.navArgs
 import androidx.viewpager2.widget.ViewPager2
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.ClubDetails
@@ -46,6 +47,7 @@ import com.rooms.ui.inAppNotification.SuccessFloatingNotificationView
 import com.rooms.ui.main.RoomSelected
 import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.navcontainer.ZapContainerFragment
+import com.rooms.ui.room.bottomsheet.OnUnfollowConfirmationListener
 import com.rooms.ui.room.bottomsheet.UnFollowConfirmationBottomSheet
 import com.rooms.ui.room.container.ContainerFragmentPagerAdapter
 import com.rooms.ui.room.report.ReportClubOrRoomFragment
@@ -175,7 +177,14 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             } else {
                 showFab()
             }
+        }
 
+        createZapFAB.setOnClickListener {
+            clubDetailsFragmentList.forEach { fragment ->
+                if (fragment is AllZapListFragment) {
+                    fragment.launchZapCreation()
+                }
+            }
         }
         fab_overlay.setOnClickListener {
             dismissFab()
@@ -245,10 +254,20 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
         follow_state_button.setOnClickListener {
             if (clubDetails!!.myFollowState == FollowState.FOLLOWING.state && clubDetails!!.private) {
-                UnFollowConfirmationBottomSheet.newInstance(clubDetails!!).show(childFragmentManager,"UnFollowConfirmationBottomSheet")
+                UnFollowConfirmationBottomSheet.newInstance(clubDetails!!._id,clubDetails!!.thumbnailUrl,
+                    object : OnUnfollowConfirmationListener {
+                    override fun onUnFollowConfirmed(profileId: String, thumbnail: String) {
+                        unfollowClub(profileId)
+                    }
+
+                }).show(childFragmentManager,"UnFollowConfirmationBottomSheet")
             } else {
                 onFollowConfirmed()
             }
+        }
+
+        clubImage.setOnClickListener {
+            findNavController().navigate(R.id.profilePictureFragment)
         }
 
     }
@@ -565,7 +584,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 empty_ghost_view_cta.visibility = View.GONE
             }
             Glide.with(requireContext()).load(it.thumbnailUrl)
-                .transform(CenterCrop(), RoundedCorners(76))
+                .transform(CircleCrop())
                 .into(clubImage as ImageView)
             clubName.text = it.name
 
@@ -578,7 +597,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                     RoomCommonUtil.getFormattedCount(followers.toLong())
             }
 
-            if (it.details?.coverImageUrl != null) {
+            if (it.details?.coverImageUrl != null ) {
                 clubCoverIv.visibility = View.VISIBLE
                 Glide.with(requireContext()).load(it.details.coverImageUrl)
                     .transform(CenterCrop())
@@ -587,14 +606,9 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 clubCoverIv.visibility = View.GONE
             }
 
-            if (it.details?.description != null) {
+            if (it.details?.description.isNullOrEmpty().not()) {
                 clubDescriptionTv.visibility = View.VISIBLE
-                clubDescriptionTv.text = it.details.description
-                clubDescriptionTv.setShowingLine(2)
-                clubDescriptionTv.addShowMoreText(" more")
-                clubDescriptionTv.addShowLessText(" less")
-                clubDescriptionTv.setShowMoreColor(resources.getColor(R.color.colorAccent))
-                clubDescriptionTv.setShowLessTextColor(resources.getColor(R.color.colorAccent))
+                clubDescriptionTv.text = it.details?.description
             } else {
                 clubDescriptionTv.visibility = View.GONE
             }
@@ -757,6 +771,12 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             } else {
                 addNewRoomToClub.visibility = View.GONE
             }
+
+        if (page == 0 && clubDetails?.userId == AuthPrefsUtil.getUserId()) {
+            createZapFAB.visibility = View.VISIBLE
+        } else {
+            createZapFAB.visibility = View.GONE
+        }
     }
 
 

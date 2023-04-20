@@ -264,6 +264,7 @@ class VideoMessagePreviewFragment : DialogFragment() {
         }
         return ProgressiveMediaSource.Factory(dataSourceFactory)
             .createMediaSource(Uri.parse(fileUri))
+
     }
 
     override fun onResume() {

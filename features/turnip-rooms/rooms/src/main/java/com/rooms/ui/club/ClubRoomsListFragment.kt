@@ -49,7 +49,7 @@ class ClubRoomsListFragment : Fragment(),
 
     override fun onResume() {
         super.onResume()
-        (parentFragment as? ClubDetailsFragment)?.showClubHeaders()
+        //(parentFragment as? ClubDetailsFragment)?.showClubHeaders()
     }
 
     private fun wireObservers() {

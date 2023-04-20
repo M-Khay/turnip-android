@@ -409,5 +409,11 @@
         android:name="com.rooms.ui.inAppNotifications.FollowRequestFragment"
         android:label="FollowRequestFragment" />
 
+    <fragment
+        android:id="@+id/profilePictureFragment"
+        android:name="com.rooms.ui.club.ProfilePictureFragment"
+        android:label="ProfilePictureFragment"
+        tools:layout="@layout/fragment_profile_picture"/>
+
 
 </navigation>

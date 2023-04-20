@@ -1,0 +1,105 @@
+package com.example.turnip_media_creator.network
+
+import android.content.Context
+import android.os.Build
+import com.example.turnip_media_creator.BuildConfig
+import com.example.turnip_media_creator.network.data.ImageSearchResponse
+import com.facebook.stetho.okhttp3.StethoInterceptor
+import com.turnipstyle.util.RandomUtils.getDeviceLocale
+import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
+import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
+import gg.turnip.auth.util.AuthUtils
+import okhttp3.Interceptor
+import okhttp3.OkHttpClient
+import okhttp3.ResponseBody
+import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Call
+import retrofit2.Response
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.http.GET
+import retrofit2.http.Streaming
+import retrofit2.http.Url
+import java.util.concurrent.TimeUnit
+
+class ApiClient(val context: Context) {
+
+    private lateinit var apiService: ApiService
+
+    // private var testUrl = "https://7998ad8b-adbf-479c-a259-bd951a33c8bf.mock.pstmn.io/"
+    private var baseUrl =
+        if (BuildConfig.DEBUG && false) "https://fortnite.turnip.gg/" else "https://asphalt.turnip.gg"
+
+
+    init {
+        val retrofit = initRetrofit(context)
+        initServices(retrofit)
+    }
+
+    private fun initRetrofit(context: Context): Retrofit {
+        val interceptor = HttpLoggingInterceptor().apply {
+            level = HttpLoggingInterceptor.Level.BODY
+
+        }
+        val buildNumberVersion = getVersionAndBuildNumber(context)
+        val client = OkHttpClient.Builder()
+            .connectTimeout(10000, TimeUnit.SECONDS) //10 sec - test
+            .retryOnConnectionFailure(true)
+            .readTimeout(10000, TimeUnit.SECONDS)
+            .apply {
+                networkInterceptors().add(
+                    Interceptor { chain ->
+                        val original = chain.request()
+                        val requestBuilder = original.newBuilder()
+                            .method(original.method(), original.body())
+                            .addHeader("OS", Build.VERSION.RELEASE)
+                            .addHeader(
+                                "App-Version",
+                                buildNumberVersion.first
+                            )
+                            .addHeader(
+                                "Platform",
+                                "Android"
+                            )
+                            .addHeader(
+                                "Build-Number",
+                                buildNumberVersion.second
+                            )
+                            .addHeader(
+                                "Unique-Device-Id",
+                                getUniqueDeviceId(context)
+                            )
+                            .addHeader("Accept-Language", getDeviceLocale())
+
+                        if (AuthUtils.isUserTokenPresent()) {
+                            requestBuilder.addHeader(
+                                "Authorization", "Bearer ${AuthUtils.getAccessToken()}"
+                            )
+                        }
+                        val request = requestBuilder.build()
+                        chain.proceed(request)
+                    })
+                if (BuildConfig.DEBUG) {
+                    addInterceptor(interceptor)
+                    addNetworkInterceptor(StethoInterceptor())
+                }
+                //addInterceptor(RetrofitInternetCheckInterceptor(context))
+            }
+        return Retrofit.Builder().baseUrl(baseUrl)
+            .addConverterFactory(GsonConverterFactory.create())
+            .client(client.build())
+            .build()
+    }
+
+
+    private fun initServices(retrofit: Retrofit?) {
+        if (retrofit != null)
+            apiService = retrofit.create(ApiService::class.java)
+    }
+
+    suspend fun getSearchResultForImage(search : String, limit : Int, offset : Int) = apiService.getSearchResultForImage(search,limit,offset)
+
+    suspend fun downloadFile(fileUrl: String) = apiService.downloadFile(fileUrl)
+
+
+}

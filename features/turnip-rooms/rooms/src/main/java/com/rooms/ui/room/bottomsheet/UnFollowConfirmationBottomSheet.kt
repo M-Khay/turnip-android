@@ -6,15 +6,16 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import com.bumptech.glide.Glide
-import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.rooms.network.data.clubdetail.ClubDetails
-import com.rooms.ui.club.ClubDetailsFragment
 import kotlinx.android.synthetic.main.bottomsheet_unfollow_confirmation.*
 
-class UnFollowConfirmationBottomSheet(val club: ClubDetails) : BottomSheetDialogFragment() {
+class UnFollowConfirmationBottomSheet(
+    val clubId: String,
+    val thumbnail: String,
+    val listener: OnUnfollowConfirmationListener
+) : BottomSheetDialogFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,18 +38,22 @@ class UnFollowConfirmationBottomSheet(val club: ClubDetails) : BottomSheetDialog
             dismiss()
         }
 
-        Glide.with(requireContext()).load(club.thumbnailUrl).transform(CircleCrop()).into(room_icon)
+        Glide.with(requireContext()).load(thumbnail).transform(CircleCrop()).into(room_icon)
 
         unfollow_btn.setOnClickListener {
-            (parentFragment as? ClubDetailsFragment)?.unfollowClub(club._id)
+            listener.onUnFollowConfirmed(clubId, thumbnail)
             dismiss()
         }
 
     }
 
     companion object {
-        fun newInstance(room : ClubDetails): UnFollowConfirmationBottomSheet {
-            return UnFollowConfirmationBottomSheet(room)
+        fun newInstance(clubId : String, thumbnail : String, listener : OnUnfollowConfirmationListener): UnFollowConfirmationBottomSheet {
+            return UnFollowConfirmationBottomSheet(clubId, thumbnail, listener)
         }
     }
+}
+
+interface OnUnfollowConfirmationListener {
+    fun onUnFollowConfirmed(profileId : String, thumbnail: String)
 }

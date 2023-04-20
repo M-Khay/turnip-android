@@ -14,6 +14,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
+import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
 import fr.bmartel.speedtest.SpeedTestReport
 import fr.bmartel.speedtest.SpeedTestSocket
 import fr.bmartel.speedtest.inter.ISpeedTestListener
@@ -373,7 +374,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                     getQuality()?.quality
                 )
             }
-            val versionDetails = Config.getVersionAndBuildNumber(context)
+            val versionDetails = getVersionAndBuildNumber(context)
             return CreateStreamRequest(
                 CreateStreamRequestData(
                     streamTitle ?: "Default Title",

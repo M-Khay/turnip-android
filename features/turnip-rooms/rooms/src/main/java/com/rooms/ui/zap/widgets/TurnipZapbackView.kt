@@ -352,10 +352,9 @@ class TurnipZapbackView @JvmOverloads constructor(
         const val ORIGINAL_ZAP_SELECTED = 1
 
         val zapBackWidthToHeightRation = 1.33 // 4:3
-        val zapBackWidthToScreenPercent = 0.83 // 83% of screen width.
+        val zapBackWidthToScreenPercent = 0.9 // 83% of screen width.
 
     }
-
 
     fun toggleAllReactionsList(
         zapReactionClickListener: OnItemClickListener<String>,

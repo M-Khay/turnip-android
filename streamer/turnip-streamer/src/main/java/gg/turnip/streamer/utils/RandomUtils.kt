@@ -8,6 +8,7 @@ import android.util.Log
 import android.util.TypedValue
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import com.turnipstyle.UiUtil.dpToPx
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import java.lang.reflect.Type
 import kotlin.math.max
@@ -34,12 +35,6 @@ object RandomUtils {
         val hr = min / 60
         return Pair(hr.toString(), (max(min % 60, 1)).toString())
     }
-
-    fun dpToPx(dp: Float, context: Context): Int = TypedValue.applyDimension(
-        TypedValue.COMPLEX_UNIT_DIP,
-        dp,
-        context.resources.displayMetrics
-    ).toInt()
 
     fun spToPx(sp: Float, context: Context): Int = TypedValue.applyDimension(
         TypedValue.COMPLEX_UNIT_SP,

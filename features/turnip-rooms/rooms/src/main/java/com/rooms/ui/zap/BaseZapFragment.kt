@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.view.View
 import android.net.Uri
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresApi
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.work.*
@@ -221,7 +222,8 @@ open class BaseZapFragment : BaseNavFragment() {
         return false
     }
 
-    private fun getPermissionsNeededForCreate() = listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.CAMERA)
+    private fun getPermissionsNeededForCreate() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+        listOf( Manifest.permission.CAMERA) else listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.CAMERA)
 
     override fun onRequestPermissionsResult(
         requestCode: Int,

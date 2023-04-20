@@ -402,7 +402,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             ) {
                 ActivityCompat.requestPermissions(
                     this,
-                    arrayOf<String>(
+                    arrayOf(
                         Manifest.permission.CAMERA,
                         Manifest.permission.WRITE_EXTERNAL_STORAGE
                     ),

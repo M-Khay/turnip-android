@@ -7,9 +7,11 @@ data class InstitutionListResponse(val institute: List<InstituteInfo>)
 
 @Keep
 data class InstituteInfo(
-    val _id: String,
+    val _id: String?,
     val name: String,
-    val city: String,
-    val memberCounty: Int,
-    val state: String
+    val city: String?,
+    val memberCount: String?,
+    val state: String?,
+    val location: String?,
+
 )

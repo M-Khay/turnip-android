@@ -4,13 +4,20 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/light_purple"
+    android:background="@color/purple"
     android:fitsSystemWindows="true"
     tools:context=".ui.onBoarding.PhoneNumberSignupFragment">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:src="@drawable/add_birthday_background" />
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/back_button"
         android:layout_width="40dp"
+
         android:layout_height="40dp"
         android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/sixteen_dp"
@@ -18,34 +25,13 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/add_birthday_iv"
-        android:layout_width="144dp"
-        android:layout_height="144dp"
-        android:layout_marginTop="-8dp"
-        android:rotation="20"
-        android:src="@drawable/ic_add_birthday"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/add_profile_picture_backgorund_2"
-        android:layout_width="@dimen/eighty_eight_dp"
-        android:layout_height="@dimen/eighty_eight_dp"
-        android:layout_marginTop="@dimen/eight_dp"
-        android:src="@drawable/ic_birthday_ballons"
-        android:translationY="-16dp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/add_profile_picture_heading" />
-
-
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/add_profile_picture_heading"
-        style="@style/SansHeavy28spTurnipWhite"
+        style="@style/SansHeavy28spGreyDarkest"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/fifty_six_dp"
-        android:layout_marginTop="@dimen/ninety_six_dp"
+        android:layout_marginTop="@dimen/one_hundred_twenty_dp"
         android:layout_marginEnd="@dimen/fifty_six_dp"
         android:gravity="center"
         android:text="@string/when_is_your_birthday_text"
@@ -55,11 +41,11 @@
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/selected_birth_date"
-        style="@style/SansHeavy36spTurnipWhite"
+        style="@style/SansHeavy36spTurnipGreyDarkest"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/twenty_four_dp"
-        android:layout_marginTop="@dimen/ninety_six_dp"
+        android:layout_marginTop="@dimen/sixty_four_dp"
         android:layout_marginEnd="@dimen/twenty_four_dp"
         android:gravity="center"
         android:minLines="2"
@@ -85,9 +71,10 @@
         android:id="@+id/date_time_picker"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/ninety_six_dp"
+        android:calendarTextColor="@color/turnipGreyDarkest"
         android:calendarViewShown="false"
         android:datePickerMode="spinner"
+        android:theme="@style/timepickerStyle"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/selected_birth_date" />
@@ -124,6 +111,20 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/login_flow"
+        style="@style/RubikSemiBold12spWhite"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:padding="@dimen/four_dp"
+        android:layout_margin="@dimen/sixteen_dp"
+        android:layout_marginBottom="@dimen/twenty_four_dp"
+        android:gravity="center"
+        android:text="@string/existing_user_text"
+        app:layout_constraintTop_toBottomOf="@id/continue_button"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

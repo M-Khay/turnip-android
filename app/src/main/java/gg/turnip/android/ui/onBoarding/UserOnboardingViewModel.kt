@@ -284,7 +284,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
         return graduationStatus
     }
 
-    fun setSelectedInstituteName(instituteName: Institute) {18
+    fun setSelectedInstituteName(instituteName: Institute) {
         _selectedInstitute = instituteName
     }
 
@@ -293,7 +293,8 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     fun setBirthdate(birthdate: String) {
         val format = "dd MMM yyyy, hh:mm a"
         val b = "$birthdate, 12:30 AM"
-        _birthdate = SimpleDateFormat(format).parse(b)?.time?:0L
+        _birthdate = SimpleDateFormat(format, Locale.US).parse(b)?.time ?: 0L
+
     }
     fun setBirthdate(epochBirthdate: Long) {
         _birthdate = epochBirthdate
@@ -327,7 +328,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     fun getAverageUserDate():Date{
         val cal = Calendar.getInstance()
         cal.time = Date() //current date
-        cal.add(Calendar.YEAR, -23)
+        cal.add(Calendar.YEAR, -18)
         return cal.time
     }
 

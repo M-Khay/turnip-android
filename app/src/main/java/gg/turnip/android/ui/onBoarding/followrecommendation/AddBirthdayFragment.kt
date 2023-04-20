@@ -9,11 +9,13 @@ import android.widget.DatePicker
 import android.widget.DatePicker.OnDateChangedListener
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import com.turnipstyle.util.TextUtil
 import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentAddBirthdayBinding
 import gg.turnip.android.ui.onBoarding.UserOnboardingViewModel
 import gg.turnip.android.util.DateTimeUtil
 import gg.turnip.android.util.OnboardingUtils
+import gg.turnip.auth.util.UserUtil
 import java.util.*
 
 
@@ -76,24 +78,43 @@ class AddBirthdayFragment : Fragment() {
             OnboardingUtils.saveUserAddedBirthdayInfo(userOnboardingViewModel.getBirthdateInEpochFormat())
             findNavController().navigate(R.id.action_addBirthdayFragment_to_addGraduationInfoFragment)
         }
+
+        binding.loginFlow.setOnClickListener {
+            initiateLogin(true)
+        }
     }
 
     private fun setupView() {
         val calendar = Calendar.getInstance()
         calendar.time = userOnboardingViewModel.getBirthdateInDateFormat()
+
+        val year = calendar.get(Calendar.YEAR)
+        val month = calendar.get(Calendar.MONTH)
+        val dayOfMonth = calendar.get(Calendar.DAY_OF_MONTH)
+        binding.selectedBirthDate.text =
+            DateTimeUtil.getFormattedDateForBirthday(year, month, dayOfMonth)
+        binding.continueButton.isEnabled = true
         binding.dateTimePicker.init(
-            calendar.get(Calendar.YEAR),
-            calendar.get(Calendar.MONTH),
-            calendar.get(Calendar.DAY_OF_MONTH),
+            year, month, dayOfMonth,
             birthdateChangeListener
         )
-
-        binding.continueButton.isEnabled = false
         binding.dateTimePicker.minDate = userOnboardingViewModel.getMinimumYearDate().time
         binding.dateTimePicker.maxDate = userOnboardingViewModel.getMaximumYearDate().time
+        if(OnboardingUtils.getHasUserOnboarded()){
+            binding.backButton.visibility = View.GONE
+            binding.loginFlow.visibility = View.GONE
+        }
+        binding.loginFlow.text = TextUtil.getUnderLinedText(
+            requireContext(),
+            R.string.existing_user_text,
+            R.string.existing_user_underline_text
+        )
+
     }
 
-
+    private fun initiateLogin(isLoggingIn: Boolean) {
+        gg.turnip.android.ui.bottomsheet.SignInDialogFragment(requireActivity()).showDialog(false)
+    }
 
     companion object {
         val TAG = AddBirthdayFragment::class.java.name

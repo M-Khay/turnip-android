@@ -1,53 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_marginTop="@dimen/sixteen_dp"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
-
-    <ImageView
-        android:layout_width="@dimen/twenty_four_dp"
-        android:layout_height="@dimen/twenty_four_dp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        android:id="@+id/country_flag"/>
+    android:paddingStart="@dimen/sixteen_dp"
+    android:paddingTop="@dimen/twelve_dp"
+    android:paddingEnd="@dimen/sixteen_dp"
+    android:paddingBottom="@dimen/twelve_dp">
 
     <TextView
+        android:id="@+id/instituteName"
+        style="@style/Rubik16spWhiteNormal"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        app:layout_constraintStart_toEndOf="@id/country_flag"
-        android:layout_marginStart="@dimen/eight_dp"
-        style="@style/Rubik14spWhiteNormal"
-        android:adjustViewBounds="true"
-        app:layout_constraintWidth_default="wrap"
-        android:gravity="start"
-        app:layout_constraintHorizontal_bias="0"
-        app:layout_constraintTop_toTopOf="parent"
         android:layout_marginEnd="@dimen/thirty_two_dp"
-        android:id="@+id/country_name"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/country_code_tv"/>
-
-    <ImageView
-        android:layout_width="@dimen/eighteen_dp"
-        android:src="@drawable/white_tick_mark_with_black_border"
-        android:layout_height="@dimen/eighteen_dp"
-        android:layout_marginStart="@dimen/eight_dp"
-        android:visibility="gone"
-        app:layout_constraintStart_toEndOf="@id/country_name"
+        android:adjustViewBounds="true"
+        android:gravity="start"
+        app:layout_constraintEnd_toStartOf="@+id/insitituteSelected"
+        app:layout_constraintHorizontal_bias="0"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        android:id="@+id/selected_country_tick_mark"/>
+        app:layout_constraintWidth_default="wrap"
+        tools:text="fewfafwe dasf dfas" />
+
 
     <TextView
-        android:id="@+id/country_code_tv"
+        android:id="@+id/instituteLocation"
+        style="@style/Rubik14spGreyMediumNormal"
         android:layout_width="wrap_content"
-        style="@style/Rubik14spWhiteNormal"
         android:layout_height="wrap_content"
-        tools:text="+8ee52"
-        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="@dimen/four_dp"
+
+        app:layout_constraintStart_toStartOf="@id/instituteName"
+        app:layout_constraintTop_toBottomOf="@id/instituteName"
+        tools:text="vadora, Maharstra " />
+
+    <ImageView
+        android:id="@+id/insitituteSelected"
+        android:layout_width="@dimen/eighteen_dp"
+        android:layout_height="@dimen/eighteen_dp"
+        android:layout_marginEnd="@dimen/twelve_dp"
+        android:src="@drawable/white_tick_mark_with_black_border"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/instituteMemberCountText"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/instituteMemberCount"
+        style="@style/RubikMedium14spTurnipWhite"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="@id/instituteMemberCountText"
+        app:layout_constraintStart_toStartOf="@id/instituteMemberCountText"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"/>
+        app:layout_constraintVertical_bias=".25"
+        tools:text="100K" />
+
+    <TextView
+        android:id="@+id/instituteMemberCountText"
+        style="@style/Rubik14spGreyMediumNormal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/four_dp"
+        android:text="members"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/instituteMemberCount" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

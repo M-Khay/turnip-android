@@ -1,29 +1,36 @@
 package gg.turnip.android.ui.onBoarding.bottomsheet
 
+import android.content.Context
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import androidx.annotation.CheckResult
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.android.R
 import gg.turnip.android.network.data.onboarding.InstituteInfo
 import gg.turnip.android.network.data.onboarding.InstitutionListResponse
 import gg.turnip.android.ui.onBoarding.UserOnboardingViewModel
 import gg.turnip.android.util.OnboardingUtils
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Constants
 import kotlinx.android.synthetic.main.bottomsheet_all_institution_list.*
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.*
+
 
 class AllInstitutionBottomSheet(val institutionSelectListener: InstitutionSelectListener) :
     BottomSheetDialogFragment() {
@@ -61,6 +68,9 @@ class AllInstitutionBottomSheet(val institutionSelectListener: InstitutionSelect
     }
 
     private fun wireListener() {
+        cancelSearch.setOnClickListener {
+            dismiss()
+        }
         searchTextView.textChanges().debounce(400)
             .onEach { searchText ->
                 if (searchText.isNullOrBlank().not()) {
@@ -71,6 +81,19 @@ class AllInstitutionBottomSheet(val institutionSelectListener: InstitutionSelect
                 }
             }
             .launchIn(lifecycleScope)
+
+        searchTextView.setOnEditorActionListener { v, actionId, event ->
+            var handled = false
+            if (actionId == EditorInfo.IME_ACTION_SEND ||
+                actionId == EditorInfo.IME_ACTION_NEXT ||
+                actionId == EditorInfo.IME_ACTION_DONE
+            ) {
+                searchTextView.hideKeyboard()
+                handled = true
+            }
+            handled
+        }
+
     }
 
     private fun wireObserver() {
@@ -78,9 +101,14 @@ class AllInstitutionBottomSheet(val institutionSelectListener: InstitutionSelect
             when (it) {
                 is Success<InstitutionListResponse> -> {
                     onboardingProgressBar.visibility = View.GONE
+                    val instituteList =  it.data.institute.toMutableList()
+                    OnboardingUtils.getUserAddedGraduationInfo()?.institute?.let {institue->
+                        if(institue.instituteId.isNullOrEmpty())
+                            instituteList.add(0,InstituteInfo(institue.instituteId,institue.name,null,"1 member",null,null))
+                    }
                     adapter = AllInstituteListAdapter(
                         requireContext(),
-                        it.data.institute,
+                        instituteList,
                         OnboardingUtils.getUserAddedGraduationInfo()?.institute,
                         object : AllInstituteListAdapter.OnItemClickListener<InstituteInfo> {
                             override fun onItemClick(
@@ -89,6 +117,17 @@ class AllInstitutionBottomSheet(val institutionSelectListener: InstitutionSelect
                                 data: InstituteInfo
                             ) {
                                 institutionSelectListener.onInstitutionSelected(data)
+                                dismiss()
+                            }
+
+                        },
+                        object : AllInstituteListAdapter.OnItemClickListener<Any?> {
+                            override fun onItemClick(
+                                view: View?,
+                                position: Int,
+                                data: Any?
+                            ) {
+                               AddNewInstitueDialogBox()
                                 dismiss()
                             }
 
@@ -113,6 +152,14 @@ class AllInstitutionBottomSheet(val institutionSelectListener: InstitutionSelect
 
     }
 
+
+    fun AddNewInstitueDialogBox(){
+        fragmentManager?.let {
+            AddNewInstituteBottomsheet(searchTextView.text.toString(),institutionSelectListener).show(
+                it,AddNewInstituteBottomsheet::class.simpleName)
+        }
+        dismiss()
+    }
     @ExperimentalCoroutinesApi
     @CheckResult
     fun EditText.textChanges(): Flow<CharSequence?> {
@@ -133,6 +180,17 @@ class AllInstitutionBottomSheet(val institutionSelectListener: InstitutionSelect
             addTextChangedListener(listener)
             awaitClose { removeTextChangedListener(listener) }
         }.onStart { }
+    }
+
+    private fun EditText.hideKeyboard(
+    ) {
+        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(
+            context,
+            Constants.Analytics.REPLY_TO_CHAT
+        )
+        val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as
+                InputMethodManager
+        imm.hideSoftInputFromWindow(this.windowToken, 0)
     }
 
 }

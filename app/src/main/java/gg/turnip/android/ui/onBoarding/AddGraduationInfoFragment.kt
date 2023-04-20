@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.turnipstyle.util.TextUtil
 import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentAddGraduationInfoBinding
 import gg.turnip.auth.network.data.GraduationInfo
@@ -55,10 +56,11 @@ class AddGraduationInfoFragment : Fragment() {
     }
 
     private fun setupView() {
+        // pre select "i m studying at"
+        binding.graduatingContainer.callOnClick()
         enableContinueButtonIfApt()
         userOnboardingViewModel.getSelectedInstituteName()?.name?.let {
-
-            binding.instituteName.text = it
+            setUniversitySelectedView(it)
         }
         when (userOnboardingViewModel.getSelectedGraduationStatus()) {
             GraduationStatus.STUDYING -> {
@@ -69,11 +71,25 @@ class AddGraduationInfoFragment : Fragment() {
 
             }
         }
+        if (OnboardingUtils.getHasUserOnboarded()) {
+            binding.loginFlow.visibility = View.GONE
+        }
+
+        binding.loginFlow.text = TextUtil.getUnderLinedText(
+            requireContext(),
+            R.string.existing_user_text,
+            R.string.existing_user_underline_text
+        )
+
 
     }
 
     private fun wireListener() {
         binding.graduatingContainer.setOnClickListener {
+            binding.graduatingBackground.background = null
+            binding.graduatingBackground.background =
+                resources.getDrawable(R.drawable.i_m_graduating_background)
+
             it.background =
                 resources.getDrawable(R.drawable.square_box_background_white_border_grey)
             binding.universityContainer.background =
@@ -83,6 +99,9 @@ class AddGraduationInfoFragment : Fragment() {
         }
 
         binding.universityContainer.setOnClickListener {
+            binding.graduatingBackground.background = null
+            binding.graduatingBackground.background =
+                resources.getDrawable(R.drawable.i_graduated_background)
             it.background =
                 resources.getDrawable(R.drawable.square_box_background_white_border_grey)
             binding.graduatingContainer.background =
@@ -113,7 +132,7 @@ class AddGraduationInfoFragment : Fragment() {
                             userOnboardingViewModel.graduationStatus!!
                         )
                     )
-                    binding.instituteName.text = institute.name
+                    setUniversitySelectedView(institute.name)
                     enableContinueButtonIfApt()
                 }
 
@@ -143,6 +162,15 @@ class AddGraduationInfoFragment : Fragment() {
         binding.backButton.setOnClickListener {
             findNavController().popBackStack()
         }
+        binding.loginFlow.setOnClickListener {
+            initiateLogin(true)
+        }
+    }
+
+    private fun setUniversitySelectedView(name: String) {
+        binding.instituteName.text = name
+        binding.institutionSelector.setBackgroundResource(R.drawable.university_selected_background)
+
     }
 
     private fun enableContinueButtonIfApt() {
@@ -153,7 +181,7 @@ class AddGraduationInfoFragment : Fragment() {
 
     private fun wireObserver() {
 
-        userOnboardingViewModel.clubDetailsUpdateResponse.observe(viewLifecycleOwner){
+        userOnboardingViewModel.clubDetailsUpdateResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ClubDetailsResponse> -> {
                     startActivity(HomeActivity.getIntent(requireActivity()))
@@ -182,6 +210,10 @@ class AddGraduationInfoFragment : Fragment() {
         }
 
     }
+    private fun initiateLogin(isLoggingIn: Boolean) {
+        gg.turnip.android.ui.bottomsheet.SignInDialogFragment(requireActivity()).showDialog(false)
+    }
+
 
     companion object {
         @JvmStatic

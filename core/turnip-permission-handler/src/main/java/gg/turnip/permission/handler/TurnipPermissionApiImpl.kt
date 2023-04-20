@@ -45,7 +45,7 @@ class TurnipPermissionApiImpl : TurnipPermissionApi {
             isPermissionPermanentlyDenied(fragment, permissions = it)
         }
         fragment.requestPermissions(permissions.toTypedArray(), requestCode)
-    }
+    } 6
 
     override fun shouldAskPermission(): Boolean {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.M

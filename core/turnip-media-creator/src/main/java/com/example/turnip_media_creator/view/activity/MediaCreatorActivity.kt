@@ -13,7 +13,6 @@ import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
 import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.AssetUtil.configureOverlay
-import com.example.turnip_media_creator.view.SmartLinkTextSticker0
 import com.example.turnip_media_creator.view.fragment.TurnipCustomStickersFragment
 import com.example.turnip_media_creator.view.getFilterPackWithoutFolders
 import com.example.turnip_media_creator.view.getFonts

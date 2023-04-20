@@ -44,7 +44,24 @@ data class ClubDetails(
     var profileFollowState : String,
     val username : String?,
     val usernameNormalised : String?
-    ) : Parcelable,Serializable
+    ) : Parcelable,Serializable {
+
+    override fun hashCode(): Int {
+        return _id.toInt()
+    }
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+        other as ClubDetails
+        if (_id != other._id) return false
+        if (createdAt != other.createdAt) return false
+        if (updatedAt != other.updatedAt) return false
+        if (myFollowState != other.myFollowState) return false
+        if (profileFollowState != other.profileFollowState) return false
+        return true
+    }
+}
 
 
 @Keep

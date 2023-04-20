@@ -7,6 +7,7 @@ import gg.turnip.auth.network.data.Institute
 @Keep
 data class UpdateClubInfoRequest(val data : UpdateClubRequestBody)
 
+@Keep
 data class UpdateClubRequestBody(
     val type: String,
     val name: String? = null,

@@ -37,8 +37,9 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
         ImglyConfigManager.stickers?.let {
             adapter = CustomStickersAdapter(requireContext(), it, object : OnStickerSelected {
                 override fun onStickerClicked(sticker: CustomZapAsset) {
+                    stickerSelectedListener.onStickerSelected(
                         ImageSource.create(Uri.parse(sticker.url))
-                }
+                    )                }
 
                 override fun addCustomSticker() {
                 }

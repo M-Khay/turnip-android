@@ -2,6 +2,7 @@ package gg.turnip.android.ui.splashscreen
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
 import android.view.WindowManager
@@ -78,16 +79,16 @@ class SplashScreenActivity : AppCompatActivity() {
 
 
     private fun goToHome() {
-        startActivity(HomeActivity.getIntent(this))
-        finish()
-    }
-    private fun goToOnBoarding() {
-        startActivity(Intent(this, FeatureOnBoardingActivity::class.java))
+        val newIntent = HomeActivity.getIntent(this)
+        newIntent.data = intent.data
+        startActivity(newIntent)
         finish()
     }
 
     private fun goToUserOnBoarding() {
-        startActivity(Intent(this, UserOnBoardingActivity.newInstance(false)::class.java))
+        val newIntent = Intent(this, UserOnBoardingActivity.newInstance(false)::class.java)
+        newIntent.data = intent.data
+        startActivity(newIntent)
         finish()
     }
 

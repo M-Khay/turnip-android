@@ -104,7 +104,9 @@ class UserOnBoardingActivity : BaseLoginActivity() {
     }
 
     private fun goToHome() {
-        startActivity(HomeActivity.getIntent(this))
+        val newIntent = HomeActivity.getIntent(this)
+        newIntent.data = intent.data
+        startActivity(newIntent)
         finish()
     }
 

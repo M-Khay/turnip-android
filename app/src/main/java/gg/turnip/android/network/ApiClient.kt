@@ -6,6 +6,9 @@ import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.zap.EditFeatureRequest
+import com.turnipstyle.util.RandomUtils.getDeviceLocale
+import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
+import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
 import com.rooms.util.Constants
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.network.data.SyncUserContactRequest
@@ -57,7 +60,7 @@ class ApiClient(context: Context) {
                             .addHeader("OS", Build.VERSION.RELEASE)
                             .addHeader(
                                 "App-Version",
-                                Config.getVersionAndBuildNumber(context).first
+                                getVersionAndBuildNumber(context).first
                             )
                             .addHeader(
                                 "Platform",
@@ -65,13 +68,13 @@ class ApiClient(context: Context) {
                             )
                             .addHeader(
                                 "Build-Number",
-                                Config.getVersionAndBuildNumber(context).second
+                                getVersionAndBuildNumber(context).second
                             )
                             .addHeader(
                                 "Unique-Device-Id",
-                                Config.getUniqueDeviceId(context)
+                                getUniqueDeviceId(context)
                             )
-                            .addHeader("Accept-Language", Config.getDeviceLocale())
+                            .addHeader("Accept-Language", getDeviceLocale())
 
                         if (Prefs.getString(Constants.PRIMARY_CLUB_TOKEN).isNotEmpty()) {
                             requestBuilder.addHeader(

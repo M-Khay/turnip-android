@@ -78,7 +78,7 @@ class MQTTClient {
             subscribeOnConnected(topic)
         } else {
             try {
-                connect(callback, object : IMqttActionListener {
+                connect(mqttCallback, object : IMqttActionListener {
                     override fun onSuccess(asyncActionToken: IMqttToken?) {
                         Log.e(TAG, "onSuccess: subscribe: $topic" )
                         subscribeOnConnected(topic)
@@ -148,7 +148,7 @@ class MQTTClient {
             publishOnConnected(topic = topic,msg = msg,cbPublish = cbPublish)
         } else {
             try {
-                connect(null, object : IMqttActionListener {
+                connect(mqttCallback, object : IMqttActionListener {
                     override fun onSuccess(asyncActionToken: IMqttToken?) {
                         publishOnConnected(topic = topic,msg = msg,cbPublish = cbPublish)
                     }

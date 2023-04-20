@@ -54,6 +54,16 @@
         app:layout_constraintTop_toBottomOf="@+id/profile_icon" />
 
     <TextView
+        android:id="@+id/tv_club_name_length"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        style="@style/SpaceMedium14spTurnipWhite"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        app:layout_constraintBottom_toBottomOf="@id/tv_club_name"/>
+
+    <TextView
         android:id="@+id/club_name"
         style="@style/EditTextBackgroundGrayBlack12SpaceMedium16sp"
         android:layout_width="match_parent"
@@ -61,20 +71,53 @@
         android:layout_marginTop="8dp"
         android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
+        android:maxLength="30"
         app:layout_constraintStart_toStartOf="@+id/tv_club_name"
         app:layout_constraintTop_toBottomOf="@+id/tv_club_name" />
+
+    <TextView
+        android:id="@+id/tv_club_desc"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/twenty_four_dp"
+        android:text="@string/bio"
+        android:gravity="center_vertical"
+        style="@style/Rubik16spWhiteNormal"
+        app:layout_constraintStart_toStartOf="@+id/back_icon"
+        app:layout_constraintTop_toBottomOf="@+id/club_name" />
+
+    <EditText
+        android:id="@+id/club_desc"
+        style="@style/EditTextBGGrayBlack12Space18spW208"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/ninety_six_dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:hint="@string/add_your_bio_here"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:inputType="textMultiLine"
+        android:maxLines="3"
+        android:gravity="top"
+        android:paddingTop="@dimen/eight_dp"
+        android:paddingBottom="@dimen/eight_dp"
+        android:paddingStart="@dimen/twelve_dp"
+        android:paddingEnd="@dimen/twelve_dp"
+        android:scrollHorizontally="false"
+        android:scrollbars = "vertical"
+        app:layout_constraintStart_toStartOf="@+id/tv_club_desc"
+        app:layout_constraintTop_toBottomOf="@+id/tv_club_desc" />
 
 
     <TextView
         android:id="@+id/tv_club_cover_image"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/thirty_two_dp"
+        android:layout_marginTop="@dimen/twenty_four_dp"
         android:text="@string/club_cover"
         android:gravity="center_vertical"
         style="@style/Rubik16spWhiteNormal"
         app:layout_constraintStart_toStartOf="@+id/back_icon"
-        app:layout_constraintTop_toBottomOf="@+id/club_name" />
+        app:layout_constraintTop_toBottomOf="@+id/club_desc" />
 
     <com.rooms.ui.widget.bannerView.TurnipBannerView
         android:id="@+id/iv_club_cover"
@@ -182,16 +225,5 @@
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>
-
-
-    <ProgressBar
-        android:id="@+id/progress_bar"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:visibility="gone"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

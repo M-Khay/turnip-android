@@ -7,13 +7,14 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.clubdetail.Details
+import com.rooms.network.data.clubsettings.ClubDescription
 import com.rooms.network.data.clubsettings.ClubImageUploadUrlRequest
 import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.clubsettings.UpdateClubRequestBody
 import com.rooms.network.remote.ApiClient
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
 import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.ResponseHandler
@@ -47,7 +48,14 @@ class ClubSettingsViewModel(val context: Application) : AndroidViewModel(context
 
 
 
-    fun updateClubDetails(clubId: String, context: Context, roomName : String, thumbnail : String?, private : Boolean?) {
+    fun updateClubDetails(
+        clubId: String,
+        context: Context,
+        roomName: String,
+        thumbnail: String?,
+        private: Boolean?,
+        details: ClubDescription
+    ) {
         scope.launch(ApiConstant.context) {
             try {
                 val data =
@@ -59,7 +67,8 @@ class ClubSettingsViewModel(val context: Application) : AndroidViewModel(context
                                     "Club",
                                     roomName,
                                     thumbnail,
-                                    private
+                                    private,
+                                    details = details
                                 )
                             )
                         )

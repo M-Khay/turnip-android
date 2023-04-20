@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:padding="@dimen/sixteen_dp"
+    android:background="@drawable/background_rounded_corners_top_left_and_right_black_main_20dp"
+>
+
+    <TextView
+        android:id="@+id/title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/add_images_from_the_web"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        style="@style/RubikSemiBold16spWhite"/>
+
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/bottomSearchView"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/eight_dp"
+        android:background="@drawable/background_rounded_corners_gray_darkest_20dp"
+        android:paddingStart="@dimen/twelve_dp"
+        android:paddingTop="@dimen/eight_dp"
+        android:paddingEnd="@dimen/twelve_dp"
+        android:paddingBottom="@dimen/eight_dp"
+        android:layout_marginTop="@dimen/twenty_four_dp"
+        app:layout_constraintTop_toBottomOf="@id/title"
+        app:layout_constraintEnd_toStartOf="@id/cancelSearch"
+        app:layout_constraintStart_toStartOf="parent"
+        android:elevation="@dimen/four_dp">
+
+        <ImageView
+            android:id="@+id/searchIcon"
+            android:layout_width="@dimen/twenty_dp"
+            android:layout_height="@dimen/twenty_dp"
+            android:src="@drawable/ic_search_white"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <EditText
+            android:id="@+id/searchTextView"
+            style="@style/Rubik16spWhiteNormal"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/eight_dp"
+            android:layout_marginEnd="@dimen/four_dp"
+            android:background="@null"
+            android:gravity="bottom"
+            android:hint="@string/type_to_search"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:inputType="textCapSentences"
+            android:singleLine="true"
+            android:imeOptions="actionDone"
+            app:layout_constraintEnd_toStartOf="@id/searchCancel"
+            app:layout_constraintStart_toEndOf="@id/searchIcon"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageView
+            android:id="@+id/searchCancel"
+            android:layout_width="@dimen/twenty_four_dp"
+            android:layout_height="@dimen/twenty_four_dp"
+            android:src="@drawable/ic_cancel"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:padding="@dimen/four_dp"
+            app:layout_constraintTop_toTopOf="parent"
+            android:visibility="invisible"/>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <TextView
+        android:id="@+id/cancelSearch"
+        style="@style/Rubik16spWhiteNormal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/cancel"
+        app:layout_constraintBottom_toBottomOf="@id/bottomSearchView"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/bottomSearchView"
+        android:elevation="@dimen/four_dp"/>
+
+    <TextView
+        android:id="@+id/images_source_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/search_results"
+        app:layout_constraintTop_toBottomOf="@id/bottomSearchView"
+        app:layout_constraintStart_toStartOf="@id/bottomSearchView"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        style="@style/Rubik14spGreyMediumNormal"
+        android:visibility="invisible"/>
+
+    <ProgressBar
+        android:id="@+id/progress_bar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/images_source_title"
+        android:layout_marginTop="@dimen/one_hundred_twenty_dp"
+        android:visibility="gone"
+        />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/imagesRecyclerView"
+        android:layout_width="match_parent"
+        android:layout_height="500dp"
+        app:layout_constraintTop_toBottomOf="@id/images_source_title"
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_marginTop="@dimen/eight_dp"
+        android:minHeight="500dp"/>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/empty_results_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/images_source_title"
+        android:layout_marginTop="@dimen/sixteen_dp">
+        
+        <ImageView
+            android:id="@+id/image"
+            android:layout_width="@dimen/ninety_six_dp"
+            android:layout_height="@dimen/ninety_six_dp"
+            android:src="@drawable/image_search_empty"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginTop="@dimen/sixteen_dp"/>
+
+        <TextView
+            android:id="@+id/titleText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            style="@style/Rubik16spWhiteNormal"
+            android:textFontWeight="700"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/image"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:text="@string/search_for_cats_memes_or"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            style="@style/Rubik14spGreyMediumNormal"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/titleText"
+            android:layout_marginTop="@dimen/four_dp"
+            android:text="@string/search_results_will_appear_here"/>
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -7,6 +7,7 @@ import com.example.tunrip_mqtt.data.HeartBeatData
 import com.example.tunrip_mqtt.data.LobbyReactionData
 import com.example.tunrip_mqtt.data.ZapInfo
 import com.example.tunrip_mqtt.data.ZapSeenMetadata
+import com.google.errorprone.annotations.Keep
 import com.google.gson.Gson
 import gg.turnip.auth.util.AuthPrefsUtil
 import org.eclipse.paho.client.mqttv3.IMqttActionListener
@@ -16,8 +17,11 @@ import org.eclipse.paho.client.mqttv3.MqttCallback
 const val VERSION = "0.1"
 const val PLATFORM = "Android"
 
+@Keep
 sealed class Topic(val topic: String) {
+    @Keep
     data class RoomMetaData(val roomId: String) : Topic("/comm/$roomId/meta")
+    @Keep
     object HeartBeat : Topic("/be/hb/")
 }
 class MQTTManager(val context: Context) {

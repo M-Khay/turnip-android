@@ -25,6 +25,7 @@ import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubdetail.Details
+import com.rooms.network.data.clubsettings.ClubDescription
 import com.rooms.network.data.roomList.Room
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
@@ -99,10 +100,10 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun initView(view: View) {
-            if(clubDetails?.details?.coverImageUrl.isNullOrEmpty()){
-                tvEditBanner.visibility = View.GONE
-                remove_banner.visibility = View.GONE
-            }
+        if(clubDetails?.details?.coverImageUrl.isNullOrEmpty()){
+            tvEditBanner.visibility = View.GONE
+            remove_banner.visibility = View.GONE
+        }
         if (Prefs.getBoolean(FEATURE_ZAPS)) {
             private_switch_container.visibility = View.VISIBLE
         }
@@ -128,13 +129,13 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private val checkedChangeListener = CompoundButton.OnCheckedChangeListener { _, isChecked ->
-            if (isChecked.not()) {
-                onPublicProfileChecked()
-            } else {
-                updatePrivateDesc(true)
-                updateClubDetails()
-            }
+        if (isChecked.not()) {
+            onPublicProfileChecked()
+        } else {
+            updatePrivateDesc(true)
+            updateClubDetails()
         }
+    }
 
     private fun onPublicProfileChecked() {
         private_club_switch.setOnCheckedChangeListener(null)
@@ -154,7 +155,8 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         clubName?.let { clubName ->
             clubDetails?.let {
                 clubSettingViewModel.updateClubDetails(it._id, requireContext(), clubName.toString(), newClubImageUrl?.split("?")?.get(0),
-                    private_club_switch.isChecked)
+                    private_club_switch.isChecked, ClubDescription(club_desc.text.toString())
+                )
             }
         }
     }
@@ -204,7 +206,8 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
         clubSettingViewModel.uploadImageUrl.observe(viewLifecycleOwner) {
             val selectedProfilePic =  File(selectedImage?.path)
-            clubSettingViewModel.uploadClubImage(it.data?.uploadUrl,selectedProfilePic)
+            newClubImageUrl = it.data?.uploadUrl
+            clubSettingViewModel.uploadClubImage(newClubImageUrl,selectedProfilePic)
         }
 
         clubSettingViewModel.imageUploadResult.observe(viewLifecycleOwner){
@@ -284,44 +287,44 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun onClubDataUpdated() {
-            clubDetails?.let {
-                Glide.with(this).load(it.thumbnailUrl)
-                    .transform(CircleCrop())
-                    .into(club_image)
-                private_club_switch.isChecked = it.private
-                updatePrivateDesc(it.private)
-                club_desc.setText(it.details?.description)
+        clubDetails?.let {
+            Glide.with(this).load(it.thumbnailUrl)
+                .transform(CircleCrop())
+                .into(club_image)
+            private_club_switch.isChecked = it.private
+            updatePrivateDesc(it.private)
+            club_desc.setText(it.details?.description)
 
-                club_name.onFocusChangeListener = focusChangeListener
-                club_desc.onFocusChangeListener = focusChangeListener
+            club_name.onFocusChangeListener = focusChangeListener
+            club_desc.onFocusChangeListener = focusChangeListener
 
-                club_name.addTextChangedListener(object : TextWatcher {
-                    override fun beforeTextChanged(
-                        s: CharSequence?,
-                        start: Int,
-                        count: Int,
-                        after: Int
-                    ) {
+            club_name.addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    count: Int,
+                    after: Int
+                ) {
+                }
+
+                override fun onTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    before: Int,
+                    count: Int
+                ) {
+                    s?.let {
+                        tv_club_name_length.text = "${it.length}/30"
                     }
+                }
 
-                    override fun onTextChanged(
-                        s: CharSequence?,
-                        start: Int,
-                        before: Int,
-                        count: Int
-                    ) {
-                        s?.let {
-                            tv_club_name_length.text = "${it.length}/30"
-                        }
-                    }
+                override fun afterTextChanged(s: Editable?) {
+                }
 
-                    override fun afterTextChanged(s: Editable?) {
-                    }
-
-                })
-                club_name.text = it.name
-                private_club_switch.setOnCheckedChangeListener(checkedChangeListener)
-            }
+            })
+            club_name.text = it.name
+            private_club_switch.setOnCheckedChangeListener(checkedChangeListener)
+        }
     }
 
     private val focusChangeListener = View.OnFocusChangeListener { v, hasFocus ->

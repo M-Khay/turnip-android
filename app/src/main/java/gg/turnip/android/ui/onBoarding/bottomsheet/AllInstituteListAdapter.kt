@@ -100,7 +100,7 @@ class AllInstituteListAdapter(
                 } else {
                     view.instituteMemberCount.visibility = View.VISIBLE
                     view.instituteMemberCountText.visibility = View.VISIBLE
-                    val memberCount = data.memberCount.toString().filter { it.isDigit() }
+                    val memberCount = data.memberCount
                     view.instituteMemberCount.text = memberCount
                 }
                 view.setOnClickListener {

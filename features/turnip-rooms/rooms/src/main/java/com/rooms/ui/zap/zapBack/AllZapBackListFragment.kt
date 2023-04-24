@@ -1,5 +1,7 @@
 package com.rooms.ui.zap.zapBack
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -25,6 +27,7 @@ import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 import com.rooms.util.Analytics
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.rvZaps
 import kotlinx.coroutines.launch
@@ -70,6 +73,7 @@ class AllZapBackListFragment : BaseZapFragment() {
             adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
             adapter?.setOpenProfileClickListener(openProfileClickListener)
             adapter?.setOnTagClickListener(onTagClickListener)
+            adapter?.setOnLinkClickListener(onLinkClickListener)
 
         }
 
@@ -93,7 +97,22 @@ class AllZapBackListFragment : BaseZapFragment() {
         }
 
     }
+    private val onLinkClickListener = object : OnItemClickListener<LinkStickerSprites> {
+        override fun onItemClick(view: View?, position: Int, data: LinkStickerSprites) {
+            Log.d("SPRITEEE", data.options.metadata.toString())
+//            if (data.options.metadata is Profile) {
+//            openProfile(data.options.metadata.profileId)
+//            }else if (data.options.metadata is CustomLinkStickerMetaData){
+//
+//            }
 
+            val openURL = Intent(Intent.ACTION_VIEW)
+            openURL.data = Uri.parse(data.options.metadata.link)
+            startActivity(openURL)
+
+        }
+
+    }
     private fun wireClickListener() {
         exit.setOnClickListener {
             findNavController().popBackStack()

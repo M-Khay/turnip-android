@@ -1,5 +1,7 @@
 package com.rooms.ui.zap.home
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -83,6 +85,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
             adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
             adapter?.setOpenProfileClickListener(openProfileClickListener)
             adapter?.setOnTagClickListener(onTagClickListener)
+            adapter?.setOnLinkClickListener(onLinkClickListener)
 
         }
 
@@ -384,6 +387,24 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         }
 
     }
+
+    private val onLinkClickListener = object : OnItemClickListener<LinkStickerSprites> {
+        override fun onItemClick(view: View?, position: Int, data: LinkStickerSprites) {
+            gg.turnip.streamer.utils.Log.d("SPRITEEE", data.options.metadata.toString())
+//            if (data.options.metadata is Profile) {
+//            openProfile(data.options.metadata.profileId)
+//            }else if (data.options.metadata is CustomLinkStickerMetaData){
+//
+//            }
+
+            val openURL = Intent(Intent.ACTION_VIEW)
+            openURL.data = Uri.parse(data.options.metadata.link)
+            startActivity(openURL)
+
+        }
+
+    }
+
     private fun openProfile(data: String) {
         findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to data))
     }

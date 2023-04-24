@@ -6,6 +6,7 @@ import androidx.databinding.library.baseAdapters.BR
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.PlayerView
 import com.rooms.database.zapReaction.ZapReactionItem
+import com.rooms.network.data.zap.LinkStickerSprites
 import com.rooms.network.data.zap.TaggingStickerSprites
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapReactions
@@ -106,6 +107,10 @@ class ParentZapViewHolder(
 
     override fun setOnTagClickListener(onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>) {
         rootView.setOnTagClickListener(onTagClickListener)
+    }
+
+    override fun setOnLinkClickListener(onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>) {
+        rootView.setOnLinkClickListener(onLinkClickListener)
     }
 
 

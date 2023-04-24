@@ -162,6 +162,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 adapter?.setOpenProfileClickListener(openProfileClickListener)
                 adapter?.setZapPageChangeListener(zapPageChangeListener)
                 adapter?.setOnTagClickListener(onTagClickListener)
+                adapter?.setOnLinkClickListener(onLinkClickListener)
             }
             rvZaps.adapter = adapter
         }
@@ -780,6 +781,23 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 //            }else if (data.options.metadata is CustomLinkStickerMetaData){
 //
 //            }
+        }
+
+    }
+
+    private val onLinkClickListener = object : OnItemClickListener<LinkStickerSprites> {
+        override fun onItemClick(view: View?, position: Int, data: LinkStickerSprites) {
+            gg.turnip.streamer.utils.Log.d("SPRITEEE", data.options.metadata.toString())
+//            if (data.options.metadata is Profile) {
+//            openProfile(data.options.metadata.profileId)
+//            }else if (data.options.metadata is CustomLinkStickerMetaData){
+//
+//            }
+
+            val openURL = Intent(Intent.ACTION_VIEW)
+            openURL.data = Uri.parse(data.options.metadata.link)
+            startActivity(openURL)
+
         }
 
     }

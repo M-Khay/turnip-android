@@ -1,5 +1,7 @@
 package com.rooms.ui.zap
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -93,6 +95,7 @@ open class AllZapListFragment : BaseZapFragment() {
             zapListAdapter?.setOnZapReactionClickListener(zapReactionClickListener)
             zapListAdapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
             zapListAdapter?.setOnTagClickListener(onTagClickListener)
+            zapListAdapter?.setOnLinkClickListener(onLinkClickListener)
             zapListAdapter?.setOpenProfileClickListener(openProfileClickListener)
             zapListAdapter?.setZapPageChangeListener(zapPageChangeListener)
 
@@ -285,6 +288,22 @@ open class AllZapListFragment : BaseZapFragment() {
 //            }else if (data.options.metadata is CustomLinkStickerMetaData){
 //
 //            }
+
+        }
+
+    }
+    private val onLinkClickListener = object : OnItemClickListener<LinkStickerSprites> {
+        override fun onItemClick(view: View?, position: Int, data: LinkStickerSprites) {
+            Log.d("SPRITEEE", data.options.metadata.toString())
+//            if (data.options.metadata is Profile) {
+//            openProfile(data.options.metadata.profileId)
+//            }else if (data.options.metadata is CustomLinkStickerMetaData){
+//
+//            }
+
+            val openURL = Intent(Intent.ACTION_VIEW)
+            openURL.data = Uri.parse(data.options.metadata.link)
+            startActivity(openURL)
 
         }
 

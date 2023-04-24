@@ -49,6 +49,8 @@ class TurnipParentZapView @JvmOverloads constructor(
 
     private var onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>? =
         null
+    private var onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>? =
+        null
 
     val originalPlayerEventListener = object : Player.EventListener {
         override fun onTimelineChanged(timeline: Timeline, manifest: Any?, reason: Int) {}
@@ -126,17 +128,32 @@ class TurnipParentZapView @JvmOverloads constructor(
         try {
             val imglyPhotoMetadata = parentZapDetails.metadata
             if (imglyPhotoMetadata?.photoEditModel.isNullOrEmpty().not()) {
-                val data = Gson().fromJson(
+                val taggingData = Gson().fromJson(
                     imglyPhotoMetadata?.photoEditModel, TaggingStickerMetadata::class.java
                 )
-                data.operations.forEach { operation ->
+                val linkData = Gson().fromJson(
+                    imglyPhotoMetadata?.photoEditModel, LinkStickerMetadata::class.java
+                )
+
+                taggingData.operations.forEach { operation ->
                     if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
                         operation.options.sprites.forEach { sprite ->
-                            if (sprite.options.metadata.profileId.isNullOrEmpty().not())
+                            if (sprite.options.metadata.profileId.isNullOrEmpty().not()){
                                 drawTagsOnZap(sprite)
-
+                                }
                         }
                     }
+
+                }
+                linkData.operations.forEach { operation ->
+                    if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
+                        operation.options.sprites.forEach { sprite ->
+                            if (sprite.options.metadata.link.isNullOrEmpty().not()){
+                                drawLinksOnZap(sprite)
+                            }
+                        }
+                    }
+
                 }
             }
 
@@ -174,6 +191,37 @@ class TurnipParentZapView @JvmOverloads constructor(
                 ?: 0f) * 57.29f
         emptyTaggedView.setOnClickListener {
             onTagClickListener?.onItemClick(it, -1, sprite)
+        }
+    }
+
+    private fun drawLinksOnZap(sprite: LinkStickerSprites) {
+        val emptyTaggedView = LayoutInflater.from(context).inflate(R.layout.empty_tagged_view, null)
+        binding.zapContainer.addView(emptyTaggedView)
+        val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
+        emptyTaggedViewLayoutParams.width =
+            ((sprite.options.dimensions.x
+                ?: 1).toFloat() * binding.imageOriginalZap.width).toInt()
+        emptyTaggedViewLayoutParams.height =
+            ((sprite.options.dimensions.y
+                ?: 1).toFloat() * binding.imageOriginalZap.height).toInt()
+        emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
+
+        val xCoordinate =
+            ((sprite.options?.position?.x
+                    * binding.imageOriginalZap.width )
+                    - emptyTaggedViewLayoutParams.width / 2)
+        val yCoordinate =
+            ((sprite.options?.position?.y
+                    * binding.imageOriginalZap.height )
+                    - emptyTaggedViewLayoutParams.height / 2)
+
+        emptyTaggedView.translationX = xCoordinate.toFloat()
+        emptyTaggedView.translationY = yCoordinate.toFloat()
+        emptyTaggedView.rotation =
+            (sprite.options?.rotation
+                ?: 0f) * 57.29f
+        emptyTaggedView.setOnClickListener {
+            onLinkClickListener?.onItemClick(it, -1, sprite)
         }
     }
 
@@ -396,5 +444,9 @@ class TurnipParentZapView @JvmOverloads constructor(
 
     fun setOnTagClickListener(onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>) {
         this.onTagClickListener = onTagClickListener
+    }
+
+    fun setOnLinkClickListener(onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>) {
+        this.onLinkClickListener = onLinkClickListener
     }
 }

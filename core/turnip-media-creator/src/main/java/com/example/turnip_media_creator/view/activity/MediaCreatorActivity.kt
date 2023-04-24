@@ -11,8 +11,7 @@ import android.util.Log
 import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
 import com.example.turnip_media_creator.R
-import com.example.turnip_media_creator.data.CustomZapAsset
-import com.example.turnip_media_creator.data.ImglyConfigManager
+import com.example.turnip_media_creator.data.*
 import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.AssetUtil.configureOverlay
 import com.example.turnip_media_creator.view.SmartStickerForTagging
@@ -20,6 +19,8 @@ import com.example.turnip_media_creator.view.fragment.TurnipCustomStickersFragme
 import com.example.turnip_media_creator.view.getFilterPackWithoutFolders
 import com.example.turnip_media_creator.view.getFonts
 import com.example.turnip_media_creator.view.getToolsList
+import com.google.gson.Gson
+import com.google.gson.JsonObject
 import gg.turnip.analytics.ScreenViewEventsLogger
 import gg.turnip.auth.util.AuthPrefsUtil
 import ly.img.android.pesdk.PhotoEditorSettingsList
@@ -45,13 +46,6 @@ import ly.img.android.pesdk.ui.utils.PermissionRequest
 import ly.img.android.serializer._3.IMGLYFileWriter
 import java.io.File
 import java.io.IOException
-import kotlin.Array
-import kotlin.Int
-import kotlin.IntArray
-import kotlin.String
-import kotlin.Throws
-import kotlin.apply
-import kotlin.let
 
 
 class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
@@ -97,6 +91,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             it.source = selectedImageUri
         }
 
+
         configureZapOverlays(settings)
         configureStickers(settings)
         TextGlLayer.ALLOW_SYSTEM_EMOJI = true
@@ -124,7 +119,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                     ImageSource.create(R.drawable.sticker_icon)
                 ),
 
-            )
+                )
 
             // Add the asset for our custom smart sticker to the AssetConfig
             settings.config.addAsset(
@@ -229,27 +224,79 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         } else if (resultCode == RESULT_OK && requestCode == PESDK_RESULT_IMAGE_PROCESSED_RESULT) {
             val data = EditorSDKResult(intent!!)
             Log.i("PESDK", "Result image is located here ${data.resultUri}")
-            val file = File(this.getExternalFilesDir(null), "${SystemClock.elapsedRealtime()}pesdk.json")
+            val file =
+                File(
+                    this.getExternalFilesDir(null),
+                    "${SystemClock.elapsedRealtime()}pesdk_temp.json"
+                )
+
+//            val finalTrimmedfile =
+//                File(this.getExternalFilesDir(null), "${SystemClock.elapsedRealtime()}pesdk.json")
 
             data.settingsList.use { settingsList ->
                 try {
-//                    val file = File(this.getExternalFilesDir(null), "${SystemClock.elapsedRealtime()}pesdk.json")
                     if (file.exists()) {
                         file.delete()
                     }
+//                    if (finalTrimmedfile.exists()) {
+//                        finalTrimmedfile.delete()
+//                    }
                     file.createNewFile()
+//                    finalTrimmedfile.createNewFile()
                     // Serialize the settingsList as JSON into the file
                     IMGLYFileWriter(settingsList).writeJson(file)
+                    val imageMetadata = StringBuilder()
+                    val finalImageMetaData = StringBuilder()
 
+                    file.forEachLine {
+                        imageMetadata.append(it)
+                    }
+//                    try {
+//                        val transformationMetadata = Gson().fromJson(
+//                            imageMetadata.toString(), TransformationMetadata::class.java
+//                        )
+//                        val spriteMetadata = Gson().fromJson(
+//                            imageMetadata.toString(), TaggingStickerMetadata::class.java
+//                        )
+//                        val linkMetadata = Gson().fromJson(
+//                            imageMetadata.toString(), LinkStickerMetadata::class.java
+//                        )
 //
-//                    withContext(Dispatchers.Main) {
-//                        showMessage("Serialisation saved successfully")
+//
+//                        val obj: JsonObject = JsonObject().getAsJsonObject(imageMetadata.toString())
+//
+//                        val type = obj["type"].asString
+//
+//                        var data: ZapDetails? = null
+//                        if (type.equals("original", ignoreCase = true)) {
+//                            data = Gson().fromJson<ParentZapDetails>(
+//                                json,
+//                                ParentZapDetails::class.java
+//                            )
+//                        } else {
+//                            data = Gson().fromJson<ZapBackDetails>(json, ZapBackDetails::class.java)
+//                        }
+//                        return data
+//                        data.operations.forEach { operation ->
+//                            if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
+//                                operation.options.sprites.forEach { sprite ->
+//                                    if (sprite.options.metadata.profileId.isNullOrEmpty().not())
+//                                        drawTagsOnZap(sprite)
+//                                }
+//                            }
+//                        }
+
+//                        finalImageMetaData.append("${Gson().toJson(transformationMetadata)}")
+//                        finalImageMetaData.append("${Gson().toJson(spriteMetadata)}")
+//                        finalImageMetaData.append("${Gson().toJson(linkMetadata)}")
+//                        finalTrimmedfile.writeText(finalImageMetaData.toString())
+//                    } catch (exception: Exception) {
+//                         do nothing. Won't show tags
 //                    }
+//                    PESDKFileTransformOperation().options.
+//                    PESDKFileStickerSpriteOptions().
                 } catch (e: IOException) {
                     e.printStackTrace()
-//                    withContext(Dispatchers.Main) {
-//                        showMessage("Error saving serialisation")
-//                    }
                 }
             }
             // send result back to our app activity that started imgly.

@@ -49,6 +49,8 @@ class UploadZapWorker(
         const val METADATA_FILE_PATH = "metadata_file_path"
     }
 
+    private var baseMetaDataFinal: BaseMetadataFinal? = null
+
     private var finalWorkUpdate: Data? = null
     var clubId: String? = null
     var parentZapId: String? = null
@@ -109,6 +111,8 @@ class UploadZapWorker(
     }
 
 
+    data class zapMetadaClass(val operations: Any, val type: String)
+
     suspend fun getUploadUrlForZap(
         context: Context,
         zapBackUploadRequest: ZapBackUploadUrlRequest?
@@ -133,6 +137,8 @@ class UploadZapWorker(
                     postUploadStatus(FETCH_URL_WEIGHTAGE)
                 }
                 val imageMetadata = StringBuilder()
+                val finalMetaData = BaseMetadataFinal(mutableListOf())
+
                 val taggedProfiles = emptyList<TaggedProfile>().toMutableList()
                 val taggedLinks = emptyList<CustomLinkStickerMetaData>().toMutableList()
 
@@ -141,6 +147,30 @@ class UploadZapWorker(
                     file.forEachLine {
                         imageMetadata.append(it)
                     }
+
+//                    baseMetaData = Gson().fromJson(
+//                        imageMetadata.toString(), BaseMetadata::class.java
+//                    )
+                    baseMetaDataFinal= Gson().fromJson(
+                        imageMetadata.toString(), BaseMetadataFinal::class.java
+                    )
+
+                    finalMetaData.operations.clear()
+                    baseMetaDataFinal?.operations?.forEach {
+                        when (it.type) {
+                            "transform" -> {
+                                finalMetaData.operations.add( AnyOperationFinal(Gson().fromJson(Gson().toJson(it.options),TransformationOption::class.java),"transform"))
+                            }
+                            "sprite" -> {
+                                finalMetaData.operations.add(AnyOperationFinal(Gson().fromJson(Gson().toJson(it.options),TaggingStickerOption1::class.java),"sprite"))
+                            }
+                            else -> {
+                                it.options = null
+
+                            }
+                        }
+                    }
+
                     if (imageMetadata.contains("profileId")) {
                         val data = Gson().fromJson(
                             imageMetadata.toString(), TaggingStickerMetadata::class.java
@@ -189,6 +219,9 @@ class UploadZapWorker(
                 } catch (e: IOException) {
                     e.printStackTrace()
                 }
+                imageMetadata.clear()
+                imageMetadata.append( Gson().toJson(finalMetaData).toString())
+
                 val postResponse: Result = if (workType == POST_ZAP_BACK) {
                     postZapBack(
                         PostZapBackRequest(

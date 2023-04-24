@@ -25,7 +25,6 @@ import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubdetail.Details
-import com.rooms.network.data.clubsettings.ClubDescription
 import com.rooms.network.data.roomList.Room
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
@@ -155,8 +154,7 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         clubName?.let { clubName ->
             clubDetails?.let {
                 clubSettingViewModel.updateClubDetails(it._id, requireContext(), clubName.toString(), newClubImageUrl?.split("?")?.get(0),
-                    private_club_switch.isChecked, ClubDescription(club_desc.text.toString())
-                )
+                    private_club_switch.isChecked)
             }
         }
     }

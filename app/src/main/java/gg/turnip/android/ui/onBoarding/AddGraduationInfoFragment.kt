@@ -74,6 +74,9 @@ class AddGraduationInfoFragment : Fragment() {
         if (OnboardingUtils.getHasUserOnboarded()) {
             binding.loginFlow.visibility = View.GONE
         }
+        if(android.os.Build.VERSION.SDK_INT> android.os.Build.VERSION_CODES.O){
+            binding.graduatingBackground.setBackgroundResource(R.drawable.i_m_graduating_background)
+        }
 
         binding.loginFlow.text = TextUtil.getUnderLinedText(
             requireContext(),
@@ -87,9 +90,10 @@ class AddGraduationInfoFragment : Fragment() {
     private fun wireListener() {
         binding.graduatingContainer.setOnClickListener {
             binding.graduatingBackground.background = null
-            binding.graduatingBackground.background =
-                resources.getDrawable(R.drawable.i_m_graduating_background)
-
+            if(android.os.Build.VERSION.SDK_INT> android.os.Build.VERSION_CODES.O) {
+                binding.graduatingBackground.background =
+                    resources.getDrawable(R.drawable.i_m_graduating_background)
+            }
             it.background =
                 resources.getDrawable(R.drawable.square_box_background_white_border_grey)
             binding.universityContainer.background =
@@ -100,8 +104,10 @@ class AddGraduationInfoFragment : Fragment() {
 
         binding.universityContainer.setOnClickListener {
             binding.graduatingBackground.background = null
-            binding.graduatingBackground.background =
-                resources.getDrawable(R.drawable.i_graduated_background)
+            if(android.os.Build.VERSION.SDK_INT> android.os.Build.VERSION_CODES.O) {
+                binding.graduatingBackground.background =
+                    resources.getDrawable(R.drawable.i_graduated_background)
+            }
             it.background =
                 resources.getDrawable(R.drawable.square_box_background_white_border_grey)
             binding.graduatingContainer.background =

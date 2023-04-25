@@ -319,6 +319,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             else
                 initiateLogin(false)
         }
+
         createZapFAB.setOnClickListener {
             if (AuthUtils.isUserLoggedIn()) {
                 ZapEventTrackerHelper(context).trackCreateNewZap(getFeedType().feedType)

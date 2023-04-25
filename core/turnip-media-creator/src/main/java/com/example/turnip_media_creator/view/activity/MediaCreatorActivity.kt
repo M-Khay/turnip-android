@@ -37,7 +37,6 @@ import com.example.turnip_media_creator.data.*
 import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.AssetUtil.configureOverlay
 import com.example.turnip_media_creator.view.SmartStickerForTagging
-import com.example.turnip_media_creator.view.SmartLinkTextSticker0
 import com.example.turnip_media_creator.view.fragment.TurnipCustomStickersFragment
 import com.example.turnip_media_creator.view.getFilterPackWithoutFolders
 import com.example.turnip_media_creator.view.getFonts
@@ -408,7 +407,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             ) {
                 ActivityCompat.requestPermissions(
                     this,
-                    arrayOf<String>(
+                    arrayOf(
                         Manifest.permission.CAMERA,
                         Manifest.permission.WRITE_EXTERNAL_STORAGE
                     ),

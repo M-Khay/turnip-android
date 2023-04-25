@@ -8,11 +8,13 @@
     android:fitsSystemWindows="true"
     tools:context=".ui.onBoarding.PhoneNumberSignupFragment">
 
+
     <ImageView
+        android:id="@+id/add_birthday_background"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:scaleType="fitXY"
-        android:src="@drawable/add_birthday_background" />
+       />
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/back_button"

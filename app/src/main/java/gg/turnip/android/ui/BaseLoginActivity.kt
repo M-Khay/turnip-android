@@ -4,6 +4,7 @@ import android.content.Intent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import com.google.gson.Gson
+import gg.turnip.auth.network.data.Institute
 import com.rooms.network.remote.data.MeData
 import com.rooms.network.remote.data.MeResponse
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -84,6 +85,7 @@ open class BaseLoginActivity : AppCompatActivity() {
         saveContactListSyncInfo(userData.contactList)
         AuthPrefsUtil.saveClubsList(userData.clubs)
         saveShouldShowRecommendation(userData.clubs)
+        saveShouldShowAddBirthday(userData.clubs)
         // by default use first club in list as primary club.
         if (AuthPrefsUtil.getPrimaryClubId().isEmpty()) {
             AuthPrefsUtil.savePrimaryClub(userData.clubs[0])
@@ -115,12 +117,41 @@ open class BaseLoginActivity : AppCompatActivity() {
         )
     }
 
-
     private fun saveShouldShowRecommendation(userData: List<MyClubInfo>) {
         userData.forEach {
             UserUtil.setShouldShowRecommendations(it.shouldShowRecommendedProfiles ?: false, it._id)
         }
     }
+
+    private fun saveShouldShowAddBirthday(userData: List<MyClubInfo>) {
+        userData.forEach {
+            if (it.birthDate.isNullOrEmpty()) {
+                UserUtil.setShouldShowBirthdayPage(
+                    it._id,
+                    true
+                )
+            } else {
+                UserUtil.setShouldShowBirthdayPage(
+                    it._id,
+                    false
+                )
+            }
+        }
+
+    }
+
+    private fun saveShouldShowAddInstitute(institute: Institute?) {
+        if (institute?.instituteId.isNullOrEmpty()) {
+            UserUtil.setShouldShowEnterInstitutePage(
+                true
+            )
+        } else {
+            UserUtil.setShouldShowEnterInstitutePage(
+                false
+            )
+        }
+    }
+
 
     fun saveFeatureFlags(featureFlags: FeatureFlags?) {
         Prefs.putBoolean(

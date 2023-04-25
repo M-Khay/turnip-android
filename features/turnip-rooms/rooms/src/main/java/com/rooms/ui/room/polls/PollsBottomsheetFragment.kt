@@ -23,7 +23,7 @@ import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.turnipstyle.UiUtil
-import gg.turnip.streamer.utils.RandomUtils.dpToPx
+import com.turnipstyle.UiUtil.dpToPx
 import kotlinx.android.synthetic.main.fragment_room_files_list.*
 import kotlinx.android.synthetic.main.item_members_list_view.view.*
 import kotlinx.android.synthetic.main.item_poll_view.view.*

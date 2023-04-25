@@ -15,6 +15,8 @@ import com.example.turnip_media_creator.data.Profile
 import com.example.turnip_media_creator.network.data.asMap
 import com.example.turnip_media_creator.view.SmartStickerForLink
 import com.example.turnip_media_creator.view.SmartStickerForTagging
+import com.example.turnip_media_creator.view.SmartLinkTextSticker0
+import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
 import com.example.turnip_media_creator.view.adapter.CustomStickersAdapter
 import com.example.turnip_media_creator.view.adapter.OnStickerSelected
 import com.example.turnip_media_creator.view.bottomsheet.AddCustomLinkBottomSheet
@@ -92,9 +94,20 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
         ImglyConfigManager.stickers?.let {
             adapter = CustomStickersAdapter(requireContext(), it, object : OnStickerSelected {
                 override fun onStickerClicked(sticker: CustomZapAsset) {
-                    stickerSelectedListener.onStickerSelected(
-                        ImageSource.create(Uri.parse(sticker.url))
+                    val metadata = mapOf(Pair("text", "kush"), Pair("profielurl", "kushprofiel"))
+
+                    val originalImageStickerAsset = ImageStickerAsset(
+                        "imgly_smart_sticker_custom_text_0",
+                        ImageSource.create(SmartLinkTextSticker0::class.java)
                     )
+                    stickerSelectedListener.onStickerSelected(
+                        ImageStickerAsset.createWithMetadata(
+                            originalImageStickerAsset,
+                            metadata
+                        ).stickerSource
+                    )
+
+//                        ImageSource.create(Uri.parse(sticker.url)) )
                 }
 
                 override fun addCustomSticker() {

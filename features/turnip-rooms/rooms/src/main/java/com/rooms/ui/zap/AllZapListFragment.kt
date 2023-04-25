@@ -168,11 +168,6 @@ open class AllZapListFragment : BaseZapFragment() {
     }
 
     private fun setupUI() {
-        if (clubDetails?.userId == AuthPrefsUtil.getUserId()) {
-            createZapFAB.visibility = View.VISIBLE
-        } else {
-            createZapFAB.visibility = View.GONE
-        }
     }
 
     override fun onZapUploaded(postedZap: ZapDetails) {
@@ -182,10 +177,7 @@ open class AllZapListFragment : BaseZapFragment() {
     }
 
     private fun wireListener() {
-        createZapFAB.setOnClickListener {
-            ZapEventTrackerHelper(context).trackCreateNewZap(getFeedType().feedType)
-            launchZapMediaCreator()
-        }
+
     }
 
     var zapInFocus: ZapStateData? = null
@@ -352,7 +344,7 @@ open class AllZapListFragment : BaseZapFragment() {
                 chainLength
             )
             selectedZapId = data._id
-            launchZapMediaCreator()
+            launchZapMediaCreator(data.userUsername)
 
 
             // get upload Urls
@@ -477,6 +469,10 @@ open class AllZapListFragment : BaseZapFragment() {
         zapInFocus = null
     }
 
+    fun launchZapCreation() {
+        ZapEventTrackerHelper(context).trackCreateNewZap(getFeedType().feedType)
+        launchZapMediaCreator(null)
+    }
 
     companion object {
         @JvmStatic

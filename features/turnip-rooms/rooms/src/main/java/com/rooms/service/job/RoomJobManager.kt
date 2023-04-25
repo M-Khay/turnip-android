@@ -13,6 +13,7 @@ import com.rooms.service.event.RoomRxBus
 import com.rooms.util.HAND_RAISED_MAX_COUNT
 import com.rooms.util.ROOM_HEARTBEAT_INTERVAL
 import com.rooms.util.RoomRemoteConfigHelper
+import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthPrefsUtil.getPrimaryClubId
 import gg.turnip.auth.util.AuthPrefsUtil.getPrimaryClubName
@@ -69,7 +70,7 @@ object RoomJobManager {
                                 profileName = getPrimaryClubName(),
                                 profileHandle = null
                             ),
-                            deviceId = Config.getUniqueDeviceId(context),
+                            deviceId = getUniqueDeviceId(context),
                             room = RoomObjectPool.getRoomInfo()?.let {
                                     RoomData(
                                         roomId = it._id,

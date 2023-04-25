@@ -1,5 +1,7 @@
 package gg.turnip.android.network
 
+import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.zap.EditFeatureRequest
 import gg.turnip.android.network.data.EditFeatureResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
@@ -64,12 +66,24 @@ interface ApiService {
         @Query("username") userName: String
     ): Response<CheckUserHandleResponse>
 
+    @GET(ApiConstant.INSTITUTE_LIST)
+    suspend fun getInstituteList(
+        @Query("text") searchText: String
+    ): Response<InstitutionListResponse>
+
+
 
     @PUT
     suspend fun uploadImage(
         @Url uploadUrl: String,
         @Body image: RequestBody
     ): Response<ResponseBody>
+
+    @PATCH(ApiConstant.UPDATE_CLUB_DETAILS)
+    suspend fun addBirthdayAndUniversity(
+        @Path("clubId") roomId: String,
+        @Body updateClubInfoRequest: UpdateClubInfoRequest
+    ): Response<ClubDetailsResponse>
 
 
     @GET(ApiConstant.GET_UPLOAD_URL)

@@ -239,7 +239,7 @@ class AllZapBackListFragment : BaseZapFragment() {
 //            selectedZapId = data._id
             zapEventTrackerHelper?.trackAddZapBack(data, ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType, position,xPosition,chainLength)
             selectedZapId = data._id
-            launchZapMediaCreator()
+            launchZapMediaCreator(data.userUsername)
         }
 
     }

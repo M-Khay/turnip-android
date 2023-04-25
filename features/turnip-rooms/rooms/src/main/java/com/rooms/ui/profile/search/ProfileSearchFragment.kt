@@ -14,8 +14,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
-import android.widget.EditText
-import androidx.annotation.CheckResult
 import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
@@ -32,6 +30,7 @@ import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.util.Analytics
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.platform.TurnipActivity
+import com.turnipstyle.util.TextUtil.textChanges
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
@@ -266,29 +265,6 @@ class ProfileSearchFragment : BaseNavFragment() {
                 showLastSearchedResultsState()
             }
         }
-    }
-
-    @ExperimentalCoroutinesApi
-    @CheckResult
-    fun EditText.textChanges(): Flow<CharSequence?> {
-        return callbackFlow<CharSequence?> {
-            val listener = object : TextWatcher {
-                override fun afterTextChanged(s: Editable?) = Unit
-                override fun beforeTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    count: Int,
-                    after: Int
-                ) = Unit
-
-                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                    trySend(s)
-                }
-            }
-            addTextChangedListener(listener)
-            awaitClose { removeTextChangedListener(listener) }
-        }.onStart { }
-
     }
 
     private fun logFeedViewEvent() {

@@ -16,6 +16,8 @@ import com.rooms.network.data.notificaton.InAppNotificationsResponse
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.navcontainer.ZapContainerFragment
+import com.rooms.ui.room.bottomsheet.OnUnfollowConfirmationListener
+import com.rooms.ui.room.bottomsheet.UnFollowConfirmationBottomSheet
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.util.Analytics
 import com.turnipstyle.UiUtil.getTodayTimeStamp
@@ -76,8 +78,8 @@ class InAppNotificationsFragment : BaseNavFragment() {
                     )
                 }
 
-                override fun followUser(id: String, follow: Boolean) {
-                    sharedViewModel.followClub(id, follow, requireContext())
+                override fun followUser(id: String) {
+                    sharedViewModel.followClub(id, true, requireContext())
                 }
 
                 override fun confirmFollowRequest(profileId: String) {
@@ -90,6 +92,26 @@ class InAppNotificationsFragment : BaseNavFragment() {
 
                 override fun launchFollowRequestPage() {
                     findNavController().navigate(R.id.followRequestFragment)
+                }
+
+                override fun unFollowUser(
+                    profileId: String,
+                    profilePic: String,
+                    needConfirmation: Boolean
+                ) {
+                    if (needConfirmation) {
+                        UnFollowConfirmationBottomSheet.newInstance(profileId,profilePic,object :
+                            OnUnfollowConfirmationListener {
+                            override fun onUnFollowConfirmed(profileId: String, thumbnail: String) {
+                                sharedViewModel.followClub(profileId,false,requireContext())
+                                adapter?.onUnfollowConfirmed(profileId)
+
+                            }
+                        }).show(childFragmentManager,"UnFollowConfirmationBottomSheet")
+                    } else {
+                        adapter?.onUnfollowConfirmed(profileId)
+                    }
+
                 }
             })
 

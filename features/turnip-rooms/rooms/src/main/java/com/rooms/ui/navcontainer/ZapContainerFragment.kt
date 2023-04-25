@@ -22,6 +22,7 @@ import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.upload.ZapUploadStateResponse
 import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.BaseZapFragment.Companion.WORKER_TAG
+import com.rooms.ui.zap.home.HomeAllZapListFragment
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.ui.zap.home.UploadStatus
 import com.turnipstyle.util.RandomUtils
@@ -125,6 +126,14 @@ class ZapContainerFragment(val feedType: ZapFeedType?, val startDestination: Sta
                         false
                     )
                 }
+            }
+        }
+    }
+
+    fun scrollUserTop(isFriendsFeed: Boolean) {
+        if (isResumed && (isFriendsFeed && feedType == ZapFeedType.HOME || isFriendsFeed.not() && feedType == ZapFeedType.EXPLORE)) {
+            if (navController?.currentDestination?.id == R.id.homeAllZapListFragment) {
+                (navHostFragment?.childFragmentManager?.fragments?.get(0) as? HomeAllZapListFragment)?.scrollToTop()
             }
         }
     }

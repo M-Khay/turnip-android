@@ -23,8 +23,6 @@ import com.rooms.network.data.poll.PollSummaryResponse
 import com.rooms.network.data.poll.PollUserData
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.room.polls.response.PollResponseBottomsheet
-import com.rooms.ui.room.roomreactions.getInteractionDrawable
-import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.AudioRoomCommonUtils.dpToPixel
 import com.turnipstyle.UiUtil
 import com.turnipstyle.UiUtil.getScreenWidth

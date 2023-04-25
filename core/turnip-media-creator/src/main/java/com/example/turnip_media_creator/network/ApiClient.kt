@@ -3,22 +3,33 @@ package com.example.turnip_media_creator.network
 import android.content.Context
 import android.os.Build
 import com.example.turnip_media_creator.BuildConfig
-import com.example.turnip_media_creator.util.Config
+
+import com.example.turnip_media_creator.network.data.ImageSearchResponse
+import com.facebook.stetho.okhttp3.StethoInterceptor
+import com.turnipstyle.util.RandomUtils.getDeviceLocale
+import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
+import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
 import gg.turnip.auth.util.AuthUtils
-import gg.turnip.auth.util.Constants
-import gg.turnip.auth.util.Prefs
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
+import okhttp3.ResponseBody
 import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Call
+import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.http.GET
+import retrofit2.http.Streaming
+import retrofit2.http.Url
 import java.util.concurrent.TimeUnit
 
-class ApiClient(context: Context) {
+class ApiClient(val context: Context) {
+
     private lateinit var apiService: ApiService
 
     // private var testUrl = "https://7998ad8b-adbf-479c-a259-bd951a33c8bf.mock.pstmn.io/"
-    private var baseUrl = "https://asphalt.turnip.gg"
+    private var baseUrl =
+        if (BuildConfig.DEBUG && false) "https://fortnite.turnip.gg/" else "https://asphalt.turnip.gg"
 
 
     init {
@@ -31,6 +42,8 @@ class ApiClient(context: Context) {
             level = HttpLoggingInterceptor.Level.BODY
 
         }
+
+        val buildNumberVersion = getVersionAndBuildNumber(context)
         val client = OkHttpClient.Builder()
             .connectTimeout(10000, TimeUnit.SECONDS) //10 sec - test
             .retryOnConnectionFailure(true)
@@ -44,7 +57,7 @@ class ApiClient(context: Context) {
                             .addHeader("OS", Build.VERSION.RELEASE)
                             .addHeader(
                                 "App-Version",
-                                Config.getVersionAndBuildNumber(context).first
+                                buildNumberVersion.first
                             )
                             .addHeader(
                                 "Platform",
@@ -52,20 +65,13 @@ class ApiClient(context: Context) {
                             )
                             .addHeader(
                                 "Build-Number",
-                                Config.getVersionAndBuildNumber(context).second
+                                buildNumberVersion.second
                             )
                             .addHeader(
                                 "Unique-Device-Id",
-                                Config.getUniqueDeviceId(context)
+                                getUniqueDeviceId(context)
                             )
-                            .addHeader("Accept-Language", Config.getDeviceLocale())
-
-                        if (Prefs.getString(Constants.PRIMARY_CLUB_TOKEN).isNotEmpty()) {
-                            requestBuilder.addHeader(
-                                "x-profile",
-                                Prefs.getString(Constants.PRIMARY_CLUB_TOKEN)
-                            )
-                        }
+                            .addHeader("Accept-Language", getDeviceLocale())
 
                         if (AuthUtils.isUserTokenPresent()) {
                             requestBuilder.addHeader(
@@ -77,7 +83,9 @@ class ApiClient(context: Context) {
                     })
                 if (BuildConfig.DEBUG) {
                     addInterceptor(interceptor)
+                    addNetworkInterceptor(StethoInterceptor())
                 }
+                //addInterceptor(RetrofitInternetCheckInterceptor(context))
             }
         return Retrofit.Builder().baseUrl(baseUrl)
             .addConverterFactory(GsonConverterFactory.create())
@@ -92,4 +100,9 @@ class ApiClient(context: Context) {
     }
 
     suspend fun getProfileListForSearchText(text:String) = apiService.getProfileListForSearchText(text)
+    suspend fun getSearchResultForImage(search : String, limit : Int, offset : Int) = apiService.getSearchResultForImage(search,limit,offset)
+
+    suspend fun downloadFile(fileUrl: String) = apiService.downloadFile(fileUrl)
+
+
 }

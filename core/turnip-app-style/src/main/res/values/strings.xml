@@ -57,6 +57,7 @@
     <string name="submit_text">Submit.</string>
     <string name="edit_profile_text">Edit Details</string>
     <string name="continue_text">Continue</string>
+    <string name="add_your_university_text">Add your School/University</string>
     <string name="start_zapping_text">Start Zapping</string>
     <string name="mention_text">Mention a friend</string>
     <string name="type_name_text">Type handle or name</string>

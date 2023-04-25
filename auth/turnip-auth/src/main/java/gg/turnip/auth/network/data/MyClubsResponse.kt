@@ -22,6 +22,9 @@ data class MyClubInfo(
     val inviteCode: String,
     val clubToken: String,
     val agoraUid: Int,
-    val shouldShowRecommendedProfiles : Boolean?
+    val shouldShowRecommendedProfiles : Boolean?,
+    val birthDate:String?,
+    val graduationStatus:String?,
+    val institute : Institute?
 
 )

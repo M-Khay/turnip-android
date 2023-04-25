@@ -6,6 +6,7 @@ import androidx.activity.result.ActivityResultLauncher
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
+import com.example.turnip_media_creator.view.activity.ZAPPING_USER
 
 class MediaCreatorAPIImpl : MediaCreatorAPI {
 
@@ -13,9 +14,15 @@ class MediaCreatorAPIImpl : MediaCreatorAPI {
         intentLauncher: ActivityResultLauncher<Intent>,
         stickers: List<CustomZapAsset>,
         overlays: List<CustomZapAsset>,
-        context: Activity
+        context: Activity,
+        zappingUserName : String?
     ) {
-        val intent = Intent(context, MediaCreatorActivity::class.java)
+//         TODO
+//         uncomment this code when merging zaps into development.
+        val intent = Intent(context,MediaCreatorActivity::class.java)
+        zappingUserName?.let {
+            intent.putExtra(ZAPPING_USER, it)
+        }
         // to be changed with csdk
         ImglyConfigManager.storeStickers(stickers)
         ImglyConfigManager.storeOverlays(overlays)

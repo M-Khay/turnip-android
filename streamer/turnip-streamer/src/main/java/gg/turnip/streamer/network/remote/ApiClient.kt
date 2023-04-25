@@ -2,7 +2,9 @@ package gg.turnip.streamer.network.remote
 
 import android.content.Context
 import com.facebook.stetho.okhttp3.StethoInterceptor
-//import com.readystatesoftware.chuck.ChuckInterceptor
+import com.turnipstyle.util.RandomUtils.getDeviceLocale
+import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
+import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
 import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.network.data.*
 import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatReplyOverlayModel
@@ -43,6 +45,7 @@ class ApiClient(context: Context) {
         val interceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
         }
+        val buildNumber = getVersionAndBuildNumber(context)
         val client = OkHttpClient.Builder()
             .connectTimeout(10000, TimeUnit.SECONDS) //10 sec - test
             .writeTimeout(10000, TimeUnit.SECONDS)
@@ -55,10 +58,10 @@ class ApiClient(context: Context) {
                         val requestBuilder = original.newBuilder()
                             .method(original.method(), original.body())
                             .addHeader("OS", android.os.Build.VERSION.RELEASE)
-                            .addHeader("App-Version", Config.getVersionAndBuildNumber(context).first)
-                            .addHeader("Build-Number", Config.getVersionAndBuildNumber(context).second)
-                            .addHeader("Accept-Language",Config.getDeviceLocale())
-                            .addHeader("Unique-Device-Id", Config.getUniqueDeviceId(context))
+                            .addHeader("App-Version", buildNumber.first)
+                            .addHeader("Build-Number", buildNumber.second)
+                            .addHeader("Accept-Language",getDeviceLocale())
+                            .addHeader("Unique-Device-Id", getUniqueDeviceId(context))
                         if (AuthUtils.isUserTokenPresent() && isAuthenticatedRequest(original.url().toString())) {
                             requestBuilder.addHeader(
                                 "Authorization", "Bearer ${AuthUtils.getAccessToken()}"

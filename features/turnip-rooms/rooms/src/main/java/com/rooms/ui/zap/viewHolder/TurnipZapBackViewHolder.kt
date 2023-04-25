@@ -173,6 +173,7 @@ class TurnipZapBackViewHolder(
     }
 
     override fun setOnLinkClickListener(onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>) {
+        rootView.setOnLinkClickListener(onLinkClickListener)
     }
 
 

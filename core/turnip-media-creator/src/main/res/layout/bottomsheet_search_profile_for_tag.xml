@@ -135,7 +135,9 @@
         android:id="@+id/rvProfileList"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        app:layout_constrainedHeight="true"
         android:layout_marginTop="@dimen/twelve_dp"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toBottomOf="@id/search_result_header" />
 
 

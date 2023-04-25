@@ -2,12 +2,14 @@ package com.rooms.ui.zap.widgets
 
 import android.animation.Animator
 import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
+import androidx.core.view.forEach
 import androidx.databinding.DataBindingUtil
 import com.bumptech.glide.Glide
 import com.bumptech.glide.Priority
@@ -51,6 +53,11 @@ class TurnipParentZapView @JvmOverloads constructor(
         null
     private var onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>? =
         null
+
+    override fun onDraw(canvas: Canvas?) {
+        super.onDraw(canvas)
+
+    }
 
     val originalPlayerEventListener = object : Player.EventListener {
         override fun onTimelineChanged(timeline: Timeline, manifest: Any?, reason: Int) {}
@@ -125,6 +132,9 @@ class TurnipParentZapView @JvmOverloads constructor(
         )
         drawOriginalZap(parentZapDetails)
         wireListeners()
+        binding.zapContainer.removeAllViews()
+        binding.zapContainer.addView(binding.imageOriginalZap)
+        binding.zapContainer.addView(binding.privateZapView)
         try {
             val imglyPhotoMetadata = parentZapDetails.metadata
             if (imglyPhotoMetadata?.photoEditModel.isNullOrEmpty().not()) {
@@ -135,6 +145,13 @@ class TurnipParentZapView @JvmOverloads constructor(
                     imglyPhotoMetadata?.photoEditModel, LinkStickerMetadata::class.java
                 )
 
+
+
+//                binding.zapContainer.forEach {
+//                    if(it.tag== "emptyTaggedView"){
+//                        binding.zapContainer.removeView(it)
+//                    }
+//                }
                 taggingData.operations.forEach { operation ->
                     if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
                         operation.options.sprites.forEach { sprite ->
@@ -165,6 +182,7 @@ class TurnipParentZapView @JvmOverloads constructor(
 
     private fun drawTagsOnZap(sprite: TaggingStickerSprites) {
         val emptyTaggedView = LayoutInflater.from(context).inflate(R.layout.empty_tagged_view, null)
+        emptyTaggedView.tag = "emptyTaggedView"
         binding.zapContainer.addView(emptyTaggedView)
         val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
         emptyTaggedViewLayoutParams.width =
@@ -196,6 +214,7 @@ class TurnipParentZapView @JvmOverloads constructor(
 
     private fun drawLinksOnZap(sprite: LinkStickerSprites) {
         val emptyTaggedView = LayoutInflater.from(context).inflate(R.layout.empty_tagged_view, null)
+        emptyTaggedView.tag = "emptyTaggedView"
         binding.zapContainer.addView(emptyTaggedView)
         val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
         emptyTaggedViewLayoutParams.width =

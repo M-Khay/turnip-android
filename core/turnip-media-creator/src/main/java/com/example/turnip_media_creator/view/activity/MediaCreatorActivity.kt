@@ -44,6 +44,8 @@ import ly.img.android.pesdk.ui.model.state.UiConfigText
 import ly.img.android.pesdk.ui.panels.item.*
 import ly.img.android.pesdk.ui.utils.PermissionRequest
 import ly.img.android.serializer._3.IMGLYFileWriter
+import ly.img.android.serializer._3._0._0.PESDKFileStickerSpriteOptions
+import ly.img.android.serializer._3._0._0.PESDKFileTransformOperation
 import java.io.File
 import java.io.IOException
 
@@ -245,9 +247,10 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 //                    finalTrimmedfile.createNewFile()
                     // Serialize the settingsList as JSON into the file
                     IMGLYFileWriter(settingsList).writeJson(file)
+//                    settingsList.getSettingsModel()
+
                     val imageMetadata = StringBuilder()
                     val finalImageMetaData = StringBuilder()
-
                     file.forEachLine {
                         imageMetadata.append(it)
                     }
@@ -294,7 +297,8 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 //                         do nothing. Won't show tags
 //                    }
 //                    PESDKFileTransformOperation().options.
-//                    PESDKFileStickerSpriteOptions().
+//                    PhotoEditorSettingsList
+//                    PESDKFileStickerSpriteOptions().metadata
                 } catch (e: IOException) {
                     e.printStackTrace()
                 }

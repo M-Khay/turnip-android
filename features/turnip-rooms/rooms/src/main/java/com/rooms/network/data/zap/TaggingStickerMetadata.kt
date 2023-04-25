@@ -5,10 +5,13 @@ import com.example.turnip_media_creator.data.BaseMetaData
 import com.example.turnip_media_creator.data.CustomLinkStickerMetaData
 import com.example.turnip_media_creator.data.Profile
 
+
+@Keep
+data class ImageMetaData(val createdAt:String,val platform:String,val version:String)
 @Keep
 data class BaseMetadata(val operations: List<AnyOperation>)
 @Keep
-data class BaseMetadataFinal(val operations: MutableList<AnyOperationFinal>)
+data class BaseMetadataFinal(val operations: MutableList<AnyOperationFinal>, var meta : ZapMetaDataBody? = null,var image :ZapImageDetailsBody? = null, var version:String?= null)
 
 @Keep
 data class TaggingStickerMetadata(val operations: List<TaggingStickerOperations>)
@@ -37,14 +40,14 @@ data class  TransformationOperations(val options: TransformationOption, val type
 data class LinkStickerOperations(val options: LinkStickerOption1, val type: String)
 
 @Keep
-data class TaggingStickerOption1(val sprites: List<TaggingStickerSprites>)
+data class TaggingStickerOption1(val sprites: MutableList<TaggingStickerSprites>)
 
 @Keep
 data class TransformationOption(val end: Coordinates, val start:Coordinates, val rotation: Double)
 
 
 @Keep
-data class LinkStickerOption1(val sprites: List<LinkStickerSprites>)
+data class LinkStickerOption1(val sprites: MutableList<LinkStickerSprites>)
 
 @Keep
 data class TaggingStickerSprites(
@@ -68,9 +71,16 @@ data class TaggingStickerOptions(
     val dimensions: Coordinates,
     val endTime: Double,
     val identifier: String,
-    val rotation: Float
+    val rotation: Float,
+    val flipVertically:Boolean ,
+    val flipHorizontally:Boolean ,
 )
 
+@Keep
+data class Adjustments(val contrast:Int ,val brightness:Int, val saturation:Int )
+
+@Keep
+data class TintColor(val srgba :Array<Int> ,val rgba :Array<Int>)
 @Keep
 data class LinkStickerOptions(
     val tintMode: String,
@@ -80,7 +90,10 @@ data class LinkStickerOptions(
     val dimensions: Coordinates,
     val endTime: Double,
     val identifier: String,
-    val rotation: Float
+    val rotation: Float,
+    val flipVertically:Boolean ,
+    val flipHorizontally:Boolean ,
+
 )
 
 

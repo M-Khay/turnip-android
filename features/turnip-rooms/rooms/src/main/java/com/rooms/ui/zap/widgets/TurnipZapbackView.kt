@@ -63,6 +63,9 @@ class TurnipZapbackView @JvmOverloads constructor(
     private var onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>? =
         null
 
+    private var onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>? =
+        null
+
     private var zapReactionClickListener: OnItemClickListener<String>? = null
     private var originalZapVideoPlayer: SimpleExoPlayer? = null
     private var zapBackVideoPlayer: SimpleExoPlayer? = null
@@ -149,6 +152,7 @@ class TurnipZapbackView @JvmOverloads constructor(
                 viewZappingThisClickListener,
                 deleteZapClickListener,
                 onTagClickListener,
+                onLinkClickListener,
                 zapBackViewPager
             )
         pagerAdapter?.let {
@@ -479,6 +483,7 @@ class TurnipZapbackView @JvmOverloads constructor(
         val viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         val deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         val onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>?,
+        val onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>?,
         val viewPager: ViewPager
     ) : PagerAdapter() {
         private lateinit var layout: View
@@ -566,12 +571,17 @@ class TurnipZapbackView @JvmOverloads constructor(
                         try {
                             val imglyPhotoMetadata = zapBackDetails.metadata
                             if (imglyPhotoMetadata?.photoEditModel.isNullOrEmpty().not()) {
-                                val data = Gson().fromJson(
+                                val taggingData = Gson().fromJson(
                                     imglyPhotoMetadata?.photoEditModel,
                                     TaggingStickerMetadata::class.java
                                 )
 
-                                data.operations.forEach { operation ->
+                                val linkData = Gson().fromJson(
+                                    imglyPhotoMetadata?.photoEditModel, LinkStickerMetadata::class.java
+                                )
+
+
+                                taggingData.operations.forEach { operation ->
                                     if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
                                         operation.options.sprites.forEach { sprite ->
                                             if (sprite.options.metadata.profileId.isNullOrEmpty()
@@ -582,6 +592,17 @@ class TurnipZapbackView @JvmOverloads constructor(
 
                                         }
                                     }
+                                }
+
+                                linkData.operations.forEach { operation ->
+                                    if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
+                                        operation.options.sprites.forEach { sprite ->
+                                            if (sprite.options.metadata.link.isNullOrEmpty().not()){
+                                                drawLinksOnZap(sprite)
+                                            }
+                                        }
+                                    }
+
                                 }
                             }
 
@@ -678,12 +699,15 @@ class TurnipZapbackView @JvmOverloads constructor(
                             val imglyPhotoMetadata =
                                 zapBackDetails.parents!![finalPosition]?.metadata
                             if (imglyPhotoMetadata?.photoEditModel.isNullOrEmpty().not()) {
-                                val data = Gson().fromJson(
+                                val taggingData = Gson().fromJson(
                                     imglyPhotoMetadata?.photoEditModel,
                                     TaggingStickerMetadata::class.java
                                 )
 
-                                data.operations.forEach { operation ->
+                                val linkData = Gson().fromJson(
+                                    imglyPhotoMetadata?.photoEditModel, LinkStickerMetadata::class.java
+                                )
+                                taggingData.operations.forEach { operation ->
                                     if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
                                         operation.options.sprites.forEach { sprite ->
                                             if (sprite.options.metadata.profileId.isNullOrEmpty()
@@ -693,6 +717,16 @@ class TurnipZapbackView @JvmOverloads constructor(
 
                                         }
                                     }
+                                }
+                                linkData.operations.forEach { operation ->
+                                    if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
+                                        operation.options.sprites.forEach { sprite ->
+                                            if (sprite.options.metadata.link.isNullOrEmpty().not()){
+                                                drawLinksOnZap(sprite)
+                                            }
+                                        }
+                                    }
+
                                 }
                             }
 
@@ -927,6 +961,8 @@ class TurnipZapbackView @JvmOverloads constructor(
         private fun drawTagsOnZap(currentZapView: ViewGroup, sprite: TaggingStickerSprites) {
             val emptyTaggedView =
                 LayoutInflater.from(mContext).inflate(R.layout.empty_tagged_view, null)
+            emptyTaggedView.tag = "emptyTaggedView"
+
             layout.zapBackContainer.addView(emptyTaggedView)
             val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
             emptyTaggedViewLayoutParams.width =
@@ -955,10 +991,50 @@ class TurnipZapbackView @JvmOverloads constructor(
                 onTagClickListener?.onItemClick(it, -1, sprite)
             }
         }
+        private fun drawLinksOnZap(sprite: LinkStickerSprites) {
+            val emptyTaggedView =
+                LayoutInflater.from(mContext).inflate(R.layout.empty_tagged_view, null)
+            emptyTaggedView.tag = "emptyTaggedView"
+
+            layout.zapBackContainer.addView(emptyTaggedView)
+            val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
+            emptyTaggedViewLayoutParams.width =
+                (sprite.options.dimensions.x
+                        * layout.ImageZapBackView.layoutParams.width).toInt()
+            emptyTaggedViewLayoutParams.height =
+                (sprite.options.dimensions.y
+                        * layout.ImageZapBackView.layoutParams.height).toInt()
+            emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
+
+            val xCoordinate =
+                ((sprite.options?.position?.x
+                        * (layout.ImageZapBackView.layoutParams.width))
+                        - emptyTaggedViewLayoutParams.width/2)
+            val yCoordinate =
+                ((sprite.options?.position?.y
+                        * (layout.ImageZapBackView.layoutParams.height))
+                        - emptyTaggedViewLayoutParams.height/2)
+
+            emptyTaggedView.translationX = xCoordinate.toFloat()
+            emptyTaggedView.translationY = yCoordinate.toFloat()
+            emptyTaggedView.rotation =
+                (sprite.options?.rotation
+                    ?: 0f) * 57.29f
+            emptyTaggedView.setOnClickListener {
+                onLinkClickListener?.onItemClick(it, -1, sprite)
+            }
+        }
     }
+
+
 
     fun setOnTagClickListener(onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>) {
         this.onTagClickListener = onTagClickListener
     }
+
+    fun setOnLinkClickListener(onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>) {
+        this.onLinkClickListener = onLinkClickListener
+    }
+
 
 }

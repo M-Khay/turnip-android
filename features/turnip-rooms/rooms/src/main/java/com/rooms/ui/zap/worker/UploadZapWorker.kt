@@ -137,7 +137,7 @@ class UploadZapWorker(
                     postUploadStatus(FETCH_URL_WEIGHTAGE)
                 }
                 val imageMetadata = StringBuilder()
-                val finalMetaData = BaseMetadataFinal(mutableListOf())
+                var finalMetaData = BaseMetadataFinal(mutableListOf())
 
                 val taggedProfiles = emptyList<TaggedProfile>().toMutableList()
                 val taggedLinks = emptyList<CustomLinkStickerMetaData>().toMutableList()
@@ -154,6 +154,9 @@ class UploadZapWorker(
                     baseMetaDataFinal= Gson().fromJson(
                         imageMetadata.toString(), BaseMetadataFinal::class.java
                     )
+                    finalMetaData= Gson().fromJson(
+                        imageMetadata.toString(), BaseMetadataFinal::class.java
+                    )
 
                     finalMetaData.operations.clear()
                     baseMetaDataFinal?.operations?.forEach {
@@ -163,6 +166,43 @@ class UploadZapWorker(
                             }
                             "sprite" -> {
                                 finalMetaData.operations.add(AnyOperationFinal(Gson().fromJson(Gson().toJson(it.options),TaggingStickerOption1::class.java),"sprite"))
+                                finalMetaData.operations.add(AnyOperationFinal(Gson().fromJson(Gson().toJson(it.options),LinkStickerOption1::class.java),"sprite"))
+
+                                finalMetaData.operations.forEach {operation->
+                                    val positionFound = mutableListOf<Int>()
+                                    var position = 0
+                                    if(operation.options is TaggingStickerOption1){
+                                        (operation.options as TaggingStickerOption1).sprites.forEach {sprite->
+                                            if (sprite.options.metadata.profileId==null){
+                                                positionFound.add(position)
+                                            }
+                                            position=+1
+                                        }
+                                    positionFound.forEach {
+                                        (operation.options as TaggingStickerOption1).sprites.removeAt(it)
+
+                                    }
+                                    }
+
+                                    positionFound.clear()
+                                     position = 0
+
+                                    if(it.options is LinkStickerOption1){
+                                        (it.options as LinkStickerOption1).sprites.forEach {sprite->
+                                            if (sprite.options.metadata.link==null){
+                                                positionFound.add(position)
+                                                (it.options as LinkStickerOption1).sprites.remove(sprite)
+                                            }
+                                            position=+1
+
+                                        }
+                                    positionFound.forEach {
+                                        (operation.options as LinkStickerOption1).sprites.removeAt(it)
+
+                                    }
+                                    }
+
+                                }
                             }
                             else -> {
                                 it.options = null
@@ -230,7 +270,7 @@ class UploadZapWorker(
                                 response.uploadUrl?.split("?")?.get(0),
                                 response.uploadUrlThumbnail?.split("?")?.get(0),
                                 parentZapId = parentZapId,
-                                metadata = Metadata(imageMetadata.toString()),
+                                metadata = Metadata(Gson().toJson(finalMetaData).toString()),
                                 taggedProfiles = taggedProfiles,
                                 taggedLinks = taggedLinks
                             )

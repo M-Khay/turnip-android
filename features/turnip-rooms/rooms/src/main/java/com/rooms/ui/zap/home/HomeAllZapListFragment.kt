@@ -794,8 +794,12 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 //
 //            }
 
+            var url = data.options.metadata.link
+            if (!url.startsWith("https://") && !url.startsWith("http://")){
+                "http://$url".also { url = it };
+            }
             val openURL = Intent(Intent.ACTION_VIEW)
-            openURL.data = Uri.parse(data.options.metadata.link)
+            openURL.data = Uri.parse(url)
             startActivity(openURL)
 
         }

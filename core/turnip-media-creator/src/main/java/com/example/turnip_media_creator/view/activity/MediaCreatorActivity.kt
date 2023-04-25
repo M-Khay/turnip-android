@@ -33,8 +33,10 @@ import ly.img.android.pesdk.backend.model.EditorSDKResult
 import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
 import ly.img.android.pesdk.backend.model.config.MultiImageStickerAsset
 import ly.img.android.pesdk.backend.model.state.CameraSettings
+import ly.img.android.pesdk.backend.model.state.FilterSettings
 import ly.img.android.pesdk.backend.model.state.LoadSettings
 import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
+import ly.img.android.pesdk.backend.model.state.layer.SpriteLayerSettings
 import ly.img.android.pesdk.ui.activity.CameraPreviewBuilder
 import ly.img.android.pesdk.ui.activity.PhotoEditorBuilder
 import ly.img.android.pesdk.ui.model.state.UiConfigFilter
@@ -48,6 +50,7 @@ import ly.img.android.serializer._3._0._0.PESDKFileStickerSpriteOptions
 import ly.img.android.serializer._3._0._0.PESDKFileTransformOperation
 import java.io.File
 import java.io.IOException
+import kotlin.reflect.KClass
 
 
 class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
@@ -247,8 +250,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 //                    finalTrimmedfile.createNewFile()
                     // Serialize the settingsList as JSON into the file
                     IMGLYFileWriter(settingsList).writeJson(file)
-//                    settingsList.getSettingsModel()
-
+//                    settingsList.getSettingsModel(PESDKFileTransformOperation>)
                     val imageMetadata = StringBuilder()
                     val finalImageMetaData = StringBuilder()
                     file.forEachLine {

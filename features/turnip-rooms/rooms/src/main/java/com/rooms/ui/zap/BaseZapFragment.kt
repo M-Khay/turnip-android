@@ -225,7 +225,8 @@ open class BaseZapFragment : BaseNavFragment() {
         return false
     }
 
-    private fun getPermissionsNeededForCreate() = listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.CAMERA)
+    private fun getPermissionsNeededForCreate() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+        listOf( Manifest.permission.CAMERA, Manifest.permission.READ_MEDIA_IMAGES) else listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.CAMERA)
 
     override fun onRequestPermissionsResult(
         requestCode: Int,

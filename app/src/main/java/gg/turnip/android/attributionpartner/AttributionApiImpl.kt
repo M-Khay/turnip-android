@@ -40,7 +40,6 @@ class AttributionApiImpl(private val appContext: Context) : AttributionApi {
 
                     if (deepLink.toString()
                             .contains(Constants.CLUB_DEEP_LINK_HOST)
-                        && UserUtil.hasZapFeatureFlagEnabled()
                     ) {
                         App.getAPI(TurnipZapApi::class.java)
                             ?.getFirebaseDynamicLickSuccessListener()?.onSuccess(
@@ -53,7 +52,6 @@ class AttributionApiImpl(private val appContext: Context) : AttributionApi {
                     } else if ((deepLink.toString()
                             .contains(Constants.ROOM_DEEP_LINK_HOST) || deepLink.toString()
                             .contains(Constants.CLUB_DEEP_LINK_HOST))
-                        && UserUtil.hasRoomFeatureFlagEnabled()
                     ) {
                         App.getAPI(TurnipRoomAPI::class.java)
                             ?.getFirebaseDynamicLickSuccessListener()?.onSuccess(

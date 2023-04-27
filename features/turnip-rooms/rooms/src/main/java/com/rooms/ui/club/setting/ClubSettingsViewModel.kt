@@ -68,7 +68,7 @@ class ClubSettingsViewModel(val context: Application) : AndroidViewModel(context
                                     roomName,
                                     thumbnail,
                                     private,
-                                    details
+                                    details = details
                                 )
                             )
                         )

@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.example.turnip_media_creator.data.CustomLinkStickerMetaData
 import com.example.turnip_media_creator.data.Profile
+import com.example.turnip_media_creator.data.ProfileSource
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
@@ -379,7 +380,10 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         override fun onItemClick(view: View?, position: Int, data: TaggingStickerSprites) {
             gg.turnip.streamer.utils.Log.d("SPRITEEE", data.options.metadata.toString())
 //            if (data.options.metadata is Profile) {
+            if (data.options.metadata.source != ProfileSource.CONTACT.value) {
+
                 openProfile(data.options.metadata.profileId)
+            }
 //            }else if (data.options.metadata is CustomLinkStickerMetaData){
 //
 //            }
@@ -397,8 +401,12 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
 //
 //            }
 
+            var url = data.options.metadata.link
+            if (!url.startsWith("https://") && !url.startsWith("http://")){
+                "http://$url".also { url = it };
+            }
             val openURL = Intent(Intent.ACTION_VIEW)
-            openURL.data = Uri.parse(data.options.metadata.link)
+            openURL.data = Uri.parse(url)
             startActivity(openURL)
 
         }

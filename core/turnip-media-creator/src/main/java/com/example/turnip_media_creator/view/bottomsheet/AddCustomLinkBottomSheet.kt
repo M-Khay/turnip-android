@@ -44,14 +44,14 @@ class AddCustomLinkBottomSheet(val customLinkAddedListener: AddCustomLinkBottomS
 
     private fun wireListeners() {
         add_link_button.setOnClickListener {
-            var  fieldCustomTextValue = field_custom_text_value.text.toString()
-            if(field_custom_text_value.text.toString().isEmpty()){
-                 fieldCustomTextValue = "Link"
+            var fieldCustomTextValue = field_custom_text_value.text.toString()
+            if (field_custom_text_value.text.toString().isEmpty()) {
+                fieldCustomTextValue = "Link"
             }
             customLinkAddedListener.onCustomLinkAdded(
                 CustomLinkStickerMetaData(
                     field_url_value.text.toString(),
-                   fieldCustomTextValue
+                    fieldCustomTextValue
                 )
             )
             dismiss()
@@ -59,14 +59,20 @@ class AddCustomLinkBottomSheet(val customLinkAddedListener: AddCustomLinkBottomS
         }
 
         field_url_value.doOnTextChanged { text, start, before, count ->
-            if((text?.get(start)?.toString() ?: " ") == " "){
-                enteredUrl = text?.toString()?.replaceFirst(" ","")
-                field_url_value.setText(enteredUrl)
-                field_url_value.setSelection(field_url_value.text?.length?:0)
-            }else {
+
+            try {
+                if ((text?.get(start)?.toString() ?: " ") == " ") {
+                    enteredUrl = text?.toString()?.replaceFirst(" ", "")
+                    field_url_value.setText(enteredUrl)
+                    field_url_value.setSelection(enteredUrl?.length ?: 0)
+                } else {
+                    enteredUrl = text.toString()
+                }
+            } catch (exception: Exception) {
                 enteredUrl = text.toString()
-                updateButtonState()
             }
+            updateButtonState()
+
         }
         field_custom_text_value.doOnTextChanged { _, _, _, _ ->
             updateButtonState()
@@ -76,7 +82,7 @@ class AddCustomLinkBottomSheet(val customLinkAddedListener: AddCustomLinkBottomS
 
     private fun updateButtonState() {
         add_link_button.isEnabled =
-            (field_url_value.text.isNullOrEmpty()).not() &&  isValidLink()
+            (field_url_value.text.isNullOrEmpty()).not() && isValidLink()
     }
 
     private fun isValidLink(): Boolean {

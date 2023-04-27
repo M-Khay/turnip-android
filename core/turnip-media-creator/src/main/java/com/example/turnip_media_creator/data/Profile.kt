@@ -11,3 +11,7 @@ data class Profile(
     val thumbnailUrl: String,
     val source: String?
 ): BaseMetaData()
+
+enum class ProfileSource(val value:String){
+    CONTACT("contacts")
+}

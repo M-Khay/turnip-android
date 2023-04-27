@@ -30,6 +30,7 @@ import com.example.rooms_ui.R
 import com.example.tunrip_mqtt.TurnipMqttAPI
 import com.example.turnip_media_creator.data.CustomLinkStickerMetaData
 import com.example.turnip_media_creator.data.Profile
+import com.example.turnip_media_creator.data.ProfileSource
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.rooms.appState.AppEventListener
@@ -778,7 +779,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         override fun onItemClick(view: View?, position: Int, data: TaggingStickerSprites) {
             gg.turnip.streamer.utils.Log.d("SPRITEEE", data.options.metadata.toString())
 //            if (data.options.metadata is Profile) {
+            if (data.options.metadata.source != ProfileSource.CONTACT.value) {
                 openProfile(data.options.metadata.profileId)
+            }
 //            }else if (data.options.metadata is CustomLinkStickerMetaData){
 //
 //            }

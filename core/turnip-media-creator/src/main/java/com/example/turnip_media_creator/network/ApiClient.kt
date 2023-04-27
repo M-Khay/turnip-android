@@ -10,6 +10,8 @@ import com.turnipstyle.util.RandomUtils.getDeviceLocale
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.auth.util.Constants
+import gg.turnip.streamer.utils.Prefs
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.ResponseBody
@@ -72,11 +74,18 @@ class ApiClient(val context: Context) {
                                 getUniqueDeviceId(context)
                             )
                             .addHeader("Accept-Language", getDeviceLocale())
+                        if (Prefs.getString(Constants.PRIMARY_CLUB_TOKEN).isNotEmpty()) {
+                            requestBuilder.addHeader(
+                                "x-profile",
+                                Prefs.getString(Constants.PRIMARY_CLUB_TOKEN)
+                            )
+                        }
 
                         if (AuthUtils.isUserTokenPresent()) {
                             requestBuilder.addHeader(
                                 "Authorization", "Bearer ${AuthUtils.getAccessToken()}"
                             )
+
                         }
                         val request = requestBuilder.build()
                         chain.proceed(request)

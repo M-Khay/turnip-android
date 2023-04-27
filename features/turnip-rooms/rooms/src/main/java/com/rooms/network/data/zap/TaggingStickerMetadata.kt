@@ -43,16 +43,25 @@ data class LinkStickerOperations(val options: LinkStickerOption1, val type: Stri
 data class TaggingStickerOption1(val sprites: MutableList<TaggingStickerSprites>)
 
 @Keep
+data class AnyStickerOption1(val sprites: MutableList<Any>)
+
+@Keep
 data class TransformationOption(val end: Coordinates, val start:Coordinates, val rotation: Double)
 
 
 @Keep
 data class LinkStickerOption1(val sprites: MutableList<LinkStickerSprites>)
 
+
 @Keep
 data class TaggingStickerSprites(
     val type: String,
     val options: TaggingStickerOptions
+)
+@Keep
+data class AnyStickerSprites(
+    val type: String,
+    val options: AnyStickerOptions
 )
 
 @Keep
@@ -74,6 +83,20 @@ data class TaggingStickerOptions(
     val rotation: Float,
     val flipVertically:Boolean ,
     val flipHorizontally:Boolean ,
+)
+
+@Keep
+data class AnyStickerOptions(
+    val tintMode: String,
+    val alpha: Int,
+    val position: Coordinates,
+    val dimensions: Coordinates,
+    val endTime: Double,
+    val identifier: String,
+    val rotation: Float,
+    val flipVertically:Boolean ,
+    val flipHorizontally:Boolean,
+    val metadata:Any? = null,
 )
 
 @Keep

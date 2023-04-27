@@ -57,8 +57,10 @@ import ly.img.android.pesdk.backend.layer.TextGlLayer
 import ly.img.android.pesdk.backend.model.EditorSDKResult
 import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
 import ly.img.android.pesdk.backend.model.config.MultiImageStickerAsset
+import ly.img.android.pesdk.backend.model.state.FilterSettings
 import ly.img.android.pesdk.backend.model.state.LoadSettings
 import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
+import ly.img.android.pesdk.backend.model.state.layer.SpriteLayerSettings
 import ly.img.android.pesdk.ui.activity.PhotoEditorBuilder
 import ly.img.android.pesdk.ui.model.state.UiConfigFilter
 import ly.img.android.pesdk.ui.model.state.UiConfigMainMenu
@@ -67,6 +69,7 @@ import ly.img.android.pesdk.ui.model.state.UiConfigText
 import ly.img.android.pesdk.ui.panels.item.*
 import ly.img.android.pesdk.ui.utils.PermissionRequest
 import ly.img.android.serializer._3.IMGLYFileWriter
+import ly.img.android.serializer._3._0._0.PESDKFileStickerSpriteOptions
 import java.io.*
 import java.lang.Long
 import java.nio.ByteBuffer
@@ -674,72 +677,18 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                     "${SystemClock.elapsedRealtime()}pesdk_temp.json"
                 )
 
-//            val finalTrimmedfile =
-//                File(this.getExternalFilesDir(null), "${SystemClock.elapsedRealtime()}pesdk.json")
 
             data.settingsList.use { settingsList ->
                 try {
                     if (file.exists()) {
                         file.delete()
                     }
-//                    if (finalTrimmedfile.exists()) {
-//                        finalTrimmedfile.delete()
-//                    }
                     file.createNewFile()
-//                    finalTrimmedfile.createNewFile()
-                    // Serialize the settingsList as JSON into the file
                     IMGLYFileWriter(settingsList).writeJson(file)
-//                    settingsList.getSettingsModel(PESDKFileTransformOperation>)
                     val imageMetadata = StringBuilder()
-                    val finalImageMetaData = StringBuilder()
                     file.forEachLine {
                         imageMetadata.append(it)
                     }
-//                    try {
-//                        val transformationMetadata = Gson().fromJson(
-//                            imageMetadata.toString(), TransformationMetadata::class.java
-//                        )
-//                        val spriteMetadata = Gson().fromJson(
-//                            imageMetadata.toString(), TaggingStickerMetadata::class.java
-//                        )
-//                        val linkMetadata = Gson().fromJson(
-//                            imageMetadata.toString(), LinkStickerMetadata::class.java
-//                        )
-//
-//
-//                        val obj: JsonObject = JsonObject().getAsJsonObject(imageMetadata.toString())
-//
-//                        val type = obj["type"].asString
-//
-//                        var data: ZapDetails? = null
-//                        if (type.equals("original", ignoreCase = true)) {
-//                            data = Gson().fromJson<ParentZapDetails>(
-//                                json,
-//                                ParentZapDetails::class.java
-//                            )
-//                        } else {
-//                            data = Gson().fromJson<ZapBackDetails>(json, ZapBackDetails::class.java)
-//                        }
-//                        return data
-//                        data.operations.forEach { operation ->
-//                            if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
-//                                operation.options.sprites.forEach { sprite ->
-//                                    if (sprite.options.metadata.profileId.isNullOrEmpty().not())
-//                                        drawTagsOnZap(sprite)
-//                                }
-//                            }
-//                        }
-
-//                        finalImageMetaData.append("${Gson().toJson(transformationMetadata)}")
-//                        finalImageMetaData.append("${Gson().toJson(spriteMetadata)}")
-//                        finalImageMetaData.append("${Gson().toJson(linkMetadata)}")
-//                        finalTrimmedfile.writeText(finalImageMetaData.toString())
-//                    } catch (exception: Exception) {
-//                         do nothing. Won't show tags
-//                    }
-//                    PESDKFileTransformOperation().options.
-//                    PhotoEditorSettingsList
-//                    PESDKFileStickerSpriteOptions().metadata
                 } catch (e: IOException) {
                     e.printStackTrace()
                 }

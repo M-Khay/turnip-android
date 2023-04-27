@@ -15,6 +15,8 @@ import com.example.turnip_media_creator.data.CustomLinkStickerMetaData
 import com.example.turnip_media_creator.data.Profile
 import com.example.turnip_media_creator.network.data.TaggedProfile
 import com.google.gson.Gson
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.Metadata
 import com.rooms.network.data.zap.upload.NewProgressRequestBody
@@ -157,16 +159,103 @@ class UploadZapWorker(
                     finalMetaData= Gson().fromJson(
                         imageMetadata.toString(), BaseMetadataFinal::class.java
                     )
+                    var result: JsonObject? = null
+                    var result2: String? = null
+                    var result3 : AnyOperationFinal? = null
 
+                    var result4 : LinkStickerOptions?  = null
                     finalMetaData.operations.clear()
-                    baseMetaDataFinal?.operations?.forEach {
+
+                    val imageMetadataJson: JsonObject = JsonParser().parse(imageMetadata.toString()).asJsonObject
+
+                    imageMetadataJson.getAsJsonArray("operations").forEach { operation ->
+                        when(operation.asJsonObject.get("type").asString){
+                            "sprite"->{
+                                val options = operation.asJsonObject.get("options").asJsonObject
+                                val spriteArray = options.get("sprites").asJsonArray
+                                val anyStickerOption1 = AnyStickerOption1(emptyList<Any>().toMutableList())
+
+                                spriteArray.forEach {
+                                    val isSticker = (it.asJsonObject.get("type").asString == "sticker")
+                                    if (isSticker) {
+
+                                        val spriteObject = it.asJsonObject.get("options").asJsonObject
+                                        val metadata = spriteObject.get("metadata")?.asJsonObject
+                                        if (metadata?.get("link")?.asString.isNullOrEmpty().not()) {
+                                            try {
+                                                val linkStickerSprite = Gson().fromJson(
+                                                    Gson().toJson(spriteObject),
+                                                    LinkStickerOptions::class.java
+                                                )
+                                                anyStickerOption1.sprites.add(
+                                                    LinkStickerSprites(
+                                                        "sticker",
+                                                        linkStickerSprite
+                                                    )
+                                                )
+                                                taggedLinks.add(
+                                                    CustomLinkStickerMetaData(
+                                                        linkStickerSprite?.metadata?.link ?: "",
+                                                        linkStickerSprite?.metadata?.customText
+                                                            ?: "",
+                                                    )
+                                                )
+                                            }catch (exception:Exception){
+                                                // do nothing
+                                            }
+                                        } else if (metadata?.get("profileId")?.asString.isNullOrEmpty().not()) {
+                                            try {
+                                                val taggingStickerSprite = Gson().fromJson(
+                                                    Gson().toJson(spriteObject),
+                                                    TaggingStickerOptions::class.java
+                                                )
+                                                anyStickerOption1.sprites.add(
+                                                    TaggingStickerSprites(
+                                                        "sticker",
+                                                        taggingStickerSprite
+                                                    )
+                                                )
+                                                taggedProfiles.add(
+                                                    TaggedProfile(
+                                                        taggingStickerSprite.metadata.profileId,
+                                                        taggingStickerSprite.metadata.username,
+                                                        taggingStickerSprite.metadata.name,
+                                                        taggingStickerSprite.metadata.thumbnailUrl,
+                                                        taggingStickerSprite.metadata.source
+                                                    )
+                                                )
+                                            }catch (exception:Exception){
+                                                // do nothing
+                                            }
+                                        }
+                                    }
+
+                                }
+                                finalMetaData.operations.add(AnyOperationFinal(anyStickerOption1,"sprite"))
+                            }
+                            "transform"->{
+                                finalMetaData.operations.add(AnyOperationFinal(Gson().fromJson(Gson().toJson(operation.asJsonObject.get("options").asJsonObject),TransformationOption::class.java),"transform")
+                                )
+
+
+                            }
+                        }
+                    }
+
+                    /*baseMetaDataFinal?.operations?.forEach {
                         when (it.type) {
                             "transform" -> {
                                 finalMetaData.operations.add( AnyOperationFinal(Gson().fromJson(Gson().toJson(it.options),TransformationOption::class.java),"transform"))
                             }
                             "sprite" -> {
-                                finalMetaData.operations.add(AnyOperationFinal(Gson().fromJson(Gson().toJson(it.options),TaggingStickerOption1::class.java),"sprite"))
-                                finalMetaData.operations.add(AnyOperationFinal(Gson().fromJson(Gson().toJson(it.options),LinkStickerOption1::class.java),"sprite"))
+                                finalMetaData.operations.add(AnyOperationFinal(Gson().fromJson(Gson().toJson(it.options),AnyStickerOption1::class.java),"sprite"))
+
+                                val resp: JsonObject = JsonParser().parse(it.toString()).asJsonObject
+                                val jsonObject = JsonObject()
+
+
+
+                              /*  finalMetaData.operations.add(AnyOperationFinal(Gson().fromJson(Gson().toJson(it.options),LinkStickerOption1::class.java),"sprite"))
 
                                 finalMetaData.operations.forEach {operation->
                                     val positionFound = mutableListOf<Int>()
@@ -203,59 +292,51 @@ class UploadZapWorker(
                                     }
 
                                 }
-                            }
+*/                            }
                             else -> {
                                 it.options = null
 
                             }
                         }
-                    }
+                    }*/
 
-                    if (imageMetadata.contains("profileId")) {
-                        val data = Gson().fromJson(
-                            imageMetadata.toString(), TaggingStickerMetadata::class.java
-                        )
-                        data.operations.forEach { operation ->
-                            if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
-                                operation.options.sprites.forEach { sprite ->
-                                    sprite.options.metadata.let {
-                                        if (it.profileId.isNullOrEmpty().not()) {
-                                            taggedProfiles.add(
-                                                TaggedProfile(
-                                                    it.profileId,
-                                                    it.username,
-                                                    it.name,
-                                                    it.thumbnailUrl,
-                                                    it.source
-                                                )
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    if (imageMetadata.contains("customText")) {
-                        val data = Gson().fromJson(
-                            imageMetadata.toString(), LinkStickerMetadata::class.java
-                        )
-                        data.operations.forEach { operation ->
-                            if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
-                                operation.options.sprites.forEach { sprite ->
-                                    sprite.options.metadata.let {
-                                        if (it.link.isNullOrEmpty().not())
-                                            taggedLinks.add(
-                                                CustomLinkStickerMetaData(
-                                                    it.link,
-                                                    it.customText,
-                                                )
-                                            )
-                                    }
-
-                                }
-                            }
-                        }
-                    }
+//                    if (imageMetadata.contains("profileId")) {
+//                        val data = Gson().fromJson(
+//                            imageMetadata.toString(), TaggingStickerMetadata::class.java
+//                        )
+//                        data.operations.forEach { operation ->
+//                            if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
+//                                operation.options.sprites.forEach { sprite ->
+//                                    sprite.options.metadata.let {
+//                                        if (it?.profileId?.isNullOrEmpty().not()) {
+//
+//                                        }
+//                                    }
+//                                }
+//                            }
+//                        }
+//                    }
+//                    if (imageMetadata.contains("customText")) {
+//                        val data = Gson().fromJson(
+//                            imageMetadata.toString(), LinkStickerMetadata::class.java
+//                        )
+//                        data.operations.forEach { operation ->
+//                            if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
+//                                operation.options.sprites.forEach { sprite ->
+//                                    sprite.options.metadata.let {
+//                                        if (it?.link?.isNullOrEmpty().not())
+//                                            taggedLinks.add(
+//                                                CustomLinkStickerMetaData(
+//                                                    it.link,
+//                                                    it.customText,
+//                                                )
+//                                            )
+//                                    }
+//
+//                                }
+//                            }
+//                        }
+//                    }
                 } catch (e: IOException) {
                     e.printStackTrace()
                 }

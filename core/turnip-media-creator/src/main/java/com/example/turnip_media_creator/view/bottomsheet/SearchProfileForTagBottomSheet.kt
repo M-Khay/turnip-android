@@ -1,11 +1,13 @@
 package com.example.turnip_media_creator.view.bottomsheet
 
+import android.content.Context
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import androidx.annotation.CheckResult
 import androidx.fragment.app.viewModels
@@ -120,6 +122,10 @@ class SearchProfileForTagBottomSheet(val profileForTagClickListener: ProfileForT
 
     private fun resetSearchListView() {
         searchTextView.text.clear()
+        searchTextView.requestFocus()
+        searchTextView.showKeyboard()
+
+
         empty_tag_search_view.visibility = View.VISIBLE
         clearSearch.visibility = View.GONE
         search_result_header.visibility = View.GONE
@@ -150,4 +156,9 @@ class SearchProfileForTagBottomSheet(val profileForTagClickListener: ProfileForT
 
     }
 
+    fun View.showKeyboard() {
+        this.requestFocus()
+        val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        imm.showSoftInput(this, InputMethodManager.SHOW_IMPLICIT)
+    }
 }

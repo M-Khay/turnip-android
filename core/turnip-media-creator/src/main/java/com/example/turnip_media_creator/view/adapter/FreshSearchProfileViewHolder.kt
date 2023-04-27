@@ -14,7 +14,6 @@ class FreshSearchProfileViewHolder(
         onRemoveProfileClickListener: OnItemClickListener<Profile>?
     ) {
         itemView.profileName.text = data.name
-        itemView.profileHandle.text = "@${data.username}"
         Glide.with(itemView.context).load(data.thumbnailUrl)
             .circleCrop()
             .into(itemView.profileIcon)

@@ -44,6 +44,11 @@ import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import jp.wasabeef.glide.transformations.BlurTransformation
 import kotlinx.android.synthetic.main.fragment_overlap.view.*
 import kotlinx.android.synthetic.main.turnip_zap_back_view.view.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlin.coroutines.CoroutineContext
 
 class TurnipZapbackView @JvmOverloads constructor(
     context: Context,
@@ -80,6 +85,7 @@ class TurnipZapbackView @JvmOverloads constructor(
         this,
         true
     )
+
 
 
     override fun getBinding(): TurnipZapBackViewBinding {
@@ -488,6 +494,9 @@ class TurnipZapbackView @JvmOverloads constructor(
         private lateinit var layout: View
         private var zapBackImageView: ImageView? = null
 
+        val parentJob = Job()
+        val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
+        val scope = CoroutineScope(coroutineContext)
 
         override fun instantiateItem(container: ViewGroup, position: Int): Any {
             val inflater = LayoutInflater.from(mContext)
@@ -958,71 +967,77 @@ class TurnipZapbackView @JvmOverloads constructor(
         }
 
         private fun drawTagsOnZap(currentZapView: ViewGroup, sprite: TaggingStickerSprites) {
-            val emptyTaggedView =
-                LayoutInflater.from(mContext).inflate(R.layout.empty_tagged_view, null)
-            emptyTaggedView.tag = "emptyTaggedView"
+//            scope.launch(Dispatchers.IO) {
 
-            layout.zapBackContainer.addView(emptyTaggedView)
-            val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
-            emptyTaggedViewLayoutParams.width =
-                (sprite.options.dimensions.x
-                     * layout.ImageZapBackView.layoutParams.width).toInt()
-            emptyTaggedViewLayoutParams.height =
-                (sprite.options.dimensions.y
-                    * layout.ImageZapBackView.layoutParams.height).toInt()
-            emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
+                val emptyTaggedView =
+                    LayoutInflater.from(mContext).inflate(R.layout.empty_tagged_view, null)
+                emptyTaggedView.tag = "emptyTaggedView"
 
-            val xCoordinate =
-                ((sprite.options?.position?.x
-                     * (layout.ImageZapBackView.layoutParams.width))
-                        - emptyTaggedViewLayoutParams.width/2)
-            val yCoordinate =
-                ((sprite.options?.position?.y
-                        * (layout.ImageZapBackView.layoutParams.height))
-                        - emptyTaggedViewLayoutParams.height/2)
+                layout.zapBackContainer.addView(emptyTaggedView)
+                val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
+                emptyTaggedViewLayoutParams.width =
+                    (sprite.options.dimensions.x
+                            * layout.ImageZapBackView.layoutParams.width).toInt()
+                emptyTaggedViewLayoutParams.height =
+                    (sprite.options.dimensions.y
+                            * layout.ImageZapBackView.layoutParams.height).toInt()
+                emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
 
-            emptyTaggedView.translationX = xCoordinate.toFloat()
-            emptyTaggedView.translationY = yCoordinate.toFloat()
-            emptyTaggedView.rotation =
-                (sprite.options?.rotation
-                    ?: 0f) * 57.29f
-            emptyTaggedView.setOnClickListener {
-                onTagClickListener?.onItemClick(it, -1, sprite)
-            }
+                val xCoordinate =
+                    ((sprite.options?.position?.x
+                            * (layout.ImageZapBackView.layoutParams.width))
+                            - emptyTaggedViewLayoutParams.width / 2)
+                val yCoordinate =
+                    ((sprite.options?.position?.y
+                            * (layout.ImageZapBackView.layoutParams.height))
+                            - emptyTaggedViewLayoutParams.height / 2)
+
+                emptyTaggedView.translationX = xCoordinate.toFloat()
+                emptyTaggedView.translationY = yCoordinate.toFloat()
+                emptyTaggedView.rotation =
+                    (sprite.options?.rotation
+                        ?: 0f) * 57.29f
+                emptyTaggedView.setOnClickListener {
+                    onTagClickListener?.onItemClick(it, -1, sprite)
+                }
+//            }
         }
         private fun drawLinksOnZap(sprite: LinkStickerSprites) {
-            val emptyTaggedView =
-                LayoutInflater.from(mContext).inflate(R.layout.empty_tagged_view, null)
-            emptyTaggedView.tag = "emptyTaggedView"
+//            scope.launch(Dispatchers.IO) {
 
-            layout.zapBackContainer.addView(emptyTaggedView)
-            val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
-            emptyTaggedViewLayoutParams.width =
-                (sprite.options.dimensions.x
-                        * layout.ImageZapBackView.layoutParams.width).toInt()
-            emptyTaggedViewLayoutParams.height =
-                (sprite.options.dimensions.y
-                        * layout.ImageZapBackView.layoutParams.height).toInt()
-            emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
+                val emptyTaggedView =
+                    LayoutInflater.from(mContext).inflate(R.layout.empty_tagged_view, null)
+                emptyTaggedView.tag = "emptyTaggedView"
 
-            val xCoordinate =
-                ((sprite.options?.position?.x
-                        * (layout.ImageZapBackView.layoutParams.width))
-                        - emptyTaggedViewLayoutParams.width/2)
-            val yCoordinate =
-                ((sprite.options?.position?.y
-                        * (layout.ImageZapBackView.layoutParams.height))
-                        - emptyTaggedViewLayoutParams.height/2)
+                layout.zapBackContainer.addView(emptyTaggedView)
+                val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
+                emptyTaggedViewLayoutParams.width =
+                    (sprite.options.dimensions.x
+                            * layout.ImageZapBackView.layoutParams.width).toInt()
+                emptyTaggedViewLayoutParams.height =
+                    (sprite.options.dimensions.y
+                            * layout.ImageZapBackView.layoutParams.height).toInt()
+                emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
 
-            emptyTaggedView.translationX = xCoordinate.toFloat()
-            emptyTaggedView.translationY = yCoordinate.toFloat()
-            emptyTaggedView.rotation =
-                (sprite.options?.rotation
-                    ?: 0f) * 57.29f
-            emptyTaggedView.setOnClickListener {
-                onLinkClickListener?.onItemClick(it, -1, sprite)
+                val xCoordinate =
+                    ((sprite.options?.position?.x
+                            * (layout.ImageZapBackView.layoutParams.width))
+                            - emptyTaggedViewLayoutParams.width / 2)
+                val yCoordinate =
+                    ((sprite.options?.position?.y
+                            * (layout.ImageZapBackView.layoutParams.height))
+                            - emptyTaggedViewLayoutParams.height / 2)
+
+                emptyTaggedView.translationX = xCoordinate.toFloat()
+                emptyTaggedView.translationY = yCoordinate.toFloat()
+                emptyTaggedView.rotation =
+                    (sprite.options?.rotation
+                        ?: 0f) * 57.29f
+                emptyTaggedView.setOnClickListener {
+                    onLinkClickListener?.onItemClick(it, -1, sprite)
+                }
             }
-        }
+//        }
     }
 
 

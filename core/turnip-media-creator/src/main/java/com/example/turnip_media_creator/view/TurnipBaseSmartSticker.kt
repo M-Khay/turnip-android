@@ -3,6 +3,7 @@ package com.example.turnip_media_creator.view
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.*
+import android.os.Build
 import android.text.TextPaint
 import androidx.appcompat.content.res.AppCompatResources
 import com.example.turnip_media_creator.R
@@ -23,7 +24,7 @@ import kotlin.math.roundToInt
  */
 open class TurnipBaseSmartSticker(
     context: Context,
-    metadata: Map<String, String>?,
+    val metadata: Map<String, String>?,
     private val textColor: ColorValue,
     font: Font = Font.OpenSans,
     boxColor: ColorValue = Color.TRANSPARENT,
@@ -32,12 +33,17 @@ open class TurnipBaseSmartSticker(
     override lateinit var stickerMetadataListener: StickerMetadataListener
     private val fontSize = 17.0f
     private val verticalMargin = 12.0f
-    private val leftMargin = 8.0f
-    private val rightMargin = 8.0f
+    private val leftMargin = 10.0f
+    private val rightMargin = 24.0f
     private val cornerRadius = 8.0f
     private val drawableSize = 24.0f
     private val drawablePadding = 4.0f
 
+    // shadow properties
+    var offsetX = 50
+    var offsetY = 40
+    var blurRadius = 5
+    val shadowColor = Color.BLACK; // this color can also have alpha
     private val drawableFont = getDrawableFont(font)
 
     private val boxPaint by lazy {
@@ -52,13 +58,14 @@ open class TurnipBaseSmartSticker(
         }
     }
 
-    private val textPaint by lazy {
+    private val textPaintWithUndelrine by lazy {
         TextPaint().also {
             it.isAntiAlias = true
             it.textAlign = Paint.Align.LEFT
             it.textSize = fontSize
             it.style = Paint.Style.FILL
             it.typeface = drawableFont.font
+            it.flags = Paint.UNDERLINE_TEXT_FLAG
             if (textColor == Color.TRANSPARENT) {
                 it.color = Color.WHITE
                 if (boxPaint != null) {
@@ -69,8 +76,31 @@ open class TurnipBaseSmartSticker(
             }
         }
     }
+    private val textPaint by lazy {
+        TextPaint().also {
+            it.isAntiAlias = true
+            it.textAlign = Paint.Align.LEFT
+            it.textSize = fontSize
+            it.style = Paint.Style.FILL
+            it.typeface = drawableFont.font
 
-    private val userName = metadata?.get("name")?.takeWhile { it != '/' } ?: "username"
+            if (textColor == Color.TRANSPARENT) {
+                it.color = context.resources.getColor(R.color.turnipWhiteOpacity70)
+                if (boxPaint != null) {
+                    it.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_OUT)
+                }
+            } else {
+                it.color = textColor
+            }
+        }
+    }
+
+    private var userName: String = ""
+        get() {
+            val name = ("" + metadata?.get("name")?.takeWhile { it != '/' })
+           return   remove_Emojis_For_Devices_API_24_Onwards(name)?:""
+        }
+
     private val text = metadata?.get("customText")?.takeWhile { it != '/' } ?: "Custom Text"
     private val profileUrl = metadata?.get("thumbnailUrl") ?: ""
 
@@ -92,6 +122,21 @@ open class TurnipBaseSmartSticker(
 
     @SuppressLint("Range")
     private fun drawBackground(canvas: Canvas) {
+        val shadowBoxPaint = Paint(Paint.ANTI_ALIAS_FLAG);
+        shadowBoxPaint.style = Paint.Style.FILL
+        shadowBoxPaint.color = shadowColor
+        shadowBoxPaint.maskFilter = BlurMaskFilter(
+            blurRadius.toFloat() /* shadowRadius */,
+            BlurMaskFilter.Blur.NORMAL
+        )
+
+        // Draw shadow before drawing object
+//        MultiRect.obtain(
+//            0, 0, size.width+offsetX, size.height
+//        ).recycleAfter {
+//            canvas.drawRoundRect(it, cornerRadius+4.0f, cornerRadius+4.0f, boxPaint!!)
+//        }
+
         val boxPaint = this.boxPaint
         if (boxPaint != null) {
             MultiRect.obtain(
@@ -100,6 +145,8 @@ open class TurnipBaseSmartSticker(
                 canvas.drawRoundRect(it, cornerRadius, cornerRadius, boxPaint)
             }
         }
+
+
     }
 
     @SuppressLint("Range")
@@ -129,9 +176,13 @@ open class TurnipBaseSmartSticker(
 //        )
 //        drawable.draw(canvas)
         canvas.translate(-textBounds.left, -textBounds.top)
+        userName = remove_Emojis_For_Devices_API_24_Onwards(userName) ?: ""
         if (stickerType == SmartStickerType.TAGGING_STICKER) {
             canvas.drawText(
-                userName, 8f, 4f, textPaint
+                userName, 24f, 4f, textPaintWithUndelrine
+            )
+            canvas.drawText(
+                "@", 8f, 4f, textPaint
             )
         } else {
             canvas.drawText(
@@ -144,6 +195,30 @@ open class TurnipBaseSmartSticker(
         canvas.restore()
     }
 
+    open fun remove_Emojis_For_Devices_API_24_Onwards(name: String): String? {
+        // we will store all the non emoji characters in this array list
+        val nonEmoji: ArrayList<Char> = ArrayList()
+
+        // this is where we will store the reasembled name
+        var newName = ""
+
+        //Character.UnicodeScript.of () was not added till API 24 so this is a 24 up solution
+        if (Build.VERSION.SDK_INT > 23) {
+            /* we are going to cycle through the word checking each character
+         to find its unicode script to compare it against known alphabets*/
+            for (i in 0 until name.length) {
+                // currently emojis don't have a devoted unicode script so they return UNKNOWN
+                if (Character.UnicodeScript.of(name[i].code).toString() + "" != "UNKNOWN") {
+                    nonEmoji.add(name[i]) //its not an emoji so we add it
+                }
+            }
+            // we then cycle through rebuilding the string
+            for (i in 0 until nonEmoji.size) {
+                newName += nonEmoji[i]
+            }
+        }
+        return newName
+    }
 
 }
 
@@ -159,7 +234,7 @@ open class TurnipBaseLinkSmartSticker(
     private val fontSize = 17.0f
     private val verticalMargin = 4.0f
     private val leftMargin = 8.0f
-    private val rightMargin = 16.0f
+    private val rightMargin = 20.0f
     private val cornerRadius = 10.0f
     private val drawableSize = 24.0f
     private val drawablePadding = 4.0f
@@ -215,7 +290,7 @@ open class TurnipBaseLinkSmartSticker(
                 width = (textBounds.width() + leftMargin + rightMargin).roundToInt(),
                 height = (verticalMargin * 2).roundToInt()
             )
-        }else{
+        } else {
             ImageSize(
                 width = (textBounds.width() + leftMargin + rightMargin + drawableSize + drawablePadding).roundToInt(),
                 height = (drawableSize + verticalMargin * 2).roundToInt()
@@ -252,7 +327,6 @@ open class TurnipBaseLinkSmartSticker(
 
         drawBackground(canvas)
 
-
         if (stickerType == SmartStickerType.TAGGING_STICKER) {
             canvas.translate(-textBounds.left, -textBounds.top)
             canvas.drawText(
@@ -270,7 +344,10 @@ open class TurnipBaseLinkSmartSticker(
             drawable.draw(canvas)
             canvas.translate(-textBounds.left, -textBounds.top)
             canvas.drawText(
-                text, drawable.bounds.right + drawablePadding, (drawable.bounds.centerY() - textBounds.height / 2), textPaint
+                text,
+                drawable.bounds.right + drawablePadding,
+                (drawable.bounds.centerY() - textBounds.height / 2),
+                textPaint
             )
 
         }
@@ -282,13 +359,14 @@ open class TurnipBaseLinkSmartSticker(
 
 
 }
+
 // We have two different variants of the smart sticker here. Similarly, more variants can be created.
 class SmartStickerForTagging(context: Context, metadata: Map<String, String>?) :
     TurnipBaseSmartSticker(
         context,
         metadata,
         textColor = Color.parseColor("#17202A"),
-        boxColor = Color.parseColor("#FFFFFF"),
+        boxColor = Color.parseColor("#99FFFFFF"),
         stickerType = SmartStickerType.TAGGING_STICKER
 
     )

@@ -18,4 +18,4 @@ data class TaggedProfile(
 
 
 fun Profile.asMap(): Map<String, String> =
-    Profile::class.memberProperties.associate { it.name to (("@" + it.get(this)) ?: "") as String }
+    Profile::class.memberProperties.associate { it.name to (it.get(this)?:"") as String }

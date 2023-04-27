@@ -10,9 +10,9 @@
         android:id="@+id/profileIcon"
         android:layout_width="@dimen/thirty_two_dp"
         android:layout_height="@dimen/thirty_two_dp"
-        app:layout_constraintBottom_toBottomOf="@id/profileHandle"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@id/profileName" />
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
         android:id="@+id/profileName"
@@ -22,18 +22,11 @@
         style="@style/RubikSemiBold14spWhite"
         android:layout_marginStart="@dimen/eight_dp"
         app:layout_constraintStart_toEndOf="@id/profileIcon"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
 
-    <TextView
-        android:id="@+id/profileHandle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/eight_dp"
-        tools:text="profile handle"
-        android:layout_marginTop="@dimen/two_dp"
-        style="@style/Rubik14spGreyMediumNormal"
-        app:layout_constraintStart_toEndOf="@id/profileIcon"
-        app:layout_constraintTop_toBottomOf="@id/profileName" />
+        />
+
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

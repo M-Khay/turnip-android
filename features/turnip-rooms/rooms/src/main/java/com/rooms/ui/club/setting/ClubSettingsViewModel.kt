@@ -54,7 +54,7 @@ class ClubSettingsViewModel(val context: Application) : AndroidViewModel(context
         roomName: String,
         thumbnail: String?,
         private: Boolean?,
-        details: ClubDescription
+        details:ClubDescription
     ) {
         scope.launch(ApiConstant.context) {
             try {

@@ -88,6 +88,9 @@ class AddBirthdayFragment : Fragment() {
         val calendar = Calendar.getInstance()
         calendar.time = userOnboardingViewModel.getBirthdateInDateFormat()
 
+        if(android.os.Build.VERSION.SDK_INT> android.os.Build.VERSION_CODES.O){
+            binding.addBirthdayBackground.setBackgroundResource(R.drawable.add_birthday_background)
+        }
         val year = calendar.get(Calendar.YEAR)
         val month = calendar.get(Calendar.MONTH)
         val dayOfMonth = calendar.get(Calendar.DAY_OF_MONTH)

@@ -2,6 +2,7 @@ package com.rooms.network.data.zap;
 
 import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 @Keep
 public class BaseZapDetails {
@@ -12,5 +13,6 @@ public class BaseZapDetails {
     public String userProfilePic;
     public String userUsername;
     public String type;
+    @Nullable public Boolean anonymous;
     @NonNull public Boolean viewable=false;
 }

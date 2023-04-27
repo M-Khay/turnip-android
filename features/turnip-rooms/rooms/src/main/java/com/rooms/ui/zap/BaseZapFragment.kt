@@ -8,7 +8,6 @@ import android.os.Bundle
 import android.view.View
 import android.net.Uri
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.RequiresApi
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.work.*
@@ -43,14 +42,15 @@ open class BaseZapFragment : BaseNavFragment() {
     var selectedZapId: String? = null
 
 
-    val intentLauncher =
+    private val intentLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             when(result.resultCode) {
                Activity.RESULT_OK-> {
                    val uri = result.data?.getParcelableExtra<Uri>("uri")
-                   Log.d(TAG, "uri: $uri")
+                   val isAnonymous : Boolean = result.data?.getBooleanExtra("anonymous",false) ?: false
+                   val coverId : String? = result.data?.getStringExtra("coverId")
                    uri?.let {
-                       homeZapSharedViewModel.startZapUploadJob(uri,this.viewLifecycleOwner,selectedZapId)
+                       homeZapSharedViewModel.startZapUploadJob(uri,this.viewLifecycleOwner,selectedZapId,isAnonymous, coverId)
                        logZapCreationCompleted(selectedZapId)
                        selectedZapId = null
                    }

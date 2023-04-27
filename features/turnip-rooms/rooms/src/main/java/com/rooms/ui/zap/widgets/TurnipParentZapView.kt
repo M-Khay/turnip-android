@@ -30,6 +30,8 @@ import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.ZapContentType
+import com.rooms.util.ClubCommonUtil
+import com.rooms.util.ClubCommonUtil.setZapDisplayName
 import com.rooms.util.DateTimeUtil
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
@@ -112,7 +114,7 @@ class TurnipParentZapView @JvmOverloads constructor(
     override fun drawZap(zapDetails: ZapDetails) {
         val parentZapDetails = zapDetails as ParentZapDetails
         this.parentZapDetails = parentZapDetails
-        binding.name.text = parentZapDetails.userUsername
+        setZapDisplayName(parentZapDetails,context,binding.name)
         binding.date.text =
             DateTimeUtil.formattedTimeToTimeAgo(parentZapDetails.timestamp)
         Glide.with(context).load(parentZapDetails.userProfilePic)

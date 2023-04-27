@@ -71,8 +71,8 @@ class TurnipApplication : Application() {
                 AppUpdateApi::class.java,
                 AppUpdateApiImpl(this@TurnipApplication)
             )
-            setUpModuleAPI<AnalyticsApi>(AnalyticsApi::class.java, AnalyticsApiImpl)
-            setUpModuleAPI<TurnipPerformanceMonitoringApi>(
+            setUpModuleAPI(AnalyticsApi::class.java, AnalyticsApiImpl)
+            setUpModuleAPI(
                 TurnipPerformanceMonitoringApi::class.java,
                 TurnipPerformanceMonitoringApiImpl()
             )

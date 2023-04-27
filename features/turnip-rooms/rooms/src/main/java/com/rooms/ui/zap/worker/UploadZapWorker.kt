@@ -40,6 +40,8 @@ class UploadZapWorker(
         const val PARENT_ZAP_ID = "parent_zap_id"
         const val CONTENT_TYPE = "content_type"
         const val POST_ZAP_BACK = "post_zap_back"
+        const val ANONYMOUS = "anonymous"
+        const val COVER_ID = "coverId"
     }
 
     private var finalWorkUpdate: Data? = null
@@ -47,6 +49,8 @@ class UploadZapWorker(
     var parentZapId: String? = null
     var workType: String? = null
     var contentType: String? = null
+    var isAnonymous : Boolean = false
+    var coverId : String? = null
     var fileUri: String? = null
     var zapId: String? = null
     var startTimestamp : Long? = null
@@ -82,6 +86,9 @@ class UploadZapWorker(
         fileUri = inputData.getString("image_uri")
         parentZapId = inputData.getString(PARENT_ZAP_ID)
         workType = inputData.getString(ARG_WORK_TYPE)
+        contentType = inputData.getString(CONTENT_TYPE)
+        coverId = inputData.getString(COVER_ID)
+        isAnonymous = inputData.getBoolean(ANONYMOUS,false)
         contentType = inputData.getString(CONTENT_TYPE)
         notificationBuilder.setContentTitle("Uploading Zap")
         val notification = notificationBuilder.build()
@@ -142,7 +149,9 @@ class UploadZapWorker(
                                 contentType ?: "",
                                 fileUrl = response.uploadUrl?.split("?")?.get(0),
                                 fileThumbnailUrl = response.uploadUrlThumbnail?.split("?")
-                                    ?.get(0)
+                                    ?.get(0),
+                                coverId = coverId,
+                                anonymous = isAnonymous
                             )
                         ), appContext
                     )

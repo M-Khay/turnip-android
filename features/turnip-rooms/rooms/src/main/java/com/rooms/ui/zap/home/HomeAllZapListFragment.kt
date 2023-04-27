@@ -52,11 +52,9 @@ import com.rooms.util.Analytics.TRACK_VIEW_FRIENDS_FEED
 import com.rooms.util.enforceSingleScrollDirection
 import com.turnipstyle.util.RandomUtils.isInternetAvailable
 import gg.turnip.analytics.AnalyticsApiImpl
-import gg.turnip.android.AppApi
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.UserUtil
-import gg.turnip.platform.App
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
@@ -343,7 +341,13 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
                 val parentZapId = homeZapSharedViewModel.uploadParentZapId ?: ""
                 ZapEventTrackerHelper(context).trackClickRetryPostZap(parentZapId)
-                homeZapSharedViewModel.startZapUploadJob(Uri.parse(it),this.viewLifecycleOwner,parentZapId)
+                homeZapSharedViewModel.startZapUploadJob(
+                    Uri.parse(it),
+                    this.viewLifecycleOwner,
+                    parentZapId,
+                    homeZapViewModel.anonymous,
+                    homeZapViewModel.coverId
+                )
             }
         }
 

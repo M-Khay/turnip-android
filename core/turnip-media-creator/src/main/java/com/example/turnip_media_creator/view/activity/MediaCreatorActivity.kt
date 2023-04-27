@@ -52,7 +52,9 @@ import ly.img.android.pesdk.backend.model.state.LoadSettings
 import ly.img.android.pesdk.backend.model.config.CropAspectAsset
 import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
 import ly.img.android.pesdk.backend.model.config.MultiImageStickerAsset
+import ly.img.android.pesdk.backend.model.config.OverlayAsset
 import ly.img.android.pesdk.backend.model.constant.OutputMode
+import ly.img.android.pesdk.backend.model.state.OverlaySettings
 import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
 import ly.img.android.pesdk.ui.activity.PhotoEditorBuilder
 import ly.img.android.pesdk.ui.model.state.UiConfigFilter
@@ -654,11 +656,20 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
         } else if (resultCode == RESULT_OK && requestCode == PESDK_RESULT_IMAGE_PROCESSED_RESULT) {
             val data = EditorSDKResult(intent!!)
+            val overlayData = data.settingsList[OverlaySettings::class.java].overlayAsset
+            var coverAsset: CustomZapAsset? = null
+            if (overlayData?.id != null) {
+                ImglyConfigManager.overlays?.firstOrNull { it.tag == overlayData.id }?.let { asset ->
+                    coverAsset = asset
+                }
+            }
             Log.i("PESDK", "Result image is located here ${data.resultUri}")
 
             // send result back to our app activity that started imgly.
             setResult(RESULT_OK, Intent().apply {
                 putExtra(MEDIA_PATH, data.resultUri)
+                putExtra(IS_ANONYMOUS,coverAsset?.attributes?.anonymous)
+                putExtra("coverId",coverAsset?._id)
             })
             finish()
 
@@ -721,6 +732,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         const val PESDK_RESULT_IMAGE_CAPTURE_RESULT = 1
         const val PESDK_RESULT_IMAGE_PROCESSED_RESULT = 2
         const val MEDIA_PATH = "uri"
+        const val IS_ANONYMOUS = "anonymous"
         private const val FILENAME_FORMAT = "yyyy-MM-dd-HH-mm-ss-SSS"
         private const val REQUEST_CODE_PERMISSIONS = 20
     }

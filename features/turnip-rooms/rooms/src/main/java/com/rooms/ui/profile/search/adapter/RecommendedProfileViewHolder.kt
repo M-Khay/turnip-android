@@ -24,7 +24,7 @@ class RecommendedProfileViewHolder(val itemView: View) : RecyclerView.ViewHolder
             itemView.desc.text = data.subText
             Glide.with(itemView.context).load(data.thumbnailUrl)
                 .circleCrop()
-                .placeholder(R.drawable.ic_profile_placeholder)
+                .placeholder(R.drawable.background_rounded_circle_filled_grey)
                 .into(itemView.user_image)
             itemView.setOnClickListener {
                 onProfileItemClickListener?.onItemClick(

@@ -36,6 +36,7 @@ import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.views.carousel.CoverFlow
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.util.AudioRoomCommonUtils
+import com.rooms.util.ClubCommonUtil
 import com.rooms.util.DateTimeUtil
 import com.rooms.util.ZapReactionUtil
 import gg.turnip.auth.util.AuthPrefsUtil
@@ -622,7 +623,11 @@ class TurnipZapbackView @JvmOverloads constructor(
                             .transform(RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS))
                             .into(layout.ImageZapBackView)
                     }
-                    layout.name.text = "${zapBackDetails.userUsername}"
+                    ClubCommonUtil.setZapDisplayName(
+                        zapBackDetails,
+                        mContext,
+                        layout.name
+                    )
                     layout.date.text =
                         DateTimeUtil.formattedTimeToTimeAgo(zapBackDetails.timestamp)
                     Glide.with(mContext).load(zapBackDetails.userProfilePic)

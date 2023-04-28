@@ -136,11 +136,14 @@ class ZapListAdapter(
                     )
                 }
                 if (viewZapDepthClickListener != null && identifier == ZapViewClickableIdentifiers.ViewProfile.name) {
-                    openProfileClickListener?.onItemClick(
-                        view,
-                        zapPosition,
-                        getItem(zapPosition).profileId
-                    )
+                    val zap = getItem(zapPosition)
+                    if (zap.anonymous != true) {
+                        openProfileClickListener?.onItemClick(
+                            view,
+                            zapPosition,
+                            zap.profileId
+                        )
+                    }
                 }
                 if (viewZapDepthClickListener != null && identifier == ZapViewClickableIdentifiers.ViewParentProfile.name) {
                     val item = getItem(zapPosition)

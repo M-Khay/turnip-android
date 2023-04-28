@@ -1,0 +1,79 @@
+package com.example.turnip_media_creator.data
+
+import androidx.annotation.Keep
+import com.example.turnip_media_creator.data.BaseMetaData
+import com.example.turnip_media_creator.data.CustomLinkStickerMetaData
+import com.example.turnip_media_creator.data.Profile
+
+
+@Keep
+data class TaggingStickerMetadata(val operations: List<TaggingStickerOperations>)
+
+@Keep
+data class LinkStickerMetadata(val operations: List<LinkStickerOperations>)
+
+@Keep
+data class TransformationMetadata(val operations: List<TransformationOperations>)
+
+@Keep
+data class TaggingStickerOperations(val options: TaggingStickerOption1, val type: String)
+
+@Keep
+data class  TransformationOperations(val options: TransformationOption, val type: String)
+
+@Keep
+data class LinkStickerOperations(val options: LinkStickerOption1, val type: String)
+
+@Keep
+data class TaggingStickerOption1(val sprites: List<TaggingStickerSprites>)
+
+@Keep
+data class TransformationOption(val end: Coordinates, val start:Coordinates, val rotation: Float)
+
+@Keep
+data class LinkStickerOption1(val sprites: List<LinkStickerSprites>)
+
+@Keep
+data class TaggingStickerSprites(
+    val type: String,
+    val options: TaggingStickerOptions
+)
+
+@Keep
+data class LinkStickerSprites(
+    val type: String,
+    val options: LinkStickerOptions
+)
+
+
+@Keep
+data class TaggingStickerOptions(
+    val tintMode: String,
+    val metadata: Profile,
+    val alpha: Int,
+    val position: Coordinates,
+    val dimensions: Coordinates,
+    val endTime: Double,
+    val identifier: String,
+    val rotation: Float
+)
+
+@Keep
+data class LinkStickerOptions(
+    val tintMode: String,
+    val metadata: CustomLinkStickerMetaData,
+    val alpha: Int,
+    val position: Coordinates,
+    val dimensions: Coordinates,
+    val endTime: Double,
+    val identifier: String,
+    val rotation: Float
+)
+
+
+@Keep
+data class Coordinates(val x: Double, val y: Double)
+
+enum class ZapImageMetadataOperationsType(val type: String) {
+    SPRITE("sprite")
+}

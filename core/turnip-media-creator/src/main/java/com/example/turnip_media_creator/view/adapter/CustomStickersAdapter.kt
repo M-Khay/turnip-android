@@ -14,13 +14,29 @@ import kotlinx.android.synthetic.main.item_custom_sticker.view.*
 const val VIEW_TYPE_STICKER = 0
 const val VIEW_TYPE_ADD = 1
 
-class CustomStickersAdapter(val context: Context,val stickerList : List<CustomZapAsset>, val listener : OnStickerSelected) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+class CustomStickersAdapter(
+    val context: Context,
+    val stickerList: List<CustomZapAsset>,
+    val listener: OnStickerSelected
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-        return if(viewType == VIEW_TYPE_STICKER) {
-            CustomStickerVH(LayoutInflater.from(context).inflate(R.layout.item_custom_sticker,parent,false),context,listener)
+        return if (viewType == VIEW_TYPE_STICKER) {
+            /* MetadataImageStickerItem(
+                "imgly_smart_sticker_custom_text",
+                ExampleMetadataFragment::class.java,
+                "Tag",
+                ImageSource.create(SmartLinkTextSticker0::class.java)
+            ).viewHolderClass.newInstance()
+            */
+
+            CustomStickerVH(
+                LayoutInflater.from(context).inflate(R.layout.item_custom_sticker, parent, false),
+                context,
+                listener
+            )
         } else {
-            AddStickerVH(ImageView(context),context,listener)
+            AddStickerVH(ImageView(context), context, listener)
         }
     }
 
@@ -45,17 +61,20 @@ class CustomStickersAdapter(val context: Context,val stickerList : List<CustomZa
     }
 }
 
-class CustomStickerVH(val view: View, val context: Context, val listener: OnStickerSelected) : RecyclerView.ViewHolder(view) {
+class CustomStickerVH(val view: View, val context: Context, val listener: OnStickerSelected) :
+    RecyclerView.ViewHolder(view) {
 
-    fun bind(data : CustomZapAsset) {
+    fun bind(data: CustomZapAsset) {
         Glide.with(context).load(data.url).into(view.custom_sticker)
         view.setOnClickListener {
             listener.onStickerClicked(data)
         }
+
     }
 }
 
-class AddStickerVH(val view: View, val context: Context, val listener: OnStickerSelected) : RecyclerView.ViewHolder(view) {
+class AddStickerVH(val view: View, val context: Context, val listener: OnStickerSelected) :
+    RecyclerView.ViewHolder(view) {
 
     fun bind() {
         if (view is ImageView) {
@@ -68,6 +87,6 @@ class AddStickerVH(val view: View, val context: Context, val listener: OnSticker
 }
 
 interface OnStickerSelected {
-    fun onStickerClicked(sticker : CustomZapAsset)
+    fun onStickerClicked(sticker: CustomZapAsset)
     fun addCustomSticker()
 }

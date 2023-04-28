@@ -34,7 +34,8 @@ buildscript {
         classpath 'com.google.firebase:firebase-crashlytics-gradle:2.9.2'
         classpath 'com.google.firebase:perf-plugin:1.4.2'
         classpath "androidx.navigation:navigation-safe-args-gradle-plugin:2.5.3"
-        classpath 'ly.img.android.pesdk:plugin:10.3.0'
+        classpath 'ly.img.android.pesdk:plugin:10.5.0'
+
     }
 }
 

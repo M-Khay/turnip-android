@@ -22,7 +22,6 @@
         android:id="@+id/graduating_background"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/i_m_graduating_background"
         android:scaleType="fitXY"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />

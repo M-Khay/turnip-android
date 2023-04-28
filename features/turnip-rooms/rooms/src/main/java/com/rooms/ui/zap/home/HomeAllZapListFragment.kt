@@ -28,6 +28,9 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.example.rooms_ui.R
 import com.example.tunrip_mqtt.TurnipMqttAPI
+import com.example.turnip_media_creator.data.CustomLinkStickerMetaData
+import com.example.turnip_media_creator.data.Profile
+import com.example.turnip_media_creator.data.ProfileSource
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.rooms.appState.AppEventListener
@@ -68,8 +71,6 @@ import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
 class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
-
-    val homeZapViewModel: HomeZapSharedViewModel by viewModels()
 
     private var rvZapLayoutManager: PreCachingLayoutManager? = null
 
@@ -161,6 +162,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
                 adapter?.setOpenProfileClickListener(openProfileClickListener)
                 adapter?.setZapPageChangeListener(zapPageChangeListener)
+                adapter?.setOnTagClickListener(onTagClickListener)
+                adapter?.setOnLinkClickListener(onLinkClickListener)
             }
             rvZaps.adapter = adapter
         }
@@ -338,16 +341,12 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
         retry_button.setOnClickListener {
             homeZapSharedViewModel.fileUri?.let {
-
                 val parentZapId = homeZapSharedViewModel.uploadParentZapId ?: ""
+                val uploadZapMetadataFilePath = homeZapSharedViewModel.uploadZapMetadataFilePath ?: ""
                 ZapEventTrackerHelper(context).trackClickRetryPostZap(parentZapId)
-                homeZapSharedViewModel.startZapUploadJob(
-                    Uri.parse(it),
-                    this.viewLifecycleOwner,
-                    parentZapId,
-                    homeZapViewModel.anonymous,
-                    homeZapViewModel.coverId
-                )
+                homeZapSharedViewModel.startZapUploadJob(Uri.parse(it),this.viewLifecycleOwner,parentZapId,uploadZapMetadataFilePath,
+                    homeZapSharedViewModel.anonymous,
+                    homeZapSharedViewModel.coverId)
             }
         }
 
@@ -519,7 +518,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                             forceRefresh
                         )
                         // only update these meta data if newly fetched zap list shown to user.
-                        if (zapListViewUpdated == true) {
+                        if (zapListViewUpdated == true && it.zaps != null) {
                             allZapListViewMode.setFetchedZapListMeta(
                                 it.zaps.size,
                                 it.nextToken,
@@ -543,12 +542,14 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             when (it) {
                 is Success<LiveEvent<ZapListForHome>> -> {
                     it.data.getContentIfNotHandled()?.let {
-                        adapter?.addNextPageZapList(it.data.zaps)
-                        allZapListViewMode.setFetchedZapListMeta(
-                            it.data.zaps.size,
-                            it.data.nextToken,
-                            it.data.feedId
-                        )
+                        if (it.data.zaps != null) {
+                            adapter?.addNextPageZapList(it.data.zaps)
+                            allZapListViewMode.setFetchedZapListMeta(
+                                it.data.zaps.size,
+                                it.data.nextToken,
+                                it.data.feedId
+                            )
+                        }
                     }
                     isLoadingMoreZaps = false
                 }
@@ -563,14 +564,14 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             }
         }
 
-        homeZapViewModel.zapReactionResponse.observe(viewLifecycleOwner) {
+        homeZapSharedViewModel.zapReactionResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ZapReactionResponse> -> {
                    adapter?.updateReactionOnZap(it.data.data)
                 }
             }
         }
-        homeZapViewModel.allReactionsOnZapResponse.observe(viewLifecycleOwner) {
+        homeZapSharedViewModel.allReactionsOnZapResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<AllReactionsOnZapResponse> -> {
                     val allUserReactions = ArrayList(it.data.data)
@@ -584,7 +585,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                                 userReactionValue: UsersZapReaction
                             ) {
                                 zapId?.let {
-                                    homeZapViewModel.deleteZapReaction(zapId)
+                                    homeZapSharedViewModel.deleteZapReaction(zapId)
                                 }
                             }
 
@@ -592,7 +593,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                                 openProfile(profileId)
                             }
                         }).show(childFragmentManager, tag)
-                    homeZapViewModel._allReactionsOnZapResponse.value = null
+                    homeZapSharedViewModel._allReactionsOnZapResponse.value = null
                     selectedZapId = null
                 }
             }
@@ -710,9 +711,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                         xPosition,
                         chainLength
                     )
-                    homeZapViewModel.postZapReaction(data._id, reaction.id, reaction.thumbnailUrl)
+                    homeZapSharedViewModel.postZapReaction(data._id, reaction.id,reaction.thumbnailUrl)
                 } else {
-                    homeZapViewModel.deleteZapReaction(data._id)
+                    homeZapSharedViewModel.deleteZapReaction(data._id)
                 }
             } else {
                 initiateLogin(false)
@@ -733,7 +734,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             // remove this selectedZapId and rather get this in the api response
             if (AuthUtils.isUserLoggedIn()) {
                 selectedZapId = data._id
-                homeZapViewModel.getAllReactionsOnZap(data._id)
+                homeZapSharedViewModel.getAllReactionsOnZap(data._id)
                 val feedtype = getFeedType()
                 zapEventTrackerHelper?.trackClickViewZapReaction(
                     data,
@@ -775,6 +776,41 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         }
     }
 
+
+    private val onTagClickListener = object : OnItemClickListener<TaggingStickerSprites> {
+        override fun onItemClick(view: View?, position: Int, data: TaggingStickerSprites) {
+            gg.turnip.streamer.utils.Log.d("SPRITEEE", data.options.metadata.toString())
+//            if (data.options.metadata is Profile) {
+            if (data.options.metadata.source != ProfileSource.CONTACT.value) {
+                openProfile(data.options.metadata.profileId)
+            }
+//            }else if (data.options.metadata is CustomLinkStickerMetaData){
+//
+//            }
+        }
+
+    }
+
+    private val onLinkClickListener = object : OnItemClickListener<LinkStickerSprites> {
+        override fun onItemClick(view: View?, position: Int, data: LinkStickerSprites) {
+            gg.turnip.streamer.utils.Log.d("SPRITEEE", data.options.metadata.toString())
+//            if (data.options.metadata is Profile) {
+//            openProfile(data.options.metadata.profileId)
+//            }else if (data.options.metadata is CustomLinkStickerMetaData){
+//
+//            }
+
+            var url = data.options.metadata.link
+            if (!url.startsWith("https://") && !url.startsWith("http://")){
+                "http://$url".also { url = it };
+            }
+            val openURL = Intent(Intent.ACTION_VIEW)
+            openURL.data = Uri.parse(url)
+            startActivity(openURL)
+
+        }
+
+    }
     private val zapPageChangeListener = object : OnZapScrollListener<ZapDetails> {
 
         override fun onZapFocusChanged(

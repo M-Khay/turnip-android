@@ -9,12 +9,15 @@ import android.view.View
 import android.net.Uri
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.work.*
 import com.example.turnip_media_creator.api.MediaCreatorAPI
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
 import com.example.turnip_media_creator.view.AssetUtil.getAllOverlaysDownloaded
+import com.example.turnip_media_creator.view.activity.MediaCreatorActivity.Companion.MEDIA_METADATA_PATH
+import com.example.turnip_media_creator.view.activity.MediaCreatorActivity.Companion.MEDIA_PATH
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.ZapDetails
@@ -33,7 +36,7 @@ import kotlinx.coroutines.launch
 
 open class BaseZapFragment : BaseNavFragment() {
 
-    val homeZapSharedViewModel: HomeZapSharedViewModel by viewModels(ownerProducer = {requireActivity()})
+    val homeZapSharedViewModel: HomeZapSharedViewModel by activityViewModels()
 //  var selectedMedia: Image? = null
     var forceRefresh: Boolean = false
     var isLoadingMoreZaps: Boolean = false
@@ -46,11 +49,13 @@ open class BaseZapFragment : BaseNavFragment() {
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             when(result.resultCode) {
                Activity.RESULT_OK-> {
-                   val uri = result.data?.getParcelableExtra<Uri>("uri")
+                   val uri = result.data?.getParcelableExtra<Uri>(MEDIA_PATH)
+                   val imageMetadata = result.data?.getStringExtra(MEDIA_METADATA_PATH)
                    val isAnonymous : Boolean = result.data?.getBooleanExtra("anonymous",false) ?: false
                    val coverId : String? = result.data?.getStringExtra("coverId")
+
                    uri?.let {
-                       homeZapSharedViewModel.startZapUploadJob(uri,this.viewLifecycleOwner,selectedZapId,isAnonymous, coverId)
+                       homeZapSharedViewModel.startZapUploadJob(uri,this.viewLifecycleOwner,selectedZapId,imageMetadata,isAnonymous,coverId)
                        logZapCreationCompleted(selectedZapId)
                        selectedZapId = null
                    }
@@ -222,7 +227,8 @@ open class BaseZapFragment : BaseNavFragment() {
         return false
     }
 
-    private fun getPermissionsNeededForCreate() = listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.CAMERA)
+    private fun getPermissionsNeededForCreate() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+        listOf( Manifest.permission.CAMERA, Manifest.permission.READ_MEDIA_IMAGES) else listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.CAMERA)
 
     override fun onRequestPermissionsResult(
         requestCode: Int,

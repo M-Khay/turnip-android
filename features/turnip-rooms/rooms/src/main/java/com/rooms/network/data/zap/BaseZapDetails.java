@@ -15,4 +15,5 @@ public class BaseZapDetails {
     public String type;
     @Nullable public Boolean anonymous;
     @NonNull public Boolean viewable=false;
+    @Nullable public Metadata metadata;
 }

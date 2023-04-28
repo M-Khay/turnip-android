@@ -20,7 +20,7 @@ class ProfileSearchListAdapter : RecyclerView.Adapter<SearchProfileBaseViewHolde
             SearchItemViewType.FRESH_SEARCH_ITEM.value -> {
                 FreshSearchProfileViewHolder(
                     inflater.inflate(
-                        R.layout.fresh_search_profile_list_item_view,
+                        R.layout.search_profile_for_tag_list_item,
                         parent,
                         false
                     )
@@ -38,7 +38,7 @@ class ProfileSearchListAdapter : RecyclerView.Adapter<SearchProfileBaseViewHolde
             else -> {
                 FreshSearchProfileViewHolder(
                     inflater.inflate(
-                        R.layout.fresh_search_profile_list_item_view,
+                        R.layout.search_profile_for_tag_list_item,
                         parent,
                         false
                     )

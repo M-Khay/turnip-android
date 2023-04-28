@@ -291,9 +291,14 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     fun getSelectedInstituteName() = selectedInstitute
 
     fun setBirthdate(birthdate: String) {
-        val format = "dd MMM yyyy, hh:mm a"
         val b = "$birthdate, 12:30 AM"
-        _birthdate = SimpleDateFormat(format, Locale.US).parse(b)?.time ?: 0L
+        _birthdate = try {
+            val format = "dd MMM yyyy, hh:mm a"
+            SimpleDateFormat(format, Locale.US).parse(b)?.time ?: 0L
+        }catch (exception :java.lang.Exception){
+            val format = "dd MM yyyy, hh:mm a"
+            SimpleDateFormat(format, Locale.US).parse(b)?.time ?: 0L
+        }
 
     }
     fun setBirthdate(epochBirthdate: Long) {

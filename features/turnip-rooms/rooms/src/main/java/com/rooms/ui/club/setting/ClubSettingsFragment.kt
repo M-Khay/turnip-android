@@ -24,6 +24,7 @@ import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.clubdetail.Details
 import com.rooms.network.data.clubsettings.ClubDescription
 import com.rooms.network.data.roomList.Room
 import com.rooms.ui.BaseNavFragment

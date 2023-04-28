@@ -97,6 +97,23 @@
         <item name="android:textSize">@dimen/eighteen_sp</item>
     </style>
 
+    <style name="EditTextBackgroundGrayBlack16Rubik16spWhite" parent="@android:style/Widget.EditText">
+        <item name="android:background">@drawable/background_rounded_corners_gray_darkest_20dp</item>
+        <item name="android:textColor">@color/turnipWhite</item>
+        <item name="android:layout_height">@dimen/forty_eight_dp</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:paddingLeft">@dimen/twelve_dp</item>
+        <item name="android:paddingRight">@dimen/twelve_dp</item>
+        <item name="android:layout_marginTop">@dimen/two_dp</item>
+        <item name="android:layout_marginBottom">@dimen/thirty_two_dp</item>
+        <item name="android:inputType">textCapWords</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:lineSpacingExtra">6.4sp</item>
+        <item name="android:letterSpacing">.02</item>
+        <item name="android:fontFamily">@font/rubik_regular</item>
+        <item name="android:textSize">@dimen/sixteen_sp</item>
+    </style>
+
     <style name="EditTextBGGrayBlack12Space18spW208" parent="EditTextBackgroundGrayBlack12SpaceMedium18sp">
         <item name="android:layout_width">208dp</item>
     </style>
@@ -1192,6 +1209,7 @@
         <item name="bottomSheetStyle">@style/SignupToJoinRoomBottomSheetStyle</item>
         <item name="android:windowSoftInputMode">adjustResize</item>
         <item name="colorAccent">@color/colorAccent</item>
+        <item name="android:windowIsFloating">false</item>
         <item name="colorControlActivated">@color/colorAccent</item>
     </style>
 

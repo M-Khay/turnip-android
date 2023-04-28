@@ -55,7 +55,7 @@ open class BaseZapFragment : BaseNavFragment() {
                    val coverId : String? = result.data?.getStringExtra("coverId")
 
                    uri?.let {
-                       homeZapSharedViewModel.startZapUploadJob(uri,this.viewLifecycleOwner,selectedZapId,imageMetadata,isAnonymous,coverId)
+                       homeZapSharedViewModel.startZapUploadJob(uri,selectedZapId,imageMetadata,isAnonymous,coverId)
                        logZapCreationCompleted(selectedZapId)
                        selectedZapId = null
                    }

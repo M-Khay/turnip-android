@@ -163,7 +163,6 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
 
     fun startZapUploadJob(
         selectedMediaUri: Uri,
-        lifecycleOwner: LifecycleOwner,
         selectedZapId: String?,
         metadataFilePath: String?,
         isAnonymous: Boolean,

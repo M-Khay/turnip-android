@@ -344,7 +344,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 val parentZapId = homeZapSharedViewModel.uploadParentZapId ?: ""
                 val uploadZapMetadataFilePath = homeZapSharedViewModel.uploadZapMetadataFilePath ?: ""
                 ZapEventTrackerHelper(context).trackClickRetryPostZap(parentZapId)
-                homeZapSharedViewModel.startZapUploadJob(Uri.parse(it),this.viewLifecycleOwner,parentZapId,uploadZapMetadataFilePath,
+                homeZapSharedViewModel.startZapUploadJob(Uri.parse(it),parentZapId,uploadZapMetadataFilePath,
                     homeZapSharedViewModel.anonymous,
                     homeZapSharedViewModel.coverId)
             }

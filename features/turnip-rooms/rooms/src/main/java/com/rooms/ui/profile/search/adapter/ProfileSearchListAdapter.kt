@@ -28,7 +28,7 @@ class ProfileSearchListAdapter(val context : Context) : RecyclerView.Adapter<Rec
             SearchItemViewType.FRESH_SEARCH_ITEM.value -> {
                 FreshSearchProfileViewHolder(
                     inflater.inflate(
-                        R.layout.search_profile_for_tag_list_item,
+                        R.layout.fresh_search_profile_list_item_view,
                         parent,
                         false
                     )

@@ -41,8 +41,6 @@ import com.example.turnip_media_creator.view.fragment.TurnipCustomStickersFragme
 import com.example.turnip_media_creator.view.getFilterPackWithoutFolders
 import com.example.turnip_media_creator.view.getFonts
 import com.example.turnip_media_creator.view.getToolsList
-import com.google.gson.Gson
-import com.google.gson.JsonObject
 import com.example.turnip_media_creator.view.imagesearch.ImageSearchBottomsheetFragment
 import com.turnipstyle.UiUtil.setBoldTextToTextView
 import gg.turnip.analytics.ScreenViewEventsLogger
@@ -57,13 +55,9 @@ import ly.img.android.pesdk.backend.layer.TextGlLayer
 import ly.img.android.pesdk.backend.model.EditorSDKResult
 import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
 import ly.img.android.pesdk.backend.model.config.MultiImageStickerAsset
-import ly.img.android.pesdk.backend.model.state.FilterSettings
 import ly.img.android.pesdk.backend.model.state.LoadSettings
-import ly.img.android.pesdk.backend.model.config.OverlayAsset
-import ly.img.android.pesdk.backend.model.constant.OutputMode
 import ly.img.android.pesdk.backend.model.state.OverlaySettings
 import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
-import ly.img.android.pesdk.backend.model.state.layer.SpriteLayerSettings
 import ly.img.android.pesdk.ui.activity.PhotoEditorBuilder
 import ly.img.android.pesdk.ui.model.state.UiConfigFilter
 import ly.img.android.pesdk.ui.model.state.UiConfigMainMenu
@@ -72,7 +66,6 @@ import ly.img.android.pesdk.ui.model.state.UiConfigText
 import ly.img.android.pesdk.ui.panels.item.*
 import ly.img.android.pesdk.ui.utils.PermissionRequest
 import ly.img.android.serializer._3.IMGLYFileWriter
-import ly.img.android.serializer._3._0._0.PESDKFileStickerSpriteOptions
 import java.io.*
 import java.lang.Long
 import java.nio.ByteBuffer
@@ -705,10 +698,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             }
             // send result back to our app activity that started imgly.
             setResult(RESULT_OK, Intent().apply {
-                putExtra(MEDIA_PATH, data.resultUri)
-                putExtra(MEDIA_METADATA_PATH, file.path)
-                putExtra(IS_ANONYMOUS,coverAsset?.attributes?.anonymous)
-                putExtra("coverId",coverAsset?._id)
+                putExtra(META_INFO, ZapImageInfo(data.resultUri,coverAsset?._id,coverAsset?.attributes?.anonymous,file.path))
             })
             finish()
 
@@ -772,9 +762,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         const val TAG = "MediaCreatorActivity"
         const val PESDK_RESULT_IMAGE_CAPTURE_RESULT = 1
         const val PESDK_RESULT_IMAGE_PROCESSED_RESULT = 2
-        const val MEDIA_PATH = "uri"
-        const val MEDIA_METADATA_PATH = "media_metadata_path"
-        const val IS_ANONYMOUS = "anonymous"
+        const val META_INFO = "meta_info"
         private const val FILENAME_FORMAT = "yyyy-MM-dd-HH-mm-ss-SSS"
         private const val REQUEST_CODE_PERMISSIONS = 20
     }

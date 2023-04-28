@@ -6,18 +6,16 @@ import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import android.view.View
-import android.net.Uri
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.fragment.app.viewModels
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.work.*
 import com.example.turnip_media_creator.api.MediaCreatorAPI
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
+import com.example.turnip_media_creator.data.ZapImageInfo
 import com.example.turnip_media_creator.view.AssetUtil.getAllOverlaysDownloaded
-import com.example.turnip_media_creator.view.activity.MediaCreatorActivity.Companion.MEDIA_METADATA_PATH
-import com.example.turnip_media_creator.view.activity.MediaCreatorActivity.Companion.MEDIA_PATH
+import com.example.turnip_media_creator.view.activity.MediaCreatorActivity.Companion.META_INFO
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.ZapDetails
@@ -49,13 +47,10 @@ open class BaseZapFragment : BaseNavFragment() {
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             when(result.resultCode) {
                Activity.RESULT_OK-> {
-                   val uri = result.data?.getParcelableExtra<Uri>(MEDIA_PATH)
-                   val imageMetadata = result.data?.getStringExtra(MEDIA_METADATA_PATH)
-                   val isAnonymous : Boolean = result.data?.getBooleanExtra("anonymous",false) ?: false
-                   val coverId : String? = result.data?.getStringExtra("coverId")
+                   val imageMetaInfo = result?.data?.getParcelableExtra(META_INFO) as ZapImageInfo?
 
-                   uri?.let {
-                       homeZapSharedViewModel.startZapUploadJob(uri,selectedZapId,imageMetadata,isAnonymous,coverId)
+                   imageMetaInfo?.let {
+                       homeZapSharedViewModel.startZapUploadJob(selectedZapId,imageMetaInfo)
                        logZapCreationCompleted(selectedZapId)
                        selectedZapId = null
                    }

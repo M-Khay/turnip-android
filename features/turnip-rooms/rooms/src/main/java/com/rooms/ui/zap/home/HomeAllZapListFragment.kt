@@ -28,8 +28,6 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.example.rooms_ui.R
 import com.example.tunrip_mqtt.TurnipMqttAPI
-import com.example.turnip_media_creator.data.CustomLinkStickerMetaData
-import com.example.turnip_media_creator.data.Profile
 import com.example.turnip_media_creator.data.ProfileSource
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
@@ -214,7 +212,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 upload_seekbar.progress = uploadStatus.progressPercentage
             }
         } else if (uploadStatus.state == WorkInfo.State.FAILED) {
-            homeZapSharedViewModel.fileUri = uploadStatus.fileUri
             upload_failed_view.visibility = View.VISIBLE
             upload_seekbar.progress = 0
         } else if (uploadStatus.state == WorkInfo.State.SUCCEEDED) {
@@ -340,13 +337,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         }
 
         retry_button.setOnClickListener {
-            homeZapSharedViewModel.fileUri?.let {
+            homeZapSharedViewModel.zapImageInfo?.let {
                 val parentZapId = homeZapSharedViewModel.uploadParentZapId ?: ""
-                val uploadZapMetadataFilePath = homeZapSharedViewModel.uploadZapMetadataFilePath ?: ""
                 ZapEventTrackerHelper(context).trackClickRetryPostZap(parentZapId)
-                homeZapSharedViewModel.startZapUploadJob(Uri.parse(it),parentZapId,uploadZapMetadataFilePath,
-                    homeZapSharedViewModel.anonymous,
-                    homeZapSharedViewModel.coverId)
+                homeZapSharedViewModel.startZapUploadJob(parentZapId,it)
             }
         }
 

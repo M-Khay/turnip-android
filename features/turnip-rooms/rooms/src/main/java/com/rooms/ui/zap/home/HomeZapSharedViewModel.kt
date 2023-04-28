@@ -2,10 +2,10 @@ package com.rooms.ui.zap.home
 
 import android.app.Application
 import android.content.Context
-import android.net.Uri
 import androidx.lifecycle.*
 import androidx.work.*
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
+import com.example.turnip_media_creator.data.ZapImageInfo
 import com.rooms.network.data.zap.AllReactionsOnZapResponse
 import com.rooms.network.data.zap.ZapBackUploadUrlRequest
 import com.rooms.network.data.zap.reaction.CustomZapReactionsResponse
@@ -60,12 +60,8 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
     var fetchedCustomAssets = false
 
     val uploadStatusData : MutableLiveData<UploadStatus?> = MutableLiveData(null)
-    var fileUri : String? = null
     var uploadParentZapId : String? = null
-    var uploadZapMetadataFilePath : String? = null
-    var coverId : String? = null
-    var anonymous : Boolean = false
-
+    var zapImageInfo : ZapImageInfo? = null
     var workRequest : WorkRequest? = null
     var workManager : WorkManager? = null
 
@@ -162,11 +158,8 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
     }
 
     fun startZapUploadJob(
-        selectedMediaUri: Uri,
         selectedZapId: String?,
-        metadataFilePath: String?,
-        isAnonymous: Boolean,
-        coverId: String?
+        imageInfo: ZapImageInfo?
     ) {
 
         workManager = WorkManager.getInstance(context)
@@ -174,21 +167,19 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
         val workManagerData: Data.Builder = Data.Builder()
 
         workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "image")
-        workManagerData.putString(FILE_URI, selectedMediaUri.toString())
+        workManagerData.putString(FILE_URI, imageInfo?.uri.toString())
         workManagerData.putString(CLUB_ID, AuthPrefsUtil.getPrimaryClubId())
-        workManagerData.putString(METADATA_FILE_PATH, metadataFilePath)
-        workManagerData.putBoolean(UploadZapWorker.ANONYMOUS, isAnonymous)
-        workManagerData.putString(UploadZapWorker.COVER_ID, coverId)
-        if (selectedZapId == null) {
+        workManagerData.putString(METADATA_FILE_PATH, imageInfo?.metaDataPath)
+        workManagerData.putBoolean(UploadZapWorker.ANONYMOUS, imageInfo?.anonymous ?: false)
+        workManagerData.putString(UploadZapWorker.COVER_ID, imageInfo?.coverId)
+        if (selectedZapId.isNullOrEmpty()) {
             workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap")
         } else {
             workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, UploadZapWorker.POST_ZAP_BACK)
             workManagerData.putString(UploadZapWorker.PARENT_ZAP_ID, selectedZapId)
         }
         uploadParentZapId = selectedZapId
-        uploadZapMetadataFilePath = metadataFilePath
-        anonymous = isAnonymous
-        this.coverId = coverId
+        this.zapImageInfo = imageInfo
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED).build()
 

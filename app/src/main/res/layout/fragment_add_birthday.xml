@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/purple"
+    android:fitsSystemWindows="true"
+    tools:context=".ui.onBoarding.PhoneNumberSignupFragment">
+
+
+    <ImageView
+        android:id="@+id/add_birthday_background"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+       />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/back_button"
+        android:layout_width="40dp"
+
+        android:layout_height="40dp"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:src="@drawable/back_button_light_purple"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/add_profile_picture_heading"
+        style="@style/SansHeavy28spGreyDarkest"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/fifty_six_dp"
+        android:layout_marginTop="@dimen/one_hundred_twenty_dp"
+        android:layout_marginEnd="@dimen/fifty_six_dp"
+        android:gravity="center"
+        android:text="@string/when_is_your_birthday_text"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/selected_birth_date"
+        style="@style/SansHeavy36spTurnipGreyDarkest"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/twenty_four_dp"
+        android:layout_marginTop="@dimen/sixty_four_dp"
+        android:layout_marginEnd="@dimen/twenty_four_dp"
+        android:gravity="center"
+        android:minLines="2"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/add_profile_picture_heading"
+        tools:text="12th Dec 2021" />
+
+
+    <!--    <androidx.appcompat.widget.AppCompatImageView-->
+    <!--        android:id="@+id/ic_random_birthday_iv"-->
+    <!--        android:layout_width="120dp"-->
+    <!--        android:layout_height="120dp"-->
+    <!--        android:layout_marginTop="@dimen/forty_eight_dp"-->
+    <!--        android:background="@drawable/background_circular_white"-->
+    <!--        android:padding="@dimen/four_dp"-->
+    <!--        app:layout_constraintEnd_toEndOf="parent"-->
+    <!--        app:layout_constraintStart_toStartOf="parent"-->
+    <!--        app:layout_constraintTop_toBottomOf="@id/selected_birth_date" />-->
+
+
+    <DatePicker
+        android:id="@+id/date_time_picker"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:calendarTextColor="@color/turnipGreyDarkest"
+        android:calendarViewShown="false"
+        android:datePickerMode="spinner"
+        android:theme="@style/timepickerStyle"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/selected_birth_date" />
+
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/continue_button"
+        style="@style/SpaceBold16spGrayDarkest"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:layout_marginBottom="@dimen/sixteen_dp"
+        android:background="@drawable/selector_continue_button_background_black_border"
+        android:enabled="false"
+        android:gravity="center"
+        android:paddingStart="@dimen/sixty_dp"
+        android:paddingTop="@dimen/eight_dp"
+        android:paddingEnd="@dimen/sixty_dp"
+        android:paddingBottom="@dimen/eight_dp"
+        android:text="@string/continue_text"
+        android:textColor="@drawable/selector_continue_button_text_color_black"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/date_time_picker" />
+
+
+    <ProgressBar
+        android:id="@+id/progressBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:indeterminateTint="@color/turnipWhite"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/login_flow"
+        style="@style/RubikSemiBold12spWhite"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:padding="@dimen/four_dp"
+        android:layout_margin="@dimen/sixteen_dp"
+        android:layout_marginBottom="@dimen/twenty_four_dp"
+        android:gravity="center"
+        android:text="@string/existing_user_text"
+        app:layout_constraintTop_toBottomOf="@id/continue_button"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

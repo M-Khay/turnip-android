@@ -101,7 +101,7 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
             val data =
                 ResponseHandler(repository.joinInvitedClub(inviteCode)).handleResponse(context)
             data?.let {
-                _joinClubDetails.postValue(Success(data as ClubDetailsResponse, false))
+                _joinClubDetails.postValue(Success(data, false))
             }
         }
     }

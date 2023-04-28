@@ -45,6 +45,7 @@ data class ClubDetails(
     val username : String?,
     val usernameNormalised : String?
     ) : Parcelable,Serializable {
+
     override fun hashCode(): Int {
         return _id.toInt()
     }

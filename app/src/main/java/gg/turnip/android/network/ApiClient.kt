@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
+import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.zap.EditFeatureRequest
 import com.turnipstyle.util.RandomUtils.getDeviceLocale
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
@@ -125,9 +126,15 @@ class ApiClient(context: Context) {
 //        val body = MultipartBody.Part.createFormData("turnip_overlay",file.name,requestFile)
         return apiService.uploadImage(url, requestFile)
     }
+
+    suspend fun addBirthdayAndUniversity(clubId: String, updateClubInfoRequest: UpdateClubInfoRequest) =
+        apiService.addBirthdayAndUniversity(clubId, updateClubInfoRequest)
+
     suspend fun logoutUser() = apiService.logoutUser()
     suspend fun getRecommendedProfiles() = apiService.getFollowProfileRecommendation()
     suspend fun followSelectedUsersFromRecommendation(allSelectedProfilesFollowRequest: AllSelectedProfilesFollowRequest) =
         apiService.followSelectedUsersFromRecommendation(allSelectedProfilesFollowRequest)
+
+    suspend fun getInstituteList(searchText:String) = apiService.getInstituteList(searchText)
 
 }

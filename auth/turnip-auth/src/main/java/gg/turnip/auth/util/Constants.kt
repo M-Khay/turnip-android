@@ -17,6 +17,9 @@ object Constants {
     const val HAS_VERIFIED_PHONE_NUMBER = "has_verified_phone_number"
     const val ENTERED_NAME = "entered_name"
     const val ENTERED_HANDLE = "entered_handle"
+    const val ADDED_ONBOARDING_PROFILE_PIC = "onboarding_profile_pic"
+    const val ADDED_GRADUATION_INFO = "graduation_info"
+    const val ADDED_BIRTHDAY_INFO = "birthday_info"
     const val FEATURE_ZAPS = "FEATURE_ZAPS"
     const val FEATURE_ROOMS = "FEATURE_ROOMS"
     const val FEATURE_STREAMER = "FEATURE_STREAMER"
@@ -25,5 +28,7 @@ object Constants {
     const val ONBOARDING_STAGE = "onboarding_stage"
     const val HAS_SHOWN_CONTACT_SYNC_PAGE = "has_shown_contact_sync_page"
     const val SHOULD_SHOW_RECOMMENDATION = "should_show_recommendation"
+    const val SHOULD_SHOW_BIRTHDATE_PAGE = "should_show_birthdate_page"
+    const val SHOULD_SHOW_ADD_INSTITUTE_PAGE = "should_show_add_institute_page"
 
 }

@@ -1,5 +1,7 @@
 package com.rooms.ui.zap.home
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -13,6 +15,9 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.example.turnip_media_creator.data.CustomLinkStickerMetaData
+import com.example.turnip_media_creator.data.Profile
+import com.example.turnip_media_creator.data.ProfileSource
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
@@ -29,7 +34,6 @@ import com.rooms.util.Analytics
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.rvZaps
-import kotlinx.android.synthetic.main.fragment_zap.*
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
@@ -81,6 +85,9 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
             adapter?.setOnZapReactionClickListener(zapReactionClickListener)
             adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
             adapter?.setOpenProfileClickListener(openProfileClickListener)
+            adapter?.setOnTagClickListener(onTagClickListener)
+            adapter?.setOnLinkClickListener(onLinkClickListener)
+
         }
 
     }
@@ -366,6 +373,44 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         override fun onItemClick(view: View?, position: Int, data: String) {
             openProfile(data)
         }
+    }
+
+
+    private val onTagClickListener = object : OnItemClickListener<TaggingStickerSprites> {
+        override fun onItemClick(view: View?, position: Int, data: TaggingStickerSprites) {
+            gg.turnip.streamer.utils.Log.d("SPRITEEE", data.options.metadata.toString())
+//            if (data.options.metadata is Profile) {
+            if (data.options.metadata.source != ProfileSource.CONTACT.value) {
+
+                openProfile(data.options.metadata.profileId)
+            }
+//            }else if (data.options.metadata is CustomLinkStickerMetaData){
+//
+//            }
+
+        }
+
+    }
+
+    private val onLinkClickListener = object : OnItemClickListener<LinkStickerSprites> {
+        override fun onItemClick(view: View?, position: Int, data: LinkStickerSprites) {
+            gg.turnip.streamer.utils.Log.d("SPRITEEE", data.options.metadata.toString())
+//            if (data.options.metadata is Profile) {
+//            openProfile(data.options.metadata.profileId)
+//            }else if (data.options.metadata is CustomLinkStickerMetaData){
+//
+//            }
+
+            var url = data.options.metadata.link
+            if (!url.startsWith("https://") && !url.startsWith("http://")){
+                "http://$url".also { url = it };
+            }
+            val openURL = Intent(Intent.ACTION_VIEW)
+            openURL.data = Uri.parse(url)
+            startActivity(openURL)
+
+        }
+
     }
 
     private fun openProfile(data: String) {

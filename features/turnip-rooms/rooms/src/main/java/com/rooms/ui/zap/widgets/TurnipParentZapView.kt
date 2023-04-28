@@ -2,13 +2,14 @@ package com.rooms.ui.zap.widgets
 
 import android.animation.Animator
 import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
 import android.os.Build
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
+import androidx.core.view.forEach
 import androidx.databinding.DataBindingUtil
 import com.bumptech.glide.Glide
 import com.bumptech.glide.Priority
@@ -23,8 +24,7 @@ import com.google.android.exoplayer2.source.TrackGroupArray
 import com.google.android.exoplayer2.trackselection.TrackSelectionArray
 import com.google.android.exoplayer2.ui.PlayerView
 import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
-import com.google.android.gms.tasks.OnCompleteListener
-import com.google.firebase.database.DataSnapshot
+import com.google.gson.Gson
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
@@ -35,13 +35,16 @@ import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import com.rooms.util.ZapReactionUtil
 import gg.turnip.auth.util.AuthPrefsUtil
-import gg.turnip.auth.util.AuthUtils
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.realtime.TurnipRealTimeApi
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Prefs
+import gg.turnip.streamer.network.remote.ResponseHandler
 import jp.wasabeef.glide.transformations.BlurTransformation
 import kotlinx.android.synthetic.main.tp_parent_zap_view.view.deleteZapContainer
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlin.coroutines.CoroutineContext
 
 class TurnipParentZapView @JvmOverloads constructor(
     context: Context,
@@ -54,11 +57,20 @@ class TurnipParentZapView @JvmOverloads constructor(
     private var originalZapVideoPlayer: SimpleExoPlayer? = null
     private var zapReactionClickListener: OnItemClickListener<String>? = null
 
+    private var onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>? =
+        null
+    private var onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>? =
+        null
+
+    override fun onDraw(canvas: Canvas?) {
+        super.onDraw(canvas)
+
+    }
+
     val originalPlayerEventListener = object : Player.EventListener {
         override fun onTimelineChanged(timeline: Timeline, manifest: Any?, reason: Int) {}
         override fun onTracksChanged(
-            trackGroups: TrackGroupArray,
-            trackSelections: TrackSelectionArray
+            trackGroups: TrackGroupArray, trackSelections: TrackSelectionArray
         ) {
         }
 
@@ -87,10 +99,7 @@ class TurnipParentZapView @JvmOverloads constructor(
 
     init {
         binding = DataBindingUtil.inflate(
-            LayoutInflater.from(getContext()),
-            R.layout.tp_parent_zap_view,
-            this,
-            true
+            LayoutInflater.from(getContext()), R.layout.tp_parent_zap_view, this, true
         )
     }
 
@@ -113,28 +122,151 @@ class TurnipParentZapView @JvmOverloads constructor(
         val parentZapDetails = zapDetails as ParentZapDetails
         this.parentZapDetails = parentZapDetails
         binding.name.text = parentZapDetails.userUsername
-        binding.date.text =
-            DateTimeUtil.formattedTimeToTimeAgo(parentZapDetails.timestamp)
-        Glide.with(context).load(parentZapDetails.userProfilePic)
-            .circleCrop()
+        binding.date.text = DateTimeUtil.formattedTimeToTimeAgo(parentZapDetails.timestamp)
+        Glide.with(context).load(parentZapDetails.userProfilePic).circleCrop()
             .into(binding.userImage)
 //        if (zapDetails.profileId == AuthPrefsUtil.getPrimaryClubId())
 //            binding.zapOptions.visibility = View.VISIBLE
 //        else {
 //            binding.zapOptions.visibility = View.GONE
 //        }
-        binding.zapHeader.zapHeaderbackgroundGradientDrawable(Color.parseColor(zapDetails.dominantDarkColor),Color.parseColor(zapDetails.baseGradientColor))
-        binding.zapContainer.zapContainerbackgroundGradientDrawable(Color.parseColor(zapDetails.dominantColor),Color.parseColor(zapDetails.baseGradientColor))
+        binding.zapHeader.zapHeaderbackgroundGradientDrawable(
+            Color.parseColor(zapDetails.dominantDarkColor),
+            Color.parseColor(zapDetails.baseGradientColor)
+        )
+        binding.zapContainer.zapContainerbackgroundGradientDrawable(
+            Color.parseColor(zapDetails.dominantColor),
+            Color.parseColor(zapDetails.baseGradientColor)
+        )
         drawOriginalZap(parentZapDetails)
         wireListeners()
+        binding.zapContainer.removeAllViews()
+        binding.zapContainer.addView(binding.imageOriginalZap)
+        binding.zapContainer.addView(binding.privateZapView)
+        try {
+            val imglyPhotoMetadata = parentZapDetails.metadata
+            if (imglyPhotoMetadata?.photoEditModel.isNullOrEmpty().not()) {
+                val taggingData = Gson().fromJson(
+                    imglyPhotoMetadata?.photoEditModel, TaggingStickerMetadata::class.java
+                )
+                val linkData = Gson().fromJson(
+                    imglyPhotoMetadata?.photoEditModel, LinkStickerMetadata::class.java
+                )
+
+
+//                binding.zapContainer.forEach {
+//                    if(it.tag== "emptyTaggedView"){
+//                        binding.zapContainer.removeView(it)
+//                    }
+//                }
+                taggingData.operations.forEach { operation ->
+                    if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
+                        operation.options.sprites.forEach { sprite ->
+                            if (sprite.options.metadata.profileId.isNullOrEmpty().not()) {
+                                drawTagsOnZap(sprite)
+                            }
+                        }
+                    }
+
+                }
+                linkData.operations.forEach { operation ->
+                    if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
+                        operation.options.sprites.forEach { sprite ->
+                            if (sprite.options.metadata.link.isNullOrEmpty().not()) {
+                                drawLinksOnZap(sprite)
+                            }
+                        }
+                    }
+
+                }
+            }
+
+        } catch (exception: Exception) {
+            // do nothing. Won't show tags
+        }
 //        fetchZapBackCounts(zapDetails)
     }
 
+    private fun drawTagsOnZap(sprite: TaggingStickerSprites) {
+//        scope.launch(Dispatchers.IO) {
 
+            val emptyTaggedView =
+                LayoutInflater.from(context).inflate(R.layout.empty_tagged_view, null)
+            emptyTaggedView.tag = "emptyTaggedView"
+            binding.zapContainer.addView(emptyTaggedView)
+            val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
+            emptyTaggedViewLayoutParams.width =
+                ((sprite.options.dimensions.x
+                    ?: 1).toFloat() * binding.imageOriginalZap.width).toInt()
+            emptyTaggedViewLayoutParams.height =
+                ((sprite.options.dimensions.y
+                    ?: 1).toFloat() * binding.imageOriginalZap.height).toInt()
+            emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
+
+            val xCoordinate =
+                ((sprite.options?.position?.x
+                        * binding.imageOriginalZap.width)
+                        - emptyTaggedViewLayoutParams.width / 2)
+            val yCoordinate =
+                ((sprite.options?.position?.y
+                        * binding.imageOriginalZap.height)
+                        - emptyTaggedViewLayoutParams.height / 2)
+
+            emptyTaggedView.translationX = xCoordinate.toFloat()
+            emptyTaggedView.translationY = yCoordinate.toFloat()
+            emptyTaggedView.rotation =
+                (sprite.options?.rotation
+                    ?: 0f) * 57.29f
+            emptyTaggedView.setOnClickListener {
+                onTagClickListener?.onItemClick(it, -1, sprite)
+            }
+
+//        }
+    }
+
+    private fun drawLinksOnZap(sprite: LinkStickerSprites) {
+//        scope.launch(Dispatchers.IO) {
+            val emptyTaggedView =
+                LayoutInflater.from(context).inflate(R.layout.empty_tagged_view, null)
+            emptyTaggedView.tag = "emptyTaggedView"
+            binding.zapContainer.addView(emptyTaggedView)
+            val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
+            emptyTaggedViewLayoutParams.width =
+                ((sprite.options.dimensions.x
+                    ?: 1).toFloat() * binding.imageOriginalZap.width).toInt()
+            emptyTaggedViewLayoutParams.height =
+                ((sprite.options.dimensions.y
+                    ?: 1).toFloat() * binding.imageOriginalZap.height).toInt()
+            emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
+
+            val xCoordinate =
+                ((sprite.options?.position?.x
+                        * binding.imageOriginalZap.width)
+                        - emptyTaggedViewLayoutParams.width / 2)
+            val yCoordinate =
+                ((sprite.options?.position?.y
+                        * binding.imageOriginalZap.height)
+                        - emptyTaggedViewLayoutParams.height / 2)
+
+            emptyTaggedView.translationX = xCoordinate.toFloat()
+            emptyTaggedView.translationY = yCoordinate.toFloat()
+            emptyTaggedView.rotation =
+                (sprite.options?.rotation
+                    ?: 0f) * 57.29f
+            emptyTaggedView.setOnClickListener {
+                onLinkClickListener?.onItemClick(it, -1, sprite)
+            }
+//        }
+    }
+
+    val parentJob = Job()
+    val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
+    val scope = CoroutineScope(coroutineContext)
     private fun drawOriginalZap(zapDetails: ParentZapDetails) {
+
+
         if (zapDetails.deleted == true) {
-            Glide.with(context).load(R.drawable.ic_deleted_parent_zap)
-                .transform(RoundedCorners(50))
+            Glide.with(context).load(R.drawable.ic_deleted_parent_zap).transform(RoundedCorners(50))
                 .into(binding.deletedZapView)
             binding.deletedZapView.visibility = View.VISIBLE
 //            binding.imageOriginalZap.visibility = View.GONE
@@ -157,29 +289,24 @@ class TurnipParentZapView @JvmOverloads constructor(
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     binding.zapBackCount.setTextAppearance(R.style.Rubik14spWhiteNormal)
                 }
-                binding.zapBackCount.text = resources.getString(R.string.zapping_this_text, zapDetails.zapBackCount)
+                binding.zapBackCount.text =
+                    resources.getString(R.string.zapping_this_text, zapDetails.zapBackCount)
                 binding.zapBackCount.setCompoundDrawablesWithIntrinsicBounds(
-                    R.drawable.ic_zap_icon_active,
-                    0,
-                    0,
-                    0
+                    R.drawable.ic_zap_icon_active, 0, 0, 0
                 )
             }
             when (zapDetails.contentType) {
                 ZapContentType.IMAGE.value -> {
                     Glide.with(context).load(zapDetails.fileUrl)
                         .transform(RoundedCorners(ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS))
-                        .diskCacheStrategy(DiskCacheStrategy.ALL)
-                        .thumbnail(
+                        .diskCacheStrategy(DiskCacheStrategy.ALL).thumbnail(
                             Glide.with(context).load(zapDetails.fileThumbnailUrl)
-                                .priority(Priority.IMMEDIATE)
-                                .transform(
+                                .priority(Priority.IMMEDIATE).transform(
                                     BlurTransformation(25),
                                     CenterCrop(),
                                     RoundedCorners(ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS)
                                 )
-                        )
-                        .into(binding.imageOriginalZap)
+                        ).into(binding.imageOriginalZap)
 //                    binding.ThumbnailImageOriginalZapView.visibility = View.GONE
 //                    binding.mediaContainer.visibility = View.GONE
                     binding.imageOriginalZap.visibility = View.VISIBLE
@@ -195,9 +322,9 @@ class TurnipParentZapView @JvmOverloads constructor(
                 }
             }
 
-            if(zapDetails.viewable.not()){
+            if (zapDetails.viewable.not()) {
                 setZapNotViewable(zapDetails)
-            }else{
+            } else {
                 setZapViewable()
             }
         }
@@ -205,18 +332,17 @@ class TurnipParentZapView @JvmOverloads constructor(
     }
 
     private fun setZapNotViewable(zapDetails: ParentZapDetails) {
-        Glide.with(context).load(zapDetails.fileUrl)
-            .transform(
-                    BlurTransformation(40),
-                CenterCrop(),
-                RoundedCorners(ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS))
-            .diskCacheStrategy(DiskCacheStrategy.ALL)
-            .into(binding.imageOriginalZap)
+        Glide.with(context).load(zapDetails.fileUrl).transform(
+            BlurTransformation(40),
+            CenterCrop(),
+            RoundedCorners(ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS)
+        ).diskCacheStrategy(DiskCacheStrategy.ALL).into(binding.imageOriginalZap)
 
         binding.privateZapView.visibility = View.VISIBLE
         binding.zapBack.setImageResource(R.drawable.ic_zap_back_button_disabled)
         binding.zapBack.isEnabled = false
     }
+
     private fun setZapViewable() {
         binding.privateZapView.visibility = View.GONE
         binding.zapBack.setImageResource(R.drawable.ic_zap_back_button)
@@ -246,13 +372,11 @@ class TurnipParentZapView @JvmOverloads constructor(
         originalZapVideoPlayer = videoPlayer
 //        binding.mediaContainer.addView(playerView)
         playerView.player = originalZapVideoPlayer
-        val dataSourceFactory =
-            DefaultDataSourceFactory(this.context, "sample")
+        val dataSourceFactory = DefaultDataSourceFactory(this.context, "sample")
         val fileUrl = parentZapDetails?.fileUrl
         fileUrl?.let {
-            val videoSource =
-                ProgressiveMediaSource.Factory(dataSourceFactory)
-                    .createMediaSource(Uri.parse(fileUrl))
+            val videoSource = ProgressiveMediaSource.Factory(dataSourceFactory)
+                .createMediaSource(Uri.parse(fileUrl))
             originalZapVideoPlayer?.prepare(videoSource)
             originalZapVideoPlayer?.addListener(originalPlayerEventListener)
             originalZapVideoPlayer?.playWhenReady = true
@@ -289,18 +413,23 @@ class TurnipParentZapView @JvmOverloads constructor(
             binding.rvAllEmojiReactionListBackground.visibility = View.GONE
         } else {
             if (parentZapDetails?.parentZapDetails == null) {
-                ZapEventTrackerHelper(context).trackClickAddZapReaction(parentZapDetails!!,feedType,positionInView, 0,1)
+                ZapEventTrackerHelper(context).trackClickAddZapReaction(
+                    parentZapDetails!!, feedType, positionInView, 0, 1
+                )
             } else {
-                ZapEventTrackerHelper(context).trackClickAddZapReaction(parentZapDetails!!.parentZapDetails!!,feedType,positionInView, 0,1)
+                ZapEventTrackerHelper(context).trackClickAddZapReaction(
+                    parentZapDetails!!.parentZapDetails!!, feedType, positionInView, 0, 1
+                )
             }
-            val allReactions =
-                ZapReactionUtil.getZapReactionsList(reactionList,context)
+            val allReactions = ZapReactionUtil.getZapReactionsList(reactionList, context)
             val zapReactions = ZapReactions()
             zapReactions.count = allReactions.size
             zapReactions.allReactions = allReactions
             this.zapReactionClickListener = zapReactionClickListener
             binding.rvAllEmojiReactionList.setMaxSpanSize(4)
-            binding.rvAllEmojiReactionList.setReactionList(zapReactions, ZapEmojiReactionListView.REACTION_LIST_STYLE.GRID)
+            binding.rvAllEmojiReactionList.setReactionList(
+                zapReactions, ZapEmojiReactionListView.REACTION_LIST_STYLE.GRID
+            )
             binding.rvAllEmojiReactionList.visibility = View.VISIBLE
             binding.rvAllEmojiReactionListBackground.visibility = View.VISIBLE
             binding.rvAllEmojiReactionList.setEmojiReactionClickListener(reactionClickListener)
@@ -308,22 +437,22 @@ class TurnipParentZapView @JvmOverloads constructor(
         }
     }
 
-    val reactionClickListener =
-        OnItemClickListener<String> { view, position, reactionId ->
-            binding.rvAllEmojiReactionList?.visibility = View.GONE
-            binding.rvAllEmojiReactionListBackground.visibility = View.GONE
-            zapReactionClickListener?.onItemClick(view, position, reactionId)
-        }
+    val reactionClickListener = OnItemClickListener<String> { view, position, reactionId ->
+        binding.rvAllEmojiReactionList?.visibility = View.GONE
+        binding.rvAllEmojiReactionListBackground.visibility = View.GONE
+        zapReactionClickListener?.onItemClick(view, position, reactionId)
+    }
 
     fun playReactionAnimation(
-        reactionId: String,
-        view: View,
-        position: Int,
-        reactionList: List<ZapReactionItem>
+        reactionId: String, view: View, position: Int, reactionList: List<ZapReactionItem>
     ) {
-        val zapReactionInfo : ZapReactionInfo? = ZapReactionUtil.getZapReactionsList(reactionList,context).firstOrNull{it.reactionId == reactionId}
+        val zapReactionInfo: ZapReactionInfo? =
+            ZapReactionUtil.getZapReactionsList(reactionList, context)
+                .firstOrNull { it.reactionId == reactionId }
         zapReactionInfo?.let {
-            binding.reactionLottieAnimationView.setAnimation(zapReactionInfo.reactionAnimationResource,null)
+            binding.reactionLottieAnimationView.setAnimation(
+                zapReactionInfo.reactionAnimationResource, null
+            )
             binding.reactionLottieAnimationView.visibility = View.VISIBLE
             binding.reactionLottieAnimationView.playAnimation()
             binding.reactionLottieAnimationView.addAnimatorListener(object :
@@ -351,4 +480,11 @@ class TurnipParentZapView @JvmOverloads constructor(
         binding.rvAllEmojiReactionListBackground.visibility = View.GONE
     }
 
+    fun setOnTagClickListener(onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>) {
+        this.onTagClickListener = onTagClickListener
+    }
+
+    fun setOnLinkClickListener(onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>) {
+        this.onLinkClickListener = onLinkClickListener
+    }
 }

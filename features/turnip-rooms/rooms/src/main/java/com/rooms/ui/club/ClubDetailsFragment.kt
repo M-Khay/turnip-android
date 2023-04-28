@@ -72,6 +72,7 @@ import gg.turnip.auth.network.data.MyClubInfo
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.Constants.FEATURE_ROOMS
 import gg.turnip.auth.util.Constants.FEATURE_ZAPS
+import gg.turnip.auth.util.UserUtil
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
 import gg.turnip.realtime.EventType
@@ -573,7 +574,9 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
 
     private fun initClubDetailsView() {
+
         clubDetails?.let {
+
             setupFragments()
             showClubHeaders()
             if (AudioRoomCommonUtils.hasCreateRoomPermissions(it.permissions)) {
@@ -665,6 +668,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                     updateFollowButtonState()
                 }
             }
+
         }
     }
 
@@ -772,7 +776,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 addNewRoomToClub.visibility = View.GONE
             }
 
-        if (page == 0 && clubDetails?.userId == AuthPrefsUtil.getUserId()) {
+        if (page == 0 && clubDetails?.userId == AuthPrefsUtil.getUserId() && UserUtil.hasZapFeatureFlagEnabled()) {
             createZapFAB.visibility = View.VISIBLE
         } else {
             createZapFAB.visibility = View.GONE

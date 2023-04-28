@@ -1,22 +1,26 @@
 package gg.turnip.android.util
 
 import androidx.fragment.app.FragmentManager
+import com.google.gson.Gson
+import gg.turnip.auth.network.data.GraduationInfo
 import gg.turnip.android.ui.onBoarding.SyncContactListFragment
 import gg.turnip.android.ui.onBoarding.dialogbox.MandatorySyncContactsFragment
-import gg.turnip.android.util.OnboardingUtils.OnboardingStage.*
+import gg.turnip.android.ui.onBoarding.followrecommendation.AddBirthdayFragment
+import gg.turnip.android.util.OnboardingUtils.OnboardingStage.ADD_PROFILE_PICTURE
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Constants
-import gg.turnip.auth.util.Constants.SHOULD_SHOW_RECOMMENDATION
 import gg.turnip.auth.util.Constants.HAS_SHOWN_CONTACT_SYNC_PAGE
-import gg.turnip.auth.util.Constants.ONBOARDING_STAGE
 import gg.turnip.auth.util.Prefs
+import java.util.Date
 
 object OnboardingUtils {
 
-    private var hasRetrivedUserName: Boolean = false
-    private var hasRetrivedUserHandle: Boolean = false
-    private var hasRetrivedUserProfileImage: Boolean = false
-    private var hasRetrivedOnboardedState: Boolean = false
+    private var hasRetrievedUserName: Boolean = false
+    private var hasRetrievedUserHandle: Boolean = false
+    private var hasRetrievedOnboardedState: Boolean = false
+    private var hasRetrievedUserProfileImage: Boolean = false
+    private var hasRetrievedGraduationInfo: Boolean = false
+    private var hasRetrievedBirthdayInfo: Boolean = false
 
     fun saveUserOnboardedState(userOnboarded: Boolean) =
         Prefs.putBoolean(Constants.USER_ONBOARDED, userOnboarded)
@@ -24,11 +28,24 @@ object OnboardingUtils {
     fun getHasUserOnboarded() =
         AuthUtils.isUserTokenPresent() && Prefs.getBoolean(Constants.USER_ONBOARDED, true)
 
+    fun saveUserPhoneNumber(phoneNumber: String) =
+        Prefs.putString(Constants.USER_PHONE_NUMER, phoneNumber)
+
+    fun getUserPhoneNumber() = Prefs.getString(Constants.USER_PHONE_NUMER, "")
+
+    fun saveHasVerifiedPhoneNumber() {
+        Prefs.putBoolean(Constants.HAS_VERIFIED_PHONE_NUMBER, true)
+    }
+
+    fun hasVerifiedPhoneNumber() =
+        Prefs.getBoolean(Constants.HAS_VERIFIED_PHONE_NUMBER, false)
+
+
     fun saveUserOnboardedName(userName: String) = Prefs.putString(Constants.ENTERED_NAME, userName)
 
     fun getUserOnboardedNameOnlyOnce(): String? {
-        if (hasRetrivedUserName.not()) {
-            hasRetrivedUserName = true
+        if (hasRetrievedUserName.not()) {
+            hasRetrievedUserName = true
             return Prefs.getString(Constants.ENTERED_NAME, "")
         }
         return null
@@ -43,8 +60,8 @@ object OnboardingUtils {
 
 
     fun getUserOnboardedHandleOnlyOnce(): String? {
-        if (hasRetrivedUserHandle.not()) {
-            hasRetrivedUserHandle = true
+        if (hasRetrievedUserHandle.not()) {
+            hasRetrievedUserHandle = true
             return Prefs.getString(Constants.ENTERED_HANDLE, "")
         }
         return null
@@ -55,67 +72,71 @@ object OnboardingUtils {
     }
 
 
-    fun saveUserPhoneNumber(phoneNumber: String) =
-        Prefs.putString(Constants.USER_PHONE_NUMER, phoneNumber)
+    fun saveUserAddedProfilePic(profilePic: String) =
+        Prefs.putString(Constants.ADDED_ONBOARDING_PROFILE_PIC, profilePic)
 
-
-    fun getUserPhoneNumber() = Prefs.getString(Constants.USER_PHONE_NUMER, "")
-
-    fun saveHasVerifiedPhoneNumber() {
-        Prefs.putBoolean(Constants.HAS_VERIFIED_PHONE_NUMBER, true)
-    }
-
-    fun hasVerifiedPhoneNumber() =
-        Prefs.getBoolean(Constants.HAS_VERIFIED_PHONE_NUMBER, false)
-
-
-    fun clearOnboardingUtils() {
-        Prefs.remove(Constants.ACCESS_TOKEN)
-        Prefs.remove(Constants.ENTERED_NAME)
-        Prefs.remove(Constants.ENTERED_HANDLE)
-        Prefs.remove(Constants.ONBOARDING_STAGE)
-        Prefs.remove(Constants.HAS_VERIFIED_PHONE_NUMBER)
-        hasRetrivedUserName = false
-        hasRetrivedOnboardedState = false
-    }
-
-    fun doesUserNeedsOnboarding() {
-        // 1. When there is not access token.
-        // 2. when user_onboarded flag is not true.
-        //
-    }
-
-
-    fun saveUserOnboardingStage(onboardingStage: OnboardingStage) {
-        Prefs.putString(ONBOARDING_STAGE, onboardingStage.value)
-    }
-
-    fun getOnboardingStage(): OnboardingStage {
-        val onboardingStage = Prefs.getString(ONBOARDING_STAGE)
-        return when (onboardingStage) {
-            ENTER_USER_NAME.value -> {
-                ENTER_USER_NAME
-            }
-            ENTER_USER_HANDLE.value -> {
-                ENTER_USER_HANDLE
-            }
-            ADD_PROFILE_PICTURE.value -> {
-                ADD_PROFILE_PICTURE
-            }
-            SYNC_CONTACTS.value -> {
-                SYNC_CONTACTS
-            }
-            else -> {
-                ENTER_USER_NAME
-            }
+    fun getUserAddedProfilePicOnlyOnce(): String? {
+        if (hasRetrievedUserProfileImage.not()) {
+            hasRetrievedUserProfileImage = true
+            return Prefs.getString(Constants.ADDED_ONBOARDING_PROFILE_PIC, "")
         }
+        return null
     }
+
+    fun getUserAddedProfilePic(): String? {
+        return Prefs.getString(Constants.ADDED_ONBOARDING_PROFILE_PIC, "")
+    }
+
+
+    fun saveUserAddedGraduationInfo(graduationInfo: GraduationInfo?) {
+        val gson = Gson()
+        val json = gson.toJson(graduationInfo)
+        Prefs.putString(Constants.ADDED_GRADUATION_INFO, json)
+    }
+
+    fun getUserAddedGraduationInfoOnlyOnce(): GraduationInfo? {
+        if (hasRetrievedGraduationInfo.not()) {
+            hasRetrievedGraduationInfo = true
+            val gson = Gson()
+            val json: String? = Prefs.getString(Constants.ADDED_GRADUATION_INFO, "")
+            return gson.fromJson(json, GraduationInfo::class.java)
+        }
+        return null
+    }
+
+    fun getUserAddedGraduationInfo(): GraduationInfo? {
+        val gson = Gson()
+        val json: String? = Prefs.getString(Constants.ADDED_GRADUATION_INFO, "")
+        return gson.fromJson(json, GraduationInfo::class.java)
+    }
+
+    fun saveUserAddedBirthdayInfo(birthdate: Long) {
+        Prefs.putLong(Constants.ADDED_BIRTHDAY_INFO, birthdate)
+    }
+
+    fun getUserAddedBirthdayInfoOnlyOnce(): Date? {
+        if (hasRetrievedBirthdayInfo.not()) {
+            hasRetrievedBirthdayInfo = true
+            val birthdate = Prefs.getLong(Constants.ADDED_BIRTHDAY_INFO, 0L)
+            if(birthdate!=0L) {
+                return Date((birthdate / 1000) * 1000L)
+            }
+            return null
+        }
+        return null
+    }
+
+    fun getUserAddedBirthdayInfo(): Long? {
+        return Prefs.getLong(Constants.ADDED_BIRTHDAY_INFO, 0L)
+    }
+
 
     fun hasShownContactSyncPage() = Prefs.getBoolean(HAS_SHOWN_CONTACT_SYNC_PAGE, false)
 
     fun setHasShownContactSyncPage(value: Boolean) {
         Prefs.putBoolean(HAS_SHOWN_CONTACT_SYNC_PAGE, value)
     }
+
 
     fun isShowingContactSyncPage(fragmentManager: FragmentManager): Boolean {
         if (fragmentManager.findFragmentByTag(SyncContactListFragment.TAG)?.isVisible == true
@@ -128,12 +149,60 @@ object OnboardingUtils {
         return false
     }
 
+    fun isShowingBirthdatePage(fragmentManager: FragmentManager): Boolean {
+        if (fragmentManager.findFragmentByTag(AddBirthdayFragment.TAG)?.isVisible == true
+            || fragmentManager.findFragmentByTag(AddBirthdayFragment.TAG)?.isAdded == true
+        ) {
+            return true
+        }
+        return false
+    }
+
+    fun saveUserOnboardingStage(onboardingStage: OnboardingStage) {
+        Prefs.putString(Constants.ONBOARDING_STAGE, onboardingStage.value)
+    }
+
+    fun getOnboardingStage(): OnboardingStage {
+        val onboardingStage = Prefs.getString(Constants.ONBOARDING_STAGE)
+        return when (onboardingStage) {
+            OnboardingStage.ENTER_USER_NAME.value -> {
+                OnboardingStage.ENTER_USER_NAME
+            }
+            OnboardingStage.ENTER_USER_HANDLE.value -> {
+                OnboardingStage.ENTER_USER_HANDLE
+            }
+            ADD_PROFILE_PICTURE.value -> {
+                ADD_PROFILE_PICTURE
+            }
+            OnboardingStage.SYNC_CONTACTS.value -> {
+                OnboardingStage.SYNC_CONTACTS
+            }
+            else -> {
+                OnboardingStage.ENTER_USER_NAME
+            }
+        }
+    }
+
+    fun clearOnboardingUtils() {
+        Prefs.remove(Constants.ACCESS_TOKEN)
+        Prefs.remove(Constants.ENTERED_NAME)
+        Prefs.remove(Constants.ENTERED_HANDLE)
+        Prefs.remove(Constants.ONBOARDING_STAGE)
+        Prefs.remove(Constants.HAS_VERIFIED_PHONE_NUMBER)
+        hasRetrievedUserName = false
+        hasRetrievedOnboardedState = false
+    }
 
     enum class OnboardingStage(val value: String) {
+        ENTER_PHONE_NUMBER("enter_phone_number"),
         ENTER_USER_NAME("enter_user_name"),
         ENTER_USER_HANDLE("enter_user_handle"),
         ADD_PROFILE_PICTURE("add_profile_picture"),
-        SYNC_CONTACTS("sync_contacts")
+        SYNC_CONTACTS("sync_contacts"),
+        ADD_BIRTHDATE("add_birthdate"),
+        ADD_INSTITUTION("add_institution")
+
     }
+
 
 }

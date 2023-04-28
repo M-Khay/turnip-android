@@ -1,10 +1,8 @@
 package com.rooms.network.remote.data
 
 import androidx.annotation.Keep
+import gg.turnip.auth.network.data.Institute
 import gg.turnip.auth.network.data.MyClubInfo
-import gg.turnip.auth.util.Constants
-import gg.turnip.auth.util.Prefs
-import gg.turnip.auth.util.UserUtil
 import gg.turnip.streamer.ui.streamSetup.gameSelect.FeatureFlags
 
 @Keep
@@ -39,6 +37,7 @@ data class MeData(
     var onboarded:Boolean,
     val name:String,
     val contactList:String?,
+
 )
 
 @Keep

@@ -103,7 +103,6 @@ class AddProfilePictureFragment : Fragment() {
 
     private fun onBackPressed() {
         findNavController().popBackStack()
-        userOnboardingViewModel.userselectedImage = false
     }
 
     private fun wireListener() {
@@ -116,7 +115,6 @@ class AddProfilePictureFragment : Fragment() {
                 continue_button.isEnabled = false
                 OnboardingUtils.saveUserAddedProfilePic(userOnboardingViewModel.getUserSelectedProfileImage())
                 findNavController().navigate(R.id.action_addProfilePictureFragment_to_addBirthdayFragment)
-//                userOnboardingViewModel.onboardUser(requireContext())
             }
         })
 
@@ -166,15 +164,14 @@ class AddProfilePictureFragment : Fragment() {
                     .transform(CircleCrop())
                     .into(selected_profile_picture)
                 userOnboardingViewModel.userselectedImage = true
+                continue_button.isEnabled = true
                 hideImageUploadingView()
                 add_profile_picture_background.setImageResource(R.drawable.added_profile_picture_background_image)
                 add_profile_picture_backgorund_2.setImageResource(R.drawable.added_profile_picture_background_image_2)
                 add_profile_picture_title.text = resources.getString(
-                    R.string.added_profile_picture_title,
+                    R.string.added_profile_picture_title
                     userOnboardingViewModel.enteredProfileHandle
                 )
-                add_profile_picture_heading.visibility = View.INVISIBLE
-                add_picture_footer.visibility = View.INVISIBLE
             } else {
                 hideImageUploadingView()
             }
@@ -183,22 +180,30 @@ class AddProfilePictureFragment : Fragment() {
 
     private fun setupVieW() {
         try {
-            val defaultProfileImageList =
-                AppRemoteConfigHelper.getString(KEY_DEFAULT_PROFILE_IMAGE_LIST)
-            val profileImageList =
-                Gson().fromJson(defaultProfileImageList, DefaultProfileImageList::class.java)
-            val selectRandomUserImage =
-                Random.nextInt(0, profileImageList.defaultProfileImages.size)
+//            val defaultProfileImageList =
+//                AppRemoteConfigHelper.getString(KEY_DEFAULT_PROFILE_IMAGE_LIST)
+//            val profileImageList =
+//                Gson().fromJson(defaultProfileImageList, DefaultProfileImageList::class.java)
+//            val selectRandomUserImage =
+//                Random.nextInt(0, profileImageList.defaultProfileImages.size)
 
             if (userOnboardingViewModel.userselectedImage.not()) {
-                userOnboardingViewModel.setSelectedProfileImage(profileImageList.defaultProfileImages[selectRandomUserImage])
+                continue_button.isEnabled = false
+                Glide.with(requireContext()).asGif()
+                    .load(R.drawable.random_profile_pic_gif)
+                    .transform(CircleCrop())
+                    .into(selected_profile_picture)
+//                userOnboardingViewModel.setRandomProfileImage(profileImageList.defaultProfileImages[selectRandomUserImage])
+            }else{
+                continue_button.isEnabled = true
+                Glide.with(requireContext()).load(userOnboardingViewModel.selectedProfileImage)
+                    .transform(CircleCrop())
+                    .into(selected_profile_picture)
             }
         } catch (exception: Exception) {
             userOnboardingViewModel.setSelectedProfileImage("https://user-profile-prod.s3.ap-south-1.amazonaws.com/default/1.jpg")
         }
-        Glide.with(requireContext()).load(userOnboardingViewModel.selectedProfileImage)
-            .transform(CircleCrop())
-            .into(selected_profile_picture)
+
         if (userOnboardingViewModel.userselectedImage) {
             add_profile_picture_background.setImageResource(R.drawable.added_profile_picture_background_image)
             add_profile_picture_backgorund_2.setImageResource(R.drawable.added_profile_picture_background_image_2)
@@ -206,14 +211,10 @@ class AddProfilePictureFragment : Fragment() {
                 R.string.added_profile_picture_title,
                 userOnboardingViewModel.enteredProfileHandle
             )
-            add_profile_picture_heading.visibility = View.INVISIBLE
-            add_picture_footer.visibility = View.GONE
         } else {
             add_profile_picture_background.setImageResource(R.drawable.add_profile_picture_background_image)
             add_profile_picture_backgorund_2.setImageResource(R.drawable.add_profile_picture_background_image_2)
             add_profile_picture_title.text = resources.getString(R.string.add_profile_picture_title)
-            add_profile_picture_heading.visibility = View.VISIBLE
-            add_picture_footer.visibility = View.VISIBLE
         }
 
     }
@@ -269,7 +270,6 @@ class AddProfilePictureFragment : Fragment() {
     fun hideImageUploadingView() {
         progressBar.visibility = View.GONE
         progress_bar_continer.visibility = View.GONE
-
     }
 
     private fun initiateLogin(isLoggingIn: Boolean) {

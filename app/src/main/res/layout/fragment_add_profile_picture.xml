@@ -38,42 +38,29 @@
         app:layout_constraintTop_toBottomOf="@id/add_profile_picture_title" />
 
 
-    <androidx.appcompat.widget.AppCompatTextView
-        android:id="@+id/add_profile_picture_heading"
-        style="@style/Sans14spTurnipGreyBlack"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/twenty_eight_dp"
-        android:layout_marginTop="@dimen/ninety_six_dp"
-        android:layout_marginEnd="@dimen/twenty_eight_dp"
-        android:gravity="center"
-        android:text="@string/add_profile_picture_heading"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/add_profile_picture_title"
         style="@style/SansHeavy28spTurnipBlack"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/twenty_four_dp"
-        android:layout_marginTop="@dimen/sixteen_dp"
-        android:layout_marginEnd="@dimen/twenty_four_dp"
+        android:layout_marginStart="@dimen/thirty_six_dp"
+        android:layout_marginTop="@dimen/one_hundred_twenty_dp"
+        android:layout_marginEnd="@dimen/thirty_six_dp"
         android:gravity="center"
         android:minLines="2"
         android:text="@string/add_profile_picture_title"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/add_profile_picture_heading" />
+        app:layout_constraintTop_toTopOf="parent" />
 
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/selected_profile_picture"
-        android:layout_width="144dp"
-        android:layout_height="144dp"
-        android:layout_marginTop="@dimen/forty_eight_dp"
-        android:background="@drawable/background_circular_white"
+        android:layout_width="160dp"
+        android:layout_height="160dp"
+        android:layout_marginTop="@dimen/eighty_dp"
         android:padding="@dimen/four_dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -115,7 +102,7 @@
         android:id="@+id/select_picture_container"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/forty_eight_dp"
+        android:layout_marginTop="@dimen/twenty_eight_dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toEndOf="@+id/take_picture_container"
@@ -140,19 +127,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/gallery_iv" />
     </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <androidx.appcompat.widget.AppCompatTextView
-        style="@style/Sans12spBluishWhite"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_margin="@dimen/sixteen_dp"
-        android:layout_marginBottom="@dimen/twenty_four_dp"
-        android:gravity="center"
-        android:id="@+id/add_picture_footer"
-        android:text="@string/continue_without_picture_text"
-        app:layout_constraintBottom_toTopOf="@id/continue_button"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
 
 
     <androidx.appcompat.widget.AppCompatTextView
@@ -180,8 +154,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:padding="@dimen/four_dp"
-        android:layout_margin="@dimen/sixteen_dp"
-        android:layout_marginBottom="@dimen/twenty_four_dp"
+        android:layout_marginBottom="@dimen/sixty_four_dp"
         android:gravity="center"
         android:text="@string/existing_user_text"
         app:layout_constraintBottom_toBottomOf="parent"

@@ -26,7 +26,7 @@ class ZapListAdapter(
     private var viewZapDepthClickListener: OnItemClickListener<ZapDetails>? = null
     private var zapReactionClickListener: OnZapReactionClickListener<ZapDetails>? = null
     private var zapReactionCountClickListener: OnZapReactionClickListener<ZapDetails>? = null
-    private var openProfileClickListener: OnItemClickListener<String>? = null
+    private var openProfileClickListener: OnItemClickListener<ZapDetails>? = null
     private var onZapPageChangeListener: OnZapScrollListener<ZapDetails>? = null
     private var onTagClickListener: OnItemClickListener<TaggingStickerSprites>? = null
     private var onLinkClickListener: OnItemClickListener<LinkStickerSprites>? = null
@@ -136,20 +136,18 @@ class ZapListAdapter(
                     )
                 }
                 if (viewZapDepthClickListener != null && identifier == ZapViewClickableIdentifiers.ViewProfile.name) {
-                    val zap = getItem(zapPosition)
-                    if (zap.anonymous != true) {
+                    val zap = getItem(zapPosition);
                         openProfileClickListener?.onItemClick(
                             view,
                             zapPosition,
-                            zap.profileId
+                            zap
                         )
-                    }
                 }
                 if (viewZapDepthClickListener != null && identifier == ZapViewClickableIdentifiers.ViewParentProfile.name) {
-                    val item = getItem(zapPosition)
-                    (item as? ZapBackDetails)?.parents?.get(0)?.profileId?.let {
-                        openProfileClickListener?.onItemClick(view, zapPosition, it)
-                    }
+                    val item = getItem(zapPosition);
+                        (item as? ZapBackDetails)?.parents?.get(0)?.let {
+                            openProfileClickListener?.onItemClick(view, zapPosition, it)
+                        }
                 }
             }
         }
@@ -400,7 +398,7 @@ class ZapListAdapter(
         this.viewOriginalZapListener = viewOriginalZapListener
     }
 
-    fun setOpenProfileClickListener(profileClickListener: OnItemClickListener<String>) {
+    fun setOpenProfileClickListener(profileClickListener: OnItemClickListener<ZapDetails>) {
         this.openProfileClickListener = profileClickListener
     }
 

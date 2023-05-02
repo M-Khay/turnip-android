@@ -8,7 +8,6 @@ import android.graphics.Point
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.util.AttributeSet
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -48,7 +47,6 @@ import kotlinx.android.synthetic.main.turnip_zap_back_view.view.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 import kotlin.coroutines.CoroutineContext
 
 class TurnipZapbackView @JvmOverloads constructor(
@@ -58,7 +56,7 @@ class TurnipZapbackView @JvmOverloads constructor(
 ) : TurnipZapBaseView(context, attrs, defStyle) {
     private var viewZapBackClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>? =
         null
-    private var viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<String>? =
+    private var viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>? =
         null
     private var viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>? =
         null
@@ -273,7 +271,7 @@ class TurnipZapbackView @JvmOverloads constructor(
 
     fun setZapBackClickListenerOnViewPager(
         viewZapBackClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
-        viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<String>,
+        viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
         viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
         deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
     ) {
@@ -485,7 +483,7 @@ class TurnipZapbackView @JvmOverloads constructor(
         val mContext: Context,
         val zapBackDetails: ZapBackDetails,
         val viewZapBackClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
-        val viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<String>?,
+        val viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         val viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         val deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         val onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>?,
@@ -634,8 +632,13 @@ class TurnipZapbackView @JvmOverloads constructor(
                         .circleCrop()
                         .into(layout.userImage)
                     zapBackDetails.parents?.let {
-                        layout.zappedUsername.text =
-                            zapBackDetails.parents?.get(0)?.userUsername
+
+                        ClubCommonUtil.setZappedUserDisplayName(
+                            zapBackDetails.parents?.get(0)!!,
+                            mContext,
+                            layout.zappedUsername
+                        )
+
                         Glide.with(mContext)
                             .load(zapBackDetails.parents?.get(0)?.userProfilePic)
                             .circleCrop()
@@ -751,7 +754,11 @@ class TurnipZapbackView @JvmOverloads constructor(
                             .transform(RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS))
                             .into(layout.ImageZapBackView)
                     }
-                    layout.name.text = "${zapBackDetails.parents!![finalPosition].userUsername}"
+                    ClubCommonUtil.setZapDisplayName(
+                        zapBackDetails.parents!![finalPosition],
+                        mContext,
+                        layout.name
+                    )
                     layout.date.text =
                         DateTimeUtil.formattedTimeToTimeAgo(zapBackDetails.parents!![finalPosition].timestamp)
                     Glide.with(mContext)
@@ -759,8 +766,13 @@ class TurnipZapbackView @JvmOverloads constructor(
                         .circleCrop()
                         .into(layout.userImage)
                     zapBackDetails.parents?.get(finalPosition)?.parentZapDetails?.let {
-                        layout.zappedUsername.text =
-                            it.userUsername
+
+                        ClubCommonUtil.setZappedUserDisplayName(
+                            it,
+                            mContext,
+                            layout.zappedUsername
+                        )
+
                         Glide.with(mContext)
                             .load(it.userProfilePic)
                             .circleCrop()
@@ -798,13 +810,13 @@ class TurnipZapbackView @JvmOverloads constructor(
                         viewProfileClickListener.onItemClick(
                             it,
                             finalPosition,
-                            zapBackDetails.profileId
+                            zapBackDetails
                         )
                     } else {
                         viewProfileClickListener.onItemClick(
                             it,
                             finalPosition,
-                            zapBackDetails.parents!![finalPosition].profileId
+                            zapBackDetails.parents!![finalPosition]
                         )
                     }
                 }
@@ -823,13 +835,13 @@ class TurnipZapbackView @JvmOverloads constructor(
                         viewProfileClickListener.onItemClick(
                             it,
                             finalPosition,
-                            zapBackDetails.profileId
+                            zapBackDetails
                         )
                     } else {
                         viewProfileClickListener.onItemClick(
                             it,
                             finalPosition,
-                            zapBackDetails.parents!![finalPosition].profileId
+                            zapBackDetails.parents!![finalPosition]
                         )
                     }
                 }
@@ -840,10 +852,10 @@ class TurnipZapbackView @JvmOverloads constructor(
                         viewProfileClickListener.onItemClick(
                             view,
                             finalPosition,
-                            zapBackDetails.parents!![0].profileId!!
+                            zapBackDetails.parents!![0]
                         )
                     } else {
-                        zapBackDetails.parents?.get(finalPosition)?.parentZapDetails?.profileId?.let { profileId ->
+                        zapBackDetails.parents?.get(finalPosition)?.parentZapDetails?.let { profileId ->
                             viewProfileClickListener.onItemClick(view, finalPosition, profileId)
                         }
                     }
@@ -855,10 +867,10 @@ class TurnipZapbackView @JvmOverloads constructor(
                         viewProfileClickListener.onItemClick(
                             view,
                             finalPosition,
-                            zapBackDetails.parents?.get(0)!!.profileId!!
+                            zapBackDetails.parents?.get(0)!!
                         )
                     } else {
-                        zapBackDetails.parents?.get(finalPosition)?.parentZapDetails?.profileId?.let { profileId ->
+                        zapBackDetails.parents?.get(finalPosition)?.parentZapDetails?.let { profileId ->
                             viewProfileClickListener.onItemClick(view, finalPosition, profileId)
                         }
                     }

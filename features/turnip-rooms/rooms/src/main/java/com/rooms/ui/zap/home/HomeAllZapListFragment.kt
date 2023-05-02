@@ -764,9 +764,11 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         }
     }
 
-    private val openProfileClickListener = object : OnItemClickListener<String> {
-        override fun onItemClick(view: View?, position: Int, data: String) {
-            openProfile(data)
+    private val openProfileClickListener = object : OnItemClickListener<ZapDetails> {
+        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+            if (data.anonymous != true) {
+                openProfile(data.profileId)
+            }
         }
     }
 

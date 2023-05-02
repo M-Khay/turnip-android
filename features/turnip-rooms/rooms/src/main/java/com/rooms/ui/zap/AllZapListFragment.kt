@@ -307,9 +307,11 @@ open class AllZapListFragment : BaseZapFragment() {
         }
     }
 
-    private val openProfileClickListener = object : OnItemClickListener<String> {
-        override fun onItemClick(view: View?, position: Int, data: String) {
-            findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to data))
+    private val openProfileClickListener = object : OnItemClickListener<ZapDetails> {
+        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+            if (data.anonymous != true) {
+                findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to data.profileId))
+            }
         }
     }
 

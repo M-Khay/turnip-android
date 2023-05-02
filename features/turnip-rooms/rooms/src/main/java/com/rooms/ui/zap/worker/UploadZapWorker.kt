@@ -359,7 +359,9 @@ class UploadZapWorker(
                                 parentZapId = parentZapId,
                                 metadata = Metadata(Gson().toJson(finalMetaData).toString()),
                                 taggedProfiles = taggedProfiles,
-                                taggedLinks = taggedLinks
+                                taggedLinks = taggedLinks,
+                                coverId = coverId,
+                                anonymous = isAnonymous
                             )
                         ), appContext
                     )

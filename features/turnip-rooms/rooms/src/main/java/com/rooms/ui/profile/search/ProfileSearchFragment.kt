@@ -233,6 +233,7 @@ class ProfileSearchFragment : BaseNavFragment() {
                 when (recentlySearchedProfile.size) {
                     0 -> {
                         setupEmptySearchView()
+                        adapter?.setLastSearchedProfileList(recentlySearchedProfile)
                     }
                     else -> {
                         setupSavedSearchResultView()

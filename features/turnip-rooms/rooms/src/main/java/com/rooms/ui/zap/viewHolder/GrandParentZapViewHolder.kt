@@ -4,6 +4,8 @@ import android.view.View
 import androidx.databinding.ViewDataBinding
 import androidx.databinding.library.baseAdapters.BR
 import com.rooms.database.zapReaction.ZapReactionItem
+import com.rooms.network.data.zap.LinkStickerSprites
+import com.rooms.network.data.zap.TaggingStickerSprites
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapReactions
 import com.rooms.ui.zap.widgets.TurnipGrandParentZapView
@@ -64,6 +66,14 @@ class GrandParentZapViewHolder(
 
     override fun closeAllOpenFloatingViews() {
         rootView.closeAllOpenFloatingViews()
+    }
+
+    override fun setOnTagClickListener(onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>) {
+
+    }
+
+    override fun setOnLinkClickListener(onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>) {
+
     }
 
     override fun getZapView(): View {

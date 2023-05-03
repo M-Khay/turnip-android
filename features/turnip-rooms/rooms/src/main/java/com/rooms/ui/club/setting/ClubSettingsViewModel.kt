@@ -34,18 +34,17 @@ class ClubSettingsViewModel(val context: Application) : AndroidViewModel(context
     private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
 
-    val uploadImageUrl : LiveData<GetOverlayUrlResponse> get() = _uploadImageUrl
-    private val _uploadImageUrl : MutableLiveData<GetOverlayUrlResponse> = MutableLiveData()
+    val uploadImageUrl: LiveData<GetOverlayUrlResponse> get() = _uploadImageUrl
+    private val _uploadImageUrl: MutableLiveData<GetOverlayUrlResponse> = MutableLiveData()
 
 
-    val imageUploadResult : LiveData<Boolean> get() = _imageUploadResult
-    private val _imageUploadResult : MutableLiveData<Boolean> = MutableLiveData()
+    val imageUploadResult: LiveData<Boolean> get() = _imageUploadResult
+    private val _imageUploadResult: MutableLiveData<Boolean> = MutableLiveData()
 
     //update room info
     private val _clubDetailsUpdateResponse: MutableLiveData<StatefulResult<ClubDetailsResponse>> =
         MutableLiveData()
     val clubDetailsUpdateResponse: LiveData<StatefulResult<ClubDetailsResponse>> get() = _clubDetailsUpdateResponse
-
 
 
     fun updateClubDetails(
@@ -87,26 +86,37 @@ class ClubSettingsViewModel(val context: Application) : AndroidViewModel(context
     fun getClubImageUploadUrl(uploadUrlRequest: ClubImageUploadUrlRequest) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val result= ResponseHandler(repository.getUploadUrlForClubImage(uploadUrlRequest)).handleResponse(context)
-                if(result!=null){
-                    _uploadImageUrl.postValue( result!!)
+                val result =
+                    ResponseHandler(repository.getUploadUrlForClubImage(uploadUrlRequest)).handleResponse(
+                        context
+                    )
+                if (result != null) {
+                    _uploadImageUrl.postValue(result!!)
                 }
 
-            }catch (e :Exception){
-                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logExceptionWithMessage(e,"API : /api/v1/streams/thumbnails")
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/streams/thumbnails")
 
             }
         }
     }
-    fun uploadClubImage(profilePicUploadUrl : String?, profilePic: File){
+
+    fun uploadClubImage(profilePicUploadUrl: String?, profilePic: File) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                ResponseHandler(repository.uploadImageChat(profilePicUploadUrl?:"",profilePic)).handleResponse(context)?.let {
-                    _imageUploadResult.postValue( true)
+                ResponseHandler(
+                    repository.uploadImageChat(
+                        profilePicUploadUrl ?: "",
+                        profilePic
+                    )
+                ).handleResponse(context)?.let {
+                    _imageUploadResult.postValue(true)
                 }
-            }catch (e :Exception){
+            } catch (e: Exception) {
                 _imageUploadResult.postValue(false)
-                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logExceptionWithMessage(e,"API : /api/v1/streams/thumbnails")
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : /api/v1/streams/thumbnails")
             }
         }
     }

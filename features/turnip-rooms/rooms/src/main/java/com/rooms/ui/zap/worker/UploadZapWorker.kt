@@ -11,7 +11,14 @@ import androidx.core.net.toUri
 import androidx.lifecycle.*
 import androidx.work.*
 import com.example.rooms_ui.R
+import com.example.turnip_media_creator.data.CustomLinkStickerMetaData
+import com.example.turnip_media_creator.data.Profile
+import com.example.turnip_media_creator.network.data.TaggedProfile
+import com.google.gson.Gson
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
 import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.Metadata
 import com.rooms.network.data.zap.upload.NewProgressRequestBody
 import com.rooms.network.remote.ApiClient
 import com.rooms.ui.zap.ZapEventTrackerHelper
@@ -20,6 +27,7 @@ import com.rooms.worker.FileDownloadWorker
 import gg.turnip.streamer.network.remote.ResponseHandler
 import kotlinx.coroutines.*
 import java.io.File
+import java.io.IOException
 
 
 const val FETCH_URL_WEIGHTAGE = 20
@@ -40,7 +48,10 @@ class UploadZapWorker(
         const val PARENT_ZAP_ID = "parent_zap_id"
         const val CONTENT_TYPE = "content_type"
         const val POST_ZAP_BACK = "post_zap_back"
+        const val METADATA_FILE_PATH = "metadata_file_path"
     }
+
+    private var baseMetaDataFinal: BaseMetadataFinal? = null
 
     private var finalWorkUpdate: Data? = null
     var clubId: String? = null
@@ -48,8 +59,9 @@ class UploadZapWorker(
     var workType: String? = null
     var contentType: String? = null
     var fileUri: String? = null
+    var metadataFilePath: String? = null
     var zapId: String? = null
-    var startTimestamp : Long? = null
+    var startTimestamp: Long? = null
 
     private lateinit var repository: ApiClient
     private val scope = CoroutineScope(coroutineContext)
@@ -79,10 +91,11 @@ class UploadZapWorker(
         repository = ApiClient(appContext.applicationContext)
         zapEventTrackerHelper = ZapEventTrackerHelper(appContext)
         clubId = inputData.getString("club_id")
-        fileUri = inputData.getString("image_uri")
+        fileUri = inputData.getString(FILE_URI)
         parentZapId = inputData.getString(PARENT_ZAP_ID)
         workType = inputData.getString(ARG_WORK_TYPE)
         contentType = inputData.getString(CONTENT_TYPE)
+        metadataFilePath = inputData.getString(METADATA_FILE_PATH)
         notificationBuilder.setContentTitle("Uploading Zap")
         val notification = notificationBuilder.build()
         val foregroundInfo = ForegroundInfo(FileDownloadWorker.NOTIFICATION_ID, notification)
@@ -99,6 +112,8 @@ class UploadZapWorker(
         )
     }
 
+
+    data class zapMetadaClass(val operations: Any, val type: String)
 
     suspend fun getUploadUrlForZap(
         context: Context,
@@ -123,15 +138,222 @@ class UploadZapWorker(
                 } else {
                     postUploadStatus(FETCH_URL_WEIGHTAGE)
                 }
+                val imageMetadata = StringBuilder()
+                var finalMetaData = BaseMetadataFinal(mutableListOf())
 
-                val postResponse : Result = if (workType == POST_ZAP_BACK) {
+                val taggedProfiles = emptyList<TaggedProfile>().toMutableList()
+                val taggedLinks = emptyList<CustomLinkStickerMetaData>().toMutableList()
+
+                try {
+                    val file = File(metadataFilePath)
+                    file.forEachLine {
+                        imageMetadata.append(it)
+                    }
+
+//                    baseMetaData = Gson().fromJson(
+//                        imageMetadata.toString(), BaseMetadata::class.java
+//                    )
+                    baseMetaDataFinal= Gson().fromJson(
+                        imageMetadata.toString(), BaseMetadataFinal::class.java
+                    )
+                    finalMetaData= Gson().fromJson(
+                        imageMetadata.toString(), BaseMetadataFinal::class.java
+                    )
+                    var result: JsonObject? = null
+                    var result2: String? = null
+                    var result3 : AnyOperationFinal? = null
+
+                    var result4 : LinkStickerOptions?  = null
+                    finalMetaData.operations.clear()
+
+                    val imageMetadataJson: JsonObject = JsonParser().parse(imageMetadata.toString()).asJsonObject
+
+                    imageMetadataJson.getAsJsonArray("operations").forEach { operation ->
+                        when(operation.asJsonObject.get("type").asString){
+                            "sprite"->{
+                                val options = operation.asJsonObject.get("options").asJsonObject
+                                val spriteArray = options.get("sprites").asJsonArray
+                                val anyStickerOption1 = AnyStickerOption1(emptyList<Any>().toMutableList())
+
+                                spriteArray.forEach {
+                                    val isSticker = (it.asJsonObject.get("type").asString == "sticker")
+                                    if (isSticker) {
+
+                                        val spriteObject = it.asJsonObject.get("options").asJsonObject
+                                        val metadata = spriteObject.get("metadata")?.asJsonObject
+                                        if (metadata?.get("link")?.asString.isNullOrEmpty().not()) {
+                                            try {
+                                                val linkStickerSprite = Gson().fromJson(
+                                                    Gson().toJson(spriteObject),
+                                                    LinkStickerOptions::class.java
+                                                )
+                                                anyStickerOption1.sprites.add(
+                                                    LinkStickerSprites(
+                                                        "sticker",
+                                                        linkStickerSprite
+                                                    )
+                                                )
+                                                taggedLinks.add(
+                                                    CustomLinkStickerMetaData(
+                                                        linkStickerSprite?.metadata?.link ?: "",
+                                                        linkStickerSprite?.metadata?.customText
+                                                            ?: "",
+                                                    )
+                                                )
+                                            }catch (exception:Exception){
+                                                // do nothing
+                                            }
+                                        } else if (metadata?.get("profileId")?.asString.isNullOrEmpty().not()) {
+                                            try {
+                                                val taggingStickerSprite = Gson().fromJson(
+                                                    Gson().toJson(spriteObject),
+                                                    TaggingStickerOptions::class.java
+                                                )
+                                                anyStickerOption1.sprites.add(
+                                                    TaggingStickerSprites(
+                                                        "sticker",
+                                                        taggingStickerSprite
+                                                    )
+                                                )
+                                                taggedProfiles.add(
+                                                    TaggedProfile(
+                                                        taggingStickerSprite.metadata.profileId,
+                                                        taggingStickerSprite.metadata.username,
+                                                        taggingStickerSprite.metadata.name,
+                                                        taggingStickerSprite.metadata.thumbnailUrl,
+                                                        taggingStickerSprite.metadata.source
+                                                    )
+                                                )
+                                            }catch (exception:Exception){
+                                                // do nothing
+                                            }
+                                        }
+                                    }
+
+                                }
+                                finalMetaData.operations.add(AnyOperationFinal(anyStickerOption1,"sprite"))
+                            }
+                            "transform"->{
+                                finalMetaData.operations.add(AnyOperationFinal(Gson().fromJson(Gson().toJson(operation.asJsonObject.get("options").asJsonObject),TransformationOption::class.java),"transform")
+                                )
+
+
+                            }
+                        }
+                    }
+
+                    /*baseMetaDataFinal?.operations?.forEach {
+                        when (it.type) {
+                            "transform" -> {
+                                finalMetaData.operations.add( AnyOperationFinal(Gson().fromJson(Gson().toJson(it.options),TransformationOption::class.java),"transform"))
+                            }
+                            "sprite" -> {
+                                finalMetaData.operations.add(AnyOperationFinal(Gson().fromJson(Gson().toJson(it.options),AnyStickerOption1::class.java),"sprite"))
+
+                                val resp: JsonObject = JsonParser().parse(it.toString()).asJsonObject
+                                val jsonObject = JsonObject()
+
+
+
+                              /*  finalMetaData.operations.add(AnyOperationFinal(Gson().fromJson(Gson().toJson(it.options),LinkStickerOption1::class.java),"sprite"))
+
+                                finalMetaData.operations.forEach {operation->
+                                    val positionFound = mutableListOf<Int>()
+                                    var position = 0
+                                    if(operation.options is TaggingStickerOption1){
+                                        (operation.options as TaggingStickerOption1).sprites.forEach {sprite->
+                                            if (sprite.options.metadata.profileId==null){
+                                                positionFound.add(position)
+                                            }
+                                            position=+1
+                                        }
+                                    positionFound.forEach {
+                                        (operation.options as TaggingStickerOption1).sprites.removeAt(it)
+
+                                    }
+                                    }
+
+                                    positionFound.clear()
+                                     position = 0
+
+                                    if(it.options is LinkStickerOption1){
+                                        (it.options as LinkStickerOption1).sprites.forEach {sprite->
+                                            if (sprite.options.metadata.link==null){
+                                                positionFound.add(position)
+                                                (it.options as LinkStickerOption1).sprites.remove(sprite)
+                                            }
+                                            position=+1
+
+                                        }
+                                    positionFound.forEach {
+                                        (operation.options as LinkStickerOption1).sprites.removeAt(it)
+
+                                    }
+                                    }
+
+                                }
+*/                            }
+                            else -> {
+                                it.options = null
+
+                            }
+                        }
+                    }*/
+
+//                    if (imageMetadata.contains("profileId")) {
+//                        val data = Gson().fromJson(
+//                            imageMetadata.toString(), TaggingStickerMetadata::class.java
+//                        )
+//                        data.operations.forEach { operation ->
+//                            if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
+//                                operation.options.sprites.forEach { sprite ->
+//                                    sprite.options.metadata.let {
+//                                        if (it?.profileId?.isNullOrEmpty().not()) {
+//
+//                                        }
+//                                    }
+//                                }
+//                            }
+//                        }
+//                    }
+//                    if (imageMetadata.contains("customText")) {
+//                        val data = Gson().fromJson(
+//                            imageMetadata.toString(), LinkStickerMetadata::class.java
+//                        )
+//                        data.operations.forEach { operation ->
+//                            if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
+//                                operation.options.sprites.forEach { sprite ->
+//                                    sprite.options.metadata.let {
+//                                        if (it?.link?.isNullOrEmpty().not())
+//                                            taggedLinks.add(
+//                                                CustomLinkStickerMetaData(
+//                                                    it.link,
+//                                                    it.customText,
+//                                                )
+//                                            )
+//                                    }
+//
+//                                }
+//                            }
+//                        }
+//                    }
+                } catch (e: IOException) {
+                    e.printStackTrace()
+                }
+                imageMetadata.clear()
+                imageMetadata.append( Gson().toJson(finalMetaData).toString())
+
+                val postResponse: Result = if (workType == POST_ZAP_BACK) {
                     postZapBack(
                         PostZapBackRequest(
                             PostZapBackRequestBody(
                                 contentType ?: "",
                                 response.uploadUrl?.split("?")?.get(0),
                                 response.uploadUrlThumbnail?.split("?")?.get(0),
-                                parentZapId = parentZapId
+                                parentZapId = parentZapId,
+                                metadata = Metadata(Gson().toJson(finalMetaData).toString()),
+                                taggedProfiles = taggedProfiles,
+                                taggedLinks = taggedLinks
                             )
                         ), appContext
                     )
@@ -142,7 +364,11 @@ class UploadZapWorker(
                                 contentType ?: "",
                                 fileUrl = response.uploadUrl?.split("?")?.get(0),
                                 fileThumbnailUrl = response.uploadUrlThumbnail?.split("?")
-                                    ?.get(0)
+                                    ?.get(0),
+                                metadata = Metadata(imageMetadata.toString()),
+                                taggedProfiles = taggedProfiles,
+                                taggedLinks = taggedLinks
+
                             )
                         ), appContext
                     )
@@ -152,7 +378,7 @@ class UploadZapWorker(
                     return getFailureResultData()
                 }
 
-                val result =  uploadImage(
+                val result = uploadImage(
                     response.uploadUrl ?: "",
                     File(RoomMediaUtil.getRealPathFromUri(Uri.parse(fileUri), appContext)!!),
                     appContext
@@ -162,7 +388,7 @@ class UploadZapWorker(
                     zapEventTrackerHelper?.trackPostNewZap(zapId ?: "", it, parentZapId)
                 }
 
-                return  result
+                return result
 
             }
         } catch (e: Exception) {
@@ -171,7 +397,10 @@ class UploadZapWorker(
         return getFailureResultData()
     }
 
-    private suspend fun postZapBack(postZapBackRequest: PostZapBackRequest, context: Context) : Result{
+    private suspend fun postZapBack(
+        postZapBackRequest: PostZapBackRequest,
+        context: Context
+    ): Result {
         val zapBackResponse = ResponseHandler(
             repository.postZapBack(
                 postZapBackRequest
@@ -185,7 +414,7 @@ class UploadZapWorker(
         } else {
             return if (retryAttempts > 0) {
                 retryAttempts--
-                postZapBack(postZapBackRequest,context)
+                postZapBack(postZapBackRequest, context)
             } else {
                 getFailureResultData()
             }
@@ -193,7 +422,10 @@ class UploadZapWorker(
 
     }
 
-    private suspend fun postNewZap(postNewZapRequest: PostNewZapRequest, context: Context) : Result {
+    private suspend fun postNewZap(
+        postNewZapRequest: PostNewZapRequest,
+        context: Context
+    ): Result {
         Log.d(TAG, "postNewZap: ")
         val postZapResponse = ResponseHandler(
             repository.postNewZap(
@@ -206,7 +438,7 @@ class UploadZapWorker(
         } else {
             return if (retryAttempts > 0) {
                 retryAttempts--
-                postNewZap(postNewZapRequest,context)
+                postNewZap(postNewZapRequest, context)
             } else {
                 getFailureResultData()
             }
@@ -214,7 +446,8 @@ class UploadZapWorker(
 
     }
 
-    private fun getFailureResultData() = Result.failure(workDataOf(ARG_PROGRESS to 0, FILE_URI to fileUri))
+    private fun getFailureResultData() =
+        Result.failure(workDataOf(ARG_PROGRESS to 0, FILE_URI to fileUri))
 
     suspend fun postUploadStatus(completion: Int) {
         finalWorkUpdate = workDataOf(ARG_PROGRESS to completion, POSTED_ZAP_ID to zapId)
@@ -223,21 +456,21 @@ class UploadZapWorker(
         }
     }
 
-    suspend fun uploadImage(uploadUrl: String, imageFile: File, context: Context) : Result {
+    suspend fun uploadImage(uploadUrl: String, imageFile: File, context: Context): Result {
         Log.d(TAG, "uploadImage: ")
         var success = true
-         repository.uploadImage(
+        repository.uploadImage(
             uploadUrl,
             NewProgressRequestBody(
                 imageFile,
                 RoomMediaUtil.getFileMimeType(fileUri, appContext),
                 object : NewProgressRequestBody.UploadCallbacks {
                     override fun onProgressUpdate(percentage: Int) {
-                            scope.launch {
-                                withContext(Dispatchers.Main) {
-                                    postUploadStatus(percentage)
-                                }
+                        scope.launch {
+                            withContext(Dispatchers.Main) {
+                                postUploadStatus(percentage)
                             }
+                        }
                     }
 
                     override fun onError() {
@@ -250,7 +483,7 @@ class UploadZapWorker(
 
                 })
         )
-        return if (success) Result.success(workDataOf( POSTED_ZAP_ID to zapId)) else getFailureResultData()
+        return if (success) Result.success(workDataOf(POSTED_ZAP_ID to zapId)) else getFailureResultData()
     }
 
     fun getRequestBodyForZapUpload(

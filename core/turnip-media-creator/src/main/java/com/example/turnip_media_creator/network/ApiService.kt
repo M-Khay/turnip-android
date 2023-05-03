@@ -1,6 +1,7 @@
 package com.example.turnip_media_creator.network
 
 import com.example.turnip_media_creator.network.data.ImageSearchResponse
+import com.example.turnip_media_creator.network.data.SearchProfileForTagResponse
 import okhttp3.ResponseBody
 import retrofit2.Call
 import retrofit2.Response
@@ -10,6 +11,10 @@ import retrofit2.http.Streaming
 import retrofit2.http.Url
 
 interface ApiService {
+    @GET(ApiConstant.GET_PROFILE_LIST_FOR_SEARCH_TEXT)
+    suspend fun getProfileListForSearchText(
+        @Query("text") searchText: String,
+    ): Response<SearchProfileForTagResponse>
 
     @GET(ApiConstant.GET_IMAGE_SEARCH_RESULTS)
     suspend fun getSearchResultForImage(

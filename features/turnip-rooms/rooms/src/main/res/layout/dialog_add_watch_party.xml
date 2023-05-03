@@ -48,7 +48,7 @@
         <ImageView
             android:layout_width="@dimen/twenty_four_dp"
             android:layout_height="@dimen/twenty_four_dp"
-            app:srcCompat="@drawable/ic_link" />
+            app:srcCompat="@drawable/ic_custom_link" />
 
         <EditText
             android:id="@+id/watch_party_et"

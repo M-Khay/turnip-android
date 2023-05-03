@@ -19,7 +19,6 @@ class MediaCreatorAPIImpl : MediaCreatorAPI {
     ) {
 //         TODO
 //         uncomment this code when merging zaps into development.
-
         val intent = Intent(context,MediaCreatorActivity::class.java)
         zappingUserName?.let {
             intent.putExtra(ZAPPING_USER, it)

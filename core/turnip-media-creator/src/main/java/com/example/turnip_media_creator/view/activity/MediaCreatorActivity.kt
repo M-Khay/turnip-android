@@ -3,6 +3,11 @@ package com.example.turnip_media_creator.view.activity
 import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.os.Bundle
+import android.os.Environment
+import android.os.SystemClock
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.database.Cursor
@@ -28,14 +33,16 @@ import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.esafirm.imagepicker.features.*
 import com.example.turnip_media_creator.R
-import com.example.turnip_media_creator.data.CustomZapAsset
-import com.example.turnip_media_creator.data.ImglyConfigManager
+import com.example.turnip_media_creator.data.*
 import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.AssetUtil.configureOverlay
+import com.example.turnip_media_creator.view.SmartStickerForTagging
 import com.example.turnip_media_creator.view.fragment.TurnipCustomStickersFragment
 import com.example.turnip_media_creator.view.getFilterPackWithoutFolders
 import com.example.turnip_media_creator.view.getFonts
 import com.example.turnip_media_creator.view.getToolsList
+import com.google.gson.Gson
+import com.google.gson.JsonObject
 import com.example.turnip_media_creator.view.imagesearch.ImageSearchBottomsheetFragment
 import com.turnipstyle.UiUtil.setBoldTextToTextView
 import gg.turnip.analytics.ScreenViewEventsLogger
@@ -48,19 +55,21 @@ import ly.img.android.pesdk.assets.sticker.shapes.StickerPackShapes
 import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.layer.TextGlLayer
 import ly.img.android.pesdk.backend.model.EditorSDKResult
-import ly.img.android.pesdk.backend.model.state.LoadSettings
-import ly.img.android.pesdk.backend.model.config.CropAspectAsset
 import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
 import ly.img.android.pesdk.backend.model.config.MultiImageStickerAsset
-import ly.img.android.pesdk.backend.model.constant.OutputMode
+import ly.img.android.pesdk.backend.model.state.FilterSettings
+import ly.img.android.pesdk.backend.model.state.LoadSettings
 import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
+import ly.img.android.pesdk.backend.model.state.layer.SpriteLayerSettings
 import ly.img.android.pesdk.ui.activity.PhotoEditorBuilder
 import ly.img.android.pesdk.ui.model.state.UiConfigFilter
 import ly.img.android.pesdk.ui.model.state.UiConfigMainMenu
 import ly.img.android.pesdk.ui.model.state.UiConfigSticker
 import ly.img.android.pesdk.ui.model.state.UiConfigText
-import ly.img.android.pesdk.ui.panels.item.CustomStickerCategoryItem
+import ly.img.android.pesdk.ui.panels.item.*
 import ly.img.android.pesdk.ui.utils.PermissionRequest
+import ly.img.android.serializer._3.IMGLYFileWriter
+import ly.img.android.serializer._3._0._0.PESDKFileStickerSpriteOptions
 import java.io.*
 import java.lang.Long
 import java.nio.ByteBuffer
@@ -562,31 +571,24 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     // See the specific feature sections of our guides if you want to know how to add your own assets.
     private fun createPESDKSettingsList(selectedImageUri: Uri?): PhotoEditorSettingsList {
 
-        val settings = PhotoEditorSettingsList(true)
-            .configure<UiConfigText> {
-                it.setFontList(FontPackBasic.getFontPack())
-            }
-            .configure<UiConfigSticker> {
-                it.setStickerLists(
-                    StickerPackEmoticons.getStickerCategory(),
-                    StickerPackShapes.getStickerCategory()
-                )
-            }
-            .configure<UiConfigText> {
-                it.setFontList(getFonts())
-            }
-            .configure<PhotoEditorSaveSettings> {
-                it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
-            }
-            .configure<UiConfigFilter> {
-                it.setFilterList(getFilterPackWithoutFolders())
-            }
-            .configure<UiConfigMainMenu> {
-                it.setToolList(getToolsList())
-            }
-            .configure<LoadSettings> {
-                it.source = selectedImageUri
-            }
+        val settings = PhotoEditorSettingsList(true).configure<UiConfigText> {
+            it.setFontList(FontPackBasic.getFontPack())
+        }.configure<UiConfigSticker> {
+            it.setStickerLists(
+                StickerPackEmoticons.getStickerCategory(),
+                StickerPackShapes.getStickerCategory()
+            )
+        }.configure<UiConfigText> {
+            it.setFontList(getFonts())
+        }.configure<PhotoEditorSaveSettings> {
+            it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
+        }.configure<UiConfigFilter> {
+            it.setFilterList(getFilterPackWithoutFolders())
+        }.configure<UiConfigMainMenu> {
+            it.setToolList(getToolsList())
+        }.configure<LoadSettings> {
+            it.source = selectedImageUri
+        }
 
 
         configureZapOverlays(settings)
@@ -614,6 +616,19 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                     TurnipCustomStickersFragment::class.java,
                     "Turnip Custom Stickers",
                     ImageSource.create(R.drawable.sticker_icon)
+                ),
+
+                )
+
+            // Add the asset for our custom smart sticker to the AssetConfig
+            settings.config.addAsset(
+                MultiImageStickerAsset(
+                    id = "imgly_smart_sticker_custom_text", stickerAssets = arrayListOf(
+                        ImageStickerAsset(
+                            "imgly_smart_sticker_custom_text_0",
+                            ImageSource.create(SmartStickerForTagging::class.java)
+                        ),
+                    )
                 )
             )
 
@@ -627,6 +642,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
         if (resultCode == RESULT_OK && requestCode == PESDK_RESULT_IMAGE_CAPTURE_RESULT) {
             // retrieve user selected Image.
+
             val data = EditorSDKResult(intent!!)
             // TODO: Do something with the result image
             // OPTIONAL: read the latest state to save it as a serialisation
@@ -655,19 +671,41 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         } else if (resultCode == RESULT_OK && requestCode == PESDK_RESULT_IMAGE_PROCESSED_RESULT) {
             val data = EditorSDKResult(intent!!)
             Log.i("PESDK", "Result image is located here ${data.resultUri}")
+            val file =
+                File(
+                    this.getExternalFilesDir(null),
+                    "${SystemClock.elapsedRealtime()}pesdk_temp.json"
+                )
 
+
+            data.settingsList.use { settingsList ->
+                try {
+                    if (file.exists()) {
+                        file.delete()
+                    }
+                    file.createNewFile()
+                    IMGLYFileWriter(settingsList).writeJson(file)
+                    val imageMetadata = StringBuilder()
+                    file.forEachLine {
+                        imageMetadata.append(it)
+                    }
+                } catch (e: IOException) {
+                    e.printStackTrace()
+                }
+            }
             // send result back to our app activity that started imgly.
             setResult(RESULT_OK, Intent().apply {
                 putExtra(MEDIA_PATH, data.resultUri)
+                putExtra(MEDIA_METADATA_PATH, file.path)
             })
             finish()
+
 
         } else if (resultCode == RESULT_CANCELED && ((requestCode == PESDK_RESULT_IMAGE_PROCESSED_RESULT)|| (requestCode == PESDK_RESULT_IMAGE_CAPTURE_RESULT))) {
             //finish()
             Log.d(TAG, "onActivityResult: ")
         }
     }
-
     fun onImageSelected(selectedImageUri: Uri?) {
         Log.d(TAG, "onImageSelected: ")
         if (selectedImageUri == null) {
@@ -700,14 +738,16 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
     private fun logFeedViewEvent() {
         pageViewTimeStamp = System.currentTimeMillis()
-        ScreenViewEventsLogger(baseContext).trackPageViewEvent(pageType = "creation_page",AuthPrefsUtil.getPrimaryClubId(),AuthPrefsUtil.getUserId())
+        ScreenViewEventsLogger(baseContext).trackPageViewEvent(
+            pageType = "creation_page", AuthPrefsUtil.getPrimaryClubId(), AuthPrefsUtil.getUserId()
+        )
     }
 
     override fun onDestroy() {
         super.onDestroy()
         pageViewTimeStamp?.let {
             ScreenViewEventsLogger(baseContext).trackPageViewDuration(
-                eventName =  "view_creation_page",
+                eventName = "view_creation_page",
                 startTime = pageViewTimeStamp,
                 AuthPrefsUtil.getPrimaryClubId(),
                 AuthPrefsUtil.getUserId()
@@ -721,6 +761,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         const val PESDK_RESULT_IMAGE_CAPTURE_RESULT = 1
         const val PESDK_RESULT_IMAGE_PROCESSED_RESULT = 2
         const val MEDIA_PATH = "uri"
+        const val MEDIA_METADATA_PATH = "media_metadata_path"
         private const val FILENAME_FORMAT = "yyyy-MM-dd-HH-mm-ss-SSS"
         private const val REQUEST_CODE_PERMISSIONS = 20
     }
@@ -740,6 +781,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         parcelFileDescriptor?.close()
         return image
     }
+
 
     // Important permission request for Android 6.0 and above, don't forget to add this!
     override fun onRequestPermissionsResult(

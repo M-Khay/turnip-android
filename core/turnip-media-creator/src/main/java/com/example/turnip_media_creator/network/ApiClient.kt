@@ -3,12 +3,15 @@ package com.example.turnip_media_creator.network
 import android.content.Context
 import android.os.Build
 import com.example.turnip_media_creator.BuildConfig
+
 import com.example.turnip_media_creator.network.data.ImageSearchResponse
 import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.turnipstyle.util.RandomUtils.getDeviceLocale
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.auth.util.Constants
+import gg.turnip.streamer.utils.Prefs
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.ResponseBody
@@ -41,6 +44,7 @@ class ApiClient(val context: Context) {
             level = HttpLoggingInterceptor.Level.BODY
 
         }
+
         val buildNumberVersion = getVersionAndBuildNumber(context)
         val client = OkHttpClient.Builder()
             .connectTimeout(10000, TimeUnit.SECONDS) //10 sec - test
@@ -70,11 +74,18 @@ class ApiClient(val context: Context) {
                                 getUniqueDeviceId(context)
                             )
                             .addHeader("Accept-Language", getDeviceLocale())
+                        if (Prefs.getString(Constants.PRIMARY_CLUB_TOKEN).isNotEmpty()) {
+                            requestBuilder.addHeader(
+                                "x-profile",
+                                Prefs.getString(Constants.PRIMARY_CLUB_TOKEN)
+                            )
+                        }
 
                         if (AuthUtils.isUserTokenPresent()) {
                             requestBuilder.addHeader(
                                 "Authorization", "Bearer ${AuthUtils.getAccessToken()}"
                             )
+
                         }
                         val request = requestBuilder.build()
                         chain.proceed(request)
@@ -97,6 +108,7 @@ class ApiClient(val context: Context) {
             apiService = retrofit.create(ApiService::class.java)
     }
 
+    suspend fun getProfileListForSearchText(text:String) = apiService.getProfileListForSearchText(text)
     suspend fun getSearchResultForImage(search : String, limit : Int, offset : Int) = apiService.getSearchResultForImage(search,limit,offset)
 
     suspend fun downloadFile(fileUrl: String) = apiService.downloadFile(fileUrl)

@@ -35,7 +35,7 @@ class RecommendedProfileViewHolder(val itemView: View) : RecyclerView.ViewHolder
             }
 
             val context = itemView.context
-
+            itemView.follow_btn.visibility = View.VISIBLE
             itemView.follow_btn.setOnClickListener {
                 if (data.myFollowState == FollowState.NOT_FOLLOWING.state) {
                     recommendedProfileActionListener?.followProfile(data.profileId, true)
@@ -55,6 +55,11 @@ class RecommendedProfileViewHolder(val itemView: View) : RecyclerView.ViewHolder
                     itemView.follow_btn.setTextColor(context.resources.getColor(R.color.turnipWhite))
                 }
             }
+            itemView.shimmer_view_placeholder.visibility = View.GONE
+            itemView.shimmer_layout.hideShimmer()
+        } else {
+            itemView.shimmer_view_placeholder.visibility = View.VISIBLE
+            itemView.shimmer_layout.startShimmer()
         }
     }
 }

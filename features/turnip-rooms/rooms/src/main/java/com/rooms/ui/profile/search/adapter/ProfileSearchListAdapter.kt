@@ -74,7 +74,6 @@ class ProfileSearchListAdapter(val context : Context) : RecyclerView.Adapter<Rec
             val bannerData = finalResultList[position].data as String
             holder.bind(bannerData == context.getString(R.string.recent_searches) && historyProfileList.size > 3, recommendedProfileActionListener,bannerData)
         }
-
     }
 
     fun setSearchedProfileList(searchedProfileList: List<Profile>?) {
@@ -93,7 +92,9 @@ class ProfileSearchListAdapter(val context : Context) : RecyclerView.Adapter<Rec
         recommendedProfiles?.let {
             recommendedProfileList.addAll(recommendedProfiles)
         }
-        createResultsListToShow()
+        if (isFreshResultsShowing.not()) {
+            createResultsListToShow()
+        }
     }
 
     fun setLastSearchedProfileList(searchedProfileList: List<Profile>?) {
@@ -135,6 +136,15 @@ class ProfileSearchListAdapter(val context : Context) : RecyclerView.Adapter<Rec
                 recommendedProfileList.forEach {
                     finalResultList.add(ProfileSearchResultData(SearchItemViewType.RECOMMENDED_PROFILE,it))
                 }
+            } else {
+                finalResultList.add(ProfileSearchResultData(SearchItemViewType.ITEM_BANNER,context.getString(R.string.profiles_you_may_know)))
+                finalResultList.add(ProfileSearchResultData(SearchItemViewType.RECOMMENDED_PROFILE,Any()))
+                finalResultList.add(ProfileSearchResultData(SearchItemViewType.RECOMMENDED_PROFILE,Any()))
+                finalResultList.add(ProfileSearchResultData(SearchItemViewType.RECOMMENDED_PROFILE,Any()))
+                finalResultList.add(ProfileSearchResultData(SearchItemViewType.RECOMMENDED_PROFILE,Any()))
+                finalResultList.add(ProfileSearchResultData(SearchItemViewType.RECOMMENDED_PROFILE,Any()))
+                finalResultList.add(ProfileSearchResultData(SearchItemViewType.RECOMMENDED_PROFILE,Any()))
+                finalResultList.add(ProfileSearchResultData(SearchItemViewType.RECOMMENDED_PROFILE,Any()))
             }
 
         }

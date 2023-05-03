@@ -173,8 +173,9 @@ class ProfileSearchFragment : BaseNavFragment() {
             when(it) {
                 is Success<FollowRecommendationResponse> -> {
                     recommendedProfiles = it.data.profiles
-                    resetSearchListView()
-                }
+                    if (recommendedProfiles.isNullOrEmpty().not()) {
+                        showRecommendedProfiles()
+                    }                }
                 is Loading -> {
                     //loader to add
                 }
@@ -201,14 +202,15 @@ class ProfileSearchFragment : BaseNavFragment() {
     }
 
     private fun showRecommendedProfiles() {
-        if (adapter?.getIsFreshResultShowing() == false) {
-//            clearRecentSearch.visibility = View.VISIBLE
-            emptySearchView?.visibility = View.GONE
-            searchProgressBar?.visibility = View.GONE
-            noResultsTV?.visibility = View.GONE
-            noResultsTV?.text = "No results found"
-            adapter?.showRecommendedProfiles(recommendedProfiles)
-        }
+//        if (adapter?.getIsFreshResultShowing() == false) {
+////            clearRecentSearch.visibility = View.VISIBLE
+//            emptySearchView?.visibility = View.GONE
+//            searchProgressBar?.visibility = View.GONE
+//            noResultsTV?.visibility = View.GONE
+//            noResultsTV?.text = "No results found"
+//        }
+        adapter?.showRecommendedProfiles(recommendedProfiles)
+
     }
 
     private fun closeSearchListView() {

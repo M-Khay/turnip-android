@@ -232,7 +232,7 @@ class ZapNotificationViewHolder(
             }
 
             itemView.findViewById<View>(R.id.profile_image_container).setOnClickListener {
-                    itemClickListener.openProfile(data.profileList[0].profileId)
+                    itemClickListener.openProfile(data.profileList[0].profileId, data.anonymous)
             }
         }
     }
@@ -258,11 +258,11 @@ class FollowNotificationViewHolder(
                 .into(itemView.findViewById(R.id.user_image))
 
             itemView.findViewById<View>(R.id.profile_image_container).setOnClickListener {
-                itemClickListener.openProfile(profile.profileId)
+                itemClickListener.openProfile(profile.profileId, data.anonymous)
             }
 
             itemView.findViewById<View>(R.id.desc_container).setOnClickListener {
-                itemClickListener.openProfile(profile.profileId)
+                itemClickListener.openProfile(profile.profileId,data.anonymous)
             }
 
             val followBtn = itemView.findViewById<TextView>(R.id.follow_btn)
@@ -377,7 +377,7 @@ class FollowRequestGroupViewHolder(
 }
 
 interface OnNotificationClickListener {
-    fun openProfile(id : String)
+    fun openProfile(id : String, anonymous : Boolean?)
     fun openZap(zapId : String)
     fun followUser(id : String)
     fun confirmFollowRequest(profileId: String)

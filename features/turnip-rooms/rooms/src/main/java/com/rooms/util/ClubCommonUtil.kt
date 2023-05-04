@@ -17,14 +17,35 @@ object ClubCommonUtil {
         return permissions.firstOrNull { it == "deleteAnyZap_club" } != null    }
 
     fun setZapDisplayName(zapDetails: ZapDetails, context: Context, textView: TextView){
+        val myProfileId : String= AuthPrefsUtil.getPrimaryClubId();
         val text : String = if (zapDetails.anonymous == true ) {
-            if (AuthPrefsUtil.getPrimaryClubId() == zapDetails.profileId) {
+            if (myProfileId == zapDetails.profileId) {
                 context.getString(R.string.you_zapped_anonymously)
-            } else {
+            } else if(zapDetails.taggedProfiles?.firstOrNull{it.profileId == myProfileId} != null)  {
+                context.getString(R.string.x_zapped_you)
+            }else {
                 context.getString(R.string.zapped_anonymously)
             }
         } else {
             context.getString(R.string.zapped,zapDetails.userUsername )
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            textView.text = Html.fromHtml(text, HtmlCompat.FROM_HTML_MODE_LEGACY)
+        } else {
+            textView.text = Html.fromHtml(text)
+        }
+    }
+
+    fun setZapDisplayNameZapBack(zapDetails: ZapDetails, context: Context, textView: TextView){
+        val myProfileId : String= AuthPrefsUtil.getPrimaryClubId();
+        val text : String = if (zapDetails.anonymous == true ) {
+            if (myProfileId == zapDetails.profileId) {
+                "<b>You</b>"
+            }else {
+                "<b>Someone</b>"
+            }
+        } else {
+            zapDetails.userUsername
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             textView.text = Html.fromHtml(text, HtmlCompat.FROM_HTML_MODE_LEGACY)

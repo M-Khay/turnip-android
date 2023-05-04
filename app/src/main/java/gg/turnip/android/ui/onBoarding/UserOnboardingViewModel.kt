@@ -98,6 +98,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
         MutableLiveData()
     val instituteListResponse: LiveData<StatefulResult<InstitutionListResponse>> get() = _instituteListResponse
 
+
     fun requestOtp(generateOtpRequest: OtpRequest, context: Context) {
         scope.launch(ApiConstant.context) {
             StatefulResponseHandlerWithLiveEvent(_generateOtpResponse) {
@@ -239,6 +240,17 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
 
 
     fun logoutUser(context: Context) {
+        scope.launch {
+            StatefulResponseHandler(_logoutResponse) {
+                repository.logoutUser()
+            }.handleResponse(
+                context
+            )
+        }
+    }
+
+
+    fun addBesties(context: Context) {
         scope.launch {
             StatefulResponseHandler(_logoutResponse) {
                 repository.logoutUser()

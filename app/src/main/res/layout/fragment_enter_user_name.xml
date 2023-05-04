@@ -125,10 +125,11 @@
         android:layout_height="40dp"
         android:layout_marginBottom="@dimen/sixteen_dp"
         android:background="@drawable/selector_continue_button_background_purple_border"
-        android:enabled="true"
+        android:enabled="false"
         android:gravity="center"
         android:paddingStart="@dimen/sixty_dp"
         android:paddingTop="@dimen/eight_dp"
+
         android:paddingEnd="@dimen/sixty_dp"
         android:paddingBottom="@dimen/eight_dp"
         android:text="@string/continue_text"

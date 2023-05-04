@@ -10,6 +10,7 @@ import com.turnipstyle.util.RandomUtils.getDeviceLocale
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
 import com.rooms.util.Constants
+import gg.turnip.android.network.data.AddBestiesRequest
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.network.data.SyncUserContactRequest
 import gg.turnip.android.network.data.onboarding.AllSelectedProfilesFollowRequest
@@ -136,5 +137,7 @@ class ApiClient(context: Context) {
         apiService.followSelectedUsersFromRecommendation(allSelectedProfilesFollowRequest)
 
     suspend fun getInstituteList(searchText:String) = apiService.getInstituteList(searchText)
+    suspend fun addBesties(addBestieRequest: AddBestiesRequest) = apiService.addBesties(addBestieRequest)
+
 
 }

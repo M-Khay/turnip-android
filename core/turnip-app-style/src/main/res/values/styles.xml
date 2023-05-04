@@ -983,6 +983,13 @@
         <item name="android:textSize">@dimen/twelve_sp</item>
         <item name="android:fontFamily">@font/rubik_semibold</item>
     </style>
+ <style name="RubikSemiBold14spPurplishWhite" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipPurplishhWhite</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/fourteen_sp</item>
+        <item name="android:fontFamily">@font/rubik_semibold</item>
+    </style>
 
     <style name="RubikSemiBold14spWhiteNormal" parent="RubikSemiBold14spGreyMediumNormal">
         <item name="android:textColor">@color/turnipWhite</item>

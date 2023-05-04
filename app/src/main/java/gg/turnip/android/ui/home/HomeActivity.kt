@@ -486,6 +486,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
             ).not()
         ) {
             showRecommendationsPage()
+            return
         }
 
         if (UserUtil.shouldShowAddBestie() && OnboardingUtils.isShowingContactSyncPage(

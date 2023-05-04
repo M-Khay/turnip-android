@@ -91,6 +91,17 @@ object UserUtil {
         Prefs.putBoolean(Constants.SHOULD_SHOW_RECOMMENDATION + clubId, value)
     }
 
+    fun shouldShowAddBestie(): Boolean {
+        val clubId = AuthPrefsUtil.getPrimaryClubId()
+        return Prefs.getBoolean(
+            Constants.SHOULD_SHOW_ADD_BESTIE , true
+        )
+    }
+
+    fun setShouldShowAddBestie(value: Boolean, ) {
+        Prefs.putBoolean(Constants.SHOULD_SHOW_RECOMMENDATION , value)
+    }
+
     fun shouldShowEnterBirthdayPage(clubId: String): Boolean {
         return Prefs.getBoolean(
             Constants.SHOULD_SHOW_BIRTHDATE_PAGE + clubId, false

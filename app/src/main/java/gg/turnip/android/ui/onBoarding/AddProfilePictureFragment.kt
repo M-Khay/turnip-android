@@ -169,7 +169,7 @@ class AddProfilePictureFragment : Fragment() {
                 add_profile_picture_background.setImageResource(R.drawable.added_profile_picture_background_image)
                 add_profile_picture_backgorund_2.setImageResource(R.drawable.added_profile_picture_background_image_2)
                 add_profile_picture_title.text = resources.getString(
-                    R.string.added_profile_picture_title
+                    R.string.added_profile_picture_title,
                     userOnboardingViewModel.enteredProfileHandle
                 )
             } else {

@@ -7,15 +7,14 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/twenty_four_dp">
+        android:layout_marginTop="@dimen/sixteen_dp">
 
         <ImageView
             android:id="@+id/ic_contact"
             android:layout_width="20dp"
             android:layout_height="20dp"
-            android:src="@drawable/ic_doge"
-            app:layout_constraintBottom_toBottomOf="parent"
 
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -26,6 +25,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/four_dp"
             android:text="@string/pick_from_contacts"
+            android:layout_marginTop="4dp"
             app:layout_constraintStart_toEndOf="@+id/ic_contact"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintTop_toTopOf="parent" />

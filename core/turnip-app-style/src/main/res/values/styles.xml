@@ -974,6 +974,14 @@
         <item name="android:textSize">@dimen/fourteen_sp</item>
         <item name="android:fontFamily">@font/rubik_semibold</item>
     </style>
+    <style name="RubikMedium14spTurnipGreyDarkestNew" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipDarthVaderDark</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/fourteen_sp</item>
+        <item name="android:fontFamily">@font/rubik_medium</item>
+    </style>
+
 
 
     <style name="RubikSemiBold12spTurnipGreyDarkest" parent="@android:style/TextAppearance">
@@ -1475,6 +1483,14 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/twenty_eight_dp</item>
+        <item name="android:fontFamily">@font/sans_heavy</item>
+    </style>
+
+    <style name="SansHeavy24spTurnipWhite" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipWhite</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/twenty_four_sp</item>
         <item name="android:fontFamily">@font/sans_heavy</item>
     </style>
 

@@ -7,7 +7,7 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/twenty_four_dp">
+        android:layout_marginTop="@dimen/sixteen_dp">
 
         <ImageView
             android:id="@+id/ic_contact"
@@ -15,7 +15,6 @@
             android:layout_height="18dp"
             android:src="@drawable/ic_contact_book"
             app:layout_constraintBottom_toBottomOf="parent"
-
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 

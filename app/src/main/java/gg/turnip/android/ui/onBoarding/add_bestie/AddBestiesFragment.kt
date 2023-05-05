@@ -1,5 +1,6 @@
 package gg.turnip.android.ui.onBoarding.add_bestie
 
+import android.Manifest
 import android.content.Context
 import android.os.Bundle
 import androidx.fragment.app.Fragment
@@ -12,11 +13,14 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.work.ListenableWorker.Result.Success
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.rooms.ui.main.BaseViewHolder
 import com.turnipstyle.util.TextUtil.textChanges
 import contacts.core.Contacts
 import contacts.core.util.phoneList
 import gg.turnip.analytics.AnalyticsApi
+import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentAddBestiesBinding
 import gg.turnip.android.network.data.AddBestiesBody
 import gg.turnip.android.network.data.AddBestiesRequest
@@ -26,6 +30,8 @@ import gg.turnip.auth.util.UserUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.PermissionHelper
+import kotlinx.android.synthetic.main.fragment_add_profile_picture.*
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -111,6 +117,8 @@ class AddBestiesFragment : Fragment() {
                             }
                         }
                     }
+                    searchBestieList.sortBy { it.name }
+                    searchBestieList.sortBy { it.type.value }
                     searchBestieListAdapter?.addAllContactToAddBestieList(searchBestieList)
                     showSearchedResultView()
 
@@ -131,13 +139,24 @@ class AddBestiesFragment : Fragment() {
     private fun removeSearchedResultView() {
         binding?.addBestiesList?.visibility = View.VISIBLE
         binding?.searchContactList?.visibility = View.GONE
-        binding?.searchTextView?.hideKeyboard()
+//        binding?.searchTextView?.hideKeyboard()
         binding?.searchTextView?.text?.clear()
 
     }
 
     private fun setupView() {
+        binding?.icContact?.let {
+            Glide.with(requireContext()).asGif()
+                .load(R.drawable.ic_doggie)
+                .into(it)
+        }
+        if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
+                requireContext(), listOf(Manifest.permission.READ_CONTACTS)
+            )
+        ) {
+            (activity as AddBestieFragmentListener).showRequestReadContactMandatoryPage()
 
+        }
         setupAdapter()
     }
 
@@ -145,7 +164,7 @@ class AddBestiesFragment : Fragment() {
         val contacts = Contacts(requireContext()).query().find()
         bestiesList.add(
             BestiesContact(
-                "your Contacts", "",
+                context?.resources?.getString(R.string.pick_from_contacts), "",
                 "",
                 0,
                 false,
@@ -166,7 +185,7 @@ class AddBestiesFragment : Fragment() {
                     )
                 )
         }
-
+        bestiesList.sortBy { it.name }
         bestiesList.sortBy { it.type.value }
 
         lifecycleScope.launch {
@@ -200,6 +219,7 @@ class AddBestiesFragment : Fragment() {
             addBestieListAdapter?.addContactToAddBestieList(data)
             finalBestiesList.add(AddBestiesBody(data.phoneNumber))
             binding?.startZappingButton?.isEnabled = true
+            binding?.addBestiesList?.scrollToPosition(0)
 
         }
 
@@ -209,9 +229,11 @@ class AddBestiesFragment : Fragment() {
         AddBestieListAdapter.OnItemClickListener<BestiesContact> {
         override fun onItemClick(view: View?, position: Int, data: BestiesContact) {
             removeSearchedResultView()
+            searchBestieListAdapter?.removeContact(data)
             addBestieListAdapter?.addContactToAddBestieList(data)
             finalBestiesList.add(AddBestiesBody(data.phoneNumber))
             binding?.startZappingButton?.isEnabled = true
+            binding?.addBestiesList?.scrollToPosition(0)
 
         }
 
@@ -257,5 +279,6 @@ class AddBestiesFragment : Fragment() {
 
     interface AddBestieFragmentListener {
         fun finishAddBestiesFlow()
+        fun showRequestReadContactMandatoryPage()
     }
 }

@@ -101,6 +101,7 @@ class SyncContactListFragment : Fragment() {
         }
     }
 
+
     private fun syncContactsAndShowRecommendation() {
         startContactSyncWorker()
         if(activity is SyncContactFragmentListListener){
@@ -204,6 +205,7 @@ class SyncContactListFragment : Fragment() {
 
     interface SyncContactFragmentListListener {
         fun showRecommendationsPage()
+        fun showAddBestiesPage()
         fun removeSyncContactsPage()
         fun showSyncContactBlockerPage()
 

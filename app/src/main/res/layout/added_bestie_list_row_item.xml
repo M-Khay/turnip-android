@@ -7,7 +7,8 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/twenty_four_dp">
+        android:paddingTop="@dimen/twelve_dp"
+        android:paddingBottom="@dimen/twelve_dp">
 
         <ImageView
             android:id="@+id/user_profile_pic"
@@ -20,10 +21,14 @@
         <TextView
             android:id="@+id/user_name"
             style="@style/RubikSemiBold16spWhite"
-            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/four_dp"
             android:maxLines="2"
+            android:lines="1"
+
+            android:layout_width="0dp"
+            app:layout_constraintEnd_toStartOf="@+id/give_doggie"
+            android:layout_marginEnd="@dimen/sixteen_dp"
             android:layout_marginStart="@dimen/eight_dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@id/user_profile_pic"
@@ -41,7 +46,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            android:src="@drawable/ic_cross_white_solid" />
+            android:src="@drawable/ic_cross_grey_solid" />
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

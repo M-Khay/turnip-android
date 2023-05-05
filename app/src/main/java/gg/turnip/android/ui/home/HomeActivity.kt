@@ -474,6 +474,19 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         }
     }
 
+    fun showMandatoryRequestContactPermission(): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
+                    this, listOf(Manifest.permission.READ_CONTACTS)
+                )
+            ) {
+                showSyncContactListPage(ContactListSharingPreference.MANDATORY)
+                return true
+            }
+        }
+        return false
+    }
+
     private fun shouldShowRecommendationsAndBestie() {
         if (UserUtil.hasZapFeatureFlagEnabled().not()) {
             // if user does not have zap feature enable,
@@ -510,9 +523,10 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                             bottomNavigationMenu.selectedItemId = R.id.navigation_room
                         }
 
-                        supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)?.run {
-                            (this as? RoomContainerFragment)?.onNewIntent(intent)
-                        }
+                        supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
+                            ?.run {
+                                (this as? RoomContainerFragment)?.onNewIntent(intent)
+                            }
                     } else {
                         //do nothing
                     }
@@ -523,9 +537,10 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                         if (bottomNavigationMenu.selectedItemId != R.id.navigation_zap) {
                             bottomNavigationMenu.selectedItemId = R.id.navigation_zap
                         }
-                        supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)?.run {
-                            (this as? ZapContainerFragment)?.onNewIntent(intent)
-                        }
+                        supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
+                            ?.run {
+                                (this as? ZapContainerFragment)?.onNewIntent(intent)
+                            }
                     } else {
                         //do nothing
                     }
@@ -675,7 +690,8 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                 .setMessage("Turnip just downloaded an update.").setPositiveButton(
                     "Reload"
                 ) { dialog, which ->
-                    TurnipPlatformApiImpl.getApp().getAPI<AppUpdateApi>(AppUpdateApi::class.java)
+                    TurnipPlatformApiImpl.getApp()
+                        .getAPI<AppUpdateApi>(AppUpdateApi::class.java)
                         ?.run {
                             restartApp()
                             unRegisterFlexibleUpdateListener()
@@ -717,7 +733,8 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     }
 
     private fun updateUserProfileOnMixPanel() {
-        val currentLocale: Locale? = ConfigurationCompat.getLocales(resources.configuration).get(0)
+        val currentLocale: Locale? =
+            ConfigurationCompat.getLocales(resources.configuration).get(0)
         val userName: String = Prefs.getString(Constants.PRIMARY_CLUB_NAME)
         val userId = Prefs.getString(Constants.USER_ID)
         val userProperties = mutableMapOf<String, String?>()
@@ -746,6 +763,9 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         }
     }
 
+    // TODO
+    // make this into navgraph and show screens using better logic there.
+    // Don't control the logic through HomeActivity for each screen individually.
     override fun showRecommendationsPage() {
         if (UserUtil.hasZapFeatureFlagEnabled().not()) {
             // if user does not have zap feature enable,
@@ -753,11 +773,19 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
             sync_contact_fragment_view.visibility = View.GONE
             return
         }
-        sync_contact_fragment_view.visibility = View.VISIBLE
-        supportFragmentManager.commit {
-            replace(R.id.sync_contact_fragment_view, FollowUserRecommendationFragment())
+        if (UserUtil.shouldShowRecommendation()) {
+            sync_contact_fragment_view.visibility = View.VISIBLE
+            supportFragmentManager.commit {
+                replace(R.id.sync_contact_fragment_view, FollowUserRecommendationFragment())
+            }
+        } else if (UserUtil.shouldShowAddBestie()) {
+            showAddBestiesPage()
         }
     }
+
+    // TODO
+    // make this into navgraph and show screens using better logic there.
+    // Don't control the logic through HomeActivity for each screen individually.
 
     override fun removeSyncContactsPage() {
         sync_contact_fragment_view.visibility = View.GONE
@@ -774,6 +802,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     }
 
     override fun showAddBestiesPage() {
+
         sync_contact_fragment_view.visibility = View.VISIBLE
         supportFragmentManager.commit {
             replace(
@@ -790,6 +819,19 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         }
         sync_contact_fragment_view.visibility = View.GONE
         restartApp()
+    }
+
+    override fun showRequestReadContactMandatoryPage() {
+        sync_contact_fragment_view.visibility = View.VISIBLE
+        val syncContactListFragment =
+            SyncContactListFragment.newInstance(contactList = ContactListSharingPreference.MANDATORY)
+        supportFragmentManager.commit {
+            add(
+                R.id.sync_contact_fragment_view,
+                syncContactListFragment,
+                SyncContactListFragment.TAG
+            )
+        }
     }
 
 

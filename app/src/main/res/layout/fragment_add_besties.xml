@@ -9,25 +9,25 @@
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/recommendation_title_start"
-        style="@style/RubikBold24spTurnipWhite"
+        style="@style/SansHeavy24spTurnipWhite"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/thirty_two_dp"
-        android:text="Give"
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:gravity="start"
+        android:text="Give"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+
     <ImageView
         android:id="@+id/ic_contact"
         android:layout_width="28dp"
         android:layout_height="28dp"
-        android:src="@drawable/ic_doge"
-        android:layout_marginTop="@dimen/thirty_dp"
         android:layout_marginStart="@dimen/eight_dp"
+        android:layout_marginTop="@dimen/thirty_dp"
 
         app:layout_constraintStart_toEndOf="@id/recommendation_title_start"
         app:layout_constraintTop_toTopOf="parent" />
@@ -35,14 +35,14 @@
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/recommendation_title_end"
-        style="@style/RubikBold24spTurnipWhite"
+        style="@style/SansHeavy24spTurnipWhite"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/six_dp"
         android:layout_marginTop="@dimen/thirty_two_dp"
-        android:text="to your BFFs"
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:gravity="start"
+        android:text="to your BFFs"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0"
         app:layout_constraintStart_toEndOf="@+id/ic_contact"
@@ -68,9 +68,9 @@
         android:id="@+id/searchView"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/twelve_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
-        android:layout_marginStart="@dimen/sixteen_dp"
         android:background="@drawable/background__rounded_corners_white_fill_20dp"
         android:paddingStart="@dimen/twelve_dp"
         android:paddingTop="@dimen/eight_dp"
@@ -91,7 +91,7 @@
 
         <EditText
             android:id="@+id/searchTextView"
-            style="@style/Rubik16spGreyMediumNormal"
+            style="@style/RubikRegular16spTurnipBlack"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/eight_dp"
@@ -99,6 +99,7 @@
             android:background="@null"
             android:gravity="bottom"
             android:hint="@string/search_text"
+            android:textColorHint="@color/grey_med"
             android:inputType="textCapSentences"
             android:singleLine="true"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -121,9 +122,8 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/eight_dp"
         android:layout_marginEnd="@dimen/twenty_four_dp"
-        android:layout_marginTop="@dimen/sixteen_dp"
-        android:layout_marginBottom="@dimen/sixteen_dp"
         app:layout_constraintBottom_toTopOf="@id/recommendation_footer"
         app:layout_constraintTop_toBottomOf="@id/searchView" />
 
@@ -131,11 +131,10 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/add_besties_list"
         android:layout_width="match_parent"
+        android:layout_marginTop="@dimen/eight_dp"
         android:layout_height="0dp"
         android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginEnd="@dimen/twenty_four_dp"
-        android:layout_marginTop="@dimen/sixteen_dp"
-        android:layout_marginBottom="@dimen/sixteen_dp"
         app:layout_constraintBottom_toTopOf="@id/recommendation_footer"
         app:layout_constraintTop_toBottomOf="@id/searchView" />
 
@@ -143,7 +142,7 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/recommendation_footer"
         android:layout_width="match_parent"
-        android:layout_height="80dp"
+        android:layout_height="wrap_content"
         android:background="@color/purple"
         android:paddingTop="@dimen/twelve_dp"
         android:paddingBottom="@dimen/sixteen_dp"
@@ -156,14 +155,14 @@
             android:layout_width="wrap_content"
             android:layout_height="40dp"
             android:layout_marginTop="@dimen/ninety_six_dp"
+            android:background="@drawable/selector_continue_button_background_purple_border"
             android:enabled="false"
+            android:gravity="center"
             android:paddingStart="@dimen/twenty_four_dp"
             android:paddingTop="@dimen/eight_dp"
-            android:gravity="center"
             android:paddingEnd="@dimen/twenty_four_dp"
             android:paddingBottom="@dimen/eight_dp"
             android:text="@string/start_zapping_text"
-            android:background="@drawable/selector_continue_button_background_purple_border"
             android:textColor="@drawable/selector_continue_button_text_color_purple"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"

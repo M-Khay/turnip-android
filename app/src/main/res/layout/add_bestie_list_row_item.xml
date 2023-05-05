@@ -7,7 +7,8 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/twenty_four_dp">
+        android:paddingTop="@dimen/twelve_dp"
+        android:paddingBottom="@dimen/twelve_dp">
 
         <ImageView
             android:id="@+id/user_profile_pic"
@@ -20,28 +21,56 @@
         <TextView
             android:id="@+id/user_name"
             style="@style/RubikSemiBold16spWhite"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
+            app:layout_constraintEnd_toStartOf="@+id/give_doggie"
+            android:layout_marginEnd="@dimen/sixteen_dp"
+            android:lines="1"
             android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/eight_dp"
             android:layout_marginTop="@dimen/four_dp"
             android:maxLines="2"
-            android:layout_marginStart="@dimen/eight_dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@id/user_profile_pic"
             app:layout_constraintTop_toTopOf="parent"
             tools:text="KK Blowing " />
 
-        <ImageView
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:id="@+id/give_doggie"
-            android:layout_width="80dp"
-            android:layout_height="36dp"
+            android:background="@drawable/background_rounded_corner_white_20dp"
+            android:paddingStart="@dimen/fourteen_dp"
+            android:paddingTop="@dimen/eight_dp"
             android:layout_marginStart="@dimen/eight_dp"
-            android:background="@drawable/follow_unfollow_profile_selector"
-            android:clickable="false"
-            android:enabled="false"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            android:src="@drawable/ic_give_doggie" />
+            android:paddingEnd="@dimen/fourteen_dp"
+            android:paddingBottom="@dimen/eight_dp">
+
+            <TextView
+                android:id="@+id/give_tv"
+                style="@style/RubikMedium14spTurnipGreyDarkestNew"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Give"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <ImageView
+                android:id="@+id/give_iv"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                app:layout_constraintStart_toEndOf="@id/give_tv"
+                android:layout_marginStart="@dimen/eight_dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

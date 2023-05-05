@@ -3,6 +3,7 @@ package gg.turnip.android.ui.onBoarding.add_bestie
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
+import android.os.Build
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -44,7 +45,7 @@ class AddBestieListAdapter(
             BestiesViewType.BESTIES_HEADER.value -> {
                 itemView = LayoutInflater.from(parent.context)
                     .inflate(R.layout.your_bff_header_list_item, parent, false)
-                AddBestieFromContactViewHolder(itemView, parent.context, bestieSelectedListener)
+                YourBestieViewHolder(itemView, parent.context, bestieSelectedListener)
 
             }
             BestiesViewType.CONTACTS_HEADER.value -> {
@@ -79,6 +80,12 @@ class AddBestieListAdapter(
         var ifItsFirstBestie = hasBestieAdded
         contact.isAddedAsBestie = true
         contact.type = BestiesViewType.ADDED_AS_BESTIE
+//        contactList.sortedWith (compareBy<BestiesContact>{ it.type.value })
+//
+//        contactList.sortedWith(compareBy<BestiesContact> { it.type.value }.thenBy { it.name })
+//
+        contactList.sortBy { it.name }
+
         contactList.sortBy { it.type.value }
         if (contactList.firstOrNull() { it.isAddedAsBestie == true } != null) {
             hasBestieAdded = true
@@ -87,7 +94,7 @@ class AddBestieListAdapter(
             // its the first bestie
             contactList.add(
                 0, BestiesContact(
-                    "Your Besties", "",
+                    "Your BFFs", "",
                     "",
                     0,
                     false,
@@ -110,6 +117,10 @@ class AddBestieListAdapter(
     fun removeContactFromAddBestieList(contact: BestiesContact) {
         contact.isAddedAsBestie = false
         contact.type = BestiesViewType.NOT_ADDED_AS_BESTIE
+//        contactList.sortedWith(compareBy<BestiesContact> { it.type.value }.thenBy { it.name })
+//        contactList.sortedWith (compareBy<BestiesContact>{ it.type.value })
+
+        contactList.sortBy { it.name }
         contactList.sortBy { it.type.value }
         if (contactList.firstOrNull() { it.isAddedAsBestie == true } == null) {
             hasBestieAdded = false
@@ -117,6 +128,14 @@ class AddBestieListAdapter(
                 contactList.removeAt(0)
             }
         }
+        notifyDataSetChanged()
+
+    }
+
+    fun removeContact(contact: BestiesContact) {
+        contactList.remove(contact)
+        contactList.sortBy { it.name }
+        contactList.sortBy { it.type.value }
         notifyDataSetChanged()
 
     }
@@ -142,26 +161,57 @@ class AddBestieListAdapter(
             if (data is BestiesContact) {
                 view.user_name.text = data.name
 //                view.country_code_tv.text = "+${data.countryPhoneCode}"
+                view.give_iv?.let {
+                    Glide.with(view.context).asGif()
+                        .load(R.drawable.ic_doggie)
+                        .into(it)
+                }
+                val font = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.resources.getFont(R.font.sans_heavy)
+                } else {
+                    Typeface.SANS_SERIF
+                }
                 val drawable: TextDrawable = TextDrawable.builder()
                     .beginConfig()
-                    .textColor(Color.BLACK)
-                    .useFont(Typeface.SANS_SERIF)
-                    .fontSize(60) /* size in px */
-                    .bold()
+                    .textColor(context.resources.getColor(R.color.white))
+                    .useFont(font)
+                    .textColor(Color.WHITE)
+                    .fontSize(68) /* size in px */
+                    .withBorder(4)
                     .toUpperCase()
                     .endConfig()
-                    .buildRound(data.name?.first().toString(), Color.WHITE)
+                    .buildRound(
+                        data.name?.first().toString(),
+                        context.resources.getColor(R.color.purple_2)
+                    )
                 view.user_profile_pic.setImageDrawable(drawable)
+
+                if (data.photoThumbnailUrl.isNullOrEmpty()
+                        .not() && data.photoThumbnailUrl.equals("null").not()
+                )
+                    Glide.with(context).load(data.photoThumbnailUrl)
+                        .transform(CenterCrop(), RoundedCorners(64))
+                        .placeholder(com.example.rooms_ui.R.drawable.ic_placeholder_room_club)
+                        .into(view.user_profile_pic)
+
                 view.setOnClickListener {
                     bestieSelectedListener.onItemClick(it, absoluteAdapterPosition, data)
                 }
 
             }
         }
+
         private fun getRandomColor(): Int {
 
-            val listOfColors = listOf( Color.BLUE,Color.GREEN, Color.RED,Color.WHITE, R.color.green_live_indicator, R.color.orange)
-            return listOfColors.get( Random.nextInt(0,5))
+            val listOfColors = listOf(
+                Color.BLUE,
+                Color.GREEN,
+                Color.RED,
+                Color.WHITE,
+                R.color.green_live_indicator,
+                R.color.orange
+            )
+            return listOfColors.get(Random.nextInt(0, 5))
         }
 
     }
@@ -173,8 +223,24 @@ class AddBestieListAdapter(
     ) : BaseViewHolder(view) {
         override fun bind(data: Any?) {
             if (data is BestiesContact) {
-
                 view.title.text = data.name
+            }
+        }
+
+    }
+
+    class YourBestieViewHolder(
+        val view: View,
+        val context: Context,
+        private val bestieSelectedListener: OnItemClickListener<BestiesContact>
+    ) : BaseViewHolder(view) {
+        override fun bind(data: Any?) {
+            if (data is BestiesContact) {
+                view.ic_contact?.let {
+                    Glide.with(view.context).asGif()
+                        .load(R.drawable.ic_doggie)
+                        .into(it)
+                }
             }
         }
 
@@ -189,17 +255,34 @@ class AddBestieListAdapter(
             if (data is BestiesContact) {
                 view.user_name.text = data.name
                 getRandomColor()
+                val font = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.resources.getFont(R.font.sans_heavy)
+                } else {
+                    Typeface.SANS_SERIF
+                }
 //                view.country_code_tv.text = "+${data.countryPhoneCode}"
                 val drawable: TextDrawable = TextDrawable.builder()
                     .beginConfig()
-                    .textColor(R.color.turnip_grey_med)
-                    .useFont(Typeface.SANS_SERIF)
-                    .fontSize(60) /* size in px */
-                    .bold()
+                    .textColor(context.resources.getColor(R.color.white))
+                    .useFont(font)
+                    .textColor(Color.WHITE)
+                    .fontSize(68) /* size in px */
+                    .withBorder(4)
                     .toUpperCase()
                     .endConfig()
-                    .buildRound(data.name?.first().toString(), Color.WHITE)
+                    .buildRound(
+                        data.name?.first().toString(),
+                        context.resources.getColor(R.color.purple_2)
+                    )
                 view.user_profile_pic.setImageDrawable(drawable)
+                if (data.photoThumbnailUrl.isNullOrEmpty()
+                        .not() && data.photoThumbnailUrl.equals("null").not()
+                ) {
+                    Glide.with(context).load(data.photoThumbnailUrl)
+                        .transform(CenterCrop(), RoundedCorners(64))
+                        .placeholder(com.example.rooms_ui.R.drawable.ic_placeholder_room_club)
+                        .into(view.user_profile_pic)
+                }
                 view.setOnClickListener {
                     removeBestieListener.onItemClick(it, absoluteAdapterPosition, data)
                 }
@@ -210,8 +293,15 @@ class AddBestieListAdapter(
 
         private fun getRandomColor(): Int {
 
-            val listOfColors = listOf( Color.BLUE,Color.GREEN, Color.RED,Color.WHITE, R.color.green_live_indicator, R.color.orange)
-            return listOfColors.get( Random.nextInt(0,5))
+            val listOfColors = listOf(
+                Color.BLUE,
+                Color.GREEN,
+                Color.RED,
+                Color.WHITE,
+                R.color.green_live_indicator,
+                R.color.orange
+            )
+            return listOfColors.get(Random.nextInt(0, 5))
         }
 
     }

@@ -197,7 +197,12 @@ data class Fields(
 
 
 @Keep
-data class RoomLeaderBoard(val  imageUrls: List<String>?,val title:String): Serializable
+data class RoomLeaderBoard(val  imageUrls: List<String>?,val title:String): Serializable {
+
+    override fun hashCode(): Int {
+        return System.currentTimeMillis().toInt()
+    }
+}
 
 @Keep
 @Parcelize

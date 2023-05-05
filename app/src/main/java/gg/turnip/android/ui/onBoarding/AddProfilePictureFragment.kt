@@ -24,6 +24,7 @@ import gg.turnip.android.util.AppRemoteConfigHelper
 import gg.turnip.android.util.KEY_DEFAULT_PROFILE_IMAGE_LIST
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.permission.util.PermissionsUtil
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -221,16 +222,13 @@ class AddProfilePictureFragment : Fragment() {
     private fun onGalleryIconClicked() {
         if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
                 requireContext(),
-                listOf(
-                    Manifest.permission.READ_EXTERNAL_STORAGE,
-                    Manifest.permission.WRITE_EXTERNAL_STORAGE
-                )
+                PermissionsUtil.getStoragePermissionsNeededList()
             )
         ) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 PermissionHelper.requestPermissions(
                     this,
-                    listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
+                    PermissionsUtil.getStoragePermissionsNeededList(),
                     PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
                 ) {
                     PermissionConfirmationDialog.getInstance(

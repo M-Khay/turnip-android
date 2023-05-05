@@ -68,6 +68,7 @@ dependencies {
     implementation project(':core:chat-ui-kit')
     implementation project(':core:tunrip-mqtt')
     implementation project(':core:turnip-media-creator')
+    implementation project(':core:turnip-permission-handler')
 
 
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'

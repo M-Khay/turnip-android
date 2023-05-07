@@ -20,7 +20,7 @@
 
         <TextView
             android:id="@+id/user_name"
-            style="@style/RubikSemiBold16spWhite"
+            style="@style/RubikMedium16spWhite"
             android:layout_width="0dp"
             app:layout_constraintEnd_toStartOf="@+id/give_doggie"
             android:layout_marginEnd="@dimen/sixteen_dp"

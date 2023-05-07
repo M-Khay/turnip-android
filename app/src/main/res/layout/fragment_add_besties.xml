@@ -16,41 +16,46 @@
         android:layout_marginTop="@dimen/thirty_two_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:gravity="start"
-        android:text="Give"
+        android:text="Pick upto 5 Besties"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+
+
+
+
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/recommendation_sub_title"
+        style="@style/Rubik14spPuplishWhiteMediumNormal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/twelve_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:gravity="start"
+        android:text="Give"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/recommendation_title_start" />
 
     <ImageView
         android:id="@+id/ic_contact"
         android:layout_width="28dp"
         android:layout_height="28dp"
         android:layout_marginStart="@dimen/eight_dp"
-        android:layout_marginTop="@dimen/thirty_dp"
-
-        app:layout_constraintStart_toEndOf="@id/recommendation_title_start"
-        app:layout_constraintTop_toTopOf="parent" />
-
-
-    <androidx.appcompat.widget.AppCompatTextView
-        android:id="@+id/recommendation_title_end"
-        style="@style/SansHeavy24spTurnipWhite"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/six_dp"
-        android:layout_marginTop="@dimen/thirty_two_dp"
-        android:layout_marginEnd="@dimen/sixteen_dp"
-        android:gravity="start"
-        android:text="to your BFFs"
+        app:layout_constraintStart_toEndOf="@id/recommendation_sub_title"
         app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="@dimen/four_dp"
         app:layout_constraintHorizontal_bias="0"
-        app:layout_constraintStart_toEndOf="@+id/ic_contact"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toBottomOf="@id/recommendation_title_start" />
+
 
 
     <androidx.appcompat.widget.AppCompatTextView
-        android:id="@+id/recommendation_sub_title"
+        android:id="@+id/recommendation_sub_title_end"
         style="@style/Rubik14spPuplishWhiteMediumNormal"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -58,11 +63,11 @@
         android:layout_marginTop="@dimen/twelve_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:gravity="start"
-        android:text="@string/besties_subtitle"
+        android:text="&amp; pin them to profile"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/recommendation_title_end" />
+        app:layout_constraintStart_toEndOf="@id/ic_contact"
+        app:layout_constraintTop_toBottomOf="@id/recommendation_title_start" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/searchView"

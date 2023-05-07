@@ -52,7 +52,7 @@
     <string name="search_in_contacts">Search in Contacts</string>
     <string name="recommendation_title">%d friends are zapping!</string>
     <string name="recommendation_subtitle">We went ahead and selected a few for you to follow. Tap to add or remove friends</string>
-    <string name="besties_subtitle">Zaps are more fun with your people!</string>
+    <string name="besties_subtitle">Give :dog: </string>
     <string name="recommendation_footer_title_multiple_follow">You made %d friends ✨</string>
     <string name="recommendation_footer_title_single_follow">You made %d friend ✨</string>
     <string name="atleast_1_friend_text">Add at least 1 friend to continue</string>

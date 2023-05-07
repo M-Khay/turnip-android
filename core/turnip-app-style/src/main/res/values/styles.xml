@@ -852,6 +852,8 @@
         <item name="android:lineHeight">@dimen/twenty_dp</item>
     </style>
 
+
+
     <style name="RubikSemiBold16spMainBlack" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipMainBlack</item>
         <item name="android:layout_height">wrap_content</item>

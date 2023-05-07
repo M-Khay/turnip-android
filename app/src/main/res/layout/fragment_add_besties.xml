@@ -16,14 +16,11 @@
         android:layout_marginTop="@dimen/thirty_two_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:gravity="start"
-        android:text="Pick upto 5 Besties"
+        android:text="@string/add_besties_title"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
-
-
-
 
 
     <androidx.appcompat.widget.AppCompatTextView
@@ -35,7 +32,7 @@
         android:layout_marginTop="@dimen/twelve_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:gravity="start"
-        android:text="Give"
+        android:text="Give a"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0"
         app:layout_constraintStart_toStartOf="parent"
@@ -43,13 +40,13 @@
 
     <ImageView
         android:id="@+id/ic_contact"
-        android:layout_width="28dp"
-        android:layout_height="28dp"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
         android:layout_marginStart="@dimen/eight_dp"
         app:layout_constraintStart_toEndOf="@id/recommendation_sub_title"
         app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="@dimen/four_dp"
         app:layout_constraintHorizontal_bias="0"
+        android:layout_marginTop="@dimen/eight_dp"
         app:layout_constraintTop_toBottomOf="@id/recommendation_title_start" />
 
 
@@ -59,11 +56,11 @@
         style="@style/Rubik14spPuplishWhiteMediumNormal"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginStart="@dimen/four_dp"
         android:layout_marginTop="@dimen/twelve_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:gravity="start"
-        android:text="&amp; pin them to profile"
+        android:text="and pin them to your profile "
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0"
         app:layout_constraintStart_toEndOf="@id/ic_contact"

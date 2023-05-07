@@ -187,6 +187,7 @@ object OnboardingUtils {
         Prefs.remove(Constants.ACCESS_TOKEN)
         Prefs.remove(Constants.ENTERED_NAME)
         Prefs.remove(Constants.ENTERED_HANDLE)
+        Prefs.remove(Constants.ADDED_ONBOARDING_PROFILE_PIC)
         Prefs.remove(Constants.ONBOARDING_STAGE)
         Prefs.remove(Constants.HAS_VERIFIED_PHONE_NUMBER)
         hasRetrievedUserName = false

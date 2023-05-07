@@ -84,7 +84,7 @@ class AddBestieListAdapter(
 //
 //        contactList.sortedWith(compareBy<BestiesContact> { it.type.value }.thenBy { it.name })
 //
-        contactList.sortBy { it.name }
+        contactList.sortBy { it.name?.lowercase() }
 
         contactList.sortBy { it.type.value }
         if (contactList.firstOrNull() { it.isAddedAsBestie == true } != null) {
@@ -120,7 +120,7 @@ class AddBestieListAdapter(
 //        contactList.sortedWith(compareBy<BestiesContact> { it.type.value }.thenBy { it.name })
 //        contactList.sortedWith (compareBy<BestiesContact>{ it.type.value })
 
-        contactList.sortBy { it.name }
+        contactList.sortBy { it.name?.lowercase() }
         contactList.sortBy { it.type.value }
         if (contactList.firstOrNull() { it.isAddedAsBestie == true } == null) {
             hasBestieAdded = false
@@ -134,7 +134,7 @@ class AddBestieListAdapter(
 
     fun removeContact(contact: BestiesContact) {
         contactList.remove(contact)
-        contactList.sortBy { it.name }
+        contactList.sortBy { it.name?.lowercase() }
         contactList.sortBy { it.type.value }
         notifyDataSetChanged()
 

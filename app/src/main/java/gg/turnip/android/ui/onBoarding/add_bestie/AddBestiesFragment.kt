@@ -117,7 +117,7 @@ class AddBestiesFragment : Fragment() {
                             }
                         }
                     }
-                    searchBestieList.sortBy { it.name }
+                    searchBestieList.sortBy { it.name?.lowercase() }
                     searchBestieList.sortBy { it.type.value }
                     searchBestieListAdapter?.addAllContactToAddBestieList(searchBestieList)
                     showSearchedResultView()
@@ -172,7 +172,9 @@ class AddBestiesFragment : Fragment() {
             )
         )
         contacts.forEachIndexed { index, contact ->
-            if (contact.hasPhoneNumber == true)
+            if (contact.hasPhoneNumber == true &&
+                contact.displayNamePrimary.equals(contact.phoneList()[0].number).not()
+            )
                 bestiesList.add(
                     BestiesContact(
                         contact.displayNamePrimary,
@@ -185,7 +187,7 @@ class AddBestiesFragment : Fragment() {
                     )
                 )
         }
-        bestiesList.sortBy { it.name }
+        bestiesList.sortBy { it.name?.lowercase() }
         bestiesList.sortBy { it.type.value }
 
         lifecycleScope.launch {

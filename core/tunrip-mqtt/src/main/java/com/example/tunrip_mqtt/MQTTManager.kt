@@ -149,7 +149,7 @@ class MQTTManager(val context: Context) {
     }
 
     fun publishZapSeen(zapId: String, zapTimestamp: Long) {
-        val topic = "/api/v2/zaps/feed/friends"
+        val topic = "/be/zaps/seen"
         val reactionString: String =
             Gson().toJson(ZapSeenMetadata(getUserId(), getProfileId(), ZapInfo(zapId, zapTimestamp)))
         getClient().publish(topic, reactionString, publishListener,context)

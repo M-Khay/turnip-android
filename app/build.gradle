@@ -200,6 +200,7 @@ dependencies {
     implementation project(path: ':features:turnip-screen-recorder:recorder')
     implementation 'com.google.android.gms:play-services-auth:20.4.1'
     implementation 'androidx.work:work-runtime-ktx:2.7.1'
+    implementation 'com.readystatesoftware.chuck:library:1.1.0'
     annotationProcessor 'com.github.bumptech.glide:compiler:4.11.0'
     testImplementation 'junit:junit:4.12'
     androidTestImplementation 'androidx.test.ext:junit:1.1.1'

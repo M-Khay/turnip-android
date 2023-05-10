@@ -2,6 +2,7 @@ package gg.turnip.streamer.network.remote
 
 import android.content.Context
 import com.facebook.stetho.okhttp3.StethoInterceptor
+import com.readystatesoftware.chuck.ChuckInterceptor
 import com.turnipstyle.util.RandomUtils.getDeviceLocale
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
@@ -71,9 +72,9 @@ class ApiClient(context: Context) {
                         chain.proceed(request)
                     })
                 if (BuildConfig.DEBUG) {
-                    addInterceptor(interceptor)
-//                    addInterceptor(ChuckInterceptor(context))
-                    addNetworkInterceptor(StethoInterceptor())
+                    //addInterceptor(interceptor)
+                    addInterceptor(ChuckInterceptor(context))
+                   // addNetworkInterceptor(StethoInterceptor())
                 }
 //                addInterceptor(ConnectivityAwareClient(context))
             }

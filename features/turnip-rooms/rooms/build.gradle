@@ -134,6 +134,7 @@ dependencies {
 
     // Exo Player
     implementation 'com.google.android.exoplayer:exoplayer:2.11.8'
+    implementation 'com.readystatesoftware.chuck:library:1.1.0'
 
     implementation "com.anggrayudi:storage:0.8.0"
     implementation 'com.github.HBiSoft:PickiT:2.0.3'

@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
+import com.readystatesoftware.chuck.ChuckInterceptor
 import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.zap.EditFeatureRequest
 import com.turnipstyle.util.RandomUtils.getDeviceLocale
@@ -92,7 +93,8 @@ class ApiClient(context: Context) {
                         chain.proceed(request)
                     })
                 if (BuildConfig.DEBUG) {
-                    addNetworkInterceptor(StethoInterceptor())
+                    //addNetworkInterceptor(StethoInterceptor())
+                    addInterceptor(ChuckInterceptor(context))
                     addInterceptor(interceptor)
                 }
                 addInterceptor(RetrofitInternetCheckInterceptor(context))

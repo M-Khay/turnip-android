@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.google.gson.GsonBuilder
+import com.readystatesoftware.chuck.ChuckInterceptor
 import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.clubdetail.FollowRequestBody
@@ -113,8 +114,9 @@ class ApiClient(context: Context) {
                         chain.proceed(request)
                     })
                 if (BuildConfig.DEBUG) {
-                    addInterceptor(interceptor)
-                    addNetworkInterceptor(StethoInterceptor())
+                    //addInterceptor(interceptor)
+                    //addNetworkInterceptor(StethoInterceptor())
+                    addInterceptor(ChuckInterceptor(context))
                 }
                 addInterceptor(RetrofitInternetCheckInterceptor(context))
             }

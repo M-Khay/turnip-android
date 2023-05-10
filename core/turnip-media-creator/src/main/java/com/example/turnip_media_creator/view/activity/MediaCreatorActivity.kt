@@ -37,6 +37,7 @@ import com.example.turnip_media_creator.data.*
 import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.AssetUtil.configureOverlay
 import com.example.turnip_media_creator.view.SmartStickerForTagging
+import com.example.turnip_media_creator.view.customTool.MentionSettings
 import com.example.turnip_media_creator.view.fragment.TurnipCustomStickersFragment
 import com.example.turnip_media_creator.view.getFilterPackWithoutFolders
 import com.example.turnip_media_creator.view.getFonts
@@ -585,8 +586,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         }.configure<LoadSettings> {
             it.source = selectedImageUri
         }
-
-
         configureZapOverlays(settings)
         configureStickers(settings)
         TextGlLayer.ALLOW_SYSTEM_EMOJI = true
@@ -613,8 +612,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                     "Turnip Custom Stickers",
                     ImageSource.create(R.drawable.sticker_icon)
                 ),
-
-                )
+            )
 
             // Add the asset for our custom smart sticker to the AssetConfig
             settings.config.addAsset(

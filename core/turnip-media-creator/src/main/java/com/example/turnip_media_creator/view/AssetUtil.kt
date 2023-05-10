@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Environment
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
+import com.example.turnip_media_creator.view.customTool.MentionToolPanel
 import ly.img.android.pesdk.PhotoEditorSettingsList
 import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
@@ -206,6 +207,11 @@ fun getToolsList(): ArrayList<ToolItem> {
                 OverlayToolPanel.TOOL_ID,
                 "Covers",
                 ImageSource.create(R.drawable.ic_overlay_icon)
+            ),
+            ToolItem(
+                "imgly_tool_mention",
+                "Mention",
+                ImageSource.create(R.drawable.ic_zap_mention)
             ),
             ToolItem(
                 StickerToolPanel.TOOL_ID,

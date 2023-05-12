@@ -94,10 +94,10 @@ class ApiClient(context: Context) {
                     })
                 if (BuildConfig.DEBUG) {
                     //addNetworkInterceptor(StethoInterceptor())
-                    addInterceptor(ChuckInterceptor(context))
                     addInterceptor(interceptor)
                 }
-                addInterceptor(RetrofitInternetCheckInterceptor(context))
+                addInterceptor(ChuckInterceptor(context))
+                //addInterceptor(RetrofitInternetCheckInterceptor(context))
             }
         return Retrofit.Builder().baseUrl(baseUrl)
             .addConverterFactory(GsonConverterFactory.create())

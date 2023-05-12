@@ -116,9 +116,10 @@ class ApiClient(context: Context) {
                 if (BuildConfig.DEBUG) {
                     //addInterceptor(interceptor)
                     //addNetworkInterceptor(StethoInterceptor())
-                    addInterceptor(ChuckInterceptor(context))
                 }
-                addInterceptor(RetrofitInternetCheckInterceptor(context))
+                addInterceptor(ChuckInterceptor(context))
+
+                //addInterceptor(RetrofitInternetCheckInterceptor(context))
             }
 
 

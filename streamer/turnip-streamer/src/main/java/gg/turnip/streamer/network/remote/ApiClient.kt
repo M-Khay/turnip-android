@@ -73,9 +73,9 @@ class ApiClient(context: Context) {
                     })
                 if (BuildConfig.DEBUG) {
                     //addInterceptor(interceptor)
-                    addInterceptor(ChuckInterceptor(context))
                    // addNetworkInterceptor(StethoInterceptor())
                 }
+                addInterceptor(ChuckInterceptor(context))
 //                addInterceptor(ConnectivityAwareClient(context))
             }
         return Retrofit.Builder().baseUrl(baseUrl)

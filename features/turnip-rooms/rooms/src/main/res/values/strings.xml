@@ -471,5 +471,9 @@
     <string name="recent_searches">Recent Searches</string>
     <string name="friends_you_search_for_will_appear_here">Friends you search for will appear here</string>
     <string name="clear_all">Clear All</string>
+    <string name="zapped">&lt;b>%s&lt;/b> zapped</string>
+    <string name="you_zapped_anonymously">&lt;b>You&lt;/b> zapped secretly</string>
+    <string name="zapped_anonymously">&lt;b>Someone&lt;/b> zapped</string>
+    <string name="x_zapped_you">&lt;b>Someone&lt;/b> zapped you</string>
 
 </resources>

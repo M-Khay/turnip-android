@@ -9,7 +9,7 @@ abstract class SearchProfileBaseViewHolder(itemView: View) :
     RecyclerView.ViewHolder(itemView) {
 
     abstract fun bind(
-        data: Profile,
+        data: Any,
         onProfileItemClickListener: OnItemClickListener<Profile>?,
         onRemoveProfileClickListener: OnItemClickListener<Profile>?
     )

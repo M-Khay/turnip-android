@@ -207,7 +207,7 @@ class TurnipZapBackViewHolder(
 
     fun setZapBackClickListenerOnViewPager(
         viewZapBackClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
-        viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<String>,
+        viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
         viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
         deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
         onZapPageChangeListener: OnZapScrollListener<ZapDetails>?

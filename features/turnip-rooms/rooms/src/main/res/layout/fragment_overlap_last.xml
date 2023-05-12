@@ -29,31 +29,17 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="@id/name" />
 
-            <TextView
-                android:id="@+id/name"
-                style="@style/Rubik12spWhiteMedium"
-                android:layout_width="wrap_content"
-                android:maxWidth="50dp"
-                android:maxLines="1"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/four_dp"
-                android:layout_marginTop="@dimen/six_dp"
-                android:ellipsize="end"
-                android:elevation="5dp"
-                app:layout_constraintStart_toEndOf="@id/userImage"
-                app:layout_constraintTop_toTopOf="parent"
-                tools:text="om" />
 
-            <TextView
-                style="@style/Rubik12spWhiteNormal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/two_dp"
-                android:layout_marginTop="@dimen/six_dp"
-                android:elevation="5dp"
-                android:text="@string/posted_a_zap_text"
-                app:layout_constraintStart_toEndOf="@id/name"
-                app:layout_constraintTop_toTopOf="parent" />
+<!--            <TextView-->
+<!--                style="@style/Rubik12spWhiteNormal"-->
+<!--                android:layout_width="wrap_content"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:layout_marginStart="@dimen/two_dp"-->
+<!--                android:layout_marginTop="@dimen/six_dp"-->
+<!--                android:elevation="5dp"-->
+<!--                android:text="@string/posted_a_zap_text"-->
+<!--                app:layout_constraintStart_toEndOf="@id/name"-->
+<!--                app:layout_constraintTop_toTopOf="parent" />-->
 
 
             <ImageView
@@ -63,14 +49,14 @@
                 android:layout_marginStart="@dimen/four_dp"
                 android:layout_marginTop="@dimen/six_dp"
                 android:elevation="5dp"
-                app:layout_constraintStart_toEndOf="@id/zappedtv"
+                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                />
 
             <TextView
                 android:id="@+id/zappedUsername"
                 style="@style/Rubik12spWhiteMedium"
-                android:maxWidth="50dp"
+                android:maxWidth="180dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/two_dp"
                 android:ellipsize="end"
@@ -112,6 +98,23 @@
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toStartOf="@id/zap_options"
                 tools:text="8" />
+
+
+            <TextView
+                android:id="@+id/name"
+                style="@style/Rubik12spWhiteMedium"
+                android:layout_width="0dp"
+                android:maxLines="1"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/four_dp"
+                android:layout_marginEnd="@dimen/eight_dp"
+                android:layout_marginTop="@dimen/six_dp"
+                android:ellipsize="end"
+                android:elevation="5dp"
+                app:layout_constraintStart_toEndOf="@id/userImage"
+                app:layout_constraintEnd_toStartOf="@id/zapBackCount"
+                app:layout_constraintTop_toTopOf="parent"
+                tools:text="om" />
 
             <ImageView
                 android:id="@+id/zap_options"
@@ -157,6 +160,7 @@
                 android:scaleType="fitXY"
                 app:layout_constraintDimensionRatio="4:5"
                 app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
                 tools:src="@drawable/dummy" />
 
             <!-- <com.google.android.exoplayer2.ui.PlayerView

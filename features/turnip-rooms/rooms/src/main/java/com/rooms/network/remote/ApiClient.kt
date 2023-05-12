@@ -400,6 +400,8 @@ class ApiClient(context: Context) {
 
     suspend fun followAction(followActionRequest: FollowActionRequest) = apiService.followAction(followActionRequest)
 
+    suspend fun getRecommendedFriends() = apiService.getRecommendedFriends()
+
 }
 
 

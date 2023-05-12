@@ -49,6 +49,8 @@ class UploadZapWorker(
         const val CONTENT_TYPE = "content_type"
         const val POST_ZAP_BACK = "post_zap_back"
         const val METADATA_FILE_PATH = "metadata_file_path"
+        const val ANONYMOUS = "anonymous"
+        const val COVER_ID = "coverId"
     }
 
     private var baseMetaDataFinal: BaseMetadataFinal? = null
@@ -58,6 +60,8 @@ class UploadZapWorker(
     var parentZapId: String? = null
     var workType: String? = null
     var contentType: String? = null
+    var isAnonymous : Boolean = false
+    var coverId : String? = null
     var fileUri: String? = null
     var metadataFilePath: String? = null
     var zapId: String? = null
@@ -95,6 +99,8 @@ class UploadZapWorker(
         parentZapId = inputData.getString(PARENT_ZAP_ID)
         workType = inputData.getString(ARG_WORK_TYPE)
         contentType = inputData.getString(CONTENT_TYPE)
+        coverId = inputData.getString(COVER_ID)
+        isAnonymous = inputData.getBoolean(ANONYMOUS,false)
         metadataFilePath = inputData.getString(METADATA_FILE_PATH)
         notificationBuilder.setContentTitle("Uploading Zap")
         val notification = notificationBuilder.build()
@@ -353,7 +359,9 @@ class UploadZapWorker(
                                 parentZapId = parentZapId,
                                 metadata = Metadata(Gson().toJson(finalMetaData).toString()),
                                 taggedProfiles = taggedProfiles,
-                                taggedLinks = taggedLinks
+                                taggedLinks = taggedLinks,
+                                coverId = coverId,
+                                anonymous = isAnonymous
                             )
                         ), appContext
                     )
@@ -363,11 +371,12 @@ class UploadZapWorker(
                             PostNewZapRequestBody(
                                 contentType ?: "",
                                 fileUrl = response.uploadUrl?.split("?")?.get(0),
-                                fileThumbnailUrl = response.uploadUrlThumbnail?.split("?")
-                                    ?.get(0),
+                                fileThumbnailUrl = response.uploadUrlThumbnail?.split("?")?.get(0),
                                 metadata = Metadata(imageMetadata.toString()),
                                 taggedProfiles = taggedProfiles,
-                                taggedLinks = taggedLinks
+                                taggedLinks = taggedLinks,
+                                coverId = coverId,
+                                anonymous = isAnonymous
 
                             )
                         ), appContext

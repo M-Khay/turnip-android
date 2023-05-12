@@ -67,8 +67,10 @@ class InAppNotificationsFragment : BaseNavFragment() {
 
         adapter = InAppNotificationsAdapter(requireContext(), mutableListOf(),
             object : OnNotificationClickListener {
-                override fun openProfile(id: String) {
-                    findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to id))
+                override fun openProfile(id: String, anonymous: Boolean?) {
+                    if (anonymous != true) {
+                        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to id))
+                    }
                 }
 
                 override fun openZap(zapId: String) {

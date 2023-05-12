@@ -10,6 +10,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.rooms.network.data.notificaton.FollowRequestsResponse
+import com.rooms.network.data.notificaton.ProfileInfo
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.room.bottomsheet.OnUnfollowConfirmationListener
@@ -51,8 +52,10 @@ class FollowRequestFragment : BaseNavFragment() {
 
         adapter = FollowRequestAdapter(requireContext(), mutableListOf(),
             object : OnNotificationClickListener {
-                override fun openProfile(id: String) {
-                    findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to id))
+                override fun openProfile(id: String, anonymous: Boolean?) {
+                    if (anonymous != true) {
+                        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to id))
+                    }
                 }
 
                 override fun openZap(zapId: String) {

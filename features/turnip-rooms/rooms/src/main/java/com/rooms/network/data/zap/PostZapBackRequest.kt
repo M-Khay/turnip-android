@@ -17,6 +17,7 @@ data class PostZapBackRequestBody(
     val parentZapId: String?,
     val metadata: Metadata,
     val taggedProfiles:List<TaggedProfile>,
-    val taggedLinks :List<CustomLinkStickerMetaData>
-
+    val taggedLinks :List<CustomLinkStickerMetaData>,
+    val coverId : String?,
+    val anonymous : Boolean
 )

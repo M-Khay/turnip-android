@@ -3,6 +3,10 @@ package com.rooms.network.data.zap;
 import androidx.annotation.Keep;
 import androidx.annotation.Nullable;
 
+import com.example.turnip_media_creator.network.data.TaggedProfile;
+
+import java.util.List;
+
 @Keep
 public class ZapDetails extends BaseZapDetails {
     public String fileUrl;
@@ -18,6 +22,8 @@ public class ZapDetails extends BaseZapDetails {
     public String dominantDarkColor;
     public String baseGradientColor;
     @Nullable public ZapDetails parentZapDetails;
+
+    @Nullable public List<TaggedProfile> taggedProfiles;
 }
 
 

@@ -15,7 +15,9 @@ data class PostNewZapRequestBody(
     val type: String = "original",
     val metadata: Metadata,
     val taggedProfiles:List<TaggedProfile>,
-    val taggedLinks :List<CustomLinkStickerMetaData>
+    val taggedLinks :List<CustomLinkStickerMetaData>,
+    val coverId : String?,
+    val anonymous : Boolean
 
 )
 

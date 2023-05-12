@@ -211,7 +211,7 @@ fun getToolsList(): ArrayList<ToolItem> {
             ToolItem(
                 MentionToolPanel.initAndGetToolId(),
                 "Mention",
-                ImageSource.create(ly.img.android.pesdk.ui.R.drawable.imgly_icon_tool_overlay)
+                ImageSource.create(R.drawable.ic_zap_mention)
             ),
             ToolItem(
                 StickerToolPanel.TOOL_ID,

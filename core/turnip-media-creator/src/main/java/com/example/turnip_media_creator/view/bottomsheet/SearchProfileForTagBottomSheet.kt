@@ -67,7 +67,7 @@ class SearchProfileForTagBottomSheet(val profileForTagClickListener: ProfileForT
         searchTextView.textChanges().debounce(400)
             .onEach {
                 if (it.isNullOrBlank().not()) {
-                    profileSearchViewModel.getProfileListForSearchText(it.toString().trim())
+                    profileSearchViewModel.getProfileListForSearchText(it.toString().trim(), requireContext())
                 } else {
                     resetSearchListView()
                 }

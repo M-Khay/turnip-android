@@ -19,6 +19,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
 import gg.turnip.analytics.AnalyticsApi
+import gg.turnip.permission.util.PermissionsUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
@@ -128,15 +129,17 @@ class EditUserDetailsFragment : BaseNavFragment() {
         }
 
         ivProfilePic.setOnClickListener {
+            val permissionsNeeded = PermissionsUtil.getStoragePermissionsNeededList()
+
             if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
                     requireContext(),
-                    listOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                    permissionsNeeded
                 )
             ) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     PermissionHelper.requestPermissions(
                         requireParentFragment().requireParentFragment(),
-                        listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
+                        permissionsNeeded,
                         PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
                     ) {
                         PermissionConfirmationDialog.getInstance(

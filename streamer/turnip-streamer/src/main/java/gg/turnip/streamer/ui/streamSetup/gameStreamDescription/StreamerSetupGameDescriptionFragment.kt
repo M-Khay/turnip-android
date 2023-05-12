@@ -23,6 +23,7 @@ import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
 import com.bumptech.glide.signature.ObjectKey
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.permission.util.PermissionsUtil
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
@@ -146,14 +147,16 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
         })
 
         addThumbnailLayout.setOnClickListener {
+            val permissionsNeeded = PermissionsUtil.getStoragePermissionsNeededList()
+
             if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
                     requireContext(),
-                    listOf(Manifest.permission.READ_EXTERNAL_STORAGE,Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                    permissionsNeeded
                 )
             ) {
                 PermissionHelper.requestPermissions(
                     requireParentFragment().requireParentFragment(),
-                    listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
+                    permissionsNeeded,
                     PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
                 ) {
                     PermissionConfirmationDialog.getInstance(

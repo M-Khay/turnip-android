@@ -17,6 +17,7 @@ import androidx.navigation.findNavController
 import androidx.navigation.navGraphViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.skydoves.balloon.balloon
+import gg.turnip.permission.util.PermissionsUtil
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.db.CustomBanner
@@ -98,15 +99,15 @@ class StreamerAddOverlayWidgetFragment : Fragment(),
     }
 
     override fun addNewOverlaySelected() {
-        Log.d("AddNewOverlaySelected", "AddNewOverlaySelected")
+        val permissionsNeeded = PermissionsUtil.getStoragePermissionsNeededList()
         if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
                         requireContext(),
-                        listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                        permissionsNeeded
                 )
         ) {
             PermissionHelper.requestPermissions(
                     requireParentFragment().requireParentFragment(),
-                    listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
+                    permissionsNeeded,
                     PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
             ) {
                 PermissionConfirmationDialog.getInstance("Please allow Turnip to access photos and media on yor device, to let you select any photo for custom overlay over your stream.", it).show(

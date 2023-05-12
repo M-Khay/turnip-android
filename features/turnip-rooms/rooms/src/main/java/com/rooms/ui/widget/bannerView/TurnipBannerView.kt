@@ -28,6 +28,7 @@ import com.rooms.network.data.editroom.RoomBannerUploadUrlRequest
 import com.rooms.network.data.editroom.UpdateRoomBannerDetails
 import com.rooms.network.data.editroom.UpdateRoomBannerRequest
 import com.rooms.network.data.editroom.UpdateRoomBannerRequestBody
+import gg.turnip.permission.util.PermissionsUtil
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -277,16 +278,13 @@ class TurnipBannerView : LinearLayout {
     fun onBannerImageClicked() {
         if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
                 context,
-                listOf(
-                    Manifest.permission.READ_EXTERNAL_STORAGE,
-                    Manifest.permission.WRITE_EXTERNAL_STORAGE
-                )
+                PermissionsUtil.getStoragePermissionsNeededList()
             )
         ) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 PermissionHelper.requestPermissions(
                     parentFragment!!.requireParentFragment(),
-                    listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
+                    PermissionsUtil.getStoragePermissionsNeededList(),
                     PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
                 ) {
                     PermissionConfirmationDialog.getInstance(

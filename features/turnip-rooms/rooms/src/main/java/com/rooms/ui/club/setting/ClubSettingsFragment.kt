@@ -37,6 +37,7 @@ import com.rooms.util.RoomCommonUtil
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.Constants.FEATURE_ZAPS
+import gg.turnip.permission.util.PermissionsUtil.getStoragePermissionsNeededList
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -164,17 +165,17 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private fun onClubIconClicked() {
         if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
                 requireContext(),
-                listOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                getStoragePermissionsNeededList()
             )
         ) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 PermissionHelper.requestPermissions(
                     requireParentFragment().requireParentFragment(),
-                    listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
+                    getStoragePermissionsNeededList(),
                     PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
                 ) {
                     PermissionConfirmationDialog.getInstance(
-                        "Require Read External Storage permission to let you select thumbnail image from your phone",
+                        "Require Storage permission to let you select thumbnail image from your phone",
                         it
                     ).show(
                         requireParentFragment().requireParentFragment().childFragmentManager,

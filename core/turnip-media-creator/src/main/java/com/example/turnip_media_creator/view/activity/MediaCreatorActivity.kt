@@ -3,11 +3,6 @@ package com.example.turnip_media_creator.view.activity
 import android.Manifest
 import android.content.Context
 import android.content.Intent
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.os.Bundle
-import android.os.Environment
-import android.os.SystemClock
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.database.Cursor
@@ -38,7 +33,6 @@ import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.AssetUtil.configureOverlay
 import com.example.turnip_media_creator.view.SmartStickerForTagging
 import com.example.turnip_media_creator.view.fragment.TurnipCustomStickersFragment
-import com.example.turnip_media_creator.view.getFilterPackWithoutFolders
 import com.example.turnip_media_creator.view.getFonts
 import com.example.turnip_media_creator.view.getToolsList
 import com.example.turnip_media_creator.view.imagesearch.ImageSearchBottomsheetFragment
@@ -53,16 +47,15 @@ import ly.img.android.pesdk.assets.sticker.shapes.StickerPackShapes
 import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.layer.TextGlLayer
 import ly.img.android.pesdk.backend.model.EditorSDKResult
+import ly.img.android.pesdk.backend.model.config.CropAspectAsset
 import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
 import ly.img.android.pesdk.backend.model.config.MultiImageStickerAsset
 import ly.img.android.pesdk.backend.model.state.LoadSettings
 import ly.img.android.pesdk.backend.model.state.OverlaySettings
 import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
+import ly.img.android.pesdk.backend.model.state.TransformSettings
 import ly.img.android.pesdk.ui.activity.PhotoEditorBuilder
-import ly.img.android.pesdk.ui.model.state.UiConfigFilter
-import ly.img.android.pesdk.ui.model.state.UiConfigMainMenu
-import ly.img.android.pesdk.ui.model.state.UiConfigSticker
-import ly.img.android.pesdk.ui.model.state.UiConfigText
+import ly.img.android.pesdk.ui.model.state.*
 import ly.img.android.pesdk.ui.panels.item.*
 import ly.img.android.pesdk.ui.utils.PermissionRequest
 import ly.img.android.serializer._3.IMGLYFileWriter
@@ -578,13 +571,26 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             it.setFontList(getFonts())
         }.configure<PhotoEditorSaveSettings> {
             it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
-        }.configure<UiConfigFilter> {
-            it.setFilterList(getFilterPackWithoutFolders())
         }.configure<UiConfigMainMenu> {
             it.setToolList(getToolsList())
         }.configure<LoadSettings> {
             it.source = selectedImageUri
+        }.configure<UiConfigAspect> {
+        // This ensures that the transform tool is always presented first
+        // before being able to use other features of the editor.
+        //it.forceCropMode = UiConfigAspect.ForceCrop.SHOW_TOOL_NEVER;
+            it.aspectList.clear()
+            it.aspectList.add(
+                    CropAspectItem("imgly_crop_3_4","Standard")
+            )
+    }.configure<TransformSettings> {
+            // The backend automatically forces one of the specified crop ratios
+            // that best matches the input photo. However, you can also force a specific crop ratio.
+            it.setForceCrop("imgly_crop_3_4", "my_crop_3_4")
+
         }
+
+
         configureZapOverlays(settings)
         configureStickers(settings)
         TextGlLayer.ALLOW_SYSTEM_EMOJI = true

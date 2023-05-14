@@ -6,6 +6,7 @@ import android.content.Context
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
+import androidx.annotation.Keep
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.turnip_media_creator.R
@@ -22,8 +23,7 @@ import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
-import kotlinx.android.synthetic.main.bottomsheet_search_profile_for_tag.*
-import kotlinx.android.synthetic.main.bottomsheet_search_profile_for_tag.view.*
+import kotlinx.android.synthetic.main.panel_search_profile_for_tag.view.*
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -37,15 +37,17 @@ import ly.img.android.pesdk.ui.panels.AbstractToolPanel
 import ly.img.android.pesdk.ui.panels.StickerToolPanel
 import ly.img.android.pesdk.utils.SetHardwareAnimatedViews
 
+@Keep
 class MentionToolPanel(stateHandler: ly.img.android.pesdk.backend.model.state.manager.StateHandler) : AbstractToolPanel(stateHandler) {
 
     var adapter: ProfileSearchListAdapter? = null
 
     val profileSearchViewModel: SearchProfileForTagViewModel = SearchProfileForTagViewModel(stateHandler.context)
 
+     val overlaySettings = stateHandler[MentionSettings::class]
 
     companion object {
-        const val TOOL_ID = "MyCustomOverlayToolPanelId"
+        const val TOOL_ID = "mention"
 
         // This is needed to load the init block
         fun initAndGetToolId(): String {
@@ -71,6 +73,11 @@ class MentionToolPanel(stateHandler: ly.img.android.pesdk.backend.model.state.ma
         resetSearchListView()
     }
 
+    override fun onBeforeDetach(panelView: View, revertChanges: Boolean): Int {
+        hideKeyboard(stateHandler.context,panelView)
+        return super.onBeforeDetach(panelView, revertChanges)
+    }
+
     private fun wireListeners() {
         panelView.searchTextView.textChanges().debounce(400)
             .onEach {
@@ -83,7 +90,7 @@ class MentionToolPanel(stateHandler: ly.img.android.pesdk.backend.model.state.ma
             .launchIn(activity.lifecycleScope)
 
         panelView.cancelSearch.setOnClickListener {
-            resetSearchListView()
+            activity.onBackPressed()
         }
 
         panelView.clearSearch.setOnClickListener {
@@ -150,7 +157,7 @@ class MentionToolPanel(stateHandler: ly.img.android.pesdk.backend.model.state.ma
         adapter?.clearSearchResults()
     }
 
-    override fun getLayoutResource(): Int = R.layout.bottomsheet_search_profile_for_tag
+    override fun getLayoutResource(): Int = R.layout.panel_search_profile_for_tag
 
     override fun getHistorySettings() = arrayOf(OverlaySettings::class.java)
 

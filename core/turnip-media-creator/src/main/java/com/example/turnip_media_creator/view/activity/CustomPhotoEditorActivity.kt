@@ -47,12 +47,6 @@ class CustomPhotoEditorActivity : PhotoEditorActivity() {
         // Method is called on the MainThread. It's in sync for MainThread events and right in the next frame for WorkerThread events.
     }
 
-    @OnEvent(UiStateMenu.Event.TOOL_STACK_CHANGED, ignoreReverts = true)
-    fun onToolStackChanged(menuState: UiStateMenu) {
-        // log new tool opened
-        Log.d(TAG, "onToolStackChanged: tool  ${menuState.groundToolId}")
-    }
-
     @OnEvent(value = [OverlaySettings.Event.STATE_REVERTED])
     fun testEvent(settings: OverlaySettings) {
         Log.d(TAG, "testEvent: ")

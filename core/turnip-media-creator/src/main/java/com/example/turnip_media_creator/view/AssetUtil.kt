@@ -210,7 +210,7 @@ fun getToolsList(): ArrayList<ToolItem> {
             ),
             ToolItem(
                 MentionToolPanel.initAndGetToolId(),
-                "Mention",
+                "Tag Friends",
                 ImageSource.create(R.drawable.ic_zap_mention)
             ),
             ToolItem(
@@ -232,11 +232,6 @@ fun getToolsList(): ArrayList<ToolItem> {
                 BrushToolPanel.TOOL_ID,
                 "Draw",
                 ImageSource.create(R.drawable.ic_draw_icon)
-            ),
-            ToolItem(
-                FilterToolPanel.TOOL_ID,
-                ly.img.android.pesdk.ui.filter.R.string.pesdk_filter_title_name,
-                ImageSource.create(R.drawable.ic_filters_icon)
-            ),
+            )
         )
 }

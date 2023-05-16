@@ -88,6 +88,7 @@ import gg.turnip.chat.ui.data.Download
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.ui.util.FileUtil
 import gg.turnip.chat.ui.viewholder.MessageType
+import gg.turnip.permission.util.PermissionsUtil
 import gg.turnip.realtime.EventType
 import gg.turnip.realtime.firebaseDatabase.data.*
 import gg.turnip.streamer.network.remote.Success
@@ -891,19 +892,17 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             )
         }
         upload_image.setOnClickListener {
+            val permissionsNeeded = PermissionsUtil.getStoragePermissionsNeededList()
 
             if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
                     requireContext(),
-                    listOf(
-                        Manifest.permission.READ_EXTERNAL_STORAGE,
-                        Manifest.permission.WRITE_EXTERNAL_STORAGE
-                    )
+                    permissionsNeeded
                 )
             ) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     PermissionHelper.requestPermissions(
                         requireParentFragment().requireParentFragment(),
-                        listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
+                        permissionsNeeded,
                         PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
                     ) {
                         PermissionConfirmationDialog.getInstance(

@@ -93,6 +93,7 @@ object ApiConstant {
     const val GET_ZAP_STATUS = "/api/v1/zaps/{zapId}/state"
     const val GET_FOLLOW_REQUESTS = "/api/v1/clubs/{clubId}/follow/requests"
     const val POST_FOLLOW_ACTION = "/api/v1/clubs/follow/action"
+    const val GET_FRIENDS_RECOMMENDED = "/api/v1/clubs/friends/recommended"
 
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->

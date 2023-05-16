@@ -27,7 +27,7 @@ public class ParentZapDetails extends ZapDetails {
         this.baseGradientColor = zapBackDetails.baseGradientColor;
         this.viewable = zapBackDetails.viewable;
         this.metadata = zapBackDetails.metadata;
-
+        this.anonymous = zapBackDetails.anonymous;
         this.type = ZapType.ORIGINAL.getType();
 
         return this;
@@ -53,6 +53,7 @@ public class ParentZapDetails extends ZapDetails {
         this.baseGradientColor = zapDetails.baseGradientColor;
         this.viewable = zapDetails.viewable;
         this.metadata = zapDetails.metadata;
+        this.anonymous = zapDetails.anonymous;
 
         this.type = ZapType.ORIGINAL.getType();
 

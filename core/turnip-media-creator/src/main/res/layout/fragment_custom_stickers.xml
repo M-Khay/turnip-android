@@ -4,13 +4,18 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <ImageView
+    <TextView
         android:id="@+id/mention_sticker"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/sixteen_dp"
-        android:src="@drawable/ic_mention_sticker"
+        android:background="@drawable/ic_mention_sticker"
+        android:text="@string/mention_sticker_title"
         app:layout_constraintStart_toStartOf="parent"
+        android:gravity="center"
+        android:paddingStart="@dimen/six_dp"
+        android:paddingEnd="@dimen/six_dp"
+        style="@style/Rajdhani12spWhiteBold"
         app:layout_constraintTop_toTopOf="parent" />
 
     <ImageView

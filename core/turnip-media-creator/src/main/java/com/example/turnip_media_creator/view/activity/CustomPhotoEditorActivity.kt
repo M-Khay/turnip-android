@@ -6,7 +6,9 @@ import androidx.annotation.MainThread
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.view.fragment.AddTextDialog
 import ly.img.android.pesdk.annotations.OnEvent
+import ly.img.android.pesdk.backend.model.state.OverlaySettings
 import ly.img.android.pesdk.ui.activity.PhotoEditorActivity
+import ly.img.android.pesdk.ui.model.state.UiConfigOverlay
 import ly.img.android.pesdk.ui.model.state.UiStateMenu
 import ly.img.android.pesdk.ui.panels.TextToolPanel
 
@@ -43,6 +45,12 @@ class CustomPhotoEditorActivity : PhotoEditorActivity() {
         }
 
         // Method is called on the MainThread. It's in sync for MainThread events and right in the next frame for WorkerThread events.
+    }
+
+    @OnEvent(value = [OverlaySettings.Event.STATE_REVERTED])
+    fun testEvent(settings: OverlaySettings) {
+        Log.d(TAG, "testEvent: ")
+
     }
 
     private fun removeAddTextView() {

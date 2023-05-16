@@ -38,7 +38,7 @@ class SearchProfileForTagBottomSheet(val profileForTagClickListener: ProfileForT
 
     var adapter: ProfileSearchListAdapter? = null
 
-    val profileSearchViewModel: SearchProfileForTagViewModel by viewModels()
+    private lateinit var profileSearchViewModel : SearchProfileForTagViewModel
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.MyBottomSheetDialogTheme)
@@ -48,6 +48,7 @@ class SearchProfileForTagBottomSheet(val profileForTagClickListener: ProfileForT
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
+        profileSearchViewModel = SearchProfileForTagViewModel(requireContext())
         return inflater.inflate(R.layout.bottomsheet_search_profile_for_tag, container, false)
     }
 
@@ -67,7 +68,7 @@ class SearchProfileForTagBottomSheet(val profileForTagClickListener: ProfileForT
         searchTextView.textChanges().debounce(400)
             .onEach {
                 if (it.isNullOrBlank().not()) {
-                    profileSearchViewModel.getProfileListForSearchText(it.toString().trim())
+                    profileSearchViewModel.getProfileListForSearchText(it.toString().trim(), requireContext())
                 } else {
                     resetSearchListView()
                 }

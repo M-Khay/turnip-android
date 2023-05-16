@@ -84,11 +84,11 @@ class FollowRequestVH(
                 .into(itemView.findViewById(R.id.user_image))
 
             itemView.findViewById<View>(R.id.profile_image_container).setOnClickListener {
-                itemClickListener.openProfile(data.followerProfileId)
+                itemClickListener.openProfile(data.followerProfileId, false)
             }
 
             itemView.findViewById<View>(R.id.desc_container).setOnClickListener {
-                itemClickListener.openProfile(data.followerProfileId)
+                itemClickListener.openProfile(data.followerProfileId,false)
             }
 
             val followBtn = itemView.findViewById<TextView>(R.id.follow_btn)

@@ -13,6 +13,7 @@ public class BaseZapDetails {
     public String userProfilePic;
     public String userUsername;
     public String type;
+    @Nullable public Boolean anonymous;
     @NonNull public Boolean viewable=false;
     @Nullable public Metadata metadata;
 }

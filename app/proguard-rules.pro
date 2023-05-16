@@ -203,6 +203,13 @@
 
 -keep class com.blongho.** {*;}
 -keep interface com.blongho.**
+
+-keep class ly.img.android.pesdk.*
+-keep class ly.img.android.pesdk.** {*;}
+
+-keep class ly.img.android.pesdk.ui.model.*
+-keep class ly.img.android.pesdk.ui.model.** {*;}
+
 #
 #If you
 #keep the line number information , uncomment this to

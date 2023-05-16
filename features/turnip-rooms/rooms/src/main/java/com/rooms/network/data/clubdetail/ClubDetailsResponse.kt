@@ -47,7 +47,7 @@ data class ClubDetails(
     ) : Parcelable,Serializable {
 
     override fun hashCode(): Int {
-        return _id.toInt()
+        return updatedAt?.toInt() ?: System.currentTimeMillis().toInt()
     }
 
     override fun equals(other: Any?): Boolean {

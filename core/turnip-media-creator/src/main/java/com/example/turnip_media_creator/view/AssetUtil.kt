@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Environment
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
+import com.example.turnip_media_creator.view.customTool.MentionToolPanel
 import ly.img.android.pesdk.PhotoEditorSettingsList
 import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
@@ -208,6 +209,11 @@ fun getToolsList(): ArrayList<ToolItem> {
                 ImageSource.create(R.drawable.ic_overlay_icon)
             ),
             ToolItem(
+                MentionToolPanel.initAndGetToolId(),
+                "Tag Friends",
+                ImageSource.create(R.drawable.ic_zap_mention)
+            ),
+            ToolItem(
                 StickerToolPanel.TOOL_ID,
                 "Sticker",
                 ImageSource.create(R.drawable.ic_sticker_icon)
@@ -226,11 +232,6 @@ fun getToolsList(): ArrayList<ToolItem> {
                 BrushToolPanel.TOOL_ID,
                 "Draw",
                 ImageSource.create(R.drawable.ic_draw_icon)
-            ),
-            ToolItem(
-                FilterToolPanel.TOOL_ID,
-                ly.img.android.pesdk.ui.filter.R.string.pesdk_filter_title_name,
-                ImageSource.create(R.drawable.ic_filters_icon)
-            ),
+            )
         )
 }

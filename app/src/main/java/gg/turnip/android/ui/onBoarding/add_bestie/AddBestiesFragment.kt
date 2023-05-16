@@ -12,10 +12,8 @@ import android.widget.EditText
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.work.ListenableWorker.Result.Success
+import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
-import com.bumptech.glide.load.resource.bitmap.CircleCrop
-import com.rooms.ui.main.BaseViewHolder
 import com.turnipstyle.util.TextUtil.textChanges
 import contacts.core.Contacts
 import contacts.core.util.phoneList
@@ -25,7 +23,6 @@ import gg.turnip.android.databinding.FragmentAddBestiesBinding
 import gg.turnip.android.network.data.AddBestiesBody
 import gg.turnip.android.network.data.AddBestiesRequest
 import gg.turnip.android.network.data.BestiesContact
-import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
@@ -43,6 +40,7 @@ class AddBestiesFragment : Fragment() {
 
     private var addBestieListAdapter: AddBestieListAdapter? = null
     private var searchBestieListAdapter: AddBestieListAdapter? = null
+    private var bestieListAdapter : BestiesBubbleAdapter? = null
     private var binding: FragmentAddBestiesBinding? = null
     private var addBestieslinearLayoutManager: LinearLayoutManager? = null
     private var searchBestielinearLayoutManager: LinearLayoutManager? = null
@@ -65,7 +63,6 @@ class AddBestiesFragment : Fragment() {
         setupView()
         wireListener()
         wireObserver()
-
 
     }
 
@@ -97,19 +94,10 @@ class AddBestiesFragment : Fragment() {
                     )
                     val searchBestieList = mutableListOf<BestiesContact>()
 
-                    searchBestieList.add(
-                        BestiesContact(
-                            "All Results", "",
-                            "",
-                            0,
-                            false,
-                            AddBestieListAdapter.BestiesViewType.CONTACTS_HEADER
-                        )
-                    )
                     contacts.forEachIndexed { index, contact ->
                         if (contact.hasPhoneNumber == true) {
                             val bestiecontact =
-                                bestiesList.find { it.phoneNumber == contact.phoneList()[0].normalizedNumber && !it.isAddedAsBestie }
+                                bestiesList.find { it.phoneNumber == contact.phoneList()[0].normalizedNumber }
                             bestiecontact?.let { it1 ->
                                 searchBestieList.add(
                                     it1
@@ -119,6 +107,16 @@ class AddBestiesFragment : Fragment() {
                     }
                     searchBestieList.sortBy { it.name?.lowercase() }
                     searchBestieList.sortBy { it.type.value }
+
+                    searchBestieList.add(0,
+                        BestiesContact(
+                            "All Results", "",
+                            "",
+                            0,
+                            false,
+                            AddBestieListAdapter.BestiesViewType.CONTACTS_HEADER
+                        )
+                    )
                     searchBestieListAdapter?.addAllContactToAddBestieList(searchBestieList)
                     showSearchedResultView()
 
@@ -127,8 +125,6 @@ class AddBestiesFragment : Fragment() {
                 }
             }
             ?.launchIn(lifecycleScope)
-
-
     }
 
     private fun showSearchedResultView() {
@@ -213,16 +209,17 @@ class AddBestiesFragment : Fragment() {
         binding?.addBestiesList?.adapter = addBestieListAdapter
         binding?.searchContactList?.adapter = searchBestieListAdapter
 
+        bestieListAdapter = BestiesBubbleAdapter(requireContext(),
+            mutableListOf(),bestieRemovedListener)
+        binding?.addedBestiesRv?.layoutManager = LinearLayoutManager(requireContext(),
+            RecyclerView.HORIZONTAL,false)
+        binding?.addedBestiesRv?.adapter = bestieListAdapter
     }
 
     private val bestieSelectedListener = object :
         AddBestieListAdapter.OnItemClickListener<BestiesContact> {
         override fun onItemClick(view: View?, position: Int, data: BestiesContact) {
-            addBestieListAdapter?.addContactToAddBestieList(data)
-            finalBestiesList.add(AddBestiesBody(data.phoneNumber))
-            binding?.startZappingButton?.isEnabled = true
-            binding?.addBestiesList?.scrollToPosition(0)
-
+            onBestieAdded(data)
         }
 
     }
@@ -230,29 +227,44 @@ class AddBestiesFragment : Fragment() {
     private val bestieSelectedFromSearchedContactListener = object :
         AddBestieListAdapter.OnItemClickListener<BestiesContact> {
         override fun onItemClick(view: View?, position: Int, data: BestiesContact) {
-            removeSearchedResultView()
-            searchBestieListAdapter?.removeContact(data)
-            addBestieListAdapter?.addContactToAddBestieList(data)
-            finalBestiesList.add(AddBestiesBody(data.phoneNumber))
-            binding?.startZappingButton?.isEnabled = true
-            binding?.addBestiesList?.scrollToPosition(0)
-
+            //removeSearchedResultView()
+            onBestieAdded(data)
+            searchBestieListAdapter?.notifyBestieUpdated(data,true)
         }
+    }
+
+    fun onBestieAdded(data: BestiesContact) {
+        //addBestieListAdapter?.addContactToAddBestieList(data)
+        if (finalBestiesList.size == 0) {
+            binding?.bestiesItems?.visibility = View.VISIBLE
+        } else if (finalBestiesList.size > 2) {
+            binding?.recommendationTitleStart?.text = getString(R.string.add_besties_title_more)
+        }
+        bestieListAdapter?.addItem(data)
+        finalBestiesList.add(AddBestiesBody(data.phoneNumber))
+        binding?.startZappingButton?.isEnabled = true
+        //binding?.addBestiesList?.scrollToPosition(0)
+        addBestieListAdapter?.notifyBestieUpdated(data,true)
+        searchBestieListAdapter?.notifyBestieUpdated(data,true)
 
     }
 
-
-
+    fun onBestieRemoved(data: BestiesContact) {
+        //addBestieListAdapter?.removeContactFromAddBestieList(data)
+        finalBestiesList.remove(AddBestiesBody(data.phoneNumber))
+        bestieListAdapter?.removeItem(data)
+        if (finalBestiesList.size == 0) {
+            binding?.bestiesItems?.visibility = View.GONE
+            binding?.startZappingButton?.isEnabled = false
+        }
+        addBestieListAdapter?.notifyBestieUpdated(data,false)
+        searchBestieListAdapter?.notifyBestieUpdated(data,false)
+    }
 
     private val bestieRemovedListener = object :
         AddBestieListAdapter.OnItemClickListener<BestiesContact> {
         override fun onItemClick(view: View?, position: Int, data: BestiesContact) {
-            addBestieListAdapter?.removeContactFromAddBestieList(data)
-            finalBestiesList.remove(AddBestiesBody(data.phoneNumber))
-            if (finalBestiesList.size == 0) {
-                binding?.startZappingButton?.isEnabled = false
-            }
-
+            onBestieRemoved(data)
         }
     }
 

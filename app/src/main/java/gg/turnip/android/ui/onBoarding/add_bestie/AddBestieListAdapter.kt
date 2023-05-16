@@ -15,6 +15,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.rooms.ui.main.BaseViewHolder
 import gg.turnip.android.R
 import gg.turnip.android.network.data.BestiesContact
+import gg.turnip.android.util.Util.chooseRandomColor
 import kotlinx.android.synthetic.main.add_best_from_contact_header_list_item.view.*
 import kotlinx.android.synthetic.main.add_bestie_list_row_item.view.*
 import kotlin.random.Random
@@ -75,61 +76,19 @@ class AddBestieListAdapter(
         holder.bind(contactList[position])
     }
 
-    fun addContactToAddBestieList(contact: BestiesContact) {
-//        contactList.add(contact.index,contact)
-        var ifItsFirstBestie = hasBestieAdded
-        contact.isAddedAsBestie = true
-        contact.type = BestiesViewType.ADDED_AS_BESTIE
-//        contactList.sortedWith (compareBy<BestiesContact>{ it.type.value })
-//
-//        contactList.sortedWith(compareBy<BestiesContact> { it.type.value }.thenBy { it.name })
-//
-        contactList.sortBy { it.name?.lowercase() }
-
-        contactList.sortBy { it.type.value }
-        if (contactList.firstOrNull() { it.isAddedAsBestie == true } != null) {
-            hasBestieAdded = true
+    fun notifyBestieUpdated(contact: BestiesContact, isBestie : Boolean) {
+        val index = contactList.indexOfFirst { it.phoneNumber == contact.phoneNumber }
+        if (index > -1) {
+            contactList[index].isAddedAsBestie = isBestie
+            contactList[index].type = if (isBestie) BestiesViewType.ADDED_AS_BESTIE else BestiesViewType.NOT_ADDED_AS_BESTIE
+            notifyItemChanged(index)
         }
-        if (contactList.firstOrNull() { it.type == BestiesViewType.BESTIES_HEADER } == null) {
-            // its the first bestie
-            contactList.add(
-                0, BestiesContact(
-                    "Your BFFs", "",
-                    "",
-                    0,
-                    false,
-                    AddBestieListAdapter.BestiesViewType.BESTIES_HEADER
-                )
-            )
-        }
-        notifyDataSetChanged()
-
     }
 
     fun addAllContactToAddBestieList(contact: List<BestiesContact>) {
         contactList.clear()
         contactList.addAll(contact)
         notifyDataSetChanged()
-
-
-    }
-
-    fun removeContactFromAddBestieList(contact: BestiesContact) {
-        contact.isAddedAsBestie = false
-        contact.type = BestiesViewType.NOT_ADDED_AS_BESTIE
-//        contactList.sortedWith(compareBy<BestiesContact> { it.type.value }.thenBy { it.name })
-//        contactList.sortedWith (compareBy<BestiesContact>{ it.type.value })
-
-        contactList.sortBy { it.name?.lowercase() }
-        contactList.sortBy { it.type.value }
-        if (contactList.firstOrNull() { it.isAddedAsBestie == true } == null) {
-            hasBestieAdded = false
-            if (contactList.firstOrNull() { it.type == BestiesViewType.BESTIES_HEADER } != null) {
-                contactList.removeAt(0)
-            }
-        }
-        notifyDataSetChanged()
-
     }
 
     fun removeContact(contact: BestiesContact) {
@@ -141,14 +100,6 @@ class AddBestieListAdapter(
     }
 
     override fun getItemViewType(position: Int): Int {
-//        if (hasBestieAdded && position == 0) {
-//            return BestiesViewType.BESTIES_HEADER.value
-//        }
-//        val actualPositionInList = getDataFromListAtPosition(position)
-//        if (contactList[position].isAddedAsBestie) {
-//            return  BestiesViewType.ADDED_AS_BESTIE.value
-//        }
-
         return contactList[position].type.value
     }
 
@@ -182,7 +133,7 @@ class AddBestieListAdapter(
                     .endConfig()
                     .buildRound(
                         data.name?.first().toString(),
-                        context.resources.getColor(R.color.purple_2)
+                        chooseRandomColor(context,data.name)
                     )
                 view.user_profile_pic.setImageDrawable(drawable)
 
@@ -200,20 +151,6 @@ class AddBestieListAdapter(
 
             }
         }
-
-        private fun getRandomColor(): Int {
-
-            val listOfColors = listOf(
-                Color.BLUE,
-                Color.GREEN,
-                Color.RED,
-                Color.WHITE,
-                R.color.green_live_indicator,
-                R.color.orange
-            )
-            return listOfColors.get(Random.nextInt(0, 5))
-        }
-
     }
 
     class AddBestieFromContactViewHolder(
@@ -272,7 +209,7 @@ class AddBestieListAdapter(
                     .endConfig()
                     .buildRound(
                         data.name?.first().toString(),
-                        context.resources.getColor(R.color.purple_2)
+                        chooseRandomColor(context,data.name)
                     )
                 view.user_profile_pic.setImageDrawable(drawable)
                 if (data.photoThumbnailUrl.isNullOrEmpty()
@@ -304,10 +241,6 @@ class AddBestieListAdapter(
             return listOfColors.get(Random.nextInt(0, 5))
         }
 
-    }
-
-    fun getDataFromListAtPosition(position: Int): Int {
-        return position + 1
     }
 
     interface OnItemClickListener<T> {

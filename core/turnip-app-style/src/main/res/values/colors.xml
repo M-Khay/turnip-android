@@ -88,6 +88,9 @@
     <color name="yellow_amount">#EBD182</color>
     <color name="turnip_orange">#ff4f4f</color>
     <color name="light_purple">#7D72FA</color>
+    <color name="new_zap_orange">#EF8C21</color>
+    <color name="new_zap_purple">#DA5E91</color>
+    <color name="new_zap_green">#5FAF52</color>
 
     <color name="turnip_danger">#E75656</color>
     <color name="turnipDarthVaderDark">#11151A</color>

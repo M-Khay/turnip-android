@@ -43,17 +43,6 @@ class AddBestieListAdapter(
                 AddedBestieViewHolder(itemView, parent.context, bestieUnselectedListener)
 
             }
-            BestiesViewType.CONTACTS_HEADER.value -> {
-                itemView = LayoutInflater.from(parent.context)
-                    .inflate(R.layout.add_best_from_contact_header_list_item, parent, false)
-                AddBestieFromContactViewHolder(itemView, parent.context, bestieSelectedListener)
-
-            }
-            BestiesViewType.RESULTS_HEADER.value -> {
-                itemView = LayoutInflater.from(parent.context)
-                    .inflate(R.layout.all_results_header, parent, false)
-                AddBestieFromContactViewHolder(itemView, parent.context, bestieSelectedListener)
-            }
             else -> {
                 itemView = LayoutInflater.from(parent.context)
                     .inflate(R.layout.add_bestie_list_row_item, parent, false)
@@ -247,9 +236,7 @@ class AddBestieListAdapter(
 
     enum class BestiesViewType(val value: Int) {
         ADDED_AS_BESTIE(1),
-        CONTACTS_HEADER(2),
-        NOT_ADDED_AS_BESTIE(3),
-        RESULTS_HEADER(4),
+        NOT_ADDED_AS_BESTIE(2),
     }
 }
 

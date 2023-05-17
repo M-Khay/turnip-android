@@ -119,15 +119,24 @@
             app:layout_constraintTop_toTopOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/search_contact_list"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
+    <include layout="@layout/all_results_header"
         android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/eight_dp"
         android:layout_marginEnd="@dimen/twenty_four_dp"
+        app:layout_constraintTop_toBottomOf="@id/besties_items"
+        android:id="@+id/search_header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone"/>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/search_contact_list"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toBottomOf="@id/search_header"
         app:layout_constraintBottom_toTopOf="@id/recommendation_footer"
-        app:layout_constraintTop_toBottomOf="@id/besties_items" />
+        app:layout_constraintStart_toStartOf="@id/search_header"
+        app:layout_constraintEnd_toEndOf="@id/search_header"/>
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="0dp"
@@ -167,48 +176,26 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/add_besties_list"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
+    <include layout="@layout/add_best_from_contact_header_list_item"
+        android:id="@+id/list_header"
         android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/eight_dp"
-        app:layout_constraintBottom_toTopOf="@id/recommendation_footer"
         app:layout_constraintTop_toBottomOf="@id/besties_items"
         app:layout_constraintVertical_bias="1.0"
-        tools:layout_editor_absoluteX="16dp" />
+        tools:layout_editor_absoluteX="16dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
 
-    <LinearLayout
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/add_besties_list"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toTopOf="@id/besties_items"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="@id/add_besties_list"
-        app:layout_constraintEnd_toEndOf="@id/add_besties_list"
-        android:layout_marginBottom="@dimen/forty_eight_dp"
-        android:id="@+id/empty_results_view"
-        android:orientation="vertical"
-        android:gravity="center_horizontal"
-        android:visibility="gone"
-        android:elevation="@dimen/two_dp">
-
-        <ImageView
-            android:id="@+id/image"
-            android:layout_width="@dimen/sixty_four_dp"
-            android:layout_height="@dimen/sixty_four_dp"
-            android:src="@drawable/no_besties_found"/>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            style="@style/Rubik16spWhiteNormal"
-            android:text="@string/cant_find_besties"
-            android:paddingStart="@dimen/twenty_four_dp"
-            android:paddingEnd="@dimen/twenty_four_dp"
-            android:layout_marginTop="@dimen/eight_dp"/>
-    </LinearLayout>
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@id/recommendation_footer"
+        app:layout_constraintTop_toBottomOf="@id/list_header"
+        app:layout_constraintStart_toStartOf="@id/list_header"
+        app:layout_constraintEnd_toEndOf="@id/list_header"/>
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/recommendation_footer"
@@ -239,6 +226,37 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toTopOf="@id/besties_items"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="@id/add_besties_list"
+        app:layout_constraintEnd_toEndOf="@id/add_besties_list"
+        android:layout_marginBottom="@dimen/forty_eight_dp"
+        android:id="@+id/empty_results_view"
+        android:orientation="vertical"
+        android:visibility="gone"
+        android:gravity="center_horizontal"
+        android:elevation="@dimen/two_dp">
+
+        <ImageView
+            android:id="@+id/image"
+            android:layout_width="@dimen/sixty_four_dp"
+            android:layout_height="@dimen/sixty_four_dp"
+            android:src="@drawable/no_besties_found"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Rubik16spWhiteNormal"
+            android:text="@string/cant_find_besties"
+            android:paddingStart="@dimen/twenty_four_dp"
+            android:paddingEnd="@dimen/twenty_four_dp"
+            android:layout_marginTop="@dimen/eight_dp"/>
+    </LinearLayout>
+
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

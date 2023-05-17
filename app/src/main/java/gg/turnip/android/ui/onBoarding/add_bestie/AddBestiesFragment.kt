@@ -3,6 +3,7 @@ package gg.turnip.android.ui.onBoarding.add_bestie
 import android.Manifest
 import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
@@ -118,24 +119,15 @@ class AddBestiesFragment : Fragment() {
                     }
                     searchBestieList.sortBy { it.name?.lowercase() }
                     numberedDigitList.sortBy { it.name?.lowercase() }
+                    searchBestieList.addAll(numberedDigitList)
+                    searchBestieListAdapter?.addAllContactToAddBestieList(searchBestieList)
+                    showSearchedResultView()
+
                     if (searchBestieList.isEmpty()) {
                         binding?.emptyResultsView?.visibility = View.VISIBLE
                     } else {
                         binding?.emptyResultsView?.visibility = View.GONE
                     }
-                    searchBestieList.addAll(numberedDigitList)
-
-                        searchBestieList.add(0,
-                            BestiesContact(
-                                "All Results", "",
-                                "",
-                                0,
-                                false,
-                                AddBestieListAdapter.BestiesViewType.RESULTS_HEADER
-                            )
-                        )
-                    searchBestieListAdapter?.addAllContactToAddBestieList(searchBestieList)
-                    showSearchedResultView()
                 } else {
                     removeSearchedResultView()
                 }
@@ -146,6 +138,9 @@ class AddBestiesFragment : Fragment() {
     private fun showSearchedResultView() {
         binding?.addBestiesList?.visibility = View.GONE
         binding?.searchContactList?.visibility = View.VISIBLE
+        //binding?.listHeader.visibility = View.VISIBLE
+        binding?.searchHeader?.root?.visibility = View.VISIBLE
+        binding?.listHeader?.root?.visibility = View.GONE
     }
 
     private fun removeSearchedResultView() {
@@ -154,15 +149,17 @@ class AddBestiesFragment : Fragment() {
 //        binding?.searchTextView?.hideKeyboard()
         binding?.searchTextView?.text?.clear()
         binding?.emptyResultsView?.visibility = View.GONE
+        binding?.searchHeader?.root?.visibility = View.GONE
+        binding?.listHeader?.root?.visibility = View.VISIBLE
 
     }
 
     private fun setupView() {
         binding?.icContact?.let {
             val resource = Glide.with(requireContext()).asGif()
-                .load(R.drawable.ic_doggie)
-                resource.into(it)
-                resource.into(binding!!.icAvatar)
+                .load(R.drawable.ic_doggie);
+                resource.into(it);
+                resource.into(binding!!.icAvatar);
         }
         if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
                 requireContext(), listOf(Manifest.permission.READ_CONTACTS)
@@ -202,16 +199,6 @@ class AddBestiesFragment : Fragment() {
         bestiesList.sortBy { it.name?.lowercase() }
         numberedDigitList.sortBy { it.name?.lowercase() }
         bestiesList.addAll(numberedDigitList)
-
-        bestiesList.add(0,
-            BestiesContact(
-                context?.resources?.getString(R.string.pick_from_contacts), "",
-                "",
-                0,
-                false,
-                AddBestieListAdapter.BestiesViewType.CONTACTS_HEADER
-            )
-        )
 
         lifecycleScope.launch {
             addBestieslinearLayoutManager = LinearLayoutManager(

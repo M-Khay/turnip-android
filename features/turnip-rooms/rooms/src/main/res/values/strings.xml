@@ -476,5 +476,9 @@
     <string name="you_zapped_anonymously">&lt;b>You&lt;/b> zapped secretly</string>
     <string name="zapped_anonymously">&lt;b>Someone&lt;/b> zapped</string>
     <string name="x_zapped_you">&lt;b>Someone&lt;/b> zapped you</string>
+    <string name="add_them_back">Add them back!</string>
+    <string name="remove_as_bff">Remove %s as BFF</string>
+    <string name="x_added_you_as_a_bff">%s added you as a BFF!</string>
+    <string name="you_added_x_as_bff">you and %s added are BFF!</string>
 
 </resources>

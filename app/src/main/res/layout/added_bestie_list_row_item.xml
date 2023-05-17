@@ -11,12 +11,21 @@
         android:paddingBottom="@dimen/twelve_dp">
 
         <ImageView
+            android:id="@+id/bg_stroke"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:src="@drawable/ic_circle_background700"/>
+
+        <ImageView
             android:id="@+id/user_profile_pic"
             android:layout_width="@dimen/forty_eight_dp"
             android:layout_height="@dimen/forty_eight_dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintStart_toStartOf="@id/bg_stroke"
+            app:layout_constraintEnd_toEndOf="@id/bg_stroke"
+            app:layout_constraintTop_toTopOf="@id/bg_stroke"
+            app:layout_constraintBottom_toBottomOf="@id/bg_stroke"/>
 
         <TextView
             android:id="@+id/user_name"
@@ -30,7 +39,7 @@
             android:layout_marginEnd="@dimen/sixteen_dp"
             android:layout_marginStart="@dimen/eight_dp"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toEndOf="@id/user_profile_pic"
+            app:layout_constraintStart_toEndOf="@id/bg_stroke"
             app:layout_constraintTop_toTopOf="parent"
             tools:text="KK Blowing " />
 

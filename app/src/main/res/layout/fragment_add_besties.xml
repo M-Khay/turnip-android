@@ -144,8 +144,7 @@
             android:layout_width="20dp"
             android:layout_height="20dp"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            android:src="@drawable/ic_doge"/>
+            app:layout_constraintTop_toTopOf="parent"/>
 
         <TextView
             android:id="@+id/title"
@@ -180,6 +179,36 @@
         app:layout_constraintTop_toBottomOf="@id/besties_items"
         app:layout_constraintVertical_bias="1.0"
         tools:layout_editor_absoluteX="16dp" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toTopOf="@id/besties_items"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="@id/add_besties_list"
+        app:layout_constraintEnd_toEndOf="@id/add_besties_list"
+        android:layout_marginBottom="@dimen/forty_eight_dp"
+        android:id="@+id/empty_results_view"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:visibility="gone"
+        android:elevation="@dimen/two_dp">
+
+        <ImageView
+            android:id="@+id/image"
+            android:layout_width="@dimen/sixty_four_dp"
+            android:layout_height="@dimen/sixty_four_dp"
+            android:src="@drawable/no_besties_found"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            style="@style/Rubik16spWhiteNormal"
+            android:text="@string/cant_find_besties"
+            android:paddingStart="@dimen/twenty_four_dp"
+            android:paddingEnd="@dimen/twenty_four_dp"
+            android:layout_marginTop="@dimen/eight_dp"/>
+    </LinearLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/recommendation_footer"

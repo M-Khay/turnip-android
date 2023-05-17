@@ -43,17 +43,16 @@ class AddBestieListAdapter(
                 AddedBestieViewHolder(itemView, parent.context, bestieUnselectedListener)
 
             }
-            BestiesViewType.BESTIES_HEADER.value -> {
-                itemView = LayoutInflater.from(parent.context)
-                    .inflate(R.layout.your_bff_header_list_item, parent, false)
-                YourBestieViewHolder(itemView, parent.context, bestieSelectedListener)
-
-            }
             BestiesViewType.CONTACTS_HEADER.value -> {
                 itemView = LayoutInflater.from(parent.context)
                     .inflate(R.layout.add_best_from_contact_header_list_item, parent, false)
                 AddBestieFromContactViewHolder(itemView, parent.context, bestieSelectedListener)
 
+            }
+            BestiesViewType.RESULTS_HEADER.value -> {
+                itemView = LayoutInflater.from(parent.context)
+                    .inflate(R.layout.all_results_header, parent, false)
+                AddBestieFromContactViewHolder(itemView, parent.context, bestieSelectedListener)
             }
             else -> {
                 itemView = LayoutInflater.from(parent.context)
@@ -124,10 +123,9 @@ class AddBestieListAdapter(
                 }
                 val drawable: TextDrawable = TextDrawable.builder()
                     .beginConfig()
-                    .textColor(context.resources.getColor(R.color.white))
                     .useFont(font)
                     .textColor(Color.WHITE)
-                    .fontSize(68) /* size in px */
+                    .fontSize(68)
                     .withBorder(4)
                     .toUpperCase()
                     .endConfig()
@@ -160,7 +158,7 @@ class AddBestieListAdapter(
     ) : BaseViewHolder(view) {
         override fun bind(data: Any?) {
             if (data is BestiesContact) {
-                view.title.text = data.name
+                //view.title.text = data.name
             }
         }
 
@@ -248,10 +246,10 @@ class AddBestieListAdapter(
     }
 
     enum class BestiesViewType(val value: Int) {
-        BESTIES_HEADER(0),
         ADDED_AS_BESTIE(1),
         CONTACTS_HEADER(2),
-        NOT_ADDED_AS_BESTIE(3)
+        NOT_ADDED_AS_BESTIE(3),
+        RESULTS_HEADER(4),
     }
 }
 

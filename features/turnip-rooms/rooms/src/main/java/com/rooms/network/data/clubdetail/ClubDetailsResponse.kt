@@ -43,7 +43,9 @@ data class ClubDetails(
     var myFollowState : String,
     var profileFollowState : String,
     val username : String?,
-    val usernameNormalised : String?
+    val usernameNormalised : String?,
+    var isBestie : Boolean?,
+    var hasBestiedMe: Boolean?
     ) : Parcelable,Serializable {
 
     override fun hashCode(): Int {

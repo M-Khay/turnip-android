@@ -7,6 +7,7 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import androidx.fragment.app.viewModels
@@ -60,10 +61,15 @@ class AddBestiesFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        activity?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
         setupView()
         wireListener()
         wireObserver()
+    }
 
+    override fun onDestroyView() {
+        activity?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
+        super.onDestroyView()
     }
 
     private fun wireObserver() {
@@ -93,33 +99,43 @@ class AddBestiesFragment : Fragment() {
                         requireContext()
                     )
                     val searchBestieList = mutableListOf<BestiesContact>()
+                    val numberedDigitList = mutableListOf<BestiesContact>()
 
                     contacts.forEachIndexed { index, contact ->
                         if (contact.hasPhoneNumber == true) {
                             val bestiecontact =
                                 bestiesList.find { it.phoneNumber == contact.phoneList()[0].normalizedNumber }
                             bestiecontact?.let { it1 ->
-                                searchBestieList.add(
-                                    it1
-                                )
+                                if (it1.name.isNullOrEmpty() || it1.name[0].isDigit()) {
+                                    numberedDigitList.add(it1)
+                                } else {
+                                    searchBestieList.add(
+                                        it1
+                                    )
+                                }
                             }
                         }
                     }
                     searchBestieList.sortBy { it.name?.lowercase() }
-                    searchBestieList.sortBy { it.type.value }
+                    numberedDigitList.sortBy { it.name?.lowercase() }
+                    if (searchBestieList.isEmpty()) {
+                        binding?.emptyResultsView?.visibility = View.VISIBLE
+                    } else {
+                        binding?.emptyResultsView?.visibility = View.GONE
+                    }
+                    searchBestieList.addAll(numberedDigitList)
 
-                    searchBestieList.add(0,
-                        BestiesContact(
-                            "All Results", "",
-                            "",
-                            0,
-                            false,
-                            AddBestieListAdapter.BestiesViewType.CONTACTS_HEADER
+                        searchBestieList.add(0,
+                            BestiesContact(
+                                "All Results", "",
+                                "",
+                                0,
+                                false,
+                                AddBestieListAdapter.BestiesViewType.RESULTS_HEADER
+                            )
                         )
-                    )
                     searchBestieListAdapter?.addAllContactToAddBestieList(searchBestieList)
                     showSearchedResultView()
-
                 } else {
                     removeSearchedResultView()
                 }
@@ -137,14 +153,16 @@ class AddBestiesFragment : Fragment() {
         binding?.searchContactList?.visibility = View.GONE
 //        binding?.searchTextView?.hideKeyboard()
         binding?.searchTextView?.text?.clear()
+        binding?.emptyResultsView?.visibility = View.GONE
 
     }
 
     private fun setupView() {
         binding?.icContact?.let {
-            Glide.with(requireContext()).asGif()
+            val resource = Glide.with(requireContext()).asGif()
                 .load(R.drawable.ic_doggie)
-                .into(it)
+                resource.into(it)
+                resource.into(binding!!.icAvatar)
         }
         if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
                 requireContext(), listOf(Manifest.permission.READ_CONTACTS)
@@ -158,7 +176,34 @@ class AddBestiesFragment : Fragment() {
 
     private fun setupAdapter() {
         val contacts = Contacts(requireContext()).query().find()
-        bestiesList.add(
+
+        var numberedDigitList = mutableListOf<BestiesContact>()
+
+        contacts.forEachIndexed { index, contact ->
+            if (contact.hasPhoneNumber == true &&
+                contact.displayNamePrimary.equals(contact.phoneList()[0].number).not()
+            ) {
+                val contact = BestiesContact(
+                    contact.displayNamePrimary,
+                    contact.phoneList()[0].normalizedNumber,
+                    contact.photoUri.toString(),
+                    index + 1,
+                    false,
+                    AddBestieListAdapter.BestiesViewType.NOT_ADDED_AS_BESTIE
+                )
+
+                if (contact.name.isNullOrEmpty() || contact.name[0].isDigit()) {
+                    numberedDigitList.add(contact)
+                } else {
+                    bestiesList.add(contact)
+                }
+            }
+        }
+        bestiesList.sortBy { it.name?.lowercase() }
+        numberedDigitList.sortBy { it.name?.lowercase() }
+        bestiesList.addAll(numberedDigitList)
+
+        bestiesList.add(0,
             BestiesContact(
                 context?.resources?.getString(R.string.pick_from_contacts), "",
                 "",
@@ -167,24 +212,6 @@ class AddBestiesFragment : Fragment() {
                 AddBestieListAdapter.BestiesViewType.CONTACTS_HEADER
             )
         )
-        contacts.forEachIndexed { index, contact ->
-            if (contact.hasPhoneNumber == true &&
-                contact.displayNamePrimary.equals(contact.phoneList()[0].number).not()
-            )
-                bestiesList.add(
-                    BestiesContact(
-                        contact.displayNamePrimary,
-                        contact.phoneList()[0].normalizedNumber,
-                        contact.photoUri.toString(),
-                        index + 1,
-                        false,
-                        AddBestieListAdapter.BestiesViewType.NOT_ADDED_AS_BESTIE
-
-                    )
-                )
-        }
-        bestiesList.sortBy { it.name?.lowercase() }
-        bestiesList.sortBy { it.type.value }
 
         lifecycleScope.launch {
             addBestieslinearLayoutManager = LinearLayoutManager(
@@ -219,7 +246,9 @@ class AddBestiesFragment : Fragment() {
     private val bestieSelectedListener = object :
         AddBestieListAdapter.OnItemClickListener<BestiesContact> {
         override fun onItemClick(view: View?, position: Int, data: BestiesContact) {
-            onBestieAdded(data)
+            if (finalBestiesList.firstOrNull { it.phoneNumber == data.phoneNumber } == null) {
+                onBestieAdded(data)
+            }
         }
 
     }
@@ -237,7 +266,7 @@ class AddBestiesFragment : Fragment() {
         //addBestieListAdapter?.addContactToAddBestieList(data)
         if (finalBestiesList.size == 0) {
             binding?.bestiesItems?.visibility = View.VISIBLE
-        } else if (finalBestiesList.size > 2) {
+        } else if (finalBestiesList.size > 1) {
             binding?.recommendationTitleStart?.text = getString(R.string.add_besties_title_more)
         }
         bestieListAdapter?.addItem(data)
@@ -256,6 +285,9 @@ class AddBestiesFragment : Fragment() {
         if (finalBestiesList.size == 0) {
             binding?.bestiesItems?.visibility = View.GONE
             binding?.startZappingButton?.isEnabled = false
+        }
+        if (finalBestiesList.size == 2) {
+            binding?.recommendationTitleStart?.text = getString(R.string.add_besties_title)
         }
         addBestieListAdapter?.notifyBestieUpdated(data,false)
         searchBestieListAdapter?.notifyBestieUpdated(data,false)

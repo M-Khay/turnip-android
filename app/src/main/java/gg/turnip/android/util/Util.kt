@@ -36,6 +36,6 @@ object Util {
             R.color.new_zap_purple,
             R.color.new_zap_green)
 
-        return context.resources.getColor(array[(name?.length ?: 0) % 5])
+        return context.resources.getColor(array[(name?.length ?: 0) % array.size])
     }
 }

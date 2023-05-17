@@ -94,6 +94,7 @@ object ApiConstant {
     const val GET_FOLLOW_REQUESTS = "/api/v1/clubs/{clubId}/follow/requests"
     const val POST_FOLLOW_ACTION = "/api/v1/clubs/follow/action"
     const val GET_FRIENDS_RECOMMENDED = "/api/v1/clubs/friends/recommended"
+    const val ADD_BESTIES = "/api/v1/clubs/friends/besties"
 
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->

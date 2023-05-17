@@ -11,7 +11,6 @@ import gg.turnip.android.network.ApiClient
 import gg.turnip.android.network.data.AddBestiesRequest
 import gg.turnip.android.util.ApiConstant
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
-import gg.turnip.streamer.network.remote.StatefulResponseHandlerWithLiveEvent
 import gg.turnip.streamer.network.remote.StatefulResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

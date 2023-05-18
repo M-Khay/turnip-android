@@ -189,7 +189,7 @@ class AddBestiesFragment : Fragment() {
                     AddBestieListAdapter.BestiesViewType.NOT_ADDED_AS_BESTIE
                 )
 
-                if (contact.name.isNullOrEmpty() || contact.name[0].isDigit()) {
+                if (contact.name.isNullOrEmpty() || contact.name[0].isLetter().not()) {
                     numberedDigitList.add(contact)
                 } else {
                     bestiesList.add(contact)

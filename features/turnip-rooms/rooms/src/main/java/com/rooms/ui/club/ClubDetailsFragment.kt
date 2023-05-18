@@ -677,7 +677,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun updateBestieView(details: ClubDetails) {
-        if (details.hasBestiedMe == true || details.isBestie==true) {
+        if (details.owner.not() && (details.hasBestiedMe == true || details.isBestie==true)) {
             bestie_iv?.let { imageVIew ->
                 Glide.with(requireContext()).asGif()
                     .load(if (details.isBestie == true) R.drawable.ic_doggie else R.drawable.bestie_disabled)

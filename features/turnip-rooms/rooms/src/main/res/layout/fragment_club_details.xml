@@ -122,7 +122,8 @@
                     android:id="@+id/bestie_iv"
                     android:layout_width="@dimen/thirty_two_dp"
                     android:layout_height="@dimen/thirty_two_dp"
-                    android:layout_marginEnd="@dimen/twelve_dp"/>
+                    android:layout_marginEnd="@dimen/twelve_dp"
+                    android:visibility="gone"/>
 
                 <TextView
                     android:id="@+id/follow_state_button"

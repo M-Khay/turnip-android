@@ -6,6 +6,7 @@ import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.google.gson.GsonBuilder
 import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
+import com.rooms.network.data.clubdetail.AddBestiesRequestBody
 import com.rooms.network.data.clubdetail.FollowRequestBody
 import com.rooms.network.data.clubsettings.*
 import com.rooms.network.data.donation.SendDonationRequest
@@ -401,6 +402,8 @@ class ApiClient(context: Context) {
     suspend fun followAction(followActionRequest: FollowActionRequest) = apiService.followAction(followActionRequest)
 
     suspend fun getRecommendedFriends() = apiService.getRecommendedFriends()
+
+    suspend fun addBesties(addBestieRequest: AddBestiesRequestBody) = apiService.addBesties(addBestieRequest)
 
 }
 

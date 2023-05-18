@@ -249,6 +249,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             openNotificationsBottomSheet()
         }
 
+        bestie_iv.setOnClickListener {
+            //clubDetails?.let { details -> AddBestieDialog.newInstance(details).show(parentFragmentManager,AddBestieDialog.TAG) }
+        }
+
         edit_details_btn.setOnClickListener {
             navigateToSettings()
         }
@@ -471,8 +475,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun updateNotificationIconVisibility(clubDetails: ClubDetails) {
-        notification_iv.visibility =
-            if (clubDetails.myFollowState == FollowState.FOLLOWING.state && clubDetails.owner.not()) View.VISIBLE else View.GONE
+//        notification_iv.visibility =
+//            if (clubDetails.myFollowState == FollowState.FOLLOWING.state && clubDetails.owner.not()) View.VISIBLE else View.GONE
     }
 
     private fun onDeleteClubSuccess() {
@@ -668,7 +672,18 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                     updateFollowButtonState()
                 }
             }
+            updateBestieView(it)
+        }
+    }
 
+    private fun updateBestieView(details: ClubDetails) {
+        if (details.owner.not() && (details.hasBestiedMe == true || details.isBestie==true)) {
+            bestie_iv?.let { imageVIew ->
+                Glide.with(requireContext()).asGif()
+                    .load(if (details.isBestie == true) R.drawable.ic_doggie else R.drawable.bestie_disabled)
+                    .into(imageVIew)
+            }
+            bestie_iv.visibility = View.VISIBLE
         }
     }
 
@@ -1037,5 +1052,9 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     fun unfollowClub(id: String) {
         onFollowConfirmed()
+    }
+
+    fun onBestieConfirmed(bestie: Boolean) {
+        TODO("Not yet implemented")
     }
 }

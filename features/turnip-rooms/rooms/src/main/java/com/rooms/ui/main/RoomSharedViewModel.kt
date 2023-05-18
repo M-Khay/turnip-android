@@ -7,6 +7,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.appState.PusherEventListener
+import com.rooms.network.data.clubdetail.AddBestiesRequestBody
 import com.rooms.network.data.notificaton.FollowActionRequest
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.remote.ApiClient
@@ -24,6 +25,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import okhttp3.ResponseBody
 import kotlin.coroutines.CoroutineContext
 
 class RoomSharedViewModel(val context: Application) : AndroidViewModel(context) {
@@ -33,6 +35,10 @@ class RoomSharedViewModel(val context: Application) : AndroidViewModel(context) 
     ))
 
     private var roomEventDisposable : Disposable
+
+    private val _addBestieResponse: MutableLiveData<StatefulResult<ResponseBody>> =
+        MutableLiveData()
+    val addBestieResponse: LiveData<StatefulResult<ResponseBody>> get() = _addBestieResponse
 
     init {
         Log.d(TAG, "RoomSharedViewModel : created ")
@@ -105,6 +111,14 @@ class RoomSharedViewModel(val context: Application) : AndroidViewModel(context) 
                     ?.logExceptionWithMessage(e, "API : follow club")
 
             }
+        }
+    }
+
+    fun addBesties(addBestieRequest: AddBestiesRequestBody, context: Context) {
+        scope.launch(ApiConstant.context) {
+            StatefulResponseHandler(_addBestieResponse) {
+                repository.addBesties(addBestieRequest)
+            }.handleResponse(context)
         }
     }
 

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <ImageView
+        android:id="@+id/bg_stroke"
+        android:layout_width="62dp"
+        android:layout_height="62dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:src="@drawable/ic_circle_background700" />
+
+    <ImageView
+        android:id="@id/profile_icon"
+        app:layout_constraintTop_toTopOf="@id/bg_stroke"
+        app:layout_constraintStart_toStartOf="@id/bg_stroke"
+        app:layout_constraintEnd_toEndOf="@id/bg_stroke"
+        app:layout_constraintBottom_toBottomOf="@id/bg_stroke"
+        android:layout_width="@dimen/sixty_dp"
+        android:layout_height="@dimen/sixty_dp"/>
+
+    <ImageView
+        android:id="@+id/close_icon"
+        android:layout_width="@dimen/twenty_dp"
+        android:layout_height="@dimen/twenty_dp"
+        app:layout_constraintEnd_toEndOf="@id/bg_stroke"
+        app:layout_constraintTop_toTopOf="@id/bg_stroke"
+        android:src="@drawable/ic_cross_grey_solid"/>
+
+    <TextView
+        android:id="@+id/name_value"
+        android:layout_width="@dimen/ninety_six_dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/bg_stroke"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="@dimen/four_dp"
+        android:ellipsize="end"
+        android:paddingEnd="@dimen/four_dp"
+        android:paddingStart="@dimen/four_dp"
+        android:maxLines="1"
+        android:textAlignment="center"
+        android:gravity="center"
+        style="@style/Rubik12spWhiteNormal"
+        android:text="ssds"/>
+    
+
+</androidx.constraintlayout.widget.ConstraintLayout>

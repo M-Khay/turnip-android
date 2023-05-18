@@ -1,9 +1,11 @@
 package gg.turnip.android.util
 
+import android.content.Context
 import android.net.ConnectivityManager
 import android.net.LinkProperties
 import android.os.Build
 import androidx.annotation.RequiresApi
+import gg.turnip.android.R
 import java.net.Inet4Address
 import java.net.InetAddress
 
@@ -25,5 +27,15 @@ object Util {
             }
         }
         return null
+    }
+
+    fun chooseRandomColor(context: Context, name : String?) : Int {
+        val array = arrayOf( R.color.purple_2,
+            R.color.turnipSkyBlue,
+            R.color.new_zap_orange,
+            R.color.new_zap_purple,
+            R.color.new_zap_green)
+
+        return context.resources.getColor(array[(name?.length ?: 0) % array.size])
     }
 }

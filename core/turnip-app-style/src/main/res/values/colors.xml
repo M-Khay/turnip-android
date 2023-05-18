@@ -88,10 +88,14 @@
     <color name="yellow_amount">#EBD182</color>
     <color name="turnip_orange">#ff4f4f</color>
     <color name="light_purple">#7D72FA</color>
+    <color name="new_zap_orange">#EF8C21</color>
+    <color name="new_zap_purple">#DA5E91</color>
+    <color name="new_zap_green">#5FAF52</color>
 
     <color name="turnip_danger">#E75656</color>
     <color name="turnipDarthVaderDark">#11151A</color>
     <color name="turnipMainBlack">#11151A</color>
+    <color name="turnipBlackBackgroundStroke">#000000</color>
 
 
     //Gradient colors
@@ -99,6 +103,7 @@
     <color name="turnip_yellow">#FCDF70</color>
     <color name="gradient_end_blue">#7D72FA</color>
     <color name="purple">#9b70ff</color>
+    <color name="purple_2">#8250E1</color>
     <color name="orange">#FFA03F</color>
     <color name="yellow_2">#FFCB46</color>
 

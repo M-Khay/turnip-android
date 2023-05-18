@@ -4,6 +4,7 @@ import com.example.turnip_media_creator.data.CustomZapAssetsResponse
 import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.audit.AuditDataResponse
+import com.rooms.network.data.clubdetail.AddBestiesRequestBody
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubdetail.ClubMemberResponse
 import com.rooms.network.data.clubdetail.FollowRequestBody
@@ -528,5 +529,8 @@ interface ApiService {
 
     @GET(ApiConstant.GET_FRIENDS_RECOMMENDED)
     suspend fun getRecommendedFriends(): Response<FollowRecommendationResponse>
+
+    @POST(ApiConstant.ADD_BESTIES)
+    fun addBesties(@Body request: AddBestiesRequestBody): Response<ResponseBody>
 }
 

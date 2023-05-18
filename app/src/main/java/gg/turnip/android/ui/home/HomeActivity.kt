@@ -38,13 +38,13 @@ import gg.turnip.android.network.data.EditFeatureResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.ui.BaseLoginActivity
 import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
+import gg.turnip.android.ui.onBoarding.add_bestie.AddBestiesFragment
 import gg.turnip.android.ui.onBoarding.followrecommendation.FollowUserRecommendationFragment
 import gg.turnip.android.ui.onBoarding.SyncContactListFragment
 import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
 import gg.turnip.android.ui.onBoarding.dialogbox.MandatorySyncContactsFragment
 import gg.turnip.android.util.Constants.FCM_TOKEN
 import gg.turnip.android.util.OnboardingUtils
-import gg.turnip.android.util.OnboardingUtils.isShowingBirthdatePage
 import gg.turnip.android.util.Util
 import gg.turnip.api.StreamerApi
 import gg.turnip.app.update.AppUpdateApi
@@ -83,7 +83,8 @@ import kotlin.collections.set
 
 class HomeActivity : BaseLoginActivity(), TurnipActivity,
     SyncContactListFragment.SyncContactFragmentListListener,
-    FollowUserRecommendationFragment.FollowUserRecommendationFragmentListneer {
+    FollowUserRecommendationFragment.FollowUserRecommendationFragmentListener,
+    AddBestiesFragment.AddBestieFragmentListener {
     private val streamerSharedViewModel: StreamerSharedViewModel by viewModels()
     private var appUpdateType: UpdateType = UpdateType.APP_STORE
     private var firebaseToken: String? = null
@@ -155,6 +156,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         }
         syncFirebaseToken()
         setupView()
+
     }
 
 
@@ -384,9 +386,13 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                         meData.data.profilePicUrl,
                         meData.data.name
                     )
-                    showEnterBirthdateFragmentIfRequired(UserUtil.shouldShowEnterBirthdayPage(AuthPrefsUtil.getPrimaryClubId()))
+                    showEnterBirthdateFragmentIfRequired(
+                        UserUtil.shouldShowEnterBirthdayPage(
+                            AuthPrefsUtil.getPrimaryClubId()
+                        )
+                    )
                     syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
-                    shouldShowRecommendations()
+                    shouldShowRecommendationsAndBestie()
                     App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
                     App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
                     updateUserIdOnMixpanel()
@@ -406,7 +412,12 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
             startActivity(
                 Intent(
                     this,
-                    UserOnBoardingActivity.newInstance(true, null, null,OnboardingUtils.OnboardingStage.ADD_BIRTHDATE)::class.java
+                    UserOnBoardingActivity.newInstance(
+                        true,
+                        null,
+                        null,
+                        OnboardingUtils.OnboardingStage.ADD_BIRTHDATE
+                    )::class.java
                 )
             )
             finish()
@@ -463,7 +474,20 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         }
     }
 
-    private fun shouldShowRecommendations() {
+    fun showMandatoryRequestContactPermission(): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
+                    this, listOf(Manifest.permission.READ_CONTACTS)
+                )
+            ) {
+                showSyncContactListPage(ContactListSharingPreference.MANDATORY)
+                return true
+            }
+        }
+        return false
+    }
+
+    private fun shouldShowRecommendationsAndBestie() {
         if (UserUtil.hasZapFeatureFlagEnabled().not()) {
             // if user does not have zap feature enable,
             // no further action required.
@@ -475,7 +499,17 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
             ).not()
         ) {
             showRecommendationsPage()
+            return
         }
+
+        if (UserUtil.shouldShowAddBestie() && OnboardingUtils.isShowingContactSyncPage(
+                supportFragmentManager
+            ).not()
+        ) {
+            showAddBestiesPage()
+        }
+
+
     }
 
     @SuppressLint("MissingSuperCall")
@@ -489,9 +523,10 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                             bottomNavigationMenu.selectedItemId = R.id.navigation_room
                         }
 
-                        supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)?.run {
-                            (this as? RoomContainerFragment)?.onNewIntent(intent)
-                        }
+                        supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
+                            ?.run {
+                                (this as? RoomContainerFragment)?.onNewIntent(intent)
+                            }
                     } else {
                         //do nothing
                     }
@@ -502,9 +537,10 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                         if (bottomNavigationMenu.selectedItemId != R.id.navigation_zap) {
                             bottomNavigationMenu.selectedItemId = R.id.navigation_zap
                         }
-                        supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)?.run {
-                            (this as? ZapContainerFragment)?.onNewIntent(intent)
-                        }
+                        supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
+                            ?.run {
+                                (this as? ZapContainerFragment)?.onNewIntent(intent)
+                            }
                     } else {
                         //do nothing
                     }
@@ -616,7 +652,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         sync_contact_fragment_view.setOnClickListener {
             // do nothing
             // this is just implemented to prevent clicks passing
-            // from overlying fragment to underlaying zap view.
+            // from overlying fragment to underlying zap view.
         }
 
     }
@@ -654,7 +690,8 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                 .setMessage("Turnip just downloaded an update.").setPositiveButton(
                     "Reload"
                 ) { dialog, which ->
-                    TurnipPlatformApiImpl.getApp().getAPI<AppUpdateApi>(AppUpdateApi::class.java)
+                    TurnipPlatformApiImpl.getApp()
+                        .getAPI<AppUpdateApi>(AppUpdateApi::class.java)
                         ?.run {
                             restartApp()
                             unRegisterFlexibleUpdateListener()
@@ -696,7 +733,8 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     }
 
     private fun updateUserProfileOnMixPanel() {
-        val currentLocale: Locale? = ConfigurationCompat.getLocales(resources.configuration).get(0)
+        val currentLocale: Locale? =
+            ConfigurationCompat.getLocales(resources.configuration).get(0)
         val userName: String = Prefs.getString(Constants.PRIMARY_CLUB_NAME)
         val userId = Prefs.getString(Constants.USER_ID)
         val userProperties = mutableMapOf<String, String?>()
@@ -713,18 +751,21 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     }
 
     private fun showSyncContactListPage(contactList: ContactListSharingPreference) {
-            sync_contact_fragment_view.visibility = View.VISIBLE
-            val syncContactListFragment =
-                SyncContactListFragment.newInstance(contactList = contactList)
-            supportFragmentManager.commitNow(true) {
-                add(
-                    R.id.sync_contact_fragment_view,
-                    syncContactListFragment,
-                    SyncContactListFragment.TAG
-                )
-            }
+        sync_contact_fragment_view.visibility = View.VISIBLE
+        val syncContactListFragment =
+            SyncContactListFragment.newInstance(contactList = contactList)
+        supportFragmentManager.commitNow(true) {
+            add(
+                R.id.sync_contact_fragment_view,
+                syncContactListFragment,
+                SyncContactListFragment.TAG
+            )
+        }
     }
 
+    // TODO
+    // make this into navgraph and show screens using better logic there.
+    // Don't control the logic through HomeActivity for each screen individually.
     override fun showRecommendationsPage() {
         if (UserUtil.hasZapFeatureFlagEnabled().not()) {
             // if user does not have zap feature enable,
@@ -732,11 +773,19 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
             sync_contact_fragment_view.visibility = View.GONE
             return
         }
-        sync_contact_fragment_view.visibility = View.VISIBLE
-        supportFragmentManager.commit {
-            replace(R.id.sync_contact_fragment_view, FollowUserRecommendationFragment())
+        if (UserUtil.shouldShowRecommendation()) {
+            sync_contact_fragment_view.visibility = View.VISIBLE
+            supportFragmentManager.commit {
+                replace(R.id.sync_contact_fragment_view, FollowUserRecommendationFragment())
+            }
+        } else if (UserUtil.shouldShowAddBestie()) {
+            showAddBestiesPage()
         }
     }
+
+    // TODO
+    // make this into navgraph and show screens using better logic there.
+    // Don't control the logic through HomeActivity for each screen individually.
 
     override fun removeSyncContactsPage() {
         sync_contact_fragment_view.visibility = View.GONE
@@ -752,14 +801,39 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         }
     }
 
+    override fun showAddBestiesPage() {
 
-    override fun finishRecommendationFlow() {
+        sync_contact_fragment_view.visibility = View.VISIBLE
         supportFragmentManager.commit {
-            remove(FollowUserRecommendationFragment())
+            replace(
+                R.id.sync_contact_fragment_view,
+                AddBestiesFragment(),
+                AddBestiesFragment.TAG
+            )
+        }
+    }
+
+    override fun finishAddBestiesFlow() {
+        supportFragmentManager.commit {
+            remove(AddBestiesFragment())
         }
         sync_contact_fragment_view.visibility = View.GONE
         restartApp()
     }
+
+    override fun showRequestReadContactMandatoryPage() {
+        sync_contact_fragment_view.visibility = View.VISIBLE
+        val syncContactListFragment =
+            SyncContactListFragment.newInstance(contactList = ContactListSharingPreference.MANDATORY)
+        supportFragmentManager.commit {
+            add(
+                R.id.sync_contact_fragment_view,
+                syncContactListFragment,
+                SyncContactListFragment.TAG
+            )
+        }
+    }
+
 
     companion object {
         const val TAG = "HomeActivity"

@@ -18,7 +18,6 @@ import gg.turnip.android.ContactSyncWorker
 import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentFollowUserRecommendationBinding
 import gg.turnip.android.network.data.onboarding.RecommendedProfileResponse
-import gg.turnip.android.network.data.onboarding.RecommendedProfileResponseBody
 import gg.turnip.android.ui.onBoarding.SyncContactListFragment
 import gg.turnip.android.ui.onBoarding.followrecommendation.adapter.FollowUserRecommendationAdapter
 import gg.turnip.android.ui.onBoarding.followrecommendation.adapter.data.FollowUserData
@@ -143,7 +142,7 @@ class FollowUserRecommendationFragment : Fragment() {
                 is Success<ResponseBody> -> {
                     // close this page and move ahead in life
                     Log.d(SyncContactListFragment.TAG, "FollowResponse ${it.data}")
-                    (activity as FollowUserRecommendationFragmentListneer).finishRecommendationFlow()
+                    (activity as FollowUserRecommendationFragmentListener).showAddBestiesPage()
 
                 }
                 is Loading -> {
@@ -236,8 +235,7 @@ class FollowUserRecommendationFragment : Fragment() {
             }
     }
 
-    interface FollowUserRecommendationFragmentListneer {
-        fun finishRecommendationFlow()
-
+    interface FollowUserRecommendationFragmentListener {
+        fun showAddBestiesPage()
     }
 }

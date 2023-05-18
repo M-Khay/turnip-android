@@ -50,7 +50,7 @@ class AllCountryListAdapter(
     class CountryViewHolder(
         val view: View,
         val context: Context,
-        private val countrySelectedListener: OnItemClickListener<Country>
+        private val countrySelectedListener: AllCountryListAdapter.OnItemClickListener<Country>
     ) : BaseViewHolder(view) {
         override fun bind(data: Any?) {
             if (data is Country) {

@@ -98,6 +98,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
         MutableLiveData()
     val instituteListResponse: LiveData<StatefulResult<InstitutionListResponse>> get() = _instituteListResponse
 
+
     fun requestOtp(generateOtpRequest: OtpRequest, context: Context) {
         scope.launch(ApiConstant.context) {
             StatefulResponseHandlerWithLiveEvent(_generateOtpResponse) {
@@ -126,6 +127,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     }
 
     fun onboardUser(context: Context) {
+
         val onboardUserRequest = OnboardUserRequest(
             enteredProfileName,
             enteredProfileHandle,
@@ -165,7 +167,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun getInstituteList(context: Context, searchText :String){
+    fun getInstituteList(context: Context, searchText: String) {
         scope.launch(ApiConstant.context) {
             StatefulResponseHandler(_instituteListResponse) {
                 repository.getInstituteList(searchText)
@@ -179,8 +181,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     val clubDetailsUpdateResponse: LiveData<StatefulResult<ClubDetailsResponse>> get() = _clubDetailsUpdateResponse
 
 
-
-    fun updateClubDetails( context: Context,clubId: String) {
+    fun updateClubDetails(context: Context, clubId: String) {
         scope.launch(gg.turnip.streamer.network.remote.ApiConstant.context) {
             try {
                 val data =
@@ -210,6 +211,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
             }
         }
     }
+
     fun uploadProfileImage(context: Context, profilePicUploadUrl: String?, profilePic: File) {
         scope.launch(ApiConstant.context) {
             try {
@@ -247,6 +249,17 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
         }
     }
 
+
+    fun addBesties(context: Context) {
+        scope.launch {
+            StatefulResponseHandler(_logoutResponse) {
+                repository.logoutUser()
+            }.handleResponse(
+                context
+            )
+        }
+    }
+
     fun getTrimmedUserName(userHandleText: String): String? {
         var trimmedUserHandleText = userHandleText
         trimmedUserHandleText =
@@ -272,6 +285,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
         _selectedProfileImage = trimmedProfilePicUrl
     }
 
+
     fun getUserSelectedProfileImage(): String {
         return selectedProfileImage
     }
@@ -295,24 +309,25 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
         _birthdate = try {
             val format = "dd MMM yyyy, hh:mm a"
             SimpleDateFormat(format, Locale.US).parse(b)?.time ?: 0L
-        }catch (exception :java.lang.Exception){
+        } catch (exception: java.lang.Exception) {
             val format = "dd MM yyyy, hh:mm a"
             SimpleDateFormat(format, Locale.US).parse(b)?.time ?: 0L
         }
 
     }
+
     fun setBirthdate(epochBirthdate: Long) {
         _birthdate = epochBirthdate
     }
 
-    fun getBirthdateInDateFormat():Date{
-        val date = Date((_birthdate/ 1000) * 1000L)
+    fun getBirthdateInDateFormat(): Date {
+        val date = Date((_birthdate / 1000) * 1000L)
 //        val birthdate = SimpleDateFormat("dd MMM yyyy HH:mm").format(d)
         return date
     }
 
-    fun getBirthdateInEpochFormat():Long{
-       return birthdate
+    fun getBirthdateInEpochFormat(): Long {
+        return birthdate
     }
 
 
@@ -330,7 +345,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
         return cal.time
     }
 
-    fun getAverageUserDate():Date{
+    fun getAverageUserDate(): Date {
         val cal = Calendar.getInstance()
         cal.time = Date() //current date
         cal.add(Calendar.YEAR, -18)

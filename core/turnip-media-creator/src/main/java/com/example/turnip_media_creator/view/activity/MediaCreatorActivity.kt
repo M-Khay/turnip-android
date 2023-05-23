@@ -30,7 +30,9 @@ import com.esafirm.imagepicker.features.*
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.*
 import com.example.turnip_media_creator.util.MediaUtil
+import com.example.turnip_media_creator.view.AssetUtil
 import com.example.turnip_media_creator.view.AssetUtil.configureOverlay
+import com.example.turnip_media_creator.view.AssetUtil.getOverlayForCustomType
 import com.example.turnip_media_creator.view.SmartStickerForTagging
 import com.example.turnip_media_creator.view.fragment.TurnipCustomStickersFragment
 import com.example.turnip_media_creator.view.getFonts
@@ -47,7 +49,6 @@ import ly.img.android.pesdk.assets.sticker.shapes.StickerPackShapes
 import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.layer.TextGlLayer
 import ly.img.android.pesdk.backend.model.EditorSDKResult
-import ly.img.android.pesdk.backend.model.config.CropAspectAsset
 import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
 import ly.img.android.pesdk.backend.model.config.MultiImageStickerAsset
 import ly.img.android.pesdk.backend.model.state.LoadSettings
@@ -79,7 +80,9 @@ import kotlin.apply
 import kotlin.arrayOf
 import kotlin.let
 
+
 const val ZAPPING_USER ="zapping_user"
+const val OVERLAY_FILTERS ="overlay_filers"
 
 class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
@@ -87,6 +90,8 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     private lateinit var outputDirectory: File
     private lateinit var cameraExecutor: ExecutorService
     private var imagePickerLauncher: ImagePickerLauncher? = null
+
+    private var isCustomOverlayZapBack = false
 
     private var mCameraLensFacingDirection = CameraCharacteristics.LENS_FACING_BACK
 
@@ -532,6 +537,11 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         val zappingUser = intent.getStringExtra(ZAPPING_USER)
         setBoldTextToTextView(AuthPrefsUtil.getPrimaryClubName(),if (zappingUser.isNullOrEmpty()) getString(R.string.user_zapping) else getString(R.string.user_zapping_back,zappingUser),zapper_name)
         Glide.with(baseContext).load(AuthPrefsUtil.getPrimaryClubIcon()).transform(CircleCrop()).into(zapper_profile)
+
+        intent.getStringArrayExtra(OVERLAY_FILTERS)?.let {
+            isCustomOverlayZapBack = true
+            openEditorForCustomOverlay(it[0])
+        }
     }
 
     private fun flipCamera() {
@@ -701,7 +711,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             }
             // send result back to our app activity that started imgly.
             setResult(RESULT_OK, Intent().apply {
-                putExtra(META_INFO, ZapImageInfo(data.resultUri,coverAsset?._id,coverAsset?.attributes?.anonymous,file.path))
+                putExtra(META_INFO, ZapImageInfo(data.resultUri,coverAsset?._id,coverAsset?.attributes?.anonymous,file.path, coverAsset?.attributes?.guessable,coverAsset?.type))
             })
             finish()
 
@@ -711,6 +721,20 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             Log.d(TAG, "onActivityResult: ")
         }
     }
+
+    private fun openEditorForCustomOverlay(type: String) {
+//        val uri = Uri.parse("android.resource://gg.turnip.android/drawable/default_bg_zap")
+//        val stream = contentResolver.openInputStream(uri)
+        val file = getOverlayForCustomType(baseContext,type,ImglyConfigManager.overlays!!)
+        file?.let {
+            val settingsList = createPESDKSettingsList(file.first.toUri())
+            PhotoEditorBuilder(this, CustomPhotoEditorActivity::class.java)
+                .setSettingsList(settingsList)
+                .startActivityForResult(this, PESDK_RESULT_IMAGE_PROCESSED_RESULT)
+            settingsList.release()
+        }
+    }
+
     fun onImageSelected(selectedImageUri: Uri?) {
         Log.d(TAG, "onImageSelected: ")
         if (selectedImageUri == null) {

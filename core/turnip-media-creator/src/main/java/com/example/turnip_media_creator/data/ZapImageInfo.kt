@@ -7,4 +7,4 @@ import kotlinx.android.parcel.Parcelize
 
 @Keep
 @Parcelize
-data class ZapImageInfo(val uri: Uri?, val coverId: String?, val anonymous: Boolean?, val metaDataPath: String) : Parcelable
+data class ZapImageInfo(val uri: Uri?, val coverId: String?, val anonymous: Boolean?, val metaDataPath: String, val guessable: Boolean?, val coverType : String?) : Parcelable

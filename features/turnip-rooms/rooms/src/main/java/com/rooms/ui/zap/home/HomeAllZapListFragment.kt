@@ -162,6 +162,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 adapter?.setZapPageChangeListener(zapPageChangeListener)
                 adapter?.setOnTagClickListener(onTagClickListener)
                 adapter?.setOnLinkClickListener(onLinkClickListener)
+                adapter?.setCTAActionClickListener(zapCTAActionClickListener)
             }
             rvZaps.adapter = adapter
         }

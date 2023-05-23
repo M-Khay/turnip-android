@@ -176,6 +176,10 @@ class TurnipZapBackViewHolder(
         rootView.setOnLinkClickListener(onLinkClickListener)
     }
 
+    override fun setOnZapActionClickListener(listener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>) {
+        //rootview. set click here itself
+    }
+
 
     override fun getZapView(): View {
         return rootView

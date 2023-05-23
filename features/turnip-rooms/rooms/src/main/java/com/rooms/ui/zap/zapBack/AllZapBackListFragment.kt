@@ -13,7 +13,6 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
-import com.example.turnip_media_creator.data.CustomLinkStickerMetaData
 import com.example.turnip_media_creator.data.Profile
 import com.example.turnip_media_creator.data.ProfileSource
 import com.rooms.database.TurnipRoomDatabaseClient
@@ -75,6 +74,7 @@ class AllZapBackListFragment : BaseZapFragment() {
             adapter?.setOpenProfileClickListener(openProfileClickListener)
             adapter?.setOnTagClickListener(onTagClickListener)
             adapter?.setOnLinkClickListener(onLinkClickListener)
+            adapter?.setCTAActionClickListener(zapCTAActionClickListener)
 
         }
 

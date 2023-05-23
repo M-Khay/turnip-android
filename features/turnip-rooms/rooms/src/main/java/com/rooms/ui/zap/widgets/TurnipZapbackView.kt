@@ -86,7 +86,6 @@ class TurnipZapbackView @JvmOverloads constructor(
     )
 
 
-
     override fun getBinding(): TurnipZapBackViewBinding {
         return binding
     }
@@ -1066,6 +1065,5 @@ class TurnipZapbackView @JvmOverloads constructor(
     fun setOnLinkClickListener(onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>) {
         this.onLinkClickListener = onLinkClickListener
     }
-
 
 }

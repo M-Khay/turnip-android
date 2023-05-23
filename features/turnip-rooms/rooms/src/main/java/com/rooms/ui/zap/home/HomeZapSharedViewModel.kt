@@ -171,7 +171,9 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
         workManagerData.putString(CLUB_ID, AuthPrefsUtil.getPrimaryClubId())
         workManagerData.putString(METADATA_FILE_PATH, imageInfo?.metaDataPath)
         workManagerData.putBoolean(UploadZapWorker.ANONYMOUS, imageInfo?.anonymous ?: false)
+        workManagerData.putBoolean(UploadZapWorker.GUESSABLE, imageInfo?.guessable ?: false)
         workManagerData.putString(UploadZapWorker.COVER_ID, imageInfo?.coverId)
+        workManagerData.putString(UploadZapWorker.COVER_TYPE, imageInfo?.coverType)
         if (selectedZapId.isNullOrEmpty()) {
             workManagerData.putString(UploadZapWorker.ARG_WORK_TYPE, "post_zap")
         } else {

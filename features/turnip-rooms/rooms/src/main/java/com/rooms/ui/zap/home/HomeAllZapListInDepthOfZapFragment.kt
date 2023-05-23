@@ -63,6 +63,7 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
             adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
             adapter.setOnZapOptionsClickListener(viewZapOptionsClickListener)
             adapter.setOnZapDepthClickListener(viewZapDepthClickListener)
+            adapter.setCTAActionClickListener(zapCTAActionClickListener)
         }
 
     }

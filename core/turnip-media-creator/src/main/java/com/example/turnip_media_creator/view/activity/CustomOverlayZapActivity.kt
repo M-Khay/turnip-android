@@ -1,0 +1,254 @@
+package com.example.turnip_media_creator.view.activity
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.os.Environment
+import android.os.SystemClock
+import android.util.Log
+import androidx.core.net.toUri
+import androidx.fragment.app.FragmentActivity
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CircleCrop
+import com.example.turnip_media_creator.R
+import com.example.turnip_media_creator.data.CustomZapAsset
+import com.example.turnip_media_creator.data.ImglyConfigManager
+import com.example.turnip_media_creator.data.ZapImageInfo
+import com.example.turnip_media_creator.view.AssetUtil
+import com.example.turnip_media_creator.view.SmartStickerForTagging
+import com.example.turnip_media_creator.view.fragment.TurnipCustomStickersFragment
+import com.example.turnip_media_creator.view.getToolsListCustomOverlayZap
+import com.turnipstyle.UiUtil
+import gg.turnip.analytics.ScreenViewEventsLogger
+import gg.turnip.auth.util.AuthPrefsUtil
+import kotlinx.android.synthetic.main.activity_media_creator.*
+import ly.img.android.pesdk.PhotoEditorSettingsList
+import ly.img.android.pesdk.assets.font.basic.FontPackBasic
+import ly.img.android.pesdk.backend.decoder.ImageSource
+import ly.img.android.pesdk.backend.layer.TextGlLayer
+import ly.img.android.pesdk.backend.model.EditorSDKResult
+import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
+import ly.img.android.pesdk.backend.model.config.MultiImageStickerAsset
+import ly.img.android.pesdk.backend.model.state.LoadSettings
+import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
+import ly.img.android.pesdk.ui.activity.PhotoEditorBuilder
+import ly.img.android.pesdk.ui.model.state.UiConfigMainMenu
+import ly.img.android.pesdk.ui.model.state.UiConfigSticker
+import ly.img.android.pesdk.ui.model.state.UiConfigText
+import ly.img.android.pesdk.ui.panels.item.CustomStickerCategoryItem
+import ly.img.android.pesdk.ui.utils.PermissionRequest
+import ly.img.android.serializer._3.IMGLYFileWriter
+import java.io.File
+import java.io.IOException
+
+class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response {
+
+
+    private lateinit var outputDirectory: File
+
+    private var isCustomOverlayZapBack = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_media_creator)
+        actionBar?.hide()
+        logFeedViewEvent()
+        initView()
+        outputDirectory = getOutputDirectory()
+
+    }
+
+    private fun initView() {
+
+        val zappingUser = intent.getStringExtra(ZAPPING_USER)
+        UiUtil.setBoldTextToTextView(
+            AuthPrefsUtil.getPrimaryClubName(),
+            if (zappingUser.isNullOrEmpty()) getString(R.string.user_zapping) else getString(
+                R.string.user_zapping_back,
+                zappingUser
+            ),
+            zapper_name
+        )
+        Glide.with(baseContext).load(AuthPrefsUtil.getPrimaryClubIcon()).transform(CircleCrop()).into(zapper_profile)
+
+        intent.getStringArrayExtra(OVERLAY_FILTERS)?.let {
+            isCustomOverlayZapBack = true
+            openEditorForCustomOverlay(it[0])
+        }
+    }
+
+    // creates a folder inside internal storage
+    private fun getOutputDirectory(): File {
+        val mediaDir = externalMediaDirs.firstOrNull()?.let {
+            File(it, resources.getString(R.string.app_name)).apply { mkdirs() }
+        }
+        return if (mediaDir != null && mediaDir.exists())
+            mediaDir else filesDir
+    }
+
+
+    // Create a empty new SettingsList and apply the changes on this reference.
+    // If you have included our asset Packs and you want to use our default UI you also need to add them to the UI config,
+    // otherwise they are only available for the backend link serialisation.
+    // See the specific feature sections of our guides if you want to know how to add your own assets.
+    private fun createPESDKSettingsList(selectedImageUri: Uri?): PhotoEditorSettingsList {
+
+        val settings = PhotoEditorSettingsList(true).configure<UiConfigText> {
+            it.setFontList(FontPackBasic.getFontPack())
+        }.configure<PhotoEditorSaveSettings> {
+            it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
+        }.configure<UiConfigMainMenu> {
+            it.setToolList(getToolsListCustomOverlayZap())
+        }.configure<LoadSettings> {
+            it.source = selectedImageUri
+        }
+        configureStickers(settings)
+
+        TextGlLayer.ALLOW_SYSTEM_EMOJI = true
+        //TextGlLayer.BOUNDING_BOX_WIDTH_AUTO_FIT = false
+        return settings
+    }
+
+    var stickers: List<CustomZapAsset>? = null
+
+    var selectedOverlay : CustomZapAsset? = null
+
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, intent: Intent?) {
+
+        super.onActivityResult(requestCode, resultCode, intent)
+
+        if (resultCode == RESULT_OK && requestCode == PESDK_RESULT_IMAGE_PROCESSED_RESULT) {
+            val data = EditorSDKResult(intent!!)
+
+            Log.i("PESDK", "Result image is located here ${data.resultUri}")
+            val file =
+                File(
+                    this.getExternalFilesDir(null),
+                    "${SystemClock.elapsedRealtime()}pesdk_temp.json"
+                )
+
+            data.settingsList.use { settingsList ->
+                try {
+                    if (file.exists()) {
+                        file.delete()
+                    }
+                    file.createNewFile()
+                    IMGLYFileWriter(settingsList).writeJson(file)
+                    val imageMetadata = StringBuilder()
+                    file.forEachLine {
+                        imageMetadata.append(it)
+                    }
+                } catch (e: IOException) {
+                    e.printStackTrace()
+                }
+            }
+            // send result back to our app activity that started imgly.
+            setResult(RESULT_OK, Intent().apply {
+                putExtra(META_INFO, ZapImageInfo(data.resultUri,selectedOverlay?._id,selectedOverlay?.attributes?.anonymous,file.path, selectedOverlay?.attributes?.guessable, coverType = selectedOverlay?.type))
+            })
+            finish()
+
+
+        } else if (resultCode == RESULT_CANCELED && ((requestCode == PESDK_RESULT_IMAGE_PROCESSED_RESULT)|| (requestCode == PESDK_RESULT_IMAGE_CAPTURE_RESULT))) {
+            //finish()
+            Log.d(TAG, "onActivityResult: ")
+        }
+    }
+
+    private fun configureStickers(settings: PhotoEditorSettingsList) {
+
+        settings.configure<UiConfigSticker> {
+
+            it.setStickerLists(
+                CustomStickerCategoryItem(
+                    "turnip_sticker_category",
+                    TurnipCustomStickersFragment::class.java,
+                    "Turnip Custom Stickers",
+                    ImageSource.create(R.drawable.sticker_icon)
+                ),
+            )
+
+            // Add the asset for our custom smart sticker to the AssetConfig
+            settings.config.addAsset(
+                MultiImageStickerAsset(
+                    id = "imgly_smart_sticker_custom_text", stickerAssets = arrayListOf(
+                        ImageStickerAsset(
+                            "imgly_smart_sticker_custom_text_0",
+                            ImageSource.create(SmartStickerForTagging::class.java)
+                        ),
+                    )
+                )
+            )
+
+        }
+
+    }
+
+    private fun openEditorForCustomOverlay(type: String) {
+//        val uri = Uri.parse("android.resource://gg.turnip.android/drawable/default_bg_zap")
+//        val stream = contentResolver.openInputStream(uri)
+        val selectedOverlayPair =
+            AssetUtil.getOverlayForCustomType(baseContext, type, ImglyConfigManager.overlays!!)
+        selectedOverlay = selectedOverlayPair?.second
+        selectedOverlayPair?.first?.let {
+            val settingsList = createPESDKSettingsList(it.toUri())
+            PhotoEditorBuilder(this)
+                .setSettingsList(settingsList)
+                .startActivityForResult(this, PESDK_RESULT_IMAGE_PROCESSED_RESULT)
+            settingsList.release()
+        }
+    }
+
+    var pageViewTimeStamp : Long? = null
+
+    private fun logFeedViewEvent() {
+        pageViewTimeStamp = System.currentTimeMillis()
+        ScreenViewEventsLogger(baseContext).trackPageViewEvent(
+            pageType = "creation_page", AuthPrefsUtil.getPrimaryClubId(), AuthPrefsUtil.getUserId()
+        )
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        pageViewTimeStamp?.let {
+            ScreenViewEventsLogger(baseContext).trackPageViewDuration(
+                eventName = "view_creation_page",
+                startTime = pageViewTimeStamp,
+                AuthPrefsUtil.getPrimaryClubId(),
+                AuthPrefsUtil.getUserId()
+            )
+        }
+    }
+
+    companion object {
+        const val TAG = "MediaCreatorActivity"
+        const val PESDK_RESULT_IMAGE_CAPTURE_RESULT = 1
+        const val PESDK_RESULT_IMAGE_PROCESSED_RESULT = 2
+        const val META_INFO = "meta_info"
+    }
+
+    override fun onBackPressed() {
+        Log.d(TAG, "onBackPressed: ")
+        super.onBackPressed()
+        setResult(RESULT_CANCELED)
+        finish()
+    }
+
+    // Important permission request for Android 6.0 and above, don't forget to add this!
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<String>,
+        grantResults: IntArray
+    ) {
+        PermissionRequest.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
+
+    override fun permissionGranted() {}
+
+    override fun permissionDenied() {
+        /* TODO: The Permission was rejected by the user. The Editor was not opened,
+         * Show a hint to the user and try again. */
+    }
+}

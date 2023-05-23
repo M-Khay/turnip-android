@@ -113,6 +113,11 @@ class ParentZapViewHolder(
         rootView.setOnLinkClickListener(onLinkClickListener)
     }
 
+    override fun setOnZapActionClickListener(listener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>) {
+        rootView.getBinding().zapLevelCta.setOnClickListener{
+            listener.onItemClick(it,positionInView,rootView.parentZapDetails as ZapDetails)
+        }
+    }
 
     override fun getZapView(): View {
         return rootView

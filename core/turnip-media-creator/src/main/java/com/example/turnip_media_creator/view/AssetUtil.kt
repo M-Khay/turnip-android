@@ -3,6 +3,7 @@ package com.example.turnip_media_creator.view
 import android.content.Context
 import android.net.Uri
 import android.os.Environment
+import androidx.core.net.toUri
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.view.customTool.MentionToolPanel
@@ -64,6 +65,20 @@ object AssetUtil {
         settings.configure<UiConfigOverlay> {
             it.setOverlayList(staticOverlays)
         }
+    }
+
+    fun getOverlayForCustomType(context: Context, type: String, overlays: List<CustomZapAsset>): Pair<File, CustomZapAsset>? {
+        val files = getAllOverlaysDownloaded(context)
+        overlays.forEach { asset ->
+            if (asset.type == type) {
+                files?.let { allFiles ->
+                        allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
+                            return Pair(file,asset)
+                        }
+                }
+            }
+        }
+        return null
     }
 
     fun getZapImageDownloadDirectory(appContext: Context) =
@@ -194,6 +209,16 @@ fun getFilterPackWithoutFolders(): DataSourceIdItemList<AbstractIdItem> {
         )
     )
     return filterList
+}
+
+fun getToolsListCustomOverlayZap() : ArrayList<ToolItem> {
+    return arrayListOf(
+        ToolItem(
+            MentionToolPanel.initAndGetToolId(),
+            "Tag Friends",
+            ImageSource.create(R.drawable.ic_zap_mention)
+        )
+    )
 }
 
 fun getToolsList(): ArrayList<ToolItem> {

@@ -21,6 +21,7 @@ import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.reaction.CustomZapReactionsResponse
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.worker.ImageAssetDownloadWorker
 import com.rooms.worker.ZapReactionDownloadWorker
@@ -175,7 +176,7 @@ open class BaseZapFragment : BaseNavFragment() {
         }
     }
 
-    fun launchZapMediaCreator(userZapping : String?) {
+    fun launchZapMediaCreator(userZapping: String?, allowedZapBackCoverTypes: Array<String>? = null) {
         if (isAdded && isMediaPermissionGranted()) {
             logAddZapClick()
             TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)
@@ -184,7 +185,8 @@ open class BaseZapFragment : BaseNavFragment() {
                     stickers ?: emptyList(),
                     overlays ?: emptyList(),
                     requireActivity(),
-                    userZapping
+                    userZapping,
+                    allowedZapBackCoverTypes
                 )
         }
     }
@@ -248,6 +250,14 @@ open class BaseZapFragment : BaseNavFragment() {
 
     open fun reloadFeedOnReaction(reactions: MutableList<ZapReactionItem>) {
         Log.d(TAG, "reloadFeedOnReaction: ")
+    }
+
+
+    val zapCTAActionClickListener = object : OnItemClickListener<ZapDetails> {
+        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+            selectedZapId = data._id
+            launchZapMediaCreator(data.userUsername,data.allowedZapBackCoverTypes)
+        }
     }
 
     companion object {

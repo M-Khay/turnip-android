@@ -55,7 +55,7 @@ class TurnipParentZapView @JvmOverloads constructor(
 ) : TurnipZapBaseView(context, attrs, defStyle) {
 
     private val binding: TpParentZapViewBinding
-    private var parentZapDetails: ParentZapDetails? = null
+    var parentZapDetails: ParentZapDetails? = null
     private var originalZapVideoPlayer: SimpleExoPlayer? = null
     private var zapReactionClickListener: OnItemClickListener<String>? = null
 
@@ -277,6 +277,9 @@ class TurnipParentZapView @JvmOverloads constructor(
 //            binding.mediaContainer.visibility = View.GONE
             binding.zapBack.visibility = View.GONE
         } else {
+            if (zapDetails.guessable == true) {
+                 binding.zapLevelCta.visibility = VISIBLE
+            }
             binding.zapBackCount.visibility = View.GONE
             binding.zapBack.visibility = View.VISIBLE
             binding.deletedZapView.visibility = View.GONE

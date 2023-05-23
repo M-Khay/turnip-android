@@ -99,6 +99,8 @@ open class AllZapListFragment : BaseZapFragment() {
             zapListAdapter?.setOnLinkClickListener(onLinkClickListener)
             zapListAdapter?.setOpenProfileClickListener(openProfileClickListener)
             zapListAdapter?.setZapPageChangeListener(zapPageChangeListener)
+            zapListAdapter?.setCTAActionClickListener(zapCTAActionClickListener)
+
 
         }
 

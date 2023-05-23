@@ -50,7 +50,9 @@ class UploadZapWorker(
         const val POST_ZAP_BACK = "post_zap_back"
         const val METADATA_FILE_PATH = "metadata_file_path"
         const val ANONYMOUS = "anonymous"
+        const val GUESSABLE = "guessable"
         const val COVER_ID = "coverId"
+        const val COVER_TYPE = "coverType"
     }
 
     private var baseMetaDataFinal: BaseMetadataFinal? = null
@@ -61,7 +63,9 @@ class UploadZapWorker(
     var workType: String? = null
     var contentType: String? = null
     var isAnonymous : Boolean = false
+    var isGuessable : Boolean = false
     var coverId : String? = null
+    var coverType : String? = null
     var fileUri: String? = null
     var metadataFilePath: String? = null
     var zapId: String? = null
@@ -100,7 +104,9 @@ class UploadZapWorker(
         workType = inputData.getString(ARG_WORK_TYPE)
         contentType = inputData.getString(CONTENT_TYPE)
         coverId = inputData.getString(COVER_ID)
+        coverType = inputData.getString(COVER_TYPE)
         isAnonymous = inputData.getBoolean(ANONYMOUS,false)
+        isGuessable = inputData.getBoolean(GUESSABLE,false)
         metadataFilePath = inputData.getString(METADATA_FILE_PATH)
         notificationBuilder.setContentTitle("Uploading Zap")
         val notification = notificationBuilder.build()
@@ -361,7 +367,9 @@ class UploadZapWorker(
                                 taggedProfiles = taggedProfiles,
                                 taggedLinks = taggedLinks,
                                 coverId = coverId,
-                                anonymous = isAnonymous
+                                anonymous = isAnonymous,
+                                guessable = isGuessable,
+                                coverType = coverType
                             )
                         ), appContext
                     )
@@ -376,8 +384,8 @@ class UploadZapWorker(
                                 taggedProfiles = taggedProfiles,
                                 taggedLinks = taggedLinks,
                                 coverId = coverId,
-                                anonymous = isAnonymous
-
+                                anonymous = isAnonymous,
+                                guessable = isGuessable
                             )
                         ), appContext
                     )

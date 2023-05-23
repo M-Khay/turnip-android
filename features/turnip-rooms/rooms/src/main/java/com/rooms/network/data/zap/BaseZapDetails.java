@@ -23,4 +23,6 @@ public class BaseZapDetails {
     @Nullable public String[] allowedZapBackCoverTypes;
     @NonNull public Boolean viewable=false;
     @Nullable public Metadata metadata;
+
+    @Nullable public CTADetails ctaDetails;
 }

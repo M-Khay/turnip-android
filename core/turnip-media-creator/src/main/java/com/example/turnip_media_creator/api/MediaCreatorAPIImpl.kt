@@ -21,7 +21,7 @@ class MediaCreatorAPIImpl : MediaCreatorAPI {
         allowedZapCovers: Array<String>?
     ) {
 
-        val intent = if (allowedZapCovers == null) Intent(context,MediaCreatorActivity::class.java) else Intent(context,CustomOverlayZapActivity::class.java)
+        val intent = if (allowedZapCovers.isNullOrEmpty()) Intent(context,MediaCreatorActivity::class.java) else Intent(context,CustomOverlayZapActivity::class.java)
         zappingUserName?.let {
             intent.putExtra(ZAPPING_USER, it)
         }

@@ -167,14 +167,16 @@
             android:orientation="horizontal">
             
             <ImageView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:src="@drawable/guess_who_zapped"/>
+                android:id="@+id/cta_image"
+                android:layout_width="@dimen/twenty_four_dp"
+                android:layout_height="@dimen/twenty_four_dp"
+                android:scaleType="fitXY"
+                />
 
             <TextView
+                android:id="@+id/cta_text"
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
-                android:text="@string/guess_who_zapped"
                 android:gravity="center"
                 style="@style/Rubik14spWhiteNormal"
                 android:textFontWeight="500"

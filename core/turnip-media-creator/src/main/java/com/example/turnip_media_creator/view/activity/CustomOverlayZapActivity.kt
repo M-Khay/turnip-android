@@ -151,7 +151,7 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
 
 
         } else if (resultCode == RESULT_CANCELED && ((requestCode == PESDK_RESULT_IMAGE_PROCESSED_RESULT)|| (requestCode == PESDK_RESULT_IMAGE_CAPTURE_RESULT))) {
-            //finish()
+            finish()
             Log.d(TAG, "onActivityResult: ")
         }
     }

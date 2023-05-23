@@ -4,12 +4,12 @@ import android.animation.Animator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
-import androidx.core.view.forEach
 import androidx.databinding.DataBindingUtil
 import com.bumptech.glide.Glide
 import com.bumptech.glide.Priority
@@ -30,23 +30,20 @@ import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.ZapContentType
-import com.rooms.util.ClubCommonUtil
+import com.rooms.util.AudioRoomCommonUtils.dpToPixel
 import com.rooms.util.ClubCommonUtil.setZapDisplayName
 import com.rooms.util.DateTimeUtil
-import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
-import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import com.rooms.util.ZapReactionUtil
 import gg.turnip.auth.util.AuthPrefsUtil
-import gg.turnip.crash_reporting.TurnipCrashReportingApi
-import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.streamer.network.remote.ResponseHandler
+import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
+import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import jp.wasabeef.glide.transformations.BlurTransformation
-import kotlinx.android.synthetic.main.tp_parent_zap_view.view.deleteZapContainer
+import kotlinx.android.synthetic.main.tp_parent_zap_view.view.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 import kotlin.coroutines.CoroutineContext
+
 
 class TurnipParentZapView @JvmOverloads constructor(
     context: Context,
@@ -277,9 +274,21 @@ class TurnipParentZapView @JvmOverloads constructor(
 //            binding.mediaContainer.visibility = View.GONE
             binding.zapBack.visibility = View.GONE
         } else {
-            if (zapDetails.guessable == true) {
-                 binding.zapLevelCta.visibility = VISIBLE
+            if (zapDetails.ctaDetails != null && zapDetails.ctaDetails?.textColor != null) {
+                zapDetails.ctaDetails?.let {
+                    binding.zapLevelCta.visibility = VISIBLE
+                    Glide.with(context).load(it.iconUrl).into(binding.ctaImage)
+                    binding.ctaText.text = it.text
+                    binding.ctaText.setTextColor(Color.parseColor(it.textColor))
+                    val shape = GradientDrawable()
+                    shape.cornerRadius = dpToPixel(24,context).toFloat()
+                    shape.setColor(Color.parseColor(it.backgroundColor))
+                    binding.zapLevelCta.background = shape
+                }
+            } else {
+                binding.zapLevelCta.visibility = View.GONE
             }
+
             binding.zapBackCount.visibility = View.GONE
             binding.zapBack.visibility = View.VISIBLE
             binding.deletedZapView.visibility = View.GONE

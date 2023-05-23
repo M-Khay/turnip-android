@@ -65,7 +65,7 @@ class TurnipZapBackViewHolder(
         positionInView = position
         val currentPosition = rootView.getBinding().zapBackViewPager.currentItem
         if (currentPosition == 0) {
-            updateActionCTA(zapBackDetails,rootView.context,rootView.getBinding())
+            rootView.updateActionCTA(zapBackDetails,rootView.context)
         } else {
 //            zapBackDetails.parents?.get(currentPosition-1)?.let {
 //                updateActionCTA(it,rootView.context,rootView.getBinding())
@@ -150,7 +150,7 @@ class TurnipZapBackViewHolder(
                     }
                     emojiReactionListView?.setReactionList(zapBackDetails?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
                     rootView.setZapViewableView(zapBackDetails?.viewable == true)
-                    zapBackDetails?.let { updateActionCTA(it,rootView.context,rootView.getBinding()) }
+                    zapBackDetails?.let { rootView.updateActionCTA(it,rootView.context) }
                 } else if (zapBackDetails?.parents != null && (position <= (zapBackDetails!!.parents?.size
                         ?: 0))
                 ) {
@@ -159,7 +159,7 @@ class TurnipZapBackViewHolder(
 
                     zapBackDetails?.parents?.get(finalPosition)?.let {
                         pageChangeClickListener?.onZapFocusChanged(positionInView,position,it,rootView.pagerAdapter!!.count)
-                        updateActionCTA(it,rootView.context,rootView.getBinding())
+                        rootView.updateActionCTA(it,rootView.context)
                     }
                     emojiReactionListView?.setReactionList(zapBackDetails?.parents?.get(finalPosition)?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
                     rootView.setZapViewableView(
@@ -177,23 +177,6 @@ class TurnipZapBackViewHolder(
             }
 
         })
-    }
-
-    fun updateActionCTA(zapDetails : ZapDetails, context : Context, binding: TurnipZapBackViewBinding) {
-        if (zapDetails.ctaDetails != null && zapDetails.ctaDetails?.textColor != null) {
-            zapDetails.ctaDetails?.let {
-                binding.zapLevelCta.visibility = FrameLayout.VISIBLE
-                Glide.with(context).load(it.iconUrl).into(binding.ctaImage)
-                binding.ctaText.text = it.text
-                binding.ctaText.setTextColor(Color.parseColor(it.textColor))
-                val shape = GradientDrawable()
-                shape.cornerRadius = AudioRoomCommonUtils.dpToPixel(24, context).toFloat()
-                shape.setColor(Color.parseColor(it.backgroundColor))
-                binding.zapLevelCta.background = shape
-            }
-        } else {
-            binding.zapLevelCta.visibility = View.GONE
-        }
     }
 
     override fun closeAllOpenFloatingViews() {

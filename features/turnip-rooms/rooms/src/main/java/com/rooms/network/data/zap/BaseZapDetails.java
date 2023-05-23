@@ -20,7 +20,6 @@ public class BaseZapDetails {
     @Nullable public Boolean anonymous;
     @Nullable public Boolean guessable;
     @Nullable public Boolean guessedCorrectly;
-    @Nullable public String[] allowedZapBackCoverTypes;
     @NonNull public Boolean viewable=false;
     @Nullable public Metadata metadata;
 

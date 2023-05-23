@@ -12,6 +12,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.annotation.ColorInt
 import androidx.databinding.DataBindingUtil
@@ -146,6 +147,23 @@ class TurnipZapbackView @JvmOverloads constructor(
 
     }
 
+    fun updateActionCTA(zapDetails : ZapDetails, context : Context) {
+        if (zapDetails.ctaDetails != null && zapDetails.ctaDetails?.textColor != null) {
+            zapDetails.ctaDetails?.let {
+                binding.zapLevelCta.visibility = VISIBLE
+                Glide.with(context).load(it.iconUrl).into(binding.ctaImage)
+                binding.ctaText.text = it.text
+                binding.ctaText.setTextColor(Color.parseColor(it.textColor))
+                val shape = GradientDrawable()
+                shape.cornerRadius = AudioRoomCommonUtils.dpToPixel(24, context).toFloat()
+                shape.setColor(Color.parseColor(it.backgroundColor))
+                binding.zapLevelCta.background = shape
+            }
+        } else {
+            binding.zapLevelCta.visibility = View.GONE
+        }
+    }
+
     private fun drawZapBackCarouselView(zapBackDetails: ZapBackDetails) {
         pagerAdapter =
             MyFragmentPagerAdapter(
@@ -171,6 +189,8 @@ class TurnipZapbackView @JvmOverloads constructor(
             .pagerMargin(resources.getDimensionPixelSize(R.dimen.overlap_pager_margin).toFloat())
             .spaceSize(0f)
             .build()
+
+        updateActionCTA(zapBackDetails,context)
 
     }
 

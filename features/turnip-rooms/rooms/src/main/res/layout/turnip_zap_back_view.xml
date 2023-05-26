@@ -36,7 +36,6 @@
             android:layout_height="@dimen/forty_dp"
             android:background="@drawable/background_rounded_corner_24dp_purple"
             app:layout_constraintTop_toBottomOf="@id/zapBackViewPager"
-            android:layout_marginTop="@dimen/eight_dp"
             android:gravity="center"
             android:visibility="gone"
             android:orientation="horizontal">
@@ -53,7 +52,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
                 android:gravity="center"
-                style="@style/Rubik14spWhiteNormal"
+                style="@style/RubikMedium14spWhite"
                 android:textFontWeight="500"
                 android:layout_marginStart="@dimen/six_dp"/>
 

@@ -176,18 +176,24 @@ open class BaseZapFragment : BaseNavFragment() {
         }
     }
 
+    var launchMediaParams : Pair<String?,Array<String>?>? = null
+
     fun launchZapMediaCreator(userZapping: String?, allowedZapBackCoverTypes: Array<String>? = null) {
-        if (isAdded && isMediaPermissionGranted()) {
-            logAddZapClick()
-            TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)
-                ?.launchZapMediaCreator(
-                    intentLauncher,
-                    stickers ?: emptyList(),
-                    overlays ?: emptyList(),
-                    requireActivity(),
-                    userZapping,
-                    allowedZapBackCoverTypes
-                )
+        launchMediaParams = Pair(userZapping,allowedZapBackCoverTypes)
+        if (isMediaPermissionGranted()) {
+            launchMediaParams = null
+            if (isAdded) {
+                logAddZapClick()
+                TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)
+                    ?.launchZapMediaCreator(
+                        intentLauncher,
+                        stickers ?: emptyList(),
+                        overlays ?: emptyList(),
+                        requireActivity(),
+                        userZapping,
+                        allowedZapBackCoverTypes
+                    )
+            }
         }
     }
 
@@ -239,8 +245,8 @@ open class BaseZapFragment : BaseNavFragment() {
                 launchMediaCreator = false
             }
         }
-        if (launchMediaCreator) {
-            launchZapMediaCreator(null)
+        if (launchMediaCreator && launchMediaParams != null) {
+            launchZapMediaCreator(launchMediaParams!!.first, launchMediaParams!!.second)
         }
     }
 

@@ -40,6 +40,8 @@ class InAppNotificationsAdapter(val context: Context, var list : MutableList<Not
             FollowNotificationViewHolder(LayoutInflater.from(context).inflate(R.layout.item_follow_notification,parent,false), context,itemClickListener)
         } else if (viewType == NotificationItemType.FOLLOW_REQUEST.type) {
             FollowNotificationViewHolder(LayoutInflater.from(context).inflate(R.layout.item_follow_notification,parent,false), context,itemClickListener)
+        } else if (viewType == NotificationItemType.ZAP_GUESS_RESULT.type) {
+            ZapNotificationViewHolder(LayoutInflater.from(context).inflate(R.layout.item_inapp_guess_result,parent,false), context,itemClickListener)
         } else {
             ZapNotificationViewHolder(LayoutInflater.from(context).inflate(R.layout.item_inapp_notification,parent,false), context, itemClickListener)
         }
@@ -52,18 +54,6 @@ class InAppNotificationsAdapter(val context: Context, var list : MutableList<Not
 
     override fun getItemViewType(position: Int): Int {
         return list[position].itemType.type
-    }
-
-    fun onListUpdated(data: List<InAppNotificationItem>) {
-        data.forEach { item ->
-            if (item.type == NotificationType.FOLLOW.type || item.type == NotificationType.FOLLOW_REQUEST.type) {
-                val index = list.indexOfFirst { item.id == (it.data as? InAppNotificationItem)?.id}
-                if (index > -1) {
-                    list[index].data = item
-                    notifyItemChanged(index)
-                }
-            }
-        }
     }
 
     fun onListFetched(data: MutableList<NotificationListItem>) {
@@ -113,7 +103,8 @@ enum class NotificationItemType(val type : Int){
     FOLLOW_ITEM(1),
     ZAP_ITEM(2),
     FOLLOW_REQUEST_GROUP(3),
-    FOLLOW_REQUEST(4)
+    FOLLOW_REQUEST(4),
+    ZAP_GUESS_RESULT(5)
 }
 
 abstract class BaseNotificationViewHolder(itemView: View, var context: Context) : BaseViewHolder(itemView) {
@@ -233,6 +224,17 @@ class ZapNotificationViewHolder(
 
             itemView.findViewById<View>(R.id.profile_image_container).setOnClickListener {
                     itemClickListener.openProfile(data.profileList[0].profileId, data.anonymous)
+            }
+
+            if (data.guessedCorrectly == false && data.parentZapId != null)
+            itemView.findViewById<TextView>(R.id.retry_button)?.let {
+                it.visibility = View.VISIBLE
+                it.setOnClickListener {
+                    data.zapId?.let {zapId->
+                        itemClickListener.openZap(zapId)
+                    }
+
+                }
             }
         }
     }
@@ -384,6 +386,7 @@ interface OnNotificationClickListener {
     fun deleteFollowRequest(profileId: String)
     fun launchFollowRequestPage()
     fun unFollowUser(profileId: String, profilePic: String, needConfirmation : Boolean)
+
 }
 
 const val TAG = "InAppAdapter"

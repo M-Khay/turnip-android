@@ -53,7 +53,7 @@ class CustomPhotoEditorActivity : PhotoEditorActivity() {
 
     }
 
-    private fun removeAddTextView() {
+    fun removeAddTextView() {
         try {
             findViewById<View>(R.id.container_view).isClickable = false
             supportFragmentManager.beginTransaction().remove(fragment as AddTextDialog).commit()

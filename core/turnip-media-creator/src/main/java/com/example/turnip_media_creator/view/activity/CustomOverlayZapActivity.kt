@@ -15,8 +15,6 @@ import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
 import com.example.turnip_media_creator.data.ZapImageInfo
 import com.example.turnip_media_creator.view.AssetUtil
-import com.example.turnip_media_creator.view.SmartStickerForTagging
-import com.example.turnip_media_creator.view.fragment.TurnipCustomStickersFragment
 import com.example.turnip_media_creator.view.getToolsListCustomOverlayZap
 import com.turnipstyle.UiUtil
 import gg.turnip.analytics.ScreenViewEventsLogger
@@ -24,21 +22,14 @@ import gg.turnip.auth.util.AuthPrefsUtil
 import kotlinx.android.synthetic.main.activity_media_creator.*
 import ly.img.android.pesdk.PhotoEditorSettingsList
 import ly.img.android.pesdk.assets.font.basic.FontPackBasic
-import ly.img.android.pesdk.assets.sticker.emoticons.StickerPackEmoticons
-import ly.img.android.pesdk.assets.sticker.shapes.StickerPackShapes
-import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.layer.TextGlLayer
 import ly.img.android.pesdk.backend.model.EditorSDKResult
-import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
-import ly.img.android.pesdk.backend.model.config.MultiImageStickerAsset
 import ly.img.android.pesdk.backend.model.state.LoadSettings
 import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
 import ly.img.android.pesdk.ui.activity.PhotoEditorBuilder
 import ly.img.android.pesdk.ui.model.state.UiConfigMainMenu
 import ly.img.android.pesdk.ui.model.state.UiConfigSticker
 import ly.img.android.pesdk.ui.model.state.UiConfigText
-import ly.img.android.pesdk.ui.panels.StickerOptionToolPanel
-import ly.img.android.pesdk.ui.panels.item.CustomStickerCategoryItem
 import ly.img.android.pesdk.ui.utils.PermissionRequest
 import ly.img.android.serializer._3.IMGLYFileWriter
 import java.io.File
@@ -49,7 +40,6 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
 
     private lateinit var outputDirectory: File
 
-    private var isCustomOverlayZapBack = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,7 +65,6 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
         Glide.with(baseContext).load(AuthPrefsUtil.getPrimaryClubIcon()).transform(CircleCrop()).into(zapper_profile)
 
         intent.getStringArrayExtra(OVERLAY_FILTERS)?.let {
-            isCustomOverlayZapBack = true
             openEditorForCustomOverlay(it[0])
         }
     }
@@ -96,7 +85,8 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
     // See the specific feature sections of our guides if you want to know how to add your own assets.
     private fun createPESDKSettingsList(selectedImageUri: Uri?): PhotoEditorSettingsList {
 
-        val settings = PhotoEditorSettingsList(true).configure<UiConfigText> {
+        val settings = PhotoEditorSettingsList(true)
+            .configure<UiConfigText> {
             it.setFontList(FontPackBasic.getFontPack())
         }.configure<PhotoEditorSaveSettings> {
             it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
@@ -105,8 +95,8 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
         }.configure<LoadSettings> {
             it.source = selectedImageUri
         }
-        configureStickers(settings)
 
+        //configureStickers(settings)
         TextGlLayer.ALLOW_SYSTEM_EMOJI = true
         //TextGlLayer.BOUNDING_BOX_WIDTH_AUTO_FIT = false
         return settings
@@ -151,8 +141,6 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
                 putExtra(META_INFO, ZapImageInfo(data.resultUri,selectedOverlay?._id,selectedOverlay?.attributes?.anonymous,file.path, selectedOverlay?.attributes?.guessable, coverType = selectedOverlay?.type))
             })
             finish()
-
-
         } else if (resultCode == RESULT_CANCELED && ((requestCode == PESDK_RESULT_IMAGE_PROCESSED_RESULT)|| (requestCode == PESDK_RESULT_IMAGE_CAPTURE_RESULT))) {
             finish()
             Log.d(TAG, "onActivityResult: ")
@@ -162,32 +150,8 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
     private fun configureStickers(settings: PhotoEditorSettingsList) {
 
         settings.configure<UiConfigSticker> {
-
-            it.setStickerLists(
-                CustomStickerCategoryItem(
-                    "turnip_sticker_category",
-                    TurnipCustomStickersFragment::class.java,
-                    "Turnip Custom Stickers",
-                    ImageSource.create(R.drawable.sticker_icon)
-                ),
-            )
-
-            // Add the asset for our custom smart sticker to the AssetConfig
-            settings.config.addAsset(
-                MultiImageStickerAsset(
-                    id = "imgly_smart_sticker_custom_text", stickerAssets = arrayListOf(
-                        ImageStickerAsset(
-                            "imgly_smart_sticker_custom_text_0",
-                            ImageSource.create(SmartStickerForTagging::class.java)
-                        ),
-                    )
-                )
-            )
-
             it.optionList.clear()
-
         }
-
     }
 
     private fun openEditorForCustomOverlay(type: String) {
@@ -198,7 +162,7 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
         selectedOverlay = selectedOverlayPair?.second
         selectedOverlayPair?.first?.let {
             val settingsList = createPESDKSettingsList(it.toUri())
-            PhotoEditorBuilder(this)
+            PhotoEditorBuilder(this, CustomPhotoEditorActivity::class.java)
                 .setSettingsList(settingsList)
                 .startActivityForResult(this, PESDK_RESULT_IMAGE_PROCESSED_RESULT)
             settingsList.release()

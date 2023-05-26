@@ -22,7 +22,10 @@ data class InAppNotificationItem(
     val roomId: String?,
     val zapId: String?,
     val chatMessageId: String?,
-    val anonymous : Boolean?
+    val anonymous : Boolean?,
+    val coverType : String?,
+    val guessedCorrectly : Boolean?,
+    val parentZapId : String?
 )
 
 @Keep

@@ -570,13 +570,9 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     // See the specific feature sections of our guides if you want to know how to add your own assets.
     private fun createPESDKSettingsList(selectedImageUri: Uri?): PhotoEditorSettingsList {
 
-        val settings = PhotoEditorSettingsList(true).configure<UiConfigText> {
+        val settings = PhotoEditorSettingsList(true)
+            .configure<UiConfigText> {
             it.setFontList(FontPackBasic.getFontPack())
-        }.configure<UiConfigSticker> {
-            it.setStickerLists(
-                StickerPackEmoticons.getStickerCategory(),
-                StickerPackShapes.getStickerCategory()
-            )
         }.configure<UiConfigText> {
             it.setFontList(getFonts())
         }.configure<PhotoEditorSaveSettings> {

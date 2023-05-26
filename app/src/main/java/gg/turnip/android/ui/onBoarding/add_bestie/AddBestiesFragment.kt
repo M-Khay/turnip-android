@@ -177,7 +177,7 @@ class AddBestiesFragment : Fragment() {
         var numberedDigitList = mutableListOf<BestiesContact>()
 
         contacts.forEachIndexed { index, contact ->
-            if (contact.hasPhoneNumber == true &&
+            if (contact.hasPhoneNumber == true && contact.phoneList().isNotEmpty() &&
                 contact.displayNamePrimary.equals(contact.phoneList()[0].number).not()
             ) {
                 val contact = BestiesContact(

@@ -261,8 +261,11 @@ open class BaseZapFragment : BaseNavFragment() {
 
     val zapCTAActionClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            selectedZapId = data.parentZapDetails?._id
-            launchZapMediaCreator(data.userUsername,data.ctaDetails!!.allowedZapBackCoverTypes)
+            data.ctaDetails?.let {
+                selectedZapId = it.zapBackParentId
+                launchZapMediaCreator(data.userUsername,it.allowedZapBackCoverTypes)
+
+            }
         }
     }
 

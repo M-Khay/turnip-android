@@ -1,11 +1,14 @@
 package com.example.turnip_media_creator.view.activity
 
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.os.SystemClock
 import android.util.Log
+import android.widget.Toast
 import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
 import com.bumptech.glide.Glide
@@ -14,6 +17,7 @@ import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
 import com.example.turnip_media_creator.data.ZapImageInfo
+import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.AssetUtil
 import com.example.turnip_media_creator.view.getToolsListCustomOverlayZap
 import com.turnipstyle.UiUtil
@@ -161,13 +165,46 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
             AssetUtil.getOverlayForCustomType(baseContext, type, ImglyConfigManager.overlays!!)
         selectedOverlay = selectedOverlayPair?.second
         selectedOverlayPair?.first?.let {
-            val settingsList = createPESDKSettingsList(it.toUri())
-            PhotoEditorBuilder(this, CustomPhotoEditorActivity::class.java)
-                .setSettingsList(settingsList)
-                .startActivityForResult(this, PESDK_RESULT_IMAGE_PROCESSED_RESULT)
-            settingsList.release()
+            onImageSelected(it.toUri())
         }
     }
+
+    private fun onImageSelected(selectedImageUri: Uri?) {
+        Log.d(MediaCreatorActivity.TAG, "onImageSelected: ")
+        if (selectedImageUri == null) {
+            Toast.makeText(this,getString(R.string.error), Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val originalBitmap: Bitmap = getBitmapFromUri(selectedImageUri)
+        val originalBitmapRotationRestored =
+            MediaUtil.rotateImageIfRequired(this, originalBitmap, selectedImageUri)
+        val scaledBitmap = MediaUtil.scaleImageWhilePreservingAspectRatio(
+            originalBitmapRotationRestored,
+            768,
+            1024,
+            this
+        )
+        val scaledFile = MediaUtil.bitmapToFile(scaledBitmap!!, this)
+
+        Log.d(MediaCreatorActivity.TAG, "onImageSelected: 2")
+        // Start imgly photo editor sdk.
+        val settingsList = createPESDKSettingsList(scaledFile?.toUri())
+        PhotoEditorBuilder(this, CustomPhotoEditorActivity::class.java)
+            .setSettingsList(settingsList)
+            .startActivityForResult(this, PESDK_RESULT_IMAGE_PROCESSED_RESULT)
+        settingsList.release()
+    }
+
+    @Throws(IOException::class)
+    fun getBitmapFromUri(uri: Uri): Bitmap {
+        val parcelFileDescriptor = this.getContentResolver().openFileDescriptor(uri, "r")
+        val fileDescriptor = parcelFileDescriptor?.getFileDescriptor()
+        val image = BitmapFactory.decodeFileDescriptor(fileDescriptor)
+        parcelFileDescriptor?.close()
+        return image
+    }
+
 
     var pageViewTimeStamp : Long? = null
 

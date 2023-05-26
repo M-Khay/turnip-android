@@ -615,7 +615,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     private fun configureStickers(settings: PhotoEditorSettingsList) {
 
         settings.configure<UiConfigSticker> {
-
             it.setStickerLists(
                 CustomStickerCategoryItem(
                     "turnip_sticker_category",

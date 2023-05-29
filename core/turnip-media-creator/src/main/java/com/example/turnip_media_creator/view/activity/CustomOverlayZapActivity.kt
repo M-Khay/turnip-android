@@ -20,7 +20,6 @@ import com.example.turnip_media_creator.data.ZapImageInfo
 import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.AssetUtil
 import com.example.turnip_media_creator.view.getToolsListCustomOverlayZap
-import com.google.gson.Gson
 import com.turnipstyle.UiUtil
 import gg.turnip.analytics.ScreenViewEventsLogger
 import gg.turnip.auth.util.AuthPrefsUtil
@@ -94,20 +93,36 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
     // If you have included our asset Packs and you want to use our default UI you also need to add them to the UI config,
     // otherwise they are only available for the backend link serialisation.
     // See the specific feature sections of our guides if you want to know how to add your own assets.
-    private fun createPESDKSettingsList(selectedImageUri: Uri?): PhotoEditorSettingsList {
+    private fun createPESDKSettingsList(uri: Uri?, type: String): PhotoEditorSettingsList {
 
         val settings = PhotoEditorSettingsList(true)
             .configure<UiConfigText> {
             it.setFontList(FontPackBasic.getFontPack())
         }.configure<PhotoEditorSaveSettings> {
             it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
-        }.configure<UiConfigMainMenu> {
-            it.setToolList(getToolsListCustomOverlayZap())
-        }.configure<LoadSettings> {
-            it.source = selectedImageUri
         }
 
-        //configureStickers(settings)
+        val selectedOverlayPair =
+            AssetUtil.configureOverlayCustomZap(settings,ImglyConfigManager.overlays!!,baseContext,type)
+        if (selectedOverlayPair == null) {
+            settings.configure<UiConfigMainMenu> {
+                it.setToolList(getToolsListCustomOverlayZap())
+            }
+            return  settings
+        } else {
+            settings.configure<LoadSettings> {
+                it.source = selectedOverlayPair.first.toUri()
+            }.configure<UiConfigMainMenu> {
+                it.setToolList(getToolsListCustomOverlayZap())
+            }
+            selectedOverlay = selectedOverlayPair.second
+        }
+        settings.configure<LoadSettings> {
+            it.source = uri
+        }
+
+
+    //configureStickers(settings)
         TextGlLayer.ALLOW_SYSTEM_EMOJI = true
         //TextGlLayer.BOUNDING_BOX_WIDTH_AUTO_FIT = false
         return settings
@@ -173,11 +188,11 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
             AssetUtil.getOverlayForCustomType(baseContext, type, ImglyConfigManager.overlays!!)
         selectedOverlay = selectedOverlayPair?.second
         selectedOverlayPair?.first?.let {
-            onImageSelected(it.toUri())
+            onImageSelected(it.toUri(), type)
         }
     }
 
-    private fun onImageSelected(selectedImageUri: Uri?) {
+    private fun onImageSelected(selectedImageUri: Uri?, type: String) {
         Log.d(MediaCreatorActivity.TAG, "onImageSelected: ")
         if (selectedImageUri == null) {
             Toast.makeText(this,getString(R.string.error), Toast.LENGTH_SHORT).show()
@@ -197,7 +212,7 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
 
         Log.d(MediaCreatorActivity.TAG, "onImageSelected: 2")
         // Start imgly photo editor sdk.
-        val settingsList = createPESDKSettingsList(scaledFile?.toUri())
+        val settingsList = createPESDKSettingsList(scaledFile?.toUri(),type)
         PhotoEditorBuilder(this, CustomPhotoEditorActivity::class.java)
             .setSettingsList(settingsList)
             .startActivityForResult(this, PESDK_RESULT_IMAGE_PROCESSED_RESULT)
@@ -212,7 +227,6 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
         parcelFileDescriptor?.close()
         return image
     }
-
 
     var pageViewTimeStamp : Long? = null
 

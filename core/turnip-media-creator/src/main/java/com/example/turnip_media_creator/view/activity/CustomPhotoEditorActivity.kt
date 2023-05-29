@@ -1,15 +1,19 @@
 package com.example.turnip_media_creator.view.activity
 
+import android.content.res.AssetManager
 import android.util.Log
 import android.view.View
 import androidx.annotation.MainThread
 import com.example.turnip_media_creator.R
+import com.example.turnip_media_creator.data.ImglyConfigManager
 import com.example.turnip_media_creator.view.fragment.AddTextDialog
 import ly.img.android.pesdk.annotations.OnEvent
+import ly.img.android.pesdk.backend.model.state.AssetConfig
 import ly.img.android.pesdk.backend.model.state.OverlaySettings
 import ly.img.android.pesdk.ui.activity.PhotoEditorActivity
 import ly.img.android.pesdk.ui.model.state.UiConfigOverlay
 import ly.img.android.pesdk.ui.model.state.UiStateMenu
+import ly.img.android.pesdk.ui.panels.OverlayToolPanel
 import ly.img.android.pesdk.ui.panels.TextToolPanel
 
 class CustomPhotoEditorActivity : PhotoEditorActivity() {
@@ -65,6 +69,12 @@ class CustomPhotoEditorActivity : PhotoEditorActivity() {
 
     fun launchAddText() {
         stateHandler[UiStateMenu::class].openMainTool(TextToolPanel.TOOL_ID)
+    }
+
+    fun openCoverTool() {
+        if (ImglyConfigManager.openCoverTool) {
+            stateHandler[UiStateMenu::class].openMainTool(OverlayToolPanel.TOOL_ID)
+        }
     }
 
     companion object {

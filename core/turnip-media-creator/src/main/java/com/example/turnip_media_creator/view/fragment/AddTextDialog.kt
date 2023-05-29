@@ -29,7 +29,7 @@ class AddTextDialog : Fragment() {
 
         if (activity?.callingActivity?.className != MediaCreatorActivity::class.qualifiedName) {
             (activity as CustomPhotoEditorActivity).removeAddTextView()
+            (activity as CustomPhotoEditorActivity).openCoverTool()
         }
     }
-
 }

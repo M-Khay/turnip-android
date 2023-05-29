@@ -12,7 +12,6 @@ import androidx.lifecycle.*
 import androidx.work.*
 import com.example.rooms_ui.R
 import com.example.turnip_media_creator.data.CustomLinkStickerMetaData
-import com.example.turnip_media_creator.data.Profile
 import com.example.turnip_media_creator.network.data.TaggedProfile
 import com.google.gson.Gson
 import com.google.gson.JsonObject
@@ -49,8 +48,7 @@ class UploadZapWorker(
         const val CONTENT_TYPE = "content_type"
         const val POST_ZAP_BACK = "post_zap_back"
         const val METADATA_FILE_PATH = "metadata_file_path"
-        const val ANONYMOUS = "anonymous"
-        const val GUESSABLE = "guessable"
+        const val ATTRIBUTES = "attributes"
         const val COVER_ID = "coverId"
         const val COVER_TYPE = "coverType"
     }
@@ -62,8 +60,7 @@ class UploadZapWorker(
     var parentZapId: String? = null
     var workType: String? = null
     var contentType: String? = null
-    var isAnonymous : Boolean = false
-    var isGuessable : Boolean = false
+    var attributes : String? = null
     var coverId : String? = null
     var coverType : String? = null
     var fileUri: String? = null
@@ -105,8 +102,8 @@ class UploadZapWorker(
         contentType = inputData.getString(CONTENT_TYPE)
         coverId = inputData.getString(COVER_ID)
         coverType = inputData.getString(COVER_TYPE)
-        isAnonymous = inputData.getBoolean(ANONYMOUS,false)
-        isGuessable = inputData.getBoolean(GUESSABLE,false)
+        attributes = inputData.getString(ATTRIBUTES)
+
         metadataFilePath = inputData.getString(METADATA_FILE_PATH)
         notificationBuilder.setContentTitle("Uploading Zap")
         val notification = notificationBuilder.build()
@@ -367,8 +364,7 @@ class UploadZapWorker(
                                 taggedProfiles = taggedProfiles,
                                 taggedLinks = taggedLinks,
                                 coverId = coverId,
-                                anonymous = isAnonymous,
-                                guessable = isGuessable,
+                                attributes = if (attributes.isNullOrEmpty()) null else Gson().fromJson(attributes,JsonObject::class.java),
                                 coverType = coverType
                             )
                         ), appContext
@@ -384,8 +380,8 @@ class UploadZapWorker(
                                 taggedProfiles = taggedProfiles,
                                 taggedLinks = taggedLinks,
                                 coverId = coverId,
-                                anonymous = isAnonymous,
-                                guessable = isGuessable
+                                attributes = if (attributes.isNullOrEmpty()) null else Gson().fromJson(attributes,JsonObject::class.java) ,
+                                coverType = coverType
                             )
                         ), appContext
                     )

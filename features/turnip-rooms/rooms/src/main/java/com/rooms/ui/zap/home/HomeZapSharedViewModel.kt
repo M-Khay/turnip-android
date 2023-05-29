@@ -27,7 +27,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import org.json.JSONObject
 import kotlin.coroutines.CoroutineContext
+
 
 class HomeZapSharedViewModel(private val context: Application) : AndroidViewModel(context) {
 
@@ -165,13 +167,11 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
         workManager = WorkManager.getInstance(context)
 
         val workManagerData: Data.Builder = Data.Builder()
-
         workManagerData.putString(UploadZapWorker.CONTENT_TYPE, "image")
         workManagerData.putString(FILE_URI, imageInfo?.uri.toString())
         workManagerData.putString(CLUB_ID, AuthPrefsUtil.getPrimaryClubId())
         workManagerData.putString(METADATA_FILE_PATH, imageInfo?.metaDataPath)
-        workManagerData.putBoolean(UploadZapWorker.ANONYMOUS, imageInfo?.anonymous ?: false)
-        workManagerData.putBoolean(UploadZapWorker.GUESSABLE, imageInfo?.guessable ?: false)
+        workManagerData.putString(UploadZapWorker.ATTRIBUTES, if (imageInfo?.attributes.isNullOrEmpty()) "" else cleanJsonString(imageInfo?.attributes!!))
         workManagerData.putString(UploadZapWorker.COVER_ID, imageInfo?.coverId)
         workManagerData.putString(UploadZapWorker.COVER_TYPE, imageInfo?.coverType)
         if (selectedZapId.isNullOrEmpty()) {
@@ -215,6 +215,15 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
 
     companion object {
         const val TAG = "HomeZapSharedVM"
+    }
+
+    private fun cleanJsonString(json: String) : String{
+        try {
+            val obj = JSONObject(json)
+            return obj.toString()
+        } catch (t: Exception) {
+        }
+        return json
     }
 
 }

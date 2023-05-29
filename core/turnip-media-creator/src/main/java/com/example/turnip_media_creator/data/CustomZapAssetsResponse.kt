@@ -1,8 +1,10 @@
 package com.example.turnip_media_creator.data
 
 import androidx.annotation.Keep
+import com.google.gson.Gson
+import com.google.gson.JsonObject
+import org.json.JSONObject
 import java.io.Serializable
-import java.util.jar.Attributes
 
 @Keep
 data class CustomZapAssetsResponse(val data : CustomZapAssetData)
@@ -10,7 +12,19 @@ data class CustomZapAssetsResponse(val data : CustomZapAssetData)
 @Keep data class CustomZapAssetData(val stickers : List<CustomZapAsset>?, val overlays : List<CustomZapAsset>?)
 
 @Keep
-data class CustomZapAsset(val _id : String, val url : String, val tag : String, val attributes: AttributesData, val type : String) : Serializable
+data class CustomZapAsset(val _id : String, val url : String, val tag : String, val attributes: JsonObject?, val type : String) : Serializable {
+
+    fun getAttributesString() :String {
+        try {
+            if (attributes != null) {
+                return Gson().toJson(attributes)
+            }
+        }catch (e : java.lang.Exception) {
+        }
+        return ""
+    }
+}
+
 
 @Keep
 data class AttributesData(val anonymous : Boolean, val guessable : Boolean)

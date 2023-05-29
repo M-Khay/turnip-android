@@ -30,7 +30,6 @@ import com.esafirm.imagepicker.features.*
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.*
 import com.example.turnip_media_creator.util.MediaUtil
-import com.example.turnip_media_creator.view.AssetUtil
 import com.example.turnip_media_creator.view.AssetUtil.configureOverlay
 import com.example.turnip_media_creator.view.AssetUtil.getOverlayForCustomType
 import com.example.turnip_media_creator.view.SmartStickerForTagging
@@ -38,14 +37,13 @@ import com.example.turnip_media_creator.view.fragment.TurnipCustomStickersFragme
 import com.example.turnip_media_creator.view.getFonts
 import com.example.turnip_media_creator.view.getToolsList
 import com.example.turnip_media_creator.view.imagesearch.ImageSearchBottomsheetFragment
+import com.google.gson.Gson
 import com.turnipstyle.UiUtil.setBoldTextToTextView
 import gg.turnip.analytics.ScreenViewEventsLogger
 import gg.turnip.auth.util.AuthPrefsUtil
 import kotlinx.android.synthetic.main.activity_media_creator.*
 import ly.img.android.pesdk.PhotoEditorSettingsList
 import ly.img.android.pesdk.assets.font.basic.FontPackBasic
-import ly.img.android.pesdk.assets.sticker.emoticons.StickerPackEmoticons
-import ly.img.android.pesdk.assets.sticker.shapes.StickerPackShapes
 import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.layer.TextGlLayer
 import ly.img.android.pesdk.backend.model.EditorSDKResult
@@ -706,13 +704,11 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             }
             // send result back to our app activity that started imgly.
             setResult(RESULT_OK, Intent().apply {
-                putExtra(META_INFO, ZapImageInfo(data.resultUri,coverAsset?._id,coverAsset?.attributes?.anonymous,file.path, coverAsset?.attributes?.guessable,coverAsset?.type))
+                putExtra(META_INFO, ZapImageInfo(data.resultUri,coverAsset?._id,file.path,coverAsset?.type,coverAsset?.getAttributesString()))
             })
             finish()
 
-
         } else if (resultCode == RESULT_CANCELED && ((requestCode == PESDK_RESULT_IMAGE_PROCESSED_RESULT)|| (requestCode == PESDK_RESULT_IMAGE_CAPTURE_RESULT))) {
-            //finish()
             Log.d(TAG, "onActivityResult: ")
         }
     }

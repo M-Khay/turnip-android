@@ -264,7 +264,6 @@ open class BaseZapFragment : BaseNavFragment() {
             data.ctaDetails?.let {
                 selectedZapId = it.zapBackParentId
                 launchZapMediaCreator(data.userUsername,it.allowedZapBackCoverTypes)
-
             }
         }
     }

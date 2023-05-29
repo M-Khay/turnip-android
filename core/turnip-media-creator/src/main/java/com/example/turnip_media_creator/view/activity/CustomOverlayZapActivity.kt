@@ -20,6 +20,7 @@ import com.example.turnip_media_creator.data.ZapImageInfo
 import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.AssetUtil
 import com.example.turnip_media_creator.view.getToolsListCustomOverlayZap
+import com.google.gson.Gson
 import com.turnipstyle.UiUtil
 import gg.turnip.analytics.ScreenViewEventsLogger
 import gg.turnip.auth.util.AuthPrefsUtil
@@ -56,7 +57,6 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
     }
 
     private fun initView() {
-
         val zappingUser = intent.getStringExtra(ZAPPING_USER)
         UiUtil.setBoldTextToTextView(
             AuthPrefsUtil.getPrimaryClubName(),
@@ -142,7 +142,7 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
             }
             // send result back to our app activity that started imgly.
             setResult(RESULT_OK, Intent().apply {
-                putExtra(META_INFO, ZapImageInfo(data.resultUri,selectedOverlay?._id,selectedOverlay?.attributes?.anonymous,file.path, selectedOverlay?.attributes?.guessable, coverType = selectedOverlay?.type))
+                putExtra(META_INFO, ZapImageInfo(data.resultUri,selectedOverlay?._id,file.path,coverType = selectedOverlay?.type, selectedOverlay?.getAttributesString()))
             })
             finish()
         } else if (resultCode == RESULT_CANCELED && ((requestCode == PESDK_RESULT_IMAGE_PROCESSED_RESULT)|| (requestCode == PESDK_RESULT_IMAGE_CAPTURE_RESULT))) {

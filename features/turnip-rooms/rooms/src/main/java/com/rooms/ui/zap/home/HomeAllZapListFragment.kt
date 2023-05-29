@@ -758,7 +758,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
                 zapEventTrackerHelper?.trackAddZapBack(data, feedtype.feedType, position,xPosition,chainLength)
                 selectedZapId = data._id
-                launchZapMediaCreator(data.userUsername)
+                launchZapMediaCreator(
+                    data.userUsername
+                )
             } else {
                 initiateLogin(false)
             }

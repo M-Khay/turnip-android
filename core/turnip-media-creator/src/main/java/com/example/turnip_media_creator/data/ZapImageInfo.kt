@@ -9,4 +9,6 @@ import org.json.JSONObject
 
 @Keep
 @Parcelize
-data class ZapImageInfo(val uri: Uri?, val coverId: String?,val metaDataPath: String, val coverType : String?, val attributes: String?) : Parcelable
+data class ZapImageInfo(val uri: Uri?, val coverId: String?,val metaDataPath: String,
+                        val coverType : String?, val attributes: String?,
+                        val sourceZapId : String?, val sourceCtaSubType : String?) : Parcelable

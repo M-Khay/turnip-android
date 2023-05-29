@@ -192,9 +192,12 @@ class TurnipZapBackViewHolder(
     }
 
     override fun setOnZapActionClickListener(listener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>) {
-        rootView.getBinding().zapLevelCta.setOnClickListener{
-            rootView.getCurrentlyFocusedZapOnCorousal()?.let {zapDetails ->
-                listener.onItemClick(rootView.getBinding().zapLevelCta,positionInView,zapDetails)
+            rootView.getBinding().zapLevelCta.setOnClickListener{
+                if (rootView.getCurrentlyFocusedZapOnCorousal()?.ctaDetails?.type == "zap") {
+                    rootView.getCurrentlyFocusedZapOnCorousal()?.let {zapDetails ->
+                    zapDetails.ctaDetails?.sourceZapId = getCurrentlyFocusedZapOnCorousal()?._id
+                    listener.onItemClick(rootView.getBinding().zapLevelCta,positionInView,zapDetails)
+                }
             }
         }
     }

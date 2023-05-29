@@ -51,6 +51,8 @@ class UploadZapWorker(
         const val ATTRIBUTES = "attributes"
         const val COVER_ID = "coverId"
         const val COVER_TYPE = "coverType"
+        const val SOURCE_ZAP = "source_zap"
+        const val CTA_SUBTYPE = "cta_subtype"
     }
 
     private var baseMetaDataFinal: BaseMetadataFinal? = null
@@ -67,6 +69,8 @@ class UploadZapWorker(
     var metadataFilePath: String? = null
     var zapId: String? = null
     var startTimestamp: Long? = null
+    var sourceZapId : String? = null
+    var sourceCtaSubType : String? = null
 
     private lateinit var repository: ApiClient
     private val scope = CoroutineScope(coroutineContext)
@@ -103,6 +107,8 @@ class UploadZapWorker(
         coverId = inputData.getString(COVER_ID)
         coverType = inputData.getString(COVER_TYPE)
         attributes = inputData.getString(ATTRIBUTES)
+        sourceZapId = inputData.getString(SOURCE_ZAP)
+        sourceCtaSubType = inputData.getString(CTA_SUBTYPE)
 
         metadataFilePath = inputData.getString(METADATA_FILE_PATH)
         notificationBuilder.setContentTitle("Uploading Zap")
@@ -365,7 +371,9 @@ class UploadZapWorker(
                                 taggedLinks = taggedLinks,
                                 coverId = coverId,
                                 attributes = if (attributes.isNullOrEmpty()) null else Gson().fromJson(attributes,JsonObject::class.java),
-                                coverType = coverType
+                                coverType = coverType,
+                                sourceZapId = sourceZapId,
+                                sourceCtaSubType = sourceCtaSubType
                             )
                         ), appContext
                     )
@@ -381,7 +389,9 @@ class UploadZapWorker(
                                 taggedLinks = taggedLinks,
                                 coverId = coverId,
                                 attributes = if (attributes.isNullOrEmpty()) null else Gson().fromJson(attributes,JsonObject::class.java) ,
-                                coverType = coverType
+                                coverType = coverType,
+                                sourceZapId = sourceZapId,
+                                sourceCtaSubType = sourceCtaSubType
                             )
                         ), appContext
                     )

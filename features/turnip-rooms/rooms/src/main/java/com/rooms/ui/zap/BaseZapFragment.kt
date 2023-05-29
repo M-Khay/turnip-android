@@ -178,7 +178,12 @@ open class BaseZapFragment : BaseNavFragment() {
 
     var launchMediaParams : Pair<String?,Array<String>?>? = null
 
-    fun launchZapMediaCreator(userZapping: String?, allowedZapBackCoverTypes: Array<String>? = null) {
+    fun launchZapMediaCreator(
+        userZapping: String?,
+        allowedZapBackCoverTypes: Array<String>? = null,
+        subType: String? = null,
+        sourceZapId: String? = null
+    ) {
         launchMediaParams = Pair(userZapping,allowedZapBackCoverTypes)
         if (isMediaPermissionGranted()) {
             launchMediaParams = null
@@ -191,7 +196,9 @@ open class BaseZapFragment : BaseNavFragment() {
                         overlays ?: emptyList(),
                         requireActivity(),
                         userZapping,
-                        allowedZapBackCoverTypes
+                        allowedZapBackCoverTypes,
+                        subType,
+                        sourceZapId
                     )
             }
         }
@@ -246,7 +253,12 @@ open class BaseZapFragment : BaseNavFragment() {
             }
         }
         if (launchMediaCreator && launchMediaParams != null) {
-            launchZapMediaCreator(launchMediaParams!!.first, launchMediaParams!!.second)
+            launchZapMediaCreator(
+                launchMediaParams!!.first,
+                launchMediaParams!!.second,
+                null,
+                null
+            )
         }
     }
 
@@ -263,7 +275,7 @@ open class BaseZapFragment : BaseNavFragment() {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             data.ctaDetails?.let {
                 selectedZapId = it.zapBackParentId
-                launchZapMediaCreator(data.userUsername,it.allowedZapBackCoverTypes)
+                launchZapMediaCreator(data.userUsername,it.allowedZapBackCoverTypes, it.subType,it.sourceZapId)
             }
         }
     }

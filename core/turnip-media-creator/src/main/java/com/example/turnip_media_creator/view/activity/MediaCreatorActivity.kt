@@ -704,7 +704,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             }
             // send result back to our app activity that started imgly.
             setResult(RESULT_OK, Intent().apply {
-                putExtra(META_INFO, ZapImageInfo(data.resultUri,coverAsset?._id,file.path,coverAsset?.type,coverAsset?.getAttributesString()))
+                putExtra(META_INFO, ZapImageInfo(data.resultUri,coverAsset?._id,file.path,coverAsset?.type,coverAsset?.getAttributesString(),null,null))
             })
             finish()
 

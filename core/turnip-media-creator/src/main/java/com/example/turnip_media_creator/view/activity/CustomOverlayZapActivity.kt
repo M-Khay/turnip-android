@@ -40,10 +40,16 @@ import ly.img.android.serializer._3.IMGLYFileWriter
 import java.io.File
 import java.io.IOException
 
+const val SOURCE_ZAP_ID ="sourceZapID"
+const val CTA_SUBTYPE = "ctaSubType"
+
 class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response {
 
 
     private lateinit var outputDirectory: File
+
+    var ctaSubType : String? = null
+    var sourceZapId : String? = null
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,11 +59,12 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
         logFeedViewEvent()
         initView()
         outputDirectory = getOutputDirectory()
-
     }
 
     private fun initView() {
         val zappingUser = intent.getStringExtra(ZAPPING_USER)
+        ctaSubType = intent.getStringExtra(CTA_SUBTYPE)
+        sourceZapId = intent.getStringExtra(SOURCE_ZAP_ID)
         UiUtil.setBoldTextToTextView(
             AuthPrefsUtil.getPrimaryClubName(),
             if (zappingUser.isNullOrEmpty()) getString(R.string.user_zapping) else getString(
@@ -142,7 +149,8 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
             }
             // send result back to our app activity that started imgly.
             setResult(RESULT_OK, Intent().apply {
-                putExtra(META_INFO, ZapImageInfo(data.resultUri,selectedOverlay?._id,file.path,coverType = selectedOverlay?.type, selectedOverlay?.getAttributesString()))
+                putExtra(META_INFO, ZapImageInfo(data.resultUri,selectedOverlay?._id,file.path,coverType = selectedOverlay?.type, selectedOverlay?.getAttributesString(),
+                    sourceZapId =sourceZapId, sourceCtaSubType = ctaSubType))
             })
             finish()
         } else if (resultCode == RESULT_CANCELED && ((requestCode == PESDK_RESULT_IMAGE_PROCESSED_RESULT)|| (requestCode == PESDK_RESULT_IMAGE_CAPTURE_RESULT))) {

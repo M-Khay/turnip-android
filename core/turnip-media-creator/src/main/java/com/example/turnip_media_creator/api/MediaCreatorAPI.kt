@@ -13,6 +13,8 @@ interface MediaCreatorAPI {
         overlays: List<CustomZapAsset>,
         context: Activity,
         zappingUserName: String?,
-        allowedZapCovers: Array<String>?
+        allowedZapCovers: Array<String>?,
+        subType: String?,
+        sourceZapId: String?
     )
 }

@@ -20,5 +20,7 @@ data class PostZapBackRequestBody(
     val taggedLinks:List<CustomLinkStickerMetaData>,
     val coverId: String?,
     val coverType: String?,
-    val attributes: JsonObject?
+    val attributes: JsonObject?,
+    val sourceZapId : String?,
+    val sourceCtaSubType : String?
 )

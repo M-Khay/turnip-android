@@ -6,10 +6,7 @@ import androidx.databinding.library.baseAdapters.BR
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.PlayerView
 import com.rooms.database.zapReaction.ZapReactionItem
-import com.rooms.network.data.zap.LinkStickerSprites
-import com.rooms.network.data.zap.TaggingStickerSprites
-import com.rooms.network.data.zap.ZapDetails
-import com.rooms.network.data.zap.ZapReactions
+import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.zap.adapter.ZapViewClickableIdentifiers
 import com.rooms.ui.zap.widgets.TurnipParentZapView
@@ -114,8 +111,13 @@ class ParentZapViewHolder(
     }
 
     override fun setOnZapActionClickListener(listener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>) {
-        rootView.getBinding().zapLevelCta.setOnClickListener{
-            listener.onItemClick(it,positionInView,rootView.parentZapDetails as ZapDetails)
+            rootView.getBinding().zapLevelCta.setOnClickListener{view ->
+                if (rootView.parentZapDetails?.ctaDetails?.type == "zap") {
+                    rootView.parentZapDetails?.let {
+                    it.ctaDetails?.sourceZapId = it._id
+                    listener.onItemClick(view,positionInView,it)
+                }
+            }
         }
     }
 

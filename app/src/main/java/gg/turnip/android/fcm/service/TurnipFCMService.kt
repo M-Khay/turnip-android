@@ -32,9 +32,10 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.android.util.Constants.ATTRIBUTION_ROOM_LINK
 import gg.turnip.android.util.Constants.INITIATED_AT
-import java.util.UUID
 import gg.turnip.streamer.data.InAppAction
 import gg.turnip.streamer.utils.Constants.ACTION
+import gg.turnip.streamer.utils.Constants.MESSAGE_ID
+import gg.turnip.streamer.utils.Constants.TITLE
 
 class TurnipFCMService : FirebaseMessagingService() {
 
@@ -87,7 +88,7 @@ class TurnipFCMService : FirebaseMessagingService() {
             ))
 
             val intent =  PendingIntent.getActivity(applicationContext, 0,
-            getIntentForAction(deeplink, action),PendingIntent.FLAG_IMMUTABLE or  PendingIntent.FLAG_UPDATE_CURRENT)
+            getIntentForAction(deeplink, action,title,message.messageId),PendingIntent.FLAG_IMMUTABLE or  PendingIntent.FLAG_UPDATE_CURRENT)
 
         val defaultSoundUri: Uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
         val notificationBuilder: NotificationCompat.Builder = NotificationCompat.Builder(this,CHANNEL_ID_WATCH_PARTY )
@@ -121,7 +122,12 @@ class TurnipFCMService : FirebaseMessagingService() {
 
     }
 
-    private fun getIntentForAction(deeplink: String?, action: String?) : Intent {
+    private fun getIntentForAction(
+        deeplink: String?,
+        action: String?,
+        title: String?,
+        messageId: String?
+    ) : Intent {
         val intent = Intent(applicationContext, HomeActivity::class.java)
         if (action == InAppAction.OPEN_ROOM.action ||
             action == InAppAction.OPEN_ZAP.action ||
@@ -135,6 +141,8 @@ class TurnipFCMService : FirebaseMessagingService() {
                 addCategory(Intent.CATEGORY_LAUNCHER)
                 putExtra(INITIATED_AT,"PN")
                 putExtra(ACTION,action)
+                putExtra(TITLE,title)
+                putExtra(MESSAGE_ID,messageId)
             }
         }
         return intent

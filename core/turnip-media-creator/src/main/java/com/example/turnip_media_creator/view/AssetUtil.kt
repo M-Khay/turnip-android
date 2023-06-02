@@ -267,9 +267,14 @@ fun getToolsListCustomOverlayZap(): ArrayList<ToolItem> {
 fun getToolsList(): ArrayList<ToolItem> {
         return arrayListOf(
             ToolItem(
-                TransformToolPanel.TOOL_ID,
-                "Crop",
-                ImageSource.create(R.drawable.ic_crop_icon)
+                TextToolPanel.TOOL_ID,
+                "Text",
+                ImageSource.create(R.drawable.ic_text_icon)
+            ),
+            ToolItem(
+                TextDesignToolPanel.TOOL_ID,
+                "Stylish Text",
+                ImageSource.create(R.drawable.ic_styletext_icon)
             ),
             ToolItem(
                 OverlayToolPanel.TOOL_ID,
@@ -287,19 +292,14 @@ fun getToolsList(): ArrayList<ToolItem> {
                 ImageSource.create(R.drawable.ic_sticker_icon)
             ),
             ToolItem(
-                TextToolPanel.TOOL_ID,
-                "Text",
-                ImageSource.create(R.drawable.ic_text_icon)
-            ),
-            ToolItem(
-                TextDesignToolPanel.TOOL_ID,
-                "Stylish Text",
-                ImageSource.create(R.drawable.ic_styletext_icon)
+                TransformToolPanel.TOOL_ID,
+                "Crop",
+                ImageSource.create(R.drawable.ic_crop_icon)
             ),
             ToolItem(
                 BrushToolPanel.TOOL_ID,
                 "Draw",
                 ImageSource.create(R.drawable.ic_draw_icon)
-            )
+            ),
         )
 }

@@ -210,6 +210,20 @@ class ZapEventTrackerHelper(context: Context?) {
         }
     }
 
+    fun trackPNReceived(action: String?, title: String, messageId: String, deviceId: String) {
+        addPropertyValues("title",title)
+        addPropertyValues("action",action ?: "")
+        addPropertyValues("messageId",messageId)
+        addPropertyValues("deviceId",deviceId)
+        if (isZapsEnabled()) {
+            AnalyticsApiImpl.trackOnMixpanel(Analytics.TRACK_CLICK_PN, mixPanelTrackerProperties)
+        }
+        mContext?.let {
+            AnalyticsApiImpl.trackOnFirebase(mContext, Analytics.TRACK_CLICK_PN, firebaseTrackerProperties)
+        }
+
+    }
+
     fun trackPageViewDuration(eventName: String,startTime: Long?, zap_id : String?,whose_profile : String?) {
         if (isZapsEnabled()) {
         addTimeElapsedProperty(startTime)
@@ -238,5 +252,7 @@ class ZapEventTrackerHelper(context: Context?) {
             false
         }
     }
+
+
 
 }

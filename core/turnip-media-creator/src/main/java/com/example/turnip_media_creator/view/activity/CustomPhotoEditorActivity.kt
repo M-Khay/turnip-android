@@ -9,7 +9,10 @@ import com.example.turnip_media_creator.data.ImglyConfigManager
 import com.example.turnip_media_creator.view.fragment.AddTextDialog
 import ly.img.android.pesdk.annotations.OnEvent
 import ly.img.android.pesdk.backend.model.state.AssetConfig
+import ly.img.android.pesdk.backend.model.state.LayerListSettings
 import ly.img.android.pesdk.backend.model.state.OverlaySettings
+import ly.img.android.pesdk.backend.model.state.ProgressState
+import ly.img.android.pesdk.backend.model.state.layer.ImageStickerLayerSettings
 import ly.img.android.pesdk.ui.activity.PhotoEditorActivity
 import ly.img.android.pesdk.ui.model.state.UiConfigOverlay
 import ly.img.android.pesdk.ui.model.state.UiStateMenu
@@ -65,6 +68,18 @@ class CustomPhotoEditorActivity : PhotoEditorActivity() {
             Log.e(TAG, "removeAddTextView: ", e)
         }
         fragment = null
+    }
+
+    @OnEvent(ProgressState.Event.EXPORT_START)
+    fun onExportStarted(settings: LayerListSettings) {
+        editorPreview.onResume()
+        Log.d(TAG, "onExportStarted: ")
+        // log all the added sticker ids
+        settings.layerSettingsList.forEach {
+            (it as? ImageStickerLayerSettings)?.stickerConfig?.id?.also {
+                Log.d("Catalog", it)
+            }
+        }
     }
 
     fun launchAddText() {

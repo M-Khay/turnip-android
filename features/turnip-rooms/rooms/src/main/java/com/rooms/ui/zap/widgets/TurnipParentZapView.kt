@@ -142,6 +142,14 @@ class TurnipParentZapView @JvmOverloads constructor(
         binding.zapContainer.removeAllViews()
         binding.zapContainer.addView(binding.imageOriginalZap)
         binding.zapContainer.addView(binding.privateZapView)
+
+        if (zapDetails.subText.isNullOrEmpty().not()) {
+            binding.subtextContainer.visibility = VISIBLE
+            binding.subText.text = zapDetails.subText
+        } else {
+            binding.subText.visibility = GONE
+        }
+
         try {
             val imglyPhotoMetadata = parentZapDetails.metadata
             if (imglyPhotoMetadata?.photoEditModel.isNullOrEmpty().not()) {

@@ -1,6 +1,7 @@
 package com.example.turnip_media_creator.view.activity
 
 import android.content.Intent
+import android.content.SharedPreferences.Editor
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -19,7 +20,11 @@ import com.example.turnip_media_creator.data.ImglyConfigManager
 import com.example.turnip_media_creator.data.ZapImageInfo
 import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.AssetUtil
+import com.example.turnip_media_creator.view.fragment.AddTextDialog
+import com.example.turnip_media_creator.view.fragment.NoTagsWarningDialog
 import com.example.turnip_media_creator.view.getToolsListCustomOverlayZap
+import com.google.gson.Gson
+import com.google.gson.JsonObject
 import com.turnipstyle.UiUtil
 import gg.turnip.analytics.ScreenViewEventsLogger
 import gg.turnip.auth.util.AuthPrefsUtil
@@ -30,10 +35,14 @@ import ly.img.android.pesdk.backend.layer.TextGlLayer
 import ly.img.android.pesdk.backend.model.EditorSDKResult
 import ly.img.android.pesdk.backend.model.state.LoadSettings
 import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
+import ly.img.android.pesdk.backend.model.state.manager.Settings
+import ly.img.android.pesdk.backend.model.state.manager.SettingsList
+import ly.img.android.pesdk.kotlin_extension.configure
 import ly.img.android.pesdk.ui.activity.PhotoEditorBuilder
 import ly.img.android.pesdk.ui.model.state.UiConfigMainMenu
 import ly.img.android.pesdk.ui.model.state.UiConfigSticker
 import ly.img.android.pesdk.ui.model.state.UiConfigText
+import ly.img.android.pesdk.ui.model.state.UiStateSticker
 import ly.img.android.pesdk.ui.utils.PermissionRequest
 import ly.img.android.serializer._3.IMGLYFileWriter
 import java.io.File
@@ -53,12 +62,14 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_media_creator)
+        setContentView(R.layout.activity_custom_zap_overlay)
         actionBar?.hide()
         logFeedViewEvent()
         initView()
         outputDirectory = getOutputDirectory()
     }
+
+    var type : String? = null
 
     private fun initView() {
         val zappingUser = intent.getStringExtra(ZAPPING_USER)
@@ -75,7 +86,8 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
         Glide.with(baseContext).load(AuthPrefsUtil.getPrimaryClubIcon()).transform(CircleCrop()).into(zapper_profile)
 
         intent.getStringArrayExtra(OVERLAY_FILTERS)?.let {
-            openEditorForCustomOverlay(it[0])
+            type = it[0]
+            openEditorForCustomOverlay(type ?: "")
         }
     }
 
@@ -132,6 +144,7 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
 
     var selectedOverlay : CustomZapAsset? = null
 
+    var settingsList : EditorSDKResult? = null
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, intent: Intent?) {
 
@@ -147,6 +160,8 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
                     "${SystemClock.elapsedRealtime()}pesdk_temp.json"
                 )
 
+
+            var imageMetadata: StringBuilder? = null;
             data.settingsList.use { settingsList ->
                 try {
                     if (file.exists()) {
@@ -154,20 +169,40 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
                     }
                     file.createNewFile()
                     IMGLYFileWriter(settingsList).writeJson(file)
-                    val imageMetadata = StringBuilder()
+                    imageMetadata = StringBuilder()
                     file.forEachLine {
-                        imageMetadata.append(it)
+                        imageMetadata!!.append(it)
                     }
                 } catch (e: IOException) {
                     e.printStackTrace()
                 }
             }
-            // send result back to our app activity that started imgly.
-            setResult(RESULT_OK, Intent().apply {
+            var isCriteriaMet = selectedOverlay?.minimumTagCount == 0
+            val minTags = selectedOverlay?.minimumTagCount ?: 0
+            try {
+                isCriteriaMet = Gson().fromJson(imageMetadata.toString(), JsonObject::class.java).get("assetLibrary").asJsonObject.get("assets").asJsonObject.get("stickers").asJsonArray.size() >= minTags
+            } catch (e : java.lang.Exception) {
+                isCriteriaMet = minTags == 0
+            }catch (e :java.lang.Exception) {
+                Log.e(TAG, "onActivityResult: ", e)
+            }
+
+            if (isCriteriaMet.not()) {
+                settingsList = data
+                file.delete()
+                NoTagsWarningDialog.newInstance(
+                    if (minTags > 1) getString(R.string.tag_multiple_friend,minTags) else getString(R.string.tag_a_friend),
+                    if (minTags > 1) getString(R.string.desc_multiple_invisible_friends,minTags) else getString(R.string.desc_invisible_friends)
+                ).show(supportFragmentManager,"no_tags")
+                return
+            } else{
+                setResult(RESULT_OK, Intent().apply {
                 putExtra(META_INFO, ZapImageInfo(data.resultUri,selectedOverlay?._id,file.path,coverType = selectedOverlay?.type, selectedOverlay?.getAttributesString(),
                     sourceZapId =sourceZapId, sourceCtaSubType = ctaSubType))
             })
             finish()
+            }
+
         } else if (resultCode == RESULT_CANCELED && ((requestCode == PESDK_RESULT_IMAGE_PROCESSED_RESULT)|| (requestCode == PESDK_RESULT_IMAGE_CAPTURE_RESULT))) {
             finish()
             Log.d(TAG, "onActivityResult: ")
@@ -213,6 +248,10 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
         Log.d(MediaCreatorActivity.TAG, "onImageSelected: 2")
         // Start imgly photo editor sdk.
         val settingsList = createPESDKSettingsList(scaledFile?.toUri(),type)
+        launchEditor(settingsList)
+    }
+
+    private fun launchEditor(settingsList: PhotoEditorSettingsList) {
         PhotoEditorBuilder(this, CustomPhotoEditorActivity::class.java)
             .setSettingsList(settingsList)
             .startActivityForResult(this, PESDK_RESULT_IMAGE_PROCESSED_RESULT)
@@ -278,5 +317,10 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
     override fun permissionDenied() {
         /* TODO: The Permission was rejected by the user. The Editor was not opened,
          * Show a hint to the user and try again. */
+    }
+
+    fun onActionClicked() {
+        settingsList
+        launchEditor(createPESDKSettingsList(settingsList?.sourceUri,type ?: ""))
     }
 }

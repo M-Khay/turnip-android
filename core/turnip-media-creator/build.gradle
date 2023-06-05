@@ -4,6 +4,8 @@ plugins {
     id 'org.jetbrains.kotlin.android'
     id 'ly.img.android.sdk'
     id 'kotlin-android-extensions'
+    id 'kotlin-kapt'
+
 }
 
 // Configure the PESDKPlugin
@@ -61,6 +63,10 @@ android {
     }
     kotlinOptions {
         jvmTarget = '1.8'
+    }
+
+    dataBinding {
+        enabled = true
     }
 }
 

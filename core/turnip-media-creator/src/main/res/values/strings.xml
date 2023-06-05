@@ -9,4 +9,9 @@
     <string name="tap_to_add_text">Tap to add text...</string>
     <string name="type_to_search">Type to search</string>
     <string name="search_results_will_appear_here">Search results will appear here</string>
+    <string name="okay">Okay</string>
+    <string name="tag_a_friend">Tag a friend to continue</string>
+    <string name="desc_invisible_friends">We don\'t believe in Invisible friends</string>
+    <string name="tag_multiple_friend">Tag %s friends to continue</string>
+    <string name="desc_multiple_invisible_friends">Tagging %s friends will surely make this more fun!</string>
 </resources>

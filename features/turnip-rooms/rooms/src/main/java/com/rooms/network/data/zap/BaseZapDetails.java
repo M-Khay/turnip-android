@@ -22,6 +22,8 @@ public class BaseZapDetails {
     @Nullable public Boolean guessedCorrectly;
     @NonNull public Boolean viewable=false;
     @Nullable public Metadata metadata;
-
     @Nullable public CTADetails ctaDetails;
+
+    @Nullable public String subText;
+
 }

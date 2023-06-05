@@ -647,6 +647,15 @@ class TurnipZapbackView @JvmOverloads constructor(
                     )
                     layout.date.text =
                         DateTimeUtil.formattedTimeToTimeAgo(zapBackDetails.timestamp)
+
+
+                    if (zapBackDetails.subText.isNullOrEmpty().not()) {
+                        layout.subtext_container.visibility = VISIBLE
+                        layout.sub_text.text = zapBackDetails.subText
+                    } else {
+                        layout.sub_text.visibility = GONE
+                    }
+
                     Glide.with(mContext).load(zapBackDetails.userProfilePic)
                         .circleCrop()
                         .into(layout.userImage)

@@ -30,7 +30,7 @@ class ZapListAdapter(
     private var onZapPageChangeListener: OnZapScrollListener<ZapDetails>? = null
     private var onTagClickListener: OnItemClickListener<TaggingStickerSprites>? = null
     private var onLinkClickListener: OnItemClickListener<LinkStickerSprites>? = null
-    private var ctaActionClickListener: OnItemClickListener<ZapDetails>? = null
+    private var ctaActionClickListener: OnZapCTAActionClickListener? = null
 
 //  private val zapReactionsDataMap: MutableMap<String, ZapReactionsData> = mutableMapOf()
 
@@ -439,7 +439,7 @@ class ZapListAdapter(
         this.onLinkClickListener = onLinkClickListener
     }
 
-    fun setCTAActionClickListener(actionClickListener: OnItemClickListener<ZapDetails>) {
+    fun setCTAActionClickListener(actionClickListener: OnZapCTAActionClickListener) {
         ctaActionClickListener = actionClickListener
     }
 
@@ -518,6 +518,12 @@ interface OnZapReactionClickListener<T> {
 
 interface OnZapScrollListener<T> {
     fun onZapFocusChanged(yPosition: Int, xPosition: Int, data: T, chainLength: Int)
+}
+
+interface OnZapCTAActionClickListener {
+    fun openZapCreation(data : ZapDetails)
+
+    fun openDeeplink(data: ZapDetails)
 }
 
 enum class VIEW_UPDATE_TPYE {

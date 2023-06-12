@@ -16,6 +16,7 @@ import com.google.android.exoplayer2.ui.PlayerView
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
+import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
 import com.rooms.ui.zap.adapter.OnZapScrollListener
 import com.rooms.ui.zap.adapter.ZapViewClickableIdentifiers
 import com.rooms.ui.zap.widgets.TurnipZapbackView
@@ -191,14 +192,19 @@ class TurnipZapBackViewHolder(
         rootView.setOnLinkClickListener(onLinkClickListener)
     }
 
-    override fun setOnZapActionClickListener(listener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>) {
+    override fun setOnZapActionClickListener(listener: OnZapCTAActionClickListener) {
             rootView.getBinding().zapLevelCta.setOnClickListener{
-                if (rootView.getCurrentlyFocusedZapOnCorousal()?.ctaDetails?.type == "zap") {
+                var ctaType = rootView.getCurrentlyFocusedZapOnCorousal()?.ctaDetails?.type
+                if (ctaType == "zap") {
                     rootView.getCurrentlyFocusedZapOnCorousal()?.let {zapDetails ->
                     zapDetails.ctaDetails?.sourceZapId = getCurrentlyFocusedZapOnCorousal()?._id
-                    listener.onItemClick(rootView.getBinding().zapLevelCta,positionInView,zapDetails)
+                    listener.openZapCreation(zapDetails)
+                    }
+                } else if (ctaType == "link") {
+                    rootView.getCurrentlyFocusedZapOnCorousal()?.let { zapDetails ->
+                        listener.openDeeplink(zapDetails)
+                    }
                 }
-            }
         }
     }
 

@@ -36,9 +36,12 @@
             android:layout_height="@dimen/forty_dp"
             android:background="@drawable/background_rounded_corner_24dp_purple"
             app:layout_constraintTop_toBottomOf="@id/zapBackViewPager"
+            app:layout_constraintBottom_toTopOf="@id/rvZapEmojiReactionList"
             android:gravity="center"
             android:visibility="gone"
-            android:orientation="horizontal">
+            android:layout_marginBottom="@dimen/eight_dp"
+            android:orientation="horizontal"
+            android:layout_marginTop="@dimen/eight_dp">
 
             <ImageView
                 android:id="@+id/cta_image"

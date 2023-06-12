@@ -69,6 +69,32 @@
                 app:layout_constraintTop_toBottomOf="@id/name"
                 tools:text="1 day ago" />
 
+            <LinearLayout
+                android:id="@+id/subtext_container"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                app:layout_constraintTop_toTopOf="@id/date"
+                app:layout_constraintTop_toBottomOf="@id/date"
+                app:layout_constraintStart_toEndOf="@id/date"
+                android:layout_marginStart="@dimen/four_dp"
+                android:visibility="gone">
+                <TextView
+                    style="@style/Rubik10spWhiteNormal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dot" />
+
+                <TextView
+                    android:id="@+id/sub_text"
+                    style="@style/Rubik10spWhiteNormal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="#confessions"
+                    android:layout_marginStart="@dimen/four_dp"/>
+            </LinearLayout>
+
+
             <TextView
                 android:id="@+id/zapBackCount"
                 style="@style/Rubik12spWhiteNormal"
@@ -151,7 +177,38 @@
                 android:visibility="gone"
                 app:layout_constraintDimensionRatio="3:4"
                 app:layout_constraintTop_toTopOf="parent"/>
+
+
         </androidx.constraintlayout.widget.ConstraintLayout>
+        
+        <LinearLayout
+            android:id="@+id/zap_level_cta"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/forty_dp"
+            android:background="@drawable/background_rounded_corner_24dp_purple"
+            app:layout_constraintTop_toBottomOf="@id/zapContainer"
+            android:gravity="center"
+            android:visibility="gone"
+            android:orientation="horizontal">
+            
+            <ImageView
+                android:id="@+id/cta_image"
+                android:layout_width="@dimen/twenty_four_dp"
+                android:layout_height="@dimen/twenty_four_dp"
+                android:scaleType="fitXY"
+                />
+
+            <TextView
+                android:id="@+id/cta_text"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                style="@style/RubikMedium14spWhite"
+                android:textFontWeight="500"
+                android:layout_marginStart="@dimen/six_dp"/>
+            
+        </LinearLayout>
+
 
         <ImageView
             android:id="@+id/rvAllEmojiReactionListBackground"
@@ -168,7 +225,7 @@
             android:id="@+id/rvAllEmojiReactionList"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:visibility="gone"
+            android:visibility="visible"
             android:layout_marginTop="@dimen/eight_dp"
             android:translationY="-2dp"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -191,7 +248,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/zapContainer" />
+            app:layout_constraintTop_toBottomOf="@id/zap_level_cta"
+            android:layout_marginTop="@dimen/eight_dp"/>
 
         <ImageView
             android:id="@+id/zap_back"
@@ -201,7 +259,7 @@
             android:translationX="2dp"
             android:translationY="-2dp"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/zapContainer" />
+            app:layout_constraintTop_toTopOf="@id/rvZapEmojiReactionList"/>
 
 
         <include

@@ -77,6 +77,31 @@
                 app:layout_constraintTop_toBottomOf="@id/name"
                 tools:text="1 day ago" />
 
+            <LinearLayout
+                android:id="@+id/subtext_container"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                app:layout_constraintTop_toTopOf="@id/date"
+                app:layout_constraintTop_toBottomOf="@id/date"
+                app:layout_constraintStart_toEndOf="@id/date"
+                android:layout_marginStart="@dimen/four_dp"
+                android:visibility="gone">
+                <TextView
+                    style="@style/Rubik10spWhiteNormal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dot" />
+
+                <TextView
+                    android:id="@+id/sub_text"
+                    style="@style/Rubik10spWhiteNormal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="#confessions"
+                    android:layout_marginStart="@dimen/four_dp"/>
+            </LinearLayout>
+
             <TextView
                 android:id="@+id/zapBackCount"
                 style="@style/Rubik12spWhiteNormal"

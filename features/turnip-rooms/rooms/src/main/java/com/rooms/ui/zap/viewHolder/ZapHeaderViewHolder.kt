@@ -60,6 +60,9 @@ class ZapHeaderViewHolder (viewDataBinding: ViewDataBinding) :
     override fun setOnLinkClickListener(onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>) {
     }
 
+    override fun setOnZapActionClickListener(listener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>) {
+    }
+
     override fun getZapView(): View {
         return binding.root
     }

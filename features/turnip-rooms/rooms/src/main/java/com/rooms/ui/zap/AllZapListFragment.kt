@@ -14,8 +14,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
-import com.example.turnip_media_creator.data.CustomLinkStickerMetaData
-import com.example.turnip_media_creator.data.Profile
 import com.example.turnip_media_creator.data.ProfileSource
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
@@ -34,7 +32,6 @@ import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 
 import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
 import com.rooms.util.enforceSingleScrollDirection
-import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -99,6 +96,8 @@ open class AllZapListFragment : BaseZapFragment() {
             zapListAdapter?.setOnLinkClickListener(onLinkClickListener)
             zapListAdapter?.setOpenProfileClickListener(openProfileClickListener)
             zapListAdapter?.setZapPageChangeListener(zapPageChangeListener)
+            zapListAdapter?.setCTAActionClickListener(zapCTAActionClickListener)
+
 
         }
 
@@ -340,7 +339,11 @@ open class AllZapListFragment : BaseZapFragment() {
                 chainLength
             )
             selectedZapId = data._id
-            launchZapMediaCreator(data.userUsername)
+            launchZapMediaCreator(
+                data.userUsername,
+                null,
+                null
+            )
 
 
             // get upload Urls

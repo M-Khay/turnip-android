@@ -30,6 +30,7 @@ class ZapListAdapter(
     private var onZapPageChangeListener: OnZapScrollListener<ZapDetails>? = null
     private var onTagClickListener: OnItemClickListener<TaggingStickerSprites>? = null
     private var onLinkClickListener: OnItemClickListener<LinkStickerSprites>? = null
+    private var ctaActionClickListener: OnItemClickListener<ZapDetails>? = null
 
 //  private val zapReactionsDataMap: MutableMap<String, ZapReactionsData> = mutableMapOf()
 
@@ -59,6 +60,10 @@ class ZapListAdapter(
 
         onLinkClickListener?.let {
             viewHolderOriginal.setOnLinkClickListener(it)
+        }
+
+        ctaActionClickListener?.let {
+            viewHolderOriginal.setOnZapActionClickListener(it)
         }
 
         for ((identifier, value) in views) {
@@ -432,6 +437,10 @@ class ZapListAdapter(
 
     fun setOnLinkClickListener(onLinkClickListener: OnItemClickListener<LinkStickerSprites>) {
         this.onLinkClickListener = onLinkClickListener
+    }
+
+    fun setCTAActionClickListener(actionClickListener: OnItemClickListener<ZapDetails>) {
+        ctaActionClickListener = actionClickListener
     }
 
     fun onZapUploaded(postedZap: ZapDetails) {

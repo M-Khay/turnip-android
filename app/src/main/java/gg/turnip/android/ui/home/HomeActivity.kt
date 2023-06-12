@@ -29,6 +29,8 @@ import com.rooms.network.remote.data.MeResponse
 import com.rooms.ui.navcontainer.RoomContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.signInDialog.SignInDialogFragment
+import com.rooms.ui.zap.ZapEventTrackerHelper
+import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import com.turnipstyle.util.RandomUtils.isInternetAvailable
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.ContactSyncWorker
@@ -44,6 +46,7 @@ import gg.turnip.android.ui.onBoarding.SyncContactListFragment
 import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
 import gg.turnip.android.ui.onBoarding.dialogbox.MandatorySyncContactsFragment
 import gg.turnip.android.util.Constants.FCM_TOKEN
+import gg.turnip.android.util.Constants.INITIATED_AT
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.android.util.Util
 import gg.turnip.api.StreamerApi
@@ -73,6 +76,8 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.Constants.ACTION
+import gg.turnip.streamer.utils.Constants.MESSAGE_ID
+import gg.turnip.streamer.utils.Constants.TITLE
 import kotlinx.android.synthetic.main.activity_main.*
 import kotlinx.android.synthetic.main.activity_main.viewPager
 import kotlinx.android.synthetic.main.login_zap_feed_view.*
@@ -392,7 +397,9 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                         )
                     )
                     syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
-                    shouldShowRecommendationsAndBestie()
+                    if (it.data.markedBesties == false) {
+                        shouldShowRecommendationsAndBestie()
+                    }
                     App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
                     App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
                     updateUserIdOnMixpanel()
@@ -440,11 +447,11 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
 
     private fun syncContactsIfRequired(contactList: ContactListSharingPreference) {
-        if (contactList == ContactListSharingPreference.SYNCED) {
-            // if contacts are already synced
-            // no further action required.
-            return
-        }
+//        if (contactList == ContactListSharingPreference.SYNCED) {
+//            // if contacts are already synced
+//            // no further action required.
+//            return
+//        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
                     this, listOf(Manifest.permission.READ_CONTACTS)
@@ -460,7 +467,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                         showSyncContactListPage(contactList)
                     }
                     else -> {
-
+                        showSyncContactListPage(contactList)
                     }
                 }
 
@@ -516,6 +523,9 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     override fun onNewIntent(intent: Intent?) {
         val action: String? = intent?.getStringExtra(ACTION)
         action.let {
+            if (intent?.getStringExtra(INITIATED_AT) == "PN") {
+                logPNReceived(action, intent)
+            }
             when (it) {
                 InAppAction.OPEN_ROOM.action -> {
                     if (UserUtil.hasRoomFeatureFlagEnabled()) {
@@ -569,6 +579,13 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
             }
         }
         super.onNewIntent(intent)
+    }
+
+    private fun logPNReceived(action: String?, intent: Intent) {
+        val title = intent.getStringExtra(TITLE) ?: ""
+        val messageId = intent.getStringExtra(MESSAGE_ID) ?: ""
+        val deviceId = getUniqueDeviceId(this)
+        ZapEventTrackerHelper(applicationContext).trackPNReceived(action,title,messageId,deviceId)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

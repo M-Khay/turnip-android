@@ -17,8 +17,7 @@ import gg.turnip.android.ui.dialogbox.ContactsPermissionDeniedDialogBox.ContactP
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.android.util.OnboardingUtils.OnboardingStage.SYNC_CONTACTS
 import gg.turnip.auth.util.UserUtil
-import gg.turnip.auth.util.UserUtil.ContactListSharingPreference.MANDATORY
-import gg.turnip.auth.util.UserUtil.ContactListSharingPreference.OPTIONAL
+import gg.turnip.auth.util.UserUtil.ContactListSharingPreference.*
 import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION_READ_CONTACTS
@@ -63,6 +62,9 @@ class SyncContactListFragment : Fragment() {
                 ) {
                     showSyncContactBlockerPage()
                 }
+            }
+            SYNCED -> {
+                binding?.maybeLaterTv?.visibility = View.GONE
             }
             else -> {
                 binding?.maybeLaterTv?.visibility = View.VISIBLE

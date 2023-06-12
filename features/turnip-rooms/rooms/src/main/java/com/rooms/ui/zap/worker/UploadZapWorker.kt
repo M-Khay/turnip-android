@@ -12,7 +12,6 @@ import androidx.lifecycle.*
 import androidx.work.*
 import com.example.rooms_ui.R
 import com.example.turnip_media_creator.data.CustomLinkStickerMetaData
-import com.example.turnip_media_creator.data.Profile
 import com.example.turnip_media_creator.network.data.TaggedProfile
 import com.google.gson.Gson
 import com.google.gson.JsonObject
@@ -49,8 +48,11 @@ class UploadZapWorker(
         const val CONTENT_TYPE = "content_type"
         const val POST_ZAP_BACK = "post_zap_back"
         const val METADATA_FILE_PATH = "metadata_file_path"
-        const val ANONYMOUS = "anonymous"
+        const val ATTRIBUTES = "attributes"
         const val COVER_ID = "coverId"
+        const val COVER_TYPE = "coverType"
+        const val SOURCE_ZAP = "source_zap"
+        const val CTA_SUBTYPE = "cta_subtype"
     }
 
     private var baseMetaDataFinal: BaseMetadataFinal? = null
@@ -60,12 +62,15 @@ class UploadZapWorker(
     var parentZapId: String? = null
     var workType: String? = null
     var contentType: String? = null
-    var isAnonymous : Boolean = false
+    var attributes : String? = null
     var coverId : String? = null
+    var coverType : String? = null
     var fileUri: String? = null
     var metadataFilePath: String? = null
     var zapId: String? = null
     var startTimestamp: Long? = null
+    var sourceZapId : String? = null
+    var sourceCtaSubType : String? = null
 
     private lateinit var repository: ApiClient
     private val scope = CoroutineScope(coroutineContext)
@@ -100,7 +105,11 @@ class UploadZapWorker(
         workType = inputData.getString(ARG_WORK_TYPE)
         contentType = inputData.getString(CONTENT_TYPE)
         coverId = inputData.getString(COVER_ID)
-        isAnonymous = inputData.getBoolean(ANONYMOUS,false)
+        coverType = inputData.getString(COVER_TYPE)
+        attributes = inputData.getString(ATTRIBUTES)
+        sourceZapId = inputData.getString(SOURCE_ZAP)
+        sourceCtaSubType = inputData.getString(CTA_SUBTYPE)
+
         metadataFilePath = inputData.getString(METADATA_FILE_PATH)
         notificationBuilder.setContentTitle("Uploading Zap")
         val notification = notificationBuilder.build()
@@ -361,7 +370,10 @@ class UploadZapWorker(
                                 taggedProfiles = taggedProfiles,
                                 taggedLinks = taggedLinks,
                                 coverId = coverId,
-                                anonymous = isAnonymous
+                                attributes = if (attributes.isNullOrEmpty()) null else Gson().fromJson(attributes,JsonObject::class.java),
+                                coverType = coverType,
+                                sourceZapId = sourceZapId,
+                                sourceCtaSubType = sourceCtaSubType
                             )
                         ), appContext
                     )
@@ -376,8 +388,10 @@ class UploadZapWorker(
                                 taggedProfiles = taggedProfiles,
                                 taggedLinks = taggedLinks,
                                 coverId = coverId,
-                                anonymous = isAnonymous
-
+                                attributes = if (attributes.isNullOrEmpty()) null else Gson().fromJson(attributes,JsonObject::class.java) ,
+                                coverType = coverType,
+                                sourceZapId = sourceZapId,
+                                sourceCtaSubType = sourceCtaSubType
                             )
                         ), appContext
                     )

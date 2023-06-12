@@ -22,7 +22,6 @@ public class ZapDetails extends BaseZapDetails {
     public String dominantDarkColor;
     public String baseGradientColor;
     @Nullable public ZapDetails parentZapDetails;
-
     @Nullable public List<TaggedProfile> taggedProfiles;
 }
 

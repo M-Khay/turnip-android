@@ -2,8 +2,8 @@ package com.rooms.network.data.zap
 
 import androidx.annotation.Keep
 import com.example.turnip_media_creator.data.CustomLinkStickerMetaData
-import com.example.turnip_media_creator.data.TaggedLinks
 import com.example.turnip_media_creator.network.data.TaggedProfile
+import com.google.gson.JsonObject
 
 @Keep
 data class PostZapBackRequest(val data: PostZapBackRequestBody)
@@ -17,7 +17,10 @@ data class PostZapBackRequestBody(
     val parentZapId: String?,
     val metadata: Metadata,
     val taggedProfiles:List<TaggedProfile>,
-    val taggedLinks :List<CustomLinkStickerMetaData>,
-    val coverId : String?,
-    val anonymous : Boolean
+    val taggedLinks:List<CustomLinkStickerMetaData>,
+    val coverId: String?,
+    val coverType: String?,
+    val attributes: JsonObject?,
+    val sourceZapId : String?,
+    val sourceCtaSubType : String?
 )

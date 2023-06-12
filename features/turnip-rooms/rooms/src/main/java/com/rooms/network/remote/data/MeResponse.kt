@@ -37,6 +37,7 @@ data class MeData(
     var onboarded:Boolean,
     val name:String,
     val contactList:String?,
+    val markedBesties: Boolean?,
 
 )
 

@@ -1,10 +1,16 @@
 package com.rooms.ui.zap.viewHolder
 
+import android.content.Context
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.util.Log
 import android.view.View
+import android.widget.FrameLayout
 import androidx.databinding.ViewDataBinding
 import androidx.databinding.library.baseAdapters.BR
 import androidx.viewpager.widget.ViewPager
+import com.bumptech.glide.Glide
+import com.example.rooms_ui.databinding.TurnipZapBackViewBinding
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.PlayerView
 import com.rooms.database.zapReaction.ZapReactionItem
@@ -13,6 +19,7 @@ import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.zap.adapter.OnZapScrollListener
 import com.rooms.ui.zap.adapter.ZapViewClickableIdentifiers
 import com.rooms.ui.zap.widgets.TurnipZapbackView
+import com.rooms.util.AudioRoomCommonUtils
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
@@ -56,7 +63,14 @@ class TurnipZapBackViewHolder(
         val zapBackDetails = data as ZapBackDetails
         this.zapBackDetails = zapBackDetails
         positionInView = position
-
+        val currentPosition = rootView.getBinding().zapBackViewPager.currentItem
+        if (currentPosition == 0) {
+            rootView.updateActionCTA(zapBackDetails,rootView.context)
+        } else {
+//            zapBackDetails.parents?.get(currentPosition-1)?.let {
+//                updateActionCTA(it,rootView.context,rootView.getBinding())
+//            }
+        }
     }
 
     override fun showAllReactionsList(
@@ -136,7 +150,7 @@ class TurnipZapBackViewHolder(
                     }
                     emojiReactionListView?.setReactionList(zapBackDetails?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
                     rootView.setZapViewableView(zapBackDetails?.viewable == true)
-
+                    zapBackDetails?.let { rootView.updateActionCTA(it,rootView.context) }
                 } else if (zapBackDetails?.parents != null && (position <= (zapBackDetails!!.parents?.size
                         ?: 0))
                 ) {
@@ -145,6 +159,7 @@ class TurnipZapBackViewHolder(
 
                     zapBackDetails?.parents?.get(finalPosition)?.let {
                         pageChangeClickListener?.onZapFocusChanged(positionInView,position,it,rootView.pagerAdapter!!.count)
+                        rootView.updateActionCTA(it,rootView.context)
                     }
                     emojiReactionListView?.setReactionList(zapBackDetails?.parents?.get(finalPosition)?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
                     rootView.setZapViewableView(
@@ -176,6 +191,16 @@ class TurnipZapBackViewHolder(
         rootView.setOnLinkClickListener(onLinkClickListener)
     }
 
+    override fun setOnZapActionClickListener(listener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>) {
+            rootView.getBinding().zapLevelCta.setOnClickListener{
+                if (rootView.getCurrentlyFocusedZapOnCorousal()?.ctaDetails?.type == "zap") {
+                    rootView.getCurrentlyFocusedZapOnCorousal()?.let {zapDetails ->
+                    zapDetails.ctaDetails?.sourceZapId = getCurrentlyFocusedZapOnCorousal()?._id
+                    listener.onItemClick(rootView.getBinding().zapLevelCta,positionInView,zapDetails)
+                }
+            }
+        }
+    }
 
     override fun getZapView(): View {
         return rootView

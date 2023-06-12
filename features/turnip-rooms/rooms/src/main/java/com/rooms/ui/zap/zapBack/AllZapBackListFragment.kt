@@ -13,8 +13,6 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
-import com.example.turnip_media_creator.data.CustomLinkStickerMetaData
-import com.example.turnip_media_creator.data.Profile
 import com.example.turnip_media_creator.data.ProfileSource
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
@@ -75,6 +73,7 @@ class AllZapBackListFragment : BaseZapFragment() {
             adapter?.setOpenProfileClickListener(openProfileClickListener)
             adapter?.setOnTagClickListener(onTagClickListener)
             adapter?.setOnLinkClickListener(onLinkClickListener)
+            adapter?.setCTAActionClickListener(zapCTAActionClickListener)
 
         }
 
@@ -247,7 +246,9 @@ class AllZapBackListFragment : BaseZapFragment() {
 //            selectedZapId = data._id
             zapEventTrackerHelper?.trackAddZapBack(data, ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType, position,xPosition,chainLength)
             selectedZapId = data._id
-            launchZapMediaCreator(data.userUsername)
+            launchZapMediaCreator(
+                data.userUsername
+            )
         }
 
     }

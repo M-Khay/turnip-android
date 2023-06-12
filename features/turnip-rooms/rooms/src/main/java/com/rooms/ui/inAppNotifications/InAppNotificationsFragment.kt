@@ -299,6 +299,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
         return when(type) {
             "follow" -> NotificationItemType.FOLLOW_ITEM
             "followRequest" -> NotificationItemType.FOLLOW_REQUEST
+            "zap"-> NotificationItemType.ZAP_GUESS_RESULT
             else -> {
                 NotificationItemType.ZAP_ITEM
             }

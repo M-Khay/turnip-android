@@ -175,7 +175,7 @@ class EnterUserHandleFragment : Fragment() {
                 user_handle_error.text = resources.getString(R.string.handle_text_invalid_character)
             }
             UserHandleState.CHECKING -> {
-                continue_button.isEnabled = false
+                continue_button?.isEnabled = false
 //                user_handle_correct.visibility = View.GONE
 //                user_handle_error.visibility = View.GONE
 //                handle_character_count.visibility = View.VISIBLE

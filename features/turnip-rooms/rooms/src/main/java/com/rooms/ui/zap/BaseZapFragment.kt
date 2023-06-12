@@ -21,6 +21,7 @@ import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.reaction.CustomZapReactionsResponse
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.worker.ImageAssetDownloadWorker
 import com.rooms.worker.ZapReactionDownloadWorker
@@ -175,17 +176,31 @@ open class BaseZapFragment : BaseNavFragment() {
         }
     }
 
-    fun launchZapMediaCreator(userZapping : String?) {
-        if (isAdded && isMediaPermissionGranted()) {
-            logAddZapClick()
-            TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)
-                ?.launchZapMediaCreator(
-                    intentLauncher,
-                    stickers ?: emptyList(),
-                    overlays ?: emptyList(),
-                    requireActivity(),
-                    userZapping
-                )
+    var launchMediaParams : Pair<String?,Array<String>?>? = null
+
+    fun launchZapMediaCreator(
+        userZapping: String?,
+        allowedZapBackCoverTypes: Array<String>? = null,
+        subType: String? = null,
+        sourceZapId: String? = null
+    ) {
+        launchMediaParams = Pair(userZapping,allowedZapBackCoverTypes)
+        if (isMediaPermissionGranted()) {
+            launchMediaParams = null
+            if (isAdded) {
+                logAddZapClick()
+                TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)
+                    ?.launchZapMediaCreator(
+                        intentLauncher,
+                        stickers ?: emptyList(),
+                        overlays ?: emptyList(),
+                        requireActivity(),
+                        userZapping,
+                        allowedZapBackCoverTypes,
+                        subType,
+                        sourceZapId
+                    )
+            }
         }
     }
 
@@ -237,8 +252,13 @@ open class BaseZapFragment : BaseNavFragment() {
                 launchMediaCreator = false
             }
         }
-        if (launchMediaCreator) {
-            launchZapMediaCreator(null)
+        if (launchMediaCreator && launchMediaParams != null) {
+            launchZapMediaCreator(
+                launchMediaParams!!.first,
+                launchMediaParams!!.second,
+                null,
+                null
+            )
         }
     }
 
@@ -248,6 +268,16 @@ open class BaseZapFragment : BaseNavFragment() {
 
     open fun reloadFeedOnReaction(reactions: MutableList<ZapReactionItem>) {
         Log.d(TAG, "reloadFeedOnReaction: ")
+    }
+
+
+    val zapCTAActionClickListener = object : OnItemClickListener<ZapDetails> {
+        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+            data.ctaDetails?.let {
+                selectedZapId = it.zapBackParentId
+                launchZapMediaCreator(data.userUsername,it.allowedZapBackCoverTypes, it.subType,it.sourceZapId)
+            }
+        }
     }
 
     companion object {

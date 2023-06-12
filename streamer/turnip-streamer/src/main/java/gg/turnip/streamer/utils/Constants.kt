@@ -171,6 +171,8 @@ object Constants {
     const val CLOSE_TWITCH_BOTTOMSHEET = "Close Twitch bottomsheet"
 
     const val ACTION = "action"
+    const val TITLE = "title"
+    const val MESSAGE_ID = "message_id"
     const val DEEPLINK = "deeplink"
     const val LOGOUT = "Logout"
     const val INSALL_ATTRIBUTE = "Install Attributed"

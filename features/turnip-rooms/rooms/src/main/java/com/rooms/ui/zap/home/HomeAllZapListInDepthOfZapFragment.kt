@@ -63,6 +63,7 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
             adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
             adapter.setOnZapOptionsClickListener(viewZapOptionsClickListener)
             adapter.setOnZapDepthClickListener(viewZapDepthClickListener)
+            adapter.setCTAActionClickListener(zapCTAActionClickListener)
         }
 
     }
@@ -162,7 +163,9 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
 
 //            selectedZapId = data._id
             selectedZap = data
-            launchZapMediaCreator(data.userUsername)
+            launchZapMediaCreator(
+                data.userUsername
+            )
         }
 
     }

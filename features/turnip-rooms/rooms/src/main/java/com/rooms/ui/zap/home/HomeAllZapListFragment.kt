@@ -162,6 +162,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 adapter?.setZapPageChangeListener(zapPageChangeListener)
                 adapter?.setOnTagClickListener(onTagClickListener)
                 adapter?.setOnLinkClickListener(onLinkClickListener)
+                adapter?.setCTAActionClickListener(zapCTAActionClickListener)
             }
             rvZaps.adapter = adapter
         }
@@ -757,7 +758,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
                 zapEventTrackerHelper?.trackAddZapBack(data, feedtype.feedType, position,xPosition,chainLength)
                 selectedZapId = data._id
-                launchZapMediaCreator(data.userUsername)
+                launchZapMediaCreator(
+                    data.userUsername
+                )
             } else {
                 initiateLogin(false)
             }

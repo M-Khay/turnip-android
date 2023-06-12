@@ -961,6 +961,8 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:textSize">@dimen/ten_sp</item>
         <item name="android:fontFamily">@font/rubik_regular</item>
+        <item name="android:lineHeight">12dp</item>
+        <item name="android:fontWeight">400</item>
     </style>
 
     <style name="RubikSemiBold14spGreyMediumNormal" parent="@android:style/TextAppearance">

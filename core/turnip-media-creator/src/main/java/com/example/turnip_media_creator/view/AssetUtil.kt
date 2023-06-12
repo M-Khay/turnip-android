@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Environment
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
+import com.example.turnip_media_creator.data.ImglyConfigManager
 import com.example.turnip_media_creator.view.customTool.MentionToolPanel
 import ly.img.android.pesdk.PhotoEditorSettingsList
 import ly.img.android.pesdk.backend.decoder.ImageSource
@@ -64,6 +65,52 @@ object AssetUtil {
         settings.configure<UiConfigOverlay> {
             it.setOverlayList(staticOverlays)
         }
+    }
+
+    fun configureOverlayCustomZap(settings: PhotoEditorSettingsList, overlays: List<CustomZapAsset>,context: Context, type: String) : Pair<File,CustomZapAsset>? {
+        val customOverlaysList = arrayListOf<OverlayItem>()
+        val files = getAllOverlaysDownloaded(context)
+        var firstAssetAsBase : File? = null
+        var firstAsset : CustomZapAsset? = null
+        files?.let { allFiles ->
+            overlays.forEach { asset ->
+                if (type == asset.type) {
+                    allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
+                        if (firstAssetAsBase == null) {
+                            firstAssetAsBase = file
+                            firstAsset = asset
+                        }
+                        customOverlaysList.add(getOverlayItemForFile(settings,asset.tag,file))
+                    }
+                }
+            }
+        }
+        ImglyConfigManager.openCoverTool = false
+
+        if (customOverlaysList.isNotEmpty()) {
+            settings.configure<UiConfigOverlay> {
+                it.setOverlayList(customOverlaysList)
+            }
+            if (customOverlaysList.size > 1) {
+                ImglyConfigManager.openCoverTool = true
+            }
+            return Pair(firstAssetAsBase!!,firstAsset!!)
+        }
+        return null
+    }
+
+    fun getOverlayForCustomType(context: Context, type: String, overlays: List<CustomZapAsset>): Pair<File, CustomZapAsset>? {
+        val files = getAllOverlaysDownloaded(context)
+        overlays.forEach { asset ->
+            if (asset.type == type) {
+                files?.let { allFiles ->
+                        allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
+                            return Pair(file,asset)
+                        }
+                }
+            }
+        }
+        return null
     }
 
     fun getZapImageDownloadDirectory(appContext: Context) =
@@ -196,12 +243,38 @@ fun getFilterPackWithoutFolders(): DataSourceIdItemList<AbstractIdItem> {
     return filterList
 }
 
+fun getToolsListCustomOverlayZap(): ArrayList<ToolItem> {
+    return if (ImglyConfigManager.openCoverTool) arrayListOf(
+        ToolItem(
+        OverlayToolPanel.TOOL_ID,
+        "Covers",
+        ImageSource.create(R.drawable.ic_overlay_icon)
+    ),
+        ToolItem(
+            MentionToolPanel.initAndGetToolId(),
+            "Tag Friends",
+            ImageSource.create(R.drawable.ic_zap_mention)
+        )
+    ) else arrayListOf(
+        ToolItem(
+            MentionToolPanel.initAndGetToolId(),
+            "Tag Friends",
+            ImageSource.create(R.drawable.ic_zap_mention)
+        )
+    )
+}
+
 fun getToolsList(): ArrayList<ToolItem> {
         return arrayListOf(
             ToolItem(
-                TransformToolPanel.TOOL_ID,
-                "Crop",
-                ImageSource.create(R.drawable.ic_crop_icon)
+                TextToolPanel.TOOL_ID,
+                "Text",
+                ImageSource.create(R.drawable.ic_text_icon)
+            ),
+            ToolItem(
+                TextDesignToolPanel.TOOL_ID,
+                "Stylish Text",
+                ImageSource.create(R.drawable.ic_styletext_icon)
             ),
             ToolItem(
                 OverlayToolPanel.TOOL_ID,
@@ -219,19 +292,14 @@ fun getToolsList(): ArrayList<ToolItem> {
                 ImageSource.create(R.drawable.ic_sticker_icon)
             ),
             ToolItem(
-                TextToolPanel.TOOL_ID,
-                "Text",
-                ImageSource.create(R.drawable.ic_text_icon)
-            ),
-            ToolItem(
-                TextDesignToolPanel.TOOL_ID,
-                "Stylish Text",
-                ImageSource.create(R.drawable.ic_styletext_icon)
+                TransformToolPanel.TOOL_ID,
+                "Crop",
+                ImageSource.create(R.drawable.ic_crop_icon)
             ),
             ToolItem(
                 BrushToolPanel.TOOL_ID,
                 "Draw",
                 ImageSource.create(R.drawable.ic_draw_icon)
-            )
+            ),
         )
 }

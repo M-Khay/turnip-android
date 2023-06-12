@@ -8,6 +8,7 @@ import com.rooms.network.data.zap.LinkStickerSprites
 import com.rooms.network.data.zap.TaggingStickerSprites
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapReactions
+import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
 import com.rooms.ui.zap.widgets.TurnipGrandParentZapView
 import com.rooms.ui.zap.adapter.ZapViewClickableIdentifiers
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
@@ -76,7 +77,7 @@ class GrandParentZapViewHolder(
 
     }
 
-    override fun setOnZapActionClickListener(listener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>) {
+    override fun setOnZapActionClickListener(listener: OnZapCTAActionClickListener) {
 
     }
 

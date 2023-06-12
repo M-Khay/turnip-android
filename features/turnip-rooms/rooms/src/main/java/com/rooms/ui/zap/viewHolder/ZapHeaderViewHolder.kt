@@ -7,6 +7,7 @@ import com.rooms.network.data.zap.LinkStickerSprites
 import com.rooms.network.data.zap.TaggingStickerSprites
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapReactions
+import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
 
@@ -60,7 +61,7 @@ class ZapHeaderViewHolder (viewDataBinding: ViewDataBinding) :
     override fun setOnLinkClickListener(onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>) {
     }
 
-    override fun setOnZapActionClickListener(listener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>) {
+    override fun setOnZapActionClickListener(listener: OnZapCTAActionClickListener) {
     }
 
     override fun getZapView(): View {

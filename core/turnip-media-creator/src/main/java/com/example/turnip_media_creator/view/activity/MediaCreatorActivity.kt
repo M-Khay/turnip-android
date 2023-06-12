@@ -24,6 +24,7 @@ import androidx.camera.core.ImageCapture.*
 import androidx.core.app.ActivityCompat
 import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
@@ -46,6 +47,9 @@ import com.turnipstyle.UiUtil.setBoldTextToTextView
 import gg.turnip.analytics.ScreenViewEventsLogger
 import gg.turnip.auth.util.AuthPrefsUtil
 import kotlinx.android.synthetic.main.activity_media_creator.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import ly.img.android.pesdk.PhotoEditorSettingsList
 import ly.img.android.pesdk.assets.font.basic.FontPackBasic
 import ly.img.android.pesdk.backend.decoder.ImageSource
@@ -62,6 +66,7 @@ import ly.img.android.pesdk.ui.model.state.*
 import ly.img.android.pesdk.ui.panels.StickerToolPanel
 import ly.img.android.pesdk.ui.panels.item.*
 import ly.img.android.pesdk.ui.utils.PermissionRequest
+import ly.img.android.serializer._3.IMGLYFileReader
 import ly.img.android.serializer._3.IMGLYFileWriter
 import java.io.*
 import java.lang.Long
@@ -99,6 +104,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     private var mCameraLensFacingDirection = CameraCharacteristics.LENS_FACING_BACK
 
     var settingsList : EditorSDKResult? = null
+    var serializedFile : File? = null
 
 
     private fun getRotation() : Int{
@@ -585,8 +591,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
         }.configure<UiConfigMainMenu> {
             it.setToolList(getToolsList())
-        }.configure<LoadSettings> {
-            it.source = selectedImageUri
         }.configure<UiConfigAspect> {
         // This ensures that the transform tool is always presented first
         // before being able to use other features of the editor.
@@ -600,6 +604,12 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             // that best matches the input photo. However, you can also force a specific crop ratio.
             it.setForceCrop("imgly_crop_3_4", "my_crop_3_4")
 
+        }
+
+        selectedImageUri?.let { uri ->
+            settings.configure<LoadSettings> {
+                it.source = uri
+            }
         }
 
 
@@ -709,7 +719,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
             if (isCriteriaMet.not()) {
                 settingsList = data
-                file.delete()
+                serializedFile= file
                 parent_container.visibility = View.GONE
                 NoTagsWarningDialog.newInstance(
                     if (minTags > 1) getString(R.string.tag_multiple_friend,minTags) else getString(R.string.tag_a_friend),
@@ -863,7 +873,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 .into(gallery_icon)
 
         }
-
         cursor.close()
     }
 
@@ -889,7 +898,19 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
 
     fun onActionClicked() {
-        launchEditor(createPESDKSettingsList(settingsList?.sourceUri))
-        parent_container.visibility = View.VISIBLE
+        val settings = createPESDKSettingsList(settingsList!!.sourceUri)
+                if (serializedFile!!.exists()) {
+                    try {
+                        // Deserialize JSON file and read it into SettingsList
+                        IMGLYFileReader(settings).readJson(serializedFile!!)
+                    } catch (e: IOException) {
+                            Log.d(TAG, "onActionClicked:Error reading serialisation")
+                    }
+                } else {
+                        Log.d(TAG, "onActionClicked: Serialisation file not found")
+                }
+            launchEditor(settings)
+            parent_container.visibility = View.VISIBLE
     }
+
 }

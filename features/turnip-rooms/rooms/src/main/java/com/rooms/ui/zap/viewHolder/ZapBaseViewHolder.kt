@@ -7,6 +7,7 @@ import com.rooms.network.data.zap.LinkStickerSprites
 import com.rooms.network.data.zap.TaggingStickerSprites
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapReactions
+import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
 import java.util.concurrent.ConcurrentHashMap
@@ -36,6 +37,6 @@ abstract class ZapBaseViewHolder(viewDataBinding: ViewDataBinding) :
     abstract fun setOnTagClickListener( onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>)
     abstract fun setOnLinkClickListener(onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>)
 
-    abstract fun setOnZapActionClickListener(listener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>)
+    abstract fun setOnZapActionClickListener(listener: OnZapCTAActionClickListener)
 }
 

@@ -235,6 +235,7 @@
     <string name="cancel_underline"><u>Cancel</u></string>
     <string name="top_results_text">Top Results</string>
     <string name="find_friend">Find Friends</string>
+    <string name="search_sticker_text">Search for a sticker</string>
     <string name="search_text">Search</string>
     <string name="pick_from_contacts">Pick from contacts</string>
     <string name="all_results">All Results</string>

@@ -14,6 +14,17 @@
             android:layout_height="wrap_content"
             app:layout_constraintTop_toTopOf="parent">
 
+            <ImageView
+                android:id="@+id/close_button"
+                android:layout_width="@dimen/thirty_two_dp"
+                android:layout_height="@dimen/thirty_two_dp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                android:layout_marginTop="@dimen/sixteen_dp"
+                android:layout_marginStart="@dimen/sixteen_dp"
+                android:src="@drawable/ic_cross_with_rounded_border"
+                />
+
             <LinearLayout
                 android:id="@+id/vertical_actions"
                 android:layout_width="wrap_content"
@@ -54,12 +65,12 @@
                 android:id="@+id/user_info_details"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/sixteen_dp"
                 android:gravity="center"
                 android:orientation="horizontal"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
+                app:layout_constraintTop_toTopOf="@id/close_button"
+                app:layout_constraintBottom_toBottomOf="@id/close_button">
 
                 <ImageView
                     android:id="@+id/zapper_profile"

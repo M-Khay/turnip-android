@@ -91,6 +91,11 @@ class CameraCaptureFragment : Fragment() {
     }
 
     private fun initView() {
+
+        mBinding.closeButton.setOnClickListener {
+            requireActivity().finish()
+        }
+
         mBinding.cameraCaptureButton.setOnClickListener {
             Log.d(MediaCreatorActivity.TAG, "initView: ")
             mBinding.cameraCaptureButton.setBackgroundResource(R.drawable.imgly_button_shutter_animation_frame_00005)

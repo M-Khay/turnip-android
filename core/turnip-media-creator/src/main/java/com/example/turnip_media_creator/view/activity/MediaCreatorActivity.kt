@@ -22,10 +22,7 @@ import com.example.turnip_media_creator.databinding.ActivityMediaCreatorBinding
 import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.AssetUtil.configureOverlay
 import com.example.turnip_media_creator.view.SmartStickerForTagging
-import com.example.turnip_media_creator.view.fragment.CameraCaptureFragment
-import com.example.turnip_media_creator.view.fragment.NoTagsWarningDialog
-import com.example.turnip_media_creator.view.fragment.TextBackgroundFragment
-import com.example.turnip_media_creator.view.fragment.TurnipCustomStickersFragment
+import com.example.turnip_media_creator.view.fragment.*
 import com.example.turnip_media_creator.view.getFonts
 import com.example.turnip_media_creator.view.getToolsList
 import com.google.android.material.tabs.TabLayoutMediator
@@ -63,6 +60,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     var settingsList: EditorSDKResult? = null
     lateinit var mBinding  : ActivityMediaCreatorBinding
     var selectedOverlay : CustomZapAsset? = null
+    var selectedText : String? = null
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -84,6 +82,9 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     private fun getTabOptions(): Pair<List<String>,List<Fragment>> {
         val tabNames = mutableListOf<String>()
         val tabFragments = mutableListOf<Fragment>()
+
+        tabNames.add("Covers")
+        tabFragments.add(CoverBackgroundFragment())
 
         //captureFragment
         tabNames.add("Camera")
@@ -126,8 +127,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 it.setForceCrop("imgly_crop_3_4", "my_crop_3_4")
 
             }
-
-
         configureZapOverlays(settings)
         configureStickers(settings)
         TextGlLayer.ALLOW_SYSTEM_EMOJI = true
@@ -380,9 +379,10 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         //parent_container.visibility = View.VISIBLE
     }
 
-    fun onOverlayForTextSelected(asset: Pair<CustomZapAsset, File>?) {
+    fun onOverlayForTextSelected(asset: Pair<CustomZapAsset, File>?, text: String?) {
         asset?.let {
             selectedOverlay = it.first
+            selectedText = text
             onImageSelected(it.second.toUri())
         }
     }

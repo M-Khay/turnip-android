@@ -2,10 +2,13 @@ package com.example.turnip_media_creator.view.fragment
 
 import android.content.Context
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.widget.ImageView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
@@ -51,8 +54,14 @@ class TextBackgroundFragment : Fragment() {
             ),
             mBinding.zapperName
         )
+
+        mBinding.closeButton.setOnClickListener {
+            requireActivity().finish()
+        }
+
         Glide.with(requireContext()).load(AuthPrefsUtil.getPrimaryClubIcon()).transform(CircleCrop()).into(mBinding.zapperProfile)
         initOverlaySelection()
+
     }
 
     private fun initOverlaySelection() {
@@ -72,9 +81,20 @@ class TextBackgroundFragment : Fragment() {
             Toast.makeText(requireContext(), "Not Available", Toast.LENGTH_SHORT).show()
         } else {
             populateOverlays(validOverlays)
-            mBinding.addTextCta.setOnClickListener {
-                (requireActivity() as MediaCreatorActivity).onOverlayForTextSelected(selectedOverlay)
-            }
+            mBinding.addTextEt.setOnEditorActionListener( object : TextView.OnEditorActionListener {
+
+                override fun onEditorAction(
+                    v: TextView?,
+                    actionId: Int,
+                    event: KeyEvent?
+                ): Boolean {
+                    if(actionId == EditorInfo.IME_ACTION_DONE){
+                        (requireActivity() as MediaCreatorActivity).onOverlayForTextSelected(selectedOverlay,mBinding.addTextEt.text.toString())
+                        return true;
+                    }
+                    return false;
+                }
+            });
         }
     }
 

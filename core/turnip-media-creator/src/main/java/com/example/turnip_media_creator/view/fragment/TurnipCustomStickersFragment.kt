@@ -13,10 +13,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
-import androidx.work.Data
-import androidx.work.OneTimeWorkRequest
-import androidx.work.WorkInfo
-import androidx.work.WorkManager
+import androidx.work.*
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.*
 import com.example.turnip_media_creator.network.Failed
@@ -98,7 +95,11 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
         customStickerViewModel.searchedStickerList.observe(viewLifecycleOwner) { state ->
             when (state) {
                 is Success<SearchedStickerResponse> -> {
-                    showSearchStickerView(state.data.data.stickers)
+                    if(state.data.data.stickers.size!=0) {
+                        showSearchStickerView(state.data.data.stickers)
+                    }else{
+                        showNoSearchStickerFoundResultView()
+                    }
 
                 }
                 is Loading -> {
@@ -195,7 +196,12 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
             if (searchTextView.text.isNullOrEmpty()) {
                 resetImageSearchView()
             }
-            imageSearchViewModel.getImageListForSearchText(searchTextView.text.toString().trim(), 1)
+            if (searchTextView.text.isNullOrEmpty().not()) {
+
+                imageSearchViewModel.getImageListForSearchText(
+                    searchTextView.text.toString().trim(), 1
+                )
+            }
         }
 
         stickers_button.setOnClickListener {
@@ -212,7 +218,11 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
             if (searchTextView.text.isNullOrEmpty()) {
                 resetSelectStickerView()
             }
-            customStickerViewModel.getStickerListForKeyword(searchTextView.text.toString().trim())
+            if (searchTextView.text.isNullOrEmpty().not()) {
+                customStickerViewModel.getStickerListForKeyword(
+                    searchTextView.text.toString().trim()
+                )
+            }
 
         }
         mention_sticker.setOnClickListener {
@@ -334,15 +344,29 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
 
     private fun showSearchStickerView(searchStickerList: List<SearchedStickerBody>) {
         searched_sticker_container.visibility = View.VISIBLE
+        sticker_search_title.visibility = View.VISIBLE
+        sticker_search_title.text = resources.getString(R.string.all_results)
         sticker_container.visibility = View.GONE
+        cancelSearch.visibility = View.VISIBLE
         searchedStickerAdapter?.setSearchedStickerList(searchStickerList)
     }
+    private fun showNoSearchStickerFoundResultView() {
+        searched_sticker_container.visibility = View.VISIBLE
+        sticker_search_title.text = resources.getString(R.string.no_results)
+        sticker_search_title.visibility = View.VISIBLE
+        sticker_container.visibility = View.GONE
+        cancelSearch.visibility = View.VISIBLE
+        searchedStickerAdapter?.setSearchedStickerList(emptyList())
+
+    }
+
 
 
     private fun showNewImageList(searchedImages: ImageSearchResult) {
         empty_results_container.visibility = View.GONE
         images_source_title.visibility = View.VISIBLE
         progress_bar.visibility = View.GONE
+        cancelSearch.visibility = View.VISIBLE
         nextOffset = searchedImages.nextOffset
         imageSearchAdapter?.addNewResults(searchedImages.images)
     }
@@ -360,6 +384,7 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
 
     private fun resetSelectStickerView() {
         sticker_container.visibility = View.VISIBLE
+        images_source_title.visibility = View.GONE
         searched_sticker_container.visibility = View.GONE
         searchTextView.text.clear()
         searchedStickerAdapter?.setSearchedStickerList(emptyList())

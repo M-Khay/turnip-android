@@ -38,15 +38,20 @@ import ly.img.android.pesdk.backend.layer.TextGlLayer
 import ly.img.android.pesdk.backend.model.EditorSDKResult
 import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
 import ly.img.android.pesdk.backend.model.config.MultiImageStickerAsset
-import ly.img.android.pesdk.backend.model.state.LoadSettings
-import ly.img.android.pesdk.backend.model.state.OverlaySettings
-import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
-import ly.img.android.pesdk.backend.model.state.TransformSettings
+import ly.img.android.pesdk.backend.model.state.*
+import ly.img.android.pesdk.backend.model.state.layer.TextLayerSettings
+import ly.img.android.pesdk.backend.model.state.manager.Settings
+import ly.img.android.pesdk.backend.model.state.manager.SettingsList
+import ly.img.android.pesdk.kotlin_extension.configure
+import ly.img.android.pesdk.kotlin_extension.layerReadLock
+import ly.img.android.pesdk.ui.activity.EditorActivity
 import ly.img.android.pesdk.ui.activity.PhotoEditorBuilder
 import ly.img.android.pesdk.ui.model.state.*
 import ly.img.android.pesdk.ui.panels.item.*
 import ly.img.android.pesdk.ui.utils.PermissionRequest
+import ly.img.android.serializer._3.IMGLYFileReader
 import ly.img.android.serializer._3.IMGLYFileWriter
+import ly.img.android.serializer._3.type.IMGLYJsonReader
 import java.io.*
 import java.util.*
 
@@ -127,6 +132,18 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 it.setForceCrop("imgly_crop_3_4", "my_crop_3_4")
 
             }
+
+        if (selectedText != null) {
+            IMGLYFileReader(settings).readJson("{\"image\":{\"height\":1024,\"type\":\"image\\/jpeg\",\"width\":768},\"meta\":{\"createdAt\":\"2023-06-15T15:32:04+05:30\",\"platform\":\"android\",\"version\":\"10.5.0\"},\"operations\":[{\"options\":{\"end\":{\"x\":1,\"y\":1},\"rotation\":0,\"start\":{\"x\":0,\"y\":0}},\"type\":\"transform\"},{\"options\":{\"sprites\":[{\"options\":{\"color\":{\"rgba\":[1,1,1,1]},\"endTime\":4611686018427387904,\"flipHorizontally\":false,\"flipVertically\":false,\"fontIdentifier\":\"imgly_font_galano_grotesque_bold\",\"fontSize\":0.04999999701976776,\"maxWidth\":0.25004998842875165,\"position\":{\"x\":0.5,\"y\":0.4999999701976776},\"text\":\"${selectedText}\"},\"type\":\"text\"}]},\"type\":\"sprite\"}],\"version\":\"3.10.0\"}", selectedImageUri!!)
+            settings.configure<LayerListSettings> {
+                it.layerReadLock { layerlist ->
+                    layerlist.filterIsInstance<TextLayerSettings>().lastOrNull()?.also {
+                        it.stickerConfig.text = selectedText
+                    }
+                }
+            }
+        }
+
         configureZapOverlays(settings)
         configureStickers(settings)
         TextGlLayer.ALLOW_SYSTEM_EMOJI = true
@@ -303,14 +320,16 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
 
     private fun launchEditor(settingsList: PhotoEditorSettingsList) {
-        PhotoEditorBuilder(this, CustomPhotoEditorActivity::class.java)
+        PhotoEditorBuilder(this, if (selectedText == null) CustomPhotoEditorActivity::class.java else EditorActivity::class.java)
             .setSettingsList(settingsList)
             .startActivityForResult(this, PESDK_RESULT_IMAGE_PROCESSED_RESULT)
         settingsList.release()
+        selectedText = null
+
     }
 
 
-    var pageViewTimeStamp: kotlin.Long? = null
+    var pageViewTimeStamp: Long? = null
 
     private fun logFeedViewEvent() {
         pageViewTimeStamp = System.currentTimeMillis()

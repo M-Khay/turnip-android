@@ -95,6 +95,10 @@ class TextBackgroundFragment : Fragment() {
                     return false;
                 }
             });
+
+//            mBinding.addTextCta.setOnClickListener {
+//                (requireActivity() as MediaCreatorActivity).onOverlayForTextSelected(selectedOverlay,mBinding.addTextEt.text.toString())
+//            }
         }
     }
 

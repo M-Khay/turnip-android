@@ -305,7 +305,6 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
     }
 
     fun onActionClicked() {
-        settingsList
         launchEditor(createPESDKSettingsList(settingsList?.sourceUri,type ?: ""))
     }
 }

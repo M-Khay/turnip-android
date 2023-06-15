@@ -15,6 +15,7 @@ import ly.img.android.pesdk.backend.model.state.ProgressState
 import ly.img.android.pesdk.backend.model.state.layer.ImageStickerLayerSettings
 import ly.img.android.pesdk.ui.activity.PhotoEditorActivity
 import ly.img.android.pesdk.ui.model.state.UiConfigOverlay
+import ly.img.android.pesdk.ui.model.state.UiConfigText
 import ly.img.android.pesdk.ui.model.state.UiStateMenu
 import ly.img.android.pesdk.ui.panels.OverlayToolPanel
 import ly.img.android.pesdk.ui.panels.TextToolPanel

@@ -12,7 +12,7 @@
             android:id="@+id/zapHeader"
             android:layout_width="match_parent"
             android:paddingBottom="@dimen/sixteen_dp"
-            android:paddingTop="@dimen/four_dp"
+            android:paddingTop="@dimen/six_dp"
             android:paddingEnd="@dimen/eight_dp"
             android:layout_height="wrap_content"
             app:layout_constraintTop_toTopOf="parent">
@@ -30,8 +30,8 @@
 
             <ImageView
                 android:id="@+id/userImage"
-                android:layout_width="@dimen/twenty_four_dp"
-                android:layout_height="@dimen/twenty_four_dp"
+                android:layout_width="@dimen/twenty_eight_dp"
+                android:layout_height="@dimen/twenty_eight_dp"
                 android:layout_marginStart="@dimen/eight_dp"
                 app:layout_constraintBottom_toBottomOf="@id/date"
                 app:layout_constraintStart_toStartOf="parent"
@@ -40,7 +40,7 @@
 
             <TextView
                 android:id="@+id/name"
-                style="@style/Rubik12spWhiteNormal"
+                style="@style/Rubik14spWhiteMedium"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/four_dp"
@@ -50,7 +50,8 @@
                 tools:text="@string/room_cover" />
 
             <TextView
-                style="@style/Rubik12spWhiteNormal"
+                android:id="@+id/zappedtv"
+                style="@style/Rubik14spWhiteNormal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/two_dp"
@@ -62,7 +63,7 @@
 
             <TextView
                 android:id="@+id/date"
-                style="@style/Rubik10spWhiteNormal"
+                style="@style/Rubik12spWhiteNormal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 app:layout_constraintStart_toStartOf="@id/name"
@@ -75,7 +76,6 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 app:layout_constraintTop_toTopOf="@id/date"
-                app:layout_constraintTop_toBottomOf="@id/date"
                 app:layout_constraintStart_toEndOf="@id/date"
                 android:layout_marginStart="@dimen/four_dp"
                 android:visibility="gone">
@@ -87,7 +87,7 @@
 
                 <TextView
                     android:id="@+id/sub_text"
-                    style="@style/Rubik10spWhiteNormal"
+                    style="@style/Rubik12spWhiteNormal"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="#confessions"
@@ -188,6 +188,8 @@
             android:background="@drawable/background_rounded_corner_24dp_purple"
             app:layout_constraintTop_toBottomOf="@id/zapContainer"
             android:gravity="center"
+            android:translationY="-8dp"
+            android:layout_marginTop="@dimen/eight_dp"
             android:visibility="gone"
             android:orientation="horizontal">
             
@@ -248,8 +250,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/zap_level_cta"
-            android:layout_marginTop="@dimen/eight_dp"/>
+            app:layout_constraintTop_toBottomOf="@id/zap_level_cta" />
 
         <ImageView
             android:id="@+id/zap_back"

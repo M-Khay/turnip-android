@@ -8,7 +8,6 @@ import androidx.core.text.HtmlCompat
 import com.example.rooms_ui.R
 import com.rooms.network.data.zap.ZapDetails
 import gg.turnip.auth.util.AuthPrefsUtil
-import gg.turnip.auth.util.AuthUtils
 
 object ClubCommonUtil {
 
@@ -17,6 +16,31 @@ object ClubCommonUtil {
         return permissions.firstOrNull { it == "deleteAnyZap_club" } != null    }
 
     fun setZapDisplayName(zapDetails: ZapDetails, context: Context, textView: TextView){
+        val myProfileId : String= AuthPrefsUtil.getPrimaryClubId();
+        val text : String = if (zapDetails.anonymous == true ) {
+            if (myProfileId == zapDetails.profileId) {
+                context.getString(R.string.you_zapped_anonymously)
+            } else if(zapDetails.taggedProfiles?.firstOrNull{it.profileId == myProfileId} != null)  {
+                context.getString(R.string.x_zapped_you)
+            }else {
+                context.getString(R.string.zapped_anonymously)
+            }
+        } else {
+            context.getString(R.string.zapped,zapDetails.userUsername )
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            textView.text = Html.fromHtml(text, HtmlCompat.FROM_HTML_MODE_LEGACY)
+        } else {
+            textView.text = Html.fromHtml(text)
+        }
+    }
+
+    fun setZapDisplayNameWithZappedText(
+        zapDetails: ZapDetails,
+        context: Context,
+        textView: TextView,
+        zappedtv: TextView
+    ){
         val myProfileId : String= AuthPrefsUtil.getPrimaryClubId();
         val text : String = if (zapDetails.anonymous == true ) {
             if (myProfileId == zapDetails.profileId) {
@@ -57,18 +81,19 @@ object ClubCommonUtil {
     fun setZappedUserDisplayName(zapDetails: ZapDetails, context: Context, textView: TextView){
         val text : String = if (zapDetails.anonymous == true ) {
             if (AuthPrefsUtil.getPrimaryClubId() == zapDetails.profileId) {
-                "<b>You</b>"
+                "You"
             } else {
-                "<b>Someone</b>"
+                "Someone"
             }
         } else {
             zapDetails.userUsername
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            textView.text = Html.fromHtml(text, HtmlCompat.FROM_HTML_MODE_LEGACY)
-        } else {
-            textView.text = Html.fromHtml(text)
-        }
+        textView.text = text
+//        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+//            textView.text = Html.fromHtml(text, HtmlCompat.FROM_HTML_MODE_LEGACY)
+//        } else {
+//            textView.text = Html.fromHtml(text)
+//        }
     }
 
 

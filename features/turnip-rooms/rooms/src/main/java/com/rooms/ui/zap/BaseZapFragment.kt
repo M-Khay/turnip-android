@@ -7,9 +7,12 @@ import android.os.Build
 import android.os.Bundle
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.os.bundleOf
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
 import androidx.work.*
+import com.example.rooms_ui.R
 import com.example.turnip_media_creator.api.MediaCreatorAPI
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
@@ -22,10 +25,13 @@ import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.reaction.CustomZapReactionsResponse
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.adapter.OnItemClickListener
+import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
+import com.rooms.ui.zap.home.HomeAllZapListFragmentDirections
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.worker.ImageAssetDownloadWorker
 import com.rooms.worker.ZapReactionDownloadWorker
 import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
@@ -271,11 +277,28 @@ open class BaseZapFragment : BaseNavFragment() {
     }
 
 
-    val zapCTAActionClickListener = object : OnItemClickListener<ZapDetails> {
-        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+    val zapCTAActionClickListener = object : OnZapCTAActionClickListener {
+        override fun openZapCreation(data: ZapDetails) {
             data.ctaDetails?.let {
                 selectedZapId = it.zapBackParentId
                 launchZapMediaCreator(data.userUsername,it.allowedZapBackCoverTypes, it.subType,it.sourceZapId)
+            }
+        }
+
+        override fun openDeeplink(data: ZapDetails) {
+            data.ctaDetails?.link?.let {
+                if (it.contains("turnipgg://profile/")) {
+                    val profile = it.split("/")
+                    findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to profile.last()))
+                } else if (it.contains("turnipgg://zaps/")) {
+                    val zapId = it.split("/")
+                    findNavController().navigate(HomeAllZapListFragmentDirections
+                        .actionHomeAllZapListFragmentToHomeAllZapBackListFragment(zapId.last()))
+                } else if (it.contains("turnipgg://notifications")) {
+                    (requireActivity() as TurnipActivity).switchBottomNaviationTab(2)
+                } else if (it.contains("turnipgg://search")) {
+                    findNavController().navigate(R.id.profileSearchFragment)
+                }
             }
         }
     }

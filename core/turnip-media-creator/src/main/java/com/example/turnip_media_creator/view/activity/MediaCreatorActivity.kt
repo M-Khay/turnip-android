@@ -40,9 +40,6 @@ import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
 import ly.img.android.pesdk.backend.model.config.MultiImageStickerAsset
 import ly.img.android.pesdk.backend.model.state.*
 import ly.img.android.pesdk.backend.model.state.layer.TextLayerSettings
-import ly.img.android.pesdk.backend.model.state.manager.Settings
-import ly.img.android.pesdk.backend.model.state.manager.SettingsList
-import ly.img.android.pesdk.kotlin_extension.configure
 import ly.img.android.pesdk.kotlin_extension.layerReadLock
 import ly.img.android.pesdk.ui.activity.EditorActivity
 import ly.img.android.pesdk.ui.activity.PhotoEditorBuilder
@@ -51,7 +48,6 @@ import ly.img.android.pesdk.ui.panels.item.*
 import ly.img.android.pesdk.ui.utils.PermissionRequest
 import ly.img.android.serializer._3.IMGLYFileReader
 import ly.img.android.serializer._3.IMGLYFileWriter
-import ly.img.android.serializer._3.type.IMGLYJsonReader
 import java.io.*
 import java.util.*
 
@@ -62,7 +58,10 @@ const val OVERLAY_FILTERS = "overlay_filers"
 class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
 
-    var settingsList: EditorSDKResult? = null
+
+    var settingsList : EditorSDKResult? = null
+    var serializedFile : File? = null
+
     lateinit var mBinding  : ActivityMediaCreatorBinding
     var selectedOverlay : CustomZapAsset? = null
     var selectedText : String? = null
@@ -109,29 +108,33 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
         val settings = PhotoEditorSettingsList(true)
             .configure<UiConfigText> {
-                it.setFontList(FontPackBasic.getFontPack())
-            }.configure<UiConfigText> {
-                it.setFontList(getFonts())
-            }.configure<PhotoEditorSaveSettings> {
-                it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
-            }.configure<UiConfigMainMenu> {
-                it.setToolList(getToolsList())
-            }.configure<LoadSettings> {
-                it.source = selectedImageUri
-            }.configure<UiConfigAspect> {
-                // This ensures that the transform tool is always presented first
-                // before being able to use other features of the editor.
-                //it.forceCropMode = UiConfigAspect.ForceCrop.SHOW_TOOL_NEVER;
-                it.aspectList.clear()
-                it.aspectList.add(
-                    CropAspectItem("imgly_crop_3_4", "Standard")
-                )
-            }.configure<TransformSettings> {
-                // The backend automatically forces one of the specified crop ratios
-                // that best matches the input photo. However, you can also force a specific crop ratio.
-                it.setForceCrop("imgly_crop_3_4", "my_crop_3_4")
+            it.setFontList(FontPackBasic.getFontPack())
+        }.configure<UiConfigText> {
+            it.setFontList(getFonts())
+        }.configure<PhotoEditorSaveSettings> {
+            it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
+        }.configure<UiConfigMainMenu> {
+            it.setToolList(getToolsList())
+        }.configure<UiConfigAspect> {
+        // This ensures that the transform tool is always presented first
+        // before being able to use other features of the editor.
+        //it.forceCropMode = UiConfigAspect.ForceCrop.SHOW_TOOL_NEVER;
+            it.aspectList.clear()
+            it.aspectList.add(
+                    CropAspectItem("imgly_crop_3_4","Standard")
+            )
+    }.configure<TransformSettings> {
+            // The backend automatically forces one of the specified crop ratios
+            // that best matches the input photo. However, you can also force a specific crop ratio.
+            it.setForceCrop("imgly_crop_3_4", "my_crop_3_4")
 
+        }
+
+        selectedImageUri?.let { uri ->
+            settings.configure<LoadSettings> {
+                it.source = uri
             }
+        }
 
         if (selectedText != null) {
             IMGLYFileReader(settings).readJson("{\"image\":{\"height\":1024,\"type\":\"image\\/jpeg\",\"width\":768},\"meta\":{\"createdAt\":\"2023-06-15T15:32:04+05:30\",\"platform\":\"android\",\"version\":\"10.5.0\"},\"operations\":[{\"options\":{\"end\":{\"x\":1,\"y\":1},\"rotation\":0,\"start\":{\"x\":0,\"y\":0}},\"type\":\"transform\"},{\"options\":{\"sprites\":[{\"options\":{\"color\":{\"rgba\":[1,1,1,1]},\"endTime\":4611686018427387904,\"flipHorizontally\":false,\"flipVertically\":false,\"fontIdentifier\":\"imgly_font_galano_grotesque_bold\",\"fontSize\":0.04999999701976776,\"maxWidth\":0.25004998842875165,\"position\":{\"x\":0.5,\"y\":0.4999999701976776},\"text\":\"${selectedText}\"},\"type\":\"text\"}]},\"type\":\"sprite\"}],\"version\":\"3.10.0\"}", selectedImageUri!!)
@@ -256,7 +259,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
             if (isCriteriaMet.not()) {
                 settingsList = data
-                file.delete()
+                serializedFile= file
                 //parent_container.visibility = View.GONE
                 NoTagsWarningDialog.newInstance(
                     if (minTags > 1) getString(
@@ -355,8 +358,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         const val PESDK_RESULT_IMAGE_CAPTURE_RESULT = 1
         const val PESDK_RESULT_IMAGE_PROCESSED_RESULT = 2
         const val META_INFO = "meta_info"
-        private const val FILENAME_FORMAT = "yyyy-MM-dd-HH-mm-ss-SSS"
-        private const val REQUEST_CODE_PERMISSIONS = 20
     }
 
     override fun onBackPressed() {
@@ -394,9 +395,21 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
 
     fun onActionClicked() {
-        launchEditor(createPESDKSettingsList(settingsList?.sourceUri))
-        //parent_container.visibility = View.VISIBLE
+        val settings = createPESDKSettingsList(settingsList!!.sourceUri)
+                if (serializedFile!!.exists()) {
+                    try {
+                        // Deserialize JSON file and read it into SettingsList
+                        IMGLYFileReader(settings).readJson(serializedFile!!)
+                    } catch (e: IOException) {
+                            Log.d(TAG, "onActionClicked:Error reading serialisation")
+                    }
+                } else {
+                        Log.d(TAG, "onActionClicked: Serialisation file not found")
+                }
+            launchEditor(settings)
+            //parent_container.visibility = View.VISIBLE
     }
+
 
     fun onOverlayForTextSelected(asset: Pair<CustomZapAsset, File>?, text: String?) {
         asset?.let {

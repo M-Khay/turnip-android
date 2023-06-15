@@ -8,6 +8,7 @@ import com.google.android.exoplayer2.ui.PlayerView
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
+import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
 import com.rooms.ui.zap.adapter.ZapViewClickableIdentifiers
 import com.rooms.ui.zap.widgets.TurnipParentZapView
 import gg.turnip.auth.util.AuthUtils
@@ -33,8 +34,7 @@ class ParentZapViewHolder(
         clickableViewMap[ZapViewClickableIdentifiers.PostZapBack.name] = rootView.zap_back
         clickableViewMap[ZapViewClickableIdentifiers.ViewZapBack.name] = listOf(rootView.zapContainer ,rootView.zapBackCount)
         clickableViewMap[ZapViewClickableIdentifiers.ViewProfile.name] = listOf(rootView.userImage,rootView.name)
-        clickableViewMap[ZapViewClickableIdentifiers.ViewZapOptions.name] =
-            rootView.deleteZapContainer
+        clickableViewMap[ZapViewClickableIdentifiers.ViewZapOptions.name] = rootView.deleteZapContainer
         emojiReactionListView = rootView.rvZapEmojiReactionList
     }
 
@@ -110,12 +110,17 @@ class ParentZapViewHolder(
         rootView.setOnLinkClickListener(onLinkClickListener)
     }
 
-    override fun setOnZapActionClickListener(listener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>) {
-            rootView.getBinding().zapLevelCta.setOnClickListener{view ->
-                if (rootView.parentZapDetails?.ctaDetails?.type == "zap") {
-                    rootView.parentZapDetails?.let {
+    override fun setOnZapActionClickListener(listener: OnZapCTAActionClickListener) {
+        rootView.getBinding().zapLevelCta.setOnClickListener { view ->
+            val ctaType = rootView.parentZapDetails?.ctaDetails?.type
+            if (ctaType == "zap") {
+                rootView.parentZapDetails?.let {
                     it.ctaDetails?.sourceZapId = it._id
-                    listener.onItemClick(view,positionInView,it)
+                    listener.openZapCreation(it)
+                }
+            } else if (ctaType == "link") {
+                rootView.parentZapDetails?.let {
+                    listener.openDeeplink(it)
                 }
             }
         }

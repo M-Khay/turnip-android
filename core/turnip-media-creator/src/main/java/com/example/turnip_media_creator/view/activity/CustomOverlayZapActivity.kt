@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.os.Environment
 import android.os.SystemClock
 import android.util.Log
+import android.view.View
 import android.widget.Toast
 import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
@@ -44,6 +45,7 @@ import ly.img.android.pesdk.ui.model.state.UiConfigSticker
 import ly.img.android.pesdk.ui.model.state.UiConfigText
 import ly.img.android.pesdk.ui.model.state.UiStateSticker
 import ly.img.android.pesdk.ui.utils.PermissionRequest
+import ly.img.android.serializer._3.IMGLYFileReader
 import ly.img.android.serializer._3.IMGLYFileWriter
 import java.io.File
 import java.io.IOException
@@ -131,6 +133,8 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
 
     var settingsList : EditorSDKResult? = null
 
+    var serializedFile : File? = null
+
     override fun onActivityResult(requestCode: Int, resultCode: Int, intent: Intent?) {
 
         super.onActivityResult(requestCode, resultCode, intent)
@@ -174,7 +178,7 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
 
             if (isCriteriaMet.not()) {
                 settingsList = data
-                file.delete()
+                serializedFile= file
                 NoTagsWarningDialog.newInstance(
                     if (minTags > 1) getString(R.string.tag_multiple_friend,minTags) else getString(R.string.tag_a_friend),
                     if (minTags > 1) getString(R.string.desc_multiple_invisible_friends,minTags) else getString(R.string.desc_invisible_friends)
@@ -305,6 +309,18 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
     }
 
     fun onActionClicked() {
-        launchEditor(createPESDKSettingsList(settingsList?.sourceUri,type ?: ""))
+
+        val settings = createPESDKSettingsList(settingsList!!.sourceUri,type ?: "")
+        if (serializedFile!!.exists()) {
+            try {
+                // Deserialize JSON file and read it into SettingsList
+                IMGLYFileReader(settings).readJson(serializedFile!!)
+            } catch (e: IOException) {
+                Log.d(MediaCreatorActivity.TAG, "onActionClicked:Error reading serialisation")
+            }
+        } else {
+            Log.d(MediaCreatorActivity.TAG, "onActionClicked: Serialisation file not found")
+        }
+        launchEditor(settings)
     }
 }

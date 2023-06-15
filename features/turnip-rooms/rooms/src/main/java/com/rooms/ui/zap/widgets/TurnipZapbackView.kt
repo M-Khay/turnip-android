@@ -782,7 +782,7 @@ class TurnipZapbackView @JvmOverloads constructor(
                             .transform(RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS))
                             .into(layout.ImageZapBackView)
                     }
-                    ClubCommonUtil.setZapDisplayName(
+                    ClubCommonUtil.setZapDisplayNameZapBack(
                         zapBackDetails.parents!![finalPosition],
                         mContext,
                         layout.name

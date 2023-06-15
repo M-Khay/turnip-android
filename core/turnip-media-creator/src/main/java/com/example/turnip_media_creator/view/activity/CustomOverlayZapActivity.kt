@@ -72,23 +72,8 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
     var type : String? = null
 
     private fun initView() {
-        val zappingUser = intent.getStringExtra(ZAPPING_USER)
         ctaSubType = intent.getStringExtra(CTA_SUBTYPE)
         sourceZapId = intent.getStringExtra(SOURCE_ZAP_ID)
-        UiUtil.setBoldTextToTextView(
-            AuthPrefsUtil.getPrimaryClubName(),
-            if (zappingUser.isNullOrEmpty()) getString(R.string.user_zapping) else getString(
-                R.string.user_zapping_back,
-                zappingUser
-            ),
-            zapper_name
-        )
-        Glide.with(baseContext).load(AuthPrefsUtil.getPrimaryClubIcon()).transform(CircleCrop()).into(zapper_profile)
-
-        intent.getStringArrayExtra(OVERLAY_FILTERS)?.let {
-            type = it[0]
-            openEditorForCustomOverlay(type ?: "")
-        }
     }
 
     // creates a folder inside internal storage

@@ -119,8 +119,8 @@
             android:background="@drawable/ic_mention_sticker"
             android:gravity="center"
             android:paddingStart="@dimen/six_dp"
+            android:layout_marginTop="@dimen/twelve_dp"
             android:paddingEnd="@dimen/six_dp"
-            android:text="@string/mention_sticker_title"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -128,9 +128,23 @@
             android:id="@+id/custom_link_sticker"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/twelve_dp"
+
             android:layout_marginStart="@dimen/twenty_four_dp"
             android:src="@drawable/ic_link_sticker"
             app:layout_constraintStart_toEndOf="@id/mention_sticker"
+            app:layout_constraintTop_toTopOf="parent" />
+
+
+        <ImageView
+            android:id="@+id/sticker_from_gallery"
+            android:layout_width="64dp"
+            android:layout_marginTop="@dimen/twelve_dp"
+
+            android:layout_height="64dp"
+            android:layout_marginStart="@dimen/twenty_four_dp"
+            android:src="@drawable/ic_sticker_from_gallery"
+            app:layout_constraintStart_toEndOf="@id/custom_link_sticker"
             app:layout_constraintTop_toTopOf="parent" />
 
         <androidx.recyclerview.widget.RecyclerView
@@ -195,7 +209,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/eight_dp"
-                android:text="Can’t find what you are looking for?"
+                android:id="@+id/footer_subtitle"
+                android:text="Try Image Search"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/footer_title" />

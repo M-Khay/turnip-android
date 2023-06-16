@@ -1,5 +1,7 @@
 package com.example.turnip_media_creator.view.fragment
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -14,6 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
 import androidx.work.*
+import com.esafirm.imagepicker.features.*
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.*
 import com.example.turnip_media_creator.network.Failed
@@ -24,6 +27,7 @@ import com.example.turnip_media_creator.network.data.ImageSearchResponse
 import com.example.turnip_media_creator.network.data.ImageSearchResult
 import com.example.turnip_media_creator.network.data.SearchImageItem
 import com.example.turnip_media_creator.network.data.asMap
+import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.AssetUtil
 import com.example.turnip_media_creator.view.ItemClickListener
 import com.example.turnip_media_creator.view.SmartStickerForLink
@@ -55,6 +59,8 @@ import kotlinx.coroutines.flow.onEach
 import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
 import ly.img.android.pesdk.ui.sticker.custom.CustomStickersFragment
+import ly.img.android.pesdk.utils.runOnMainThread
+import kotlin.concurrent.thread
 
 class TurnipCustomStickersFragment : CustomStickersFragment() {
 
@@ -66,10 +72,13 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
     val imageSearchViewModel: ImageSearchViewModel by viewModels()
     var nextOffset = 1
     var downloadInProgress = false
-
+    private var imagePickerLauncher: ImagePickerLauncher? = null
+    var imageAsset: ImageSource? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        initImagePicker()
+
     }
 
     override fun onCreateView(
@@ -88,16 +97,50 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
         wireListener()
         wireObserver()
         initView()
+    }
+
+    var selectedImageUri: Uri? = null
+    override fun onResume() {
+        super.onResume()
+
+
 
     }
 
+    private fun initImagePicker() {
+        imagePickerLauncher = registerImagePicker {
+            if (it.isNotEmpty()) {
+                selectedImageUri = it[0].uri as Uri
+                customStickerViewModel.setSelectedImageForSticker(selectedImageUri!!)
+            }
+        }
+    }
+
+    fun getBitmapFromUri(uri: Uri): Bitmap {
+        val parcelFileDescriptor =
+            requireActivity().getContentResolver().openFileDescriptor(uri, "r")
+        val fileDescriptor = parcelFileDescriptor?.getFileDescriptor()
+        val image = BitmapFactory.decodeFileDescriptor(fileDescriptor)
+        parcelFileDescriptor?.close()
+        return image
+    }
+
     private fun wireObserver() {
+
+        customStickerViewModel.selectedImageForSticker.observe(viewLifecycleOwner) { state ->
+            selectedImageUri?.let {
+                stickerSelectedListener.onStickerSelected(
+                    ImageSource.create(it)
+                )
+            }
+
+        }
         customStickerViewModel.searchedStickerList.observe(viewLifecycleOwner) { state ->
             when (state) {
                 is Success<SearchedStickerResponse> -> {
-                    if(state.data.data.stickers.size!=0) {
+                    if (state.data.data.stickers.size != 0) {
                         showSearchStickerView(state.data.data.stickers)
-                    }else{
+                    } else {
                         showNoSearchStickerFoundResultView()
                     }
 
@@ -156,7 +199,9 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
     }
 
     private fun wireListener() {
-
+        footer_subtitle.setOnClickListener {
+            image_search_button.callOnClick()
+        }
         searchTextView.textChanges().debounce(400)
             .onEach {
                 if (it.isNullOrBlank().not()) {
@@ -266,6 +311,25 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
             }).show(parentFragmentManager, SearchProfileForTagBottomSheet.TAG)
 
         }
+
+        sticker_from_gallery.setOnClickListener {
+            imagePickerLauncher?.launch(
+                ImagePickerConfig {
+                    theme = R.style.ImageSelectorTheme
+                    mode = ImagePickerMode.SINGLE
+                    returnMode =
+                        ReturnMode.NONE // set whether pick action or camera action should return immediate result or not. Only works in single mode for image picker
+                    isFolderMode = true // set folder mode (false by default)
+                    folderTitle = "Folder" // folder selection title
+                    imageTitle = "Tap to select" // image selection title
+                    doneButtonText = "DONE"
+                    isShowCamera = false
+                    isIncludeVideo = false
+                    // done button text
+                }
+            )
+
+        }
     }
 
     private fun dismissKeyboard() {
@@ -350,6 +414,7 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
         cancelSearch.visibility = View.VISIBLE
         searchedStickerAdapter?.setSearchedStickerList(searchStickerList)
     }
+
     private fun showNoSearchStickerFoundResultView() {
         searched_sticker_container.visibility = View.VISIBLE
         sticker_search_title.text = resources.getString(R.string.no_results)
@@ -359,8 +424,6 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
         searchedStickerAdapter?.setSearchedStickerList(emptyList())
 
     }
-
-
 
     private fun showNewImageList(searchedImages: ImageSearchResult) {
         empty_results_container.visibility = View.GONE

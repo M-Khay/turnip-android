@@ -402,6 +402,8 @@ class CameraCaptureFragment : Fragment() {
             }, null)
         } catch (e: CameraAccessException) {
             e.printStackTrace()
+        } catch (e : java.lang.NullPointerException) {
+            e.printStackTrace()
         }
     }
 

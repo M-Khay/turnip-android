@@ -81,6 +81,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         TabLayoutMediator(mBinding.tabLayout, mBinding.fragmentViewPager) { tab, position ->
             tab.text = tabOptions.first[position]
         }.attach()
+
     }
 
     private fun getTabOptions(): Pair<List<String>,List<Fragment>> {

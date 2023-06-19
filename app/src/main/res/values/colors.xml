@@ -20,4 +20,5 @@
     <color name="colorFirstOnBoardingEnd">#00000000</color>
     <color name="colorSecondOnBoardingEnd">#FE8c82ff</color>
     <color name="colorThirdOnBoardingEnd">#FE769cff</color>
+    <color name="colorNewBlue">#2DAFE5</color>
 </resources>

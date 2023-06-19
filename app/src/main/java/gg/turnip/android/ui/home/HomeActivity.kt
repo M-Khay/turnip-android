@@ -40,6 +40,7 @@ import gg.turnip.android.network.data.EditFeatureResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.ui.BaseLoginActivity
 import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
+import gg.turnip.android.ui.onBoarding.PNPermissionFragment
 import gg.turnip.android.ui.onBoarding.add_bestie.AddBestiesFragment
 import gg.turnip.android.ui.onBoarding.followrecommendation.FollowUserRecommendationFragment
 import gg.turnip.android.ui.onBoarding.SyncContactListFragment
@@ -89,7 +90,8 @@ import kotlin.collections.set
 class HomeActivity : BaseLoginActivity(), TurnipActivity,
     SyncContactListFragment.SyncContactFragmentListListener,
     FollowUserRecommendationFragment.FollowUserRecommendationFragmentListener,
-    AddBestiesFragment.AddBestieFragmentListener {
+    AddBestiesFragment.AddBestieFragmentListener,
+PNPermissionFragment.PNPermissionFragmentListener{
     private val streamerSharedViewModel: StreamerSharedViewModel by viewModels()
     private var appUpdateType: UpdateType = UpdateType.APP_STORE
     private var firebaseToken: String? = null
@@ -397,9 +399,9 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                         )
                     )
                     syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
-                    if (it.data.markedBesties == false) {
-                        shouldShowRecommendationsAndBestie()
-                    }
+//                    if (it.data.markedBesties == false) {
+                    showAdditionalOnboardingPageAsRequired()
+//                    }
                     App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
                     App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
                     updateUserIdOnMixpanel()
@@ -494,7 +496,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         return false
     }
 
-    private fun shouldShowRecommendationsAndBestie() {
+    private fun showAdditionalOnboardingPageAsRequired() {
         if (UserUtil.hasZapFeatureFlagEnabled().not()) {
             // if user does not have zap feature enable,
             // no further action required.
@@ -514,8 +516,15 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
             ).not()
         ) {
             showAddBestiesPage()
+            return
         }
-
+        if (OnboardingUtils.isShowingContactSyncPage(
+                supportFragmentManager
+            ).not() && OnboardingUtils.shouldShowPnPermissionPage(this)
+        ) {
+            showPnPermissionPage()
+            return
+        }
 
     }
 
@@ -585,7 +594,12 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         val title = intent.getStringExtra(TITLE) ?: ""
         val messageId = intent.getStringExtra(MESSAGE_ID) ?: ""
         val deviceId = getUniqueDeviceId(this)
-        ZapEventTrackerHelper(applicationContext).trackPNReceived(action,title,messageId,deviceId)
+        ZapEventTrackerHelper(applicationContext).trackPNReceived(
+            action,
+            title,
+            messageId,
+            deviceId
+        )
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -819,7 +833,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     }
 
     override fun showAddBestiesPage() {
-
         sync_contact_fragment_view.visibility = View.VISIBLE
         supportFragmentManager.commit {
             replace(
@@ -830,12 +843,27 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         }
     }
 
-    override fun finishAddBestiesFlow() {
-        supportFragmentManager.commit {
-            remove(AddBestiesFragment())
+    override fun finishAddBestieAndShowPNPermissionPageIfReq() {
+        if (OnboardingUtils.shouldShowPnPermissionPage(this)) {
+            showPnPermissionPage()
+        } else {
+            supportFragmentManager.commit {
+                remove(AddBestiesFragment())
+            }
+            sync_contact_fragment_view.visibility = View.GONE
+            restartApp()
         }
-        sync_contact_fragment_view.visibility = View.GONE
-        restartApp()
+    }
+
+    fun showPnPermissionPage() {
+        sync_contact_fragment_view.visibility = View.VISIBLE
+        supportFragmentManager.commit {
+            replace(
+                R.id.sync_contact_fragment_view,
+                PNPermissionFragment(),
+                PNPermissionFragment.TAG
+            )
+        }
     }
 
     override fun showRequestReadContactMandatoryPage() {
@@ -851,6 +879,13 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         }
     }
 
+    override fun finishAdditionalOnboardingFlow() {
+        supportFragmentManager.commit {
+            remove(PNPermissionFragment())
+        }
+        sync_contact_fragment_view.visibility = View.GONE
+        restartApp()
+    }
 
     companion object {
         const val TAG = "HomeActivity"

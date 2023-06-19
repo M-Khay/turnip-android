@@ -1,5 +1,6 @@
 package com.example.turnip_media_creator.network
 
+import com.example.turnip_media_creator.data.SearchedStickerResponse
 import com.example.turnip_media_creator.network.data.ImageSearchResponse
 import com.example.turnip_media_creator.network.data.SearchProfileForTagResponse
 import okhttp3.ResponseBody
@@ -26,4 +27,10 @@ interface ApiService {
     @Streaming
     @GET
     suspend fun downloadFile(@Url fileUrl: String): Response<ResponseBody>
+
+    @GET(ApiConstant.GET_STICKER_SEARCH_RESULTS)
+    suspend fun getStickerListForKeyword(
+        @Query("text") searchText: String,
+    ): Response<SearchedStickerResponse>
+
 }

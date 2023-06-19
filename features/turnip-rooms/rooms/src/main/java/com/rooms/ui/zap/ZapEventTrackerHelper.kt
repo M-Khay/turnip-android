@@ -254,6 +254,12 @@ class ZapEventTrackerHelper(context: Context?) {
         }
     }
 
+    fun trackPNPermissionEvent(eventName: String){
+        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+        mContext?.let {
+            AnalyticsApiImpl.trackOnFirebase(it, eventName, firebaseTrackerProperties)
+        }
+    }
     var isZapsEnabled : Boolean? = null
 
     fun isZapsEnabled() : Boolean {

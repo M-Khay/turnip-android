@@ -6,7 +6,7 @@ import gg.turnip.auth.network.data.Institute
 @Keep
 data class OnboardUserRequest(
     val name: String,
-    val username: String,
+//    val username: String,
     val profilePicUrl: String,
     val graduationStatus:String?,
     val institute: Institute?,

@@ -38,7 +38,8 @@ data class MeData(
     val name:String,
     val contactList:String?,
     val markedBesties: Boolean?,
-
+    val appHeaderText: String?,
+    val appIconUrl: String?,
 )
 
 @Keep

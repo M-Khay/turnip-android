@@ -46,7 +46,7 @@ class EnterUserNameFragment : Fragment() {
             if (it.isNotEmpty()) {
                 enter_username_et.setText(it)
                 userOnboardingViewModel.setEnteredProfileName(it)
-                findNavController().navigate(R.id.action_enterUserNameFragment_to_enterUserHandleFragment)
+                findNavController().navigate(R.id.action_enterUserNameFragment_to_addProfilePictureFragment)
             }
         }
         OnboardingUtils.getUserOnboardedName()?.let {
@@ -91,7 +91,7 @@ class EnterUserNameFragment : Fragment() {
         }
         continue_button.setOnClickListener {
                 OnboardingUtils.saveUserOnboardedName(enter_username_et.text.toString())
-                findNavController().navigate(R.id.action_enterUserNameFragment_to_enterUserHandleFragment)
+                findNavController().navigate(R.id.action_enterUserNameFragment_to_addProfilePictureFragment)
         }
 //
         enter_username_et.addTextChangedListener(textWatcher)

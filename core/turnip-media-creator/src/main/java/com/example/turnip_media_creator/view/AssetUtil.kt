@@ -244,74 +244,65 @@ fun getFilterPackWithoutFolders(): DataSourceIdItemList<AbstractIdItem> {
     return filterList
 }
 
+fun getToolItemForKey(key : String) : ToolItem?{
+    return when (key) {
+        "text" ->
+            ToolItem(
+            TextToolPanel.TOOL_ID,
+            "Text",
+            ImageSource.create(R.drawable.ic_text_icon)
+        )
+        "textDesign" ->
+            ToolItem(
+                TextDesignToolPanel.TOOL_ID,
+                "Stylish Text",
+                ImageSource.create(R.drawable.ic_styletext_icon)
+            )
+        "overlay" ->
+            ToolItem(
+                OverlayToolPanel.TOOL_ID,
+                "Covers",
+                ImageSource.create(R.drawable.ic_overlay_icon)
+            )
+        "tagFriends" ->
+            ToolItem(
+                MentionToolPanel.initAndGetToolId(),
+                "Tag Friends",
+                ImageSource.create(R.drawable.ic_zap_mention)
+            )
+        "sticker" ->
+            ToolItem(
+                StickerToolPanel.TOOL_ID,
+                "Sticker",
+                ImageSource.create(R.drawable.ic_sticker_icon)
+            )
+        "transform" ->
+            ToolItem(
+                TransformToolPanel.TOOL_ID,
+                "Crop",
+                ImageSource.create(R.drawable.ic_crop_icon)
+            )
+        "brush" ->
+            ToolItem(
+                BrushToolPanel.TOOL_ID,
+                "Draw",
+                ImageSource.create(R.drawable.ic_draw_icon)
+            )
+        "gallery" ->
+            ToolItem(
+                AddFromGalleryPanel.initAndGetToolId(),
+                "Gallery",
+                ImageSource.create(R.drawable.gallary_tool)
+            )
+        else -> null
+    }
+}
+
 fun getToolsListCustomOverlayZap(listOfModules: Array<String>?): ArrayList<ToolItem> {
     return if (listOfModules.isNullOrEmpty().not()) {
         val toolsArrays: ArrayList<ToolItem> = arrayListOf()
-        if (listOfModules!!.contains("text")) {
-            toolsArrays.add(
-                ToolItem(
-                    TextToolPanel.TOOL_ID,
-                    "Text",
-                    ImageSource.create(R.drawable.ic_text_icon)
-                )
-            )
-        }
-
-        if (listOfModules.contains("textDesign")) {
-            toolsArrays.add(
-                ToolItem(
-                    TextDesignToolPanel.TOOL_ID,
-                    "Stylish Text",
-                    ImageSource.create(R.drawable.ic_styletext_icon)
-                )
-            )
-        }
-        if (listOfModules.contains("overlay")) {
-            toolsArrays.add(
-                ToolItem(
-                    OverlayToolPanel.TOOL_ID,
-                    "Covers",
-                    ImageSource.create(R.drawable.ic_overlay_icon)
-                )
-            )
-        }
-        if (listOfModules.contains("tagFriends")) {
-            toolsArrays.add(
-                ToolItem(
-                    MentionToolPanel.initAndGetToolId(),
-                    "Tag Friends",
-                    ImageSource.create(R.drawable.ic_zap_mention)
-                )
-            )
-        }
-        if (listOfModules.contains("sticker")) {
-            toolsArrays.add(
-                ToolItem(
-                    StickerToolPanel.TOOL_ID,
-                    "Sticker",
-                    ImageSource.create(R.drawable.ic_sticker_icon)
-                )
-            )
-        }
-
-        if (listOfModules.contains("transform")) {
-            toolsArrays.add(
-                ToolItem(
-                    TransformToolPanel.TOOL_ID,
-                    "Crop",
-                    ImageSource.create(R.drawable.ic_crop_icon)
-                )
-            )
-        }
-
-        if (listOfModules.contains("brush")) {
-            toolsArrays.add(
-                ToolItem(
-                    BrushToolPanel.TOOL_ID,
-                    "Draw",
-                    ImageSource.create(R.drawable.ic_draw_icon)
-                )
-            )
+        listOfModules?.forEach {
+            getToolItemForKey(it)?.let { item -> toolsArrays.add(item)}
         }
         toolsArrays
     } else if (ImglyConfigManager.openCoverTool) arrayListOf(

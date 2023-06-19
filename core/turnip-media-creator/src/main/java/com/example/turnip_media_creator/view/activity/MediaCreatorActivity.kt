@@ -707,24 +707,43 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 }
             }
 
-            var isCriteriaMet = coverAsset?.minimumTagCount == 0
             val minTags = coverAsset?.minimumTagCount ?: 0
+            val minImages = coverAsset?.minimumImageCount ?: 0
+            var minTagsDone = minTags == 0
+            var minImagesDone = minImages == 0
             try {
-                isCriteriaMet = Gson().fromJson(imageMetadata.toString(), JsonObject::class.java).get("assetLibrary").asJsonObject.get("assets").asJsonObject.get("stickers").asJsonArray.size() >= minTags
+                var tagsAdded = 0
+                var imageAdded = 0
+                val array = Gson().fromJson(imageMetadata.toString(), JsonObject::class.java).get("assetLibrary").asJsonObject.get("assets").asJsonObject.get("stickers").asJsonArray
+                array.forEach {
+                    if (it.asJsonObject.get("raster").asJsonObject.get("type").toString().contains("image")) {
+                        imageAdded++
+                    } else {
+                        tagsAdded++
+                    }
+                }
+                minTagsDone = minTags <= tagsAdded
+                minImagesDone = minImages <= imageAdded
             } catch (e : java.lang.Exception) {
-                isCriteriaMet = minTags == 0
             }catch (e :java.lang.Exception) {
                 Log.e(CustomOverlayZapActivity.TAG, "onActivityResult: ", e)
             }
 
-            if (isCriteriaMet.not()) {
+            if (minTagsDone.not()) {
                 settingsList = data
                 serializedFile= file
-                parent_container.visibility = View.GONE
                 NoTagsWarningDialog.newInstance(
                     if (minTags > 1) getString(R.string.tag_multiple_friend,minTags) else getString(R.string.tag_a_friend),
                     if (minTags > 1) getString(R.string.desc_multiple_invisible_friends,minTags) else getString(R.string.desc_invisible_friends)
                 ).show(supportFragmentManager,"no_tags")
+                return
+            } else if (minImagesDone.not()) {
+                settingsList = data
+                serializedFile= file
+                NoTagsWarningDialog.newInstance(
+                    if (minImages > 1) getString(R.string.add_multiple_image,minTags) else getString(R.string.add_an_image),
+                    if (minImages > 1) getString(R.string.add_multiple_image_desc,minTags) else getString(R.string.add_an_image_desc)
+                ).show(supportFragmentManager,"no_images")
                 return
             } else{
                 setResult(RESULT_OK, Intent().apply {

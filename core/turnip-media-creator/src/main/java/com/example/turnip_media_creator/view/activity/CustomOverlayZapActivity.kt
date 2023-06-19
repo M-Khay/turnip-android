@@ -1,7 +1,6 @@
 package com.example.turnip_media_creator.view.activity
 
 import android.content.Intent
-import android.content.SharedPreferences.Editor
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -9,7 +8,6 @@ import android.os.Bundle
 import android.os.Environment
 import android.os.SystemClock
 import android.util.Log
-import android.view.View
 import android.widget.Toast
 import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
@@ -21,7 +19,6 @@ import com.example.turnip_media_creator.data.ImglyConfigManager
 import com.example.turnip_media_creator.data.ZapImageInfo
 import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.AssetUtil
-import com.example.turnip_media_creator.view.fragment.AddTextDialog
 import com.example.turnip_media_creator.view.fragment.NoTagsWarningDialog
 import com.example.turnip_media_creator.view.getToolsListCustomOverlayZap
 import com.google.gson.Gson
@@ -36,14 +33,10 @@ import ly.img.android.pesdk.backend.layer.TextGlLayer
 import ly.img.android.pesdk.backend.model.EditorSDKResult
 import ly.img.android.pesdk.backend.model.state.LoadSettings
 import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
-import ly.img.android.pesdk.backend.model.state.manager.Settings
-import ly.img.android.pesdk.backend.model.state.manager.SettingsList
-import ly.img.android.pesdk.kotlin_extension.configure
 import ly.img.android.pesdk.ui.activity.PhotoEditorBuilder
 import ly.img.android.pesdk.ui.model.state.UiConfigMainMenu
 import ly.img.android.pesdk.ui.model.state.UiConfigSticker
 import ly.img.android.pesdk.ui.model.state.UiConfigText
-import ly.img.android.pesdk.ui.model.state.UiStateSticker
 import ly.img.android.pesdk.ui.utils.PermissionRequest
 import ly.img.android.serializer._3.IMGLYFileReader
 import ly.img.android.serializer._3.IMGLYFileWriter
@@ -52,6 +45,7 @@ import java.io.IOException
 
 const val SOURCE_ZAP_ID ="sourceZapID"
 const val CTA_SUBTYPE = "ctaSubType"
+const val ALLOWED_MODULE = "allowedModule"
 
 class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response {
 
@@ -115,19 +109,20 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
         }.configure<PhotoEditorSaveSettings> {
             it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
         }
+        var listOfModules : Array<String>? = intent.getStringArrayExtra(ALLOWED_MODULE)
 
         val selectedOverlayPair =
             AssetUtil.configureOverlayCustomZap(settings,ImglyConfigManager.overlays!!,baseContext,type)
         if (selectedOverlayPair == null) {
             settings.configure<UiConfigMainMenu> {
-                it.setToolList(getToolsListCustomOverlayZap())
+                it.setToolList(getToolsListCustomOverlayZap(listOfModules))
             }
             return  settings
         } else {
             settings.configure<LoadSettings> {
                 it.source = selectedOverlayPair.first.toUri()
             }.configure<UiConfigMainMenu> {
-                it.setToolList(getToolsListCustomOverlayZap())
+                it.setToolList(getToolsListCustomOverlayZap(listOfModules))
             }
             selectedOverlay = selectedOverlayPair.second
         }

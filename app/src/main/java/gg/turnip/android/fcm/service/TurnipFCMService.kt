@@ -28,6 +28,8 @@ import java.lang.Exception
 import android.app.NotificationChannel
 
 import android.os.Build
+import com.rooms.ui.zap.ZapEventTrackerHelper
+import com.turnipstyle.util.RandomUtils
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.android.util.Constants.ATTRIBUTION_ROOM_LINK
@@ -82,10 +84,11 @@ class TurnipFCMService : FirebaseMessagingService() {
             val deeplink =  if (action == InAppAction.FOLLOW_REQUEST.action) message.data["profileId"] else message.data["zapId"] ?: message.data["deepLink"] ?: message.data["profileId"] ?: ""
             val replyToMessageId = message.data["messageId"]
 
-            AnalyticsApiImpl.trackOnFirebase(applicationContext,Constants.TRACK_PN_RECEIVED, listOf(
-                Property(ATTRIBUTION_ROOM_LINK,deeplink ?: ""),
-                Property("reply", (!replyToMessageId.isNullOrEmpty()).toString()),
-            ))
+//            AnalyticsApiImpl.trackOnFirebase(applicationContext,Constants.TRACK_PN_RECEIVED, listOf(
+//                Property(ATTRIBUTION_ROOM_LINK,deeplink ?: ""),
+//                Property("reply", (!replyToMessageId.isNullOrEmpty()).toString()),
+//            ))
+            logPNReceived(title ?:"",action,message.messageId ?: "")
 
             val intent =  PendingIntent.getActivity(applicationContext, 0,
             getIntentForAction(deeplink, action,title,message.messageId),PendingIntent.FLAG_IMMUTABLE or  PendingIntent.FLAG_UPDATE_CURRENT)
@@ -141,11 +144,17 @@ class TurnipFCMService : FirebaseMessagingService() {
                 addCategory(Intent.CATEGORY_LAUNCHER)
                 putExtra(INITIATED_AT,"PN")
                 putExtra(ACTION,action)
+
                 putExtra(TITLE,title)
                 putExtra(MESSAGE_ID,messageId)
             }
         }
         return intent
+    }
+
+    private fun logPNReceived(title : String, action: String?, messageId: String) {
+        val deviceId = RandomUtils.getUniqueDeviceId(this)
+        ZapEventTrackerHelper(applicationContext).trackPNReceive(action,title,messageId,deviceId)
     }
 
     companion object {

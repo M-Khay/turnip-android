@@ -585,7 +585,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         val title = intent.getStringExtra(TITLE) ?: ""
         val messageId = intent.getStringExtra(MESSAGE_ID) ?: ""
         val deviceId = getUniqueDeviceId(this)
-        ZapEventTrackerHelper(applicationContext).trackPNReceived(action,title,messageId,deviceId)
+        ZapEventTrackerHelper(applicationContext).trackPNClick(action,title,messageId,deviceId)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

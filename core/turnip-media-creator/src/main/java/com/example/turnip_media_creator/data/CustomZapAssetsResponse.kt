@@ -20,6 +20,7 @@ data class CustomZapAsset(val _id : String, val url : String, val tag : String, 
                 return Gson().toJson(attributes)
             }
         }catch (e : java.lang.Exception) {
+
         }
         return ""
     }

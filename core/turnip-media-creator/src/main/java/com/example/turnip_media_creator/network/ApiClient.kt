@@ -114,4 +114,5 @@ class ApiClient(val context: Context) {
     suspend fun downloadFile(fileUrl: String) = apiService.downloadFile(fileUrl)
 
 
+    suspend fun getStickerListForKeyword(searchText:String) = apiService.getStickerListForKeyword(searchText)
 }

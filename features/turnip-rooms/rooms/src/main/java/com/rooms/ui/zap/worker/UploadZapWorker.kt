@@ -251,8 +251,6 @@ class UploadZapWorker(
                             "transform"->{
                                 finalMetaData.operations.add(AnyOperationFinal(Gson().fromJson(Gson().toJson(operation.asJsonObject.get("options").asJsonObject),TransformationOption::class.java),"transform")
                                 )
-
-
                             }
                         }
                     }

@@ -12,7 +12,7 @@ data class CustomZapAssetsResponse(val data : CustomZapAssetData)
 @Keep data class CustomZapAssetData(val stickers : List<CustomZapAsset>?, val overlays : List<CustomZapAsset>?)
 
 @Keep
-data class CustomZapAsset(val _id : String, val url : String, val tag : String, val attributes: JsonObject?, val type : String, val minimumTagCount : Int) : Serializable {
+data class CustomZapAsset(val _id : String, val url : String, val tag : String, val attributes: JsonObject?, val type : String, val minimumTagCount : Int, val minimumImageCount : Int?) : Serializable {
 
     fun getAttributesString() :String {
         try {
@@ -20,6 +20,7 @@ data class CustomZapAsset(val _id : String, val url : String, val tag : String, 
                 return Gson().toJson(attributes)
             }
         }catch (e : java.lang.Exception) {
+
         }
         return ""
     }

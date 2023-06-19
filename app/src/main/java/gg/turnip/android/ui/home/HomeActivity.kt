@@ -594,7 +594,7 @@ PNPermissionFragment.PNPermissionFragmentListener{
         val title = intent.getStringExtra(TITLE) ?: ""
         val messageId = intent.getStringExtra(MESSAGE_ID) ?: ""
         val deviceId = getUniqueDeviceId(this)
-        ZapEventTrackerHelper(applicationContext).trackPNReceived(
+        ZapEventTrackerHelper(applicationContext).trackPNClick(
             action,
             title,
             messageId,

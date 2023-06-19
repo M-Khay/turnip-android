@@ -61,6 +61,7 @@
     <string name="start_zapping_text">Start Zapping</string>
     <string name="mention_text">Tag a friend</string>
     <string name="mention_title">Tag Friends</string>
+    <string name="add_from_gallery_title">Gallery</string>
     <string name="mention_sticker_title">\u0040 TAG FRIENDS</string>
     <string name="type_name_text">Type handle or name</string>
     <string name="cancel_text">Cancel</string>

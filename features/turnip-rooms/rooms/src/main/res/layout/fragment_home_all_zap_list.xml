@@ -13,13 +13,24 @@
 
         <ImageView
             android:id="@+id/logo_header"
-            android:layout_width="@dimen/eighty_eight_dp"
+            android:layout_width="wrap_content"
             android:layout_height="@dimen/thirty_two_dp"
             android:layout_marginStart="@dimen/sixteen_dp"
             android:layout_marginTop="@dimen/twenty_dp"
             android:src="@drawable/turnip_logo_header"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            android:adjustViewBounds="true"/>
+
+        <TextView
+            android:id="@+id/header_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintStart_toEndOf="@id/logo_header"
+            app:layout_constraintTop_toTopOf="@id/logo_header"
+            app:layout_constraintBottom_toBottomOf="@id/logo_header"
+            style="@style/Rubik16spWhiteHeader"
+            android:layout_marginStart="@dimen/four_dp"/>
 
         <ImageView
             android:id="@+id/ivProfile"

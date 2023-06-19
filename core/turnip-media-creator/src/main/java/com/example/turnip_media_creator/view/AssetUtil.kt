@@ -7,6 +7,7 @@ import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
 import com.example.turnip_media_creator.view.customTool.MentionToolPanel
+import com.example.turnip_media_creator.view.customTool.addFromGallery.AddFromGalleryPanel
 import ly.img.android.pesdk.PhotoEditorSettingsList
 import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
@@ -290,6 +291,11 @@ fun getToolsList(): ArrayList<ToolItem> {
                 StickerToolPanel.TOOL_ID,
                 "Sticker",
                 ImageSource.create(R.drawable.ic_sticker_icon)
+            ),
+            ToolItem(
+                AddFromGalleryPanel.initAndGetToolId(),
+                "Gallery",
+                ImageSource.create(R.drawable.gallary_tool)
             ),
             ToolItem(
                 TransformToolPanel.TOOL_ID,

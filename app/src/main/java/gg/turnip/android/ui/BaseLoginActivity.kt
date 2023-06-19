@@ -80,6 +80,8 @@ open class BaseLoginActivity : AppCompatActivity() {
         Prefs.putString(Constants.EMAIL, userData.email ?: "")
         Prefs.putBoolean(Constants.NEW_USER, userData.newUser)
         Prefs.putString(Constants.FIREBASE_AUTH, userData.firebaseToken)
+        Prefs.putString(Constants.APP_HEADER_TEXT, userData.appHeaderText ?: "")
+        Prefs.putString(Constants.APP_ICON_URL, userData.appIconUrl ?: "")
         storeKYCData(userData)
         saveFeatureFlags(userData.featureFlags)
         saveContactListSyncInfo(userData.contactList)

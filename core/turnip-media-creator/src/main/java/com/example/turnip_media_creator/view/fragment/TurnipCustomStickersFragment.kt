@@ -4,18 +4,14 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import androidx.core.net.toUri
-import androidx.fragment.app.commit
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
-import androidx.work.*
 import com.esafirm.imagepicker.features.*
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.*
@@ -27,12 +23,9 @@ import com.example.turnip_media_creator.network.data.ImageSearchResponse
 import com.example.turnip_media_creator.network.data.ImageSearchResult
 import com.example.turnip_media_creator.network.data.SearchImageItem
 import com.example.turnip_media_creator.network.data.asMap
-import com.example.turnip_media_creator.util.MediaUtil
-import com.example.turnip_media_creator.view.AssetUtil
 import com.example.turnip_media_creator.view.ItemClickListener
 import com.example.turnip_media_creator.view.SmartStickerForLink
 import com.example.turnip_media_creator.view.SmartStickerForTagging
-import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
 import com.example.turnip_media_creator.view.adapter.CustomStickersAdapter
 import com.example.turnip_media_creator.view.adapter.OnSearchedStickerSelected
 import com.example.turnip_media_creator.view.adapter.OnStickerSelected
@@ -41,7 +34,6 @@ import com.example.turnip_media_creator.view.bottomsheet.AddCustomLinkBottomShee
 import com.example.turnip_media_creator.view.bottomsheet.SearchProfileForTagBottomSheet
 import com.example.turnip_media_creator.view.imagesearch.ImageSearchAdapter
 import com.example.turnip_media_creator.view.imagesearch.ImageSearchViewModel
-import com.example.turnip_media_creator.view.worker.ImageDownloadWorker
 import com.turnipstyle.adapter.StaggeredPaginationScrollListener
 import com.turnipstyle.util.RandomUtils
 import com.turnipstyle.util.TextUtil.textChanges
@@ -52,15 +44,12 @@ import kotlinx.android.synthetic.main.fragment_custom_stickers.imagesRecyclerVie
 import kotlinx.android.synthetic.main.fragment_custom_stickers.images_source_title
 import kotlinx.android.synthetic.main.fragment_custom_stickers.progress_bar
 import kotlinx.android.synthetic.main.fragment_custom_stickers.searchTextView
-import kotlinx.android.synthetic.main.panel_search_profile_for_tag.view.*
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
 import ly.img.android.pesdk.ui.sticker.custom.CustomStickersFragment
-import ly.img.android.pesdk.utils.runOnMainThread
-import kotlin.concurrent.thread
 
 class TurnipCustomStickersFragment : CustomStickersFragment() {
 
@@ -71,9 +60,7 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
     val customStickerViewModel: TurnipCustomStickerViewModel by viewModels()
     val imageSearchViewModel: ImageSearchViewModel by viewModels()
     var nextOffset = 1
-    var downloadInProgress = false
     private var imagePickerLauncher: ImagePickerLauncher? = null
-    var imageAsset: ImageSource? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -102,8 +89,6 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
     var selectedImageUri: Uri? = null
     override fun onResume() {
         super.onResume()
-
-
 
     }
 

@@ -143,20 +143,7 @@ object OnboardingUtils {
         Prefs.putBoolean(HAS_SHOWN_CONTACT_SYNC_PAGE, value)
     }
 
-    fun setHasShownPNPermissionPage(value: Boolean) {
-        Prefs.putBoolean(Constants.HAS_SHOWN_PN_PERMISSION_PAGE, value)
-    }
 
-    fun hasShownPNPermissionPage(): Boolean {
-        return Prefs.getBoolean(Constants.HAS_SHOWN_PN_PERMISSION_PAGE)
-    }
-
-    fun shouldShowPnPermissionPage(homeActivity: Activity): Boolean {
-        return (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && hasShownPNPermissionPage().not()
-                && PermissionHelper.hasPermissionsGranted(homeActivity, listOf(android.Manifest.permission.POST_NOTIFICATIONS)).not() &&
-                UserUtil.hasZapFeatureFlagEnabled()
-        )
-    }
 
     fun isShowingContactSyncPage(fragmentManager: FragmentManager): Boolean {
         if (fragmentManager.findFragmentByTag(SyncContactListFragment.TAG)?.isVisible == true

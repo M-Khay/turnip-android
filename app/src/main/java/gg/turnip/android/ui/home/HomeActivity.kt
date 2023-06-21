@@ -520,7 +520,7 @@ PNPermissionFragment.PNPermissionFragmentListener{
         }
         if (OnboardingUtils.isShowingContactSyncPage(
                 supportFragmentManager
-            ).not() && OnboardingUtils.shouldShowPnPermissionPage(this)
+            ).not() && UserUtil.shouldShowPnPermissionPage(this)
         ) {
             showPnPermissionPage()
             return
@@ -844,7 +844,7 @@ PNPermissionFragment.PNPermissionFragmentListener{
     }
 
     override fun finishAddBestieAndShowPNPermissionPageIfReq() {
-        if (OnboardingUtils.shouldShowPnPermissionPage(this)) {
+        if (UserUtil.shouldShowPnPermissionPage(this)) {
             showPnPermissionPage()
         } else {
             supportFragmentManager.commit {

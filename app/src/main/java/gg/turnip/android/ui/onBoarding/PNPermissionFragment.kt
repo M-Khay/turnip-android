@@ -38,7 +38,7 @@ class PNPermissionFragment : Fragment() {
         activity?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
 
         binding?.continueButton?.setOnClickListener {
-            OnboardingUtils.setHasShownPNPermissionPage(true)
+            UserUtil.setHasShownPNPermissionPage(true)
             getPNPermission()
         }
     }

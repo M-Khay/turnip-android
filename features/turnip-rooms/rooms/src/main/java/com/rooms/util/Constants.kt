@@ -89,6 +89,8 @@ object Analytics {
     const val ZAP_ADD_REACTION= "add_reaction"
     const val ZAP_CLICK_VIEW_REACTION= "view_reactions"
     const val ZAP_ADD_ZAPBACK= "click_zapback"
+    const val ZAP_PERMISSION_PN_ALLOW= "permission_pn_allow"
+    const val ZAP_PERMISSION_PN_DENY= "permission_pn_deny"
     const val TRACK_ZAP_VIEW = "view_zap"
     const val TRACK_VIEW_ZAP_DETAIL = "view_zap_details_page"
     const val TRACK_VIEW_SEARCH_PAGE = "view_search_page"

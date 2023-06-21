@@ -46,6 +46,9 @@
     <string name="entee_user_handle_sub_heading">These are unique and can’t be changed later</string>
     <string name="add_profile_picture_heading">One last thing...</string>
     <string name="when_is_your_birthday_text">Hey, when is your birthday?</string>
+    <string name="stay_in_touch">Stay in touch with friends...</string>
+    <string name="pn_enable_text">Turn on notifications to know what your friends and besties are up to!</string>
+    <string name="pn_enable_cta_text">Tap “Allow” when prompted</string>
     <string name="add_profile_picture_title">Let’s add a profile picture</string>
     <string name="added_profile_picture_title">Looking gooood,\n @%s</string>
     <string name="add_besties_title">Pick upto 3 Besties</string>

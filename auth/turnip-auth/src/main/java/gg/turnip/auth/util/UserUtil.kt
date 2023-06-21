@@ -1,6 +1,8 @@
 package gg.turnip.auth.util
 
+import android.app.Activity
 import android.content.Context
+import android.os.Build
 import android.telephony.TelephonyManager
 import android.util.Log
 import androidx.annotation.Keep
@@ -125,6 +127,8 @@ object UserUtil {
     }
 
 
+
+
     @Keep
     enum class ContactListSharingPreference(val value: String) {
         MANDATORY("mandatory"),
@@ -176,6 +180,7 @@ object UserUtil {
         return Prefs.getString(Constants.USER_COUNTRY_NAME_CODE, USER_DAFULT_COUNTRY_NAME_CODE)
             ?: USER_DAFULT_COUNTRY_NAME_CODE
     }
+
 
 
 }

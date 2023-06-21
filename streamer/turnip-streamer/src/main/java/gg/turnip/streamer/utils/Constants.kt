@@ -199,6 +199,8 @@ object Constants {
     const val NEW_FEATURE_NUMBER = "NEW_FEATURE_NUMBER_3"
     const val NEW_USER = "new_user"
     const val FIREBASE_AUTH = "firebase_token"
+    const val APP_HEADER_TEXT = "app_header_text"
+    const val APP_ICON_URL = "app_icon_url"
     const val SESSION_COUNT = "session_count"
     const val CUSTOM_RTMP = "custom"
     const val RECONNECT_STREAM_COACHMARK = "reconnect_stream_coachmark"

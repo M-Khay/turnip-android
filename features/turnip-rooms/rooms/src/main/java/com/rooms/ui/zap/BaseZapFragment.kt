@@ -24,7 +24,6 @@ import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.reaction.CustomZapReactionsResponse
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
 import com.rooms.ui.zap.home.HomeAllZapListFragmentDirections
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
@@ -188,7 +187,8 @@ open class BaseZapFragment : BaseNavFragment() {
         userZapping: String?,
         allowedZapBackCoverTypes: Array<String>? = null,
         subType: String? = null,
-        sourceZapId: String? = null
+        sourceZapId: String? = null,
+        allowedModules: Array<String>? = null
     ) {
         launchMediaParams = Pair(userZapping,allowedZapBackCoverTypes)
         if (isMediaPermissionGranted()) {
@@ -204,7 +204,8 @@ open class BaseZapFragment : BaseNavFragment() {
                         userZapping,
                         allowedZapBackCoverTypes,
                         subType,
-                        sourceZapId
+                        sourceZapId,
+                        allowedModules
                     )
             }
         }
@@ -281,7 +282,7 @@ open class BaseZapFragment : BaseNavFragment() {
         override fun openZapCreation(data: ZapDetails) {
             data.ctaDetails?.let {
                 selectedZapId = it.zapBackParentId
-                launchZapMediaCreator(data.userUsername,it.allowedZapBackCoverTypes, it.subType,it.sourceZapId)
+                launchZapMediaCreator(data.userUsername,it.allowedZapBackCoverTypes, it.subType,it.sourceZapId,it.allowedModules)
             }
         }
 

@@ -43,4 +43,6 @@ class ScreenViewEventsLogger(val context: Context?) {
             }
             AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
+
+
 }

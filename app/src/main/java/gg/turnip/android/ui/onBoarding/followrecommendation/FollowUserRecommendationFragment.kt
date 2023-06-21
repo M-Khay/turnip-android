@@ -57,6 +57,8 @@ class FollowUserRecommendationFragment : Fragment() {
         setupAdapter()
         wireListeners()
         wireObserver()
+        viewModel.getFollowUserRecommendation(requireContext())
+
     }
 
     private fun wireListeners() {
@@ -196,16 +198,14 @@ class FollowUserRecommendationFragment : Fragment() {
         Observer<List<WorkInfo>> { workInfo ->
             Log.d(SyncContactListFragment.TAG, "Contact Sync progress 1 ${workInfo}")
             if (workInfo.isNullOrEmpty()) {
-                viewModel.getFollowUserRecommendation(requireContext())
+//                viewModel.getFollowUserRecommendation(requireContext())
                 return@Observer
             }
             val lastStartedWorker = workInfo.size - 1
             if (workInfo[lastStartedWorker].state == WorkInfo.State.SUCCEEDED) {
-                viewModel.getFollowUserRecommendation(requireContext())
+//                viewModel.getFollowUserRecommendation(requireContext())
             }
-            /*else if (workInfo[lastStartedWorker].state == WorkInfo.State.FAILED) {
-                startContactSyncWorker()
-            }*/
+
         }
 
     override fun onAttach(context: Context) {

@@ -14,5 +14,10 @@
     <string name="desc_invisible_friends">We don\'t believe in Invisible friends</string>
     <string name="tag_multiple_friend">Tag %s friends to continue</string>
     <string name="desc_multiple_invisible_friends">Tagging %s friends will surely make this more fun!</string>
+
+    <string name="add_an_image">Add an Image</string>
+    <string name="add_an_image_desc">Add an image from gallery to continue</string>
+    <string name="add_multiple_image">Add min %s Images</string>
+    <string name="add_multiple_image_desc">Add %s image from gallery to continue</string>
     <string name="choose_a_cover">Choose a Cover</string>
 </resources>

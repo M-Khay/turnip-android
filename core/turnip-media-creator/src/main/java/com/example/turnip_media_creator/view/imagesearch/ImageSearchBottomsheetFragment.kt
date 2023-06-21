@@ -44,8 +44,8 @@ import kotlinx.coroutines.flow.onEach
 @Suppress("OPT_IN_IS_NOT_ENABLED")
 class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
 
-    val viewModel : ImageSearchViewModel by viewModels()
-    var adapter : ImageSearchAdapter? = null
+    val imageSearchViewModel : ImageSearchViewModel by viewModels()
+    var imageSearchAdapter : ImageSearchAdapter? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -76,7 +76,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
     }
 
     private fun wireObservers() {
-        viewModel.searchImageList.observe(viewLifecycleOwner) { it ->
+        imageSearchViewModel.searchImageList.observe(viewLifecycleOwner) { it ->
             when (it) {
                 is Success<LiveEvent<ImageSearchResponse>> -> {
                     progress_bar.visibility = View.GONE
@@ -100,7 +100,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
             }
         }
 
-        viewModel.paginatedImageList.observe(viewLifecycleOwner) { it ->
+        imageSearchViewModel.paginatedImageList.observe(viewLifecycleOwner) { it ->
             when (it) {
                 is Success<LiveEvent<ImageSearchResponse>> -> {
                     val searchedImages = it.data.peekContent().data
@@ -127,18 +127,18 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
 
     private fun showNewImageList(searchedImages: ImageSearchResult) {
         nextOffset = searchedImages.nextOffset
-        adapter?.addNewResults(searchedImages.images)
+        imageSearchAdapter?.addNewResults(searchedImages.images)
     }
 
     private fun removeAllLoader() {
-        adapter?.notifyItemStartedDownload(-1)
+        imageSearchAdapter?.notifyItemStartedDownload(-1)
     }
 
     var nextOffset = 1
 
     private fun showFreshSearchedResultsState(searchedImages: ImageSearchResult) {
         nextOffset = searchedImages.nextOffset
-        adapter?.setSearchedImagesList(searchedImages.images)
+        imageSearchAdapter?.setSearchedImagesList(searchedImages.images)
     }
 
     @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
@@ -150,7 +150,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
                     searchCancel.visibility = View.VISIBLE
                     imagesRecyclerView.visibility = View.VISIBLE
                     images_source_title.visibility = View.VISIBLE
-                    viewModel.getImageListForSearchText(it.toString().trim(), 1)
+                    imageSearchViewModel.getImageListForSearchText(it.toString().trim(), 1)
                 } else {
                     resetSearchListView()
                 }
@@ -175,7 +175,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
 
     private fun resetSearchListView() {
         searchTextView.text.clear()
-        adapter?.clearSearchResults()
+        imageSearchAdapter?.clearSearchResults()
         empty_results_container.visibility = View.VISIBLE
         imagesRecyclerView.visibility = View.INVISIBLE
         images_source_title.visibility = View.INVISIBLE
@@ -194,7 +194,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
         imagesRecyclerView.layoutManager = layoutmanager
         imagesRecyclerView.setHasFixedSize(true)
 
-        adapter = ImageSearchAdapter(requireContext(), mutableListOf(), object : ItemClickListener<SearchImageItem> {
+        imageSearchAdapter = ImageSearchAdapter(requireContext(), mutableListOf(), object : ItemClickListener<SearchImageItem> {
 
             override fun onItemClick(data: SearchImageItem, index: Int) {
                 Log.d(TAG, "onItemClick: type : ${data.encodingFormat} url : ${data.contentUrl}  \n thumnail ${data.thumbnailUrl}")
@@ -204,15 +204,15 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
             }
 
             override fun removeItem(data: SearchImageItem, index: Int) {
-                adapter?.removeItemOnFollow(data)
+                imageSearchAdapter?.removeItemOnFollow(data)
             }
         })
-        imagesRecyclerView.adapter = adapter
 
+        imagesRecyclerView.adapter = imageSearchAdapter
         imagesRecyclerView.addOnScrollListener(object : StaggeredPaginationScrollListener(layoutmanager) {
 
             override fun loadMoreItems() {
-                viewModel.getImageListForSearchText(searchText = searchTextView.text.toString(), offset = nextOffset)
+                imageSearchViewModel.getImageListForSearchText(searchText = searchTextView.text.toString(), offset = nextOffset)
             }
 
         })
@@ -229,7 +229,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
         if (downloadInProgress) {
             return
         }
-        adapter?.notifyItemStartedDownload(index)
+        imageSearchAdapter?.notifyItemStartedDownload(index)
         downloadInProgress = true
         val workManager = WorkManager.getInstance(requireContext())
         val workManagerData: Data.Builder = Data.Builder()
@@ -246,7 +246,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
                 if (workInfo?.state ==WorkInfo.State.SUCCEEDED ) {
                     if (requireActivity() is MediaCreatorActivity) {
                         getImagePathForDownload(data.imageId, requireContext())?.toUri().let {
-                            adapter?.notifyItemStartedDownload(-1)
+                            imageSearchAdapter?.notifyItemStartedDownload(-1)
                             downloadInProgress = false
                             (requireActivity() as MediaCreatorActivity).onImageSelected(it)
                             //dismiss()

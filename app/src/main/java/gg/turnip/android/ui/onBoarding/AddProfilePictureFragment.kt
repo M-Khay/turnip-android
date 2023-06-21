@@ -1,6 +1,7 @@
 package gg.turnip.android.ui.onBoarding
 
 import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -25,6 +26,7 @@ import gg.turnip.android.util.KEY_DEFAULT_PROFILE_IMAGE_LIST
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.permission.util.PermissionsUtil
+import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -286,6 +288,31 @@ class AddProfilePictureFragment : Fragment() {
 
     private fun initiateLogin(isLoggingIn: Boolean) {
         gg.turnip.android.ui.bottomsheet.SignInDialogFragment(requireActivity()).showDialog(false)
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        when (requestCode) {
+            PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE-> {
+                var allPermissionGranted: Boolean = true
+                for (result in grantResults) {
+                    if (result != PackageManager.PERMISSION_GRANTED) {
+                        allPermissionGranted = false
+                        break
+                    }
+                }
+                if (allPermissionGranted) {
+                    onGalleryIconClicked()
+                }
+            }
+            else -> {
+                super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+            }
+        }
+
     }
 
     companion object {

@@ -7,6 +7,7 @@ import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
 import com.example.turnip_media_creator.view.customTool.MentionToolPanel
+import com.example.turnip_media_creator.view.customTool.addFromGallery.AddFromGalleryPanel
 import ly.img.android.pesdk.PhotoEditorSettingsList
 import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
@@ -243,13 +244,73 @@ fun getFilterPackWithoutFolders(): DataSourceIdItemList<AbstractIdItem> {
     return filterList
 }
 
-fun getToolsListCustomOverlayZap(): ArrayList<ToolItem> {
-    return if (ImglyConfigManager.openCoverTool) arrayListOf(
+fun getToolItemForKey(key : String) : ToolItem?{
+    return when (key) {
+        "text" ->
+            ToolItem(
+            TextToolPanel.TOOL_ID,
+            "Text",
+            ImageSource.create(R.drawable.ic_text_icon)
+        )
+        "textDesign" ->
+            ToolItem(
+                TextDesignToolPanel.TOOL_ID,
+                "Stylish Text",
+                ImageSource.create(R.drawable.ic_styletext_icon)
+            )
+        "overlay" ->
+            ToolItem(
+                OverlayToolPanel.TOOL_ID,
+                "Covers",
+                ImageSource.create(R.drawable.ic_overlay_icon)
+            )
+        "tagFriends" ->
+            ToolItem(
+                MentionToolPanel.initAndGetToolId(),
+                "Tag Friends",
+                ImageSource.create(R.drawable.ic_zap_mention)
+            )
+        "sticker" ->
+            ToolItem(
+                StickerToolPanel.TOOL_ID,
+                "Sticker",
+                ImageSource.create(R.drawable.ic_sticker_icon)
+            )
+        "transform" ->
+            ToolItem(
+                TransformToolPanel.TOOL_ID,
+                "Crop",
+                ImageSource.create(R.drawable.ic_crop_icon)
+            )
+        "brush" ->
+            ToolItem(
+                BrushToolPanel.TOOL_ID,
+                "Draw",
+                ImageSource.create(R.drawable.ic_draw_icon)
+            )
+        "gallery" ->
+            ToolItem(
+                AddFromGalleryPanel.initAndGetToolId(),
+                "Gallery",
+                ImageSource.create(R.drawable.gallary_tool)
+            )
+        else -> null
+    }
+}
+
+fun getToolsListCustomOverlayZap(listOfModules: Array<String>?): ArrayList<ToolItem> {
+    return if (listOfModules.isNullOrEmpty().not()) {
+        val toolsArrays: ArrayList<ToolItem> = arrayListOf()
+        listOfModules?.forEach {
+            getToolItemForKey(it)?.let { item -> toolsArrays.add(item)}
+        }
+        toolsArrays
+    } else if (ImglyConfigManager.openCoverTool) arrayListOf(
         ToolItem(
-        OverlayToolPanel.TOOL_ID,
-        "Covers",
-        ImageSource.create(R.drawable.ic_overlay_icon)
-    ),
+            OverlayToolPanel.TOOL_ID,
+            "Covers",
+            ImageSource.create(R.drawable.ic_overlay_icon)
+        ),
         ToolItem(
             MentionToolPanel.initAndGetToolId(),
             "Tag Friends",
@@ -290,6 +351,11 @@ fun getToolsList(): ArrayList<ToolItem> {
                 StickerToolPanel.TOOL_ID,
                 "Sticker",
                 ImageSource.create(R.drawable.ic_sticker_icon)
+            ),
+            ToolItem(
+                AddFromGalleryPanel.initAndGetToolId(),
+                "Gallery",
+                ImageSource.create(R.drawable.gallary_tool)
             ),
             ToolItem(
                 TransformToolPanel.TOOL_ID,

@@ -79,8 +79,8 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     private var _enteredProfileName: String = ""
     val enteredProfileName: String get() = _enteredProfileName
 
-    private var _enteredProfileHandle: String = ""
-    val enteredProfileHandle: String get() = _enteredProfileHandle
+//    private var _enteredProfileHandle: String = ""
+//    val enteredProfileHandle: String get() = _enteredProfileHandle
 
     private var _selectedProfileImage: String = ""
     val selectedProfileImage: String get() = _selectedProfileImage
@@ -130,7 +130,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
 
         val onboardUserRequest = OnboardUserRequest(
             enteredProfileName,
-            enteredProfileHandle,
+//            enteredProfileHandle,
             selectedProfileImage,
             graduationStatus?.value,
             selectedInstitute,
@@ -277,7 +277,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     }
 
     fun setEnteredProfileHandle(enteredUserHandle: String) {
-        _enteredProfileHandle = enteredUserHandle
+//        _enteredProfileHandle = enteredUserHandle
     }
 
     fun setSelectedProfileImage(selectedProfileImage: String) {

@@ -210,7 +210,21 @@ class ZapEventTrackerHelper(context: Context?) {
         }
     }
 
-    fun trackPNReceived(action: String?, title: String, messageId: String, deviceId: String) {
+    fun trackPNClick(action: String?, title: String, messageId: String, deviceId: String) {
+        addPropertyValues("title",title)
+        addPropertyValues("action",action ?: "")
+        addPropertyValues("messageId",messageId)
+        addPropertyValues("deviceId",deviceId)
+        if (isZapsEnabled()) {
+            AnalyticsApiImpl.trackOnMixpanel(Analytics.TRACK_CLICK_PN, mixPanelTrackerProperties)
+        }
+        mContext?.let {
+            AnalyticsApiImpl.trackOnFirebase(mContext, Analytics.TRACK_CLICK_PN, firebaseTrackerProperties)
+        }
+
+    }
+
+    fun trackPNReceive(action: String?, title: String, messageId: String, deviceId: String) {
         addPropertyValues("title",title)
         addPropertyValues("action",action ?: "")
         addPropertyValues("messageId",messageId)
@@ -240,6 +254,12 @@ class ZapEventTrackerHelper(context: Context?) {
         }
     }
 
+    fun trackPNPermissionEvent(eventName: String){
+        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+        mContext?.let {
+            AnalyticsApiImpl.trackOnFirebase(it, eventName, firebaseTrackerProperties)
+        }
+    }
     var isZapsEnabled : Boolean? = null
 
     fun isZapsEnabled() : Boolean {

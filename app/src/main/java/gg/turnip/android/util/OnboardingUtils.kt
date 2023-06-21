@@ -1,5 +1,7 @@
 package gg.turnip.android.util
 
+import android.app.Activity
+import android.os.Build
 import androidx.fragment.app.FragmentManager
 import com.google.gson.Gson
 import gg.turnip.auth.network.data.GraduationInfo
@@ -10,7 +12,11 @@ import gg.turnip.android.util.OnboardingUtils.OnboardingStage.ADD_PROFILE_PICTUR
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Constants
 import gg.turnip.auth.util.Constants.HAS_SHOWN_CONTACT_SYNC_PAGE
+import gg.turnip.auth.util.Constants.HAS_SHOWN_PN_PERMISSION_PAGE
 import gg.turnip.auth.util.Prefs
+import gg.turnip.auth.util.UserUtil
+import gg.turnip.streamer.utils.PermissionHelper
+import java.security.Permission
 import java.util.Date
 
 object OnboardingUtils {
@@ -118,7 +124,7 @@ object OnboardingUtils {
         if (hasRetrievedBirthdayInfo.not()) {
             hasRetrievedBirthdayInfo = true
             val birthdate = Prefs.getLong(Constants.ADDED_BIRTHDAY_INFO, 0L)
-            if(birthdate!=0L) {
+            if (birthdate != 0L) {
                 return Date((birthdate / 1000) * 1000L)
             }
             return null
@@ -137,6 +143,20 @@ object OnboardingUtils {
         Prefs.putBoolean(HAS_SHOWN_CONTACT_SYNC_PAGE, value)
     }
 
+    fun setHasShownPNPermissionPage(value: Boolean) {
+        Prefs.putBoolean(Constants.HAS_SHOWN_PN_PERMISSION_PAGE, value)
+    }
+
+    fun hasShownPNPermissionPage(): Boolean {
+        return Prefs.getBoolean(Constants.HAS_SHOWN_PN_PERMISSION_PAGE)
+    }
+
+    fun shouldShowPnPermissionPage(homeActivity: Activity): Boolean {
+        return (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && hasShownPNPermissionPage().not()
+                && PermissionHelper.hasPermissionsGranted(homeActivity, listOf(android.Manifest.permission.POST_NOTIFICATIONS)).not() &&
+                UserUtil.hasZapFeatureFlagEnabled()
+        )
+    }
 
     fun isShowingContactSyncPage(fragmentManager: FragmentManager): Boolean {
         if (fragmentManager.findFragmentByTag(SyncContactListFragment.TAG)?.isVisible == true
@@ -161,6 +181,7 @@ object OnboardingUtils {
     fun saveUserOnboardingStage(onboardingStage: OnboardingStage) {
         Prefs.putString(Constants.ONBOARDING_STAGE, onboardingStage.value)
     }
+
 
     fun getOnboardingStage(): OnboardingStage {
         val onboardingStage = Prefs.getString(Constants.ONBOARDING_STAGE)
@@ -190,6 +211,8 @@ object OnboardingUtils {
         Prefs.remove(Constants.ADDED_ONBOARDING_PROFILE_PIC)
         Prefs.remove(Constants.ONBOARDING_STAGE)
         Prefs.remove(Constants.HAS_VERIFIED_PHONE_NUMBER)
+        Prefs.remove(Constants.ADDED_BIRTHDAY_INFO)
+        Prefs.remove(Constants.ADDED_GRADUATION_INFO)
         hasRetrievedUserName = false
         hasRetrievedOnboardedState = false
     }
@@ -202,7 +225,6 @@ object OnboardingUtils {
         SYNC_CONTACTS("sync_contacts"),
         ADD_BIRTHDATE("add_birthdate"),
         ADD_INSTITUTION("add_institution")
-
     }
 
 

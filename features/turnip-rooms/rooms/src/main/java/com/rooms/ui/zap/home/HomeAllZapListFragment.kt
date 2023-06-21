@@ -61,8 +61,11 @@ import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Constants.APP_HEADER_TEXT
+import gg.turnip.streamer.utils.Constants.APP_ICON_URL
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.PermissionHelper
+import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.empty_zap_feed_view.*
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
 import kotlinx.coroutines.launch
@@ -274,6 +277,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             createZapFAB.visibility = View.VISIBLE
             ivSearchProfile.visibility = View.VISIBLE
         }
+        setHeaderView()
         if (UserUtil.hasUserSyncedContactList().not()) {
             if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
                     requireContext(),
@@ -292,6 +296,17 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         }
 
 //        manageLoginFlowOnZapsFeed()
+    }
+
+    private fun setHeaderView() {
+        val headerText = Prefs.getString(APP_HEADER_TEXT)
+        val iconUrl = Prefs.getString(APP_ICON_URL)
+        if (iconUrl.isNotEmpty()) {
+            Glide.with(requireContext()).load(iconUrl).into(logo_header)
+        }
+        if (headerText.isNotEmpty()) {
+            header_text.text = headerText
+        }
     }
 
     private fun manageZapFeedView() {

@@ -78,7 +78,7 @@ class AddBestiesFragment : Fragment() {
             when(it){
                 is gg.turnip.streamer.network.remote.Success<ResponseBody> -> {
                     UserUtil.setShouldShowAddBestie(false)
-                    (activity as AddBestieFragmentListener).finishAddBestiesFlow()
+                    (activity as AddBestieFragmentListener).finishAddBestieAndShowPNPermissionPageIfReq()
                 }
                 is Failed->{
 
@@ -311,7 +311,8 @@ class AddBestiesFragment : Fragment() {
     }
 
     interface AddBestieFragmentListener {
-        fun finishAddBestiesFlow()
         fun showRequestReadContactMandatoryPage()
+
+        fun finishAddBestieAndShowPNPermissionPageIfReq()
     }
 }

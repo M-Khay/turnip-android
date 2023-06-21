@@ -88,7 +88,7 @@ object UserUtil {
         val clubId = AuthPrefsUtil.getPrimaryClubId()
         return Prefs.getBoolean(
             Constants.SHOULD_SHOW_RECOMMENDATION + clubId, false
-        )
+        ) && hasZapFeatureFlagEnabled()
     }
 
 
@@ -99,8 +99,8 @@ object UserUtil {
     fun shouldShowAddBestie(): Boolean {
         val clubId = AuthPrefsUtil.getPrimaryClubId()
         return Prefs.getBoolean(
-            Constants.SHOULD_SHOW_ADD_BESTIE, true
-        )
+            Constants.SHOULD_SHOW_ADD_BESTIE , true
+        )   && hasZapFeatureFlagEnabled()
     }
 
     fun setShouldShowAddBestie(value: Boolean) {
@@ -113,7 +113,7 @@ object UserUtil {
         )
     }
 
-    fun setShouldShowBirthdayPage(clubId: String, value: Boolean) {
+    fun setShouldShowBirthdayPage( clubId: String,value: Boolean ) {
         Prefs.putBoolean(Constants.SHOULD_SHOW_BIRTHDATE_PAGE + clubId, value)
     }
 

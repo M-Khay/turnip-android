@@ -145,6 +145,21 @@ object OnboardingUtils {
 
 
 
+    fun shouldShowZapIntroductionFragment(): Boolean {
+        return (hasShowZapIntroductionFragment().not()
+                && UserUtil.hasZapFeatureFlagEnabled()
+                )
+    }
+
+    fun hasShowZapIntroductionFragment():Boolean{
+        return Prefs.getBoolean(Constants.HAS_SHOWN_ZAP_INTRODUCTION_PAGE,false)
+
+    }
+
+    fun setHasShownZapIntroductionFragment(value: Boolean){
+         Prefs.putBoolean(Constants.HAS_SHOWN_ZAP_INTRODUCTION_PAGE,value)
+
+    }
     fun isShowingContactSyncPage(fragmentManager: FragmentManager): Boolean {
         if (fragmentManager.findFragmentByTag(SyncContactListFragment.TAG)?.isVisible == true
             || fragmentManager.findFragmentByTag(SyncContactListFragment.TAG)?.isAdded == true

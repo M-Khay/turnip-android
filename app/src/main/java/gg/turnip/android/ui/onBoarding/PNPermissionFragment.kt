@@ -13,6 +13,7 @@ import com.rooms.util.Analytics
 import gg.turnip.android.databinding.FragmentPnPermissionBinding
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.util.OnboardingUtils
+import gg.turnip.auth.util.UserUtil
 import gg.turnip.streamer.utils.PermissionHelper
 
 class PNPermissionFragment : Fragment() {

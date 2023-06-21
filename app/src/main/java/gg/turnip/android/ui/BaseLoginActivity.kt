@@ -85,6 +85,7 @@ open class BaseLoginActivity : AppCompatActivity() {
         storeKYCData(userData)
         saveFeatureFlags(userData.featureFlags)
         saveContactListSyncInfo(userData.contactList)
+        setHaveMarkedBestie(userData.clubs)
         AuthPrefsUtil.saveClubsList(userData.clubs)
         saveShouldShowRecommendation(userData.clubs)
         saveShouldShowAddBirthday(userData.clubs)
@@ -110,6 +111,12 @@ open class BaseLoginActivity : AppCompatActivity() {
         }
 
 
+    }
+
+    private fun setHaveMarkedBestie(userData: List<MyClubInfo>) {
+        userData.forEach {
+            UserUtil.setHaveMarkedBestie(it.markedBesties ?: false, it._id)
+        }
     }
 
     private fun saveContactListSyncInfo(contactList: String?) {

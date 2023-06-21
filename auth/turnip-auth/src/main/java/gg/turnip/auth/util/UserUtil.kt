@@ -99,12 +99,12 @@ object UserUtil {
     fun shouldShowAddBestie(): Boolean {
         val clubId = AuthPrefsUtil.getPrimaryClubId()
         return Prefs.getBoolean(
-            Constants.SHOULD_SHOW_ADD_BESTIE , true
-        )   && hasZapFeatureFlagEnabled()
+            Constants.HAVE_MARKED_BESTIE + clubId , false
+        ).not()   && hasZapFeatureFlagEnabled()
     }
 
-    fun setShouldShowAddBestie(value: Boolean) {
-        Prefs.putBoolean(Constants.SHOULD_SHOW_RECOMMENDATION, value)
+    fun setHaveMarkedBestie(value: Boolean,clubId: String ) {
+        Prefs.putBoolean(Constants.HAVE_MARKED_BESTIE + clubId, value)
     }
 
     fun shouldShowEnterBirthdayPage(clubId: String): Boolean {
@@ -138,7 +138,7 @@ object UserUtil {
 
     fun shouldShowPnPermissionPage(homeActivity: Activity): Boolean {
         return (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && hasShownPNPermissionPage().not()
-                && hasPnPermissionGranted(homeActivity) &&
+                && hasPnPermissionGranted(homeActivity).not() &&
                 UserUtil.hasZapFeatureFlagEnabled()
                 )
     }

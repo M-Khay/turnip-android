@@ -76,11 +76,17 @@ class ProfileSearchFragment : BaseNavFragment() {
         adapter?.setOnRemoveProfileClickListener(onRemoveProfileClickListener)
         adapter?.setRecommendedProfileActionListener(profileActionListener)
         rvProfileList.adapter = adapter
-        setupUI()
         wireObserver()
         wireListener()
         profileSearchViewModel.getRecommendedFriends()
         showLastSearchedResultsState()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        logFeedViewEvent()
+        setupUI()
+
     }
 
     private fun setupUI() {
@@ -333,10 +339,7 @@ class ProfileSearchFragment : BaseNavFragment() {
         ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = Analytics.TRACK_SEARCH_PAGE)
     }
 
-    override fun onResume() {
-        super.onResume()
-        logFeedViewEvent()
-    }
+
 
     override fun onPause() {
         super.onPause()

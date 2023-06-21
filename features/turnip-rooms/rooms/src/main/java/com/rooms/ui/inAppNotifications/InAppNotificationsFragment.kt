@@ -145,13 +145,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
 
         notifications_rv.adapter = adapter
 
-        if (UserUtil.hasPnPermissionGranted(requireContext())) {
-            hidePnPermissionHeader()
-        } else if (UserUtil.hasPnPermissionPermanentlyDenied(this)) {
-            showEnablePnPermissionFromSettingsHeader()
-        } else {
-            showRequestPnPermissionHeader()
-        }
+
     }
 
     override fun onStart() {
@@ -163,6 +157,18 @@ class InAppNotificationsFragment : BaseNavFragment() {
         super.onResume()
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
         logFeedViewEvent()
+        checkPnPermissionState()
+
+    }
+
+    fun checkPnPermissionState(){
+        if (UserUtil.hasPnPermissionGranted(requireContext())) {
+            hidePnPermissionHeader()
+        } else if (UserUtil.hasPnPermissionPermanentlyDenied(this)) {
+            showEnablePnPermissionFromSettingsHeader()
+        } else {
+            showRequestPnPermissionHeader()
+        }
     }
 
     private fun wireObservers() {

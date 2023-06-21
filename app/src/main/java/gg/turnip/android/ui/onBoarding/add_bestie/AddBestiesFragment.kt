@@ -3,7 +3,6 @@ package gg.turnip.android.ui.onBoarding.add_bestie
 import android.Manifest
 import android.content.Context
 import android.os.Bundle
-import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
@@ -30,7 +29,6 @@ import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.PermissionHelper
-import kotlinx.android.synthetic.main.fragment_add_profile_picture.*
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -77,7 +75,6 @@ class AddBestiesFragment : Fragment() {
         addBestiesViewModel.addBestieResponse.observe(viewLifecycleOwner){
             when(it){
                 is gg.turnip.streamer.network.remote.Success<ResponseBody> -> {
-                    UserUtil.setShouldShowAddBestie(false)
                     (activity as AddBestieFragmentListener).showPnPermissionPage()
                 }
                 is Failed->{

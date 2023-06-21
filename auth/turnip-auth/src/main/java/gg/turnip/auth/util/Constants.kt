@@ -30,7 +30,7 @@ object Constants {
     const val HAS_SHOWN_PN_PERMISSION_PAGE = "has_shown_pn_permission_page"
     const val HAS_SHOWN_ZAP_INTRODUCTION_PAGE = "has_shown_zap_introduction_page"
     const val SHOULD_SHOW_RECOMMENDATION = "should_show_recommendation"
-    const val SHOULD_SHOW_ADD_BESTIE = "should_show_recommendation"
+    const val HAVE_MARKED_BESTIE = "have_marked_bestie"
     const val SHOULD_SHOW_BIRTHDATE_PAGE = "should_show_birthdate_page"
     const val SHOULD_SHOW_ADD_INSTITUTE_PAGE = "should_show_add_institute_page"
 

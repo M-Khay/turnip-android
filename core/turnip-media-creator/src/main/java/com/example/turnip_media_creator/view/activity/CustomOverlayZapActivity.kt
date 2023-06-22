@@ -35,6 +35,7 @@ import ly.img.android.pesdk.backend.model.EditorSDKResult
 import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
 import ly.img.android.pesdk.backend.model.config.MultiImageStickerAsset
 import ly.img.android.pesdk.backend.model.state.LoadSettings
+import ly.img.android.pesdk.backend.model.state.OverlaySettings
 import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
 import ly.img.android.pesdk.ui.activity.PhotoEditorBuilder
 import ly.img.android.pesdk.ui.model.state.UiConfigMainMenu
@@ -151,6 +152,16 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
                     "${SystemClock.elapsedRealtime()}pesdk_temp.json"
                 )
 
+            val overlayData = data.settingsList[OverlaySettings::class.java].overlayAsset
+            var coverAsset: CustomZapAsset? = null;
+            ImglyConfigManager.overlays?.firstOrNull { it.tag == overlayData.id }?.let {
+                    asset -> coverAsset = asset
+            }
+
+            if (coverAsset != null) {
+                selectedOverlay = coverAsset
+
+            }
 
             var imageMetadata: StringBuilder? = null;
             data.settingsList.use { settingsList ->

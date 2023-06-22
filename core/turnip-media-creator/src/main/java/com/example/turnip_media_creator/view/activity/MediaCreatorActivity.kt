@@ -92,9 +92,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 //        Handler(Looper.getMainLooper()).postDelayed({
 //            mBinding.fragmentViewPager.currentItem = 1
 //        },200)
-
-
-        ImglyConfigManager.launchTextByDefault = false
     }
 
     private fun getTabOptions(): Pair<List<String>,List<Fragment>> {
@@ -163,7 +160,9 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         if (imageInputOverlay != null) {
             settings.configure<OverlaySettings> {
                 it.overlayAsset = OverlayAsset(imageInputOverlay!!.first.tag,ImageSource.create(imageInputOverlay!!.second),BlendMode.NORMAL,1f)
+                it.intensity = 1f
             }
+            imageInputOverlay = null
         }
 
         configureZapOverlays(settings)
@@ -302,10 +301,10 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 ).show(supportFragmentManager,"no_images")
                 return
             } else{
-//                setResult(RESULT_OK, Intent().apply {
-//                    putExtra(META_INFO, ZapImageInfo(data.resultUri,coverAsset?._id,file.path,coverAsset?.type,coverAsset?.getAttributesString(),null,null))
-//                })
-//                finish()
+                setResult(RESULT_OK, Intent().apply {
+                    putExtra(META_INFO, ZapImageInfo(data.resultUri,coverAsset?._id,file.path,coverAsset?.type,coverAsset?.getAttributesString(),null,null))
+                })
+                finish()
             }
 
             // send result back to our app activity that started imgly.

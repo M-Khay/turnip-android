@@ -91,8 +91,9 @@ class CustomPhotoEditorActivity : PhotoEditorActivity() {
         Log.d(TAG, "someCustomMethodName2: ")
 
         if (ImglyConfigManager.launchTextByDefault) {
-            launchAddText()
             ImglyConfigManager.launchTextByDefault = false
+            showDialog = false
+            launchAddText()
         } else if (showDialog) {
             showDialog = false
             fragment = AddTextDialog()

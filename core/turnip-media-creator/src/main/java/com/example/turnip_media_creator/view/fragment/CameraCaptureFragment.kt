@@ -186,12 +186,14 @@ class CameraCaptureFragment : Fragment() {
         overlaySelected?.let {
             Glide.with(requireContext()).load(it.second).into(mBinding.coverSelected)
         }
+        mBinding.cameraCaptureButton.setBackgroundResource(R.drawable.camera_icon)
     }
 
     override fun onPause() {
         Log.e(MediaCreatorActivity.TAG, "onPause")
         //closeCamera();
         stopBackgroundThread()
+        cameraDevice?.close()
         super.onPause()
     }
 
@@ -241,7 +243,6 @@ class CameraCaptureFragment : Fragment() {
         }
 
         override fun onDisconnected(camera: CameraDevice) {
-
             cameraDevice?.close()
         }
 

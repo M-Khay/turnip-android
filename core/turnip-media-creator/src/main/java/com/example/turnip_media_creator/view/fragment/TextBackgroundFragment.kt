@@ -2,13 +2,10 @@ package com.example.turnip_media_creator.view.fragment
 
 import android.content.Context
 import android.os.Bundle
-import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.inputmethod.EditorInfo
 import android.widget.ImageView
-import android.widget.TextView
 import android.widget.Toast
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
@@ -25,6 +22,7 @@ import com.example.turnip_media_creator.view.OnItemClickListener
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
 import com.example.turnip_media_creator.view.activity.ZAPPING_USER
 import com.turnipstyle.UiUtil
+import com.turnipstyle.util.RandomUtils.clickWithDebounce
 import gg.turnip.auth.util.AuthPrefsUtil
 import java.io.File
 
@@ -81,24 +79,11 @@ class TextBackgroundFragment : Fragment() {
             Toast.makeText(requireContext(), "Not Available", Toast.LENGTH_SHORT).show()
         } else {
             populateOverlays(validOverlays)
-            mBinding.addTextEt.setOnEditorActionListener( object : TextView.OnEditorActionListener {
 
-                override fun onEditorAction(
-                    v: TextView?,
-                    actionId: Int,
-                    event: KeyEvent?
-                ): Boolean {
-                    if(actionId == EditorInfo.IME_ACTION_DONE){
-                        (requireActivity() as MediaCreatorActivity).onOverlayForTextSelected(selectedOverlay,mBinding.addTextEt.text.toString())
-                        return true;
-                    }
-                    return false;
-                }
-            });
-
-//            mBinding.addTextCta.setOnClickListener {
-//                (requireActivity() as MediaCreatorActivity).onOverlayForTextSelected(selectedOverlay,mBinding.addTextEt.text.toString())
-//            }
+            mBinding.previewImageView.clickWithDebounce {
+                ImglyConfigManager.launchTextByDefault = true
+                (requireActivity() as MediaCreatorActivity).onOverlayForTextSelected(selectedOverlay,null)
+            }
         }
     }
 
@@ -129,37 +114,47 @@ class TextBGSelectionAdapter(
     val onItemClickListener: OnItemClickListener<Pair<CustomZapAsset, File>>
 ) : RecyclerView.Adapter<TextButtonViewHolder>() {
 
+    var selectedItem = 0
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TextButtonViewHolder {
-        return TextButtonViewHolder(LayoutInflater.from(parent.context).inflate(R.layout.item_text_bg_selection,parent,false))
+        return TextButtonViewHolder(LayoutInflater.from(parent.context).inflate(R.layout.item_text_bg_selection,parent,false),::markSelected)
     }
 
     override fun getItemCount(): Int {
         return validOverlays.size
     }
 
+    fun markSelected(item : Int) {
+        notifyItemChanged(selectedItem)
+        selectedItem = item
+        notifyItemChanged(selectedItem)
+    }
+
     override fun onBindViewHolder(holder: TextButtonViewHolder, position: Int) {
-        holder.onBind(context,validOverlays[position],onItemClickListener,position)
+        holder.onBind(context,validOverlays[position],onItemClickListener,position,selectedItem == position)
     }
 
 }
 
-class TextButtonViewHolder(val view : View) : RecyclerView.ViewHolder(view) {
+class TextButtonViewHolder(val view: View, val onSelected: (Int) -> Unit) : RecyclerView.ViewHolder(view) {
 
     fun onBind(
         context: Context,
         asset: Pair<CustomZapAsset, File>,
         onItemClickListener: OnItemClickListener<Pair<CustomZapAsset, File>>,
-        position: Int
+        position: Int,
+        isSelected: Boolean
     ) {
         val iv = view.findViewById<ImageView>(R.id.image)
         Glide.with(context)
             .load(asset.second)
-            .transform(CircleCrop())
             .into(iv)
 
         view.setOnClickListener {
+            onSelected(position)
             onItemClickListener.onItemClick(it,position,asset)
         }
+        view.findViewById<ImageView>(R.id.highlighter).visibility = if (isSelected) View.VISIBLE else View.GONE
 
     }
 

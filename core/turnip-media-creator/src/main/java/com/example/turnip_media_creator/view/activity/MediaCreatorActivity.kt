@@ -25,6 +25,7 @@ import com.example.turnip_media_creator.view.SmartStickerForTagging
 import com.example.turnip_media_creator.view.fragment.*
 import com.example.turnip_media_creator.view.getFonts
 import com.example.turnip_media_creator.view.getToolsList
+import com.example.turnip_media_creator.view.mergeBitmap
 import com.google.android.material.tabs.TabLayoutMediator
 import com.google.gson.Gson
 import com.google.gson.JsonObject
@@ -38,6 +39,8 @@ import ly.img.android.pesdk.backend.layer.TextGlLayer
 import ly.img.android.pesdk.backend.model.EditorSDKResult
 import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
 import ly.img.android.pesdk.backend.model.config.MultiImageStickerAsset
+import ly.img.android.pesdk.backend.model.config.OverlayAsset
+import ly.img.android.pesdk.backend.model.constant.BlendMode
 import ly.img.android.pesdk.backend.model.state.*
 import ly.img.android.pesdk.backend.model.state.layer.TextLayerSettings
 import ly.img.android.pesdk.kotlin_extension.layerReadLock
@@ -66,6 +69,8 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     var selectedOverlay : CustomZapAsset? = null
     var selectedText : String? = null
 
+    var mAdapter : MediaSelectTabAdapter? = null
+    var imageInputOverlay : Pair<CustomZapAsset, File>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -77,11 +82,19 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
     private fun initView() {
         val tabOptions = getTabOptions()
-        mBinding.fragmentViewPager.adapter = MediaSelectTabAdapter(this, tabOptions.second)
+        mAdapter = MediaSelectTabAdapter(this, tabOptions.second)
+        mBinding.fragmentViewPager.adapter = mAdapter
+        mBinding.fragmentViewPager.isUserInputEnabled = false
         TabLayoutMediator(mBinding.tabLayout, mBinding.fragmentViewPager) { tab, position ->
             tab.text = tabOptions.first[position]
         }.attach()
 
+//        Handler(Looper.getMainLooper()).postDelayed({
+//            mBinding.fragmentViewPager.currentItem = 1
+//        },200)
+
+
+        ImglyConfigManager.launchTextByDefault = false
     }
 
     private fun getTabOptions(): Pair<List<String>,List<Fragment>> {
@@ -145,6 +158,11 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                         it.stickerConfig.text = selectedText
                     }
                 }
+            }
+        }
+        if (imageInputOverlay != null) {
+            settings.configure<OverlaySettings> {
+                it.overlayAsset = OverlayAsset(imageInputOverlay!!.first.tag,ImageSource.create(imageInputOverlay!!.second),BlendMode.NORMAL,1f)
             }
         }
 
@@ -213,12 +231,10 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             val overlayData = data.settingsList[OverlaySettings::class.java].overlayAsset
             var coverAsset: CustomZapAsset? = null
             if (selectedOverlay == null) {
-                if (overlayData?.id != null) {
-                    ImglyConfigManager.overlays?.firstOrNull { it.tag == overlayData.id }
-                        ?.let { asset ->
-                            coverAsset = asset
-                        }
-                }
+                ImglyConfigManager.overlays?.firstOrNull { it.tag == overlayData.id }
+                    ?.let { asset ->
+                        coverAsset = asset
+                    }
             } else {
                 coverAsset = selectedOverlay
             }
@@ -286,10 +302,10 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 ).show(supportFragmentManager,"no_images")
                 return
             } else{
-                setResult(RESULT_OK, Intent().apply {
-                    putExtra(META_INFO, ZapImageInfo(data.resultUri,coverAsset?._id,file.path,coverAsset?.type,coverAsset?.getAttributesString(),null,null))
-                })
-                finish()
+//                setResult(RESULT_OK, Intent().apply {
+//                    putExtra(META_INFO, ZapImageInfo(data.resultUri,coverAsset?._id,file.path,coverAsset?.type,coverAsset?.getAttributesString(),null,null))
+//                })
+//                finish()
             }
 
             // send result back to our app activity that started imgly.
@@ -332,7 +348,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         selectedText = null
 
     }
-
 
     var pageViewTimeStamp: Long? = null
 
@@ -397,7 +412,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
 
     fun onActionClicked() {
-        val settings = createPESDKSettingsList(settingsList!!.sourceUri)
+        val settings = createPESDKSettingsList(settingsList!!.sourceUri);
                 if (serializedFile!!.exists()) {
                     try {
                         // Deserialize JSON file and read it into SettingsList
@@ -415,14 +430,24 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
     fun onOverlayForTextSelected(asset: Pair<CustomZapAsset, File>?, text: String?) {
         asset?.let {
-            selectedOverlay = it.first
-            selectedText = text
-            onImageSelected(it.second.toUri())
+            if (asset.first.imageRequired == true) {
+                mBinding.fragmentViewPager.currentItem = 1
+                imageInputOverlay = asset
+                (mAdapter!!.getFragmentAt(1) as CameraCaptureFragment).onCoverSelected(asset)
+            } else {
+                selectedOverlay = it.first
+                selectedText = text
+                onImageSelected(it.second.toUri())
+            }
         }
     }
 }
 
 class MediaSelectTabAdapter(activity: FragmentActivity, val list: List<Fragment>) : FragmentStateAdapter(activity) {
+
+    fun getFragmentAt(index : Int): Fragment {
+        return list[index]
+    }
 
     override fun getItemCount(): Int {
         return list.size

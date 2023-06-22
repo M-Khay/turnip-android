@@ -1,6 +1,9 @@
 package com.example.turnip_media_creator.view
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Matrix
 import android.net.Uri
 import android.os.Environment
 import com.example.turnip_media_creator.R
@@ -18,6 +21,7 @@ import ly.img.android.pesdk.ui.panels.*
 import ly.img.android.pesdk.ui.panels.item.*
 import ly.img.android.pesdk.ui.utils.DataSourceIdItemList
 import java.io.File
+
 
 object AssetUtil {
 
@@ -68,20 +72,25 @@ object AssetUtil {
         }
     }
 
-    fun configureOverlayCustomZap(settings: PhotoEditorSettingsList, overlays: List<CustomZapAsset>,context: Context, type: String) : Pair<File,CustomZapAsset>? {
+    fun configureOverlayCustomZap(
+        settings: PhotoEditorSettingsList, overlays: List<CustomZapAsset>,
+        context: Context, typeList: Array<String>?
+    ) : Pair<File,CustomZapAsset>? {
         val customOverlaysList = arrayListOf<OverlayItem>()
         val files = getAllOverlaysDownloaded(context)
         var firstAssetAsBase : File? = null
         var firstAsset : CustomZapAsset? = null
-        files?.let { allFiles ->
-            overlays.forEach { asset ->
-                if (type == asset.type) {
-                    allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
-                        if (firstAssetAsBase == null) {
-                            firstAssetAsBase = file
-                            firstAsset = asset
+        typeList?.forEach { type ->
+            files?.let { allFiles ->
+                overlays.forEach { asset ->
+                    if (type == asset.type) {
+                        allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
+                            if (firstAssetAsBase == null) {
+                                firstAssetAsBase = file
+                                firstAsset = asset
+                            }
+                            customOverlaysList.add(getOverlayItemForFile(settings, asset.tag, file))
                         }
-                        customOverlaysList.add(getOverlayItemForFile(settings,asset.tag,file))
                     }
                 }
             }
@@ -100,14 +109,20 @@ object AssetUtil {
         return null
     }
 
-    fun getOverlayForCustomType(context: Context, type: String, overlays: List<CustomZapAsset>): Pair<File, CustomZapAsset>? {
+    fun getOverlayForCustomType(
+        context: Context,
+        typeArray: Array<String>?,
+        overlays: List<CustomZapAsset>
+    ): Pair<File, CustomZapAsset>? {
         val files = getAllOverlaysDownloaded(context)
-        overlays.forEach { asset ->
-            if (asset.type == type) {
-                files?.let { allFiles ->
+        typeArray?.forEach { type ->
+            overlays.forEach { asset ->
+                if (asset.type == type) {
+                    files?.let { allFiles ->
                         allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
-                            return Pair(file,asset)
+                            return Pair(file, asset)
                         }
+                    }
                 }
             }
         }
@@ -368,4 +383,14 @@ fun getToolsList(): ArrayList<ToolItem> {
                 ImageSource.create(R.drawable.ic_draw_icon)
             ),
         )
+}
+
+fun mergeBitmap(bmp1: Bitmap, bmp2: Bitmap): Bitmap? {
+    val bmOverlay = Bitmap.createBitmap(bmp1.width, bmp1.height, bmp1.config)
+    val canvas = Canvas(bmOverlay)
+    canvas.drawBitmap(bmp1, Matrix(), null)
+    canvas.drawBitmap(bmp2, 0f, 0f, null)
+    bmp1.recycle()
+    bmp2.recycle()
+    return bmOverlay
 }

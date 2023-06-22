@@ -230,10 +230,10 @@ class ZapEventTrackerHelper(context: Context?) {
         addPropertyValues("messageId",messageId)
         addPropertyValues("deviceId",deviceId)
         if (isZapsEnabled()) {
-            AnalyticsApiImpl.trackOnMixpanel(Analytics.TRACK_CLICK_PN, mixPanelTrackerProperties)
+            AnalyticsApiImpl.trackOnMixpanel(Analytics.TRACK_RECEIVE_PN, mixPanelTrackerProperties)
         }
         mContext?.let {
-            AnalyticsApiImpl.trackOnFirebase(mContext, Analytics.TRACK_CLICK_PN, firebaseTrackerProperties)
+            AnalyticsApiImpl.trackOnFirebase(mContext, Analytics.TRACK_RECEIVE_PN, firebaseTrackerProperties)
         }
 
     }

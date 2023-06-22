@@ -104,6 +104,7 @@ object Analytics {
     const val TRACK_CLICK_RETRY_POST_ZAP = "click_retry_post_zap"
     const val TRACK_PAGE_VIEW = "page_view"
     const val TRACK_CLICK_PN = "click_pn"
+    const val TRACK_RECEIVE_PN = "receive_pn"
 }
 
 object AnalyticsProperties {

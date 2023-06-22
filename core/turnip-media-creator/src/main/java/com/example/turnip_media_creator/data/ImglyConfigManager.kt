@@ -6,6 +6,7 @@ object ImglyConfigManager {
     var overlays : List<CustomZapAsset>? = null
 
     var openCoverTool = false
+    var launchTextByDefault: Boolean = false
 
     fun storeStickers(stickersList: List<CustomZapAsset>) {
         stickers = stickersList

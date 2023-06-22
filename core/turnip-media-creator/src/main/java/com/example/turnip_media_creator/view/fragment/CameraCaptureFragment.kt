@@ -31,6 +31,7 @@ import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.esafirm.imagepicker.features.*
 import com.example.turnip_media_creator.R
+import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.databinding.FragmentCameraCaptureBinding
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
 import com.example.turnip_media_creator.view.activity.ZAPPING_USER
@@ -64,6 +65,7 @@ class CameraCaptureFragment : Fragment() {
     private var mBackgroundThread: HandlerThread? = null
     private var file: File? = null
     private val REQUEST_CAMERA_PERMISSION = 200
+    var overlaySelected : Pair<CustomZapAsset, File>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -179,6 +181,10 @@ class CameraCaptureFragment : Fragment() {
             openCamera(mBinding.textureView.width,mBinding.textureView.height)
         } else {
             mBinding.textureView.surfaceTextureListener = textureListener
+        }
+
+        overlaySelected?.let {
+            Glide.with(requireContext()).load(it.second).into(mBinding.coverSelected)
         }
     }
 
@@ -595,6 +601,10 @@ class CameraCaptureFragment : Fragment() {
         } else {
             return choices[1]
         }
+    }
+
+    fun onCoverSelected(asset: Pair<CustomZapAsset, File>) {
+        overlaySelected = asset
     }
 
     class CompareSizesByArea : Comparator<Size> {

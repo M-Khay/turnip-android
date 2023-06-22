@@ -13,7 +13,7 @@
             android:layout_height="match_parent" />
 
         <com.google.android.material.card.MaterialCardView
-            android:layout_width="226dp"
+            android:layout_width="240dp"
             android:layout_height="wrap_content"
             android:layout_margin="10dp"
             android:layout_marginBottom="@dimen/twenty_four_dp"
@@ -34,7 +34,7 @@
                 app:tabIndicatorGravity="stretch"
                 app:tabInlineLabel="true"
                 app:tabMode="fixed"
-                app:tabSelectedTextColor="@color/turnipMainBlack"
+                app:tabSelectedTextColor="@color/colorPrimaryDark"
                 app:tabTextAppearance="@style/Rubik14spTabItem"
                 app:tabTextColor="@color/grey_med" />
         </com.google.android.material.card.MaterialCardView>

@@ -1,5 +1,6 @@
 package com.example.turnip_media_creator.view.activity
 
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -11,8 +12,6 @@ import android.util.Log
 import android.widget.Toast
 import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
-import com.bumptech.glide.Glide
-import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
@@ -25,7 +24,6 @@ import com.example.turnip_media_creator.view.fragment.TurnipCustomStickersFragme
 import com.example.turnip_media_creator.view.getToolsListCustomOverlayZap
 import com.google.gson.Gson
 import com.google.gson.JsonObject
-import com.turnipstyle.UiUtil
 import gg.turnip.analytics.ScreenViewEventsLogger
 import gg.turnip.auth.util.AuthPrefsUtil
 import kotlinx.android.synthetic.main.activity_media_creator.*
@@ -69,9 +67,11 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
         logFeedViewEvent()
         initView()
         outputDirectory = getOutputDirectory()
+        type = intent.getStringArrayExtra(OVERLAY_FILTERS)
+        openEditorForCustomOverlay()
     }
 
-    var type : String? = null
+    var type : Array<String>? = null
 
     private fun initView() {
         ctaSubType = intent.getStringExtra(CTA_SUBTYPE)
@@ -92,7 +92,7 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
     // If you have included our asset Packs and you want to use our default UI you also need to add them to the UI config,
     // otherwise they are only available for the backend link serialisation.
     // See the specific feature sections of our guides if you want to know how to add your own assets.
-    private fun createPESDKSettingsList(uri: Uri?, type: String): PhotoEditorSettingsList {
+    private fun createPESDKSettingsList(uri: Uri?, type: Array<String>?): PhotoEditorSettingsList {
 
         val settings = PhotoEditorSettingsList(true)
             .configure<UiConfigText> {
@@ -136,6 +136,7 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
 
     var serializedFile : File? = null
 
+    @SuppressLint("StringFormatMatches")
     override fun onActivityResult(requestCode: Int, resultCode: Int, intent: Intent?) {
 
         super.onActivityResult(requestCode, resultCode, intent)
@@ -247,7 +248,7 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
 
     }
 
-    private fun openEditorForCustomOverlay(type: String) {
+    private fun openEditorForCustomOverlay() {
 //        val uri = Uri.parse("android.resource://gg.turnip.android/drawable/default_bg_zap")
 //        val stream = contentResolver.openInputStream(uri)
         val selectedOverlayPair =
@@ -258,7 +259,7 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
         }
     }
 
-    private fun onImageSelected(selectedImageUri: Uri?, type: String) {
+    private fun onImageSelected(selectedImageUri: Uri?, type: Array<String>?) {
         Log.d(MediaCreatorActivity.TAG, "onImageSelected: ")
         if (selectedImageUri == null) {
             Toast.makeText(this,getString(R.string.error), Toast.LENGTH_SHORT).show()
@@ -352,7 +353,7 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
 
     fun onActionClicked() {
 
-        val settings = createPESDKSettingsList(settingsList!!.sourceUri,type ?: "")
+        val settings = createPESDKSettingsList(settingsList!!.sourceUri,type ?: arrayOf())
         if (serializedFile!!.exists()) {
             try {
                 // Deserialize JSON file and read it into SettingsList

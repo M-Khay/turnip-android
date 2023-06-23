@@ -67,7 +67,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
     lateinit var mBinding  : ActivityMediaCreatorBinding
     var selectedOverlay : CustomZapAsset? = null
-    var selectedText : String? = null
 
     var mAdapter : MediaSelectTabAdapter? = null
     var imageInputOverlay : Pair<CustomZapAsset, File>? = null
@@ -119,8 +118,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
         val settings = PhotoEditorSettingsList(true)
             .configure<UiConfigText> {
-            it.setFontList(FontPackBasic.getFontPack())
-        }.configure<UiConfigText> {
             it.setFontList(getFonts())
         }.configure<PhotoEditorSaveSettings> {
             it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
@@ -144,17 +141,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         selectedImageUri?.let { uri ->
             settings.configure<LoadSettings> {
                 it.source = uri
-            }
-        }
-
-        if (selectedText != null) {
-            IMGLYFileReader(settings).readJson("{\"image\":{\"height\":1024,\"type\":\"image\\/jpeg\",\"width\":768},\"meta\":{\"createdAt\":\"2023-06-15T15:32:04+05:30\",\"platform\":\"android\",\"version\":\"10.5.0\"},\"operations\":[{\"options\":{\"end\":{\"x\":1,\"y\":1},\"rotation\":0,\"start\":{\"x\":0,\"y\":0}},\"type\":\"transform\"},{\"options\":{\"sprites\":[{\"options\":{\"color\":{\"rgba\":[1,1,1,1]},\"endTime\":4611686018427387904,\"flipHorizontally\":false,\"flipVertically\":false,\"fontIdentifier\":\"imgly_font_galano_grotesque_bold\",\"fontSize\":0.04999999701976776,\"maxWidth\":0.25004998842875165,\"position\":{\"x\":0.5,\"y\":0.4999999701976776},\"text\":\"${selectedText}\"},\"type\":\"text\"}]},\"type\":\"sprite\"}],\"version\":\"3.10.0\"}", selectedImageUri!!)
-            settings.configure<LayerListSettings> {
-                it.layerReadLock { layerlist ->
-                    layerlist.filterIsInstance<TextLayerSettings>().lastOrNull()?.also {
-                        it.stickerConfig.text = selectedText
-                    }
-                }
             }
         }
         if (imageInputOverlay != null) {
@@ -340,12 +326,10 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
 
     private fun launchEditor(settingsList: PhotoEditorSettingsList) {
-        PhotoEditorBuilder(this, if (selectedText == null) CustomPhotoEditorActivity::class.java else EditorActivity::class.java)
+        PhotoEditorBuilder(this,CustomPhotoEditorActivity::class.java)
             .setSettingsList(settingsList)
             .startActivityForResult(this, PESDK_RESULT_IMAGE_PROCESSED_RESULT)
         settingsList.release()
-        selectedText = null
-
     }
 
     var pageViewTimeStamp: Long? = null
@@ -412,18 +396,18 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
     fun onActionClicked() {
         val settings = createPESDKSettingsList(settingsList!!.sourceUri);
-                if (serializedFile!!.exists()) {
-                    try {
-                        // Deserialize JSON file and read it into SettingsList
-                        IMGLYFileReader(settings).readJson(serializedFile!!)
-                    } catch (e: IOException) {
-                            Log.d(TAG, "onActionClicked:Error reading serialisation")
-                    }
-                } else {
-                        Log.d(TAG, "onActionClicked: Serialisation file not found")
-                }
-            launchEditor(settings)
-            //parent_container.visibility = View.VISIBLE
+        if (serializedFile!!.exists()) {
+            try {
+                // Deserialize JSON file and read it into SettingsList
+                IMGLYFileReader(settings).readJson(serializedFile!!)
+            } catch (e: IOException) {
+                Log.d(TAG, "onActionClicked:Error reading serialisation")
+            }
+        } else {
+            Log.d(TAG, "onActionClicked: Serialisation file not found")
+        }
+        launchEditor(settings)
+        //parent_container.visibility = View.VISIBLE
     }
 
 
@@ -435,7 +419,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 (mAdapter!!.getFragmentAt(1) as CameraCaptureFragment).onCoverSelected(asset)
             } else {
                 selectedOverlay = it.first
-                selectedText = text
                 onImageSelected(it.second.toUri())
             }
         }

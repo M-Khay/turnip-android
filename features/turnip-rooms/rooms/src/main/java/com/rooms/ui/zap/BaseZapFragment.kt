@@ -57,7 +57,7 @@ open class BaseZapFragment : BaseNavFragment() {
 
                    imageMetaInfo?.let {
                        homeZapSharedViewModel.startZapUploadJob(selectedZapId,imageMetaInfo)
-                       logZapCreationCompleted(selectedZapId)
+                       logZapCreationCompleted(selectedZapId,it.coverId,it.coverType,it.attributes,imageMetaInfo.sourceCtaSubType)
                        selectedZapId = null
                    }
                 }
@@ -216,8 +216,14 @@ open class BaseZapFragment : BaseNavFragment() {
         zapCreationStartTime = System.currentTimeMillis()
     }
 
-    private fun logZapCreationCompleted(selectedZapId: String?) {
-        ZapEventTrackerHelper(requireContext()).trackClickPostZap(zapCreationStartTime,selectedZapId)
+    private fun logZapCreationCompleted(
+        selectedZapId: String?,
+        coverId: String?,
+        coverType: String?,
+        attributes: String?,
+        sourceCtaSubType: String?
+    ) {
+        ZapEventTrackerHelper(requireContext()).trackClickPostZap(zapCreationStartTime,selectedZapId,coverId,coverType,attributes,sourceCtaSubType)
     }
 
     private fun isMediaPermissionGranted(): Boolean {
@@ -279,10 +285,11 @@ open class BaseZapFragment : BaseNavFragment() {
 
 
     val zapCTAActionClickListener = object : OnZapCTAActionClickListener {
-        override fun openZapCreation(data: ZapDetails) {
+        override fun openZapCreation(data: ZapDetails, pageType : String) {
             data.ctaDetails?.let {
                 selectedZapId = it.zapBackParentId
                 launchZapMediaCreator(data.userUsername,it.allowedZapBackCoverTypes, it.subType,it.sourceZapId,it.allowedModules)
+                logZapCtaClick(data,pageType)
             }
         }
 
@@ -302,6 +309,10 @@ open class BaseZapFragment : BaseNavFragment() {
                 }
             }
         }
+    }
+
+    private fun logZapCtaClick(details: ZapDetails, pageType : String) {
+        ZapEventTrackerHelper(requireContext()).trackZapCTAClick(details,pageType)
     }
 
     companion object {

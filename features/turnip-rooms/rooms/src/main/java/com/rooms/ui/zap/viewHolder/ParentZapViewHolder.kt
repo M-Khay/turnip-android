@@ -116,7 +116,7 @@ class ParentZapViewHolder(
             if (ctaType == "zap") {
                 rootView.parentZapDetails?.let {
                     it.ctaDetails?.sourceZapId = it._id
-                    listener.openZapCreation(it)
+                    listener.openZapCreation(it, pageType = feedType)
                 }
             } else if (ctaType == "link") {
                 rootView.parentZapDetails?.let {

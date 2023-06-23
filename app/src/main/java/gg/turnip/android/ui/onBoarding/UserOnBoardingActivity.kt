@@ -51,6 +51,8 @@ class UserOnBoardingActivity : BaseLoginActivity() {
             }
         }
         navController.setGraph(navGraph, bundle)
+        startIntroVideoDownload()
+
     }
 
     private fun wireObserver() {

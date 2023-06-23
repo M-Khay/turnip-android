@@ -74,7 +74,7 @@ class PNPermissionFragment : Fragment() {
 
                 }
                 binding?.permissionBackground?.visibility = View.GONE
-                (activity as HomeActivity).finishAdditionalOnboardingAndRestartApp()
+                (activity as HomeActivity).showZapIntroductionFragment()
             }
             else -> {
 

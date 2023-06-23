@@ -165,7 +165,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         }
         syncFirebaseToken()
         setupView()
-
+        startIntroVideoDownload()
     }
 
 
@@ -490,7 +490,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
     private fun startAdditionalOnboarding() {
         syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
-
         /*  if (UserUtil.hasZapFeatureFlagEnabled().not()) {
               // if user does not have zap feature enable,
               // no further action required.
@@ -606,7 +605,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-
         when (requestCode) {
             SignInActivity.RC_SIGN_IN -> {
                 val token = data?.getStringExtra(SignInActivity.ACCESS_TOKEN)
@@ -864,7 +862,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
             }
         } else {
             showZapIntroductionFragment()
-
         }
     }
 
@@ -878,9 +875,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                     ZapIntroductionFragment.TAG
                 )
             }
-            //TODO remove this line
-            finishAdditionalOnboardingFlow()
-
         } else {
             finishAdditionalOnboardingFlow()
         }
@@ -896,7 +890,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
     fun finishAdditionalOnboardingFlow() {
         sync_contact_fragment_view.visibility = View.GONE
-        supportFragmentManager.commitNow {
+        supportFragmentManager.commit(true) {
             remove(ZapIntroductionFragment())
         }
     }

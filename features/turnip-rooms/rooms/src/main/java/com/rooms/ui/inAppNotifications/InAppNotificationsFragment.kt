@@ -164,7 +164,8 @@ class InAppNotificationsFragment : BaseNavFragment() {
     fun checkPnPermissionState(){
         if (UserUtil.hasPnPermissionGranted(requireContext())) {
             hidePnPermissionHeader()
-        } else if (UserUtil.hasPnPermissionPermanentlyDenied(this)) {
+        } else if (UserUtil.hasPnPermissionPermanentlyDenied(this)||
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             showEnablePnPermissionFromSettingsHeader()
         } else {
             showRequestPnPermissionHeader()

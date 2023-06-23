@@ -117,7 +117,9 @@ class ProfileSearchFragment : BaseNavFragment() {
 
         if (UserUtil.hasPnPermissionGranted(requireContext())) {
             hidePnPermissionHeader()
-        } else if (UserUtil.hasPnPermissionPermanentlyDenied(this)) {
+        } else if (UserUtil.hasPnPermissionPermanentlyDenied(this) ||
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+        ) {
             showEnablePnPermissionFromSettingsHeader()
         } else {
             showRequestPnPermissionHeader()
@@ -338,7 +340,6 @@ class ProfileSearchFragment : BaseNavFragment() {
         pageViewTimeStamp = System.currentTimeMillis()
         ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = Analytics.TRACK_SEARCH_PAGE)
     }
-
 
 
     override fun onPause() {

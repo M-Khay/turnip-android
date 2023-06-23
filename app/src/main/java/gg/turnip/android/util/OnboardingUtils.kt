@@ -215,6 +215,8 @@ object OnboardingUtils {
         Prefs.remove(Constants.HAS_VERIFIED_PHONE_NUMBER)
         Prefs.remove(Constants.ADDED_BIRTHDAY_INFO)
         Prefs.remove(Constants.ADDED_GRADUATION_INFO)
+        Prefs.remove(Constants.HAS_SHOWN_ZAP_INTRODUCTION_PAGE)
+        Prefs.remove(Constants.HAS_SHOWN_CONTACT_SYNC_PAGE)
         hasRetrievedUserName = false
         hasRetrievedOnboardedState = false
     }

@@ -202,7 +202,7 @@ class TurnipZapBackViewHolder(
                     }
                 } else if (ctaType == "link") {
                     rootView.getCurrentlyFocusedZapOnCorousal()?.let { zapDetails ->
-                        listener.openDeeplink(zapDetails)
+                        listener.openDeeplink(zapDetails,feedType)
                     }
                 }
         }

@@ -120,7 +120,7 @@ class ParentZapViewHolder(
                 }
             } else if (ctaType == "link") {
                 rootView.parentZapDetails?.let {
-                    listener.openDeeplink(it)
+                    listener.openDeeplink(it, pageType = feedType)
                 }
             }
         }

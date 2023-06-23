@@ -98,7 +98,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     private var appUpdateType: UpdateType = UpdateType.APP_STORE
     private var firebaseToken: String? = null
     private var fragmentsAdapter: HomeActivityAdapter? = null
-
+    private var isAppRestarting: Boolean = false
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -489,6 +489,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
 
     private fun startAdditionalOnboarding() {
+//        if (isAppRestarting.not())
         syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
         /*  if (UserUtil.hasZapFeatureFlagEnabled().not()) {
               // if user does not have zap feature enable,
@@ -669,6 +670,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     }
 
     private fun restartApp() {
+        isAppRestarting = true
         startApp(false, null)
     }
 
@@ -881,7 +883,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     }
 
     override fun finishAdditionalOnboardingAndRestartApp() {
-        sync_contact_fragment_view.visibility = View.VISIBLE
+        sync_contact_fragment_view.visibility = View.GONE
         supportFragmentManager.commit {
             remove(ZapIntroductionFragment())
         }

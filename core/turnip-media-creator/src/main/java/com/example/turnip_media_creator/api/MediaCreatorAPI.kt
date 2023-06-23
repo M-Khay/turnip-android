@@ -15,6 +15,7 @@ interface MediaCreatorAPI {
         zappingUserName: String?,
         allowedZapCovers: Array<String>?,
         subType: String?,
-        sourceZapId: String?
+        sourceZapId: String?,
+        allowedModules: Array<String>?
     )
 }

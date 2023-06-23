@@ -31,4 +31,4 @@ data class Metadata(val photoEditModel: String?)
 data class CTADetails(val text : String, val textColor : String, val zapBackParentId : String,
                       val allowedZapBackCoverTypes : Array<String>,
                       val backgroundColor : String, val iconUrl : String, val type : String,
-                      val subType : String, var sourceZapId: String?, var link : String?)
+                      val subType : String, var sourceZapId: String?, var link : String?, var allowedModules : Array<String>?)

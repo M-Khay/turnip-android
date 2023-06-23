@@ -293,7 +293,7 @@ open class BaseZapFragment : BaseNavFragment() {
             }
         }
 
-        override fun openDeeplink(data: ZapDetails) {
+        override fun openDeeplink(data: ZapDetails, pageType: String) {
             data.ctaDetails?.link?.let {
                 if (it.contains("turnipgg://profile/")) {
                     val profile = it.split("/")
@@ -308,6 +308,7 @@ open class BaseZapFragment : BaseNavFragment() {
                     findNavController().navigate(R.id.profileSearchFragment)
                 }
             }
+            logZapCtaClick(data,pageType)
         }
     }
 

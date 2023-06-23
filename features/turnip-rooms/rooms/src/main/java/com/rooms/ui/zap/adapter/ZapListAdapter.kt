@@ -523,7 +523,7 @@ interface OnZapScrollListener<T> {
 interface OnZapCTAActionClickListener {
     fun openZapCreation(data : ZapDetails, pageType : String)
 
-    fun openDeeplink(data: ZapDetails)
+    fun openDeeplink(data: ZapDetails, pageType : String)
 }
 
 enum class VIEW_UPDATE_TPYE {

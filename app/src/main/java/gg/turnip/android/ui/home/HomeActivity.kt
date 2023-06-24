@@ -14,6 +14,7 @@ import android.view.View
 import androidx.activity.viewModels
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.os.ConfigurationCompat
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import androidx.fragment.app.commitNow
 import androidx.lifecycle.Observer
@@ -41,12 +42,12 @@ import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.ui.BaseLoginActivity
 import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
 import gg.turnip.android.ui.onBoarding.PNPermissionFragment
-import gg.turnip.android.ui.onBoarding.add_bestie.AddBestiesFragment
-import gg.turnip.android.ui.onBoarding.followrecommendation.FollowUserRecommendationFragment
 import gg.turnip.android.ui.onBoarding.SyncContactListFragment
 import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
 import gg.turnip.android.ui.onBoarding.ZapIntroductionFragment
+import gg.turnip.android.ui.onBoarding.add_bestie.AddBestiesFragment
 import gg.turnip.android.ui.onBoarding.dialogbox.MandatorySyncContactsFragment
+import gg.turnip.android.ui.onBoarding.followrecommendation.FollowUserRecommendationFragment
 import gg.turnip.android.util.Constants.FCM_TOKEN
 import gg.turnip.android.util.Constants.INITIATED_AT
 import gg.turnip.android.util.OnboardingUtils
@@ -81,7 +82,6 @@ import gg.turnip.streamer.utils.Constants.ACTION
 import gg.turnip.streamer.utils.Constants.MESSAGE_ID
 import gg.turnip.streamer.utils.Constants.TITLE
 import kotlinx.android.synthetic.main.activity_main.*
-import kotlinx.android.synthetic.main.activity_main.viewPager
 import kotlinx.android.synthetic.main.login_zap_feed_view.*
 import okhttp3.ResponseBody
 import java.util.*
@@ -98,7 +98,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     private var appUpdateType: UpdateType = UpdateType.APP_STORE
     private var firebaseToken: String? = null
     private var fragmentsAdapter: HomeActivityAdapter? = null
-    private var isAppRestarting: Boolean = false
+//    private var hasAppRestartedAtleastOnce: Boolean = false
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -489,8 +489,9 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
 
     private fun startAdditionalOnboarding() {
-//        if (isAppRestarting.not())
-        syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
+//        if (hasAppRestartedAtleastOnce.not())
+            syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
+
         /*  if (UserUtil.hasZapFeatureFlagEnabled().not()) {
               // if user does not have zap feature enable,
               // no further action required.
@@ -670,7 +671,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     }
 
     private fun restartApp() {
-        isAppRestarting = true
+//        hasAppRestartedAtleastOnce = true
         startApp(false, null)
     }
 
@@ -884,13 +885,14 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
     override fun finishAdditionalOnboardingAndRestartApp() {
         sync_contact_fragment_view.visibility = View.GONE
-        supportFragmentManager.commit {
-            remove(ZapIntroductionFragment())
+        val zapIntroFragment: Fragment? = supportFragmentManager.findFragmentByTag( ZapIntroductionFragment.TAG)
+        supportFragmentManager.commit(true) {
+            zapIntroFragment?.let { remove(it) }
         }
         restartApp()
     }
 
-    fun finishAdditionalOnboardingFlow() {
+   fun finishAdditionalOnboardingFlow() {
         sync_contact_fragment_view.visibility = View.GONE
         supportFragmentManager.commit(true) {
             remove(ZapIntroductionFragment())

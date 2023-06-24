@@ -239,6 +239,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         when (feedtype) {
             ZapFeedType.HOME -> {
                 if (AuthUtils.isUserLoggedIn()) {
+                    Toast.makeText(requireContext(),"Fetching friends feed",Toast.LENGTH_LONG).show()
                     allZapListViewMode.getFreshZapList(ZapFeedType.HOME)
                 }
             }
@@ -901,6 +902,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     override fun onLoginStateChanged() {
         if (this.isAdded) {
+            forceRefresh = true
             fetchZapForFeed()
             setupViews()
             fetchStickersOverlays()

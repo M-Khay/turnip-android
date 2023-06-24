@@ -56,16 +56,7 @@ class ZapIntroductionFragment : Fragment() {
             videoPlayer?.prepare(it)
         }
         video_player_view.hideController();
-        videoPlayer?.addListener(object : Player.EventListener {
-            override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
-                when (playbackState) {
-                    Player.STATE_ENDED -> {
-                        (activity as HomeActivity).finishAdditionalOnboardingAndRestartApp()
-                        OnboardingUtils.setHasShownZapIntroductionFragment(true)
-                    }
-                }
-            }
-        })
+        videoPlayer?.addListener(playerEventListener)
     }
 
     private fun buildMediaSource(): MediaSource? {
@@ -76,13 +67,25 @@ class ZapIntroductionFragment : Fragment() {
 
     override fun onStop() {
         super.onStop()
-        videoPlayer?.playWhenReady = false
         releasePlayer()
+        videoPlayer?.playWhenReady = false
     }
 
     private fun releasePlayer() {
+        videoPlayer?.removeListener(playerEventListener)
         videoPlayer?.release()
     }
+
+     val playerEventListener = object : Player.EventListener {
+         override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
+             when (playbackState) {
+                 Player.STATE_ENDED -> {
+                     OnboardingUtils.setHasShownZapIntroductionFragment(true)
+                     (activity as HomeActivity).finishAdditionalOnboardingAndRestartApp()
+                 }
+             }
+         }
+     }
 
     companion object {
         @JvmStatic

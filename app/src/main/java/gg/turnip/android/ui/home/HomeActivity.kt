@@ -98,7 +98,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     private var appUpdateType: UpdateType = UpdateType.APP_STORE
     private var firebaseToken: String? = null
     private var fragmentsAdapter: HomeActivityAdapter? = null
-//    private var hasAppRestartedAtleastOnce: Boolean = false
+    private var hasAppRestartedAtleastOnce: Boolean = false
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -489,7 +489,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
 
     private fun startAdditionalOnboarding() {
-//        if (hasAppRestartedAtleastOnce.not())
+        if (hasAppRestartedAtleastOnce.not())
             syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
 
         /*  if (UserUtil.hasZapFeatureFlagEnabled().not()) {
@@ -671,7 +671,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     }
 
     private fun restartApp() {
-//        hasAppRestartedAtleastOnce = true
+        hasAppRestartedAtleastOnce = true
         startApp(false, null)
     }
 
@@ -879,7 +879,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                 )
             }
         } else {
-            finishAdditionalOnboardingFlow()
+            finishAdditionalOnboardingAndRestartApp()
         }
     }
 
@@ -892,12 +892,12 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         restartApp()
     }
 
-   fun finishAdditionalOnboardingFlow() {
+ /*  fun finishAdditionalOnboardingFlow() {
         sync_contact_fragment_view.visibility = View.GONE
         supportFragmentManager.commit(true) {
             remove(ZapIntroductionFragment())
         }
-    }
+    }*/
 
     companion object {
         const val TAG = "HomeActivity"

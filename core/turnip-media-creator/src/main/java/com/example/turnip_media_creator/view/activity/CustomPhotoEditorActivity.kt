@@ -2,6 +2,8 @@ package com.example.turnip_media_creator.view.activity
 
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.view.View
 import androidx.annotation.MainThread
@@ -90,11 +92,7 @@ class CustomPhotoEditorActivity : PhotoEditorActivity() {
     internal fun someCustomMethodName2() {
         Log.d(TAG, "someCustomMethodName2: ")
 
-        if (ImglyConfigManager.launchTextByDefault) {
-            ImglyConfigManager.launchTextByDefault = false
-            showDialog = false
-            launchAddText()
-        } else if (showDialog) {
+        if (showDialog) {
             showDialog = false
             fragment = AddTextDialog()
             supportFragmentManager.beginTransaction().add(

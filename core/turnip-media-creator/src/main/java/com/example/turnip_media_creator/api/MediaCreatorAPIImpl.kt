@@ -5,6 +5,7 @@ import android.content.Intent
 import androidx.activity.result.ActivityResultLauncher
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
+import com.example.turnip_media_creator.data.OverlayCategory
 import com.example.turnip_media_creator.view.activity.*
 
 class MediaCreatorAPIImpl : MediaCreatorAPI {
@@ -18,7 +19,8 @@ class MediaCreatorAPIImpl : MediaCreatorAPI {
         allowedZapCovers: Array<String>?,
         subType: String?,
         sourceZapId: String?,
-        allowedModules: Array<String>?
+        allowedModules: Array<String>?,
+        overlayCategories: List<OverlayCategory>?
     ) {
         val intent = if (allowedZapCovers.isNullOrEmpty()) Intent(context,MediaCreatorActivity::class.java) else Intent(context,CustomOverlayZapActivity::class.java)
         zappingUserName?.let {
@@ -38,7 +40,7 @@ class MediaCreatorAPIImpl : MediaCreatorAPI {
         }
         // to be changed with csdk
         ImglyConfigManager.storeStickers(stickers)
-        ImglyConfigManager.storeOverlays(overlays)
+        ImglyConfigManager.storeOverlays(overlays,overlayCategories)
         intentLauncher.launch(intent)
     }
 

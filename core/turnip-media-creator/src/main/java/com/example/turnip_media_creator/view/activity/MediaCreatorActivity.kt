@@ -57,6 +57,7 @@ import java.util.*
 
 const val ZAPPING_USER = "zapping_user"
 const val OVERLAY_FILTERS = "overlay_filers"
+const val OVERLAY_CATEGORIES = "overlay_categories"
 
 class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 

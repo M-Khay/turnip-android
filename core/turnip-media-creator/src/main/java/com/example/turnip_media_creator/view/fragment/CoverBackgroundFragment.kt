@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
@@ -21,6 +22,7 @@ import com.example.turnip_media_creator.databinding.FragmentCoverBackgroundBindi
 import com.example.turnip_media_creator.view.AssetUtil
 import com.example.turnip_media_creator.view.OnItemClickListener
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
+import com.google.android.material.tabs.TabLayout
 import com.turnipstyle.util.RandomUtils.clickWithDebounce
 import java.io.File
 
@@ -46,6 +48,16 @@ class CoverBackgroundFragment : Fragment() {
     }
 
     private fun initOverlaySelection() {
+
+        if (ImglyConfigManager.overlayCategories.isNullOrEmpty()) {
+            mBinding.categoryTabs.visibility = View.GONE
+        } else {
+            mBinding.categoryTabs.addTab(getCustomTab("All"));
+            ImglyConfigManager.overlayCategories?.forEach {
+                mBinding.categoryTabs.addTab(getCustomTab(it.name))
+            }
+        }
+
         val files = AssetUtil.getAllOverlaysDownloaded(requireContext())
         val validOverlays = mutableListOf<Pair<CustomZapAsset, File>>()
 
@@ -61,6 +73,12 @@ class CoverBackgroundFragment : Fragment() {
         } else {
             populateOverlays(validOverlays)
         }
+    }
+
+    private fun getCustomTab(text: String): TabLayout.Tab {
+        val view =  layoutInflater.inflate(R.layout.item_categoty_tab,null)
+        view.findViewById<TextView>(R.id.category).text = text
+        return mBinding.categoryTabs.newTab().setCustomView(view)
     }
 
     private fun populateOverlays(validOverlays: MutableList<Pair<CustomZapAsset, File>>) {

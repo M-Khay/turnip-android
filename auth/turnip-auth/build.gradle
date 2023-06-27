@@ -32,6 +32,7 @@ dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
 
     implementation project(':core:turnip-app-style')
+    implementation project(':core:turnip-permission-handler')
 
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
     implementation "androidx.appcompat:appcompat:$appcompat_version"
@@ -45,6 +46,8 @@ dependencies {
     implementation 'com.google.android.material:material:1.8.0'
     implementation 'com.google.firebase:firebase-crashlytics-buildtools:2.9.2'
     implementation 'com.google.code.gson:gson:2.8.6'
+    implementation project(path: ':core:turnip-platform')
+    implementation project(path: ':core:turnip-platform')
 
 
     testImplementation 'junit:junit:4.12'

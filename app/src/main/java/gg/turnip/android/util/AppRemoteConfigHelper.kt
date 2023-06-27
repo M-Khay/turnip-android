@@ -20,3 +20,4 @@ object AppRemoteConfigHelper {
 }
 
 const val KEY_DEFAULT_PROFILE_IMAGE_LIST = "default_profile_images_list"
+const val KEY_TURNIP_INTRO_VIDEO = "ob_video_url"

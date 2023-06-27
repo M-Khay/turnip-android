@@ -10,6 +10,14 @@
         android:layout_height="match_parent"
         android:background="@color/turnipGreyNewDarkest">
 
+        <include
+            android:id="@+id/pnPermissionHeader"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:layout_width="match_parent"
+            layout="@layout/pn_permission_nudge_header"
+            app:layout_constraintTop_toTopOf="parent"
+            />
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/notifications_rv"
             android:layout_width="match_parent"
@@ -17,7 +25,7 @@
             android:layout_marginTop="@dimen/sixteen_dp"
             android:background="@color/turnipGreyNewDarkest"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toBottomOf="@id/pnPermissionHeader" />
         
         <LinearLayout
             android:id="@+id/empty_notifications"

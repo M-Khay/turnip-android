@@ -1,6 +1,12 @@
 package com.rooms.ui.inAppNotifications
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -24,10 +30,14 @@ import com.turnipstyle.UiUtil.getTodayTimeStamp
 import com.turnipstyle.UiUtil.getWeekTimeStamp
 import com.turnipstyle.UiUtil.getYesterdayTimestamp
 import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.UserUtil
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.fragment_inapp_notifications.*
+import kotlinx.android.synthetic.main.fragment_inapp_notifications.pnPermissionHeader
+import kotlinx.android.synthetic.main.pn_permission_nudge_header.*
 
 class InAppNotificationsFragment : BaseNavFragment() {
 
@@ -57,6 +67,21 @@ class InAppNotificationsFragment : BaseNavFragment() {
         super.onViewCreated(view, savedInstanceState)
         initView()
         wireObservers()
+        wireListener()
+    }
+
+    private fun wireListener() {
+        pnGoToSettings.setOnClickListener {
+            val i = Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:" + requireContext().packageName)
+            )
+            startActivity(i)
+        }
+
+        turn_on_pn_notification.setOnClickListener {
+            getPNPermission()
+        }
     }
 
     private fun initView() {
@@ -119,6 +144,8 @@ class InAppNotificationsFragment : BaseNavFragment() {
 
 
         notifications_rv.adapter = adapter
+
+
     }
 
     override fun onStart() {
@@ -130,6 +157,19 @@ class InAppNotificationsFragment : BaseNavFragment() {
         super.onResume()
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
         logFeedViewEvent()
+        checkPnPermissionState()
+
+    }
+
+    fun checkPnPermissionState(){
+        if (UserUtil.hasPnPermissionGranted(requireContext())) {
+            hidePnPermissionHeader()
+        } else if (UserUtil.hasPnPermissionPermanentlyDenied(this)||
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            showEnablePnPermissionFromSettingsHeader()
+        } else {
+            showRequestPnPermissionHeader()
+        }
     }
 
     private fun wireObservers() {
@@ -315,6 +355,38 @@ class InAppNotificationsFragment : BaseNavFragment() {
     }
 
 
+    private fun showRequestPnPermissionHeader() {
+        pnPermissionHeader?.visibility = View.VISIBLE
+        turn_on_pn_notification.visibility = View.VISIBLE
+        pnGoToSettings.visibility = View.GONE
+    }
+
+    private fun showEnablePnPermissionFromSettingsHeader() {
+        pnPermissionHeader?.visibility = View.VISIBLE
+        turn_on_pn_notification.visibility = View.GONE
+        pnGoToSettings.visibility = View.VISIBLE
+    }
+
+    private fun hidePnPermissionHeader() {
+        pnPermissionHeader?.visibility = View.GONE
+    }
+
+    private fun getPNPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
+                    requireContext(), listOf(Manifest.permission.POST_NOTIFICATIONS)
+                )
+            ) {
+                PermissionHelper.requestPermissions(
+                    this,
+                    listOf(Manifest.permission.POST_NOTIFICATIONS),
+                    PermissionHelper.REQUEST_CODE_PERMISSION_POST_NOTIFICATION
+                )
+            }
+
+        }
+    }
+
     override fun onPause() {
         super.onPause()
         pageViewTimeStamp?.let {
@@ -324,6 +396,33 @@ class InAppNotificationsFragment : BaseNavFragment() {
                 null,null
             )
         }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int, permissions: Array<out String>, grantResults: IntArray
+    ) {
+        when (requestCode) {
+            PermissionHelper.REQUEST_CODE_PERMISSION_POST_NOTIFICATION -> {
+
+                if (PermissionHelper.hasPermissionsGranted(
+                        requireContext(),
+                        listOf(Manifest.permission.POST_NOTIFICATIONS)
+                    )
+                ) {
+                    hidePnPermissionHeader()
+                } else {
+                    if (UserUtil.hasPnPermissionPermanentlyDenied(this)) {
+                        showEnablePnPermissionFromSettingsHeader()
+                    } else {
+                        showRequestPnPermissionHeader()
+                    }
+                }
+            }
+            else -> {
+                super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+            }
+        }
+
     }
 
     private fun logFeedViewEvent() {

@@ -105,6 +105,8 @@ object Analytics {
     const val TRACK_PAGE_VIEW = "page_view"
     const val TRACK_CLICK_PN = "click_pn"
     const val TRACK_RECEIVE_PN = "receive_pn"
+    const val TRACK_CLICK_ZAP_CTA = "click_cta"
+
 }
 
 object AnalyticsProperties {

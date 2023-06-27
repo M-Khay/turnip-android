@@ -3,9 +3,11 @@ package com.rooms.ui.zap
 import android.content.Context
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomType
+import com.rooms.network.data.zap.CTADetails
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.util.Analytics
+import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.util.AuthPrefsUtil
@@ -41,12 +43,16 @@ class ZapEventTrackerHelper(context: Context?) {
     }
 
 
-    fun trackPostNewZap(zapID: String, time: Long?, parentZapId: String?) {
+    fun trackPostNewZap(zapID: String, time: Long?, parentZapId: String?,coverId: String?,coverType: String?,attributes: String?,sourceCtaSubType: String?) {
         addPropertyValues("zap_id",zapID)
         time?.let {
             addPropertyValues("upload_duration",((System.currentTimeMillis() - it).toDouble() / 1000).roundToInt().toString())
         }
         addPropertyValues("parent_zap_id",parentZapId ?: "null")
+        addPropertyValues("cover_id",coverId ?: "null")
+        addPropertyValues("cover_type",coverType ?: "null")
+        addPropertyValues("attributes",attributes ?: "null")
+        addPropertyValues("source_cta_sub_type",sourceCtaSubType ?: "null")
 
         val eventName = Analytics.TRACK_POST_NEW_ZAP
         mContext?.let {
@@ -66,6 +72,10 @@ class ZapEventTrackerHelper(context: Context?) {
         val eventName = Analytics.TRACK_ZAP_VIEW
         addZapDetailsToProperties(feedType, currentPosition, zap)
         addChainPositionToProperties(feedType,xPosition,chainLength)
+        zap.ctaDetails?.let { ctaDetails ->
+            addCTADetails(ctaDetails)
+        }
+        addPropertyValues("anonymous",zap.anonymous.toString())
         addTimeElapsedProperty(time)
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
@@ -139,10 +149,21 @@ class ZapEventTrackerHelper(context: Context?) {
         AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
-    fun trackClickPostZap(second: Long?, parentZapId: String?) {
+    fun trackClickPostZap(
+        second: Long?,
+        parentZapId: String?,
+        coverId: String?,
+        coverType: String?,
+        attributes: String?,
+        sourceCtaSubType: String?
+    ) {
         val eventName = Analytics.TRACK_CLICK_POST_ZAP
         addTimeElapsedProperty(second)
         addPropertyValues("parent_zap_id",parentZapId ?: "null")
+        addPropertyValues("cover_id",coverId ?: "null")
+        addPropertyValues("cover_type",coverType ?: "null")
+        addPropertyValues("attributes",attributes ?: "null")
+        addPropertyValues("source_cta_sub_type",sourceCtaSubType ?: "null")
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
@@ -238,6 +259,30 @@ class ZapEventTrackerHelper(context: Context?) {
 
     }
 
+    fun trackZapCTAClick(details: ZapDetails, pageType: String) {
+        details._id?.let {
+            addPropertyValues("zap_id",it)
+        }
+        addPropertyValues("page_type",pageType)
+        details.ctaDetails?.let { ctaDetails ->
+            addCTADetails(ctaDetails)
+        }
+        mContext?.let {
+            addPropertyValues("device_id",getUniqueDeviceId(it))
+            AnalyticsApiImpl.trackOnFirebase(mContext, Analytics.TRACK_CLICK_ZAP_CTA, firebaseTrackerProperties)
+        }
+        if (isZapsEnabled()) {
+            AnalyticsApiImpl.trackOnMixpanel(Analytics.TRACK_CLICK_ZAP_CTA, mixPanelTrackerProperties)
+        }
+    }
+
+    private fun addCTADetails(ctaDetails: CTADetails) {
+        addPropertyValues("cta_text", ctaDetails.text ?: "")
+        addPropertyValues("cta_type", ctaDetails.type ?: "")
+        addPropertyValues("cta_subtype", ctaDetails.subType ?: "")
+    }
+
+
     fun trackPageViewDuration(eventName: String,startTime: Long?, zap_id : String?,whose_profile : String?) {
         if (isZapsEnabled()) {
         addTimeElapsedProperty(startTime)
@@ -272,7 +317,5 @@ class ZapEventTrackerHelper(context: Context?) {
             false
         }
     }
-
-
 
 }

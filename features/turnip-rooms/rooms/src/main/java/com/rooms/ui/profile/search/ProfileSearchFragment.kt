@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.LayoutInflater
@@ -39,7 +40,9 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.fragment_profile_search.*
+import kotlinx.android.synthetic.main.pn_permission_nudge_header.*
 import kotlinx.android.synthetic.main.sync_contact_header_view.*
+import kotlinx.android.synthetic.main.sync_contact_header_view.goToSettings
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlin.coroutines.CoroutineContext
@@ -50,7 +53,7 @@ class ProfileSearchFragment : BaseNavFragment() {
     val profileSearchViewModel: ProfileSearchViewModel by viewModels()
     private val sharedViewModel: RoomSharedViewModel by viewModels()
 
-    var recommendedProfiles : List<FollowRecommendationProfile>? = null
+    var recommendedProfiles: List<FollowRecommendationProfile>? = null
 
     private val parentJob = Job()
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
@@ -73,11 +76,17 @@ class ProfileSearchFragment : BaseNavFragment() {
         adapter?.setOnRemoveProfileClickListener(onRemoveProfileClickListener)
         adapter?.setRecommendedProfileActionListener(profileActionListener)
         rvProfileList.adapter = adapter
-        setupUI()
         wireObserver()
         wireListener()
         profileSearchViewModel.getRecommendedFriends()
         showLastSearchedResultsState()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        logFeedViewEvent()
+        setupUI()
+
     }
 
     private fun setupUI() {
@@ -105,8 +114,18 @@ class ProfileSearchFragment : BaseNavFragment() {
         } else {
             hideContactPermissionHeader()
         }
-    }
 
+        if (UserUtil.hasPnPermissionGranted(requireContext())) {
+            hidePnPermissionHeader()
+        } else if (UserUtil.hasPnPermissionPermanentlyDenied(this) ||
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+        ) {
+            showEnablePnPermissionFromSettingsHeader()
+        } else {
+            showRequestPnPermissionHeader()
+        }
+
+    }
 
 
     private fun wireListener() {
@@ -143,6 +162,18 @@ class ProfileSearchFragment : BaseNavFragment() {
             )
             startActivity(i)
         }
+        pnGoToSettings.setOnClickListener {
+            val i = Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:" + requireContext().packageName)
+            )
+            startActivity(i)
+        }
+
+        turn_on_pn_notification.setOnClickListener {
+            getPNPermission()
+        }
+
 
     }
 
@@ -170,12 +201,13 @@ class ProfileSearchFragment : BaseNavFragment() {
         }
 
         profileSearchViewModel.recommendationList.observe(viewLifecycleOwner) {
-            when(it) {
+            when (it) {
                 is Success<FollowRecommendationResponse> -> {
                     recommendedProfiles = it.data.profiles
                     if (recommendedProfiles.isNullOrEmpty().not()) {
                         showRecommendedProfiles()
-                    }                }
+                    }
+                }
                 is Loading -> {
                     //loader to add
                 }
@@ -294,9 +326,9 @@ class ProfileSearchFragment : BaseNavFragment() {
         }
     }
 
-    private val profileActionListener  = object  : RecommendedProfileActionListener {
+    private val profileActionListener = object : RecommendedProfileActionListener {
         override fun followProfile(profile: String, follow: Boolean) {
-            sharedViewModel.followClub(profile,follow,requireContext())
+            sharedViewModel.followClub(profile, follow, requireContext())
         }
 
         override fun openViewAllSearches() {
@@ -309,10 +341,6 @@ class ProfileSearchFragment : BaseNavFragment() {
         ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = Analytics.TRACK_SEARCH_PAGE)
     }
 
-    override fun onResume() {
-        super.onResume()
-        logFeedViewEvent()
-    }
 
     override fun onPause() {
         super.onPause()
@@ -353,12 +381,30 @@ class ProfileSearchFragment : BaseNavFragment() {
 
                 }
             }
+            PermissionHelper.REQUEST_CODE_PERMISSION_POST_NOTIFICATION -> {
+                val zapEventTrackerHelper = ZapEventTrackerHelper(requireContext())
+
+                if (PermissionHelper.hasPermissionsGranted(
+                        requireContext(),
+                        listOf(Manifest.permission.POST_NOTIFICATIONS)
+                    )
+                ) {
+                    hidePnPermissionHeader()
+                } else {
+                    if (UserUtil.hasPnPermissionPermanentlyDenied(this)) {
+                        showEnablePnPermissionFromSettingsHeader()
+                    } else {
+                        showRequestPnPermissionHeader()
+                    }
+                }
+            }
             else -> {
                 super.onRequestPermissionsResult(requestCode, permissions, grantResults)
             }
         }
 
     }
+
 
     private fun showContactPermissionFromSettings() {
         syncContactHearder.visibility = View.VISIBLE
@@ -367,9 +413,11 @@ class ProfileSearchFragment : BaseNavFragment() {
         sync_contact_failed_image?.visibility = View.VISIBLE
         goToSettings?.visibility = View.VISIBLE
         sync_contact_image?.setImageResource(R.drawable.ic_sync_contact_failed_header)
-        sync_contact_sub_header?.text = requireContext().getText(R.string.enable_contact_from_setting)
+        sync_contact_sub_header?.text =
+            requireContext().getText(R.string.enable_contact_from_setting)
         sync_contact_header?.text = getString(R.string.see_who_you_know)
     }
+
     private fun showContactPermissionHeader() {
         syncContactHearder?.visibility = View.VISIBLE
         addFriends?.visibility = View.VISIBLE
@@ -381,14 +429,77 @@ class ProfileSearchFragment : BaseNavFragment() {
         sync_contact_header?.text = getString(R.string.who_else_zapping_text)
     }
 
+
     private fun hideContactPermissionHeader() {
         syncContactHearder?.visibility = View.GONE
+    }
+
+    private fun showRequestPnPermissionHeader() {
+        pnPermissionHeader?.visibility = View.VISIBLE
+        turn_on_pn_notification.visibility = View.VISIBLE
+        pnGoToSettings.visibility = View.GONE
+    }
+
+    private fun showEnablePnPermissionFromSettingsHeader() {
+        pnPermissionHeader?.visibility = View.VISIBLE
+        turn_on_pn_notification.visibility = View.GONE
+        pnGoToSettings.visibility = View.VISIBLE
+    }
+
+    private fun hidePnPermissionHeader() {
+        pnPermissionHeader?.visibility = View.GONE
     }
 
     private fun startContactSyncWorker() {
         hideContactPermissionHeader()
         (requireActivity() as TurnipActivity).startContactSyncWorker()
     }
+
+    private fun getPNPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
+                    requireContext(), listOf(Manifest.permission.POST_NOTIFICATIONS)
+                )
+            ) {
+                PermissionHelper.requestPermissions(
+                    this,
+                    listOf(Manifest.permission.POST_NOTIFICATIONS),
+                    PermissionHelper.REQUEST_CODE_PERMISSION_POST_NOTIFICATION
+                )
+            }
+
+        }
+    }
+
+//    override fun onRequestPermissionsResult(
+//        requestCode: Int, permissions: Array<out String>, grantResults: IntArray
+//    ) {
+//        when (requestCode) {
+//            PermissionHelper.REQUEST_CODE_PERMISSION_POST_NOTIFICATION -> {
+//                val zapEventTrackerHelper = ZapEventTrackerHelper(requireContext())
+//
+//                if (PermissionHelper.hasPermissionsGranted(
+//                        requireContext(),
+//                        listOf(Manifest.permission.POST_NOTIFICATIONS)
+//                    )
+//                ) {
+//                    zapEventTrackerHelper.trackPNPermissionEvent( Analytics.ZAP_PERMISSION_PN_ALLOW)
+//
+//                }else{
+//                    zapEventTrackerHelper.trackPNPermissionEvent( Analytics.ZAP_PERMISSION_PN_DENY)
+//
+//                }
+//                binding?.permissionBackground?.visibility = View.GONE
+//                (activity as HomeActivity).finishAdditionalOnboardingFlow()
+//            }
+//            else -> {
+//
+//            }
+//        }
+//
+//    }
+
+
     companion object {
         @JvmStatic
         fun newInstance() =

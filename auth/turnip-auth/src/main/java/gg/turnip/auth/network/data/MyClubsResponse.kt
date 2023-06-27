@@ -25,6 +25,7 @@ data class MyClubInfo(
     val shouldShowRecommendedProfiles : Boolean?,
     val birthDate:String?,
     val graduationStatus:String?,
-    val institute : Institute?
+    val institute : Institute?,
+    val markedBesties: Boolean?
 
-)
+    )

@@ -14,6 +14,7 @@ import android.view.View
 import androidx.activity.viewModels
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.os.ConfigurationCompat
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import androidx.fragment.app.commitNow
 import androidx.lifecycle.Observer
@@ -41,11 +42,12 @@ import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.ui.BaseLoginActivity
 import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
 import gg.turnip.android.ui.onBoarding.PNPermissionFragment
-import gg.turnip.android.ui.onBoarding.add_bestie.AddBestiesFragment
-import gg.turnip.android.ui.onBoarding.followrecommendation.FollowUserRecommendationFragment
 import gg.turnip.android.ui.onBoarding.SyncContactListFragment
 import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
+import gg.turnip.android.ui.onBoarding.ZapIntroductionFragment
+import gg.turnip.android.ui.onBoarding.add_bestie.AddBestiesFragment
 import gg.turnip.android.ui.onBoarding.dialogbox.MandatorySyncContactsFragment
+import gg.turnip.android.ui.onBoarding.followrecommendation.FollowUserRecommendationFragment
 import gg.turnip.android.util.Constants.FCM_TOKEN
 import gg.turnip.android.util.Constants.INITIATED_AT
 import gg.turnip.android.util.OnboardingUtils
@@ -80,7 +82,6 @@ import gg.turnip.streamer.utils.Constants.ACTION
 import gg.turnip.streamer.utils.Constants.MESSAGE_ID
 import gg.turnip.streamer.utils.Constants.TITLE
 import kotlinx.android.synthetic.main.activity_main.*
-import kotlinx.android.synthetic.main.activity_main.viewPager
 import kotlinx.android.synthetic.main.login_zap_feed_view.*
 import okhttp3.ResponseBody
 import java.util.*
@@ -91,12 +92,13 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     SyncContactListFragment.SyncContactFragmentListListener,
     FollowUserRecommendationFragment.FollowUserRecommendationFragmentListener,
     AddBestiesFragment.AddBestieFragmentListener,
-PNPermissionFragment.PNPermissionFragmentListener{
+    PNPermissionFragment.PNPermissionFragmentListener,
+    ZapIntroductionFragment.ZapIntroductionFragmentListener {
     private val streamerSharedViewModel: StreamerSharedViewModel by viewModels()
     private var appUpdateType: UpdateType = UpdateType.APP_STORE
     private var firebaseToken: String? = null
     private var fragmentsAdapter: HomeActivityAdapter? = null
-
+    private var hasAppRestartedAtleastOnce: Boolean = false
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
@@ -163,7 +165,7 @@ PNPermissionFragment.PNPermissionFragmentListener{
         }
         syncFirebaseToken()
         setupView()
-
+        startIntroVideoDownload()
     }
 
 
@@ -274,21 +276,9 @@ PNPermissionFragment.PNPermissionFragmentListener{
 
     override fun onResume() {
         super.onResume()
-        showAudioIssueNudge()
         checkForUpdate()
     }
 
-    private fun showAudioIssueNudge() {
-//        val showAudioIssueCoachmark =
-//            Coachmark.shouldShowCoachmark(Coachmark.COACHMARK_1_AUDIO_ISSUES)
-//
-//        if (showAudioIssueCoachmark) {
-//            val audioIssueCoachmark by balloon(AudioIssueCoachmark::class)
-//            val cross: ImageView? = audioIssueCoachmark.getContentView().findViewById(R.id.cross)
-//            cross?.setOnClickListener { audioIssueCoachmark.dismiss() }
-//            audioIssueCoachmark.showAlignBottom(bottomNavigationMenu[0])
-//        }
-    }
 
     private fun setUpInAppHeaderNotificationView() {
         val fragmentTransaction = supportFragmentManager.beginTransaction()
@@ -398,10 +388,7 @@ PNPermissionFragment.PNPermissionFragmentListener{
                             AuthPrefsUtil.getPrimaryClubId()
                         )
                     )
-                    syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
-//                    if (it.data.markedBesties == false) {
-                    showAdditionalOnboardingPageAsRequired()
-//                    }
+                    startAdditionalOnboarding()
                     App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
                     App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
                     updateUserIdOnMixpanel()
@@ -449,11 +436,12 @@ PNPermissionFragment.PNPermissionFragmentListener{
 
 
     private fun syncContactsIfRequired(contactList: ContactListSharingPreference) {
-//        if (contactList == ContactListSharingPreference.SYNCED) {
-//            // if contacts are already synced
-//            // no further action required.
-//            return
-//        }
+        if (contactList == ContactListSharingPreference.SYNCED) {
+            // if contacts are already synced
+            // no further action required.
+            showRecommendationsPage()
+            return
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
                     this, listOf(Manifest.permission.READ_CONTACTS)
@@ -469,17 +457,20 @@ PNPermissionFragment.PNPermissionFragmentListener{
                         showSyncContactListPage(contactList)
                     }
                     else -> {
-                        showSyncContactListPage(contactList)
+                        startContactSyncWorker()
+                        showRecommendationsPage()
                     }
                 }
 
             } else {
                 // if you already have contacts sync permission
                 startContactSyncWorker()
+                showRecommendationsPage()
             }
         } else {
             // Android version below M we don't need runtime permission
             startContactSyncWorker()
+            showRecommendationsPage()
         }
     }
 
@@ -496,35 +487,47 @@ PNPermissionFragment.PNPermissionFragmentListener{
         return false
     }
 
-    private fun showAdditionalOnboardingPageAsRequired() {
-        if (UserUtil.hasZapFeatureFlagEnabled().not()) {
-            // if user does not have zap feature enable,
-            // no further action required.
-            return
-        }
-        // don't show if share contact screen is visible
-        if (UserUtil.shouldShowRecommendation() && OnboardingUtils.isShowingContactSyncPage(
-                supportFragmentManager
-            ).not()
-        ) {
-            showRecommendationsPage()
-            return
-        }
 
-        if (UserUtil.shouldShowAddBestie() && OnboardingUtils.isShowingContactSyncPage(
-                supportFragmentManager
-            ).not()
-        ) {
-            showAddBestiesPage()
-            return
-        }
-        if (OnboardingUtils.isShowingContactSyncPage(
-                supportFragmentManager
-            ).not() && OnboardingUtils.shouldShowPnPermissionPage(this)
-        ) {
-            showPnPermissionPage()
-            return
-        }
+    private fun startAdditionalOnboarding() {
+        if (hasAppRestartedAtleastOnce.not())
+            syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
+
+        /*  if (UserUtil.hasZapFeatureFlagEnabled().not()) {
+              // if user does not have zap feature enable,
+              // no further action required.
+              return
+          }
+          // don't show if share contact screen is visible
+          if (UserUtil.shouldShowRecommendation() && OnboardingUtils.isShowingContactSyncPage(
+                  supportFragmentManager
+              ).not()
+          ) {
+              showRecommendationsPage()
+              return
+          }
+
+          if (UserUtil.shouldShowAddBestie() && OnboardingUtils.isShowingContactSyncPage(
+                  supportFragmentManager
+              ).not()
+          ) {
+              showAddBestiesPage()
+              return
+          }
+          if (OnboardingUtils.shouldShowPnPermissionPage(this) && OnboardingUtils.isShowingContactSyncPage(
+                  supportFragmentManager
+              ).not()
+          ) {
+              showPnPermissionPage()
+              return
+          }
+
+          if (OnboardingUtils.shouldShowZapIntroductionFragment() && OnboardingUtils.isShowingContactSyncPage(
+                  supportFragmentManager
+              ).not()
+          ) {
+              showZapIntroductionFragment()
+              return
+          }*/
 
     }
 
@@ -604,7 +607,6 @@ PNPermissionFragment.PNPermissionFragmentListener{
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-
         when (requestCode) {
             SignInActivity.RC_SIGN_IN -> {
                 val token = data?.getStringExtra(SignInActivity.ACCESS_TOKEN)
@@ -669,6 +671,7 @@ PNPermissionFragment.PNPermissionFragmentListener{
     }
 
     private fun restartApp() {
+        hasAppRestartedAtleastOnce = true
         startApp(false, null)
     }
 
@@ -794,78 +797,6 @@ PNPermissionFragment.PNPermissionFragmentListener{
         }
     }
 
-    // TODO
-    // make this into navgraph and show screens using better logic there.
-    // Don't control the logic through HomeActivity for each screen individually.
-    override fun showRecommendationsPage() {
-        if (UserUtil.hasZapFeatureFlagEnabled().not()) {
-            // if user does not have zap feature enable,
-            // no further action required.
-            sync_contact_fragment_view.visibility = View.GONE
-            return
-        }
-        if (UserUtil.shouldShowRecommendation()) {
-            sync_contact_fragment_view.visibility = View.VISIBLE
-            supportFragmentManager.commit {
-                replace(R.id.sync_contact_fragment_view, FollowUserRecommendationFragment())
-            }
-        } else if (UserUtil.shouldShowAddBestie()) {
-            showAddBestiesPage()
-        }
-    }
-
-    // TODO
-    // make this into navgraph and show screens using better logic there.
-    // Don't control the logic through HomeActivity for each screen individually.
-
-    override fun removeSyncContactsPage() {
-        sync_contact_fragment_view.visibility = View.GONE
-    }
-
-    override fun showSyncContactBlockerPage() {
-        supportFragmentManager.commit {
-            replace(
-                R.id.sync_contact_fragment_view,
-                MandatorySyncContactsFragment(),
-                MandatorySyncContactsFragment.TAG
-            )
-        }
-    }
-
-    override fun showAddBestiesPage() {
-        sync_contact_fragment_view.visibility = View.VISIBLE
-        supportFragmentManager.commit {
-            replace(
-                R.id.sync_contact_fragment_view,
-                AddBestiesFragment(),
-                AddBestiesFragment.TAG
-            )
-        }
-    }
-
-    override fun finishAddBestieAndShowPNPermissionPageIfReq() {
-        if (OnboardingUtils.shouldShowPnPermissionPage(this)) {
-            showPnPermissionPage()
-        } else {
-            supportFragmentManager.commit {
-                remove(AddBestiesFragment())
-            }
-            sync_contact_fragment_view.visibility = View.GONE
-            restartApp()
-        }
-    }
-
-    fun showPnPermissionPage() {
-        sync_contact_fragment_view.visibility = View.VISIBLE
-        supportFragmentManager.commit {
-            replace(
-                R.id.sync_contact_fragment_view,
-                PNPermissionFragment(),
-                PNPermissionFragment.TAG
-            )
-        }
-    }
-
     override fun showRequestReadContactMandatoryPage() {
         sync_contact_fragment_view.visibility = View.VISIBLE
         val syncContactListFragment =
@@ -879,13 +810,94 @@ PNPermissionFragment.PNPermissionFragmentListener{
         }
     }
 
-    override fun finishAdditionalOnboardingFlow() {
+    // TODO
+    // make this into navgraph and show screens using better logic there.
+    // Don't control the logic through HomeActivity for each screen individually.
+    override fun showSyncContactBlockerPage() {
         supportFragmentManager.commit {
-            remove(PNPermissionFragment())
+            replace(
+                R.id.sync_contact_fragment_view,
+                MandatorySyncContactsFragment(),
+                MandatorySyncContactsFragment.TAG
+            )
         }
+    }
+
+    // TODO
+    // make this into navgraph and show screens using better logic there.
+    // Don't control the logic through HomeActivity for each screen individually.
+    override fun showRecommendationsPage() {
+        if (UserUtil.shouldShowRecommendation()) {
+            sync_contact_fragment_view.visibility = View.VISIBLE
+            supportFragmentManager.commit {
+                replace(R.id.sync_contact_fragment_view, FollowUserRecommendationFragment())
+            }
+        } else {
+            showAddBestiesPage()
+        }
+    }
+
+    override fun showAddBestiesPage() {
+        if (UserUtil.shouldShowAddBestie()) {
+            sync_contact_fragment_view.visibility = View.VISIBLE
+            supportFragmentManager.commit {
+                replace(
+                    R.id.sync_contact_fragment_view,
+                    AddBestiesFragment(),
+                    AddBestiesFragment.TAG
+                )
+            }
+        } else {
+            showPnPermissionPage()
+        }
+    }
+
+
+    override fun showPnPermissionPage() {
+        if (UserUtil.shouldShowPnPermissionPage(this)) {
+            sync_contact_fragment_view.visibility = View.VISIBLE
+            supportFragmentManager.commit {
+                replace(
+                    R.id.sync_contact_fragment_view,
+                    PNPermissionFragment(),
+                    PNPermissionFragment.TAG
+                )
+            }
+        } else {
+            showZapIntroductionFragment()
+        }
+    }
+
+    override fun showZapIntroductionFragment() {
+        if (OnboardingUtils.shouldShowZapIntroductionFragment()) {
+            sync_contact_fragment_view.visibility = View.VISIBLE
+            supportFragmentManager.commit {
+                replace(
+                    R.id.sync_contact_fragment_view,
+                    ZapIntroductionFragment(),
+                    ZapIntroductionFragment.TAG
+                )
+            }
+        } else {
+            finishAdditionalOnboardingAndRestartApp()
+        }
+    }
+
+    override fun finishAdditionalOnboardingAndRestartApp() {
         sync_contact_fragment_view.visibility = View.GONE
+        val zapIntroFragment: Fragment? = supportFragmentManager.findFragmentByTag( ZapIntroductionFragment.TAG)
+        supportFragmentManager.commit(true) {
+            zapIntroFragment?.let { remove(it) }
+        }
         restartApp()
     }
+
+ /*  fun finishAdditionalOnboardingFlow() {
+        sync_contact_fragment_view.visibility = View.GONE
+        supportFragmentManager.commit(true) {
+            remove(ZapIntroductionFragment())
+        }
+    }*/
 
     companion object {
         const val TAG = "HomeActivity"
@@ -906,4 +918,6 @@ PNPermissionFragment.PNPermissionFragmentListener{
             ContactSyncWorker.buildRequest(ContactSyncWorker.CONTACT_SYNC_FOR_RECOMMENDATION)
         workManager.enqueue(workRequest)
     }
+
+
 }

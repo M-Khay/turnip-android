@@ -69,18 +69,6 @@
 
     </fragment>
     <fragment
-        android:id="@+id/syncContactListFragment"
-        android:name="gg.turnip.android.ui.onBoarding.SyncContactListFragment"
-        android:label="SyncContactListFragment" >
-        <action
-            android:id="@+id/action_syncContactListFragment_to_mandatorySyncContactsFragment"
-            app:destination="@id/mandatorySyncContactsFragment" />
-    </fragment>
-    <fragment
-        android:id="@+id/mandatorySyncContactsFragment"
-        android:name="gg.turnip.android.ui.onBoarding.dialogbox.MandatorySyncContactsFragment"
-        android:label="MandatorySyncContactsFragment" />
-    <fragment
         android:id="@+id/addGraduationInfoFragment"
         android:name="gg.turnip.android.ui.onBoarding.AddGraduationInfoFragment"
         android:label="fragment_add_graduation_info"

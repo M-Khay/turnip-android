@@ -143,7 +143,6 @@ class FollowUserRecommendationFragment : Fragment() {
             when (it) {
                 is Success<ResponseBody> -> {
                     // close this page and move ahead in life
-                    Log.d(SyncContactListFragment.TAG, "FollowResponse ${it.data}")
                     (activity as FollowUserRecommendationFragmentListener).showAddBestiesPage()
 
                 }
@@ -196,7 +195,6 @@ class FollowUserRecommendationFragment : Fragment() {
 
     private val contactListSyncObserver: Observer<List<WorkInfo>> =
         Observer<List<WorkInfo>> { workInfo ->
-            Log.d(SyncContactListFragment.TAG, "Contact Sync progress 1 ${workInfo}")
             if (workInfo.isNullOrEmpty()) {
 //                viewModel.getFollowUserRecommendation(requireContext())
                 return@Observer

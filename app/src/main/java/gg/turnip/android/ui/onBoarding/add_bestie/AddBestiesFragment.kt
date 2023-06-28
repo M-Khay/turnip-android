@@ -253,7 +253,7 @@ class AddBestiesFragment : Fragment() {
             binding?.recommendationTitleStart?.text = getString(R.string.add_besties_title_more)
         }
         bestieListAdapter?.addItem(data)
-        finalBestiesList.add(AddBestiesBody(data.phoneNumber))
+        finalBestiesList.add(AddBestiesBody(data.phoneNumber,data.name?:"undefined"))
         binding?.startZappingButton?.isEnabled = true
         //binding?.addBestiesList?.scrollToPosition(0)
         addBestieListAdapter?.notifyBestieUpdated(data,true)
@@ -263,7 +263,7 @@ class AddBestiesFragment : Fragment() {
 
     fun onBestieRemoved(data: BestiesContact) {
         //addBestieListAdapter?.removeContactFromAddBestieList(data)
-        finalBestiesList.remove(AddBestiesBody(data.phoneNumber))
+        finalBestiesList.remove(AddBestiesBody(data.phoneNumber,data.name?:"undefined"))
         bestieListAdapter?.removeItem(data)
         if (finalBestiesList.size == 0) {
             binding?.bestiesItems?.visibility = View.GONE

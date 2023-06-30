@@ -88,10 +88,9 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             tab.text = tabOptions.first[position]
         }.attach()
 
-
-        Handler(Looper.getMainLooper()).postDelayed({
-            mBinding.fragmentViewPager.currentItem = getDefaultTabIndex()
-        },200)
+//        mBinding.fragmentViewPager.post {
+//            mBinding.fragmentViewPager.setCurrentItem(getDefaultTabIndex(), true)
+//        }
     }
 
     private fun getDefaultTabIndex(): Int {
@@ -107,15 +106,39 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         val tabNames = mutableListOf<String>()
         val tabFragments = mutableListOf<Fragment>()
 
-        tabNames.add("Covers")
-        tabFragments.add(CoverBackgroundFragment())
+        when(intent.getStringExtra(DEFAULT_TAB)) {
+            "covers" -> {
+                tabNames.add("Covers")
+                tabFragments.add(CoverBackgroundFragment())
 
-        //captureFragment
-        tabNames.add("Camera")
-        tabFragments.add(CameraCaptureFragment())
+                tabNames.add("Camera")
+                tabFragments.add(CameraCaptureFragment())
 
-        tabNames.add("Text")
-        tabFragments.add(TextBackgroundFragment())
+                tabNames.add("Text")
+                tabFragments.add(TextBackgroundFragment())
+            }
+            "text" -> {
+                tabNames.add("Text")
+                tabFragments.add(TextBackgroundFragment())
+
+                tabNames.add("Covers")
+                tabFragments.add(CoverBackgroundFragment())
+
+                tabNames.add("Camera")
+                tabFragments.add(CameraCaptureFragment())
+            }
+
+            "camera" -> {
+                tabNames.add("Camera")
+                tabFragments.add(CameraCaptureFragment())
+
+                tabNames.add("Covers")
+                tabFragments.add(CoverBackgroundFragment())
+
+                tabNames.add("Text")
+                tabFragments.add(TextBackgroundFragment())
+            }
+        }
         return Pair(tabNames,tabFragments)
     }
 
@@ -169,8 +192,8 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         iInput = imageInput
         overlaysConfigured = overlaysToShow
         MediaCreatorEventLogger(baseContext).trackOpenEditor(coverProperty,imageInput,
-            coverId = (imageInputOverlay?.first ?: selectedOverlay)?._id ?: "null",
-            coverType = (imageInputOverlay?.first ?: selectedOverlay)?.type ?: "null",
+            coverId = (imageInputOverlay?.first ?: selectedOverlay)?._id ?: "",
+            coverType = (imageInputOverlay?.first ?: selectedOverlay)?.type ?: "",
             anonymous = (imageInputOverlay?.first ?: selectedOverlay)?.attributes?.get("anonymous")?.toString() ?: "false"
         )
 
@@ -198,7 +221,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
     private fun configureZapOverlays(settings: PhotoEditorSettingsList) {
         ImglyConfigManager.overlays?.let {
-            configureOverlay(settings, it, this, onlyImageCovers = imageInputOverlay != null)
+            configureOverlay(settings, it, this, onlyImageCovers = ((imageInputOverlay == null && selectedOverlay == null)||(imageInputOverlay?.first ?: selectedOverlay)?.imageRequired == true) )
         }
     }
 
@@ -339,6 +362,14 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         }
     }
 
+    fun onCameraImageSelected( selectedImageUri: Uri?,
+                               coverProperty: String,
+                               imageInput: String,
+                               overlaysToShow: MutableList<Pair<CustomZapAsset, File>>?) {
+        selectedOverlay = null
+        onImageSelected(selectedImageUri,coverProperty,imageInput,overlaysToShow)
+    }
+
     fun onImageSelected(
         selectedImageUri: Uri?,
         coverProperty: String,
@@ -439,8 +470,8 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     fun onActionClicked() {
         val settings = createPESDKSettingsList(
             settingsList!!.sourceUri,
-            cProperty ?: "null",
-            iInput ?: "null",
+            cProperty ?: "",
+            iInput ?: "",
             overlaysConfigured
         );
         if (serializedFile!!.exists()) {

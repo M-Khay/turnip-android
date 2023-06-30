@@ -56,7 +56,7 @@ class CoverBackgroundFragment : Fragment() {
     }
 
     companion object {
-        const val page_type = "covers_creation page"
+        const val page_type = "covers_creation_page"
 
     }
 
@@ -134,7 +134,7 @@ class CoverBackgroundFragment : Fragment() {
         (requireActivity() as MediaCreatorActivity).onOverlayForTextSelected(
             data,
             coverProperty = "image_based_cover",
-            imageInput = "null",
+            imageInput = "",
             null
         )
     }

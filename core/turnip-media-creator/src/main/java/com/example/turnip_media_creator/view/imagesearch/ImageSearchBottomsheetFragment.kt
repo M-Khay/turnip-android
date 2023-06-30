@@ -250,7 +250,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
                             downloadInProgress = false
                             (requireActivity() as MediaCreatorActivity).onImageSelected(
                                 it,
-                                "null",
+                                "",
                                 "image_web_search",
                                 null
                             )

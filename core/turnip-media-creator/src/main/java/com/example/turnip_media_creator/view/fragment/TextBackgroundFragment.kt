@@ -92,7 +92,7 @@ class TextBackgroundFragment : Fragment() {
 
             mBinding.previewImageView.clickWithDebounce {
                 ImglyConfigManager.launchTextByDefault = true
-                (requireActivity() as MediaCreatorActivity).onOverlayForTextSelected(selectedOverlay,coverProperty = "text_based_cover", imageInput = "null", overlaysToShow = validOverlays)
+                (requireActivity() as MediaCreatorActivity).onOverlayForTextSelected(selectedOverlay,coverProperty = "text_based_cover", imageInput = "", overlaysToShow = validOverlays)
             }
         }
     }

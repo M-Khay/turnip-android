@@ -89,8 +89,8 @@ import kotlin.arrayOf
 import kotlin.let
 
 
-const val ZAPPING_USER ="zapping_user"
-const val OVERLAY_FILTERS ="overlay_filers"
+const val ZAPPING_USER = "zapping_user"
+const val OVERLAY_FILTERS = "overlay_filers"
 
 class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
@@ -103,11 +103,11 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
     private var mCameraLensFacingDirection = CameraCharacteristics.LENS_FACING_BACK
 
-    var settingsList : EditorSDKResult? = null
-    var serializedFile : File? = null
+    var settingsList: EditorSDKResult? = null
+    var serializedFile: File? = null
 
 
-    private fun getRotation() : Int{
+    private fun getRotation(): Int {
         return if (mCameraLensFacingDirection == CameraSelector.LENS_FACING_BACK) {
             90
         } else {
@@ -163,7 +163,8 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 surface: SurfaceTexture,
                 width: Int,
                 height: Int
-            ) {}
+            ) {
+            }
 
             override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
                 return false
@@ -230,40 +231,51 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
             if (flash_icon.isActivated) {
                 captureBuilder.set(CaptureRequest.FLASH_MODE, CaptureRequest.FLASH_MODE_TORCH)
-                captureBuilder.set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AF_MODE_AUTO);
+                captureBuilder.set(
+                    CaptureRequest.CONTROL_AE_MODE,
+                    CaptureRequest.CONTROL_AF_MODE_AUTO
+                );
             } else {
                 captureBuilder.set(CaptureRequest.FLASH_MODE, CaptureRequest.FLASH_MODE_OFF)
                 //captureBuilder.set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.Aemo)
             }
 
             captureBuilder[CaptureRequest.JPEG_ORIENTATION] = getRotation()
-             file = File(outputDirectory.path + File.separator + "new_zap.jpg")
+            file = File(outputDirectory.path + File.separator + "new_zap.jpg")
             imageReader?.setOnImageAvailableListener(readerListener, mBackgroundHandler)
 
-            cameraDevice!!.createCaptureSession(outputSurfaces, object : CameraCaptureSession.StateCallback() {
-                override fun onConfigured(session: CameraCaptureSession) {
-                    try {
-                        captureSession = session
-                        session.capture(captureBuilder.build(), captureListener, mBackgroundHandler)
+            cameraDevice!!.createCaptureSession(
+                outputSurfaces,
+                object : CameraCaptureSession.StateCallback() {
+                    override fun onConfigured(session: CameraCaptureSession) {
+                        try {
+                            captureSession = session
+                            session.capture(
+                                captureBuilder.build(),
+                                captureListener,
+                                mBackgroundHandler
+                            )
 
-                        //captureBuilder.set(CaptureRequest.FLASH_MODE, CaptureRequest.FLASH_MODE_OFF)
-                    } catch (e: CameraAccessException) {
-                        e.printStackTrace()
+                            //captureBuilder.set(CaptureRequest.FLASH_MODE, CaptureRequest.FLASH_MODE_OFF)
+                        } catch (e: CameraAccessException) {
+                            e.printStackTrace()
+                        }
                     }
-                }
 
-                override fun onConfigureFailed(session: CameraCaptureSession) {
+                    override fun onConfigureFailed(session: CameraCaptureSession) {
 
-                }
+                    }
 
-            }, mBackgroundHandler)
+                },
+                mBackgroundHandler
+            )
         } catch (e: CameraAccessException) {
             e.printStackTrace()
         }
     }
 
-    lateinit var captureBuilder : CaptureRequest.Builder
-    lateinit var captureSession : CameraCaptureSession
+    lateinit var captureBuilder: CaptureRequest.Builder
+    lateinit var captureSession: CameraCaptureSession
 
     val readerListener: ImageReader.OnImageAvailableListener =
         object : ImageReader.OnImageAvailableListener {
@@ -313,7 +325,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
 
 
-     fun createCameraPreview() {
+    fun createCameraPreview() {
         try {
             val texture = textureView.surfaceTexture!!
             texture.setDefaultBufferSize(imageDimension!!.width, imageDimension!!.height)
@@ -324,21 +336,25 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
             captureRequestBuilder!![CaptureRequest.CONTROL_MODE] = CameraMetadata.CONTROL_MODE_AUTO
 
-            cameraDevice!!.createCaptureSession(Arrays.asList(surface), object : CameraCaptureSession.StateCallback() {
-                override fun onConfigured(cameraCaptureSession: CameraCaptureSession) {
-                    //The camera is already closed
-                    if (null == cameraDevice) {
-                        return
+            cameraDevice!!.createCaptureSession(
+                Arrays.asList(surface),
+                object : CameraCaptureSession.StateCallback() {
+                    override fun onConfigured(cameraCaptureSession: CameraCaptureSession) {
+                        //The camera is already closed
+                        if (null == cameraDevice) {
+                            return
+                        }
+                        // When the session is ready, we start displaying the preview.
+                        cameraCaptureSessions = cameraCaptureSession
+                        updatePreview()
                     }
-                    // When the session is ready, we start displaying the preview.
-                    cameraCaptureSessions = cameraCaptureSession
-                    updatePreview()
-                }
 
-                override fun onConfigureFailed(session: CameraCaptureSession) {
-                }
+                    override fun onConfigureFailed(session: CameraCaptureSession) {
+                    }
 
-            }, null)
+                },
+                null
+            )
         } catch (e: CameraAccessException) {
             e.printStackTrace()
         }
@@ -364,7 +380,8 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             e.printStackTrace()
         }
     }
-    private fun openCamera(width: Int,height: Int) {
+
+    private fun openCamera(width: Int, height: Int) {
         flash_icon.isActivated = false
         val manager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
         try {
@@ -379,8 +396,9 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 }
 
                 //new
-                val map = cameraCharacteristics.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
-                    ?: throw RuntimeException("Cannot get available preview sizes")
+                val map =
+                    cameraCharacteristics.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
+                        ?: throw RuntimeException("Cannot get available preview sizes")
 
                 val previewSize = chooseOptimalSize(
                     map.getOutputSizes(SurfaceTexture::class.java),
@@ -398,8 +416,13 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                     }
                 }
 
-                imageDimension = Size(previewSize.width,previewSize.height)
-                imageReader = ImageReader.newInstance(previewSize.width, previewSize.height, ImageFormat.JPEG, 1)
+                imageDimension = Size(previewSize.width, previewSize.height)
+                imageReader = ImageReader.newInstance(
+                    previewSize.width,
+                    previewSize.height,
+                    ImageFormat.JPEG,
+                    1
+                )
                 imageReader!!.setOnImageAvailableListener(readerListener, mBackgroundHandler)
                 cameraId = id
             }
@@ -459,7 +482,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
         // Pick the smallest of those, assuming we found any
         if (bigEnough.isNotEmpty()) {
-             return Collections.min(bigEnough, CompareSizesByArea())
+            return Collections.min(bigEnough, CompareSizesByArea())
         }
         val matchRatio = choices.filter {
             it.width == it.height * h / w && it.width >= width
@@ -483,7 +506,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         Log.e(TAG, "onResume")
         startBackgroundThread()
         if (textureView.isAvailable) {
-            openCamera(textureView.width,textureView.height)
+            openCamera(textureView.width, textureView.height)
         } else {
             textureView.surfaceTextureListener = textureListener
         }
@@ -508,7 +531,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         }
 
         image_search.setOnClickListener {
-            ImageSearchBottomsheetFragment.newInstance().show(supportFragmentManager,"imageSearch")
+            ImageSearchBottomsheetFragment.newInstance().show(supportFragmentManager, "imageSearch")
         }
 
         flash_icon.setOnClickListener {
@@ -534,7 +557,8 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 ImagePickerConfig {
                     theme = R.style.ImageSelectorTheme
                     mode = ImagePickerMode.SINGLE
-                    returnMode = ReturnMode.NONE // set whether pick action or camera action should return immediate result or not. Only works in single mode for image picker
+                    returnMode =
+                        ReturnMode.NONE // set whether pick action or camera action should return immediate result or not. Only works in single mode for image picker
                     isFolderMode = true // set folder mode (false by default)
                     folderTitle = "Folder" // folder selection title
                     imageTitle = "Tap to select" // image selection title
@@ -547,8 +571,16 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         }
 
         val zappingUser = intent.getStringExtra(ZAPPING_USER)
-        setBoldTextToTextView(AuthPrefsUtil.getPrimaryClubName(),if (zappingUser.isNullOrEmpty()) getString(R.string.user_zapping) else getString(R.string.user_zapping_back,zappingUser),zapper_name)
-        Glide.with(baseContext).load(AuthPrefsUtil.getPrimaryClubIcon()).transform(CircleCrop()).into(zapper_profile)
+        setBoldTextToTextView(
+            AuthPrefsUtil.getPrimaryClubName(),
+            if (zappingUser.isNullOrEmpty()) getString(R.string.user_zapping) else getString(
+                R.string.user_zapping_back,
+                zappingUser
+            ),
+            zapper_name
+        )
+        Glide.with(baseContext).load(AuthPrefsUtil.getPrimaryClubIcon()).transform(CircleCrop())
+            .into(zapper_profile)
 
         intent.getStringArrayExtra(OVERLAY_FILTERS)?.let {
             isCustomOverlayZapBack = true
@@ -563,7 +595,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             mCameraLensFacingDirection = CameraCharacteristics.LENS_FACING_BACK;
         }
         closeCamera()
-        openCamera(textureView.width,textureView.height)
+        openCamera(textureView.width, textureView.height)
     }
 
     // creates a folder inside internal storage
@@ -584,27 +616,27 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
         val settings = PhotoEditorSettingsList(true)
             .configure<UiConfigText> {
-            it.setFontList(FontPackBasic.getFontPack())
-        }.configure<UiConfigText> {
-            it.setFontList(getFonts())
-        }.configure<PhotoEditorSaveSettings> {
-            it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
-        }.configure<UiConfigMainMenu> {
-            it.setToolList(getToolsList())
-        }.configure<UiConfigAspect> {
-        // This ensures that the transform tool is always presented first
-        // before being able to use other features of the editor.
-        //it.forceCropMode = UiConfigAspect.ForceCrop.SHOW_TOOL_NEVER;
-            it.aspectList.clear()
-            it.aspectList.add(
-                    CropAspectItem("imgly_crop_3_4","Standard")
-            )
-    }.configure<TransformSettings> {
-            // The backend automatically forces one of the specified crop ratios
-            // that best matches the input photo. However, you can also force a specific crop ratio.
-            it.setForceCrop("imgly_crop_3_4", "my_crop_3_4")
+                it.setFontList(FontPackBasic.getFontPack())
+            }.configure<UiConfigText> {
+                it.setFontList(getFonts())
+            }.configure<PhotoEditorSaveSettings> {
+                it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
+            }.configure<UiConfigMainMenu> {
+                it.setToolList(getToolsList())
+            }.configure<UiConfigAspect> {
+                // This ensures that the transform tool is always presented first
+                // before being able to use other features of the editor.
+                //it.forceCropMode = UiConfigAspect.ForceCrop.SHOW_TOOL_NEVER;
+                it.aspectList.clear()
+                it.aspectList.add(
+                    CropAspectItem("imgly_crop_3_4", "Standard")
+                )
+            }.configure<TransformSettings> {
+                // The backend automatically forces one of the specified crop ratios
+                // that best matches the input photo. However, you can also force a specific crop ratio.
+                it.setForceCrop("imgly_crop_3_4", "my_crop_3_4")
 
-        }
+            }
 
         selectedImageUri?.let { uri ->
             settings.configure<LoadSettings> {
@@ -678,9 +710,10 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             val overlayData = data.settingsList[OverlaySettings::class.java].overlayAsset
             var coverAsset: CustomZapAsset? = null
             if (overlayData?.id != null) {
-                ImglyConfigManager.overlays?.firstOrNull { it.tag == overlayData.id }?.let { asset ->
-                    coverAsset = asset
-                }
+                ImglyConfigManager.overlays?.firstOrNull { it.tag == overlayData.id }
+                    ?.let { asset ->
+                        coverAsset = asset
+                    }
             }
             Log.i("PESDK", "Result image is located here ${data.resultUri}")
             val file =
@@ -714,9 +747,12 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             try {
                 var tagsAdded = 0
                 var imageAdded = 0
-                val array = Gson().fromJson(imageMetadata.toString(), JsonObject::class.java).get("assetLibrary").asJsonObject.get("assets").asJsonObject.get("stickers").asJsonArray
+                val array = Gson().fromJson(imageMetadata.toString(), JsonObject::class.java)
+                    .get("assetLibrary").asJsonObject.get("assets").asJsonObject.get("stickers").asJsonArray
                 array.forEach {
-                    if (it.asJsonObject.get("raster").asJsonObject.get("type").toString().contains("image")) {
+                    if (it.asJsonObject.get("raster").asJsonObject.get("type").toString()
+                            .contains("image")
+                    ) {
                         imageAdded++
                     } else {
                         tagsAdded++
@@ -724,30 +760,53 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 }
                 minTagsDone = minTags <= tagsAdded
                 minImagesDone = minImages <= imageAdded
-            } catch (e : java.lang.Exception) {
-            }catch (e :java.lang.Exception) {
+            } catch (e: java.lang.Exception) {
+            } catch (e: java.lang.Exception) {
                 Log.e(CustomOverlayZapActivity.TAG, "onActivityResult: ", e)
             }
 
             if (minTagsDone.not()) {
                 settingsList = data
-                serializedFile= file
+                serializedFile = file
                 NoTagsWarningDialog.newInstance(
-                    if (minTags > 1) getString(R.string.tag_multiple_friend,minTags) else getString(R.string.tag_a_friend),
-                    if (minTags > 1) getString(R.string.desc_multiple_invisible_friends,minTags) else getString(R.string.desc_invisible_friends)
-                ).show(supportFragmentManager,"no_tags")
+                    if (minTags > 1) getString(
+                        R.string.tag_multiple_friend,
+                        minTags
+                    ) else getString(R.string.tag_a_friend),
+                    if (minTags > 1) getString(
+                        R.string.desc_multiple_invisible_friends,
+                        minTags
+                    ) else getString(R.string.desc_invisible_friends)
+                ).show(supportFragmentManager, "no_tags")
                 return
             } else if (minImagesDone.not()) {
                 settingsList = data
-                serializedFile= file
+                serializedFile = file
                 NoTagsWarningDialog.newInstance(
-                    if (minImages > 1) getString(R.string.add_multiple_image,minTags) else getString(R.string.add_an_image),
-                    if (minImages > 1) getString(R.string.add_multiple_image_desc,minTags) else getString(R.string.add_an_image_desc)
-                ).show(supportFragmentManager,"no_images")
+                    if (minImages > 1) getString(
+                        R.string.add_multiple_image,
+                        minTags
+                    ) else getString(R.string.add_an_image),
+                    if (minImages > 1) getString(
+                        R.string.add_multiple_image_desc,
+                        minTags
+                    ) else getString(R.string.add_an_image_desc)
+                ).show(supportFragmentManager, "no_images")
                 return
-            } else{
+            } else {
                 setResult(RESULT_OK, Intent().apply {
-                    putExtra(META_INFO, ZapImageInfo(data.resultUri,coverAsset?._id,file.path,coverAsset?.type,coverAsset?.getAttributesString(),null,null))
+                    putExtra(
+                        META_INFO,
+                        ZapImageInfo(
+                            data.resultUri,
+                            coverAsset?._id,
+                            file.path,
+                            coverAsset?.type,
+                            coverAsset?.getAttributesString(),
+                            null,
+                            null
+                        )
+                    )
                 })
                 finish()
             }
@@ -755,7 +814,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             // send result back to our app activity that started imgly.
 
 
-        } else if (resultCode == RESULT_CANCELED && ((requestCode == PESDK_RESULT_IMAGE_PROCESSED_RESULT)|| (requestCode == PESDK_RESULT_IMAGE_CAPTURE_RESULT))) {
+        } else if (resultCode == RESULT_CANCELED && ((requestCode == PESDK_RESULT_IMAGE_PROCESSED_RESULT) || (requestCode == PESDK_RESULT_IMAGE_CAPTURE_RESULT))) {
             Log.d(TAG, "onActivityResult: ")
         }
     }
@@ -763,7 +822,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     private fun openEditorForCustomOverlay(type: String) {
 //        val uri = Uri.parse("android.resource://gg.turnip.android/drawable/default_bg_zap")
 //        val stream = contentResolver.openInputStream(uri)
-        val file = getOverlayForCustomType(baseContext,type,ImglyConfigManager.overlays!!)
+        val file = getOverlayForCustomType(baseContext, type, ImglyConfigManager.overlays!!)
         file?.let {
             val settingsList = createPESDKSettingsList(file.first.toUri())
             launchEditor(settingsList)
@@ -773,7 +832,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     fun onImageSelected(selectedImageUri: Uri?) {
         Log.d(TAG, "onImageSelected: ")
         if (selectedImageUri == null) {
-            Toast.makeText(this,getString(R.string.error),Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.error), Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -795,14 +854,17 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
 
     private fun launchEditor(settingsList: PhotoEditorSettingsList) {
-        PhotoEditorBuilder(this, CustomPhotoEditorActivity::class.java)
+        val photoEditorIntent = Intent(this, CustomPhotoEditorActivity::class.java)
+        val zappingUser = intent.getStringExtra(ZAPPING_USER)
+        photoEditorIntent.putExtra(ZAPPING_USER, zappingUser)
+        PhotoEditorBuilder(photoEditorIntent)
             .setSettingsList(settingsList)
             .startActivityForResult(this, PESDK_RESULT_IMAGE_PROCESSED_RESULT)
         settingsList.release()
     }
 
 
-    var pageViewTimeStamp : kotlin.Long? = null
+    var pageViewTimeStamp: kotlin.Long? = null
 
     private fun logFeedViewEvent() {
         pageViewTimeStamp = System.currentTimeMillis()
@@ -867,7 +929,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
          * Show a hint to the user and try again. */
     }
 
-    private fun setGalleryIcon(){
+    private fun setGalleryIcon() {
         val uriExternal: Uri = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
 
         val projection = arrayOf(
@@ -876,7 +938,8 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             MediaStore.Images.ImageColumns.DATE_ADDED,
             MediaStore.Images.ImageColumns.MIME_TYPE
         )
-        val cursor: Cursor = applicationContext.contentResolver.query(uriExternal, projection, null,
+        val cursor: Cursor = applicationContext.contentResolver.query(
+            uriExternal, projection, null,
             null, MediaStore.Images.ImageColumns.DATE_ADDED + " DESC"
         )!!
 
@@ -904,7 +967,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         }
     }
 
-    fun playShutterSound()  {
+    fun playShutterSound() {
         val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         when (audio.ringerMode) {
             AudioManager.RINGER_MODE_NORMAL -> {
@@ -918,18 +981,18 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
     fun onActionClicked() {
         val settings = createPESDKSettingsList(settingsList!!.sourceUri)
-                if (serializedFile!!.exists()) {
-                    try {
-                        // Deserialize JSON file and read it into SettingsList
-                        IMGLYFileReader(settings).readJson(serializedFile!!)
-                    } catch (e: IOException) {
-                            Log.d(TAG, "onActionClicked:Error reading serialisation")
-                    }
-                } else {
-                        Log.d(TAG, "onActionClicked: Serialisation file not found")
-                }
-            launchEditor(settings)
-            parent_container.visibility = View.VISIBLE
+        if (serializedFile!!.exists()) {
+            try {
+                // Deserialize JSON file and read it into SettingsList
+                IMGLYFileReader(settings).readJson(serializedFile!!)
+            } catch (e: IOException) {
+                Log.d(TAG, "onActionClicked:Error reading serialisation")
+            }
+        } else {
+            Log.d(TAG, "onActionClicked: Serialisation file not found")
+        }
+        launchEditor(settings)
+        parent_container.visibility = View.VISIBLE
     }
 
 }

@@ -19,21 +19,22 @@ import com.esafirm.imagepicker.features.*
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.*
 import com.example.turnip_media_creator.databinding.ActivityMediaCreatorBinding
+import com.example.turnip_media_creator.util.MediaCreatorEventLogger
 import com.example.turnip_media_creator.util.MediaUtil
+import com.example.turnip_media_creator.view.AssetUtil
 import com.example.turnip_media_creator.view.AssetUtil.configureOverlay
 import com.example.turnip_media_creator.view.SmartStickerForTagging
 import com.example.turnip_media_creator.view.fragment.*
 import com.example.turnip_media_creator.view.getFonts
 import com.example.turnip_media_creator.view.getToolsList
-import com.example.turnip_media_creator.view.mergeBitmap
 import com.google.android.material.tabs.TabLayoutMediator
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import gg.turnip.analytics.ScreenViewEventsLogger
 import gg.turnip.auth.util.AuthPrefsUtil
 import kotlinx.android.synthetic.main.activity_media_creator.*
+import kotlinx.android.synthetic.main.fragment_camera_capture.*
 import ly.img.android.pesdk.PhotoEditorSettingsList
-import ly.img.android.pesdk.assets.font.basic.FontPackBasic
 import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.layer.TextGlLayer
 import ly.img.android.pesdk.backend.model.EditorSDKResult
@@ -42,9 +43,6 @@ import ly.img.android.pesdk.backend.model.config.MultiImageStickerAsset
 import ly.img.android.pesdk.backend.model.config.OverlayAsset
 import ly.img.android.pesdk.backend.model.constant.BlendMode
 import ly.img.android.pesdk.backend.model.state.*
-import ly.img.android.pesdk.backend.model.state.layer.TextLayerSettings
-import ly.img.android.pesdk.kotlin_extension.layerReadLock
-import ly.img.android.pesdk.ui.activity.EditorActivity
 import ly.img.android.pesdk.ui.activity.PhotoEditorBuilder
 import ly.img.android.pesdk.ui.model.state.*
 import ly.img.android.pesdk.ui.panels.item.*
@@ -58,6 +56,7 @@ import java.util.*
 const val ZAPPING_USER = "zapping_user"
 const val OVERLAY_FILTERS = "overlay_filers"
 const val OVERLAY_CATEGORIES = "overlay_categories"
+const val DEFAULT_TAB = "default_tab"
 
 class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
@@ -89,9 +88,19 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             tab.text = tabOptions.first[position]
         }.attach()
 
-//        Handler(Looper.getMainLooper()).postDelayed({
-//            mBinding.fragmentViewPager.currentItem = 1
-//        },200)
+
+        Handler(Looper.getMainLooper()).postDelayed({
+            mBinding.fragmentViewPager.currentItem = getDefaultTabIndex()
+        },200)
+    }
+
+    private fun getDefaultTabIndex(): Int {
+        return when(intent.getStringExtra(DEFAULT_TAB)) {
+            "covers" -> 0
+            "text" -> 2
+            "camera" -> 1
+            else -> 0
+        }
     }
 
     private fun getTabOptions(): Pair<List<String>,List<Fragment>> {
@@ -115,7 +124,12 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     // If you have included our asset Packs and you want to use our default UI you also need to add them to the UI config,
     // otherwise they are only available for the backend link serialisation.
     // See the specific feature sections of our guides if you want to know how to add your own assets.
-    private fun createPESDKSettingsList(selectedImageUri: Uri?): PhotoEditorSettingsList {
+    private fun createPESDKSettingsList(
+        selectedImageUri: Uri?,
+        coverProperty: String,
+        imageInput: String,
+        overlaysToShow: MutableList<Pair<CustomZapAsset, File>>?
+    ): PhotoEditorSettingsList {
 
         val settings = PhotoEditorSettingsList(true)
             .configure<UiConfigText> {
@@ -151,16 +165,40 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             }
         }
 
-        configureZapOverlays(settings)
+        cProperty = coverProperty
+        iInput = imageInput
+        overlaysConfigured = overlaysToShow
+        MediaCreatorEventLogger(baseContext).trackOpenEditor(coverProperty,imageInput,
+            coverId = (imageInputOverlay?.first ?: selectedOverlay)?._id ?: "null",
+            coverType = (imageInputOverlay?.first ?: selectedOverlay)?.type ?: "null",
+            anonymous = (imageInputOverlay?.first ?: selectedOverlay)?.attributes?.get("anonymous")?.toString() ?: "false"
+        )
+
+        if (overlaysToShow == null) {
+            configureZapOverlays(settings)
+        } else {
+            configureSelectedOverlays(settings,overlaysToShow)
+        }
         configureStickers(settings)
         TextGlLayer.ALLOW_SYSTEM_EMOJI = true
         //TextGlLayer.BOUNDING_BOX_WIDTH_AUTO_FIT = false
         return settings
     }
 
+    private fun configureSelectedOverlays(
+        settings: PhotoEditorSettingsList,
+        overlaysToShow: MutableList<Pair<CustomZapAsset, File>>
+    ) {
+        AssetUtil.configureSelectedOverlay(settings,overlaysToShow,baseContext)
+    }
+
+    private var cProperty : String? = null
+    private var iInput : String? = null
+    private var overlaysConfigured : MutableList<Pair<CustomZapAsset, File>>? = null
+
     private fun configureZapOverlays(settings: PhotoEditorSettingsList) {
         ImglyConfigManager.overlays?.let {
-            configureOverlay(settings, it, this)
+            configureOverlay(settings, it, this, onlyImageCovers = imageInputOverlay != null)
         }
     }
 
@@ -208,7 +246,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
             Log.i("PESDK", "Selected image is located here ${selectedImageUri}")
 
-            onImageSelected(selectedImageUri)
+            onImageSelected(selectedImageUri, "non_image_non_text_cover", "camera", null)
 
 
         } else if (resultCode == RESULT_OK && requestCode == PESDK_RESULT_IMAGE_PROCESSED_RESULT) {
@@ -301,7 +339,12 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         }
     }
 
-    fun onImageSelected(selectedImageUri: Uri?) {
+    fun onImageSelected(
+        selectedImageUri: Uri?,
+        coverProperty: String,
+        imageInput: String,
+        overlaysToShow: MutableList<Pair<CustomZapAsset, File>>?
+    ) {
         Log.d(TAG, "onImageSelected: ")
         if (selectedImageUri == null) {
             Toast.makeText(this, getString(R.string.error), Toast.LENGTH_SHORT).show()
@@ -318,10 +361,9 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             this
         )
         val scaledFile = MediaUtil.bitmapToFile(scaledBitmap!!, this)
-
         Log.d(TAG, "onImageSelected: 2")
         // Start imgly photo editor sdk.
-        val settingsList = createPESDKSettingsList(scaledFile?.toUri())
+        val settingsList = createPESDKSettingsList(scaledFile?.toUri(),coverProperty,imageInput,overlaysToShow)
         launchEditor(settingsList)
     }
 
@@ -395,7 +437,12 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
 
     fun onActionClicked() {
-        val settings = createPESDKSettingsList(settingsList!!.sourceUri);
+        val settings = createPESDKSettingsList(
+            settingsList!!.sourceUri,
+            cProperty ?: "null",
+            iInput ?: "null",
+            overlaysConfigured
+        );
         if (serializedFile!!.exists()) {
             try {
                 // Deserialize JSON file and read it into SettingsList
@@ -411,7 +458,12 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
 
 
-    fun onOverlayForTextSelected(asset: Pair<CustomZapAsset, File>?, text: String?) {
+    fun onOverlayForTextSelected(
+        asset: Pair<CustomZapAsset, File>?,
+        coverProperty: String,
+        imageInput: String,
+        overlaysToShow: MutableList<Pair<CustomZapAsset, File>>?
+    ) {
         imageInputOverlay = null
         asset?.let {
             if (asset.first.imageRequired == true) {
@@ -420,7 +472,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 (mAdapter!!.getFragmentAt(1) as CameraCaptureFragment).onCoverSelected(asset)
             } else {
                 selectedOverlay = it.first
-                onImageSelected(it.second.toUri())
+                onImageSelected(it.second.toUri(), coverProperty,imageInput,overlaysToShow)
             }
         }
     }

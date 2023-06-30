@@ -215,7 +215,12 @@ class CameraCaptureFragment : Fragment() {
     private fun initImagePicker() {
         imagePickerLauncher = registerImagePicker {
             if (it.isNotEmpty()) {
-                (requireActivity() as MediaCreatorActivity).onImageSelected(it[0].uri)
+                (requireActivity() as MediaCreatorActivity).onImageSelected(
+                    it[0].uri,
+                    "null",
+                    "gallery",
+                    null
+                )
             }
         }
     }
@@ -344,7 +349,12 @@ class CameraCaptureFragment : Fragment() {
                     val bytes = ByteArray(buffer.capacity())
                     buffer.get(bytes)
                     save(bytes)
-                    (requireActivity() as MediaCreatorActivity).onImageSelected(file!!.toUri())
+                    (requireActivity() as MediaCreatorActivity).onImageSelected(
+                        file!!.toUri(),
+                        "null",
+                        "camera",
+                        null
+                    )
                     turnOffFlashLight()
                 } catch (e: FileNotFoundException) {
                     e.printStackTrace()

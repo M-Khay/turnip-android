@@ -28,6 +28,8 @@ import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
 import com.rooms.ui.zap.home.HomeAllZapListFragmentDirections
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
+import com.rooms.util.RoomRemoteConfigHelper
+import com.rooms.util.ZAP_CREATION_DEFAULT_FLOW
 import com.rooms.worker.ImageAssetDownloadWorker
 import com.rooms.worker.ZapReactionDownloadWorker
 import gg.turnip.auth.util.AuthPrefsUtil
@@ -209,7 +211,8 @@ open class BaseZapFragment : BaseNavFragment() {
                         subType,
                         sourceZapId,
                         allowedModules,
-                        overlayCategories
+                        overlayCategories,
+                        defaultTab = RoomRemoteConfigHelper.getString(ZAP_CREATION_DEFAULT_FLOW) ?: "covers"
                     )
             }
         }

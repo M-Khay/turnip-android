@@ -54,17 +54,39 @@ object AssetUtil {
     fun getZapOverlayDirectory(context: Context) =
         context.getExternalFilesDir(Environment.DIRECTORY_DCIM)
 
+    fun configureSelectedOverlay(
+        settings: PhotoEditorSettingsList,
+        overlaysToShow: MutableList<Pair<CustomZapAsset, File>>,
+        context: Context?
+    ) {
+        val customOverlaysList = mutableListOf<OverlayItem>()
+            overlaysToShow.forEach { asset ->
+                customOverlaysList.add(getOverlayItemForFile(settings, asset.first.tag, asset.second))
+            }
+
+        val staticOverlays = arrayListOf<OverlayItem>()
+        staticOverlays.addAll(0, customOverlaysList)
+
+        settings.configure<UiConfigOverlay> {
+            it.setOverlayList(staticOverlays)
+        }
+    }
+
     fun configureOverlay(
         settings: PhotoEditorSettingsList,
         overlays: List<CustomZapAsset>,
-        context: Context
+        context: Context,
+        includeTextCovers : Boolean? = false,
+        onlyImageCovers : Boolean
     ) {
         val customOverlaysList = mutableListOf<OverlayItem>()
-        val files = getAllOverlaysDownloaded(context)
-        files?.let { allFiles ->
-            overlays.forEach { asset ->
-                allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
-                    customOverlaysList.add(getOverlayItemForFile(settings, asset.tag, file))
+        val files = getAllOverlaysDownloaded(context);
+        overlays.forEach { asset ->
+            if ((includeTextCovers == true || asset.textCover != true) && (!onlyImageCovers || asset.imageRequired == true)) {
+                    files?.let { allFiles ->
+                    allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
+                        customOverlaysList.add(getOverlayItemForFile(settings, asset.tag, file))
+                    }
                 }
             }
         }
@@ -76,6 +98,8 @@ object AssetUtil {
             it.setOverlayList(staticOverlays)
         }
     }
+
+
 
     fun configureOverlayCustomZap(
         settings: PhotoEditorSettingsList, overlays: List<CustomZapAsset>,

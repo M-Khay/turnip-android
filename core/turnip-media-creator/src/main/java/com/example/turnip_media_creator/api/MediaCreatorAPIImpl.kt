@@ -20,7 +20,8 @@ class MediaCreatorAPIImpl : MediaCreatorAPI {
         subType: String?,
         sourceZapId: String?,
         allowedModules: Array<String>?,
-        overlayCategories: List<OverlayCategory>?
+        overlayCategories: List<OverlayCategory>?,
+        defaultTab : String
     ) {
         val intent = if (allowedZapCovers.isNullOrEmpty()) Intent(context,MediaCreatorActivity::class.java) else Intent(context,CustomOverlayZapActivity::class.java)
         zappingUserName?.let {
@@ -38,6 +39,7 @@ class MediaCreatorAPIImpl : MediaCreatorAPI {
         allowedModules?.let {
             intent.putExtra(ALLOWED_MODULE,it)
         }
+        intent.putExtra(DEFAULT_TAB,defaultTab)
         // to be changed with csdk
         ImglyConfigManager.storeStickers(stickers)
         ImglyConfigManager.storeOverlays(overlays,overlayCategories)

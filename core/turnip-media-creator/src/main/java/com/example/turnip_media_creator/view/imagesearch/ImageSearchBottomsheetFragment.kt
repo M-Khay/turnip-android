@@ -248,7 +248,12 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
                         getImagePathForDownload(data.imageId, requireContext())?.toUri().let {
                             imageSearchAdapter?.notifyItemStartedDownload(-1)
                             downloadInProgress = false
-                            (requireActivity() as MediaCreatorActivity).onImageSelected(it)
+                            (requireActivity() as MediaCreatorActivity).onImageSelected(
+                                it,
+                                "null",
+                                "image_web_search",
+                                null
+                            )
                             //dismiss()
                         }
                     }

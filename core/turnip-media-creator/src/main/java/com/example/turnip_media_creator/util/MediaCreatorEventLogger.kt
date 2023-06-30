@@ -59,6 +59,21 @@ class MediaCreatorEventLogger (context: Context?) {
             AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
         }
     }
+
+    fun trackOpenEditor(coverProperty : String,imageInput : String,coverId : String, coverType : String,anonymous : String) {
+        if (isZapsEnabled()) {
+            val event = AnalyticsEvents.TRACK_OPEN_EDITOR
+            addPropertyValues("cover_property",coverProperty)
+            addPropertyValues("image_input",imageInput)
+            addPropertyValues("cover_id",coverId)
+            addPropertyValues("cover_type",coverType)
+            addPropertyValues("anonymous", anonymous)
+            mContext?.let {
+                AnalyticsApiImpl.trackOnFirebase(mContext, event, firebaseTrackerProperties)
+            }
+            AnalyticsApiImpl.trackOnMixpanel(event, mixPanelTrackerProperties)
+        }
+    }
 }
 
 object AnalyticsEvents {
@@ -66,5 +81,6 @@ object AnalyticsEvents {
     const val TRACK_CLICK_CAMERA = "click_camera"
     const val TRACK_CLICK_IMAGE_WEB_SEARCH = "click_image_web_search"
     const val TRACK_CLICK_GALLERY = "click_gallery"
+    const val TRACK_OPEN_EDITOR = "open_editor"
 
 }

@@ -13,7 +13,6 @@ import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
 import com.bumptech.glide.Glide
-import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
@@ -91,11 +90,13 @@ class CoverBackgroundFragment : Fragment() {
         val validOverlays = mutableListOf<Pair<CustomZapAsset, File>>()
 
         ImglyConfigManager.overlays?.forEach { asset ->
+            if (asset.textCover != true) {
                 files?.let { allFiles ->
                     allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
-                        validOverlays.add(Pair(asset,file))
+                        validOverlays.add(Pair(asset, file))
                     }
                 }
+            }
         }
         if (validOverlays.isEmpty()) {
             Toast.makeText(requireContext(), "Not Available", Toast.LENGTH_SHORT).show()
@@ -130,7 +131,12 @@ class CoverBackgroundFragment : Fragment() {
     }
 
     private fun onCoverBackgroundSelected(data: Pair<CustomZapAsset, File>) {
-        (requireActivity() as MediaCreatorActivity).onOverlayForTextSelected(data,null)
+        (requireActivity() as MediaCreatorActivity).onOverlayForTextSelected(
+            data,
+            coverProperty = "image_based_cover",
+            imageInput = "null",
+            null
+        )
     }
 }
 

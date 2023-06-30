@@ -16,6 +16,7 @@ import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
 import com.example.turnip_media_creator.data.ZapImageInfo
+import com.example.turnip_media_creator.util.MediaCreatorEventLogger
 import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.AssetUtil
 import com.example.turnip_media_creator.view.SmartStickerForTagging
@@ -121,6 +122,12 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
         settings.configure<LoadSettings> {
             it.source = uri
         }
+
+        MediaCreatorEventLogger(baseContext).trackOpenEditor("image_based_cover","null",
+            coverId = ( selectedOverlay)?._id ?: "null",
+            coverType = (selectedOverlay)?.type ?: "null",
+            anonymous = (selectedOverlay)?.attributes?.get("anonymous")?.toString() ?: "false"
+        )
 
 
         configureStickers(settings)

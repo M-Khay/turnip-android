@@ -95,18 +95,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             mBinding.fragmentViewPager.currentItem = getDefaultTabIndex()
         },200)
 
-//        val zappingUser = intent.getStringExtra(ZAPPING_USER)
-//        setBoldTextToTextView(
-//            AuthPrefsUtil.getPrimaryClubName(),
-//            if (zappingUser.isNullOrEmpty()) getString(R.string.user_zapping) else getString(
-//                R.string.user_zapping_back,
-//                zappingUser
-//            ),
-//            zapper_name
-//        )
-//        Glide.with(baseContext).load(AuthPrefsUtil.getPrimaryClubIcon()).transform(CircleCrop())
-//            .into(zapper_profile)
-
     }
 
     private fun getDefaultTabIndex(): Int {

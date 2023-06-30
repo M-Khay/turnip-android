@@ -16,6 +16,7 @@ import com.example.rooms_ui.R
 import com.example.turnip_media_creator.api.MediaCreatorAPI
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
+import com.example.turnip_media_creator.data.OverlayCategory
 import com.example.turnip_media_creator.data.ZapImageInfo
 import com.example.turnip_media_creator.view.AssetUtil.getAllOverlaysDownloaded
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity.Companion.META_INFO
@@ -27,6 +28,8 @@ import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
 import com.rooms.ui.zap.home.HomeAllZapListFragmentDirections
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
+import com.rooms.util.RoomRemoteConfigHelper
+import com.rooms.util.ZAP_CREATION_DEFAULT_FLOW
 import com.rooms.worker.ImageAssetDownloadWorker
 import com.rooms.worker.ZapReactionDownloadWorker
 import gg.turnip.auth.util.AuthPrefsUtil
@@ -46,6 +49,7 @@ open class BaseZapFragment : BaseNavFragment() {
     var isLoadingMoreZaps: Boolean = false
     var stickers: List<CustomZapAsset>? = null
     var overlays: List<CustomZapAsset>? = null
+    var overlayCategories: List<OverlayCategory>? = null
     var selectedZapId: String? = null
 
 
@@ -105,6 +109,7 @@ open class BaseZapFragment : BaseNavFragment() {
             when (it) {
                 is Success<CustomZapAssetsResponse> -> {
                     overlays = it.data.data.overlays
+                    overlayCategories = it.data.data.categories
                     overlays?.let {
                         downloadOverlaysIfNotAlready(it, requireContext())
                     }
@@ -205,7 +210,9 @@ open class BaseZapFragment : BaseNavFragment() {
                         allowedZapBackCoverTypes,
                         subType,
                         sourceZapId,
-                        allowedModules
+                        allowedModules,
+                        overlayCategories,
+                        defaultTab = RoomRemoteConfigHelper.getString(ZAP_CREATION_DEFAULT_FLOW) ?: "covers"
                     )
             }
         }

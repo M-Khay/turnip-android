@@ -92,6 +92,7 @@ dependencies {
     implementation project(':auth:turnip-auth')
     implementation project(':core:turnip-app-style')
 
+
     implementation 'androidx.lifecycle:lifecycle-extensions:2.2.0'
     implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:$viewmodel_version"
     implementation "androidx.fragment:fragment-ktx:$androidx_fragment_version"

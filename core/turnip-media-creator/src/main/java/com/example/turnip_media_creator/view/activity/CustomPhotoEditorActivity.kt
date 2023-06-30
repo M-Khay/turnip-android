@@ -2,6 +2,8 @@ package com.example.turnip_media_creator.view.activity
 
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -19,6 +21,7 @@ import com.turnipstyle.UiUtil
 import gg.turnip.auth.util.AuthPrefsUtil
 import kotlinx.android.synthetic.main.activity_media_creator.*
 import kotlinx.android.synthetic.main.imgly_activity_photo_editor.*
+import kotlinx.android.synthetic.main.whos_zapping_view.*
 import ly.img.android.pesdk.annotations.OnEvent
 import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.model.config.ImageStickerAsset

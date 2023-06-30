@@ -788,6 +788,23 @@
         <item name="android:fontWeight">400</item>
     </style>
 
+    <style name="Rubik14spTabItem" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipWhite</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/fourteen_sp</item>
+        <item name="android:fontFamily">@font/rubik_medium</item>
+        <item name="android:lineSpacingExtra">3sp</item>
+        <item name="android:lineHeight">@dimen/twenty_dp</item>
+        <item name="android:fontWeight">500</item>
+    </style>
+
+    <style name="Rubik12spTabItem" parent="Rubik14spTabItem">
+        <item name="android:lineSpacingExtra">1sp</item>
+        <item name="android:lineHeight">@dimen/sixteen_dp</item>
+        <item name="android:textSize">@dimen/twelve_sp</item>
+    </style>
+
     <style name="Rubik14spOrangeNormal" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnip_orange</item>
         <item name="android:layout_height">wrap_content</item>

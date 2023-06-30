@@ -19,4 +19,5 @@
     <string name="add_an_image_desc">Add an image from gallery to continue</string>
     <string name="add_multiple_image">Add min %s Images</string>
     <string name="add_multiple_image_desc">Add %s image from gallery to continue</string>
+    <string name="choose_a_cover">Choose a Cover</string>
 </resources>

@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import androidx.activity.result.ActivityResultLauncher
 import com.example.turnip_media_creator.data.CustomZapAsset
+import com.example.turnip_media_creator.data.OverlayCategory
 
 interface MediaCreatorAPI {
 
@@ -16,6 +17,8 @@ interface MediaCreatorAPI {
         allowedZapCovers: Array<String>?,
         subType: String?,
         sourceZapId: String?,
-        allowedModules: Array<String>?
+        allowedModules: Array<String>?,
+        overlayCategories: List<OverlayCategory>?,
+        defaultTab : String
     )
 }

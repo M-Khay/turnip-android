@@ -31,7 +31,7 @@ object Prefs {
     /**
      * @return Returns a map containing a list of pairs key/value representing
      * the preferences.
-     * @see android.content.SharedPreferences.getAll
+     * @see andrxoid.content.SharedPreferences.getAll
      */
     val all: Map<String, *>
         get() = preferences.all

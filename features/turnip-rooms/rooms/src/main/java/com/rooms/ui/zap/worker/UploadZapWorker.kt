@@ -406,7 +406,7 @@ class UploadZapWorker(
                 )
 
                 startTimestamp?.let {
-                    zapEventTrackerHelper?.trackPostNewZap(zapId ?: "", it, parentZapId)
+                    zapEventTrackerHelper?.trackPostNewZap(zapId ?: "", it, parentZapId,coverId,coverType,attributes,sourceCtaSubType)
                 }
 
                 return result

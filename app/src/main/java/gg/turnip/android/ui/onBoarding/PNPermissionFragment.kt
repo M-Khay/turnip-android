@@ -1,7 +1,6 @@
 package gg.turnip.android.ui.onBoarding
 
 import android.Manifest
-import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -11,12 +10,8 @@ import android.view.WindowManager
 import androidx.fragment.app.Fragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.util.Analytics
-import gg.turnip.analytics.AnalyticsApiImpl
-import gg.turnip.android.databinding.FragmentAddBestiesBinding
 import gg.turnip.android.databinding.FragmentPnPermissionBinding
-import gg.turnip.android.ui.dialogbox.ContactsPermissionDeniedDialogBox
 import gg.turnip.android.ui.home.HomeActivity
-import gg.turnip.android.ui.onBoarding.add_bestie.AddBestiesFragment
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.streamer.utils.PermissionHelper
@@ -38,7 +33,7 @@ class PNPermissionFragment : Fragment() {
         activity?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
 
         binding?.continueButton?.setOnClickListener {
-            OnboardingUtils.setHasShownPNPermissionPage(true)
+            UserUtil.setHasShownPNPermissionPage(true)
             getPNPermission()
         }
     }
@@ -79,7 +74,7 @@ class PNPermissionFragment : Fragment() {
 
                 }
                 binding?.permissionBackground?.visibility = View.GONE
-                (activity as HomeActivity).finishAdditionalOnboardingFlow()
+                (activity as HomeActivity).showZapIntroductionFragment()
             }
             else -> {
 
@@ -90,11 +85,10 @@ class PNPermissionFragment : Fragment() {
 
     companion object {
         val TAG = PNPermissionFragment::class.java.name
-
     }
 
     interface PNPermissionFragmentListener {
-        fun finishAdditionalOnboardingFlow()
+        fun showZapIntroductionFragment()
     }
 
 }

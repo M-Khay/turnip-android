@@ -208,7 +208,6 @@ class SyncContactListFragment : Fragment() {
     interface SyncContactFragmentListListener {
         fun showRecommendationsPage()
         fun showAddBestiesPage()
-        fun removeSyncContactsPage()
         fun showSyncContactBlockerPage()
 
     }

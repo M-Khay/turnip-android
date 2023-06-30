@@ -197,9 +197,7 @@ class AddProfilePictureFragment : Fragment() {
 
     private fun setupVieW() {
         try {
-//            val defaultProfileImageList =
-//                AppRemoteConfigHelper.getString(KEY_DEFAULT_PROFILE_IMAGE_LIST)
-//            val profileImageList =
+//          val profileImageList =
 //                Gson().fromJson(defaultProfileImageList, DefaultProfileImageList::class.java)
 //            val selectRandomUserImage =
 //                Random.nextInt(0, profileImageList.defaultProfileImages.size)

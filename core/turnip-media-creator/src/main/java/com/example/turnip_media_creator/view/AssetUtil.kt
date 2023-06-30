@@ -27,7 +27,7 @@ object AssetUtil {
     ): List<ImageStickerItem> {
         val customStickersList = mutableListOf<ImageStickerItem>()
         stickers.forEach {
-            customStickersList.add(getStickerItemFromURL(settings,it))
+            customStickersList.add(getStickerItemFromURL(settings, it))
         }
         return customStickersList
     }
@@ -47,32 +47,42 @@ object AssetUtil {
 
     private fun getZapReactionDirectory(context: Context): File? = context.filesDir
 
-    fun getZapOverlayDirectory(context: Context) = context.getExternalFilesDir(Environment.DIRECTORY_DCIM)
+    fun getZapOverlayDirectory(context: Context) =
+        context.getExternalFilesDir(Environment.DIRECTORY_DCIM)
 
-     fun configureOverlay(settings: PhotoEditorSettingsList, overlays: List<CustomZapAsset>,context: Context) {
-         val customOverlaysList = mutableListOf<OverlayItem>()
-         val files = getAllOverlaysDownloaded(context)
-         files?.let { allFiles ->
-             overlays.forEach { asset ->
-                 allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
-                     customOverlaysList.add(getOverlayItemForFile(settings,asset.tag,file))
-                 }
-             }
-         }
+    fun configureOverlay(
+        settings: PhotoEditorSettingsList,
+        overlays: List<CustomZapAsset>,
+        context: Context
+    ) {
+        val customOverlaysList = mutableListOf<OverlayItem>()
+        val files = getAllOverlaysDownloaded(context)
+        files?.let { allFiles ->
+            overlays.forEach { asset ->
+                allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
+                    customOverlaysList.add(getOverlayItemForFile(settings, asset.tag, file))
+                }
+            }
+        }
 
-         val staticOverlays = arrayListOf<OverlayItem>()
-         staticOverlays.addAll(0,customOverlaysList)
+        val staticOverlays = arrayListOf<OverlayItem>()
+        staticOverlays.addAll(0, customOverlaysList)
 
         settings.configure<UiConfigOverlay> {
             it.setOverlayList(staticOverlays)
         }
     }
 
-    fun configureOverlayCustomZap(settings: PhotoEditorSettingsList, overlays: List<CustomZapAsset>,context: Context, type: String) : Pair<File,CustomZapAsset>? {
+    fun configureOverlayCustomZap(
+        settings: PhotoEditorSettingsList,
+        overlays: List<CustomZapAsset>,
+        context: Context,
+        type: String
+    ): Pair<File, CustomZapAsset>? {
         val customOverlaysList = arrayListOf<OverlayItem>()
         val files = getAllOverlaysDownloaded(context)
-        var firstAssetAsBase : File? = null
-        var firstAsset : CustomZapAsset? = null
+        var firstAssetAsBase: File? = null
+        var firstAsset: CustomZapAsset? = null
         files?.let { allFiles ->
             overlays.forEach { asset ->
                 if (type == asset.type) {
@@ -81,7 +91,7 @@ object AssetUtil {
                             firstAssetAsBase = file
                             firstAsset = asset
                         }
-                        customOverlaysList.add(getOverlayItemForFile(settings,asset.tag,file))
+                        customOverlaysList.add(getOverlayItemForFile(settings, asset.tag, file))
                     }
                 }
             }
@@ -95,19 +105,23 @@ object AssetUtil {
             if (customOverlaysList.size > 1) {
                 ImglyConfigManager.openCoverTool = true
             }
-            return Pair(firstAssetAsBase!!,firstAsset!!)
+            return Pair(firstAssetAsBase!!, firstAsset!!)
         }
         return null
     }
 
-    fun getOverlayForCustomType(context: Context, type: String, overlays: List<CustomZapAsset>): Pair<File, CustomZapAsset>? {
+    fun getOverlayForCustomType(
+        context: Context,
+        type: String,
+        overlays: List<CustomZapAsset>
+    ): Pair<File, CustomZapAsset>? {
         val files = getAllOverlaysDownloaded(context)
         overlays.forEach { asset ->
             if (asset.type == type) {
                 files?.let { allFiles ->
-                        allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
-                            return Pair(file,asset)
-                        }
+                    allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
+                        return Pair(file, asset)
+                    }
                 }
             }
         }
@@ -116,7 +130,8 @@ object AssetUtil {
 
     fun getZapImageDownloadDirectory(appContext: Context) =
         appContext.getExternalFilesDir("downloaded_zap_images")?.path
-            ?: Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + "Turnip_download_images").toString()
+            ?: Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + "Turnip_download_images")
+                .toString()
 
 
     fun getImagePathForDownload(name: String, context: Context): File? {
@@ -132,23 +147,30 @@ object AssetUtil {
     }
 
     fun getOverlayItemForID(name: String, id: Int, settings: PhotoEditorSettingsList): OverlayItem {
-        settings.config.addAsset(OverlayAsset(name, id,BlendMode.NORMAL,1f))
+        settings.config.addAsset(OverlayAsset(name, id, BlendMode.NORMAL, 1f))
         return OverlayItem(
             name, name, ImageSource.create(id)
         )
     }
 
-    fun getOverlayItemForFile(settings: PhotoEditorSettingsList, name: String, file: File): OverlayItem {
+    fun getOverlayItemForFile(
+        settings: PhotoEditorSettingsList,
+        name: String,
+        file: File
+    ): OverlayItem {
         val imageSource = ImageSource.create(file)
-        settings.config.addAsset(OverlayAsset(name,imageSource,BlendMode.NORMAL,1f))
-        return OverlayItem(name,name,imageSource)
+        settings.config.addAsset(OverlayAsset(name, imageSource, BlendMode.NORMAL, 1f))
+        return OverlayItem(name, name, imageSource)
     }
 }
 
-private fun getStickerItemFromURL(settings: PhotoEditorSettingsList, asset: CustomZapAsset): ImageStickerItem {
+private fun getStickerItemFromURL(
+    settings: PhotoEditorSettingsList,
+    asset: CustomZapAsset
+): ImageStickerItem {
     val imageSource = ImageSource.create(Uri.parse(asset.url))
-    settings.config.addAsset(ImageStickerAsset(asset.tag,imageSource))
-    return ImageStickerItem(asset.tag, asset.tag, imageSource )
+    settings.config.addAsset(ImageStickerAsset(asset.tag, imageSource))
+    return ImageStickerItem(asset.tag, asset.tag, imageSource)
 }
 
 fun getStickerItem(name: String, id: Int, settings: PhotoEditorSettingsList): ImageStickerItem {
@@ -326,46 +348,46 @@ fun getToolsListCustomOverlayZap(listOfModules: Array<String>?): ArrayList<ToolI
 }
 
 fun getToolsList(): ArrayList<ToolItem> {
-        return arrayListOf(
-            ToolItem(
-                TextToolPanel.TOOL_ID,
-                "Text",
-                ImageSource.create(R.drawable.ic_text_icon)
-            ),
-            ToolItem(
-                TextDesignToolPanel.TOOL_ID,
-                "Stylish Text",
-                ImageSource.create(R.drawable.ic_styletext_icon)
-            ),
-            ToolItem(
-                OverlayToolPanel.TOOL_ID,
-                "Covers",
-                ImageSource.create(R.drawable.ic_overlay_icon)
-            ),
-            ToolItem(
-                MentionToolPanel.initAndGetToolId(),
-                "Tag Friends",
-                ImageSource.create(R.drawable.ic_zap_mention)
-            ),
-            ToolItem(
-                StickerToolPanel.TOOL_ID,
-                "Sticker",
-                ImageSource.create(R.drawable.ic_sticker_icon)
-            ),
-            ToolItem(
-                AddFromGalleryPanel.initAndGetToolId(),
-                "Gallery",
-                ImageSource.create(R.drawable.gallary_tool)
-            ),
-            ToolItem(
-                TransformToolPanel.TOOL_ID,
-                "Crop",
-                ImageSource.create(R.drawable.ic_crop_icon)
-            ),
-            ToolItem(
-                BrushToolPanel.TOOL_ID,
-                "Draw",
-                ImageSource.create(R.drawable.ic_draw_icon)
-            ),
-        )
+    return arrayListOf(
+        ToolItem(
+            TextToolPanel.TOOL_ID,
+            "Text",
+            ImageSource.create(R.drawable.ic_text_icon)
+        ),
+        ToolItem(
+            TextDesignToolPanel.TOOL_ID,
+            "Stylish Text",
+            ImageSource.create(R.drawable.ic_styletext_icon)
+        ),
+        ToolItem(
+            OverlayToolPanel.TOOL_ID,
+            "Covers",
+            ImageSource.create(R.drawable.ic_overlay_icon)
+        ),
+        ToolItem(
+            MentionToolPanel.initAndGetToolId(),
+            "Tag Friends",
+            ImageSource.create(R.drawable.ic_zap_mention)
+        ),
+        ToolItem(
+            StickerToolPanel.TOOL_ID,
+            "Sticker",
+            ImageSource.create(R.drawable.ic_sticker_icon)
+        ),
+        ToolItem(
+            AddFromGalleryPanel.initAndGetToolId(),
+            "Gallery",
+            ImageSource.create(R.drawable.gallary_tool)
+        ),
+        ToolItem(
+            TransformToolPanel.TOOL_ID,
+            "Crop",
+            ImageSource.create(R.drawable.ic_crop_icon)
+        ),
+        ToolItem(
+            BrushToolPanel.TOOL_ID,
+            "Draw",
+            ImageSource.create(R.drawable.ic_draw_icon)
+        ),
+    )
 }

@@ -46,10 +46,12 @@
     <string name="signup_text">Sign Up</string>
     <string name="explore_text">Explore</string>
     <string name="who_else_zapping_text">See who else is zapping...</string>
+    <string name="enable_notification_header_title">Enable notifications to stay in touch with friends!</string>
     <string name="take_a_peek_text">Take a peek at your contacts</string>
     <string name="enable_contact_from_setting">Enable contacts syncing from settings</string>
     <string name="add_friends_text">Add Friends</string>
     <string name="search_in_contacts">Search in Contacts</string>
+    <string name="turn_on_notification_cta">Turn on Notifications</string>
     <string name="recommendation_title">%d friends are zapping!</string>
     <string name="recommendation_subtitle">We went ahead and selected a few for you to follow. Tap to add or remove friends</string>
     <string name="besties_subtitle">Give :dog: </string>

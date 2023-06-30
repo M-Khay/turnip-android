@@ -3,6 +3,7 @@ package gg.turnip.android.ui
 import android.content.Intent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.activityViewModels
 import com.google.gson.Gson
 import gg.turnip.auth.network.data.Institute
 import com.rooms.network.remote.data.MeData
@@ -10,6 +11,9 @@ import com.rooms.network.remote.data.MeResponse
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.home.HomeViewModel
+import gg.turnip.android.util.AppRemoteConfigHelper
+import gg.turnip.android.util.KEY_DEFAULT_PROFILE_IMAGE_LIST
+import gg.turnip.android.util.KEY_TURNIP_INTRO_VIDEO
 import gg.turnip.auth.helper.activity.SignInActivity
 import gg.turnip.auth.helper.activity.SignInActivity.Companion.CREATE_ACCOUNT_IF_NOT_EXIST
 import gg.turnip.auth.network.data.MyClubInfo
@@ -28,7 +32,7 @@ import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.Prefs
 
 open class BaseLoginActivity : AppCompatActivity() {
-    val viewModel: HomeViewModel by viewModels()
+    val viewModel: HomeViewModel by  viewModels()
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
@@ -85,6 +89,7 @@ open class BaseLoginActivity : AppCompatActivity() {
         storeKYCData(userData)
         saveFeatureFlags(userData.featureFlags)
         saveContactListSyncInfo(userData.contactList)
+        setHaveMarkedBestie(userData.clubs)
         AuthPrefsUtil.saveClubsList(userData.clubs)
         saveShouldShowRecommendation(userData.clubs)
         saveShouldShowAddBirthday(userData.clubs)
@@ -110,6 +115,12 @@ open class BaseLoginActivity : AppCompatActivity() {
         }
 
 
+    }
+
+    private fun setHaveMarkedBestie(userData: List<MyClubInfo>) {
+        userData.forEach {
+            UserUtil.setHaveMarkedBestie(it.markedBesties ?: false, it._id)
+        }
     }
 
     private fun saveContactListSyncInfo(contactList: String?) {
@@ -188,6 +199,16 @@ open class BaseLoginActivity : AppCompatActivity() {
 
     private fun saveUserOnboardingData(userData: MeData) {
 //        OnboardingUtils.saveUserOnboardedState(userData.onboarded)
+    }
+
+    fun startIntroVideoDownload() {
+        val onboardingVideoUrl =
+                AppRemoteConfigHelper.getString(KEY_TURNIP_INTRO_VIDEO)
+//
+        viewModel.downloadIntroVideo(
+            this,
+            onboardingVideoUrl?:""
+        )
     }
 
 }

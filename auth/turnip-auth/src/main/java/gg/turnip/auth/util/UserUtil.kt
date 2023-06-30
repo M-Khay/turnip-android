@@ -1,12 +1,16 @@
 package gg.turnip.auth.util
 
+import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.os.Build
 import android.telephony.TelephonyManager
 import android.util.Log
 import androidx.annotation.Keep
+import androidx.fragment.app.Fragment
 import gg.turnip.auth.util.UserUtil.ContactListSharingPreference.*
+import gg.turnip.permission.handler.TurnipPermissionApi
+import gg.turnip.platform.TurnipPlatformApiImpl
 
 object UserUtil {
     val TAG = UserUtil.javaClass.name
@@ -16,7 +20,6 @@ object UserUtil {
     fun getUserCountry(context: Context): String {
         return getUserCountryNameCode()
     }
-
 
     private fun detectSIMCountry(context: Context): String? {
         try {
@@ -85,7 +88,7 @@ object UserUtil {
         val clubId = AuthPrefsUtil.getPrimaryClubId()
         return Prefs.getBoolean(
             Constants.SHOULD_SHOW_RECOMMENDATION + clubId, false
-        )
+        ) && hasZapFeatureFlagEnabled()
     }
 
 
@@ -96,12 +99,12 @@ object UserUtil {
     fun shouldShowAddBestie(): Boolean {
         val clubId = AuthPrefsUtil.getPrimaryClubId()
         return Prefs.getBoolean(
-            Constants.SHOULD_SHOW_ADD_BESTIE , true
-        )
+            Constants.HAVE_MARKED_BESTIE + clubId , false
+        ).not()   && hasZapFeatureFlagEnabled()
     }
 
-    fun setShouldShowAddBestie(value: Boolean, ) {
-        Prefs.putBoolean(Constants.SHOULD_SHOW_RECOMMENDATION , value)
+    fun setHaveMarkedBestie(value: Boolean,clubId: String ) {
+        Prefs.putBoolean(Constants.HAVE_MARKED_BESTIE + clubId, value)
     }
 
     fun shouldShowEnterBirthdayPage(clubId: String): Boolean {
@@ -110,24 +113,35 @@ object UserUtil {
         )
     }
 
-
     fun setShouldShowBirthdayPage( clubId: String,value: Boolean ) {
         Prefs.putBoolean(Constants.SHOULD_SHOW_BIRTHDATE_PAGE + clubId, value)
     }
 
     fun shouldShowEnterInstitutePage(): Boolean {
         return Prefs.getBoolean(
-            Constants.SHOULD_SHOW_ADD_INSTITUTE_PAGE , false
+            Constants.SHOULD_SHOW_ADD_INSTITUTE_PAGE, false
         )
     }
 
-
-    fun setShouldShowEnterInstitutePage(value: Boolean ) {
-        Prefs.putBoolean(Constants.SHOULD_SHOW_ADD_INSTITUTE_PAGE , value)
+    fun setShouldShowEnterInstitutePage(value: Boolean) {
+        Prefs.putBoolean(Constants.SHOULD_SHOW_ADD_INSTITUTE_PAGE, value)
     }
 
 
+    fun setHasShownPNPermissionPage(value: Boolean) {
+        Prefs.putBoolean(Constants.HAS_SHOWN_PN_PERMISSION_PAGE, value)
+    }
 
+    fun hasShownPNPermissionPage(): Boolean {
+        return Prefs.getBoolean(Constants.HAS_SHOWN_PN_PERMISSION_PAGE)
+    }
+
+    fun shouldShowPnPermissionPage(homeActivity: Activity): Boolean {
+        return (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && hasShownPNPermissionPage().not()
+                && hasPnPermissionGranted(homeActivity).not() &&
+                UserUtil.hasZapFeatureFlagEnabled()
+                )
+    }
 
     @Keep
     enum class ContactListSharingPreference(val value: String) {
@@ -182,6 +196,19 @@ object UserUtil {
     }
 
 
+    fun hasPnPermissionGranted(context: Context): Boolean {
+        return TurnipPlatformApiImpl.getApp().getAPI(TurnipPermissionApi::class.java)
+            ?.hasPermissionsGranted(context, listOf(Manifest.permission.POST_NOTIFICATIONS))
+            ?: false
+
+    }
+
+    fun hasPnPermissionPermanentlyDenied(fragment: Fragment): Boolean {
+        return TurnipPlatformApiImpl.getApp().getAPI(TurnipPermissionApi::class.java)
+            ?.isPermissionPermanentlyDenied(fragment, Manifest.permission.POST_NOTIFICATIONS)
+            ?: false
+
+    }
 
 }
 

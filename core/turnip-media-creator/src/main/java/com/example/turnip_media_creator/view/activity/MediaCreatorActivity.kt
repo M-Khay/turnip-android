@@ -15,6 +15,8 @@ import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.viewpager2.adapter.FragmentStateAdapter
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.esafirm.imagepicker.features.*
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.*
@@ -30,6 +32,7 @@ import com.example.turnip_media_creator.view.getToolsList
 import com.google.android.material.tabs.TabLayoutMediator
 import com.google.gson.Gson
 import com.google.gson.JsonObject
+import com.turnipstyle.UiUtil.setBoldTextToTextView
 import gg.turnip.analytics.ScreenViewEventsLogger
 import gg.turnip.auth.util.AuthPrefsUtil
 import kotlinx.android.synthetic.main.activity_media_creator.*
@@ -62,8 +65,8 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
 
 
-    var settingsList : EditorSDKResult? = null
-    var serializedFile : File? = null
+    var settingsList: EditorSDKResult? = null
+    var serializedFile: File? = null
 
     lateinit var mBinding  : ActivityMediaCreatorBinding
     var selectedOverlay : CustomZapAsset? = null
@@ -142,7 +145,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         return Pair(tabNames,tabFragments)
     }
 
-
     // Create a empty new SettingsList and apply the changes on this reference.
     // If you have included our asset Packs and you want to use our default UI you also need to add them to the UI config,
     // otherwise they are only available for the backend link serialisation.
@@ -156,6 +158,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
         val settings = PhotoEditorSettingsList(true)
             .configure<UiConfigText> {
+
             it.setFontList(getFonts())
         }.configure<PhotoEditorSaveSettings> {
             it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
@@ -174,7 +177,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             // that best matches the input photo. However, you can also force a specific crop ratio.
             it.setForceCrop("imgly_crop_3_4", "my_crop_3_4")
 
-        }
+            }
 
         selectedImageUri?.let { uri ->
             settings.configure<LoadSettings> {
@@ -316,9 +319,12 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             try {
                 var tagsAdded = 0
                 var imageAdded = 0
-                val array = Gson().fromJson(imageMetadata.toString(), JsonObject::class.java).get("assetLibrary").asJsonObject.get("assets").asJsonObject.get("stickers").asJsonArray
+                val array = Gson().fromJson(imageMetadata.toString(), JsonObject::class.java)
+                    .get("assetLibrary").asJsonObject.get("assets").asJsonObject.get("stickers").asJsonArray
                 array.forEach {
-                    if (it.asJsonObject.get("raster").asJsonObject.get("type").toString().contains("image")) {
+                    if (it.asJsonObject.get("raster").asJsonObject.get("type").toString()
+                            .contains("image")
+                    ) {
                         imageAdded++
                     } else {
                         tagsAdded++
@@ -326,30 +332,53 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 }
                 minTagsDone = minTags <= tagsAdded
                 minImagesDone = minImages <= imageAdded
-            } catch (e : java.lang.Exception) {
-            }catch (e :java.lang.Exception) {
+            } catch (e: java.lang.Exception) {
+            } catch (e: java.lang.Exception) {
                 Log.e(CustomOverlayZapActivity.TAG, "onActivityResult: ", e)
             }
 
             if (minTagsDone.not()) {
                 settingsList = data
-                serializedFile= file
+                serializedFile = file
                 NoTagsWarningDialog.newInstance(
-                    if (minTags > 1) getString(R.string.tag_multiple_friend,minTags) else getString(R.string.tag_a_friend),
-                    if (minTags > 1) getString(R.string.desc_multiple_invisible_friends,minTags) else getString(R.string.desc_invisible_friends)
-                ).show(supportFragmentManager,"no_tags")
+                    if (minTags > 1) getString(
+                        R.string.tag_multiple_friend,
+                        minTags
+                    ) else getString(R.string.tag_a_friend),
+                    if (minTags > 1) getString(
+                        R.string.desc_multiple_invisible_friends,
+                        minTags
+                    ) else getString(R.string.desc_invisible_friends)
+                ).show(supportFragmentManager, "no_tags")
                 return
             } else if (minImagesDone.not()) {
                 settingsList = data
-                serializedFile= file
+                serializedFile = file
                 NoTagsWarningDialog.newInstance(
-                    if (minImages > 1) getString(R.string.add_multiple_image,minTags) else getString(R.string.add_an_image),
-                    if (minImages > 1) getString(R.string.add_multiple_image_desc,minTags) else getString(R.string.add_an_image_desc)
-                ).show(supportFragmentManager,"no_images")
+                    if (minImages > 1) getString(
+                        R.string.add_multiple_image,
+                        minTags
+                    ) else getString(R.string.add_an_image),
+                    if (minImages > 1) getString(
+                        R.string.add_multiple_image_desc,
+                        minTags
+                    ) else getString(R.string.add_an_image_desc)
+                ).show(supportFragmentManager, "no_images")
                 return
-            } else{
+            } else {
                 setResult(RESULT_OK, Intent().apply {
-                    putExtra(META_INFO, ZapImageInfo(data.resultUri,coverAsset?._id,file.path,coverAsset?.type,coverAsset?.getAttributesString(),null,null))
+                    putExtra(
+                        META_INFO,
+                        ZapImageInfo(
+                            data.resultUri,
+                            coverAsset?._id,
+                            file.path,
+                            coverAsset?.type,
+                            coverAsset?.getAttributesString(),
+                            null,
+                            null
+                        )
+                    )
                 })
                 finish()
             }
@@ -399,11 +428,16 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
 
     private fun launchEditor(settingsList: PhotoEditorSettingsList) {
-        PhotoEditorBuilder(this,CustomPhotoEditorActivity::class.java)
+        val photoEditorIntent = Intent(this, CustomPhotoEditorActivity::class.java)
+        val zappingUser = intent.getStringExtra(ZAPPING_USER)
+        photoEditorIntent.putExtra(ZAPPING_USER, zappingUser)
+        PhotoEditorBuilder(photoEditorIntent)
+
             .setSettingsList(settingsList)
             .startActivityForResult(this, PESDK_RESULT_IMAGE_PROCESSED_RESULT)
         settingsList.release()
     }
+
 
     var pageViewTimeStamp: Long? = null
 
@@ -466,6 +500,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         /* TODO: The Permission was rejected by the user. The Editor was not opened,
          * Show a hint to the user and try again. */
     }
+
 
     fun onActionClicked() {
         val settings = createPESDKSettingsList(

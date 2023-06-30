@@ -17,6 +17,7 @@ import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
 import com.example.turnip_media_creator.databinding.FragmentTextBackgroundBinding
+import com.example.turnip_media_creator.util.MediaCreatorEventLogger
 import com.example.turnip_media_creator.view.AssetUtil
 import com.example.turnip_media_creator.view.OnItemClickListener
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
@@ -60,6 +61,15 @@ class TextBackgroundFragment : Fragment() {
         Glide.with(requireContext()).load(AuthPrefsUtil.getPrimaryClubIcon()).transform(CircleCrop()).into(mBinding.zapperProfile)
         initOverlaySelection()
 
+    }
+
+    override fun onResume() {
+        super.onResume()
+        MediaCreatorEventLogger(requireContext()).trackPageViewEvent(page_type)
+    }
+
+    companion object {
+        const val page_type = "text_creation_page"
     }
 
     private fun initOverlaySelection() {

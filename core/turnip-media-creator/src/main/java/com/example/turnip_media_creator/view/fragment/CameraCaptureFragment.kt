@@ -33,6 +33,8 @@ import com.esafirm.imagepicker.features.*
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.databinding.FragmentCameraCaptureBinding
+import com.example.turnip_media_creator.util.AnalyticsEvents
+import com.example.turnip_media_creator.util.MediaCreatorEventLogger
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
 import com.example.turnip_media_creator.view.activity.ZAPPING_USER
 import com.example.turnip_media_creator.view.imagesearch.ImageSearchBottomsheetFragment
@@ -109,6 +111,7 @@ class CameraCaptureFragment : Fragment() {
         }
 
         mBinding.imageSearch.setOnClickListener {
+            MediaCreatorEventLogger(requireContext()).trackClickEvent(page_type,AnalyticsEvents.TRACK_CLICK_IMAGE_WEB_SEARCH)
             ImageSearchBottomsheetFragment.newInstance().show(parentFragmentManager,"imageSearch")
         }
 
@@ -131,6 +134,7 @@ class CameraCaptureFragment : Fragment() {
         }
 
         mBinding.galleryIcon.setOnClickListener {
+            MediaCreatorEventLogger(requireContext()).trackClickEvent(page_type,AnalyticsEvents.TRACK_CLICK_GALLERY)
             imagePickerLauncher?.launch(
                 ImagePickerConfig {
                     theme = R.style.ImageSelectorTheme
@@ -175,7 +179,8 @@ class CameraCaptureFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        Log.e(MediaCreatorActivity.TAG, "onResume")
+        MediaCreatorEventLogger(requireContext()).trackPageViewEvent(page_type)
+
         startBackgroundThread()
         if (mBinding.textureView.isAvailable) {
             openCamera(mBinding.textureView.width,mBinding.textureView.height)
@@ -187,6 +192,11 @@ class CameraCaptureFragment : Fragment() {
             Glide.with(requireContext()).load(it.second).into(mBinding.coverSelected)
         }
         mBinding.cameraCaptureButton.setBackgroundResource(R.drawable.camera_icon)
+
+    }
+
+    companion object {
+        const val page_type = "camera_creation_page"
     }
 
     override fun onPause() {
@@ -275,6 +285,7 @@ class CameraCaptureFragment : Fragment() {
             Log.e(MediaCreatorActivity.TAG, "cameraDevice is null")
             return
         }
+        MediaCreatorEventLogger(requireContext()).trackClickEvent(page_type,AnalyticsEvents.TRACK_CLICK_CAMERA)
         playShutterSound()
         try {
 

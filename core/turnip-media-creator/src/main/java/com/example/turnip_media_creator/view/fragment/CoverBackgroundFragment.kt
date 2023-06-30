@@ -19,16 +19,20 @@ import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
 import com.example.turnip_media_creator.databinding.FragmentCoverBackgroundBinding
+import com.example.turnip_media_creator.util.MediaCreatorEventLogger
 import com.example.turnip_media_creator.view.AssetUtil
 import com.example.turnip_media_creator.view.OnItemClickListener
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
 import com.google.android.material.tabs.TabLayout
+import com.google.android.material.tabs.TabLayout.OnTabSelectedListener
 import com.turnipstyle.util.RandomUtils.clickWithDebounce
 import java.io.File
 
 class CoverBackgroundFragment : Fragment() {
 
     lateinit var mBinding : FragmentCoverBackgroundBinding
+
+    var mAdapter : CoverSelectionAdapter? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -47,6 +51,16 @@ class CoverBackgroundFragment : Fragment() {
         initOverlaySelection()
     }
 
+    override fun onResume() {
+        super.onResume()
+        MediaCreatorEventLogger(requireContext()).trackPageViewEvent(page_type)
+    }
+
+    companion object {
+        const val page_type = "covers_creation page"
+
+    }
+
     private fun initOverlaySelection() {
 
         if (ImglyConfigManager.overlayCategories.isNullOrEmpty()) {
@@ -57,6 +71,21 @@ class CoverBackgroundFragment : Fragment() {
                 mBinding.categoryTabs.addTab(getCustomTab(it.name))
             }
         }
+
+        mBinding.categoryTabs.addOnTabSelectedListener(object : OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab?) {
+                tab?.view?.findViewById<TextView>(R.id.category)?.let {
+                    mAdapter?.showCoversForFilter(it.text.toString())
+                }
+            }
+
+            override fun onTabUnselected(tab: TabLayout.Tab?) {
+            }
+
+            override fun onTabReselected(tab: TabLayout.Tab?) {
+            }
+
+        })
 
         val files = AssetUtil.getAllOverlaysDownloaded(requireContext())
         val validOverlays = mutableListOf<Pair<CustomZapAsset, File>>()
@@ -83,11 +112,11 @@ class CoverBackgroundFragment : Fragment() {
 
     private fun populateOverlays(validOverlays: MutableList<Pair<CustomZapAsset, File>>) {
 
-        val layoutmanager =
+        val layoutManager =
             StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL)
 
-        mBinding.textBgSelectionRv.layoutManager = layoutmanager
-        mBinding.textBgSelectionRv.adapter = CoverSelectionAdapter(requireContext(),validOverlays,
+        mBinding.textBgSelectionRv.layoutManager = layoutManager
+        mAdapter = CoverSelectionAdapter(requireContext(),validOverlays,
             object : OnItemClickListener<Pair<CustomZapAsset, File>> {
                 override fun onItemClick(
                     view: View?,
@@ -97,6 +126,7 @@ class CoverBackgroundFragment : Fragment() {
                     onCoverBackgroundSelected(data)
                 }
             })
+        mBinding.textBgSelectionRv.adapter = mAdapter
     }
 
     private fun onCoverBackgroundSelected(data: Pair<CustomZapAsset, File>) {
@@ -110,18 +140,42 @@ class CoverSelectionAdapter(
     val onItemClickListener: OnItemClickListener<Pair<CustomZapAsset, File>>
 ) : RecyclerView.Adapter<CoverViewHolder>() {
 
+    var overlaysToShow :MutableList<Pair<CustomZapAsset, File>> = mutableListOf()
+
+    init {
+        overlaysToShow.addAll(validOverlays)
+    }
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CoverViewHolder {
         return CoverViewHolder(LayoutInflater.from(parent.context).inflate(R.layout.item_cover_selection,parent,false))
     }
 
     override fun getItemCount(): Int {
-        return validOverlays.size
+        return overlaysToShow.size
     }
 
     override fun onBindViewHolder(holder: CoverViewHolder, position: Int) {
-        holder.onBind(context,validOverlays[position],onItemClickListener,position)
+        holder.onBind(context,overlaysToShow[position],onItemClickListener,position)
     }
 
+    fun showCoversForFilter(category: String) {
+        val newOverlays :MutableList<Pair<CustomZapAsset, File>> = mutableListOf()
+
+        validOverlays.forEach {
+                it.first.categories?.forEach {overlayCategory ->
+                if(overlayCategory == category) {
+                    newOverlays.add(it)
+                }
+            }
+        }
+
+        overlaysToShow = if (newOverlays.isEmpty()) {
+            validOverlays
+        } else {
+            newOverlays
+        }
+        notifyDataSetChanged()
+    }
 }
 
 class CoverViewHolder(val view : View) : RecyclerView.ViewHolder(view) {
@@ -135,7 +189,7 @@ class CoverViewHolder(val view : View) : RecyclerView.ViewHolder(view) {
         val iv = view.findViewById<ImageView>(R.id.asset_image)
         Glide.with(context)
             .load(asset.second)
-            .transform(CenterCrop(), RoundedCorners(16))
+            .transform(RoundedCorners(16))
             .into(iv)
 
         view.clickWithDebounce(200) {

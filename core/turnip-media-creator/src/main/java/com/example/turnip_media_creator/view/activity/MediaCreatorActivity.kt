@@ -149,7 +149,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 it.overlayAsset = OverlayAsset(imageInputOverlay!!.first.tag,ImageSource.create(imageInputOverlay!!.second),BlendMode.NORMAL,1f)
                 it.intensity = 1f
             }
-            imageInputOverlay = null
         }
 
         configureZapOverlays(settings)
@@ -413,6 +412,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
 
     fun onOverlayForTextSelected(asset: Pair<CustomZapAsset, File>?, text: String?) {
+        imageInputOverlay = null
         asset?.let {
             if (asset.first.imageRequired == true) {
                 mBinding.fragmentViewPager.currentItem = 1

@@ -59,10 +59,10 @@ object AssetUtil {
         overlaysToShow: MutableList<Pair<CustomZapAsset, File>>,
         context: Context?
     ) {
-        val customOverlaysList = mutableListOf<OverlayItem>()
-            overlaysToShow.forEach { asset ->
-                customOverlaysList.add(getOverlayItemForFile(settings, asset.first.tag, asset.second))
-            }
+        val customOverlaysList = mutableListOf<OverlayItem>();
+        overlaysToShow.forEach { asset ->
+            customOverlaysList.add(getOverlayItemForFile(settings, asset.first.tag, asset.second))
+        }
 
         val staticOverlays = arrayListOf<OverlayItem>()
         staticOverlays.addAll(0, customOverlaysList)
@@ -76,14 +76,14 @@ object AssetUtil {
         settings: PhotoEditorSettingsList,
         overlays: List<CustomZapAsset>,
         context: Context,
-        includeTextCovers : Boolean? = false,
-        onlyImageCovers : Boolean
+        includeTextCovers: Boolean? = false,
+        onlyImageCovers: Boolean
     ) {
         val customOverlaysList = mutableListOf<OverlayItem>()
         val files = getAllOverlaysDownloaded(context);
         overlays.forEach { asset ->
             if ((includeTextCovers == true || asset.textCover != true) && (!onlyImageCovers || asset.imageRequired == true)) {
-                    files?.let { allFiles ->
+                files?.let { allFiles ->
                     allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
                         customOverlaysList.add(getOverlayItemForFile(settings, asset.tag, file))
                     }
@@ -100,15 +100,14 @@ object AssetUtil {
     }
 
 
-
     fun configureOverlayCustomZap(
         settings: PhotoEditorSettingsList, overlays: List<CustomZapAsset>,
         context: Context, typeList: Array<String>?
-    ) : Pair<File,CustomZapAsset>? {
+    ): Pair<File, CustomZapAsset>? {
         val customOverlaysList = arrayListOf<OverlayItem>()
         val files = getAllOverlaysDownloaded(context)
-        var firstAssetAsBase : File? = null
-        var firstAsset : CustomZapAsset? = null
+        var firstAssetAsBase: File? = null
+        var firstAsset: CustomZapAsset? = null
         typeList?.forEach { type ->
             files?.let { allFiles ->
                 overlays.forEach { asset ->
@@ -296,14 +295,14 @@ fun getFilterPackWithoutFolders(): DataSourceIdItemList<AbstractIdItem> {
     return filterList
 }
 
-fun getToolItemForKey(key : String) : ToolItem?{
+fun getToolItemForKey(key: String): ToolItem? {
     return when (key) {
         "text" ->
             ToolItem(
-            TextToolPanel.TOOL_ID,
-            "Text",
-            ImageSource.create(R.drawable.ic_text_icon)
-        )
+                TextToolPanel.TOOL_ID,
+                "Text",
+                ImageSource.create(R.drawable.ic_text_icon)
+            )
         "textDesign" ->
             ToolItem(
                 TextDesignToolPanel.TOOL_ID,
@@ -354,7 +353,7 @@ fun getToolsListCustomOverlayZap(listOfModules: Array<String>?): ArrayList<ToolI
     return if (listOfModules.isNullOrEmpty().not()) {
         val toolsArrays: ArrayList<ToolItem> = arrayListOf()
         listOfModules?.forEach {
-            getToolItemForKey(it)?.let { item -> toolsArrays.add(item)}
+            getToolItemForKey(it)?.let { item -> toolsArrays.add(item) }
         }
         toolsArrays
     } else if (ImglyConfigManager.openCoverTool) arrayListOf(

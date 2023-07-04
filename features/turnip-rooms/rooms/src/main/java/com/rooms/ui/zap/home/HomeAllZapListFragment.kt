@@ -901,6 +901,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     override fun onLoginStateChanged() {
         if (this.isAdded) {
+            forceRefresh = true
             fetchZapForFeed()
             setupViews()
             fetchStickersOverlays()

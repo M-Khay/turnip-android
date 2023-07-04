@@ -1,6 +1,9 @@
 package com.example.turnip_media_creator.view
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Matrix
 import android.net.Uri
 import android.os.Environment
 import com.example.turnip_media_creator.R
@@ -18,6 +21,7 @@ import ly.img.android.pesdk.ui.panels.*
 import ly.img.android.pesdk.ui.panels.item.*
 import ly.img.android.pesdk.ui.utils.DataSourceIdItemList
 import java.io.File
+
 
 object AssetUtil {
 
@@ -50,17 +54,39 @@ object AssetUtil {
     fun getZapOverlayDirectory(context: Context) =
         context.getExternalFilesDir(Environment.DIRECTORY_DCIM)
 
+    fun configureSelectedOverlay(
+        settings: PhotoEditorSettingsList,
+        overlaysToShow: MutableList<Pair<CustomZapAsset, File>>,
+        context: Context?
+    ) {
+        val customOverlaysList = mutableListOf<OverlayItem>();
+        overlaysToShow.forEach { asset ->
+            customOverlaysList.add(getOverlayItemForFile(settings, asset.first.tag, asset.second))
+        }
+
+        val staticOverlays = arrayListOf<OverlayItem>()
+        staticOverlays.addAll(0, customOverlaysList)
+
+        settings.configure<UiConfigOverlay> {
+            it.setOverlayList(staticOverlays)
+        }
+    }
+
     fun configureOverlay(
         settings: PhotoEditorSettingsList,
         overlays: List<CustomZapAsset>,
-        context: Context
+        context: Context,
+        includeTextCovers: Boolean? = false,
+        onlyImageCovers: Boolean
     ) {
         val customOverlaysList = mutableListOf<OverlayItem>()
-        val files = getAllOverlaysDownloaded(context)
-        files?.let { allFiles ->
-            overlays.forEach { asset ->
-                allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
-                    customOverlaysList.add(getOverlayItemForFile(settings, asset.tag, file))
+        val files = getAllOverlaysDownloaded(context);
+        overlays.forEach { asset ->
+            if ((includeTextCovers == true || asset.textCover != true) && ((onlyImageCovers && asset.imageRequired == true) || (onlyImageCovers.not() && asset.imageRequired != true))) {
+                files?.let { allFiles ->
+                    allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
+                        customOverlaysList.add(getOverlayItemForFile(settings, asset.tag, file))
+                    }
                 }
             }
         }
@@ -73,25 +99,26 @@ object AssetUtil {
         }
     }
 
+
     fun configureOverlayCustomZap(
-        settings: PhotoEditorSettingsList,
-        overlays: List<CustomZapAsset>,
-        context: Context,
-        type: String
+        settings: PhotoEditorSettingsList, overlays: List<CustomZapAsset>,
+        context: Context, typeList: Array<String>?
     ): Pair<File, CustomZapAsset>? {
         val customOverlaysList = arrayListOf<OverlayItem>()
         val files = getAllOverlaysDownloaded(context)
         var firstAssetAsBase: File? = null
         var firstAsset: CustomZapAsset? = null
-        files?.let { allFiles ->
-            overlays.forEach { asset ->
-                if (type == asset.type) {
-                    allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
-                        if (firstAssetAsBase == null) {
-                            firstAssetAsBase = file
-                            firstAsset = asset
+        typeList?.forEach { type ->
+            files?.let { allFiles ->
+                overlays.forEach { asset ->
+                    if (type == asset.type) {
+                        allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
+                            if (firstAssetAsBase == null) {
+                                firstAssetAsBase = file
+                                firstAsset = asset
+                            }
+                            customOverlaysList.add(getOverlayItemForFile(settings, asset.tag, file))
                         }
-                        customOverlaysList.add(getOverlayItemForFile(settings, asset.tag, file))
                     }
                 }
             }
@@ -112,15 +139,17 @@ object AssetUtil {
 
     fun getOverlayForCustomType(
         context: Context,
-        type: String,
+        typeArray: Array<String>?,
         overlays: List<CustomZapAsset>
     ): Pair<File, CustomZapAsset>? {
         val files = getAllOverlaysDownloaded(context)
-        overlays.forEach { asset ->
-            if (asset.type == type) {
-                files?.let { allFiles ->
-                    allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
-                        return Pair(file, asset)
+        typeArray?.forEach { type ->
+            overlays.forEach { asset ->
+                if (asset.type == type) {
+                    files?.let { allFiles ->
+                        allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
+                            return Pair(file, asset)
+                        }
                     }
                 }
             }
@@ -266,14 +295,14 @@ fun getFilterPackWithoutFolders(): DataSourceIdItemList<AbstractIdItem> {
     return filterList
 }
 
-fun getToolItemForKey(key : String) : ToolItem?{
+fun getToolItemForKey(key: String): ToolItem? {
     return when (key) {
         "text" ->
             ToolItem(
-            TextToolPanel.TOOL_ID,
-            "Text",
-            ImageSource.create(R.drawable.ic_text_icon)
-        )
+                TextToolPanel.TOOL_ID,
+                "Text",
+                ImageSource.create(R.drawable.ic_text_icon)
+            )
         "textDesign" ->
             ToolItem(
                 TextDesignToolPanel.TOOL_ID,
@@ -324,7 +353,7 @@ fun getToolsListCustomOverlayZap(listOfModules: Array<String>?): ArrayList<ToolI
     return if (listOfModules.isNullOrEmpty().not()) {
         val toolsArrays: ArrayList<ToolItem> = arrayListOf()
         listOfModules?.forEach {
-            getToolItemForKey(it)?.let { item -> toolsArrays.add(item)}
+            getToolItemForKey(it)?.let { item -> toolsArrays.add(item) }
         }
         toolsArrays
     } else if (ImglyConfigManager.openCoverTool) arrayListOf(
@@ -390,4 +419,14 @@ fun getToolsList(): ArrayList<ToolItem> {
             ImageSource.create(R.drawable.ic_draw_icon)
         ),
     )
+}
+
+fun mergeBitmap(bmp1: Bitmap, bmp2: Bitmap): Bitmap? {
+    val bmOverlay = Bitmap.createBitmap(bmp1.width, bmp1.height, bmp1.config)
+    val canvas = Canvas(bmOverlay)
+    canvas.drawBitmap(bmp1, Matrix(), null)
+    canvas.drawBitmap(bmp2, 0f, 0f, null)
+    bmp1.recycle()
+    bmp2.recycle()
+    return bmOverlay
 }

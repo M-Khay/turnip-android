@@ -35,6 +35,7 @@ import ly.img.android.pesdk.backend.layer.TextGlLayer
 import ly.img.android.pesdk.backend.model.EditorSDKResult
 import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
 import ly.img.android.pesdk.backend.model.config.MultiImageStickerAsset
+import ly.img.android.pesdk.backend.model.state.BrushSettings
 import ly.img.android.pesdk.backend.model.state.LoadSettings
 import ly.img.android.pesdk.backend.model.state.OverlaySettings
 import ly.img.android.pesdk.backend.model.state.PhotoEditorSaveSettings
@@ -101,6 +102,8 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
             it.setFontList(FontPackBasic.getFontPack())
         }.configure<PhotoEditorSaveSettings> {
             it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
+        }.configure<BrushSettings> {
+                it.brushSize = 0.01f
         }
         var listOfModules : Array<String>? = intent.getStringArrayExtra(ALLOWED_MODULE)
 

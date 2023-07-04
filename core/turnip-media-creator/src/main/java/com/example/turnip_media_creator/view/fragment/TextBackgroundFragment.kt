@@ -158,6 +158,7 @@ class TextButtonViewHolder(val view: View, val onSelected: (Int) -> Unit) : Recy
         val iv = view.findViewById<ImageView>(R.id.image)
         Glide.with(context)
             .load(asset.second)
+            .transform(CircleCrop())
             .into(iv)
 
         view.setOnClickListener {

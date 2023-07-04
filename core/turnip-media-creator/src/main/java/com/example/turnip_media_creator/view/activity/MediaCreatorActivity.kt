@@ -159,24 +159,26 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         val settings = PhotoEditorSettingsList(true)
             .configure<UiConfigText> {
 
-            it.setFontList(getFonts())
-        }.configure<PhotoEditorSaveSettings> {
-            it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
-        }.configure<UiConfigMainMenu> {
-            it.setToolList(getToolsList())
-        }.configure<UiConfigAspect> {
-        // This ensures that the transform tool is always presented first
-        // before being able to use other features of the editor.
-        //it.forceCropMode = UiConfigAspect.ForceCrop.SHOW_TOOL_NEVER;
-            it.aspectList.clear()
-            it.aspectList.add(
-                    CropAspectItem("imgly_crop_3_4","Standard")
-            )
-    }.configure<TransformSettings> {
-            // The backend automatically forces one of the specified crop ratios
-            // that best matches the input photo. However, you can also force a specific crop ratio.
-            it.setForceCrop("imgly_crop_3_4", "my_crop_3_4")
+                it.setFontList(getFonts())
+            }.configure<PhotoEditorSaveSettings> {
+                it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
+            }.configure<UiConfigMainMenu> {
+                it.setToolList(getToolsList())
+            }.configure<UiConfigAspect> {
+                // This ensures that the transform tool is always presented first
+                // before being able to use other features of the editor.
+                //it.forceCropMode = UiConfigAspect.ForceCrop.SHOW_TOOL_NEVER;
+                it.aspectList.clear()
+                it.aspectList.add(
+                    CropAspectItem("imgly_crop_3_4", "Standard")
+                )
+            }.configure<TransformSettings> {
+                // The backend automatically forces one of the specified crop ratios
+                // that best matches the input photo. However, you can also force a specific crop ratio.
+                it.setForceCrop("imgly_crop_3_4", "my_crop_3_4")
 
+            }.configure<BrushSettings> {
+                it.brushSize = 0.01f
             }
 
         selectedImageUri?.let { uri ->
@@ -186,7 +188,12 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         }
         if (imageInputOverlay != null) {
             settings.configure<OverlaySettings> {
-                it.overlayAsset = OverlayAsset(imageInputOverlay!!.first.tag,ImageSource.create(imageInputOverlay!!.second),BlendMode.NORMAL,1f)
+                it.overlayAsset = OverlayAsset(
+                    imageInputOverlay!!.first.tag,
+                    ImageSource.create(imageInputOverlay!!.second),
+                    BlendMode.NORMAL,
+                    1f
+                )
                 it.intensity = 1f
             }
         }
@@ -194,16 +201,18 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         cProperty = coverProperty
         iInput = imageInput
         overlaysConfigured = overlaysToShow
-        MediaCreatorEventLogger(baseContext).trackOpenEditor(coverProperty,imageInput,
+        MediaCreatorEventLogger(baseContext).trackOpenEditor(
+            coverProperty, imageInput,
             coverId = (imageInputOverlay?.first ?: selectedOverlay)?._id ?: "",
             coverType = (imageInputOverlay?.first ?: selectedOverlay)?.type ?: "",
-            anonymous = (imageInputOverlay?.first ?: selectedOverlay)?.attributes?.get("anonymous")?.toString() ?: "false"
+            anonymous = (imageInputOverlay?.first ?: selectedOverlay)?.attributes?.get("anonymous")
+                ?.toString() ?: "false"
         )
 
         if (overlaysToShow == null) {
             configureZapOverlays(settings)
         } else {
-            configureSelectedOverlays(settings,overlaysToShow)
+            configureSelectedOverlays(settings, overlaysToShow)
         }
         configureStickers(settings)
         TextGlLayer.ALLOW_SYSTEM_EMOJI = true
@@ -533,9 +542,10 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         imageInputOverlay = null
         asset?.let {
             if (asset.first.imageRequired == true) {
-                mBinding.fragmentViewPager.currentItem = 1
+                val cameraFragmentIndex : Int = mAdapter!!.getCameraFragmentIndex()
+                mBinding.fragmentViewPager.currentItem = cameraFragmentIndex
                 imageInputOverlay = asset
-                (mAdapter!!.getFragmentAt(1) as CameraCaptureFragment).onCoverSelected(asset)
+                (mAdapter!!.getFragmentAt(cameraFragmentIndex) as? CameraCaptureFragment)?.onCoverSelected(asset)
             } else {
                 selectedOverlay = it.first
                 onImageSelected(it.second.toUri(), coverProperty,imageInput,overlaysToShow)
@@ -556,6 +566,10 @@ class MediaSelectTabAdapter(activity: FragmentActivity, val list: List<Fragment>
 
     override fun createFragment(position: Int): Fragment {
         return list[position]
+    }
+
+    fun getCameraFragmentIndex(): Int {
+        return list.indexOfFirst { it is CameraCaptureFragment }
     }
 
 }

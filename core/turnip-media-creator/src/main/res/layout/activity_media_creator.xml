@@ -12,36 +12,44 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="240dp"
-            android:layout_height="wrap_content"
-            android:layout_margin="10dp"
-            android:layout_marginBottom="@dimen/twenty_four_dp"
-            android:elevation="@dimen/four_dp"
-            app:cardCornerRadius="20dp"
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="108dp"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
+            android:gravity="bottom|center_horizontal"
+            android:elevation="@dimen/four_dp"
+            android:background="@drawable/layout_bottom_shadow">
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="20dp"
             app:strokeColor="@color/colorPrimaryDark"
-            app:strokeWidth="2dp">
+            app:strokeWidth="2dp"
+            android:layout_marginBottom="@dimen/twenty_four_dp">
 
             <com.google.android.material.tabs.TabLayout
                 android:id="@+id/tab_layout"
-                android:layout_width="match_parent"
-                android:layout_gravity="center"
+                android:layout_width="wrap_content"
                 android:layout_height="@dimen/forty_dp"
+                android:background="@color/colorPrimaryDark"
+                android:paddingStart="@dimen/zero_dp"
+                android:paddingTop="@dimen/four_dp"
+                android:paddingEnd="@dimen/zero_dp"
+                android:paddingBottom="@dimen/four_dp"
                 app:tabGravity="fill"
-                app:tabIndicatorGravity="stretch"
                 app:tabIndicator="@drawable/background_rounded_corner_white_20dp"
                 app:tabIndicatorColor="@color/white"
-                app:tabInlineLabel="true"
-                android:layout_marginTop="@dimen/four_dp"
-                android:layout_marginBottom="@dimen/four_dp"
-                app:tabMode="fixed"
+                app:tabIndicatorGravity="stretch"
+                app:tabMaxWidth="80dp"
+                app:tabMinWidth="80dp"
+                app:tabPadding="@dimen/zero_dp"
                 app:tabSelectedTextColor="@color/colorPrimaryDark"
                 app:tabTextAppearance="@style/Rubik14spTabItem"
                 app:tabTextColor="@color/grey_med"/>
         </com.google.android.material.card.MaterialCardView>
+
+        </LinearLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

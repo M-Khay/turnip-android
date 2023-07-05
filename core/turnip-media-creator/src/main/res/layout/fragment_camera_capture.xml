@@ -121,7 +121,7 @@
                 android:id="@+id/camera_capture_button"
                 android:layout_width="60dp"
                 android:layout_height="60dp"
-                android:layout_marginTop="@dimen/forty_dp"
+                android:layout_marginTop="@dimen/thirty_two_dp"
                 android:background="@drawable/camera_icon"
                 android:elevation="2dp"
                 app:layout_constraintLeft_toLeftOf="parent"

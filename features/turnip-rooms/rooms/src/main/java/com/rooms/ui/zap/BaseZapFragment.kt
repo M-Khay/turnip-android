@@ -196,7 +196,7 @@ open class BaseZapFragment : BaseNavFragment() {
         allowedModules: Array<String>? = null
     ) {
         launchMediaParams = Pair(userZapping,allowedZapBackCoverTypes)
-        if (isMediaPermissionGranted()) {
+        if (true || isMediaPermissionGranted()) {
             launchMediaParams = null
             if (isAdded) {
                 logAddZapClick()

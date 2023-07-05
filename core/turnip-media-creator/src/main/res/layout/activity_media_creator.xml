@@ -28,15 +28,19 @@
             <com.google.android.material.tabs.TabLayout
                 android:id="@+id/tab_layout"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_height="@dimen/forty_dp"
                 app:tabGravity="fill"
-                app:tabIndicatorColor="@color/white"
                 app:tabIndicatorGravity="stretch"
+                app:tabIndicator="@drawable/background_rounded_corner_white_20dp"
+                app:tabIndicatorColor="@color/white"
                 app:tabInlineLabel="true"
+                android:layout_marginTop="@dimen/four_dp"
+                android:layout_marginBottom="@dimen/four_dp"
                 app:tabMode="fixed"
                 app:tabSelectedTextColor="@color/colorPrimaryDark"
                 app:tabTextAppearance="@style/Rubik14spTabItem"
-                app:tabTextColor="@color/grey_med" />
+                app:tabTextColor="@color/grey_med"/>
         </com.google.android.material.card.MaterialCardView>
 
     </androidx.constraintlayout.widget.ConstraintLayout>

@@ -40,14 +40,16 @@
                     android:id="@+id/rotate_camera"
                     android:layout_width="@dimen/forty_dp"
                     android:layout_height="@dimen/forty_dp"
-                    android:background="@drawable/ic_camera_rotate" />
+                    android:background="@drawable/ic_camera_rotate"
+                    android:padding="@dimen/four_dp"/>
 
                 <ImageView
                     android:id="@+id/flash_icon"
                     android:layout_width="@dimen/forty_dp"
                     android:layout_height="@dimen/forty_dp"
-                    android:layout_marginTop="@dimen/twenty_eight_dp"
-                    android:background="@drawable/flash_mode_selector" />
+                    android:layout_marginTop="@dimen/twenty_four_dp"
+                    android:background="@drawable/flash_mode_selector"
+                    android:padding="@dimen/four_dp"/>
             </LinearLayout>
 
 

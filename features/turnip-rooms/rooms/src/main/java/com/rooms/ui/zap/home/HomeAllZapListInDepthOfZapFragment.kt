@@ -164,7 +164,8 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
 //            selectedZapId = data._id
             selectedZap = data
             launchZapMediaCreator(
-                data.userUsername
+                data.userUsername,
+                data.userProfilePic
             )
         }
 

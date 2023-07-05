@@ -16,6 +16,7 @@ class MediaCreatorAPIImpl : MediaCreatorAPI {
         overlays: List<CustomZapAsset>,
         context: Activity,
         zappingUserName: String?,
+        zappingUserImage: String?,
         allowedZapCovers: Array<String>?,
         subType: String?,
         sourceZapId: String?,
@@ -25,7 +26,10 @@ class MediaCreatorAPIImpl : MediaCreatorAPI {
     ) {
         val intent = if (allowedZapCovers.isNullOrEmpty()) Intent(context,MediaCreatorActivity::class.java) else Intent(context,CustomOverlayZapActivity::class.java)
         zappingUserName?.let {
-            intent.putExtra(ZAPPING_USER, it)
+            intent.putExtra(ZAPPING_USER_NAME, it)
+        }
+        zappingUserImage?.let {
+            intent.putExtra(ZAPPING_USER_IMAGE, it)
         }
         allowedZapCovers?.let {
             intent.putExtra(OVERLAY_FILTERS,it)

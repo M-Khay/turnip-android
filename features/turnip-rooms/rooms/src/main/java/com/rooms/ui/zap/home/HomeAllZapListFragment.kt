@@ -337,7 +337,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         createZapFAB.setOnClickListener {
             if (AuthUtils.isUserLoggedIn()) {
                 ZapEventTrackerHelper(context).trackCreateNewZap(getFeedType().feedType)
-                launchZapMediaCreator(null)
+                launchZapMediaCreator(null,null)
             } else {
                 initiateLogin(false)
             }
@@ -774,7 +774,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 zapEventTrackerHelper?.trackAddZapBack(data, feedtype.feedType, position,xPosition,chainLength)
                 selectedZapId = data._id
                 launchZapMediaCreator(
-                    data.userUsername
+                    data.userUsername,
+                    data.userProfilePic
                 )
             } else {
                 initiateLogin(false)

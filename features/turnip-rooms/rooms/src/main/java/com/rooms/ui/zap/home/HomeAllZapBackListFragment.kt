@@ -286,7 +286,8 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
             zapEventTrackerHelper?.trackAddZapBack(data, feedType = getFeedType(), position,xPosition,chainLength)
             selectedZapId = data._id
             launchZapMediaCreator(
-                data.userUsername
+                data.userUsername,
+                data.userProfilePic
             )
         }
 

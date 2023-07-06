@@ -8,6 +8,7 @@ import android.media.*
 import android.net.Uri
 import android.os.*
 import android.util.Log
+import android.view.View
 import android.widget.Toast
 import androidx.camera.core.ImageCapture.*
 import androidx.core.net.toUri
@@ -86,10 +87,18 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         val tabOptions = getTabOptions()
         mAdapter = MediaSelectTabAdapter(this, tabOptions.second)
         mBinding.fragmentViewPager.adapter = mAdapter
-        mBinding.fragmentViewPager.isUserInputEnabled = false
+        //mBinding.fragmentViewPager.isUserInputEnabled = false
         TabLayoutMediator(mBinding.tabLayout, mBinding.fragmentViewPager) { tab, position ->
             tab.text = tabOptions.first[position]
         }.attach()
+
+        mBinding.cancelImagePreview.setOnClickListener {
+            imageInputOverlay = null
+            mBinding.tabsContainerLayout.visibility = View.VISIBLE
+            mBinding.cancelImagePreview.visibility = View.GONE
+            val cameraFragmentIndex : Int = mAdapter!!.getCameraFragmentIndex()
+            (mAdapter!!.getFragmentAt(cameraFragmentIndex) as? CameraCaptureFragment)?.onCoverSelected(null)
+        }
 
 //        mBinding.fragmentViewPager.post {
 //            mBinding.fragmentViewPager.setCurrentItem(getDefaultTabIndex(), true)
@@ -532,7 +541,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         //parent_container.visibility = View.VISIBLE
     }
 
-
     fun onOverlayForTextSelected(
         asset: Pair<CustomZapAsset, File>?,
         coverProperty: String,
@@ -545,6 +553,8 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 val cameraFragmentIndex : Int = mAdapter!!.getCameraFragmentIndex()
                 mBinding.fragmentViewPager.currentItem = cameraFragmentIndex
                 imageInputOverlay = asset
+                mBinding.cancelImagePreview.visibility = View.VISIBLE
+                mBinding.tabsContainerLayout.visibility = View.GONE
                 (mAdapter!!.getFragmentAt(cameraFragmentIndex) as? CameraCaptureFragment)?.onCoverSelected(asset)
             } else {
                 selectedOverlay = it.first

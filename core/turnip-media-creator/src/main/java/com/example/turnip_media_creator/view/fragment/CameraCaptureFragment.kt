@@ -41,6 +41,8 @@ import com.example.turnip_media_creator.view.imagesearch.ImageSearchBottomsheetF
 import com.turnipstyle.UiUtil
 import com.turnipstyle.util.RandomUtils.clickWithDebounce
 import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.permission.util.PermissionsUtil
+import gg.turnip.streamer.utils.PermissionHelper
 import java.io.*
 import java.lang.Long
 import java.nio.ByteBuffer
@@ -188,17 +190,17 @@ class CameraCaptureFragment : Fragment() {
         } else {
             mBinding.textureView.surfaceTextureListener = textureListener
         }
+        mBinding.cameraCaptureButton.setBackgroundResource(R.drawable.camera_icon)
 
+    }
 
+    private fun updateSelectedCoverView() {
         if (overlaySelected == null) {
             mBinding.coverSelected.visibility = View.GONE
         } else {
             mBinding.coverSelected.visibility = View.VISIBLE
             Glide.with(requireContext()).load(overlaySelected!!.second).into(mBinding.coverSelected)
-
         }
-        mBinding.cameraCaptureButton.setBackgroundResource(R.drawable.camera_icon)
-
     }
 
     companion object {
@@ -502,22 +504,19 @@ class CameraCaptureFragment : Fragment() {
                 cameraId = id
             }
 
+            var permissionsGranted = true;
+            PermissionsUtil.getCameraStoragePermissions().forEach {
+                    permissionsGranted = permissionsGranted && ActivityCompat.checkSelfPermission(
+                        requireContext(),
+                        it) == PackageManager.PERMISSION_GRANTED
+            }
 
             // Add permission for camera and let user grant the permission
-            if (ActivityCompat.checkSelfPermission(
-                    requireContext(),
-                    Manifest.permission.CAMERA
-                ) != PackageManager.PERMISSION_GRANTED || ActivityCompat.checkSelfPermission(
-                    requireContext(),
-                    Manifest.permission.WRITE_EXTERNAL_STORAGE
-                ) != PackageManager.PERMISSION_GRANTED
+            if (permissionsGranted.not()
             ) {
                 ActivityCompat.requestPermissions(
                     requireActivity(),
-                    arrayOf(
-                        Manifest.permission.CAMERA,
-                        Manifest.permission.WRITE_EXTERNAL_STORAGE
-                    ),
+                    PermissionsUtil.getCameraStoragePermissions().toTypedArray(),
                     REQUEST_CAMERA_PERMISSION
                 )
                 return
@@ -631,8 +630,9 @@ class CameraCaptureFragment : Fragment() {
         }
     }
 
-    fun onCoverSelected(asset: Pair<CustomZapAsset, File>) {
+    fun onCoverSelected(asset: Pair<CustomZapAsset, File>?) {
         overlaySelected = asset
+        updateSelectedCoverView()
     }
 
     class CompareSizesByArea : Comparator<Size> {

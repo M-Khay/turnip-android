@@ -77,7 +77,10 @@
         app:layout_constraintTop_toBottomOf="@id/preview_image_view"
         android:layout_marginTop="@dimen/twenty_four_dp"
         android:layout_marginStart="@dimen/sixteen_dp"
-        android:layout_marginEnd="@dimen/sixteen_dp" />
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:elevation="@dimen/sixteen_dp">
+        <requestFocus/>
+    </androidx.recyclerview.widget.RecyclerView>
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

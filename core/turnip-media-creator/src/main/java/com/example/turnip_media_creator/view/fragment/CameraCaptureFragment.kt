@@ -568,11 +568,16 @@ class CameraCaptureFragment : Fragment() {
             val imageId: kotlin.Long = cursor.getLong(columnIndexID)
             val imageURI = Uri.withAppendedPath(uriExternal, "" + imageId)
 
+            val radius = UiUtil.dpToPx(16f,requireContext())
             Glide.with(requireContext())
                 .load(imageURI)
-                .transform(CenterCrop(), RoundedCorners(12))
+                .transform(CenterCrop(), RoundedCorners(radius))
                 .into(mBinding.galleryIcon)
 
+            Glide.with(requireContext())
+                .load(R.drawable.white_boundary_rectangle)
+                .transform(RoundedCorners(radius))
+                .into(mBinding.galleryStroke)
         }
 
         cursor.close()

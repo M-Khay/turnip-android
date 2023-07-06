@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <!--   <corners android:radius="@dimen/eight_dp" />-->
+            <stroke android:width  ="@dimen/two_dp" android:color="@color/turnipWhite" />
+        </shape>
+    </item>
+</selector>

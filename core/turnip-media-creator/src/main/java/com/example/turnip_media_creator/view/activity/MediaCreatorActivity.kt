@@ -87,8 +87,8 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         val tabOptions = getTabOptions()
         mAdapter = MediaSelectTabAdapter(this, tabOptions.second)
         mBinding.fragmentViewPager.adapter = mAdapter
-        //mBinding.fragmentViewPager.isUserInputEnabled = false
-        TabLayoutMediator(mBinding.tabLayout, mBinding.fragmentViewPager) { tab, position ->
+
+        TabLayoutMediator(mBinding.tabLayout, mBinding.fragmentViewPager, true,false) { tab, position ->
             tab.text = tabOptions.first[position]
         }.attach()
 

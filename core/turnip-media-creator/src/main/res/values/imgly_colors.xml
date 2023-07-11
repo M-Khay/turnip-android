@@ -80,11 +80,11 @@
 
     <!-- Dark theme colors -->
     <color name="imgly_transparent_color">#00000000</color>
-    <color name="imgly_background_color">#17202A</color>
+    <color name="imgly_background_color">#11151A</color>
     <color name="imgly_camera_header_background_color">#27000000</color>
     <color name="imgly_camera_footer_background_color">#11151A</color>
     <color name="imgly_actionBar_background_color">#11151A</color>
-    <color name="imgly_optionToolBar_background_color">#17202A</color>
+    <color name="imgly_optionToolBar_background_color">#11151A</color>
 
 
     <color name="imgly_highlight_color">#FF1B77FF</color>

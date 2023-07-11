@@ -343,7 +343,7 @@ fun getToolItemForKey(key: String): ToolItem? {
             ToolItem(
                 AddFromGalleryPanel.initAndGetToolId(),
                 "Gallery",
-                ImageSource.create(R.drawable.gallary_tool)
+                ImageSource.create(R.drawable.ic_gallary_tool)
             )
         else -> null
     }
@@ -406,7 +406,7 @@ fun getToolsList(): ArrayList<ToolItem> {
         ToolItem(
             AddFromGalleryPanel.initAndGetToolId(),
             "Gallery",
-            ImageSource.create(R.drawable.gallary_tool)
+            ImageSource.create(R.drawable.ic_gallary_tool)
         ),
         ToolItem(
             TransformToolPanel.TOOL_ID,

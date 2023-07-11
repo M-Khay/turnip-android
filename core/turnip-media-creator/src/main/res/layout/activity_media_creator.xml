@@ -5,12 +5,16 @@
         xmlns:app="http://schemas.android.com/apk/res-auto"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/turnipBlackBackground">
+        android:background="@color/turnipBlackBackground"
+        android:animateLayoutChanges="false"
+        >
 
         <androidx.viewpager2.widget.ViewPager2
             android:id="@+id/fragment_view_pager"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"/>
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:animateLayoutChanges="false"/>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -24,7 +28,7 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="20dp"
+            app:cardCornerRadius="@dimen/forty_dp"
             app:strokeColor="@color/colorPrimaryDark"
             app:strokeWidth="2dp"
             android:layout_marginBottom="@dimen/twenty_four_dp">
@@ -34,17 +38,17 @@
                 android:layout_width="wrap_content"
                 android:layout_height="@dimen/forty_dp"
                 android:background="@color/colorPrimaryDark"
-                android:paddingStart="@dimen/zero_dp"
                 android:paddingTop="@dimen/four_dp"
-                android:paddingEnd="@dimen/zero_dp"
                 android:paddingBottom="@dimen/four_dp"
                 app:tabGravity="fill"
-                app:tabIndicator="@drawable/background_rounded_corner_white_20dp"
+                app:tabIndicator="@drawable/background_rounded_corner_white_40dp"
                 app:tabIndicatorColor="@color/white"
                 app:tabIndicatorGravity="stretch"
                 app:tabMaxWidth="80dp"
                 app:tabMinWidth="80dp"
+                app:tabIndicatorFullWidth="true"
                 app:tabPadding="@dimen/zero_dp"
+                android:layout_gravity="center"
                 app:tabSelectedTextColor="@color/colorPrimaryDark"
                 app:tabTextAppearance="@style/Rubik14spTabItem"
                 app:tabTextColor="@color/grey_med"/>

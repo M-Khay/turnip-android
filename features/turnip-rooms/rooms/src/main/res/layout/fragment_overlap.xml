@@ -100,6 +100,7 @@
                 android:orientation="horizontal"
                 app:layout_constraintTop_toTopOf="@id/date"
                 app:layout_constraintStart_toEndOf="@id/date"
+                app:layout_constraintBottom_toBottomOf="@id/date"
                 android:layout_marginStart="@dimen/four_dp"
                 android:visibility="gone">
                 <TextView

@@ -10,7 +10,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/selector_bg_gray_black_accent_16dp"
+        android:background="@drawable/selector_bg_white_gray_black_16dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
@@ -24,6 +24,7 @@
             android:paddingEnd="@dimen/eight_dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            android:textColor="@drawable/selector_text_color_turnip_main_black_and_white"/>
     </LinearLayout>
 </LinearLayout>

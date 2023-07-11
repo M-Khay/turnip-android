@@ -147,7 +147,8 @@ class TurnipParentZapView @JvmOverloads constructor(
             binding.subtextContainer.visibility = VISIBLE
             binding.subText.text = zapDetails.subText
         } else {
-            binding.subText.visibility = GONE
+            binding.subtextContainer.visibility = GONE
+            binding.subText.text = null
         }
 
         try {

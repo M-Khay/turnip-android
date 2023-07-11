@@ -3,6 +3,7 @@ package com.example.turnip_media_creator.view.fragment
 import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
@@ -128,6 +129,7 @@ class CoverBackgroundFragment : Fragment() {
                 }
             })
         mBinding.textBgSelectionRv.adapter = mAdapter
+
     }
 
     private fun onCoverBackgroundSelected(data: Pair<CustomZapAsset, File>) {
@@ -138,6 +140,8 @@ class CoverBackgroundFragment : Fragment() {
             null
         )
     }
+
+
 }
 
 class CoverSelectionAdapter(

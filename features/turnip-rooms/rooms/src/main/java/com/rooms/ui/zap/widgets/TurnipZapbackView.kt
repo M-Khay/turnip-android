@@ -580,7 +580,7 @@ class TurnipZapbackView @JvmOverloads constructor(
 
                         }
 //                        fetchZapBackCounts(zapBackDetails)
-                        if (zapBackDetails?.viewable?.not() ?: true) {
+                        if (zapBackDetails?.viewable?.not()) {
                             Glide.with(mContext).load(zapBackDetails.fileUrl)
                                 .transform(
                                     BlurTransformation(40),
@@ -782,6 +782,15 @@ class TurnipZapbackView @JvmOverloads constructor(
                             .transform(RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS))
                             .into(layout.ImageZapBackView)
                     }
+                    val subtext = zapBackDetails.parents!![finalPosition].subText;
+
+                    if (subtext.isNullOrEmpty().not()) {
+                        layout.subtext_container.visibility = VISIBLE
+                        layout.sub_text.text = subtext
+                    } else {
+                        layout.sub_text.visibility = GONE
+                    }
+
                     ClubCommonUtil.setZapDisplayNameZapBack(
                         zapBackDetails.parents!![finalPosition],
                         mContext,

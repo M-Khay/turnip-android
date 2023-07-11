@@ -4,6 +4,7 @@
         <shape android:shape="rectangle">
             <!--   <corners android:radius="@dimen/eight_dp" />-->
             <stroke android:width  ="@dimen/two_dp" android:color="@color/turnipWhite" />
+            <corners android:radius="@dimen/sixteen_dp" />
         </shape>
     </item>
 </selector>

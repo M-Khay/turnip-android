@@ -128,14 +128,25 @@
 
 
             <ImageView
-                android:id="@+id/gallery_icon"
-                android:layout_width="@dimen/forty_dp"
-                android:layout_height="@dimen/forty_dp"
-                android:layout_marginStart="@dimen/sixteen_dp"
-                android:elevation="@dimen/four_dp"
+                android:id="@+id/gallery_stroke"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
                 app:layout_constraintBottom_toBottomOf="@id/camera_capture_button"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="@id/camera_capture_button" />
+                app:layout_constraintTop_toTopOf="@id/camera_capture_button"
+                android:layout_marginStart="@dimen/sixteen_dp"
+                android:elevation="@dimen/two_dp"
+                />
+
+            <ImageView
+                android:id="@+id/gallery_icon"
+                android:layout_width="@dimen/forty_four_dp"
+                android:layout_height="@dimen/forty_four_dp"
+                android:elevation="@dimen/four_dp"
+                app:layout_constraintStart_toStartOf="@id/gallery_stroke"
+                app:layout_constraintEnd_toEndOf="@id/gallery_stroke"
+                app:layout_constraintTop_toTopOf="@id/gallery_stroke"
+                app:layout_constraintBottom_toBottomOf="@id/gallery_stroke"/>
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 

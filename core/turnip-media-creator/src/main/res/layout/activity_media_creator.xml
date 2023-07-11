@@ -5,39 +5,67 @@
         xmlns:app="http://schemas.android.com/apk/res-auto"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/turnipBlackBackground">
+        android:background="@color/turnipBlackBackground"
+        android:animateLayoutChanges="false"
+        >
 
         <androidx.viewpager2.widget.ViewPager2
             android:id="@+id/fragment_view_pager"
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:animateLayoutChanges="false"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="108dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:gravity="bottom|center_horizontal"
+            android:elevation="@dimen/four_dp"
+            android:background="@drawable/layout_bottom_shadow"
+            android:id="@+id/tabs_container_layout">
 
         <com.google.android.material.card.MaterialCardView
-            android:layout_width="240dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_margin="10dp"
-            android:layout_marginBottom="@dimen/twenty_four_dp"
-            android:elevation="@dimen/four_dp"
-            app:cardCornerRadius="20dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
+            app:cardCornerRadius="@dimen/forty_dp"
             app:strokeColor="@color/colorPrimaryDark"
-            app:strokeWidth="2dp">
+            app:strokeWidth="2dp"
+            android:layout_marginBottom="@dimen/twenty_four_dp">
 
             <com.google.android.material.tabs.TabLayout
                 android:id="@+id/tab_layout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/forty_dp"
+                android:background="@color/colorPrimaryDark"
+                android:paddingTop="@dimen/four_dp"
+                android:paddingBottom="@dimen/four_dp"
                 app:tabGravity="fill"
+                app:tabIndicator="@drawable/background_rounded_corner_white_40dp"
                 app:tabIndicatorColor="@color/white"
                 app:tabIndicatorGravity="stretch"
-                app:tabInlineLabel="true"
-                app:tabMode="fixed"
+                app:tabMaxWidth="80dp"
+                app:tabMinWidth="80dp"
+                app:tabIndicatorFullWidth="true"
+                app:tabPadding="@dimen/zero_dp"
+                android:layout_gravity="center"
                 app:tabSelectedTextColor="@color/colorPrimaryDark"
                 app:tabTextAppearance="@style/Rubik14spTabItem"
-                app:tabTextColor="@color/grey_med" />
+                app:tabTextColor="@color/grey_med"/>
         </com.google.android.material.card.MaterialCardView>
+
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/cancel_image_preview"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            android:layout_width="@dimen/twenty_eight_dp"
+            android:layout_height="@dimen/twenty_eight_dp"
+            android:src="@drawable/ic_cancel"
+            android:visibility="gone"
+            android:layout_marginBottom="@dimen/sixteen_dp"
+            android:layout_marginStart="@dimen/sixteen_dp"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

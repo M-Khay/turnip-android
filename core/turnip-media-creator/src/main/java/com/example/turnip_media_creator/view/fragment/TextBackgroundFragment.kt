@@ -2,7 +2,9 @@ package com.example.turnip_media_creator.view.fragment
 
 import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
@@ -13,6 +15,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
@@ -57,11 +60,42 @@ class TextBackgroundFragment : Fragment() {
         mBinding.closeButton.setOnClickListener {
             requireActivity().finish()
         }
+        mBinding.textBgSelectionRv.addOnItemTouchListener(listener)
 
         Glide.with(requireContext()).load(AuthPrefsUtil.getPrimaryClubIcon()).transform(CircleCrop()).into(mBinding.zapperProfile)
         initOverlaySelection()
 
     }
+
+    val listener = object : RecyclerView.OnItemTouchListener {
+        var prevState = MotionEvent.ACTION_CANCEL
+        override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
+            val action = e.action
+
+            if (prevState == action) {
+                return false
+            }
+            prevState = action
+            when(action) {
+                MotionEvent.ACTION_DOWN -> {
+                    (activity as MediaCreatorActivity).mBinding.fragmentViewPager
+                        .isUserInputEnabled = false
+                }
+                    MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL -> {
+                        (activity as MediaCreatorActivity).mBinding.fragmentViewPager
+                        .isUserInputEnabled = true
+                    }
+                else -> {
+
+                }
+            }
+            return false
+        }
+
+        override fun onTouchEvent(rv: RecyclerView, e: MotionEvent) {}
+        override fun onRequestDisallowInterceptTouchEvent(disallowIntercept: Boolean) {}
+    }
+
 
     override fun onResume() {
         super.onResume()
@@ -114,7 +148,9 @@ class TextBackgroundFragment : Fragment() {
 
     private fun onTextBackgroundSelected(data: Pair<CustomZapAsset, File>) {
         selectedOverlay = data
-        Glide.with(requireContext()).load(data.second).into(mBinding.previewImageView)
+        Glide.with(requireContext()).load(data.second)
+            .transform(RoundedCorners(UiUtil.dpToPx(16f,requireContext())))
+            .into(mBinding.previewImageView)
     }
 }
 

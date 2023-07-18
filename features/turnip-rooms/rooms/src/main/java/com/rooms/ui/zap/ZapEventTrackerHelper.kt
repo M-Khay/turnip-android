@@ -48,11 +48,11 @@ class ZapEventTrackerHelper(context: Context?) {
         time?.let {
             addPropertyValues("upload_duration",((System.currentTimeMillis() - it).toDouble() / 1000).roundToInt().toString())
         }
-        addPropertyValues("parent_zap_id",parentZapId ?: "null")
-        addPropertyValues("cover_id",coverId ?: "null")
-        addPropertyValues("cover_type",coverType ?: "null")
-        addPropertyValues("attributes",attributes ?: "null")
-        addPropertyValues("source_cta_sub_type",sourceCtaSubType ?: "null")
+        addPropertyValues("parent_zap_id",parentZapId ?: "")
+        addPropertyValues("cover_id",coverId ?: "")
+        addPropertyValues("cover_type",coverType ?: "")
+        addPropertyValues("attributes",attributes ?: "")
+        addPropertyValues("source_cta_sub_type",sourceCtaSubType ?: "")
 
         val eventName = Analytics.TRACK_POST_NEW_ZAP
         mContext?.let {
@@ -159,11 +159,11 @@ class ZapEventTrackerHelper(context: Context?) {
     ) {
         val eventName = Analytics.TRACK_CLICK_POST_ZAP
         addTimeElapsedProperty(second)
-        addPropertyValues("parent_zap_id",parentZapId ?: "null")
-        addPropertyValues("cover_id",coverId ?: "null")
-        addPropertyValues("cover_type",coverType ?: "null")
-        addPropertyValues("attributes",attributes ?: "null")
-        addPropertyValues("source_cta_sub_type",sourceCtaSubType ?: "null")
+        addPropertyValues("parent_zap_id",parentZapId ?: "")
+        addPropertyValues("cover_id",coverId ?: "")
+        addPropertyValues("cover_type",coverType ?: "")
+        addPropertyValues("attributes",attributes ?: "")
+        addPropertyValues("source_cta_sub_type",sourceCtaSubType ?: "")
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }

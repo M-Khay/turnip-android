@@ -41,6 +41,7 @@ import com.example.turnip_media_creator.view.activity.ZAPPING_USER_IMAGE
 import com.example.turnip_media_creator.view.activity.ZAPPING_USER_NAME
 import com.example.turnip_media_creator.view.imagesearch.ImageSearchBottomsheetFragment
 import com.turnipstyle.UiUtil
+import com.turnipstyle.util.RandomUtils.clickWithDebounce
 import gg.turnip.auth.util.AuthPrefsUtil
 import java.io.*
 import java.lang.Long
@@ -103,7 +104,7 @@ class CameraCaptureFragment : Fragment() {
             requireActivity().finish()
         }
 
-        mBinding.cameraCaptureButton.setOnClickListener {
+        mBinding.cameraCaptureButton.clickWithDebounce {
             Log.d(MediaCreatorActivity.TAG, "initView: ")
             mBinding.cameraCaptureButton.setBackgroundResource(R.drawable.imgly_button_shutter_animation_frame_00005)
             takePicture()
@@ -139,11 +140,8 @@ class CameraCaptureFragment : Fragment() {
 
         }
 
-        mBinding.galleryIcon.setOnClickListener {
-            MediaCreatorEventLogger(requireContext()).trackClickEvent(
-                page_type,
-                AnalyticsEvents.TRACK_CLICK_GALLERY
-            )
+        mBinding.galleryIcon.clickWithDebounce {
+            MediaCreatorEventLogger(requireContext()).trackClickEvent(page_type,AnalyticsEvents.TRACK_CLICK_GALLERY)
             imagePickerLauncher?.launch(
                 ImagePickerConfig {
                     theme = R.style.ImageSelectorTheme
@@ -240,8 +238,13 @@ class CameraCaptureFragment : Fragment() {
             mBinding.textureView.surfaceTextureListener = textureListener
         }
 
-        overlaySelected?.let {
-            Glide.with(requireContext()).load(it.second).into(mBinding.coverSelected)
+
+        if (overlaySelected == null) {
+            mBinding.coverSelected.visibility = View.GONE
+        } else {
+            mBinding.coverSelected.visibility = View.VISIBLE
+            Glide.with(requireContext()).load(overlaySelected!!.second).into(mBinding.coverSelected)
+
         }
         mBinding.cameraCaptureButton.setBackgroundResource(R.drawable.camera_icon)
         setupYouAreZappingView()
@@ -267,9 +270,9 @@ class CameraCaptureFragment : Fragment() {
     private fun initImagePicker() {
         imagePickerLauncher = registerImagePicker {
             if (it.isNotEmpty()) {
-                (requireActivity() as MediaCreatorActivity).onImageSelected(
+                (requireActivity() as MediaCreatorActivity).onCameraImageSelected(
                     it[0].uri,
-                    "null",
+                    "",
                     "gallery",
                     null
                 )
@@ -416,9 +419,9 @@ class CameraCaptureFragment : Fragment() {
                     val bytes = ByteArray(buffer.capacity())
                     buffer.get(bytes)
                     save(bytes)
-                    (requireActivity() as MediaCreatorActivity).onImageSelected(
+                    (requireActivity() as MediaCreatorActivity).onCameraImageSelected(
                         file!!.toUri(),
-                        "null",
+                        "",
                         "camera",
                         null
                     )

@@ -123,9 +123,9 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
             it.source = uri
         }
 
-        MediaCreatorEventLogger(baseContext).trackOpenEditor("image_based_cover","null",
-            coverId = ( selectedOverlay)?._id ?: "null",
-            coverType = (selectedOverlay)?.type ?: "null",
+        MediaCreatorEventLogger(baseContext).trackOpenEditor("image_based_cover","",
+            coverId = ( selectedOverlay)?._id ?: "",
+            coverType = (selectedOverlay)?.type ?: "",
             anonymous = (selectedOverlay)?.attributes?.get("anonymous")?.toString() ?: "false"
         )
 

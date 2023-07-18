@@ -82,7 +82,7 @@ object AssetUtil {
         val customOverlaysList = mutableListOf<OverlayItem>()
         val files = getAllOverlaysDownloaded(context);
         overlays.forEach { asset ->
-            if ((includeTextCovers == true || asset.textCover != true) && (!onlyImageCovers || asset.imageRequired == true)) {
+            if ((includeTextCovers == true || asset.textCover != true) && ((onlyImageCovers && asset.imageRequired == true) || (onlyImageCovers.not() && asset.imageRequired != true))) {
                 files?.let { allFiles ->
                     allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
                         customOverlaysList.add(getOverlayItemForFile(settings, asset.tag, file))

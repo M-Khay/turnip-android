@@ -9,7 +9,8 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/turnipGreyNewDarkest">
+        android:background="@color/turnipGreyNewDarkest"
+        android:animateLayoutChanges="true">
 
         <ImageView
             android:id="@+id/logo_header"
@@ -65,6 +66,46 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/logo_header" />
+
+        <LinearLayout
+            android:id="@+id/new_zaps_notification"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/rvZaps"
+            android:layout_marginTop="@dimen/eight_dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="@dimen/eight_dp"
+            android:paddingEnd="@dimen/eight_dp"
+            android:paddingTop="@dimen/four_dp"
+            android:paddingBottom="@dimen/four_dp"
+            android:background="@drawable/background_round_corner_accent_32dp"
+            android:visibility="gone">
+            
+            <ImageView
+                android:layout_width="@dimen/twenty_four_dp"
+                android:layout_height="@dimen/twenty_four_dp"
+                android:src="@drawable/up_arrow"/>
+
+            <RelativeLayout
+                android:id="@+id/zap_profiles"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:orientation="horizontal"
+                android:layout_marginStart="@dimen/four_dp"/>
+            
+            <TextView
+                android:text="@string/see_new_zaps"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/four_dp"
+                android:gravity="center"
+                style="@style/Rubik14spWhiteMedium"
+                android:paddingEnd="@dimen/eight_dp"/>
+            
+        </LinearLayout>
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/zap_container_view"

@@ -191,10 +191,14 @@ class CameraCaptureFragment : Fragment() {
             mBinding.textureView.surfaceTextureListener = textureListener
         }
         mBinding.cameraCaptureButton.setBackgroundResource(R.drawable.camera_icon)
+        updateSelectedCoverView()
 
     }
 
     private fun updateSelectedCoverView() {
+        if (this::mBinding.isInitialized.not()) {
+            return
+        }
         if (overlaySelected == null) {
             mBinding.coverSelected.visibility = View.GONE
         } else {

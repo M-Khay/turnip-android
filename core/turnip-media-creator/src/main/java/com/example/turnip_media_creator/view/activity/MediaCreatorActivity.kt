@@ -100,9 +100,9 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             (mAdapter!!.getFragmentAt(cameraFragmentIndex) as? CameraCaptureFragment)?.onCoverSelected(null)
         }
 
-//        mBinding.fragmentViewPager.post {
-//            mBinding.fragmentViewPager.setCurrentItem(getDefaultTabIndex(), true)
-//        }
+        mBinding.fragmentViewPager.post {
+            mBinding.fragmentViewPager.setCurrentItem(getDefaultTabIndex(), false)
+        }
     }
 
     private fun getDefaultTabIndex(): Int {
@@ -117,40 +117,48 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     private fun getTabOptions(): Pair<List<String>,List<Fragment>> {
         val tabNames = mutableListOf<String>()
         val tabFragments = mutableListOf<Fragment>()
+        tabNames.add("Covers")
+        tabFragments.add(CoverBackgroundFragment())
 
-        when(intent.getStringExtra(DEFAULT_TAB)) {
-            "covers" -> {
-                tabNames.add("Covers")
-                tabFragments.add(CoverBackgroundFragment())
+        tabNames.add("Camera")
+        tabFragments.add(CameraCaptureFragment())
 
-                tabNames.add("Camera")
-                tabFragments.add(CameraCaptureFragment())
+        tabNames.add("Text")
+        tabFragments.add(TextBackgroundFragment())
 
-                tabNames.add("Text")
-                tabFragments.add(TextBackgroundFragment())
-            }
-            "text" -> {
-                tabNames.add("Text")
-                tabFragments.add(TextBackgroundFragment())
-
-                tabNames.add("Covers")
-                tabFragments.add(CoverBackgroundFragment())
-
-                tabNames.add("Camera")
-                tabFragments.add(CameraCaptureFragment())
-            }
-
-            "camera" -> {
-                tabNames.add("Camera")
-                tabFragments.add(CameraCaptureFragment())
-
-                tabNames.add("Covers")
-                tabFragments.add(CoverBackgroundFragment())
-
-                tabNames.add("Text")
-                tabFragments.add(TextBackgroundFragment())
-            }
-        }
+//        when(intent.getStringExtra(DEFAULT_TAB)) {
+//            "covers" -> {
+//                tabNames.add("Covers")
+//                tabFragments.add(CoverBackgroundFragment())
+//
+//                tabNames.add("Camera")
+//                tabFragments.add(CameraCaptureFragment())
+//
+//                tabNames.add("Text")
+//                tabFragments.add(TextBackgroundFragment())
+//            }
+//            "text" -> {
+//                tabNames.add("Text")
+//                tabFragments.add(TextBackgroundFragment())
+//
+//                tabNames.add("Covers")
+//                tabFragments.add(CoverBackgroundFragment())
+//
+//                tabNames.add("Camera")
+//                tabFragments.add(CameraCaptureFragment())
+//            }
+//
+//            "camera" -> {
+//                tabNames.add("Camera")
+//                tabFragments.add(CameraCaptureFragment())
+//
+//                tabNames.add("Covers")
+//                tabFragments.add(CoverBackgroundFragment())
+//
+//                tabNames.add("Text")
+//                tabFragments.add(TextBackgroundFragment())
+//            }
+//        }
         return Pair(tabNames,tabFragments)
     }
 
@@ -551,7 +559,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         asset?.let {
             if (asset.first.imageRequired == true) {
                 val cameraFragmentIndex : Int = mAdapter!!.getCameraFragmentIndex()
-                mBinding.fragmentViewPager.currentItem = cameraFragmentIndex
+                mBinding.fragmentViewPager.setCurrentItem(cameraFragmentIndex, false)
                 imageInputOverlay = asset
                 mBinding.cancelImagePreview.visibility = View.VISIBLE
                 mBinding.tabsContainerLayout.visibility = View.GONE

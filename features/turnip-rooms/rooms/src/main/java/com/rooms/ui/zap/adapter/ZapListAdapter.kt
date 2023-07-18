@@ -318,7 +318,7 @@ class ZapListAdapter(
     // Returns true if newly fetched zaplist is being shown to user, otherwise false.
     // Everytime we come to zaps home page we make api call but its not necessary that newly fetched zap list will be shown to user, for example
     // if the user goes inside some zaps to view zapbacks and come back to home page, older zap list will be shown.
-    fun setFreshZapList(zapList: MutableList<ZapDetails>, forceRefresh: Boolean = false): Boolean {
+    fun setFreshZapList(zapList: MutableList<ZapDetails>): Boolean {
         this.zapList.clear()
         this.zapList.addAll(zapList)
         notifyDataSetChanged()

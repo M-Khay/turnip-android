@@ -171,7 +171,7 @@ class AllZapBackListFragment : BaseZapFragment() {
                         allZapBackList.add(originalZapDetails)
                     }
 
-                    adapter?.setFreshZapList(allZapBackList, forceRefresh)
+                    adapter?.setFreshZapList(allZapBackList)
 
                 }
             }

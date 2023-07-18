@@ -65,4 +65,12 @@ class TurnipMQTTApiImpl(applicationContext: Context) : TurnipMqttAPI {
     override fun unSubscribeForRoomMetaData(roomId: String) {
         mqttManager.unSubscribeForRoomMetaData(roomId)
     }
+
+    override fun subscribeForNewZaps(profileId: String, callback: MqttCallback) {
+        mqttManager.subscribeForNewZaps(profileId, callback)
+    }
+
+    override fun unSubscribeForNewZaps(profileId: String) {
+        mqttManager.unSubscribeForNewZaps(profileId)
+    }
 }

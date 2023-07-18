@@ -5,7 +5,7 @@ import androidx.annotation.Nullable
 /**
  * Used as a wrapper for data that is exposed via a LiveData that represents an event.
  */
-class LiveEvent<out T>(private val content: T) {
+class LiveEvent<out T>(private var content: T) {
 
     var hasBeenHandled = false
         private set // Allow external read but not write

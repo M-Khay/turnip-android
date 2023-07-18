@@ -1,6 +1,7 @@
 package com.rooms.ui.zap.home
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -13,6 +14,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.RelativeLayout
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.core.os.bundleOf
@@ -51,6 +53,7 @@ import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
 import com.rooms.util.Analytics.TRACK_VIEW_EXPLORE_FEED
 import com.rooms.util.Analytics.TRACK_VIEW_FRIENDS_FEED
 import com.rooms.util.enforceSingleScrollDirection
+import com.turnipstyle.UiUtil
 import com.turnipstyle.util.RandomUtils.isInternetAvailable
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.util.AuthPrefsUtil
@@ -103,6 +106,15 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 }
             }
         }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        subscribeToNewZapsMqtt()
+    }
+
+    private fun subscribeToNewZapsMqtt() {
+        allZapListViewMode.subscribeForNewZapsMqtt()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -183,7 +195,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             val zapPresent = zapList?.firstOrNull { it._id == postedZap._id }
             if (zapPresent == null) {
                 zapList?.add(0, postedZap)
-                rvZaps.scrollToPosition(0)
+                //rvZaps.scrollToPosition(0)
                 adapter?.onZapUploaded(postedZap)
             }
         }
@@ -260,7 +272,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         setupViews()
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
         if (adapter != null && zapList != null && zapList!!.size > adapter!!.zapList.size) {
-            adapter!!.setFreshZapList(zapList!!, true)
+            adapter!!.setFreshZapList(zapList!!)
         }
         logFeedViewEvent()
     }
@@ -436,6 +448,13 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         ivSearchProfile?.setOnClickListener {
             findNavController().navigate(R.id.action_homeAllZapListFragment_to_profileSearchFragment)
         }
+
+        new_zaps_notification.setOnClickListener {
+            allZapListViewMode.newZapsInfo.postValue(null)
+            allZapListViewMode.getFreshZapList(ZapFeedType.HOME)
+            rvZaps.scrollToPosition(0)
+        }
+
     }
 
     var zapInFocus: ZapStateData? = null
@@ -524,8 +543,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     getZapListData?.let {
                         zapList = it.zaps
                         val zapListViewUpdated = adapter?.setFreshZapList(
-                            getZapsList() ,
-                            forceRefresh
+                            getZapsList()
                         )
                         // only update these meta data if newly fetched zap list shown to user.
                         if (zapListViewUpdated == true && it.zaps != null) {
@@ -633,10 +651,67 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     openClubDetails(state.data.data._id)
                     allZapListViewMode._joinClubDetails.postValue(Failed(null, null, false))
                 }
-
             }
         }
 
+        if (getFeedType() == ZapFeedType.HOME) {
+            allZapListViewMode.newZapsInfo.observe(viewLifecycleOwner) { list ->
+                if (list.isNullOrEmpty()) {
+                    new_zaps_notification.visibility = View.GONE
+                } else {
+                    val profiles = mutableListOf<String>()
+                    list.forEach {
+                        it.payload?.thumbnailUrl?.let { profileUrl ->
+                            if (profiles.contains(profileUrl).not()) {
+                                profiles.add(profileUrl)
+                            }
+                        }
+                    }
+                    setProfileForPeople(profiles,zap_profiles)
+                    new_zaps_notification.visibility = View.VISIBLE
+                }
+            }
+        }
+    }
+
+    private fun setProfileForPeople(
+        profileList: List<String>,
+        container: RelativeLayout
+    ) {
+        container.removeAllViews()
+        if (profileList.size == 1) {
+            container.addView(getSplitScreenProfileIV(profileList[0], 0f))
+        } else if (profileList.size == 2) {
+            container.addView(getSplitScreenProfileIV(profileList[1], 16f))
+            container.addView(getSplitScreenProfileIV(profileList[0], 0f))
+        } else if (profileList.size >= 2) {
+            container.addView(getSplitScreenProfileIV(profileList[2], 32f))
+            container.addView(getSplitScreenProfileIV(profileList[1], 16f))
+            container.addView(getSplitScreenProfileIV(profileList[0], 0f))
+        }
+    }
+
+    private fun getSplitScreenProfileIV(url : String, marginLeft : Float) : View{
+        val context = requireContext()
+        val inflater = context.getSystemService(Context.LAYOUT_INFLATER_SERVICE) as LayoutInflater
+        val view : View? = inflater.inflate(R.layout.item_imageview_white_stroke_24_24,null,false)
+        val imageView : ImageView = view!!.findViewById(R.id.profile_icon)
+
+        val params = RelativeLayout.LayoutParams(
+            UiUtil.dpToPx(24f, context),
+            UiUtil.dpToPx(24f, context)
+        ).apply {
+            setMargins( UiUtil.dpToPx(marginLeft, context),
+                0, 0,0
+            )
+        }
+        view.layoutParams = params
+
+        Glide.with(context).load(url)
+            .transform(CircleCrop())
+            .into(imageView)
+
+        return view
     }
 
 
@@ -937,5 +1012,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         } else {
             rvZaps.scrollToPosition(0)
         }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        allZapListViewMode.unSubscribeForNewZapsMqtt()
     }
 }

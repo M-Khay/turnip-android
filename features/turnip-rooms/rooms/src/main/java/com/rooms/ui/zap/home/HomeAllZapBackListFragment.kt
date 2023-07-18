@@ -206,7 +206,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                         allZapBackList.add(originalZapDetails)
                     }
 
-                    adapter?.setFreshZapList(allZapBackList, forceRefresh)
+                    adapter?.setFreshZapList(allZapBackList)
                     forceRefresh = false
                     rvZaps.smoothScrollBy(0, 5)
                 }

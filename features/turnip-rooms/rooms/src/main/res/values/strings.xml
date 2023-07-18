@@ -483,5 +483,6 @@
     <string name="x_added_you_as_a_bff">%s added you as a BFF!</string>
     <string name="you_added_x_as_bff">you and %s added are BFF!</string>
     <string name="guess_who_zapped">Guess who zapped</string>
+    <string name="see_new_zaps">See new zaps!</string>
 
 </resources>

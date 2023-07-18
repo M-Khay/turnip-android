@@ -31,6 +31,7 @@ import com.rooms.ui.navcontainer.RoomContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
+import com.turnipstyle.UiUtil.dpToPx
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import com.turnipstyle.util.RandomUtils.isInternetAvailable
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -365,7 +366,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         } else {
             loginZapsFeedView.visibility = View.VISIBLE
         }
-        setupBottomNavigationNotificaitonIcon()
+        setupBottomNavigationNotificaitionIcon()
         updateTabsVisibility()
         // if contact list is not synced yet.
 
@@ -735,7 +736,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         }
     }
 
-    private fun setupBottomNavigationNotificaitonIcon() {
+    private fun setupBottomNavigationNotificaitionIcon() {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.fetchNotificationsCount(
                 AuthPrefsUtil.getPrimaryClubId(), AuthPrefsUtil.getUserId()
@@ -743,19 +744,26 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                 if (snapshot.isSuccessful) {
                     snapshot.result?.getValue(Int::class.java)?.let {
                         if (it > 0) {
-                            bottomNavigationMenu.menu.findItem(R.id.notification).icon =
-                                ResourcesCompat.getDrawable(
-                                    resources,
-                                    R.drawable.bottom_navigation_notification_unread_selector,
-                                    null
-                                )
+//                            bottomNavigationMenu.menu.findItem(R.id.notification).icon =
+//                                ResourcesCompat.getDrawable(
+//                                    resources,
+//                                    R.drawable.bottom_navigation_notification_unread_selector,
+//                                    null
+//                                )
+                            val badge = bottomNavigationMenu.getOrCreateBadge(R.id.notification)
+                            badge.number = it
+                                badge.backgroundColor= resources.getColor(R.color.colorTurnipTextRed)
+                                badge.badgeTextColor = resources.getColor(R.color.white)
+                            badge.horizontalOffset = dpToPx(6f,baseContext)
+                            badge.verticalOffset = dpToPx(4f,baseContext)
                         } else {
-                            bottomNavigationMenu.menu.findItem(R.id.notification).icon =
-                                ResourcesCompat.getDrawable(
-                                    resources,
-                                    R.drawable.bottom_navigation_notification_read_selector,
-                                    null
-                                )
+//                            bottomNavigationMenu.menu.findItem(R.id.notification).icon =
+//                                ResourcesCompat.getDrawable(
+//                                    resources,
+//                                    R.drawable.bottom_navigation_notification_read_selector,
+//                                    null
+//                                )
+                            bottomNavigationMenu.removeBadge(R.id.notification)
                         }
                     }
                 }

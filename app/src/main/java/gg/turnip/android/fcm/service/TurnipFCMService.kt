@@ -10,7 +10,6 @@ import android.content.Intent
 import android.graphics.*
 import android.net.Uri
 import android.os.Build
-import android.os.Environment
 import android.provider.Settings
 import android.util.Log
 import androidx.core.app.NotificationCompat
@@ -23,7 +22,6 @@ import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import androidx.core.graphics.drawable.RoundedBitmapDrawable
 import androidx.core.graphics.drawable.RoundedBitmapDrawableFactory
-import androidx.core.net.toUri
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.FutureTarget
 import com.google.firebase.messaging.FirebaseMessagingService
@@ -147,7 +145,7 @@ class TurnipFCMService : FirebaseMessagingService() {
         return futureTarget.get()
     }
 
-    private fun getImageUri(inContext: Context?, inImage: Bitmap): File {
+    private fun saveDownloadedImageToTempFile(inContext: Context?, inImage: Bitmap): File {
         val tempFile = File.createTempFile(System.currentTimeMillis().toString(), ".png")
         val bytes = ByteArrayOutputStream()
         inImage.compress(Bitmap.CompressFormat.PNG, 100, bytes)
@@ -165,8 +163,6 @@ class TurnipFCMService : FirebaseMessagingService() {
         profileImageBitmap: Bitmap?,
         primaryAttachmentBitmap: Bitmap?
     ) {
-        Log.d(TAG, " showing notification")
-
         val title = message.data["title"]
         val description = message.data["description"]
         val action = message.data["action"]
@@ -178,6 +174,7 @@ class TurnipFCMService : FirebaseMessagingService() {
             if (action == InAppAction.FOLLOW_REQUEST.action) message.data["profileId"] else message.data["zapId"]
                 ?: message.data["deepLink"] ?: message.data["profileId"] ?: ""
         val replyToMessageId = message.data["messageId"]
+
         val intent = PendingIntent.getActivity(
             applicationContext,
             0,
@@ -185,9 +182,7 @@ class TurnipFCMService : FirebaseMessagingService() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        Log.d(TurnipFCMService.TAG, "groupId : $groupID")
         logPNReceived(title ?: "", action, message.messageId ?: "")
-//      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         val person: Person =
             Person.Builder()
                 .setIcon(profileImageBitmap?.let { IconCompat.createWithAdaptiveBitmap(it) })
@@ -218,12 +213,15 @@ class TurnipFCMService : FirebaseMessagingService() {
             messageArrivalTime,
             person
         )
-        val fiel = getImageUri(this, primaryAttachmentBitmap!!)
-        val fileUri = FileProvider.getUriForFile(this, "gg.turnip.android.fileprovider", fiel)
+
         var imageMessage:
                 NotificationCompat.MessagingStyle.Message? = null
 
-        primaryAttachmentBitmap.let {
+        primaryAttachmentBitmap?.let {
+            val file = saveDownloadedImageToTempFile(this, primaryAttachmentBitmap)
+            val fileUri = FileProvider.getUriForFile(this, "gg.turnip.android.fileprovider", file)
+
+
             imageMessage =
                 NotificationCompat.MessagingStyle.Message(
                     description,
@@ -254,15 +252,12 @@ class TurnipFCMService : FirebaseMessagingService() {
 //            .setContentText("content: $description")
             .setLargeIcon(profileImageBitmap)
             .setSmallIcon(R.drawable.ic_turnip_small)
-            // Build summary info into InboxStyle template.
             .setStyle(
                 NotificationCompat.InboxStyle()
 //                    .addLine(title)
-//                    .setSummaryText("Heelo")
+//                    .setSummaryText("")
             )
-            // Specify which group this notification belongs to.
             .setGroup(groupID)
-            // Set this notification as the summary for the group.
             .setGroupSummary(true)
             .build()
 

@@ -124,11 +124,6 @@ class TurnipParentZapView @JvmOverloads constructor(
         binding.date.text = DateTimeUtil.formattedTimeToTimeAgo(parentZapDetails.timestamp)
         Glide.with(context).load(parentZapDetails.userProfilePic).circleCrop()
             .into(binding.userImage)
-//        if (zapDetails.profileId == AuthPrefsUtil.getPrimaryClubId())
-//            binding.zapOptions.visibility = View.VISIBLE
-//        else {
-//            binding.zapOptions.visibility = View.GONE
-//        }
         binding.zapHeader.zapHeaderbackgroundGradientDrawable(
             Color.parseColor(zapDetails.dominantDarkColor),
             Color.parseColor(zapDetails.baseGradientColor)

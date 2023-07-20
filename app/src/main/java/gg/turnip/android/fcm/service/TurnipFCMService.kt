@@ -88,13 +88,12 @@ class TurnipFCMService : FirebaseMessagingService() {
 
     private fun sendNotification(message: RemoteMessage) {
         try {
-
-            var primaryImageDownload: Deferred<Bitmap?>? = null
-            var profileImageDownload: Deferred<Bitmap?>? = null
-            val profileThumbnailUrl = message.data["profileThumbnailUrl"]
-            val primaryAttachmentUrl = message.data["primaryAttachmentUrl"]
-
             scope.launch {
+                var primaryImageDownload: Deferred<Bitmap?>? = null
+                var profileImageDownload: Deferred<Bitmap?>? = null
+                val profileThumbnailUrl = message.data["profileThumbnailUrl"]
+                val primaryAttachmentUrl = message.data["primaryAttachmentUrl"]
+
                 profileImageDownload = async {
                     profileThumbnailUrl?.let {
                         downloadProfileImage(profileThumbnailUrl)
@@ -170,6 +169,7 @@ class TurnipFCMService : FirebaseMessagingService() {
         val profileId = message.data["profileId"]
         val body = message.data["body"]
 
+        val notificationId = kotlin.random.Random.nextInt()
         val deeplink =
             if (action == InAppAction.FOLLOW_REQUEST.action) message.data["profileId"] else message.data["zapId"]
                 ?: message.data["deepLink"] ?: message.data["profileId"] ?: ""
@@ -177,7 +177,7 @@ class TurnipFCMService : FirebaseMessagingService() {
 
         val intent = PendingIntent.getActivity(
             applicationContext,
-            0,
+            notificationId,
             getIntentForAction(deeplink, action, title, message.messageId),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
@@ -189,7 +189,6 @@ class TurnipFCMService : FirebaseMessagingService() {
                 .setName(title)
                 .setKey(Math.random().toString())
                 .build()
-
         val shortcut =
             ShortcutInfoCompat.Builder(this, ZAP_SHORTCUT_ID)
                 .setLongLived(true)
@@ -213,7 +212,6 @@ class TurnipFCMService : FirebaseMessagingService() {
             messageArrivalTime,
             person
         )
-
         var imageMessage:
                 NotificationCompat.MessagingStyle.Message? = null
 
@@ -267,7 +265,7 @@ class TurnipFCMService : FirebaseMessagingService() {
 //            .setConversationTitle("Hello title")
             .addMessage(textMessage)
             .addMessage(imageMessage)
-//            .setGroupConversation(true)
+            .setGroupConversation(false)
             .setBuilder(notificationBuilder)
 
 
@@ -284,7 +282,7 @@ class TurnipFCMService : FirebaseMessagingService() {
         }
 
         NotificationManagerCompat.from(this).apply {
-            notify(System.currentTimeMillis().toInt(), notificationBuilder.build())
+            notify(notificationId, notificationBuilder.build())
             notify(groupID.hashCode(), summaryNotification)
         }
 

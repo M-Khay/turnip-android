@@ -3,15 +3,14 @@ package com.rooms.ui.zap.adapter
 import android.annotation.SuppressLint
 import android.util.Log
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
-import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
-import com.rooms.ui.zap.viewHolder.ZapBaseViewHolder
-import com.rooms.ui.zap.viewHolder.ZapHeaderViewHolder
-import com.rooms.ui.zap.viewHolder.ZapViewHolderFactory
+import com.rooms.ui.zap.viewHolder.*
+import kotlin.math.abs
 
 class ZapListAdapter(
     var zapList: MutableList<ZapDetails>,
@@ -85,6 +84,52 @@ class ZapListAdapter(
         viewHolderOriginal: ZapBaseViewHolder,
         identifier: String
     ) {
+        if (viewHolderOriginal is ParentZapViewHolder && viewZapBackClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapBack.name) {
+            value.setOnTouchListener(object : View.OnTouchListener {
+                private var x1 = 0f
+                private var y1 = 0f
+                private var t1 = 0L
+                private var x2 = 0f
+                private var y2 = 0f
+                private var t2 = 0L
+                private var initialTouchX = 0f
+                private var initialTouchY = 0f
+                private val MIN_SWIPE_THRESHOLD = 80
+
+                override fun onTouch(view: View?, event: MotionEvent?): Boolean {
+                    when (event?.action) {
+                        MotionEvent.ACTION_DOWN -> {
+                            x1 = event.getX();
+                            y1 = event.getY();
+                            t1 = System.currentTimeMillis();
+                            true;
+                        }
+                        MotionEvent.ACTION_UP -> {
+                            x2 = event.getX();
+                            y2 = event.getY();
+                            t2 = System.currentTimeMillis();
+                            val zapPosition = viewHolderOriginal.adapterPosition
+                            val swipeDistance = abs(x2 - x1)
+                            if (swipeDistance < MIN_SWIPE_THRESHOLD && (t2 - t1) < 1000) {
+                                viewZapBackClickListener?.onItemClick(
+                                    view,
+                                    zapPosition,
+                                    getItem(zapPosition)
+                                )
+                            }
+                            true
+                        }
+                        else -> {
+                            true
+                        }
+                    }
+
+                    return false;
+                }
+
+            })
+
+        }
         value.setOnClickListener { view ->
             val zapPosition = viewHolderOriginal.adapterPosition
             if (zapPosition != RecyclerView.NO_POSITION) {
@@ -107,7 +152,7 @@ class ZapListAdapter(
                         )
                     }
                 }
-                if (viewZapBackClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapBack.name) {
+                if (viewHolderOriginal is TurnipZapBackViewHolder && viewZapBackClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapBack.name) {
                     viewZapBackClickListener?.onItemClick(
                         view,
                         zapPosition,
@@ -140,19 +185,19 @@ class ZapListAdapter(
                         getItem(zapPosition)
                     )
                 }
-                if (viewZapDepthClickListener != null && identifier == ZapViewClickableIdentifiers.ViewProfile.name) {
-                    val zap = getItem(zapPosition);
-                        openProfileClickListener?.onItemClick(
-                            view,
-                            zapPosition,
-                            zap
-                        )
+                if (openProfileClickListener != null && identifier == ZapViewClickableIdentifiers.ViewProfile.name) {
+                    val zap = getItem(zapPosition)
+                    openProfileClickListener?.onItemClick(
+                        view,
+                        zapPosition,
+                        zap
+                    )
                 }
-                if (viewZapDepthClickListener != null && identifier == ZapViewClickableIdentifiers.ViewParentProfile.name) {
-                    val item = getItem(zapPosition);
-                        (item as? ZapBackDetails)?.parents?.get(0)?.let {
-                            openProfileClickListener?.onItemClick(view, zapPosition, it)
-                        }
+                if (openProfileClickListener != null && identifier == ZapViewClickableIdentifiers.ViewParentProfile.name) {
+                    val item = getItem(zapPosition)
+                    (item as? ZapBackDetails)?.parents?.get(0)?.let {
+                        openProfileClickListener?.onItemClick(view, zapPosition, it)
+                    }
                 }
             }
         }
@@ -521,9 +566,9 @@ interface OnZapScrollListener<T> {
 }
 
 interface OnZapCTAActionClickListener {
-    fun openZapCreation(data : ZapDetails, pageType : String)
+    fun openZapCreation(data: ZapDetails, pageType: String)
 
-    fun openDeeplink(data: ZapDetails, pageType : String)
+    fun openDeeplink(data: ZapDetails, pageType: String)
 }
 
 enum class VIEW_UPDATE_TPYE {

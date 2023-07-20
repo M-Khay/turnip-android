@@ -10,7 +10,6 @@ import android.content.Intent
 import android.graphics.*
 import android.net.Uri
 import android.os.Build
-import android.os.Environment
 import android.provider.Settings
 import android.util.Log
 import androidx.core.app.NotificationCompat
@@ -23,7 +22,6 @@ import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import androidx.core.graphics.drawable.RoundedBitmapDrawable
 import androidx.core.graphics.drawable.RoundedBitmapDrawableFactory
-import androidx.core.net.toUri
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.FutureTarget
 import com.google.firebase.messaging.FirebaseMessagingService
@@ -90,13 +88,12 @@ class TurnipFCMService : FirebaseMessagingService() {
 
     private fun sendNotification(message: RemoteMessage) {
         try {
-
-            var primaryImageDownload: Deferred<Bitmap?>? = null
-            var profileImageDownload: Deferred<Bitmap?>? = null
-            val profileThumbnailUrl = message.data["profileThumbnailUrl"]
-            val primaryAttachmentUrl = message.data["primaryAttachmentUrl"]
-
             scope.launch {
+                var primaryImageDownload: Deferred<Bitmap?>? = null
+                var profileImageDownload: Deferred<Bitmap?>? = null
+                val profileThumbnailUrl = message.data["profileThumbnailUrl"]
+                val primaryAttachmentUrl = message.data["primaryAttachmentUrl"]
+
                 profileImageDownload = async {
                     profileThumbnailUrl?.let {
                         downloadProfileImage(profileThumbnailUrl)
@@ -117,7 +114,6 @@ class TurnipFCMService : FirebaseMessagingService() {
 
             }
 
-
         } catch (e: Exception) {
             Log.e(TAG, "sendNotification: ${e.localizedMessage}", e)
         }
@@ -130,59 +126,13 @@ class TurnipFCMService : FirebaseMessagingService() {
             .asBitmap()
             .load(profileThumbnailUrl)
             .submit()
-        val bitmap =  futureTarget.get()
+        val bitmap = futureTarget.get()
 
-        val size = Math.max(bitmap.width,bitmap.height)
-        val resizedBitmap =  Bitmap.createScaledBitmap(bitmap, size, size, true);
-        val roundedBitmapDrawable: RoundedBitmapDrawable = RoundedBitmapDrawableFactory.create(resources, resizedBitmap)
+        val size = Math.max(bitmap.width, bitmap.height)
+        val resizedBitmap = Bitmap.createScaledBitmap(bitmap, size, size, true);
+        val roundedBitmapDrawable: RoundedBitmapDrawable =
+            RoundedBitmapDrawableFactory.create(resources, resizedBitmap)
         return roundedBitmapDrawable.bitmap
-//        val output = Bitmap.createBitmap(
-//            bitmap.width,
-//            bitmap.height, Bitmap.Config.ARGB_8888
-//        )
-//        val canvas = Canvas(output)
-//
-//        val color = -0xbdbdbe
-//        val paint = Paint()
-//        val rect = Rect(0, 0, bitmap.getWidth(), bitmap.getHeight())
-//
-//        paint.setAntiAlias(true)
-//        canvas.drawARGB(0, 0, 0, 0)
-//        paint.setColor(color)
-//        // canvas.drawRoundRect(rectF, roundPx, roundPx, paint);
-//        // canvas.drawRoundRect(rectF, roundPx, roundPx, paint);
-//        canvas.drawCircle(
-//            (bitmap.getWidth() / 3).toFloat(), (bitmap.getHeight() / 2).toFloat(),
-//            (bitmap.getWidth() / 3).toFloat(), paint
-//        )
-//        paint.setXfermode(PorterDuffXfermode(PorterDuff.Mode.SRC_IN))
-//        canvas.drawBitmap(bitmap, rect, rect, paint)
-//        //Bitmap _bmp = Bitmap.createScaledBitmap(output, 60, 60, false);
-//        //return _bmp;
-//        //Bitmap _bmp = Bitmap.createScaledBitmap(output, 60, 60, false);
-//        //return _bmp;
-//        return output
-//        return futureTarget.get()
-//        Log.d(TAG, " PROFILE IMAGE THREAD : SLEEPING")
-//        Thread.sleep(10000)
-//        Log.d(TAG, "PROFILE IMAGE THREAD : AWAKE ")
-        /* Glide.with(applicationContext).asBitmap()
-             .load(profileThumbnailUrl)
-             .into(object : CustomTarget<Bitmap>() {
-                 override fun onResourceReady(
-                     resource: Bitmap,
-                     transition: com.bumptech.glide.request.transition.Transition<in Bitmap>?
-                 ) {
-                     profileImageBitmap = resource
-                     Log.d(TAG, " PROFILE IMAGE THREAD : SLEEPING")
-                     Thread.sleep(10000)
-                     Log.d(TAG, "PROFILE IMAGE THREAD : AWAKE ")
-                 }
-
-                 override fun onLoadCleared(placeholder: Drawable?) {
-                 }
-             })
- */
     }
 
     suspend fun downloadPrimaryAttachment(primaryAttachmentUrl: String): Bitmap {
@@ -192,37 +142,10 @@ class TurnipFCMService : FirebaseMessagingService() {
             .load(primaryAttachmentUrl)
             .submit()
         return futureTarget.get()
-//        primaryAttachmentBitmap?.let {
-//            saveBitmapToInternalStorage(this@TurnipFCMService, it)
-//        }
-
     }
 
-    private fun resize(image: Bitmap, maxWidth: Int, maxHeight: Int): Bitmap? {
-        var image = image
-        return if (maxHeight > 0 && maxWidth > 0) {
-            val width = image.width
-            val height = image.height
-            val ratioBitmap = width.toFloat() / height.toFloat()
-            val ratioMax = maxWidth.toFloat() / maxHeight.toFloat()
-            var finalWidth = maxWidth
-            var finalHeight = maxHeight
-            if (ratioMax > ratioBitmap) {
-                finalWidth = (maxHeight.toFloat() * ratioBitmap).toInt()
-            } else {
-                finalHeight = (maxWidth.toFloat() / ratioBitmap).toInt()
-            }
-            image = Bitmap.createScaledBitmap(image, finalWidth, finalHeight, true)
-            image
-        } else {
-            image
-        }
-    }
-
-    private fun getImageUri(inContext: Context?, inImage: Bitmap): File {
-
-//        val tempFile = File(this.getExternalFilesDir(Environment.DIRECTORY_PICTURES), "temp.png")
-        val tempFile = File.createTempFile( System.currentTimeMillis().toString(), ".png")
+    private fun saveDownloadedImageToTempFile(inContext: Context?, inImage: Bitmap): File {
+        val tempFile = File.createTempFile(System.currentTimeMillis().toString(), ".png")
         val bytes = ByteArrayOutputStream()
         inImage.compress(Bitmap.CompressFormat.PNG, 100, bytes)
         val bitmapData = bytes.toByteArray()
@@ -233,36 +156,12 @@ class TurnipFCMService : FirebaseMessagingService() {
         return tempFile
     }
 
-//    fun getImageUri(inContext: Context?, inImage: Bitmap): Uri? {
-//        val bytes = ByteArrayOutputStream()
-//        inImage.compress(Bitmap.CompressFormat.JPEG, 100, bytes)
-//        val path = MediaStore.Images.Media.insertImage(
-//            this@TurnipFCMService.getContentResolver(),
-//            inImage,
-//            UUID.randomUUID().toString() + ".png",
-//            "drawing"
-//        )
-//        return Uri.parse(path)
-//    }
-
-    /*   private fun saveBitmapToInternalStorage(context: Context, bitmap: Bitmap): File {
-           primaryAttachmentFileName = "${UUID.randomUUID()}.jpg"
-           context.openFileOutput(primaryAttachmentFileName, Context.MODE_PRIVATE).use { fos ->
-               bitmap.compress(Bitmap.CompressFormat.JPEG, 80, fos)
-               fos.flush()
-               fos.close()
-           }
-           return File(context.filesDir, primaryAttachmentFileName)
-       }*/
-
     @SuppressLint("MissingPermission")
     private fun showNotification(
         message: RemoteMessage,
         profileImageBitmap: Bitmap?,
         primaryAttachmentBitmap: Bitmap?
     ) {
-        Log.d(TAG, " showing notification")
-
         val title = message.data["title"]
         val description = message.data["description"]
         val action = message.data["action"]
@@ -270,27 +169,26 @@ class TurnipFCMService : FirebaseMessagingService() {
         val profileId = message.data["profileId"]
         val body = message.data["body"]
 
+        val notificationId = kotlin.random.Random.nextInt()
         val deeplink =
             if (action == InAppAction.FOLLOW_REQUEST.action) message.data["profileId"] else message.data["zapId"]
                 ?: message.data["deepLink"] ?: message.data["profileId"] ?: ""
         val replyToMessageId = message.data["messageId"]
+
         val intent = PendingIntent.getActivity(
             applicationContext,
-            0,
+            notificationId,
             getIntentForAction(deeplink, action, title, message.messageId),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        Log.d(TurnipFCMService.TAG, "groupId : $groupID")
         logPNReceived(title ?: "", action, message.messageId ?: "")
-//      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         val person: Person =
             Person.Builder()
                 .setIcon(profileImageBitmap?.let { IconCompat.createWithAdaptiveBitmap(it) })
                 .setName(title)
                 .setKey(Math.random().toString())
                 .build()
-
         val shortcut =
             ShortcutInfoCompat.Builder(this, ZAP_SHORTCUT_ID)
                 .setLongLived(true)
@@ -308,18 +206,20 @@ class TurnipFCMService : FirebaseMessagingService() {
 
         val messageArrivalTime = System.currentTimeMillis()
 
-        var textMessage : NotificationCompat.MessagingStyle.Message? = null
+        var textMessage: NotificationCompat.MessagingStyle.Message? = null
         textMessage = NotificationCompat.MessagingStyle.Message(
             description,
             messageArrivalTime,
             person
         )
-        val   fiel = getImageUri(this,primaryAttachmentBitmap!!)
-        val fileUri = FileProvider.getUriForFile(this,"gg.turnip.android.fileprovider",fiel)
         var imageMessage:
                 NotificationCompat.MessagingStyle.Message? = null
 
-        primaryAttachmentBitmap.let {
+        primaryAttachmentBitmap?.let {
+            val file = saveDownloadedImageToTempFile(this, primaryAttachmentBitmap)
+            val fileUri = FileProvider.getUriForFile(this, "gg.turnip.android.fileprovider", file)
+
+
             imageMessage =
                 NotificationCompat.MessagingStyle.Message(
                     description,
@@ -345,32 +245,27 @@ class TurnipFCMService : FirebaseMessagingService() {
                 .setContentTitle("display name")
 
         val summaryNotification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle(title)
+//            .setContentTitle(title)
             // Set content text to support devices running API level < 24.
-            .setContentText("content: $description")
+//            .setContentText("content: $description")
             .setLargeIcon(profileImageBitmap)
             .setSmallIcon(R.drawable.ic_turnip_small)
-            // Build summary info into InboxStyle template.
             .setStyle(
                 NotificationCompat.InboxStyle()
 //                    .addLine(title)
-//                    .setSummaryText("Heelo")
+//                    .setSummaryText("")
             )
-            // Specify which group this notification belongs to.
             .setGroup(groupID)
-            // Set this notification as the summary for the group.
             .setGroupSummary(true)
-
             .build()
 
 
         val chatMessageStyle: MessagingStyle = MessagingStyle(person)
-
         chatMessageStyle
 //            .setConversationTitle("Hello title")
             .addMessage(textMessage)
             .addMessage(imageMessage)
-//            .setGroupConversation(true)
+            .setGroupConversation(false)
             .setBuilder(notificationBuilder)
 
 
@@ -387,7 +282,7 @@ class TurnipFCMService : FirebaseMessagingService() {
         }
 
         NotificationManagerCompat.from(this).apply {
-            notify(System.currentTimeMillis().toInt(), notificationBuilder.build())
+            notify(notificationId, notificationBuilder.build())
             notify(groupID.hashCode(), summaryNotification)
         }
 

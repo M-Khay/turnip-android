@@ -11,6 +11,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -158,6 +159,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
         logFeedViewEvent()
         checkPnPermissionState()
+        NotificationManagerCompat.from(requireContext()).cancelAll();
 
     }
 

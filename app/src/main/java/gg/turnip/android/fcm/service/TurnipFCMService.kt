@@ -157,7 +157,7 @@ class TurnipFCMService : FirebaseMessagingService() {
     }
 
     @SuppressLint("MissingPermission")
-    private fun showNotification(
+    private suspend fun showNotification(
         message: RemoteMessage,
         profileImageBitmap: Bitmap?,
         primaryAttachmentBitmap: Bitmap?

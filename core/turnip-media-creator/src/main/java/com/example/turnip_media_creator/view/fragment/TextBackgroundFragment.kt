@@ -24,7 +24,8 @@ import com.example.turnip_media_creator.util.MediaCreatorEventLogger
 import com.example.turnip_media_creator.view.AssetUtil
 import com.example.turnip_media_creator.view.OnItemClickListener
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
-import com.example.turnip_media_creator.view.activity.ZAPPING_USER
+import com.example.turnip_media_creator.view.activity.ZAPPING_USER_IMAGE
+import com.example.turnip_media_creator.view.activity.ZAPPING_USER_NAME
 import com.turnipstyle.UiUtil
 import com.turnipstyle.util.RandomUtils.clickWithDebounce
 import gg.turnip.auth.util.AuthPrefsUtil
@@ -47,22 +48,10 @@ class TextBackgroundFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val zappingUser = requireActivity().intent.getStringExtra(ZAPPING_USER)
-        UiUtil.setBoldTextToTextView(
-            AuthPrefsUtil.getPrimaryClubName(),
-            if (zappingUser.isNullOrEmpty()) getString(R.string.user_zapping) else getString(
-                R.string.user_zapping_back,
-                zappingUser
-            ),
-            mBinding.zapperName
-        )
-
         mBinding.closeButton.setOnClickListener {
             requireActivity().finish()
         }
         mBinding.textBgSelectionRv.addOnItemTouchListener(listener)
-
-        Glide.with(requireContext()).load(AuthPrefsUtil.getPrimaryClubIcon()).transform(CircleCrop()).into(mBinding.zapperProfile)
         initOverlaySelection()
 
     }
@@ -97,8 +86,44 @@ class TextBackgroundFragment : Fragment() {
     }
 
 
+    fun setupYouAreZappingView() {
+        val zappingUser = requireActivity().intent.getStringExtra(ZAPPING_USER_NAME)
+        val zappingUserImage = requireActivity().intent.getStringExtra(ZAPPING_USER_IMAGE)
+
+        Glide.with(requireContext()).load(AuthPrefsUtil.getPrimaryClubIcon())
+            .transform(CircleCrop()).into(mBinding.zapperProfileMine)
+        if (zappingUser.isNullOrEmpty()) {
+            UiUtil.setBoldTextToTextView(
+                "You",
+                context?.resources?.getString(R.string.user_zapping_with_emoji)?:"are zapping 💥",
+                mBinding.zapActionVerb
+            )
+            mBinding.zapperProfileOthers.visibility = View.GONE
+            mBinding.zapperProfileOthersName.visibility = View.GONE
+
+        } else {
+            UiUtil.setBoldTextToTextView(
+                "You",
+                context?.resources?.getString(R.string.user_zapping_without_emoji)?:"are zapping",
+                mBinding.zapActionVerb
+            )
+            mBinding.zapperProfileOthers.visibility = View.VISIBLE
+            mBinding.zapperProfileOthersName.visibility = View.VISIBLE
+            Glide.with(requireContext()).load(zappingUserImage).transform(CircleCrop())
+                .into(mBinding.zapperProfileOthers)
+            UiUtil.setBoldTextToTextView(
+                zappingUser,
+                "",
+                mBinding.zapperProfileOthersName
+            )
+
+        }
+    }
+
+
     override fun onResume() {
         super.onResume()
+        setupYouAreZappingView()
         MediaCreatorEventLogger(requireContext()).trackPageViewEvent(page_type)
     }
 

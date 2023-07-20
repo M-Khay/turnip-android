@@ -186,16 +186,19 @@ open class BaseZapFragment : BaseNavFragment() {
         }
     }
 
-    var launchMediaParams : Pair<String?,Array<String>?>? = null
+    data class ZappingBackUserInfo(val name:String?,val profilePic:String?)
+    var launchMediaParams : Pair<ZappingBackUserInfo?,Array<String>?>? = null
 
     fun launchZapMediaCreator(
         userZapping: String?,
+        zappingUserImage:String?,
         allowedZapBackCoverTypes: Array<String>? = null,
         subType: String? = null,
         sourceZapId: String? = null,
         allowedModules: Array<String>? = null
     ) {
-        launchMediaParams = Pair(userZapping,allowedZapBackCoverTypes)
+        val zapBackUSerInfo = ZappingBackUserInfo(userZapping,zappingUserImage)
+        launchMediaParams = Pair(zapBackUSerInfo,allowedZapBackCoverTypes)
         if (true || isMediaPermissionGranted()) {
             launchMediaParams = null
             if (isAdded) {
@@ -207,6 +210,7 @@ open class BaseZapFragment : BaseNavFragment() {
                         overlays ?: emptyList(),
                         requireActivity(),
                         userZapping,
+                        zappingUserImage,
                         allowedZapBackCoverTypes,
                         subType,
                         sourceZapId,
@@ -274,7 +278,8 @@ open class BaseZapFragment : BaseNavFragment() {
         }
         if (launchMediaCreator && launchMediaParams != null) {
             launchZapMediaCreator(
-                launchMediaParams!!.first,
+                launchMediaParams!!.first?.name,
+                launchMediaParams!!.first?.profilePic,
                 launchMediaParams!!.second,
                 null,
                 null
@@ -295,7 +300,7 @@ open class BaseZapFragment : BaseNavFragment() {
         override fun openZapCreation(data: ZapDetails, pageType : String) {
             data.ctaDetails?.let {
                 selectedZapId = it.zapBackParentId
-                launchZapMediaCreator(data.userUsername,it.allowedZapBackCoverTypes, it.subType,it.sourceZapId,it.allowedModules)
+                launchZapMediaCreator(data.userUsername,data.userProfilePic,it.allowedZapBackCoverTypes, it.subType,it.sourceZapId,it.allowedModules)
                 logZapCtaClick(data,pageType)
             }
         }

@@ -35,8 +35,10 @@ import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.databinding.FragmentCameraCaptureBinding
 import com.example.turnip_media_creator.util.AnalyticsEvents
 import com.example.turnip_media_creator.util.MediaCreatorEventLogger
+import com.example.turnip_media_creator.view.AssetUtil
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
-import com.example.turnip_media_creator.view.activity.ZAPPING_USER
+import com.example.turnip_media_creator.view.activity.ZAPPING_USER_IMAGE
+import com.example.turnip_media_creator.view.activity.ZAPPING_USER_NAME
 import com.example.turnip_media_creator.view.imagesearch.ImageSearchBottomsheetFragment
 import com.turnipstyle.UiUtil
 import com.turnipstyle.util.RandomUtils.clickWithDebounce
@@ -53,7 +55,7 @@ import kotlin.Comparator
 
 class CameraCaptureFragment : Fragment() {
 
-    lateinit var mBinding : FragmentCameraCaptureBinding
+    lateinit var mBinding: FragmentCameraCaptureBinding
 
     lateinit var outputDirectory: File
     private lateinit var cameraExecutor: ExecutorService
@@ -70,7 +72,7 @@ class CameraCaptureFragment : Fragment() {
     private var mBackgroundThread: HandlerThread? = null
     private var file: File? = null
     private val REQUEST_CAMERA_PERMISSION = 200
-    var overlaySelected : Pair<CustomZapAsset, File>? = null
+    var overlaySelected: Pair<CustomZapAsset, File>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -86,7 +88,8 @@ class CameraCaptureFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        mBinding = DataBindingUtil.inflate(inflater, R.layout.fragment_camera_capture,container,false)
+        mBinding =
+            DataBindingUtil.inflate(inflater, R.layout.fragment_camera_capture, container, false)
         return mBinding.root
     }
 
@@ -114,8 +117,11 @@ class CameraCaptureFragment : Fragment() {
         }
 
         mBinding.imageSearch.setOnClickListener {
-            MediaCreatorEventLogger(requireContext()).trackClickEvent(page_type,AnalyticsEvents.TRACK_CLICK_IMAGE_WEB_SEARCH)
-            ImageSearchBottomsheetFragment.newInstance().show(parentFragmentManager,"imageSearch")
+            MediaCreatorEventLogger(requireContext()).trackClickEvent(
+                page_type,
+                AnalyticsEvents.TRACK_CLICK_IMAGE_WEB_SEARCH
+            )
+            ImageSearchBottomsheetFragment.newInstance().show(parentFragmentManager, "imageSearch")
         }
 
         mBinding.flashIcon.setOnClickListener {
@@ -142,7 +148,8 @@ class CameraCaptureFragment : Fragment() {
                 ImagePickerConfig {
                     theme = R.style.ImageSelectorTheme
                     mode = ImagePickerMode.SINGLE
-                    returnMode = ReturnMode.NONE // set whether pick action or camera action should return immediate result or not. Only works in single mode for image picker
+                    returnMode =
+                        ReturnMode.NONE // set whether pick action or camera action should return immediate result or not. Only works in single mode for image picker
                     isFolderMode = true // set folder mode (false by default)
                     folderTitle = "Folder" // folder selection title
                     imageTitle = "Tap to select" // image selection title
@@ -154,21 +161,63 @@ class CameraCaptureFragment : Fragment() {
             )
         }
 
-        val zappingUser = requireActivity().intent.getStringExtra(ZAPPING_USER)
-        UiUtil.setBoldTextToTextView(
-            AuthPrefsUtil.getPrimaryClubName(),
-            if (zappingUser.isNullOrEmpty()) getString(R.string.user_zapping) else getString(
-                R.string.user_zapping_back,
-                zappingUser
-            ),
-            mBinding.zapperName
-        )
-        Glide.with(requireContext()).load(AuthPrefsUtil.getPrimaryClubIcon()).transform(CircleCrop()).into(mBinding.zapperProfile)
 
-//        intent.getStringArrayExtra(OVERLAY_FILTERS)?.let {
-//            isCustomOverlayZapBack = true
-//            openEditorForCustomOverlay(it[0])
-//        }
+    }
+
+    fun setupYouAreZappingView() {
+        val zappingUser = requireActivity().intent.getStringExtra(ZAPPING_USER_NAME)
+        val zappingUserImage = requireActivity().intent.getStringExtra(ZAPPING_USER_IMAGE)
+
+        mBinding.zappingSecretly.visibility = View.GONE
+        Glide.with(requireContext()).load(AuthPrefsUtil.getPrimaryClubIcon())
+            .transform(CircleCrop()).into(mBinding.zapperProfileMine)
+        if (zappingUser.isNullOrEmpty()) {
+            UiUtil.setBoldTextToTextView(
+                "You",
+                context?.resources?.getString(R.string.user_zapping_with_emoji)?:"are zapping 💥",
+                mBinding.zapActionVerb
+            )
+            mBinding.zapperProfileOthers.visibility = View.GONE
+            mBinding.zapperProfileOthersName.visibility = View.GONE
+            if (overlaySelected != null) {
+                val overlayVerb = overlaySelected?.first?.presentVerb
+                if (overlayVerb.isNullOrEmpty().not()) {
+                    UiUtil.setBoldTextToTextView(
+                        "You",
+                        "are $overlayVerb",
+                        mBinding.zapActionVerb
+                    )
+                }
+                if (overlaySelected?.first?.attributes?.get("anonymous").toString() == "true") {
+                    mBinding.zappingSecretly.visibility = View.VISIBLE
+                } else {
+                    mBinding.zappingSecretly.visibility = View.GONE
+                }
+            }
+
+        } else {
+            UiUtil.setBoldTextToTextView(
+                "You",
+                context?.resources?.getString(R.string.user_zapping_without_emoji)?:"are zapping",
+                mBinding.zapActionVerb
+            )
+            mBinding.zapperProfileOthers.visibility = View.VISIBLE
+            mBinding.zapperProfileOthersName.visibility = View.VISIBLE
+            Glide.with(requireContext()).load(zappingUserImage).transform(CircleCrop())
+                .into(mBinding.zapperProfileOthers)
+            UiUtil.setBoldTextToTextView(
+                zappingUser,
+                "",
+                mBinding.zapperProfileOthersName
+            )
+            if (overlaySelected != null && overlaySelected?.first?.attributes?.get("anonymous")
+                    .toString() == "true"
+            ) {
+                mBinding.zappingSecretly.visibility = View.VISIBLE
+            } else {
+                mBinding.zappingSecretly.visibility = View.GONE
+            }
+        }
     }
 
     // creates a folder inside internal storage
@@ -186,7 +235,7 @@ class CameraCaptureFragment : Fragment() {
 
         startBackgroundThread()
         if (mBinding.textureView.isAvailable) {
-            openCamera(mBinding.textureView.width,mBinding.textureView.height)
+            openCamera(mBinding.textureView.width, mBinding.textureView.height)
         } else {
             mBinding.textureView.surfaceTextureListener = textureListener
         }
@@ -205,6 +254,8 @@ class CameraCaptureFragment : Fragment() {
             mBinding.coverSelected.visibility = View.VISIBLE
             Glide.with(requireContext()).load(overlaySelected!!.second).into(mBinding.coverSelected)
         }
+        mBinding.cameraCaptureButton.setBackgroundResource(R.drawable.camera_icon)
+        setupYouAreZappingView()
     }
 
     companion object {
@@ -251,7 +302,8 @@ class CameraCaptureFragment : Fragment() {
                 surface: SurfaceTexture,
                 width: Int,
                 height: Int
-            ) {}
+            ) {
+            }
 
             override fun onSurfaceTextureDestroyed(surface: SurfaceTexture): Boolean {
                 return false
@@ -302,7 +354,10 @@ class CameraCaptureFragment : Fragment() {
             Log.e(MediaCreatorActivity.TAG, "cameraDevice is null")
             return
         }
-        MediaCreatorEventLogger(requireContext()).trackClickEvent(page_type,AnalyticsEvents.TRACK_CLICK_CAMERA)
+        MediaCreatorEventLogger(requireContext()).trackClickEvent(
+            page_type,
+            AnalyticsEvents.TRACK_CLICK_CAMERA
+        )
         playShutterSound()
         try {
 
@@ -318,7 +373,10 @@ class CameraCaptureFragment : Fragment() {
 
             if (mBinding.flashIcon.isActivated) {
                 captureBuilder.set(CaptureRequest.FLASH_MODE, CaptureRequest.FLASH_MODE_TORCH)
-                captureBuilder.set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AF_MODE_AUTO);
+                captureBuilder.set(
+                    CaptureRequest.CONTROL_AE_MODE,
+                    CaptureRequest.CONTROL_AF_MODE_AUTO
+                );
             } else {
                 captureBuilder.set(CaptureRequest.FLASH_MODE, CaptureRequest.FLASH_MODE_OFF)
                 //captureBuilder.set(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.Aemo)
@@ -328,23 +386,31 @@ class CameraCaptureFragment : Fragment() {
             file = File(outputDirectory.path + File.separator + "new_zap.jpg")
             imageReader?.setOnImageAvailableListener(readerListener, mBackgroundHandler)
 
-            cameraDevice!!.createCaptureSession(outputSurfaces, object : CameraCaptureSession.StateCallback() {
-                override fun onConfigured(session: CameraCaptureSession) {
-                    try {
-                        captureSession = session
-                        session.capture(captureBuilder.build(), captureListener, mBackgroundHandler)
+            cameraDevice!!.createCaptureSession(
+                outputSurfaces,
+                object : CameraCaptureSession.StateCallback() {
+                    override fun onConfigured(session: CameraCaptureSession) {
+                        try {
+                            captureSession = session
+                            session.capture(
+                                captureBuilder.build(),
+                                captureListener,
+                                mBackgroundHandler
+                            )
 
-                        //captureBuilder.set(CaptureRequest.FLASH_MODE, CaptureRequest.FLASH_MODE_OFF)
-                    } catch (e: CameraAccessException) {
-                        e.printStackTrace()
+                            //captureBuilder.set(CaptureRequest.FLASH_MODE, CaptureRequest.FLASH_MODE_OFF)
+                        } catch (e: CameraAccessException) {
+                            e.printStackTrace()
+                        }
                     }
-                }
 
-                override fun onConfigureFailed(session: CameraCaptureSession) {
+                    override fun onConfigureFailed(session: CameraCaptureSession) {
 
-                }
+                    }
 
-            }, mBackgroundHandler)
+                },
+                mBackgroundHandler
+            )
         } catch (e: CameraAccessException) {
             e.printStackTrace()
         }
@@ -403,10 +469,10 @@ class CameraCaptureFragment : Fragment() {
         }
     }
 
-    lateinit var captureBuilder : CaptureRequest.Builder
-    lateinit var captureSession : CameraCaptureSession
+    lateinit var captureBuilder: CaptureRequest.Builder
+    lateinit var captureSession: CameraCaptureSession
 
-    private fun getRotation() : Int{
+    private fun getRotation(): Int {
         return if (mCameraLensFacingDirection == CameraSelector.LENS_FACING_BACK) {
             90
         } else {
@@ -425,24 +491,28 @@ class CameraCaptureFragment : Fragment() {
 
             captureRequestBuilder!![CaptureRequest.CONTROL_MODE] = CameraMetadata.CONTROL_MODE_AUTO
 
-            cameraDevice!!.createCaptureSession(Arrays.asList(surface), object : CameraCaptureSession.StateCallback() {
-                override fun onConfigured(cameraCaptureSession: CameraCaptureSession) {
-                    //The camera is already closed
-                    if (null == cameraDevice) {
-                        return
+            cameraDevice!!.createCaptureSession(
+                Arrays.asList(surface),
+                object : CameraCaptureSession.StateCallback() {
+                    override fun onConfigured(cameraCaptureSession: CameraCaptureSession) {
+                        //The camera is already closed
+                        if (null == cameraDevice) {
+                            return
+                        }
+                        // When the session is ready, we start displaying the preview.
+                        cameraCaptureSessions = cameraCaptureSession
+                        updatePreview()
                     }
-                    // When the session is ready, we start displaying the preview.
-                    cameraCaptureSessions = cameraCaptureSession
-                    updatePreview()
-                }
 
-                override fun onConfigureFailed(session: CameraCaptureSession) {
-                }
+                    override fun onConfigureFailed(session: CameraCaptureSession) {
+                    }
 
-            }, null)
+                },
+                null
+            )
         } catch (e: CameraAccessException) {
             e.printStackTrace()
-        } catch (e : java.lang.NullPointerException) {
+        } catch (e: java.lang.NullPointerException) {
             e.printStackTrace()
         }
     }
@@ -468,7 +538,7 @@ class CameraCaptureFragment : Fragment() {
         }
     }
 
-    private fun openCamera(width: Int,height: Int) {
+    private fun openCamera(width: Int, height: Int) {
         mBinding.flashIcon.isActivated = false
         val manager = requireActivity().getSystemService(Context.CAMERA_SERVICE) as CameraManager
         try {
@@ -483,8 +553,9 @@ class CameraCaptureFragment : Fragment() {
                 }
 
                 //new
-                val map = cameraCharacteristics.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
-                    ?: throw RuntimeException("Cannot get available preview sizes")
+                val map =
+                    cameraCharacteristics.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
+                        ?: throw RuntimeException("Cannot get available preview sizes")
 
                 val previewSize = chooseOptimalSize(
                     map.getOutputSizes(SurfaceTexture::class.java),
@@ -494,16 +565,27 @@ class CameraCaptureFragment : Fragment() {
 
                 previewSize.let {
                     if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
-                        Log.d(MediaCreatorActivity.TAG, "Preview size: width: ${it.width}  height: ${it.height}")
+                        Log.d(
+                            MediaCreatorActivity.TAG,
+                            "Preview size: width: ${it.width}  height: ${it.height}"
+                        )
                         mBinding.textureView.setAspectRatio(it.width, it.height)
                     } else {
-                        Log.d(MediaCreatorActivity.TAG, "Preview size: width: ${it.height}  height: ${it.width}")
+                        Log.d(
+                            MediaCreatorActivity.TAG,
+                            "Preview size: width: ${it.height}  height: ${it.width}"
+                        )
                         mBinding.textureView.setAspectRatio(it.height, it.width)
                     }
                 }
 
-                imageDimension = Size(previewSize.width,previewSize.height)
-                imageReader = ImageReader.newInstance(previewSize.width, previewSize.height, ImageFormat.JPEG, 1)
+                imageDimension = Size(previewSize.width, previewSize.height)
+                imageReader = ImageReader.newInstance(
+                    previewSize.width,
+                    previewSize.height,
+                    ImageFormat.JPEG,
+                    1
+                )
                 imageReader!!.setOnImageAvailableListener(readerListener, mBackgroundHandler)
                 cameraId = id
             }
@@ -550,10 +632,10 @@ class CameraCaptureFragment : Fragment() {
             mCameraLensFacingDirection = CameraCharacteristics.LENS_FACING_BACK;
         }
         closeCamera()
-        openCamera(mBinding.textureView.width,mBinding.textureView.height)
+        openCamera(mBinding.textureView.width, mBinding.textureView.height)
     }
 
-    private fun setGalleryIcon(){
+    private fun setGalleryIcon() {
         val uriExternal: Uri = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
 
         val projection = arrayOf(
@@ -562,7 +644,8 @@ class CameraCaptureFragment : Fragment() {
             MediaStore.Images.ImageColumns.DATE_ADDED,
             MediaStore.Images.ImageColumns.MIME_TYPE
         )
-        val cursor: Cursor = requireContext().contentResolver.query(uriExternal, projection, null,
+        val cursor: Cursor = requireContext().contentResolver.query(
+            uriExternal, projection, null,
             null, MediaStore.Images.ImageColumns.DATE_ADDED + " DESC"
         )!!
 
@@ -596,7 +679,7 @@ class CameraCaptureFragment : Fragment() {
         }
     }
 
-    fun playShutterSound()  {
+    fun playShutterSound() {
         val audio = requireActivity().getSystemService(Context.AUDIO_SERVICE) as AudioManager
         when (audio.ringerMode) {
             AudioManager.RINGER_MODE_NORMAL -> {

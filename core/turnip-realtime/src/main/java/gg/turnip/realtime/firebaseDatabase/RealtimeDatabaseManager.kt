@@ -753,12 +753,18 @@ class RealtimeDatabaseManager {
             .get().addOnCompleteListener(childEventListener)
     }
 
-    fun fetchNotificationsCount(
+    fun subscribeNotificationsCount(
         profileId: String,
         userId: String,
-        listener: OnCompleteListener<DataSnapshot>
+        listener: ValueEventListener
     ) {
-        FirebaseDatabase.getInstance().reference.child("notifications").child(userId).child(profileId).child("count").get().addOnCompleteListener(listener)
+        FirebaseDatabase.getInstance().reference.child("notifications").child(userId).child(profileId).child("count").addValueEventListener(listener)
+    }
+
+    fun unSubscribeNotificationCount(profileId: String,
+                                     userId: String,
+                                     listener: ValueEventListener) {
+        FirebaseDatabase.getInstance().reference.child("notifications").child(userId).child(profileId).child("count").removeEventListener(listener)
     }
 
     companion object {

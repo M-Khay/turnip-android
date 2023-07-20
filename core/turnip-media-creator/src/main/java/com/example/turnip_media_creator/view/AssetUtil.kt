@@ -11,6 +11,7 @@ import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
 import com.example.turnip_media_creator.view.customTool.MentionToolPanel
 import com.example.turnip_media_creator.view.customTool.addFromGallery.AddFromGalleryPanel
+import gg.turnip.streamer.utils.Log
 import ly.img.android.pesdk.PhotoEditorSettingsList
 import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
@@ -26,8 +27,7 @@ import java.io.File
 object AssetUtil {
 
     fun getTurnipCustomStickers(
-        settings: PhotoEditorSettingsList,
-        stickers: List<CustomZapAsset>
+        settings: PhotoEditorSettingsList, stickers: List<CustomZapAsset>
     ): List<ImageStickerItem> {
         val customStickersList = mutableListOf<ImageStickerItem>()
         stickers.forEach {
@@ -89,8 +89,8 @@ object AssetUtil {
                     }
                 }
             }
-        }
 
+        }
         val staticOverlays = arrayListOf<OverlayItem>()
         staticOverlays.addAll(0, customOverlaysList)
 
@@ -99,10 +99,33 @@ object AssetUtil {
         }
     }
 
+    fun isAnonymousOverlay(
+        overlays: List<CustomZapAsset>?,
+        selectedOverlayItem: OverlayAsset
+    ): Boolean {
+        val selectedOverlay = overlays?.firstOrNull { selectedOverlayItem.id == it.tag }
+        return selectedOverlay?.attributes?.get("anonymous").toString() == "true"
+
+    }
+
+    fun removeEmoji(input:String):String{
+     return   input.replace("[\ud83c\udf00-\ud83d\ude4f]|[\ud83d\ude80-\ud83d\udeff]", "")
+    }
+
+    fun getZappingVerbFromOverlay(
+        overlays: List<CustomZapAsset>?,
+        selectedOverlayItem: OverlayAsset
+    ): String? {
+        val selectedOverlay = overlays?.firstOrNull { selectedOverlayItem.id == it.tag }
+        return selectedOverlay?.presentVerb
+    }
+
 
     fun configureOverlayCustomZap(
-        settings: PhotoEditorSettingsList, overlays: List<CustomZapAsset>,
-        context: Context, typeList: Array<String>?
+        settings: PhotoEditorSettingsList,
+        overlays: List<CustomZapAsset>,
+        context: Context,
+        typeList: Array<String>?
     ): Pair<File, CustomZapAsset>? {
         val customOverlaysList = arrayListOf<OverlayItem>()
         val files = getAllOverlaysDownloaded(context)
@@ -138,9 +161,7 @@ object AssetUtil {
     }
 
     fun getOverlayForCustomType(
-        context: Context,
-        typeArray: Array<String>?,
-        overlays: List<CustomZapAsset>
+        context: Context, typeArray: Array<String>?, overlays: List<CustomZapAsset>
     ): Pair<File, CustomZapAsset>? {
         val files = getAllOverlaysDownloaded(context)
         typeArray?.forEach { type ->
@@ -183,9 +204,7 @@ object AssetUtil {
     }
 
     fun getOverlayItemForFile(
-        settings: PhotoEditorSettingsList,
-        name: String,
-        file: File
+        settings: PhotoEditorSettingsList, name: String, file: File
     ): OverlayItem {
         val imageSource = ImageSource.create(file)
         settings.config.addAsset(OverlayAsset(name, imageSource, BlendMode.NORMAL, 1f))
@@ -194,8 +213,7 @@ object AssetUtil {
 }
 
 private fun getStickerItemFromURL(
-    settings: PhotoEditorSettingsList,
-    asset: CustomZapAsset
+    settings: PhotoEditorSettingsList, asset: CustomZapAsset
 ): ImageStickerItem {
     val imageSource = ImageSource.create(Uri.parse(asset.url))
     settings.config.addAsset(ImageStickerAsset(asset.tag, imageSource))
@@ -358,11 +376,8 @@ fun getToolsListCustomOverlayZap(listOfModules: Array<String>?): ArrayList<ToolI
         toolsArrays
     } else if (ImglyConfigManager.openCoverTool) arrayListOf(
         ToolItem(
-            OverlayToolPanel.TOOL_ID,
-            "Covers",
-            ImageSource.create(R.drawable.ic_overlay_icon)
-        ),
-        ToolItem(
+            OverlayToolPanel.TOOL_ID, "Covers", ImageSource.create(R.drawable.ic_overlay_icon)
+        ), ToolItem(
             MentionToolPanel.initAndGetToolId(),
             "Tag Friends",
             ImageSource.create(R.drawable.ic_zap_mention)
@@ -379,9 +394,7 @@ fun getToolsListCustomOverlayZap(listOfModules: Array<String>?): ArrayList<ToolI
 fun getToolsList(): ArrayList<ToolItem> {
     return arrayListOf(
         ToolItem(
-            TextToolPanel.TOOL_ID,
-            "Text",
-            ImageSource.create(R.drawable.ic_text_icon)
+            TextToolPanel.TOOL_ID, "Text", ImageSource.create(R.drawable.ic_text_icon)
         ),
         ToolItem(
             TextDesignToolPanel.TOOL_ID,
@@ -389,9 +402,7 @@ fun getToolsList(): ArrayList<ToolItem> {
             ImageSource.create(R.drawable.ic_styletext_icon)
         ),
         ToolItem(
-            OverlayToolPanel.TOOL_ID,
-            "Covers",
-            ImageSource.create(R.drawable.ic_overlay_icon)
+            OverlayToolPanel.TOOL_ID, "Covers", ImageSource.create(R.drawable.ic_overlay_icon)
         ),
         ToolItem(
             MentionToolPanel.initAndGetToolId(),
@@ -399,9 +410,7 @@ fun getToolsList(): ArrayList<ToolItem> {
             ImageSource.create(R.drawable.ic_zap_mention)
         ),
         ToolItem(
-            StickerToolPanel.TOOL_ID,
-            "Sticker",
-            ImageSource.create(R.drawable.ic_sticker_icon)
+            StickerToolPanel.TOOL_ID, "Sticker", ImageSource.create(R.drawable.ic_sticker_icon)
         ),
         ToolItem(
             AddFromGalleryPanel.initAndGetToolId(),
@@ -409,14 +418,10 @@ fun getToolsList(): ArrayList<ToolItem> {
             ImageSource.create(R.drawable.ic_gallary_tool)
         ),
         ToolItem(
-            TransformToolPanel.TOOL_ID,
-            "Crop",
-            ImageSource.create(R.drawable.ic_crop_icon)
+            TransformToolPanel.TOOL_ID, "Crop", ImageSource.create(R.drawable.ic_crop_icon)
         ),
         ToolItem(
-            BrushToolPanel.TOOL_ID,
-            "Draw",
-            ImageSource.create(R.drawable.ic_draw_icon)
+            BrushToolPanel.TOOL_ID, "Draw", ImageSource.create(R.drawable.ic_draw_icon)
         ),
     )
 }

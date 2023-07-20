@@ -150,7 +150,6 @@ class InAppNotificationsFragment : BaseNavFragment() {
 
     override fun onStart() {
         super.onStart()
-        fetchNotifications()
     }
 
     override fun onResume() {
@@ -158,7 +157,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
         logFeedViewEvent()
         checkPnPermissionState()
-
+        fetchNotifications()
     }
 
     fun checkPnPermissionState(){

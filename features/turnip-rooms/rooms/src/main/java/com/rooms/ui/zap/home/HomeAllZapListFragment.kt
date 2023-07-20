@@ -349,7 +349,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         createZapFAB.setOnClickListener {
             if (AuthUtils.isUserLoggedIn()) {
                 ZapEventTrackerHelper(context).trackCreateNewZap(getFeedType().feedType)
-                launchZapMediaCreator(null)
+                launchZapMediaCreator(null,null)
             } else {
                 initiateLogin(false)
             }
@@ -450,11 +450,15 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         }
 
         new_zaps_notification.setOnClickListener {
-            allZapListViewMode.newZapsInfo.postValue(null)
-            allZapListViewMode.getFreshZapList(ZapFeedType.HOME)
-            rvZaps.scrollToPosition(0)
+            onShowNewZapsClicked()
         }
 
+    }
+
+    private fun onShowNewZapsClicked() {
+        allZapListViewMode.newZapsInfo.postValue(null)
+        allZapListViewMode.getFreshZapList(ZapFeedType.HOME)
+        rvZaps.scrollToPosition(0)
     }
 
     var zapInFocus: ZapStateData? = null
@@ -849,7 +853,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 zapEventTrackerHelper?.trackAddZapBack(data, feedtype.feedType, position,xPosition,chainLength)
                 selectedZapId = data._id
                 launchZapMediaCreator(
-                    data.userUsername
+                    data.userUsername,
+                    data.userProfilePic
                 )
             } else {
                 initiateLogin(false)
@@ -1007,7 +1012,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     fun scrollToTop() {
-        if ((rvZaps.layoutManager as LinearLayoutManager).findFirstVisibleItemPosition() < 15) {
+        if (allZapListViewMode.newZapsInfo.value.isNullOrEmpty().not()) {
+            onShowNewZapsClicked()
+        } else if ((rvZaps.layoutManager as LinearLayoutManager).findFirstVisibleItemPosition() < 15) {
             rvZaps.smoothScrollToPosition(0)
         } else {
             rvZaps.scrollToPosition(0)

@@ -23,6 +23,9 @@ import androidx.work.WorkManager
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.ValueEventListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.google.firebase.messaging.FirebaseMessaging
 import com.rooms.impl.TurnipRoomAPI
@@ -174,6 +177,16 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         if (!AuthUtils.isUserTokenPresent()) {
 //            loginZapsFeedView.visibility = View.VISIBLE
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+         subscribeNotificaitionCounter()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        unSubscribeNotificationCounter()
     }
 
 
@@ -366,7 +379,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         } else {
             loginZapsFeedView.visibility = View.VISIBLE
         }
-        setupBottomNavigationNotificaitionIcon()
         updateTabsVisibility()
         // if contact list is not synced yet.
 
@@ -736,38 +748,40 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         }
     }
 
-    private fun setupBottomNavigationNotificaitionIcon() {
+    private fun subscribeNotificaitionCounter() {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-            ?.fetchNotificationsCount(
-                AuthPrefsUtil.getPrimaryClubId(), AuthPrefsUtil.getUserId()
-            ) { snapshot ->
-                if (snapshot.isSuccessful) {
-                    snapshot.result?.getValue(Int::class.java)?.let {
-                        if (it > 0) {
-//                            bottomNavigationMenu.menu.findItem(R.id.notification).icon =
-//                                ResourcesCompat.getDrawable(
-//                                    resources,
-//                                    R.drawable.bottom_navigation_notification_unread_selector,
-//                                    null
-//                                )
-                            val badge = bottomNavigationMenu.getOrCreateBadge(R.id.notification)
-                            badge.number = it
-                                badge.backgroundColor= resources.getColor(R.color.colorTurnipTextRed)
-                                badge.badgeTextColor = resources.getColor(R.color.white)
-                            badge.horizontalOffset = dpToPx(6f,baseContext)
-                            badge.verticalOffset = dpToPx(4f,baseContext)
-                        } else {
-//                            bottomNavigationMenu.menu.findItem(R.id.notification).icon =
-//                                ResourcesCompat.getDrawable(
-//                                    resources,
-//                                    R.drawable.bottom_navigation_notification_read_selector,
-//                                    null
-//                                )
-                            bottomNavigationMenu.removeBadge(R.id.notification)
-                        }
+            ?.subscribeNotificationsCount(
+                AuthPrefsUtil.getPrimaryClubId(), AuthPrefsUtil.getUserId(),
+                notificationCountListener)
+    }
+
+    private fun unSubscribeNotificationCounter() {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.subscribeNotificationsCount(
+                AuthPrefsUtil.getPrimaryClubId(), AuthPrefsUtil.getUserId(),
+                notificationCountListener)
+    }
+
+    private val notificationCountListener = object :ValueEventListener {
+        override fun onDataChange(snapshot: DataSnapshot) {
+                snapshot.getValue(Int::class.java)?.let {
+                    if (it > 0) {
+                        val badge = bottomNavigationMenu.getOrCreateBadge(R.id.notification)
+                        badge.number = it
+                        badge.backgroundColor= resources.getColor(R.color.colorTurnipTextRed)
+                        badge.badgeTextColor = resources.getColor(R.color.white)
+                        badge.horizontalOffset = dpToPx(6f,baseContext)
+                        badge.verticalOffset = dpToPx(4f,baseContext)
+                    } else {
+                        bottomNavigationMenu.removeBadge(R.id.notification)
                     }
                 }
-            }
+        }
+
+        override fun onCancelled(error: DatabaseError) {
+            //
+        }
+
     }
 
     private fun updateUserIdOnMixpanel() {

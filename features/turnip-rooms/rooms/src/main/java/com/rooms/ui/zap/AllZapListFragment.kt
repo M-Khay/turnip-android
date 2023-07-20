@@ -341,6 +341,7 @@ open class AllZapListFragment : BaseZapFragment() {
             selectedZapId = data._id
             launchZapMediaCreator(
                 data.userUsername,
+                data.userProfilePic,
                 null,
                 null
             )
@@ -470,7 +471,7 @@ open class AllZapListFragment : BaseZapFragment() {
 
     fun launchZapCreation() {
         ZapEventTrackerHelper(context).trackCreateNewZap(getFeedType().feedType)
-        launchZapMediaCreator(null)
+        launchZapMediaCreator(null,null)
     }
 
     companion object {

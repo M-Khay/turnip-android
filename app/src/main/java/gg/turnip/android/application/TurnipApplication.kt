@@ -48,6 +48,7 @@ import gg.turnip.auth.util.AuthUtils
 import gg.turnip.permission.util.PermissionPrefs
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.Analytics.LOW_MEMORY
+import gg.turnip.streamer.utils.LogoutAgnosticPrefs
 import gg.turnip.streamer.utils.Prefs
 import gg.turnip.tunrip_rooms_api.RoomsApi
 import io.branch.referral.Branch
@@ -116,6 +117,8 @@ class TurnipApplication : Application() {
             .setUseDefaultSharedPreference(true)
             .build()
 
+        LogoutAgnosticPrefs.build(this)
+
         // Initialize DB
         StreamerDatabaseClient.initStreamerDatabase(this)
         TurnipRoomDatabaseClient.initTurnipRoomDatabase(this)
@@ -141,7 +144,9 @@ class TurnipApplication : Application() {
     }
 
     private fun setUpAnalytics() {
-        AnalyticsApiImpl.register(this)
+        if (Prefs.getBoolean(Constants.OPT_IN_ZAP,false)){
+            AnalyticsApiImpl.register(this)
+        }
     }
 
     override fun onLowMemory() {

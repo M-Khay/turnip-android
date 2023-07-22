@@ -40,4 +40,13 @@ interface TurnipMqttAPI {
     )
     fun publishZapSeenEvent(zapId : String, zapTimestamp: Long)
 
+    fun subscribeForNewZaps(
+        profileId: String,
+        callback: MqttCallback
+    )
+
+    fun unSubscribeForNewZaps(
+        profileId: String
+    )
+
 }

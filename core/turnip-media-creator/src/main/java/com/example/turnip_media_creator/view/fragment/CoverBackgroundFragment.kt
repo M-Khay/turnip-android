@@ -30,16 +30,17 @@ import java.io.File
 
 class CoverBackgroundFragment : Fragment() {
 
-    lateinit var mBinding : FragmentCoverBackgroundBinding
+    lateinit var mBinding: FragmentCoverBackgroundBinding
 
-    var mAdapter : CoverSelectionAdapter? = null
+    var mAdapter: CoverSelectionAdapter? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        mBinding = DataBindingUtil.inflate(inflater, R.layout.fragment_cover_background,container,false)
+        mBinding =
+            DataBindingUtil.inflate(inflater, R.layout.fragment_cover_background, container, false)
         return mBinding.root
     }
 
@@ -107,7 +108,7 @@ class CoverBackgroundFragment : Fragment() {
     }
 
     private fun getCustomTab(text: String): TabLayout.Tab {
-        val view =  layoutInflater.inflate(R.layout.item_categoty_tab,null)
+        val view = layoutInflater.inflate(R.layout.item_categoty_tab, null)
         view.findViewById<TextView>(R.id.category).text = text
         return mBinding.categoryTabs.newTab().setCustomView(view)
     }
@@ -118,7 +119,7 @@ class CoverBackgroundFragment : Fragment() {
             StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL)
 
         mBinding.textBgSelectionRv.layoutManager = layoutManager
-        mAdapter = CoverSelectionAdapter(requireContext(),validOverlays,
+        mAdapter = CoverSelectionAdapter(requireContext(), validOverlays,
             object : OnItemClickListener<Pair<CustomZapAsset, File>> {
                 override fun onItemClick(
                     view: View?,
@@ -133,11 +134,13 @@ class CoverBackgroundFragment : Fragment() {
     }
 
     private fun onCoverBackgroundSelected(data: Pair<CustomZapAsset, File>) {
-        (requireActivity() as MediaCreatorActivity).onOverlayForTextSelected(
+
+        (requireActivity() as MediaCreatorActivity).onOverlayForZapSelected(
             data,
             coverProperty = "image_based_cover",
             imageInput = "",
-            null
+            null,
+            data.first.attributes?.get("anonymous").toString() == "true"
         )
     }
 
@@ -150,14 +153,17 @@ class CoverSelectionAdapter(
     val onItemClickListener: OnItemClickListener<Pair<CustomZapAsset, File>>
 ) : RecyclerView.Adapter<CoverViewHolder>() {
 
-    var overlaysToShow :MutableList<Pair<CustomZapAsset, File>> = mutableListOf()
+    var overlaysToShow: MutableList<Pair<CustomZapAsset, File>> = mutableListOf()
 
     init {
         overlaysToShow.addAll(validOverlays)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CoverViewHolder {
-        return CoverViewHolder(LayoutInflater.from(parent.context).inflate(R.layout.item_cover_selection,parent,false))
+        return CoverViewHolder(
+            LayoutInflater.from(parent.context)
+                .inflate(R.layout.item_cover_selection, parent, false)
+        )
     }
 
     override fun getItemCount(): Int {
@@ -165,15 +171,15 @@ class CoverSelectionAdapter(
     }
 
     override fun onBindViewHolder(holder: CoverViewHolder, position: Int) {
-        holder.onBind(context,overlaysToShow[position],onItemClickListener,position)
+        holder.onBind(context, overlaysToShow[position], onItemClickListener, position)
     }
 
     fun showCoversForFilter(category: String) {
-        val newOverlays :MutableList<Pair<CustomZapAsset, File>> = mutableListOf()
+        val newOverlays: MutableList<Pair<CustomZapAsset, File>> = mutableListOf()
 
         validOverlays.forEach {
-                it.first.categories?.forEach {overlayCategory ->
-                if(overlayCategory == category) {
+            it.first.categories?.forEach { overlayCategory ->
+                if (overlayCategory == category) {
                     newOverlays.add(it)
                 }
             }
@@ -188,7 +194,7 @@ class CoverSelectionAdapter(
     }
 }
 
-class CoverViewHolder(val view : View) : RecyclerView.ViewHolder(view) {
+class CoverViewHolder(val view: View) : RecyclerView.ViewHolder(view) {
 
     fun onBind(
         context: Context,

@@ -23,6 +23,9 @@ import androidx.work.WorkManager
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.ValueEventListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.google.firebase.messaging.FirebaseMessaging
 import com.rooms.impl.TurnipRoomAPI
@@ -31,6 +34,7 @@ import com.rooms.ui.navcontainer.RoomContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
+import com.turnipstyle.UiUtil.dpToPx
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import com.turnipstyle.util.RandomUtils.isInternetAvailable
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -79,6 +83,7 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.Constants.ACTION
+import gg.turnip.streamer.utils.Constants.DESCRIPTION
 import gg.turnip.streamer.utils.Constants.MESSAGE_ID
 import gg.turnip.streamer.utils.Constants.TITLE
 import kotlinx.android.synthetic.main.activity_main.*
@@ -173,6 +178,16 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         if (!AuthUtils.isUserTokenPresent()) {
 //            loginZapsFeedView.visibility = View.VISIBLE
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+         subscribeNotificaitionCounter()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        unSubscribeNotificationCounter()
     }
 
 
@@ -365,7 +380,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         } else {
             loginZapsFeedView.visibility = View.VISIBLE
         }
-        setupBottomNavigationNotificaitonIcon()
         updateTabsVisibility()
         // if contact list is not synced yet.
 
@@ -595,13 +609,15 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
     private fun logPNReceived(action: String?, intent: Intent) {
         val title = intent.getStringExtra(TITLE) ?: ""
+        val desc = intent.getStringExtra(DESCRIPTION) ?: ""
         val messageId = intent.getStringExtra(MESSAGE_ID) ?: ""
         val deviceId = getUniqueDeviceId(this)
         ZapEventTrackerHelper(applicationContext).trackPNClick(
             action,
             title,
             messageId,
-            deviceId
+            deviceId,
+            desc
         )
     }
 
@@ -735,31 +751,40 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         }
     }
 
-    private fun setupBottomNavigationNotificaitonIcon() {
+    private fun subscribeNotificaitionCounter() {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
-            ?.fetchNotificationsCount(
-                AuthPrefsUtil.getPrimaryClubId(), AuthPrefsUtil.getUserId()
-            ) { snapshot ->
-                if (snapshot.isSuccessful) {
-                    snapshot.result?.getValue(Int::class.java)?.let {
-                        if (it > 0) {
-                            bottomNavigationMenu.menu.findItem(R.id.notification).icon =
-                                ResourcesCompat.getDrawable(
-                                    resources,
-                                    R.drawable.bottom_navigation_notification_unread_selector,
-                                    null
-                                )
-                        } else {
-                            bottomNavigationMenu.menu.findItem(R.id.notification).icon =
-                                ResourcesCompat.getDrawable(
-                                    resources,
-                                    R.drawable.bottom_navigation_notification_read_selector,
-                                    null
-                                )
-                        }
+            ?.subscribeNotificationsCount(
+                AuthPrefsUtil.getPrimaryClubId(), AuthPrefsUtil.getUserId(),
+                notificationCountListener)
+    }
+
+    private fun unSubscribeNotificationCounter() {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
+            ?.subscribeNotificationsCount(
+                AuthPrefsUtil.getPrimaryClubId(), AuthPrefsUtil.getUserId(),
+                notificationCountListener)
+    }
+
+    private val notificationCountListener = object :ValueEventListener {
+        override fun onDataChange(snapshot: DataSnapshot) {
+                snapshot.getValue(Int::class.java)?.let {
+                    if (it > 0) {
+                        val badge = bottomNavigationMenu.getOrCreateBadge(R.id.notification)
+                        badge.number = it
+                        badge.backgroundColor= resources.getColor(R.color.colorTurnipTextRed)
+                        badge.badgeTextColor = resources.getColor(R.color.white)
+                        badge.horizontalOffset = dpToPx(6f,baseContext)
+                        badge.verticalOffset = dpToPx(4f,baseContext)
+                    } else {
+                        bottomNavigationMenu.removeBadge(R.id.notification)
                     }
                 }
-            }
+        }
+
+        override fun onCancelled(error: DatabaseError) {
+            //
+        }
+
     }
 
     private fun updateUserIdOnMixpanel() {

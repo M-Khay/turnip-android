@@ -166,6 +166,31 @@ class MQTTManager(val context: Context) {
 
     }
 
+    fun subscribeForNewZaps(
+        profileId: String,
+        callback: MqttCallback
+    ) {
+        val topic = "/comm/$profileId/zaps"
+        getClient().subscribe(topic,callback, context)
+    }
+
+    fun unSubscribeForNewZaps(
+        profileId: String,
+    ) {
+
+        val topic = "/comm/$profileId/zaps"
+        mqttClient?.unsubscribe(topic, object : IMqttActionListener {
+            override fun onSuccess(asyncActionToken: IMqttToken?) {
+                Log.d(TAG, "onSuccess: $topic")
+            }
+
+            override fun onFailure(asyncActionToken: IMqttToken?, exception: Throwable?) {
+                Log.d(TAG, "onFailure: ")
+            }
+
+        })
+    }
+
     fun getUserId() = AuthPrefsUtil.getUserId()
     fun getProfileId() = AuthPrefsUtil.getPrimaryClubId()
 

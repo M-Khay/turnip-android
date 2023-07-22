@@ -30,6 +30,8 @@ object Constants {
     const val TWITCH_URI_PATH = "/twitchOauthRedirect"
     const val YT_URI_PATH = "/googleOauthRedirect"
 
+    const val OPT_IN_ZAP = "optInZap"
+
     val YT_LOGIN_API: String
         get() = Config.getURL(Config.API.YT_LOGIN)
 
@@ -172,6 +174,7 @@ object Constants {
 
     const val ACTION = "action"
     const val TITLE = "title"
+    const val DESCRIPTION = "title"
     const val MESSAGE_ID = "message_id"
     const val DEEPLINK = "deeplink"
     const val LOGOUT = "Logout"

@@ -550,11 +550,19 @@ class TurnipRealTimeApiImpl : TurnipRealTimeApi {
         firebaseDatabaseManager.fetchMessageFromPushKey(channelKey,clubKey, pushKey, childEventListener)
     }
 
-    override fun fetchNotificationsCount(
+    override fun subscribeNotificationsCount(
         profileId: String,
         userId: String,
-        listener: OnCompleteListener<DataSnapshot>
+        listener: ValueEventListener
     ) {
-        firebaseDatabaseManager.fetchNotificationsCount(profileId,userId,listener)
+        firebaseDatabaseManager.subscribeNotificationsCount(profileId,userId,listener)
+    }
+
+    override fun unSubscribeNotificationsCount(
+        profileId: String,
+        userId: String,
+        listener: ValueEventListener
+    ) {
+        firebaseDatabaseManager.unSubscribeNotificationCount(profileId,userId,listener)
     }
 }

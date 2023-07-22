@@ -4,29 +4,57 @@
     android:id="@+id/user_info_details"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:layout_marginTop="@dimen/sixty_four_dp"
     android:layout_marginStart="@dimen/one_hundred_twenty_dp"
+    android:layout_marginTop="@dimen/twenty_four_sp"
     android:gravity="center"
     android:orientation="horizontal"
+    android:paddingStart="@dimen/eight_dp"
+    android:paddingTop="@dimen/four_dp"
+    android:paddingEnd="@dimen/eight_dp"
+    android:paddingBottom="@dimen/four_dp"
     app:layout_constraintEnd_toStartOf="@id/image_search"
     app:layout_constraintStart_toEndOf="@id/flash_icon"
     app:layout_constraintTop_toBottomOf="@id/flash_icon">
 
 
     <ImageView
-        android:id="@+id/zapper_profile"
-        android:layout_width="@dimen/twenty_four_dp"
-        android:src="@drawable/ic_sticker_from_gallery"
-        android:layout_height="@dimen/twenty_four_dp" />
+        android:id="@+id/zapper_profile_mine"
+        android:layout_width="@dimen/twenty_eight_dp"
+        android:layout_height="@dimen/twenty_eight_dp"
+        />
 
     <TextView
-        android:id="@+id/zapper_name"
+        android:id="@+id/zap_action_verb"
         style="@style/Rubik14spWhiteNormal"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="KK Blowing is zapping"
         android:layout_marginStart="@dimen/four_dp"
         android:textFontWeight="500" />
+
+    <ImageView
+        android:id="@+id/zapper_profile_others"
+        android:layout_width="@dimen/sixteen_dp"
+        android:layout_height="@dimen/sixteen_dp"
+        android:layout_marginStart="@dimen/four_dp"
+        />
+
+    <TextView
+        android:id="@+id/zapper_profile_others_name"
+        style="@style/Rubik14spWhiteNormal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/four_dp"
+        android:textFontWeight="500" />
+    <TextView
+        android:id="@+id/zappingSecretly"
+        style="@style/Rubik14spWhiteNormal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        android:text="@string/secretly_text"
+        android:layout_marginStart="@dimen/four_dp"
+        android:textFontWeight="500" />
+
 
 </LinearLayout>
 

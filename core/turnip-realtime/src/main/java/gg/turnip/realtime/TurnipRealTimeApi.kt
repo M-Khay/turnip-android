@@ -254,7 +254,8 @@ interface TurnipRealTimeApi {
         childEventListener: OnCompleteListener<DataSnapshot>
     )
 
-    fun fetchNotificationsCount(profileId : String, userId : String, listener : OnCompleteListener<DataSnapshot>)
+    fun subscribeNotificationsCount(profileId : String, userId : String, listener : ValueEventListener)
+    fun unSubscribeNotificationsCount(profileId : String, userId : String, listener : ValueEventListener)
 }
 
 interface TurnipRealTimeEventListener {

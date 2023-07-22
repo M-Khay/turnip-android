@@ -206,7 +206,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                         allZapBackList.add(originalZapDetails)
                     }
 
-                    adapter?.setFreshZapList(allZapBackList, forceRefresh)
+                    adapter?.setFreshZapList(allZapBackList)
                     forceRefresh = false
                     rvZaps.smoothScrollBy(0, 5)
                 }
@@ -286,7 +286,8 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
             zapEventTrackerHelper?.trackAddZapBack(data, feedType = getFeedType(), position,xPosition,chainLength)
             selectedZapId = data._id
             launchZapMediaCreator(
-                data.userUsername
+                data.userUsername,
+                data.userProfilePic
             )
         }
 

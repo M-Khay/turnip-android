@@ -27,20 +27,39 @@
         app:layout_constraintTop_toTopOf="@id/close_button"
         app:layout_constraintBottom_toBottomOf="@id/close_button">
 
+
         <ImageView
-            android:id="@+id/zapper_profile"
-            android:layout_width="@dimen/twenty_four_dp"
-            android:layout_height="@dimen/twenty_four_dp" />
+            android:id="@+id/zapper_profile_mine"
+            android:layout_width="@dimen/twenty_eight_dp"
+            android:layout_height="@dimen/twenty_eight_dp"
+             />
 
         <TextView
-            android:id="@+id/zapper_name"
+            android:id="@+id/zap_action_verb"
             style="@style/Rubik14spWhiteNormal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/four_dp"
             android:textFontWeight="500" />
 
+        <ImageView
+            android:id="@+id/zapper_profile_others"
+            android:layout_width="@dimen/sixteen_dp"
+            android:layout_height="@dimen/sixteen_dp"
+            android:layout_marginStart="@dimen/four_dp"
+            />
+
+        <TextView
+            android:id="@+id/zapper_profile_others_name"
+            style="@style/Rubik14spWhiteNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:layout_marginStart="@dimen/four_dp"
+            android:textFontWeight="500" />
+
     </LinearLayout>
+
 
     <ImageView
         android:id="@+id/preview_image_view"

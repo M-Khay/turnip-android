@@ -4,17 +4,28 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.example.tunrip_mqtt.TurnipMqttAPI
+import com.example.tunrip_mqtt.data.NewZapInfo
+import com.example.tunrip_mqtt.data.ReactionsDataReceived
+import com.google.gson.Gson
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.zap.ZapListForHome
 import com.rooms.network.remote.ApiClient
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
+import com.rooms.ui.room.details.RoomAudioLobbyViewModel
+import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.utils.LiveEvent
+import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
+import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken
+import org.eclipse.paho.client.mqttv3.MqttCallback
+import org.eclipse.paho.client.mqttv3.MqttMessage
 import kotlin.coroutines.CoroutineContext
 
 class HomeAllZapListViewModel(private val context: Application) : AndroidViewModel(context) {
@@ -45,6 +56,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
     val joinClubDetails: LiveData<StatefulResult<ClubDetailsResponse>>
         get() = _joinClubDetails
 
+    val newZapsInfo: MutableLiveData<MutableList<NewZapInfo>> = MutableLiveData()
 
     fun getFreshZapList(feedType: ZapFeedType) {
         when (feedType) {
@@ -131,6 +143,43 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
                 context
             )
         }
+    }
+
+    private val newZapCallback : MqttCallback = object : MqttCallback {
+        override fun connectionLost(cause: Throwable?) {
+            Log.d(TAG, "connectionLost: mqtt $cause")
+        }
+
+        override fun messageArrived(topic: String?, message: MqttMessage?) {
+            Log.d(TAG, "topic: $topic | messageArrived: $message")
+            try {
+                val messageData = message.toString()
+                val data = Gson().fromJson(messageData, NewZapInfo::class.java)
+                val currentNewZaps : MutableList<NewZapInfo> = newZapsInfo.value ?: mutableListOf()
+                currentNewZaps.add(data)
+                newZapsInfo.postValue(currentNewZaps)
+                Log.d(TAG, "messageArrived: $data")
+            } catch (e : Exception) {
+                Log.e(TAG, "messageArrived: ", e)
+            }
+        }
+
+        override fun deliveryComplete(token: IMqttDeliveryToken?) {
+            Log.d(TAG, "deliveryComplete: $token")
+        }
+
+    }
+
+    fun subscribeForNewZapsMqtt() {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)?.subscribeForNewZaps(AuthPrefsUtil.getPrimaryClubId(),newZapCallback)
+    }
+
+    fun unSubscribeForNewZapsMqtt() {
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)?.unSubscribeForNewZaps(AuthPrefsUtil.getPrimaryClubId())
+    }
+
+    companion object {
+        const val TAG = "HomeAllZapListViewModel"
     }
 
 }

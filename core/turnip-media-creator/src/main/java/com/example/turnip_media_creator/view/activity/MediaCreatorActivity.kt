@@ -16,8 +16,6 @@ import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.viewpager2.adapter.FragmentStateAdapter
-import com.bumptech.glide.Glide
-import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.esafirm.imagepicker.features.*
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.*
@@ -33,7 +31,6 @@ import com.example.turnip_media_creator.view.getToolsList
 import com.google.android.material.tabs.TabLayoutMediator
 import com.google.gson.Gson
 import com.google.gson.JsonObject
-import com.turnipstyle.UiUtil.setBoldTextToTextView
 import gg.turnip.analytics.ScreenViewEventsLogger
 import gg.turnip.auth.util.AuthPrefsUtil
 import kotlinx.android.synthetic.main.activity_media_creator.*
@@ -57,27 +54,27 @@ import java.io.*
 import java.util.*
 
 
-const val ZAPPING_USER = "zapping_user"
+const val ZAPPING_USER_NAME = "zapping_user_name"
+const val ZAPPING_USER_IMAGE = "zapping_user_image"
+const val IS_ZAPPING_ANONYMOUSLY = "is_zapping_anonymously"
 const val OVERLAY_FILTERS = "overlay_filers"
 const val OVERLAY_CATEGORIES = "overlay_categories"
 const val DEFAULT_TAB = "default_tab"
 
 class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
-
-
     var settingsList: EditorSDKResult? = null
     var serializedFile: File? = null
 
-    lateinit var mBinding  : ActivityMediaCreatorBinding
-    var selectedOverlay : CustomZapAsset? = null
+    lateinit var mBinding: ActivityMediaCreatorBinding
+    var selectedOverlay: CustomZapAsset? = null
 
-    var mAdapter : MediaSelectTabAdapter? = null
-    var imageInputOverlay : Pair<CustomZapAsset, File>? = null
+    var mAdapter: MediaSelectTabAdapter? = null
+    var imageInputOverlay: Pair<CustomZapAsset, File>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        mBinding = DataBindingUtil.setContentView(this,R.layout.activity_media_creator)
+        mBinding = DataBindingUtil.setContentView(this, R.layout.activity_media_creator)
         actionBar?.hide()
         logFeedViewEvent()
         initView()
@@ -100,13 +97,13 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             (mAdapter!!.getFragmentAt(cameraFragmentIndex) as? CameraCaptureFragment)?.onCoverSelected(null)
         }
 
-//        mBinding.fragmentViewPager.post {
-//            mBinding.fragmentViewPager.setCurrentItem(getDefaultTabIndex(), true)
-//        }
+        mBinding.fragmentViewPager.post {
+            mBinding.fragmentViewPager.setCurrentItem(getDefaultTabIndex(), false)
+        }
     }
 
     private fun getDefaultTabIndex(): Int {
-        return when(intent.getStringExtra(DEFAULT_TAB)) {
+        return when (intent.getStringExtra(DEFAULT_TAB)) {
             "covers" -> 0
             "text" -> 2
             "camera" -> 1
@@ -114,43 +111,51 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         }
     }
 
-    private fun getTabOptions(): Pair<List<String>,List<Fragment>> {
+    private fun getTabOptions(): Pair<List<String>, List<Fragment>> {
         val tabNames = mutableListOf<String>()
         val tabFragments = mutableListOf<Fragment>()
+        tabNames.add("Covers")
+        tabFragments.add(CoverBackgroundFragment())
 
-        when(intent.getStringExtra(DEFAULT_TAB)) {
-            "covers" -> {
-                tabNames.add("Covers")
-                tabFragments.add(CoverBackgroundFragment())
+        tabNames.add("Camera")
+        tabFragments.add(CameraCaptureFragment())
 
-                tabNames.add("Camera")
-                tabFragments.add(CameraCaptureFragment())
+        tabNames.add("Text")
+        tabFragments.add(TextBackgroundFragment())
 
-                tabNames.add("Text")
-                tabFragments.add(TextBackgroundFragment())
-            }
-            "text" -> {
-                tabNames.add("Text")
-                tabFragments.add(TextBackgroundFragment())
-
-                tabNames.add("Covers")
-                tabFragments.add(CoverBackgroundFragment())
-
-                tabNames.add("Camera")
-                tabFragments.add(CameraCaptureFragment())
-            }
-
-            "camera" -> {
-                tabNames.add("Camera")
-                tabFragments.add(CameraCaptureFragment())
-
-                tabNames.add("Covers")
-                tabFragments.add(CoverBackgroundFragment())
-
-                tabNames.add("Text")
-                tabFragments.add(TextBackgroundFragment())
-            }
-        }
+//        when(intent.getStringExtra(DEFAULT_TAB)) {
+//            "covers" -> {
+//                tabNames.add("Covers")
+//                tabFragments.add(CoverBackgroundFragment())
+//
+//                tabNames.add("Camera")
+//                tabFragments.add(CameraCaptureFragment())
+//
+//                tabNames.add("Text")
+//                tabFragments.add(TextBackgroundFragment())
+//            }
+//            "text" -> {
+//                tabNames.add("Text")
+//                tabFragments.add(TextBackgroundFragment())
+//
+//                tabNames.add("Covers")
+//                tabFragments.add(CoverBackgroundFragment())
+//
+//                tabNames.add("Camera")
+//                tabFragments.add(CameraCaptureFragment())
+//            }
+//
+//            "camera" -> {
+//                tabNames.add("Camera")
+//                tabFragments.add(CameraCaptureFragment())
+//
+//                tabNames.add("Covers")
+//                tabFragments.add(CoverBackgroundFragment())
+//
+//                tabNames.add("Text")
+//                tabFragments.add(TextBackgroundFragment())
+//            }
+//        }
         return Pair(tabNames,tabFragments)
     }
 
@@ -233,17 +238,20 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         settings: PhotoEditorSettingsList,
         overlaysToShow: MutableList<Pair<CustomZapAsset, File>>
     ) {
-        AssetUtil.configureSelectedOverlay(settings,overlaysToShow,baseContext)
+        AssetUtil.configureSelectedOverlay(settings, overlaysToShow, baseContext)
+
     }
 
-    private var cProperty : String? = null
-    private var iInput : String? = null
-    private var overlaysConfigured : MutableList<Pair<CustomZapAsset, File>>? = null
+    private var cProperty: String? = null
+    private var iInput: String? = null
+    private var overlaysConfigured: MutableList<Pair<CustomZapAsset, File>>? = null
 
     private fun configureZapOverlays(settings: PhotoEditorSettingsList) {
         ImglyConfigManager.overlays?.let {
             configureOverlay(settings, it, this, onlyImageCovers = ((imageInputOverlay == null && selectedOverlay == null)||(imageInputOverlay?.first ?: selectedOverlay)?.imageRequired == true) )
         }
+
+
     }
 
     var stickers: List<CustomZapAsset>? = null
@@ -421,7 +429,8 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         selectedImageUri: Uri?,
         coverProperty: String,
         imageInput: String,
-        overlaysToShow: MutableList<Pair<CustomZapAsset, File>>?
+        overlaysToShow: MutableList<Pair<CustomZapAsset, File>>?,
+        isZappingAnonymously:Boolean =false
     ) {
         Log.d(TAG, "onImageSelected: ")
         if (selectedImageUri == null) {
@@ -441,16 +450,19 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         val scaledFile = MediaUtil.bitmapToFile(scaledBitmap!!, this)
         Log.d(TAG, "onImageSelected: 2")
         // Start imgly photo editor sdk.
-        val settingsList = createPESDKSettingsList(scaledFile?.toUri(),coverProperty,imageInput,overlaysToShow)
-        launchEditor(settingsList)
+        val settingsList =
+            createPESDKSettingsList(scaledFile?.toUri(), coverProperty, imageInput, overlaysToShow)
+        launchEditor(settingsList,isZappingAnonymously)
     }
 
-    private fun launchEditor(settingsList: PhotoEditorSettingsList) {
+    private fun launchEditor(settingsList: PhotoEditorSettingsList,isZappingAnonymously: Boolean=false) {
         val photoEditorIntent = Intent(this, CustomPhotoEditorActivity::class.java)
-        val zappingUser = intent.getStringExtra(ZAPPING_USER)
-        photoEditorIntent.putExtra(ZAPPING_USER, zappingUser)
+        val zappingUserName = intent.getStringExtra(ZAPPING_USER_NAME)
+        val zappingUserImage = intent.getStringExtra(ZAPPING_USER_IMAGE)
+        photoEditorIntent.putExtra(ZAPPING_USER_NAME, zappingUserName)
+        photoEditorIntent.putExtra(ZAPPING_USER_IMAGE, zappingUserImage)
+        photoEditorIntent.putExtra(IS_ZAPPING_ANONYMOUSLY, isZappingAnonymously)
         PhotoEditorBuilder(photoEditorIntent)
-
             .setSettingsList(settingsList)
             .startActivityForResult(this, PESDK_RESULT_IMAGE_PROCESSED_RESULT)
         settingsList.release()
@@ -551,22 +563,46 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         asset?.let {
             if (asset.first.imageRequired == true) {
                 val cameraFragmentIndex : Int = mAdapter!!.getCameraFragmentIndex()
-                mBinding.fragmentViewPager.currentItem = cameraFragmentIndex
+                mBinding.fragmentViewPager.setCurrentItem(cameraFragmentIndex, false)
                 imageInputOverlay = asset
                 mBinding.cancelImagePreview.visibility = View.VISIBLE
                 mBinding.tabsContainerLayout.visibility = View.GONE
                 (mAdapter!!.getFragmentAt(cameraFragmentIndex) as? CameraCaptureFragment)?.onCoverSelected(asset)
             } else {
                 selectedOverlay = it.first
-                onImageSelected(it.second.toUri(), coverProperty,imageInput,overlaysToShow)
+                onImageSelected(it.second.toUri(), coverProperty, imageInput, overlaysToShow)
             }
         }
     }
+
+    fun onOverlayForZapSelected(
+        asset: Pair<CustomZapAsset, File>?,
+        coverProperty: String,
+        imageInput: String,
+        overlaysToShow: MutableList<Pair<CustomZapAsset, File>>?,
+        isZappingAnonymously:Boolean
+    ) {
+        imageInputOverlay = null
+        asset?.let {
+            if (asset.first.imageRequired == true) {
+                mBinding.fragmentViewPager.currentItem = 1
+                imageInputOverlay = asset
+                (mAdapter!!.getFragmentAt(1) as CameraCaptureFragment).onCoverSelected(asset)
+            } else {
+                selectedOverlay = it.first
+                onImageSelected(it.second.toUri(), coverProperty, imageInput, overlaysToShow,isZappingAnonymously)
+            }
+        }
+    }
+
+
+
 }
 
-class MediaSelectTabAdapter(activity: FragmentActivity, val list: List<Fragment>) : FragmentStateAdapter(activity) {
+class MediaSelectTabAdapter(activity: FragmentActivity, val list: List<Fragment>) :
+    FragmentStateAdapter(activity) {
 
-    fun getFragmentAt(index : Int): Fragment {
+    fun getFragmentAt(index: Int): Fragment {
         return list[index]
     }
 

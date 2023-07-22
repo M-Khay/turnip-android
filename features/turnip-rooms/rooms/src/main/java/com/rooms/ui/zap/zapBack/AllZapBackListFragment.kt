@@ -171,7 +171,7 @@ class AllZapBackListFragment : BaseZapFragment() {
                         allZapBackList.add(originalZapDetails)
                     }
 
-                    adapter?.setFreshZapList(allZapBackList, forceRefresh)
+                    adapter?.setFreshZapList(allZapBackList)
 
                 }
             }
@@ -247,7 +247,8 @@ class AllZapBackListFragment : BaseZapFragment() {
             zapEventTrackerHelper?.trackAddZapBack(data, ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType, position,xPosition,chainLength)
             selectedZapId = data._id
             launchZapMediaCreator(
-                data.userUsername
+                data.userUsername,
+                data.userProfilePic
             )
         }
 

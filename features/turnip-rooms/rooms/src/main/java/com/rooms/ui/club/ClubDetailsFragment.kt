@@ -2,6 +2,7 @@ package com.rooms.ui.club
 
 import android.content.Intent
 import android.graphics.drawable.ColorDrawable
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -34,6 +35,7 @@ import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomdetails.RoomType
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.bottomSheetDialog.DateTimeUtil
 import com.rooms.ui.bottomSheetDialog.LeaveClubDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
@@ -84,6 +86,9 @@ import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.empty_club_view_with_button.*
 import kotlinx.android.synthetic.main.fragment_club_details.*
+import java.time.Instant
+import java.time.ZoneId
+import java.util.*
 
 val TAG = ClubDetailsFragment::class.java.name
 
@@ -107,7 +112,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private var selectedClubId: String? = null
 
-    val clubList =  AuthPrefsUtil.getClubsList()
+    val clubList = AuthPrefsUtil.getClubsList()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -230,16 +235,16 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             )
         }
 
-            setting.setOnClickListener {
-                clubDetails?.let {
-                    ClubOptionsDialog.newInstance(
-                        it,
-                        it.memberCount,
-                        it._id == AuthPrefsUtil.getPrimaryClubId() && clubList.size > 1
-                    )
-                        .show(childFragmentManager, tag)
-                }
+        setting.setOnClickListener {
+            clubDetails?.let {
+                ClubOptionsDialog.newInstance(
+                    it,
+                    it.memberCount,
+                    it._id == AuthPrefsUtil.getPrimaryClubId() && clubList.size > 1
+                )
+                    .show(childFragmentManager, tag)
             }
+        }
 
         share_room.setOnClickListener {
             shareClubLink()
@@ -259,13 +264,14 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
         follow_state_button.setOnClickListener {
             if (clubDetails!!.myFollowState == FollowState.FOLLOWING.state && clubDetails!!.private) {
-                UnFollowConfirmationBottomSheet.newInstance(clubDetails!!._id,clubDetails!!.thumbnailUrl,
+                UnFollowConfirmationBottomSheet.newInstance(clubDetails!!._id,
+                    clubDetails!!.thumbnailUrl,
                     object : OnUnfollowConfirmationListener {
-                    override fun onUnFollowConfirmed(profileId: String, thumbnail: String) {
-                        unfollowClub(profileId)
-                    }
+                        override fun onUnFollowConfirmed(profileId: String, thumbnail: String) {
+                            unfollowClub(profileId)
+                        }
 
-                }).show(childFragmentManager,"UnFollowConfirmationBottomSheet")
+                    }).show(childFragmentManager, "UnFollowConfirmationBottomSheet")
             } else {
                 onFollowConfirmed()
             }
@@ -287,7 +293,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                     follow = true
                     clubDetails!!.myFollowState = FollowState.REQUESTED.state
                 }
-            } else if (it.myFollowState == FollowState.FOLLOWING.state){
+            } else if (it.myFollowState == FollowState.FOLLOWING.state) {
                 clubDetails!!.myFollowState = FollowState.NOT_FOLLOWING.state
             } else if (it.myFollowState == FollowState.NOT_FOLLOWING.state) {
                 clubDetails!!.myFollowState = FollowState.FOLLOWING.state
@@ -594,17 +600,31 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 .transform(CircleCrop())
                 .into(clubImage as ImageView)
             clubName.text = it.name
+            clubHandle.text = "@${it.username}"
+            val clubInfo = AuthPrefsUtil.getPrimaryClubInfo()
+            val birthdate = DateTimeUtil.getDateAndMonth(it?.birthDate)
 
-            it.following?.let {following ->
+            it.following?.let { following ->
                 followingCount.text = RoomCommonUtil.getFormattedCount(following.toLong())
             }
+            it?.institute?.shortForm?.let {
+                greduation_info_iv.visibility = View.VISIBLE
+                greduation_info_tv.text = it
+            }
+            it?.birthDate?.let {
+                birthday_info_iv.visibility = View.VISIBLE
 
-            it.followers?.let {followers ->
+                birthday_info_tv.text = "" + birthdate.first + " " + birthdate.second
+            }
+
+
+
+            it.followers?.let { followers ->
                 followerCount.text =
                     RoomCommonUtil.getFormattedCount(followers.toLong())
             }
 
-            if (it.details?.coverImageUrl != null ) {
+            if (it.details?.coverImageUrl != null) {
                 clubCoverIv.visibility = View.VISIBLE
                 Glide.with(requireContext()).load(it.details.coverImageUrl)
                     .transform(CenterCrop())
@@ -656,17 +676,17 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             if (it.profileFollowState == FollowState.REQUESTED.state) {
                 follow_request_container.visibility = View.VISIBLE
 
-                setBoldTextToTextView( it.name,getString(R.string.wants_to_follow_you),text_title)
+                setBoldTextToTextView(it.name, getString(R.string.wants_to_follow_you), text_title)
 
-                delete_icon.setOnClickListener {view ->
-                    sharedViewModel.followAction(it._id,false)
+                delete_icon.setOnClickListener { view ->
+                    sharedViewModel.followAction(it._id, false)
                     clubDetails!!.profileFollowState = FollowState.NOT_FOLLOWING.state
                     follow_request_container.visibility = View.GONE
                     updateFollowButtonState()
                 }
 
-                confirm_button.setOnClickListener {view ->
-                    sharedViewModel.followAction(it._id,true)
+                confirm_button.setOnClickListener { view ->
+                    sharedViewModel.followAction(it._id, true)
                     clubDetails!!.profileFollowState = FollowState.FOLLOWING.state
                     follow_request_container.visibility = View.GONE
                     updateFollowButtonState()
@@ -677,10 +697,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun updateBestieView(details: ClubDetails) {
-        if (details.owner.not() && (details.hasBestiedMe == true || details.isBestie==true)) {
+        if (details.owner.not() && (details.hasBestiedMe == true || details.isBestie == true)) {
             bestie_iv?.let { imageVIew ->
                 Glide.with(requireContext()).asGif()
-                    .load(if (details.isBestie == true) R.drawable.ic_doggie else R.drawable.bestie_disabled)
+                    .load(if (details.isBestie == true) R.drawable.ic_doggie_for_bestie else R.drawable.bestie_disabled)
                     .into(imageVIew)
             }
             bestie_iv.visibility = View.VISIBLE
@@ -696,7 +716,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             edit_details_btn.visibility = View.GONE
             if (clubDetails?.myFollowState != FollowState.NOT_FOLLOWING.state) {
                 follow_state_button.setTextColor(resources.getColor(R.color.turnipWhite))
-                follow_state_button.text = getText( if (clubDetails?.myFollowState == FollowState.FOLLOWING.state) R.string.following else R.string.requested)
+                follow_state_button.text =
+                    getText(if (clubDetails?.myFollowState == FollowState.FOLLOWING.state) R.string.following else R.string.requested)
                 follow_state_button.background =
                     resources.getDrawable(R.drawable.background_rounded_corner_gray_black_14dp)
             } else {

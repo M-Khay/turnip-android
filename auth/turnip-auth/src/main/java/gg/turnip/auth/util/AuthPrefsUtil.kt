@@ -43,6 +43,17 @@ object AuthPrefsUtil {
         return emptyList()
     }
 
+    fun getPrimaryClubInfo():MyClubInfo?{
+        val clubList = getClubsList()
+        val primaryClubId = getPrimaryClubId()
+        clubList.forEach {
+            if(it._id == primaryClubId){
+                return it
+            }
+        }
+
+        return null
+    }
     fun removePrimaryClub() {
         Prefs.remove(PRIMARY_CLUB)
     }

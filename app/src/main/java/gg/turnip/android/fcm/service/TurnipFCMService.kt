@@ -39,6 +39,7 @@ import gg.turnip.auth.util.AuthUtils
 import gg.turnip.streamer.data.InAppAction
 import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.utils.Constants.ACTION
+import gg.turnip.streamer.utils.Constants.DESCRIPTION
 import gg.turnip.streamer.utils.Constants.MESSAGE_ID
 import gg.turnip.streamer.utils.Constants.TITLE
 import gg.turnip.streamer.utils.Prefs
@@ -194,11 +195,11 @@ class TurnipFCMService : FirebaseMessagingService() {
         val intent = PendingIntent.getActivity(
             applicationContext,
             notificationId,
-            getIntentForAction(deeplink, action, title, message.messageId),
+            getIntentForAction(deeplink, action, title, message.messageId,description),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        logPNReceived(title ?: "", action, message.messageId ?: "")
+        logPNReceived(title ?: "", action, message.messageId ?: "",description)
         val person: Person =
             Person.Builder()
                 .setIcon(profileImageBitmap?.let { IconCompat.createWithAdaptiveBitmap(it) })
@@ -308,7 +309,7 @@ class TurnipFCMService : FirebaseMessagingService() {
     }
 
     private fun getIntentForAction(
-        deeplink: String?, action: String?, title: String?, messageId: String?
+        deeplink: String?, action: String?, title: String?, messageId: String?, description: String?
     ): Intent {
         val intent = Intent(applicationContext, HomeActivity::class.java)
         if (action == InAppAction.OPEN_ROOM.action || action == InAppAction.OPEN_ZAP.action || action == InAppAction.OPEN_PROFILE.action || action == InAppAction.FOLLOW_REQUEST.action) {
@@ -321,15 +322,21 @@ class TurnipFCMService : FirebaseMessagingService() {
                 putExtra(INITIATED_AT, "PN")
                 putExtra(ACTION, action)
                 putExtra(TITLE, title)
+                putExtra(DESCRIPTION, description)
                 putExtra(MESSAGE_ID, messageId)
             }
         }
         return intent
     }
 
-    private fun logPNReceived(title: String, action: String?, messageId: String) {
+    private fun logPNReceived(
+        title: String,
+        action: String?,
+        messageId: String,
+        description: String?
+    ) {
         val deviceId = RandomUtils.getUniqueDeviceId(this)
-        ZapEventTrackerHelper(applicationContext).trackPNReceive(action, title, messageId, deviceId)
+        ZapEventTrackerHelper(applicationContext).trackPNReceive(action, title, messageId, deviceId,description)
     }
 
     companion object {

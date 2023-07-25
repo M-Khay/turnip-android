@@ -54,6 +54,7 @@ import com.rooms.util.Analytics.TRACK_VIEW_EXPLORE_FEED
 import com.rooms.util.Analytics.TRACK_VIEW_FRIENDS_FEED
 import com.rooms.util.enforceSingleScrollDirection
 import com.turnipstyle.UiUtil
+import com.turnipstyle.util.RandomUtils.clickWithDebounce
 import com.turnipstyle.util.RandomUtils.isInternetAvailable
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.util.AuthPrefsUtil
@@ -364,7 +365,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             WorkManager.getInstance(requireContext()).cancelAllWorkByTag(WORKER_TAG)
         }
 
-        retry_button.setOnClickListener {
+        retry_button.clickWithDebounce {
             homeZapSharedViewModel.zapImageInfo?.let {
                 val parentZapId = homeZapSharedViewModel.uploadParentZapId ?: ""
                 ZapEventTrackerHelper(context).trackClickRetryPostZap(parentZapId)

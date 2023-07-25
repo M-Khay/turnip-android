@@ -15,6 +15,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.turnipstyle.util.RandomUtils.clickWithDebounce
 import com.turnipstyle.util.TextUtil.textChanges
 import contacts.core.Contacts
 import contacts.core.util.phoneList
@@ -85,7 +86,7 @@ class AddBestiesFragment : Fragment() {
     }
 
     private fun wireListener() {
-        binding?.startZappingButton?.setOnClickListener {
+        binding?.startZappingButton?.clickWithDebounce {
             val addBestiesRequest = AddBestiesRequest(finalBestiesList)
             addBestiesViewModel.addBesties(addBestiesRequest, requireContext())
         }

@@ -231,11 +231,18 @@ class ZapEventTrackerHelper(context: Context?) {
         }
     }
 
-    fun trackPNClick(action: String?, title: String, messageId: String, deviceId: String) {
+    fun trackPNClick(
+        action: String?,
+        title: String,
+        messageId: String,
+        deviceId: String,
+        desc: String
+    ) {
         addPropertyValues("title",title)
         addPropertyValues("action",action ?: "")
         addPropertyValues("messageId",messageId)
         addPropertyValues("deviceId",deviceId)
+        addPropertyValues("description",desc)
         if (isZapsEnabled()) {
             AnalyticsApiImpl.trackOnMixpanel(Analytics.TRACK_CLICK_PN, mixPanelTrackerProperties)
         }
@@ -245,11 +252,18 @@ class ZapEventTrackerHelper(context: Context?) {
 
     }
 
-    fun trackPNReceive(action: String?, title: String, messageId: String, deviceId: String) {
+    fun trackPNReceive(
+        action: String?,
+        title: String,
+        messageId: String,
+        deviceId: String,
+        description: String?
+    ) {
         addPropertyValues("title",title)
         addPropertyValues("action",action ?: "")
         addPropertyValues("messageId",messageId)
         addPropertyValues("deviceId",deviceId)
+        addPropertyValues("description",description ?: "")
         if (isZapsEnabled()) {
             AnalyticsApiImpl.trackOnMixpanel(Analytics.TRACK_RECEIVE_PN, mixPanelTrackerProperties)
         }

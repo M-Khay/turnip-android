@@ -105,10 +105,22 @@ open class AllZapListFragment : BaseZapFragment() {
             rvZaps.addOnScrollListener(object : PaginationScrollListener(rvZapLayoutManager!!) {
 
                 override fun loadMoreItems() {
+                    isLoadingMoreZaps = true
+                    allZapListViewMode.getMoreZapListForCurrentProfile(
+                        clubDetails?._id ?: "",
+                        allZapListViewMode.getLastFetchedZapToken()
+                    )
+                    Log.d(
+                        TAG,
+                        "Load next set of zaps with token ${allZapListViewMode.fetchedZapToken}"
+                    )
                 }
 
                 override fun isLastPage(): Boolean {
-                    return true
+                    if (allZapListViewMode.getLastFetchedZapToken().isNullOrEmpty()) {
+                        return true
+                    }
+                    return false
                 }
 
                 override fun isLoading(): Boolean {
@@ -284,7 +296,7 @@ open class AllZapListFragment : BaseZapFragment() {
         override fun onItemClick(view: View?, position: Int, data: LinkStickerSprites) {
             Log.d("SPRITEEE", data.options.metadata.toString())
             var url = data.options.metadata.link
-            if (!url.startsWith("https://") && !url.startsWith("http://")){
+            if (!url.startsWith("https://") && !url.startsWith("http://")) {
                 "http://$url".also { url = it };
             }
             val openURL = Intent(Intent.ACTION_VIEW)
@@ -309,7 +321,10 @@ open class AllZapListFragment : BaseZapFragment() {
     private val openProfileClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             if (data.anonymous != true) {
-                findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to data.profileId))
+                findNavController().navigate(
+                    R.id.clubDetailsFragment,
+                    bundleOf("clubId" to data.profileId)
+                )
             }
         }
     }
@@ -358,12 +373,16 @@ open class AllZapListFragment : BaseZapFragment() {
         allZapListViewMode.allZapList.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<LiveEvent<ZapListForProfileResponse>> -> {
-                    val zaps = it.data.getContentIfNotHandled()?.data?.zaps
+                    isLoadingMoreZaps = false
+                    val data = it.data.getContentIfNotHandled()?.data
+                    val zaps = data?.zaps
+                    val lastFetchedZapsToken = data?.nextToken
                     zaps?.let {
                         val zapsList = mutableListOf<ZapDetails>()
                         zapsList.addAll(zaps)
                         zapListAdapter?.setFreshZapList(zapsList)
                         rvZaps.setZapList(zapsList)
+                        allZapListViewMode.setLastFetchedZapToken(lastFetchedZapsToken)
 
                         if (zapListAdapter?.itemCount == 0) {
                             if (clubDetails?.owner == false) {
@@ -379,12 +398,27 @@ open class AllZapListFragment : BaseZapFragment() {
                 }
             }
         }
+
+        allZapListViewMode.nextPageZapList.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<LiveEvent<ZapListForProfileResponse>> -> {
+                    it.data.getContentIfNotHandled()?.let {
+                        isLoadingMoreZaps = false
+                        zapListAdapter?.addNextPageZapList(it.data.zaps)
+                        allZapListViewMode.setLastFetchedZapToken(it.data.nextToken)
+                    }
+                }
+            }
+        }
         clubDetailsViewModel.clubDetails.observe(viewLifecycleOwner, clubDetailsObserver)
         allZapListViewMode.deleteZapResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ResponseBody> -> {
                     clubDetails?._id?.let {
-                        allZapListViewMode.getAllZapList(it)
+                        allZapListViewMode.getAllZapList(
+                            it,
+                            allZapListViewMode.getLastFetchedZapToken()
+                        )
                     }
                 }
             }
@@ -438,7 +472,10 @@ open class AllZapListFragment : BaseZapFragment() {
                 is Success<LiveEvent<ClubDetailsResponse>> -> {
                     clubDetails = state.data.peekContent().data
                     if (clubDetails?.myFollowState == FollowState.FOLLOWING.state || clubDetails?.private == false) {
-                        allZapListViewMode.getAllZapList(clubDetails?._id ?: "")
+                        allZapListViewMode.getAllZapList(
+                            clubDetails?._id ?: "",
+                            allZapListViewMode.getLastFetchedZapToken()
+                        )
                     } else {
                         icon_image.setImageResource(R.drawable.knocking_door)
                         text_title.text = getString(R.string.this_is_private_profile)
@@ -471,7 +508,7 @@ open class AllZapListFragment : BaseZapFragment() {
 
     fun launchZapCreation() {
         ZapEventTrackerHelper(context).trackCreateNewZap(getFeedType().feedType)
-        launchZapMediaCreator(null,null)
+        launchZapMediaCreator(null, null)
     }
 
     companion object {

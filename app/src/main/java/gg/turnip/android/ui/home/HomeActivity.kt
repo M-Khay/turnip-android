@@ -83,6 +83,7 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.Constants.ACTION
+import gg.turnip.streamer.utils.Constants.DESCRIPTION
 import gg.turnip.streamer.utils.Constants.MESSAGE_ID
 import gg.turnip.streamer.utils.Constants.TITLE
 import kotlinx.android.synthetic.main.activity_main.*
@@ -608,13 +609,15 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
     private fun logPNReceived(action: String?, intent: Intent) {
         val title = intent.getStringExtra(TITLE) ?: ""
+        val desc = intent.getStringExtra(DESCRIPTION) ?: ""
         val messageId = intent.getStringExtra(MESSAGE_ID) ?: ""
         val deviceId = getUniqueDeviceId(this)
         ZapEventTrackerHelper(applicationContext).trackPNClick(
             action,
             title,
             messageId,
-            deviceId
+            deviceId,
+            desc
         )
     }
 

@@ -28,7 +28,9 @@ import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.ui.streamSetup.gameSelect.FeatureFlags
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.Constants.OPT_IN_ZAP
 import gg.turnip.streamer.utils.Log
+import gg.turnip.streamer.utils.LogoutAgnosticPrefs
 import gg.turnip.streamer.utils.Prefs
 
 open class BaseLoginActivity : AppCompatActivity() {
@@ -184,7 +186,13 @@ open class BaseLoginActivity : AppCompatActivity() {
             featureFlags?.stream ?: false
         )
 
-        AnalyticsApiImpl.optInMixpanel(featureFlags?.zaps == true, this)
+        if (featureFlags?.zaps == true) {
+            Prefs.putBoolean(OPT_IN_ZAP,true)
+            AnalyticsApiImpl.optInMixpanel(true, this)
+        } else {
+            AnalyticsApiImpl.optInMixpanel(false, this)
+            Prefs.putBoolean(OPT_IN_ZAP,false)
+        }
     }
 
     private fun storeKYCData(userData: MeData) {

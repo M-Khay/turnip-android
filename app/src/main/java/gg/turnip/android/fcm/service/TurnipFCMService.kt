@@ -39,6 +39,7 @@ import gg.turnip.auth.util.AuthUtils
 import gg.turnip.streamer.data.InAppAction
 import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.utils.Constants.ACTION
+import gg.turnip.streamer.utils.Constants.DESCRIPTION
 import gg.turnip.streamer.utils.Constants.MESSAGE_ID
 import gg.turnip.streamer.utils.Constants.TITLE
 import gg.turnip.streamer.utils.Prefs
@@ -86,64 +87,79 @@ class TurnipFCMService : FirebaseMessagingService() {
         //super.onMessageReceived(message)
     }
 
+    @Synchronized
     private fun sendNotification(message: RemoteMessage) {
         try {
-            scope.launch {
+            runBlocking {
+                Log.d(TAG, "sendNotification Start for $this@TurnipFCMService")
                 var primaryImageDownload: Deferred<Bitmap?>? = null
                 var profileImageDownload: Deferred<Bitmap?>? = null
                 val profileThumbnailUrl = message.data["profileThumbnailUrl"]
                 val primaryAttachmentUrl = message.data["primaryAttachmentUrl"]
 
-                profileImageDownload = async {
-                    profileThumbnailUrl?.let {
-                        downloadProfileImage(profileThumbnailUrl)
-                    }
-                }
                 primaryImageDownload = async {
                     primaryAttachmentUrl?.let {
                         downloadPrimaryAttachment(it)
+                    }
+                }
+                profileImageDownload = async {
+                    profileThumbnailUrl?.let {
+                        downloadProfileImage(it)
                     }
                 }
                 primaryImageDownload?.await()
                 profileImageDownload?.await()
                 val profileImageBitmap: Bitmap? = profileImageDownload?.getCompleted()
                 val primaryAttachmentBitmap: Bitmap? = primaryImageDownload?.getCompleted()
-                showNotification(message, profileImageBitmap, primaryAttachmentBitmap)
+                val showNotificationResult = async {
+                    showNotification(message, profileImageBitmap, primaryAttachmentBitmap)
+                }
                 primaryImageDownload = null
                 profileImageDownload = null
-
+                showNotificationResult.await()
+                Log.d(TAG, "sendNotification End")
             }
-
         } catch (e: Exception) {
             Log.e(TAG, "sendNotification: ${e.localizedMessage}", e)
         }
-
-
     }
 
+    @Synchronized
     suspend fun downloadProfileImage(profileThumbnailUrl: String): Bitmap? {
-        val futureTarget: FutureTarget<Bitmap> = Glide.with(this)
-            .asBitmap()
-            .load(profileThumbnailUrl)
-            .submit()
-        val bitmap = futureTarget.get()
+        try {
+            val futureTarget: FutureTarget<Bitmap> = Glide.with(this)
+                .asBitmap()
+                .load(profileThumbnailUrl)
+                .submit()
 
-        val size = Math.max(bitmap.width, bitmap.height)
-        val resizedBitmap = Bitmap.createScaledBitmap(bitmap, size, size, true);
-        val roundedBitmapDrawable: RoundedBitmapDrawable =
-            RoundedBitmapDrawableFactory.create(resources, resizedBitmap)
-        return roundedBitmapDrawable.bitmap
+            val bitmap = futureTarget.get()
+
+            val size = Math.max(bitmap.width, bitmap.height)
+            val resizedBitmap = Bitmap.createScaledBitmap(bitmap, size, size, true);
+            val roundedBitmapDrawable: RoundedBitmapDrawable =
+                RoundedBitmapDrawableFactory.create(resources, resizedBitmap)
+            return roundedBitmapDrawable.bitmap
+        } catch (exception: Exception) {
+            return null
+
+        }
     }
 
-    suspend fun downloadPrimaryAttachment(primaryAttachmentUrl: String): Bitmap {
+    @Synchronized
+    suspend fun downloadPrimaryAttachment(primaryAttachmentUrl: String): Bitmap? {
+        try {
+            val futureTarget: FutureTarget<Bitmap> = Glide.with(this)
+                .asBitmap()
+                .load(primaryAttachmentUrl)
+                .submit()
+            return futureTarget.get()
+        } catch (exception: Exception) {
+            return null
 
-        val futureTarget: FutureTarget<Bitmap> = Glide.with(this)
-            .asBitmap()
-            .load(primaryAttachmentUrl)
-            .submit()
-        return futureTarget.get()
+        }
     }
 
+    @Synchronized
     private fun saveDownloadedImageToTempFile(inContext: Context?, inImage: Bitmap): File {
         val tempFile = File.createTempFile(System.currentTimeMillis().toString(), ".png")
         val bytes = ByteArrayOutputStream()
@@ -157,6 +173,7 @@ class TurnipFCMService : FirebaseMessagingService() {
     }
 
     @SuppressLint("MissingPermission")
+    @Synchronized
     private fun showNotification(
         message: RemoteMessage,
         profileImageBitmap: Bitmap?,
@@ -178,11 +195,11 @@ class TurnipFCMService : FirebaseMessagingService() {
         val intent = PendingIntent.getActivity(
             applicationContext,
             notificationId,
-            getIntentForAction(deeplink, action, title, message.messageId),
+            getIntentForAction(deeplink, action, title, message.messageId,description),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        logPNReceived(title ?: "", action, message.messageId ?: "")
+        logPNReceived(title ?: "", action, message.messageId ?: "",description)
         val person: Person =
             Person.Builder()
                 .setIcon(profileImageBitmap?.let { IconCompat.createWithAdaptiveBitmap(it) })
@@ -292,7 +309,7 @@ class TurnipFCMService : FirebaseMessagingService() {
     }
 
     private fun getIntentForAction(
-        deeplink: String?, action: String?, title: String?, messageId: String?
+        deeplink: String?, action: String?, title: String?, messageId: String?, description: String?
     ): Intent {
         val intent = Intent(applicationContext, HomeActivity::class.java)
         if (action == InAppAction.OPEN_ROOM.action || action == InAppAction.OPEN_ZAP.action || action == InAppAction.OPEN_PROFILE.action || action == InAppAction.FOLLOW_REQUEST.action) {
@@ -305,15 +322,21 @@ class TurnipFCMService : FirebaseMessagingService() {
                 putExtra(INITIATED_AT, "PN")
                 putExtra(ACTION, action)
                 putExtra(TITLE, title)
+                putExtra(DESCRIPTION, description)
                 putExtra(MESSAGE_ID, messageId)
             }
         }
         return intent
     }
 
-    private fun logPNReceived(title: String, action: String?, messageId: String) {
+    private fun logPNReceived(
+        title: String,
+        action: String?,
+        messageId: String,
+        description: String?
+    ) {
         val deviceId = RandomUtils.getUniqueDeviceId(this)
-        ZapEventTrackerHelper(applicationContext).trackPNReceive(action, title, messageId, deviceId)
+        ZapEventTrackerHelper(applicationContext).trackPNReceive(action, title, messageId, deviceId,description)
     }
 
     companion object {

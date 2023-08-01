@@ -123,13 +123,15 @@ class AddGraduationInfoFragment : Fragment() {
                     userOnboardingViewModel.setSelectedInstituteName(
                         Institute(
                             institute._id,
-                            institute.name
+                            institute.name,
+                            null
                         )
                     )
                     userOnboardingViewModel.setSelectedInstituteName(
                         Institute(
                             institute._id,
-                            institute.name
+                            institute.name,
+                            null
                         )
                     )
                     OnboardingUtils.saveUserAddedGraduationInfo(

@@ -11,4 +11,4 @@ enum class GraduationStatus(val value: String) {
     STUDYING("studying")
 }
 @Keep
-data class Institute(val instituteId:String?,val name:String):java.io.Serializable
+data class Institute(val instituteId:String?,val name:String, val shortForm:String?):java.io.Serializable

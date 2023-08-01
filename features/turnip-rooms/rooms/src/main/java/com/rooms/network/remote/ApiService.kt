@@ -391,6 +391,7 @@ interface ApiService {
     @GET(ApiConstant.GET_ALL_ZAP_FOR_PROFILE)
     suspend fun getAllZapsForProfile(
         @Path("clubId") clubId: String,
+        @Query("startToken")startToken: String?
     ): Response<ZapListForProfileResponse>
 
 

@@ -29,17 +29,33 @@ class AllZapListFragmentViewModel (private val context: Application) : AndroidVi
         MutableLiveData()
     val allZapList: LiveData<StatefulResult<LiveEvent<ZapListForProfileResponse>>> get() = _allZapList
 
+    val _nextPageZapList: MutableLiveData<StatefulResult<LiveEvent<ZapListForProfileResponse>>> =
+        MutableLiveData()
+    val nextPageZapList: LiveData<StatefulResult<LiveEvent<ZapListForProfileResponse>>> get() = _nextPageZapList
+
 
     val _deleteZapResponse: MutableLiveData<StatefulResult<ResponseBody>> =
         MutableLiveData()
     val deleteZapResponse: LiveData<StatefulResult<ResponseBody>> get() = _deleteZapResponse
+    var fetchedZapToken: String? = null
 
 
 
-    fun getAllZapList( profileId: String) {
+    fun getAllZapList( profileId: String, startToken:String?) {
         scope.launch {
             StatefulResponseHandlerWithLiveEvent(_allZapList) {
-                repository.getAllZapsForProfile(profileId)
+                repository.getAllZapsForProfile(profileId,"0")
+            }.handleResponse(
+                context
+            )
+        }
+
+    }
+
+    fun getMoreZapListForCurrentProfile( profileId: String, startToken:String?) {
+        scope.launch {
+            StatefulResponseHandlerWithLiveEvent(_nextPageZapList) {
+                repository.getAllZapsForProfile(profileId,startToken)
             }.handleResponse(
                 context
             )
@@ -62,6 +78,11 @@ class AllZapListFragmentViewModel (private val context: Application) : AndroidVi
 
     }
 
+    fun setLastFetchedZapToken( token:String?){
+        fetchedZapToken = token
+    }
+
+   fun getLastFetchedZapToken() = fetchedZapToken
 
 
 }

@@ -4,6 +4,7 @@ import android.os.Parcelable
 import androidx.annotation.Keep
 import com.rooms.network.data.clubsettings.NotificationType
 import com.rooms.network.data.roomList.Room
+import gg.turnip.auth.network.data.Institute
 import kotlinx.android.parcel.Parcelize
 import java.io.Serializable
 
@@ -42,6 +43,8 @@ data class ClubDetails(
     val private : Boolean,
     var myFollowState : String,
     var profileFollowState : String,
+    val birthDate:String?,
+    val institute : Institute?,
     val username : String?,
     val usernameNormalised : String?,
     var isBestie : Boolean?,

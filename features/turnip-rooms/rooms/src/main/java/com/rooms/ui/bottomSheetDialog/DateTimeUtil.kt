@@ -5,14 +5,14 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 object DateTimeUtil {
-    var month = arrayOf(
+    var monthName = arrayOf(
         "Jan",
         "Feb",
         "Mar",
         "Apr",
         "May",
-        "June",
-        "July",
+        "Jun",
+        "Jul",
         "Aug",
         "Sep",
         "Oct",
@@ -89,5 +89,22 @@ object DateTimeUtil {
         }
 
         return null
+    }
+
+    fun getDateAndMonth(epochTime: String?): Pair<String, String> {
+        val inputFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+            Locale.US).parse(epochTime)
+        var day =inputFormat.date.toString()
+        var month =inputFormat.month
+
+        if (day.endsWith("1") && !day.endsWith("11")) {
+            return Pair("${day}st", monthName[month])
+        } else if (day.endsWith("2") && !day.endsWith("12")) {
+            return Pair("${day}nd", monthName[month])
+        } else if (day.endsWith("3") && !day.endsWith("13")) {
+            return Pair("${day}rd", monthName[month])
+        } else
+            return Pair("${day}th", monthName[month])
+
     }
 }

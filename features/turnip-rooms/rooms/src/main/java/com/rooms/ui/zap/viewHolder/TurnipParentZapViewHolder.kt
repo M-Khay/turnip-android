@@ -15,11 +15,12 @@ import gg.turnip.auth.util.AuthUtils
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
-import kotlinx.android.synthetic.main.tp_parent_zap_view.view.*
-import kotlinx.android.synthetic.main.tp_parent_zap_view.view.name
-import kotlinx.android.synthetic.main.tp_parent_zap_view.view.userImage
+import kotlinx.android.synthetic.main.recommend_less_zap_view.view.*
+import kotlinx.android.synthetic.main.turnip_parent_zap_view.view.*
+import kotlinx.android.synthetic.main.turnip_parent_zap_view.view.name
+import kotlinx.android.synthetic.main.turnip_parent_zap_view.view.userImage
 
-class ParentZapViewHolder(
+class TurnipParentZapViewHolder(
     viewDataBinding: ViewDataBinding,
     val reactionList: List<ZapReactionItem>,
     val feedType: String
@@ -32,15 +33,22 @@ class ParentZapViewHolder(
 
     init {
         clickableViewMap[ZapViewClickableIdentifiers.PostZapBack.name] = rootView.zap_back
-        clickableViewMap[ZapViewClickableIdentifiers.ViewZapBack.name] = listOf(rootView.zapContainer ,rootView.zapBackCount)
-        clickableViewMap[ZapViewClickableIdentifiers.ViewProfile.name] = listOf(rootView.userImage,rootView.name)
-        clickableViewMap[ZapViewClickableIdentifiers.ViewZapOptions.name] = rootView.deleteZapContainer
+        clickableViewMap[ZapViewClickableIdentifiers.ViewZapBack.name] =
+            listOf(rootView.zapContainer, rootView.zapBackCount)
+        clickableViewMap[ZapViewClickableIdentifiers.ViewProfile.name] =
+            listOf(rootView.userImage, rootView.name)
+        clickableViewMap[ZapViewClickableIdentifiers.ViewZapOptions.name] =
+            rootView.deleteZapContainer
+        clickableViewMap[ZapViewClickableIdentifiers.UNDO_RECOMMEND_LESS.name] =
+            rootView.recommendLessZapContainer.rootView.undoRecommendLessButton
+        clickableViewMap[ZapViewClickableIdentifiers.RECOMMEND_LESS.name] =
+            rootView.zap_recommend_less
         emojiReactionListView = rootView.rvZapEmojiReactionList
     }
 
     var positionInView = 0
 
-    override fun bind(data: ZapDetails,  position: Int) {
+    override fun bind(data: ZapDetails, position: Int) {
         positionInView = position
         binding.setVariable(BR.zapDetails, data)
     }
@@ -48,7 +56,12 @@ class ParentZapViewHolder(
     override fun showAllReactionsList(
         zapReactionClickListener: OnItemClickListener<String>
     ) {
-        rootView.toggleAllReactionsList(zapReactionClickListener, reactionList, feedType = feedType,positionInView)
+        rootView.toggleAllReactionsList(
+            zapReactionClickListener,
+            reactionList,
+            feedType = feedType,
+            positionInView
+        )
     }
 
     override fun playReactionAnimation(
@@ -56,11 +69,11 @@ class ParentZapViewHolder(
         view: View,
         reactionPosition: Int,
     ) {
-        rootView.playReactionAnimation(reactionId, view, reactionPosition,reactionList)
+        rootView.playReactionAnimation(reactionId, view, reactionPosition, reactionList)
     }
 
     override fun setEmojiReaction(
-        isReactionsDisabled:Boolean,
+        isReactionsDisabled: Boolean,
         reactionList: ZapReactions,
         zapReactionClickListener: OnItemClickListener<String>,
         zapReactionLongClickListener: OnItemLongClickListener<String>,
@@ -71,12 +84,15 @@ class ParentZapViewHolder(
         emojiReactionListView.disableZapReactions(isReactionsDisabled)
         emojiReactionListView.setUseMoreButton(true)
         emojiReactionListView.setShowTotalReactionCount(true)
-        emojiReactionListView.setReactionList(reactionList,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
+        emojiReactionListView.setReactionList(
+            reactionList,
+            ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL
+        )
         emojiReactionListView.setEmojiReactionClickListener(zapUserReactionClickListener)
         emojiReactionListView.setMoreButtonClickListener {
             // if user is not logged In, don't let him open the all reaction list view.
             // and open signup bottom sheet.
-            if(AuthUtils.isUserLoggedIn().not()){
+            if (AuthUtils.isUserLoggedIn().not()) {
                 zapReactionCountClickListener.onClick(it)
                 return@setMoreButtonClickListener
             }
@@ -95,11 +111,18 @@ class ParentZapViewHolder(
     }
 
     override fun updateReactionList(zapDetails: ZapDetails) {
-        emojiReactionListView.setReactionList(zapDetails.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
+        emojiReactionListView.setReactionList(
+            zapDetails.reactions,
+            ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL
+        )
+    }
+
+    override fun showUndoRemovingRecommendedZapView(zapDetails: ZapDetails) {
+        rootView.showUndoRemovingRecommendZapView(rootView,zapDetails)
     }
 
     override fun closeAllOpenFloatingViews() {
-      rootView.closeAllOpenFloatingViews()
+        rootView.closeAllOpenFloatingViews()
     }
 
     override fun setOnTagClickListener(onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>) {

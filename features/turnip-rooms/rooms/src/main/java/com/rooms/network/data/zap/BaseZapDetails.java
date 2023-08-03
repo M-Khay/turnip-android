@@ -17,13 +17,31 @@ public class BaseZapDetails {
     public String userUsername;
     public String type;
 
-    @Nullable public Boolean anonymous;
-    @Nullable public Boolean guessable;
-    @Nullable public Boolean guessedCorrectly;
-    @NonNull public Boolean viewable=false;
-    @Nullable public Metadata metadata;
-    @Nullable public CTADetails ctaDetails;
+    @Nullable
+    public Boolean anonymous;
+    @Nullable
+    public Boolean guessable;
+    @Nullable
+    public Boolean guessedCorrectly;
+    @NonNull
+    public Boolean viewable = false;
+    @Nullable
+    public Metadata metadata;
+    @Nullable
+    public CTADetails ctaDetails;
 
-    @Nullable public String subText;
+    @Nullable
+    public String subText;
+    @Nullable
+    public String basis;
 
+    public enum ZapBasis {
+        RECOMMENDED("recommended");
+
+        public String value;
+
+        private ZapBasis(String value) {
+            this.value = value;
+        }
+    }
 }

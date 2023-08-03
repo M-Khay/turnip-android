@@ -50,6 +50,10 @@ class ZapHeaderViewHolder (viewDataBinding: ViewDataBinding) :
 
     }
 
+    override fun showUndoRemovingRecommendedZapView(zapDetails: ZapDetails) {
+        // do nothing
+    }
+
     override fun closeAllOpenFloatingViews() {
         // NA
     }

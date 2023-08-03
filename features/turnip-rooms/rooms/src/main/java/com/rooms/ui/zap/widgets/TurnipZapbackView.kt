@@ -128,6 +128,7 @@ class TurnipZapbackView @JvmOverloads constructor(
             // do nothing. Won't show tags
         }
         this.zapBackDetails = zapBackDetails
+        binding.recommendLessZapContainer.visibility = View.GONE
         setZapBackViewContinerDimension()
         wireClickListener(zapBackDetails)
         drawZapBackCarouselView(zapBackDetails)

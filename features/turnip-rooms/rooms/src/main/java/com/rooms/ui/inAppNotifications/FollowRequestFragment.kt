@@ -13,8 +13,11 @@ import com.rooms.network.data.notificaton.FollowRequestsResponse
 import com.rooms.network.data.notificaton.ProfileInfo
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.main.RoomSharedViewModel
+import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.room.bottomsheet.OnUnfollowConfirmationListener
 import com.rooms.ui.room.bottomsheet.UnFollowConfirmationBottomSheet
+import com.rooms.ui.zap.ZapEventTrackerHelper
+import com.rooms.util.Analytics
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_follow_request.*
@@ -67,6 +70,7 @@ class FollowRequestFragment : BaseNavFragment() {
                 }
 
                 override fun followUser(id: String) {
+
                     sharedViewModel.followClub(id, true, requireContext())
                 }
 
@@ -141,5 +145,29 @@ class FollowRequestFragment : BaseNavFragment() {
     private fun fetchFollowRequest() {
         viewModel.fetchAllFollowRequest(AuthPrefsUtil.getPrimaryClubId())
     }
+
+    override fun onResume() {
+        super.onResume()
+        logFeedViewEvent()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        pageViewTimeStamp?.let {
+            ZapEventTrackerHelper(requireContext()).trackPageViewDuration(
+                eventName = Analytics.TRACK_VIEW_ALL_FOLLOW_REQ,
+                startTime = pageViewTimeStamp,
+                null,null
+            )
+        }
+    }
+
+    private fun logFeedViewEvent() {
+        pageViewTimeStamp = System.currentTimeMillis()
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType =  "all_follow_requests_page")
+    }
+
+
+
 
 }

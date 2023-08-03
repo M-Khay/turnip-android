@@ -4,6 +4,8 @@ import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.google.gson.JsonObject;
+
 import java.lang.reflect.Array;
 import java.util.List;
 
@@ -25,5 +27,7 @@ public class BaseZapDetails {
     @Nullable public CTADetails ctaDetails;
 
     @Nullable public String subText;
+
+    @Nullable public JsonObject analytics;
 
 }

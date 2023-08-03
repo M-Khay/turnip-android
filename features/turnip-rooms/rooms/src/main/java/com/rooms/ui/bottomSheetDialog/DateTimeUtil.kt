@@ -93,7 +93,8 @@ object DateTimeUtil {
 
     fun getDateAndMonth(epochTime: String?): Pair<String, String> {
         val inputFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
-            Locale.US).parse(epochTime)
+            Locale.US).parse(epochTime) ?: return Pair("","")
+
         var day =inputFormat.date.toString()
         var month =inputFormat.month
 

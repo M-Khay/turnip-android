@@ -106,6 +106,11 @@ object Analytics {
     const val TRACK_CLICK_PN = "click_pn"
     const val TRACK_RECEIVE_PN = "receive_pn"
     const val TRACK_CLICK_ZAP_CTA = "click_cta"
+    const val TRACK_VIEW_ONBOARDING_BESTIE_PAGE = "view_onboarding_bestie_page"
+    const val TRACK_VIEW_ONBOARDING_FOLLOW_PAGE = "view_onboarding_follow_profiles_page"
+    const val TRACK_VIEW_CONTACT_SYNC_PAGE = "view_onboarding_contact_sync_page"
+    const val TRACK_VIEW_ALL_FOLLOW_REQ = "view_all_follow_requests_page"
+
 
 }
 

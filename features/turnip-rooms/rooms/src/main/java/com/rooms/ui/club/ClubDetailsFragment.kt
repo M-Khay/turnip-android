@@ -2,7 +2,6 @@ package com.rooms.ui.club
 
 import android.content.Intent
 import android.graphics.drawable.ColorDrawable
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -25,7 +24,6 @@ import androidx.viewpager2.widget.ViewPager2
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
-import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
@@ -86,9 +84,6 @@ import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.empty_club_view_with_button.*
 import kotlinx.android.synthetic.main.fragment_club_details.*
-import java.time.Instant
-import java.time.ZoneId
-import java.util.*
 
 val TAG = ClubDetailsFragment::class.java.name
 
@@ -1062,11 +1057,12 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     override fun onPause() {
         super.onPause()
         pageViewTimeStamp?.let {
-            ZapEventTrackerHelper(requireContext()).trackPageViewDuration(
+            ZapEventTrackerHelper(requireContext()).trackProfileViewDuration(
                 eventName = Analytics.TRACK_VIEW_PROFILE_FEED,
                 startTime = pageViewTimeStamp,
-                null,
-                whose_profile = args.clubId
+                referrer_zap_id = args.referrerZapId,
+                referrer_page_type = args.referrerPageType,
+                analytics = clubDetails?.analytics
             )
         }
     }

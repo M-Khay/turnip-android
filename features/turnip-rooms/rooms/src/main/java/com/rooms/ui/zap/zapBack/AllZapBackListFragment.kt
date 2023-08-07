@@ -82,7 +82,8 @@ class AllZapBackListFragment : BaseZapFragment() {
     private val openProfileClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             if (data.anonymous != true) {
-                findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to  data))
+                findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to  data,
+                ))
             }
         }
     }
@@ -322,7 +323,8 @@ class AllZapBackListFragment : BaseZapFragment() {
     }
 
     private fun openProfile(profileId: String) {
-        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to profileId))
+        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to profileId,
+            "referrerPageType" to ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType,"referrerZapId" to arguments.zapId))
     }
 
     private fun logFeedViewEvent() {

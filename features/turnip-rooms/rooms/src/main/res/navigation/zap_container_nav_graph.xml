@@ -93,6 +93,14 @@
             android:name="clubId"
             app:argType="string" />
 
+        <argument
+            android:name="referrerPageType"
+            app:argType="string"/>
+
+        <argument
+            android:name="referrerZapId"
+            app:argType="string"/>
+
     </fragment>
 
     <fragment

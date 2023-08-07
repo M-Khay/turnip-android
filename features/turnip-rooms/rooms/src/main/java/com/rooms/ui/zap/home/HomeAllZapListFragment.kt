@@ -342,7 +342,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         ivProfile.setOnClickListener {
             AnalyticsApiImpl.track(requireContext(), Constants.PROFILE)
             if (AuthUtils.isUserLoggedIn())
-                openClubDetails(AuthPrefsUtil.getPrimaryClubId())
+                openClubDetails(AuthPrefsUtil.getPrimaryClubId(), "")
             else
                 initiateLogin(false)
         }
@@ -500,8 +500,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         )
     }
 
-    private fun openClubDetails(id: String?) {
-        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to id))
+    private fun openClubDetails(id: String?, zapId : String) {
+        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to id, "referrerPageType" to "club_member_page","referrerZapId" to zapId))
     }
 
 
@@ -608,6 +608,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             when (it) {
                 is Success<AllReactionsOnZapResponse> -> {
                     val allUserReactions = ArrayList(it.data.data)
+                    val zapId = selectedZapId
                     ViewAllZapReactionsBottomsheet.newInstance(
                         selectedZapId,
                         allUserReactions,
@@ -623,7 +624,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                             }
 
                             override fun onProfileClick(profileId: String) {
-                                openProfile(profileId)
+                                openProfile(profileId,zapId)
                             }
                         }).show(childFragmentManager, tag)
                     homeZapSharedViewModel._allReactionsOnZapResponse.value = null
@@ -653,7 +654,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         allZapListViewMode.joinClubDetails.observe(viewLifecycleOwner){state->
             when(state){
                 is Success<ClubDetailsResponse>->{
-                    openClubDetails(state.data.data._id)
+                    openClubDetails(state.data.data._id,"")
                     allZapListViewMode._joinClubDetails.postValue(Failed(null, null, false))
                 }
             }
@@ -866,7 +867,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     private val openProfileClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             if (data.anonymous != true) {
-                openProfile(data.profileId)
+                openProfile(data.profileId,data._id)
             }
         }
     }
@@ -874,10 +875,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     private val onTagClickListener = object : OnItemClickListener<TaggingStickerSprites> {
         override fun onItemClick(view: View?, position: Int, data: TaggingStickerSprites) {
-            gg.turnip.streamer.utils.Log.d("SPRITEEE", data.options.metadata.toString())
 //            if (data.options.metadata is Profile) {
             if (data.options.metadata.source != ProfileSource.CONTACT.value) {
-                openProfile(data.options.metadata.profileId)
+                openProfile(data.options.metadata.profileId,null)
             }
 //            }else if (data.options.metadata is CustomLinkStickerMetaData){
 //
@@ -918,9 +918,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         }
     }
 
-    private fun openProfile(data: String) {
+    private fun openProfile(data: String, zapId: String?) {
         if (AuthUtils.isUserLoggedIn()) {
-            findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to data))
+            findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to data,
+                "referrerPageType" to getFeedType().feedType,"referrerZapId" to zapId))
         } else {
             initiateLogin(false)
         }

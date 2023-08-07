@@ -17,6 +17,7 @@ import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthPar
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.streamer.utils.Config
+import gg.turnip.streamer.utils.StreamerRemoteConfig
 import okhttp3.*
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Response
@@ -62,6 +63,7 @@ class ApiClient(context: Context) {
                             .addHeader("Build-Number", buildNumber.second)
                             .addHeader("Accept-Language",getDeviceLocale())
                             .addHeader("Unique-Device-Id", getUniqueDeviceId(context))
+                            .addHeader("x-api-key",StreamerRemoteConfig.getString("android_x_api_secret_key") ?: "")
                         if (AuthUtils.isUserTokenPresent() && isAuthenticatedRequest(original.url().toString())) {
                             requestBuilder.addHeader(
                                 "Authorization", "Bearer ${AuthUtils.getAccessToken()}"

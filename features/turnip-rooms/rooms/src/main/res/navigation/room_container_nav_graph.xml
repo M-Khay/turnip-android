@@ -41,6 +41,14 @@
             android:name="clubId"
             app:argType="string" />
 
+        <argument
+            android:name="referrerPageType"
+            app:argType="string"/>
+
+        <argument
+            android:name="referrerZapId"
+            app:argType="string"/>
+
         <action
             android:id="@+id/action_clubDetailsFragment_to_clubSettingsFragment"
             app:destination="@id/clubSettingsFragment" />

@@ -309,7 +309,7 @@ open class BaseZapFragment : BaseNavFragment() {
             data.ctaDetails?.link?.let {
                 if (it.contains("turnipgg://profile/")) {
                     val profile = it.split("/")
-                    findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to profile.last()))
+                    findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to profile.last(), "referrerPageType" to pageType,"referrerZapId" to data._id))
                 } else if (it.contains("turnipgg://zaps/")) {
                     val zapId = it.split("/")
                     findNavController().navigate(HomeAllZapListFragmentDirections

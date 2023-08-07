@@ -2,10 +2,13 @@ package com.rooms.network.data.clubdetail
 
 import android.os.Parcelable
 import androidx.annotation.Keep
+import com.google.gson.JsonObject
 import com.rooms.network.data.clubsettings.NotificationType
 import com.rooms.network.data.roomList.Room
 import gg.turnip.auth.network.data.Institute
 import kotlinx.android.parcel.Parcelize
+import kotlinx.android.parcel.RawValue
+import org.json.JSONObject
 import java.io.Serializable
 
 @Keep
@@ -48,7 +51,8 @@ data class ClubDetails(
     val username : String?,
     val usernameNormalised : String?,
     var isBestie : Boolean?,
-    var hasBestiedMe: Boolean?
+    var hasBestiedMe: Boolean?,
+    val analytics : @RawValue JsonObject?
     ) : Parcelable,Serializable {
 
     override fun hashCode(): Int {

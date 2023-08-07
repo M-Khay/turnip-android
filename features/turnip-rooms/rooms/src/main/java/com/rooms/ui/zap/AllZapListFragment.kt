@@ -288,7 +288,7 @@ open class AllZapListFragment : BaseZapFragment() {
         override fun onItemClick(view: View?, position: Int, data: TaggingStickerSprites) {
             Log.d("SPRITEEE", data.options.metadata.toString())
             if (data.options.metadata.source != ProfileSource.CONTACT.value) {
-                openProfile(data.options.metadata.profileId)
+                openProfile(data.options.metadata.profileId,null)
             }
         }
     }
@@ -436,6 +436,7 @@ open class AllZapListFragment : BaseZapFragment() {
                 is Success<AllReactionsOnZapResponse> -> {
                     Log.d("AlReactionsResponse", it.data.data.toString())
                     val allUserReactions = ArrayList(it.data.data)
+                    val zapId = selectedZapId
                     ViewAllZapReactionsBottomsheet.newInstance(
                         selectedZapId,
                         allUserReactions,
@@ -451,7 +452,7 @@ open class AllZapListFragment : BaseZapFragment() {
                             }
 
                             override fun onProfileClick(profileId: String) {
-                                openProfile(profileId)
+                                openProfile(profileId, zapId)
                             }
                         }).show(childFragmentManager, tag)
                     selectedZapId = null
@@ -461,8 +462,9 @@ open class AllZapListFragment : BaseZapFragment() {
         }
     }
 
-    private fun openProfile(profileId: String) {
-        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to profileId))
+    private fun openProfile(profileId: String, zapId: String?) {
+        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to profileId,
+            "referrerPageType" to getFeedType().feedType,"referrerZapId" to zapId))
     }
 
 

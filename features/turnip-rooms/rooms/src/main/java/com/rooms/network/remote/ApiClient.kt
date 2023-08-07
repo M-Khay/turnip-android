@@ -33,6 +33,7 @@ import com.rooms.network.remote.data.FacebookAuthParam
 import com.rooms.network.remote.data.GoogleAuthParam
 import com.rooms.network.reportUser.ReportUserRequest
 import com.rooms.util.Constants.PRIMARY_CLUB_TOKEN
+import com.rooms.util.RoomRemoteConfigHelper
 import com.turnipstyle.util.RandomUtils.getDeviceLocale
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
@@ -42,6 +43,7 @@ import gg.turnip.streamer.network.remote.NullOrEmptyConverterFactory
 import gg.turnip.streamer.network.remote.RetrofitInternetCheckInterceptor
 import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Prefs
+import gg.turnip.streamer.utils.StreamerRemoteConfig
 import okhttp3.*
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Call
@@ -100,6 +102,8 @@ class ApiClient(context: Context) {
                                 getUniqueDeviceId(context)
                             )
                             .addHeader("Accept-Language", getDeviceLocale())
+                            .addHeader("x-api-key", RoomRemoteConfigHelper.getString("android_x_api_secret_key") ?: "")
+
 
                         if (Prefs.getString(PRIMARY_CLUB_TOKEN).isNotEmpty()) {
                             requestBuilder.addHeader("x-profile",Prefs.getString(PRIMARY_CLUB_TOKEN))

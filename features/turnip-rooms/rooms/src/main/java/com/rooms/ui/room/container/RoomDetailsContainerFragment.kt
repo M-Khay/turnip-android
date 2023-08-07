@@ -45,6 +45,7 @@ import com.rooms.ui.bottomSheetDialog.ChangeAudioLobbySettingsDialogFragment
 import com.rooms.ui.bottomSheetDialog.ChangeChatSettingsDialogFragment
 import com.rooms.ui.bottomSheetDialog.ConfirmEndRoomClubBottomsheet
 import com.rooms.ui.bottomSheetDialog.RoomEndedBottomsheet
+import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.room.chat.RoomChatFragment
 import com.rooms.ui.room.details.RoomAudioLobbyFragment
 import com.rooms.ui.room.details.RoomDetailsArgs
@@ -408,8 +409,8 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 try {
                     navigate(
                         RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToClubDetailsFragment(
-                            roomInfo?.club?._id ?: ""
-                        )
+                            roomInfo?.club?._id ?: "",
+                            ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,"")
                     )
                     popBackStack(R.id.roomDetailsContainerFragment, true)
                 } catch (e : Exception) {

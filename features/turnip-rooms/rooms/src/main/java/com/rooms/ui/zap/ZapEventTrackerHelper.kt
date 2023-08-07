@@ -347,6 +347,31 @@ class ZapEventTrackerHelper(context: Context?) {
         }
     }
 
+    fun trackProfileViewDuration(
+        eventName: String,
+        startTime: Long?,
+        referrer_zap_id: String?,
+        referrer_page_type: String?,
+        analytics: JsonObject?
+    ) {
+        if (isZapsEnabled()) {
+            addTimeElapsedProperty(startTime)
+            referrer_page_type?.let {
+                addPropertyValues("referrer_page_type",it)
+            }
+            referrer_zap_id?.let {
+                addPropertyValues("referrer_zap_id",it)
+            }
+            analytics?.let {
+                addAnalyticsProperties(it)
+            }
+            mContext?.let {
+                AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
+            }
+            AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+        }
+    }
+
 
     fun trackPageViewDurationWithCount(eventName: String,startTime: Long?,pair : Pair<String,String>?) {
         if (isZapsEnabled()) {

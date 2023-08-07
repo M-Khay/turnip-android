@@ -311,12 +311,12 @@ class TurnipZapbackView @JvmOverloads constructor(
     }
 
     fun setZapBackClickListenerOnViewPager(
-        viewZapBackClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
-        viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
-        viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
-        deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
-        recommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
-        undoRecommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
+        viewZapBackClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
+        viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
+        viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
+        deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
+        recommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
+        undoRecommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
     ) {
         this.viewZapBackClickListener = viewZapBackClickListener
         this.viewProfileClickListener = viewProfileClickListener

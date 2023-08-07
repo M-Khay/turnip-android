@@ -44,12 +44,12 @@ class ZapListAdapter(
         if (viewHolderOriginal is TurnipZapBackViewHolder) {
             // apply zapBackClick listener on ViewPager items
             viewHolderOriginal.setZapBackClickListenerOnViewPager(
-                viewZapBackClickListener!!,
-                openProfileClickListener!!,
-                viewZapBackClickListener!!,
-                viewZapOptionsClickListener!!,
-                recommendLessClickListener!!,
-                undoRecommendLessClickListener!!,
+                viewZapBackClickListener,
+                openProfileClickListener,
+                viewZapBackClickListener,
+                viewZapOptionsClickListener,
+                recommendLessClickListener,
+                undoRecommendLessClickListener,
                 onZapPageChangeListener
             )
         }

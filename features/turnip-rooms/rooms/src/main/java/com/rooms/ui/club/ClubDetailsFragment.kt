@@ -611,10 +611,11 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 greduation_info_iv.visibility = View.VISIBLE
                 greduation_info_tv.text = it
             }
-            it?.birthDate?.let {
+            if(birthdate!=null){
                 birthday_info_iv.visibility = View.VISIBLE
-
-                birthday_info_tv.text = "" + birthdate.first + " " + birthdate.second
+                birthday_info_tv.text = "" + birthdate?.first + " " + birthdate?.second
+            }else{
+                birthday_info_iv.visibility = View.GONE
             }
 
 
@@ -844,11 +845,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         headerList.add(sneakPeakTitle)
         headerList.add(leaderboardTitle)
     }
-
-    fun refreshRoomList() {
-        scheduleFetchClubDetails()
-    }
-
 
     private fun shareClubLink() {
         if (!TextUtils.isEmpty(clubDetails?.inviteDynamicLink)) {

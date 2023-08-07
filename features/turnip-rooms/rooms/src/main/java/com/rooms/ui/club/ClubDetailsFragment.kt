@@ -614,10 +614,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             if(birthdate!=null){
                 birthday_info_iv.visibility = View.VISIBLE
                 birthday_info_tv.text = "" + birthdate?.first + " " + birthdate?.second
-            }else{
-                birthday_info_iv.visibility = View.GONE
             }
-
 
 
             it.followers?.let { followers ->

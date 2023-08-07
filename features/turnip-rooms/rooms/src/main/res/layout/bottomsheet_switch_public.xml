@@ -9,7 +9,7 @@
         android:id="@+id/child_container"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:background="@drawable/background_rounded_corner_turnip_black_16dp"
+        android:background="@drawable/background_rounded_corner_turnip__darth_vander_16dp"
         android:paddingStart="@dimen/sixteen_dp"
         android:paddingEnd="@dimen/sixteen_dp"
         android:paddingBottom="@dimen/twenty_four_dp"

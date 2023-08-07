@@ -91,21 +91,28 @@ object DateTimeUtil {
         return null
     }
 
-    fun getDateAndMonth(epochTime: String?): Pair<String, String> {
-        val inputFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
-            Locale.US).parse(epochTime) ?: return Pair("","")
+    fun getDateAndMonth(epochTime: String?): Pair<String, String>? {
+        epochTime?.let {
+            val inputFormat =
+                SimpleDateFormat(
+                    "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+                    Locale.US
+                ).parse(it)
+            var day = inputFormat?.date.toString()
+            var month = inputFormat?.month
 
-        var day =inputFormat.date.toString()
-        var month =inputFormat.month
+            if (day.endsWith("1") && !day.endsWith("11")) {
+                return Pair("${day}st", monthName[month ?: 1])
+            } else if (day.endsWith("2") && !day.endsWith("12")) {
+                return Pair("${day}nd", monthName[month ?: 1])
+            } else if (day.endsWith("3") && !day.endsWith("13")) {
+                return Pair("${day}rd", monthName[month ?: 1])
+            } else
+                return Pair("${day}th", monthName[month ?: 1])
 
-        if (day.endsWith("1") && !day.endsWith("11")) {
-            return Pair("${day}st", monthName[month])
-        } else if (day.endsWith("2") && !day.endsWith("12")) {
-            return Pair("${day}nd", monthName[month])
-        } else if (day.endsWith("3") && !day.endsWith("13")) {
-            return Pair("${day}rd", monthName[month])
-        } else
-            return Pair("${day}th", monthName[month])
-
+        }
+        return null
     }
+
+
 }

@@ -17,10 +17,12 @@
     <string name="claim_audio_room">Claim Room</string>
     <string name="zaps_onboarding_title">Zapping is better with friends</string>
     <string name="zaps_empty_feed_title">Zap it, one friend at a time!</string>
+    <string name="zap_hidden">Zap hidden</string>
     <string name="profile_search_empty_heading">Looking for something?</string>
     <string name="profile_search_empty_sub_heading">Start typing to search for your friends</string>
     <string name="zaps_onboarding_sub_title">Follow your friends to see their zaps here. Start Zapping!</string>
     <string name="zaps_empty_feed_sub_title">Zaps from friends you follow will appear here. Make new friends and start zapping!</string>
+    <string name="zap_recommend_less_title">We’ll recommend you fewer zaps like this</string>
     <string name="claim_now_text">Claim Now</string>
     <string name="your_audio_room_title">Audio room</string>
     <string name="get_started_with_clubs_tex">Start Your Club</string>
@@ -45,6 +47,7 @@
     <string name="signup_now">Signup now</string>
     <string name="signup_text">Sign Up</string>
     <string name="explore_text">Explore</string>
+    <string name="undo_text">Undo</string>
     <string name="who_else_zapping_text">See who else is zapping...</string>
     <string name="enable_notification_header_title">Enable notifications to stay in touch with friends!</string>
     <string name="take_a_peek_text">Take a peek at your contacts</string>

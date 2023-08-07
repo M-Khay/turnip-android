@@ -23,6 +23,10 @@ public class ZapDetails extends BaseZapDetails {
     public String baseGradientColor;
     @Nullable public ZapDetails parentZapDetails;
     @Nullable public List<TaggedProfile> taggedProfiles;
+
+    public Boolean showUndoRemovingRecommendedZapView = false;
+    public int currentPosition = 0;
+
 }
 
 

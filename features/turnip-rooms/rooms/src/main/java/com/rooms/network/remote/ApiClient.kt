@@ -185,6 +185,9 @@ class ApiClient(context: Context) {
     suspend fun deleteZapReaction(zapId: String) =
         apiService.deleteZapReaction(zapId)
 
+    suspend fun removeRecommendedZap(zapId: String) =
+        apiService.removeRecommendedZap(zapId)
+
 
     suspend fun getClubDetails(clubId: String) = apiService.getClubDetails(clubId)
 

@@ -261,7 +261,6 @@ class TurnipParentZapView @JvmOverloads constructor(
                 binding.zapRecommendLess.visibility = View.VISIBLE
             } else {
                 binding.zapRecommendLess.visibility = View.GONE
-                binding.zapRecommendLess.visibility = View.VISIBLE
             }
 
             if (zapDetails.showUndoRemovingRecommendedZapView) {

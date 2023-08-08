@@ -2,6 +2,7 @@ package com.example.turnip_media_creator.network
 
 import android.content.Context
 import android.os.Build
+import com.example.remote_configs.impl.TurnipRemoteConfigsApi
 import com.example.turnip_media_creator.BuildConfig
 
 import com.example.turnip_media_creator.network.data.ImageSearchResponse
@@ -11,6 +12,7 @@ import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Constants
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.utils.Prefs
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
@@ -65,6 +67,9 @@ class ApiClient(val context: Context) {
                                 "Platform",
                                 "Android"
                             )
+                            .addHeader("x-api-key",
+                                TurnipPlatformApiImpl.getApp().getAPI(
+                                    TurnipRemoteConfigsApi::class.java)?.getConfigs()?.getString("android_x_api_secret_key") ?: "")
                             .addHeader(
                                 "Build-Number",
                                 buildNumberVersion.second

@@ -44,7 +44,20 @@ import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import jp.wasabeef.glide.transformations.BlurTransformation
 import kotlinx.android.synthetic.main.fragment_overlap.view.*
+import kotlinx.android.synthetic.main.fragment_overlap.view.date
+import kotlinx.android.synthetic.main.fragment_overlap.view.deleteZapContainer
+import kotlinx.android.synthetic.main.fragment_overlap.view.name
+import kotlinx.android.synthetic.main.fragment_overlap.view.privateZapView
+import kotlinx.android.synthetic.main.fragment_overlap.view.sub_text
+import kotlinx.android.synthetic.main.fragment_overlap.view.subtext_container
+import kotlinx.android.synthetic.main.fragment_overlap.view.userImage
+import kotlinx.android.synthetic.main.fragment_overlap.view.zapBackCount
+import kotlinx.android.synthetic.main.fragment_overlap.view.zap_options
+import kotlinx.android.synthetic.main.fragment_overlap.view.zap_recommend_less
+import kotlinx.android.synthetic.main.recommend_less_zap_view.view.*
+
 import kotlinx.android.synthetic.main.turnip_zap_back_view.view.*
+import kotlinx.android.synthetic.main.turnip_zap_back_view.view.rvZapEmojiReactionList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -63,6 +76,10 @@ class TurnipZapbackView @JvmOverloads constructor(
         null
     private var deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>? =
         null
+    private var recommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>? =
+        null
+    private var undoRecommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>? =
+        null
 
 
     private var onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>? =
@@ -70,6 +87,7 @@ class TurnipZapbackView @JvmOverloads constructor(
 
     private var onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>? =
         null
+    private var currentItem: Int = 0
 
     private var zapReactionClickListener: OnItemClickListener<String>? = null
     private var originalZapVideoPlayer: SimpleExoPlayer? = null
@@ -110,6 +128,7 @@ class TurnipZapbackView @JvmOverloads constructor(
             // do nothing. Won't show tags
         }
         this.zapBackDetails = zapBackDetails
+        binding.recommendLessZapContainer.visibility = View.GONE
         setZapBackViewContinerDimension()
         wireClickListener(zapBackDetails)
         drawZapBackCarouselView(zapBackDetails)
@@ -147,7 +166,7 @@ class TurnipZapbackView @JvmOverloads constructor(
 
     }
 
-    fun updateActionCTA(zapDetails : ZapDetails, context : Context) {
+    fun updateActionCTA(zapDetails: ZapDetails, context: Context) {
         if (zapDetails.ctaDetails != null && zapDetails.ctaDetails?.textColor != null) {
             zapDetails.ctaDetails?.let {
                 binding.zapLevelCta.visibility = VISIBLE
@@ -173,8 +192,11 @@ class TurnipZapbackView @JvmOverloads constructor(
                 viewProfileClickListener,
                 viewZappingThisClickListener,
                 deleteZapClickListener,
+                recommendLessClickListener,
+                undoRecommendLessClickListener,
                 onTagClickListener,
                 onLinkClickListener,
+                currentItem = zapBackDetails.currentPosition,
                 zapBackViewPager
             )
         pagerAdapter?.let {
@@ -190,7 +212,7 @@ class TurnipZapbackView @JvmOverloads constructor(
             .spaceSize(0f)
             .build()
 
-        updateActionCTA(zapBackDetails,context)
+        updateActionCTA(zapBackDetails, context)
 
     }
 
@@ -289,15 +311,19 @@ class TurnipZapbackView @JvmOverloads constructor(
     }
 
     fun setZapBackClickListenerOnViewPager(
-        viewZapBackClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
-        viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
-        viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
-        deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
+        viewZapBackClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
+        viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
+        viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
+        deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
+        recommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
+        undoRecommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
     ) {
         this.viewZapBackClickListener = viewZapBackClickListener
         this.viewProfileClickListener = viewProfileClickListener
         this.viewZappingThisClickListener = viewZappingThisClickListener
         this.deleteZapClickListener = deleteZapClickListener
+        this.recommendLessClickListener = recommendLessClickListener
+        this.undoRecommendLessClickListener = undoRecommendLessClickListener
     }
 
     fun getCurrentlyFocusedZapOnCorousal(): ZapDetails? {
@@ -498,6 +524,12 @@ class TurnipZapbackView @JvmOverloads constructor(
 //        binding.allReactionListContainer.visibility = View.GONE
     }
 
+
+    fun showUndoRemovingRecommendZapView(rootView: TurnipZapBaseView, zapDetails: ZapDetails) {
+        binding.recommendLessZapContainer.visibility =
+            if (zapDetails.showUndoRemovingRecommendedZapView) View.VISIBLE else View.GONE
+    }
+
     class MyFragmentPagerAdapter(
         val mContext: Context,
         val zapBackDetails: ZapBackDetails,
@@ -505,8 +537,11 @@ class TurnipZapbackView @JvmOverloads constructor(
         val viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         val viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         val deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
+        val recommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
+        val undoRecommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         val onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>?,
         val onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>?,
+        val currentItem: Int,
         val viewPager: ViewPager
     ) : PagerAdapter() {
         private lateinit var layout: View
@@ -516,12 +551,18 @@ class TurnipZapbackView @JvmOverloads constructor(
         val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
         val scope = CoroutineScope(coroutineContext)
 
+        init {
+
+            viewPager.currentItem = currentItem
+        }
+
         override fun instantiateItem(container: ViewGroup, position: Int): Any {
             val inflater = LayoutInflater.from(mContext)
             var finalPosition = position
             if (position != 0) {
                 finalPosition = position - 1
             }
+
             layout =
                 when (position) {
                     0 -> {
@@ -560,6 +601,13 @@ class TurnipZapbackView @JvmOverloads constructor(
                         else {
                             layout.zap_options.visibility = View.GONE
                         }
+                        if (zapBackDetails.basis == BaseZapDetails.ZapBasis.RECOMMENDED.value) {
+                            layout.zap_recommend_less.visibility = View.VISIBLE
+                        } else {
+                            layout.zap_recommend_less.visibility = View.GONE
+                            layout.zap_recommend_less.visibility = View.VISIBLE
+                        }
+
                         if (zapBackDetails.zapBackCount!! > 0) {
                             layout.zapBackCount.visibility = View.VISIBLE
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -603,7 +651,8 @@ class TurnipZapbackView @JvmOverloads constructor(
                                 )
 
                                 val linkData = Gson().fromJson(
-                                    imglyPhotoMetadata?.photoEditModel, LinkStickerMetadata::class.java
+                                    imglyPhotoMetadata?.photoEditModel,
+                                    LinkStickerMetadata::class.java
                                 )
 
 
@@ -623,7 +672,9 @@ class TurnipZapbackView @JvmOverloads constructor(
                                 linkData.operations.forEach { operation ->
                                     if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
                                         operation.options.sprites.forEach { sprite ->
-                                            if (sprite.options.metadata.link.isNullOrEmpty().not()){
+                                            if (sprite.options.metadata.link.isNullOrEmpty()
+                                                    .not()
+                                            ) {
                                                 drawLinksOnZap(sprite)
                                             }
                                         }
@@ -725,6 +776,18 @@ class TurnipZapbackView @JvmOverloads constructor(
                         } else {
                             layout.zap_options.visibility = View.GONE
                         }
+
+                        if (zapBackDetails.parents?.get(finalPosition)?.basis == BaseZapDetails.ZapBasis.RECOMMENDED.value) {
+                            layout.zap_recommend_less.visibility = View.VISIBLE
+                        } else {
+                            layout.zap_recommend_less.visibility = View.GONE
+                            layout.zap_recommend_less.visibility = View.VISIBLE
+                        }
+//                        if (zapBackDetails.parents?.get(finalPosition)?.showUndoRemovingRecommendedZapView == true) {
+//                            layout.recommendLessZapContainer.visibility = View.VISIBLE
+//                        } else {
+//                            layout.recommendLessZapContainer.visibility = View.GONE
+//                        }
                         if (zapBackDetails.parents!![finalPosition]?.viewable?.not() ?: true) {
                             Glide.with(mContext)
                                 .load(zapBackDetails.parents!![finalPosition].fileUrl)
@@ -749,7 +812,8 @@ class TurnipZapbackView @JvmOverloads constructor(
                                 )
 
                                 val linkData = Gson().fromJson(
-                                    imglyPhotoMetadata?.photoEditModel, LinkStickerMetadata::class.java
+                                    imglyPhotoMetadata?.photoEditModel,
+                                    LinkStickerMetadata::class.java
                                 )
                                 taggingData.operations.forEach { operation ->
                                     if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
@@ -765,7 +829,9 @@ class TurnipZapbackView @JvmOverloads constructor(
                                 linkData.operations.forEach { operation ->
                                     if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
                                         operation.options.sprites.forEach { sprite ->
-                                            if (sprite.options.metadata.link.isNullOrEmpty().not()){
+                                            if (sprite.options.metadata.link.isNullOrEmpty()
+                                                    .not()
+                                            ) {
                                                 drawLinksOnZap(sprite)
                                             }
                                         }
@@ -926,6 +992,35 @@ class TurnipZapbackView @JvmOverloads constructor(
                     }
                 }
             }
+            layout.zap_recommend_less.setOnClickListener {
+                if (position == 0) {
+                    zapBackDetails.currentPosition = viewPager.currentItem
+                    recommendLessClickListener?.onItemClick(it, finalPosition, zapBackDetails)
+                } else if (zapBackDetails.parents != null) {
+                    zapBackDetails.parents!![finalPosition].currentPosition = viewPager.currentItem
+                    recommendLessClickListener?.onItemClick(
+                        it,
+                        finalPosition,
+                        zapBackDetails.parents!![finalPosition]
+                    )
+                }
+            }
+//            layout.recommendLessZapContainer.undoRecommendLessButton.setOnClickListener {
+//
+//                if (position == 0) {
+//                    zapBackDetails.currentPosition = viewPager.currentItem
+//                    undoRecommendLessClickListener?.onItemClick(it, finalPosition, zapBackDetails)
+//
+//                } else if (zapBackDetails.parents != null) {
+//                    zapBackDetails.parents!![finalPosition].currentPosition = viewPager.currentItem
+//
+//                    undoRecommendLessClickListener?.onItemClick(
+//                        it,
+//                        finalPosition,
+//                        zapBackDetails.parents!![finalPosition]
+//                    )
+//                }
+//            }
             layout.deleteZapContainer.setOnClickListener {
                 deleteZapClickListener?.let { deleteZapClickListener ->
                     if (position == 0) {
@@ -1023,78 +1118,78 @@ class TurnipZapbackView @JvmOverloads constructor(
         private fun drawTagsOnZap(currentZapView: ViewGroup, sprite: TaggingStickerSprites) {
 //            scope.launch(Dispatchers.IO) {
 
-                val emptyTaggedView =
-                    LayoutInflater.from(mContext).inflate(R.layout.empty_tagged_view, null)
-                emptyTaggedView.tag = "emptyTaggedView"
+            val emptyTaggedView =
+                LayoutInflater.from(mContext).inflate(R.layout.empty_tagged_view, null)
+            emptyTaggedView.tag = "emptyTaggedView"
 
-                layout.zapBackContainer.addView(emptyTaggedView)
-                val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
-                emptyTaggedViewLayoutParams.width =
-                    (sprite.options.dimensions.x
-                            * layout.ImageZapBackView.layoutParams.width).toInt()
-                emptyTaggedViewLayoutParams.height =
-                    (sprite.options.dimensions.y
-                            * layout.ImageZapBackView.layoutParams.height).toInt()
-                emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
+            layout.zapBackContainer.addView(emptyTaggedView)
+            val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
+            emptyTaggedViewLayoutParams.width =
+                (sprite.options.dimensions.x
+                        * layout.ImageZapBackView.layoutParams.width).toInt()
+            emptyTaggedViewLayoutParams.height =
+                (sprite.options.dimensions.y
+                        * layout.ImageZapBackView.layoutParams.height).toInt()
+            emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
 
-                val xCoordinate =
-                    ((sprite.options?.position?.x
-                            * (layout.ImageZapBackView.layoutParams.width))
-                            - emptyTaggedViewLayoutParams.width / 2)
-                val yCoordinate =
-                    ((sprite.options?.position?.y
-                            * (layout.ImageZapBackView.layoutParams.height))
-                            - emptyTaggedViewLayoutParams.height / 2)
+            val xCoordinate =
+                ((sprite.options?.position?.x
+                        * (layout.ImageZapBackView.layoutParams.width))
+                        - emptyTaggedViewLayoutParams.width / 2)
+            val yCoordinate =
+                ((sprite.options?.position?.y
+                        * (layout.ImageZapBackView.layoutParams.height))
+                        - emptyTaggedViewLayoutParams.height / 2)
 
-                emptyTaggedView.translationX = xCoordinate.toFloat()
-                emptyTaggedView.translationY = yCoordinate.toFloat()
-                emptyTaggedView.rotation =
-                    (sprite.options?.rotation
-                        ?: 0f) * 57.29f
-                emptyTaggedView.setOnClickListener {
-                    onTagClickListener?.onItemClick(it, -1, sprite)
-                }
+            emptyTaggedView.translationX = xCoordinate.toFloat()
+            emptyTaggedView.translationY = yCoordinate.toFloat()
+            emptyTaggedView.rotation =
+                (sprite.options?.rotation
+                    ?: 0f) * 57.29f
+            emptyTaggedView.setOnClickListener {
+                onTagClickListener?.onItemClick(it, -1, sprite)
+            }
 //            }
         }
+
         private fun drawLinksOnZap(sprite: LinkStickerSprites) {
 //            scope.launch(Dispatchers.IO) {
 
-                val emptyTaggedView =
-                    LayoutInflater.from(mContext).inflate(R.layout.empty_tagged_view, null)
-                emptyTaggedView.tag = "emptyTaggedView"
+            val emptyTaggedView =
+                LayoutInflater.from(mContext).inflate(R.layout.empty_tagged_view, null)
+            emptyTaggedView.tag = "emptyTaggedView"
 
-                layout.zapBackContainer.addView(emptyTaggedView)
-                val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
-                emptyTaggedViewLayoutParams.width =
-                    (sprite.options.dimensions.x
-                            * layout.ImageZapBackView.layoutParams.width).toInt()
-                emptyTaggedViewLayoutParams.height =
-                    (sprite.options.dimensions.y
-                            * layout.ImageZapBackView.layoutParams.height).toInt()
-                emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
+            layout.zapBackContainer.addView(emptyTaggedView)
+            val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
+            emptyTaggedViewLayoutParams.width =
+                (sprite.options.dimensions.x
+                        * layout.ImageZapBackView.layoutParams.width).toInt()
+            emptyTaggedViewLayoutParams.height =
+                (sprite.options.dimensions.y
+                        * layout.ImageZapBackView.layoutParams.height).toInt()
+            emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
 
-                val xCoordinate =
-                    ((sprite.options?.position?.x
-                            * (layout.ImageZapBackView.layoutParams.width))
-                            - emptyTaggedViewLayoutParams.width / 2)
-                val yCoordinate =
-                    ((sprite.options?.position?.y
-                            * (layout.ImageZapBackView.layoutParams.height))
-                            - emptyTaggedViewLayoutParams.height / 2)
+            val xCoordinate =
+                ((sprite.options?.position?.x
+                        * (layout.ImageZapBackView.layoutParams.width))
+                        - emptyTaggedViewLayoutParams.width / 2)
+            val yCoordinate =
+                ((sprite.options?.position?.y
+                        * (layout.ImageZapBackView.layoutParams.height))
+                        - emptyTaggedViewLayoutParams.height / 2)
 
-                emptyTaggedView.translationX = xCoordinate.toFloat()
-                emptyTaggedView.translationY = yCoordinate.toFloat()
-                emptyTaggedView.rotation =
-                    (sprite.options?.rotation
-                        ?: 0f) * 57.29f
-                emptyTaggedView.setOnClickListener {
-                    onLinkClickListener?.onItemClick(it, -1, sprite)
-                }
+            emptyTaggedView.translationX = xCoordinate.toFloat()
+            emptyTaggedView.translationY = yCoordinate.toFloat()
+            emptyTaggedView.rotation =
+                (sprite.options?.rotation
+                    ?: 0f) * 57.29f
+            emptyTaggedView.setOnClickListener {
+                onLinkClickListener?.onItemClick(it, -1, sprite)
             }
-//        }
+        }
+
+
     }
-
-
 
     fun setOnTagClickListener(onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>) {
         this.onTagClickListener = onTagClickListener

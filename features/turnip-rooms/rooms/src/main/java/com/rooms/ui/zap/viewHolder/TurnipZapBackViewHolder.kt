@@ -25,6 +25,7 @@ import gg.turnip.auth.util.AuthUtils
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
+import kotlinx.android.synthetic.main.recommend_less_zap_view.view.*
 import kotlinx.android.synthetic.main.turnip_zap_back_view.view.*
 
 
@@ -46,6 +47,7 @@ class TurnipZapBackViewHolder(
     init {
         clickableViewMap[ZapViewClickableIdentifiers.PostZapBack.name] = rootView.postZapBack
         clickableViewMap[ZapViewClickableIdentifiers.ViewZapBack.name] = rootView.zapBackViewPager
+        clickableViewMap[ZapViewClickableIdentifiers.UNDO_RECOMMEND_LESS.name] = rootView.recommendLessZapContainer.rootView.undoRecommendLessButton
         emojiReactionListView = rootView.rvZapEmojiReactionList
 
 //        clickableViewMap[ZapViewClickableIdentifiers.ViewOriginal.name] =
@@ -237,15 +239,18 @@ class TurnipZapBackViewHolder(
     }
 
     fun setZapBackClickListenerOnViewPager(
-        viewZapBackClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
-        viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
-        viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
-        deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>,
+        viewZapBackClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
+        viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
+        viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
+        deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
+        recommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
+        undoRecommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         onZapPageChangeListener: OnZapScrollListener<ZapDetails>?
     ) {
         rootView.setZapBackClickListenerOnViewPager(
             viewZapBackClickListener, viewProfileClickListener,
-            viewZappingThisClickListener, deleteZapClickListener
+            viewZappingThisClickListener, deleteZapClickListener,recommendLessClickListener,
+            undoRecommendLessClickListener
         )
         this.pageChangeClickListener = onZapPageChangeListener
     }
@@ -275,6 +280,17 @@ class TurnipZapBackViewHolder(
                 zapDetails.parents?.get(finalPosition)?.reactions,
                 ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL
             )
+        }
+    }
+
+    override fun showUndoRemovingRecommendedZapView(zapDetails: ZapDetails) {
+        this.zapBackDetails = zapDetails as ZapBackDetails
+        var finalPosition = lastSelectedItem
+        if (lastSelectedItem == 0) {
+            rootView.showUndoRemovingRecommendZapView(rootView,zapDetails)
+        } else {
+            finalPosition -= 1
+            rootView.showUndoRemovingRecommendZapView(rootView, zapDetails.parents?.get(finalPosition)!!)
         }
     }
 

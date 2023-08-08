@@ -32,6 +32,7 @@ abstract class ZapBaseViewHolder(viewDataBinding: ViewDataBinding) :
         zapUserReactionClickListener: OnItemClickListener<String>
     )
     abstract fun updateReactionList(zapDetails: ZapDetails)
+    abstract fun showUndoRemovingRecommendedZapView(zapDetails: ZapDetails)
     abstract fun closeAllOpenFloatingViews()
 
     abstract fun setOnTagClickListener( onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>)

@@ -17,7 +17,7 @@ import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
-import com.example.rooms_ui.databinding.TpParentZapViewBinding
+import com.example.rooms_ui.databinding.TurnipParentZapViewBinding
 import com.google.android.exoplayer2.*
 import com.google.android.exoplayer2.source.ProgressiveMediaSource
 import com.google.android.exoplayer2.source.TrackGroupArray
@@ -27,6 +27,7 @@ import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
 import com.google.gson.Gson
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.BaseZapDetails.ZapBasis
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.ZapContentType
@@ -38,7 +39,7 @@ import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import jp.wasabeef.glide.transformations.BlurTransformation
-import kotlinx.android.synthetic.main.tp_parent_zap_view.view.*
+import kotlinx.android.synthetic.main.turnip_parent_zap_view.view.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -51,7 +52,7 @@ class TurnipParentZapView @JvmOverloads constructor(
     defStyle: Int = gg.turnip.chat.ui.R.attr.sb_message_user_style
 ) : TurnipZapBaseView(context, attrs, defStyle) {
 
-    private val binding: TpParentZapViewBinding
+    private val binding: TurnipParentZapViewBinding
     var parentZapDetails: ParentZapDetails? = null
     private var originalZapVideoPlayer: SimpleExoPlayer? = null
     private var zapReactionClickListener: OnItemClickListener<String>? = null
@@ -66,39 +67,11 @@ class TurnipParentZapView @JvmOverloads constructor(
 
     }
 
-    val originalPlayerEventListener = object : Player.EventListener {
-        override fun onTimelineChanged(timeline: Timeline, manifest: Any?, reason: Int) {}
-        override fun onTracksChanged(
-            trackGroups: TrackGroupArray, trackSelections: TrackSelectionArray
-        ) {
-        }
 
-        override fun onLoadingChanged(isLoading: Boolean) {}
-        override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
-            when (playbackState) {
-                Player.STATE_BUFFERING -> {}
-                Player.STATE_ENDED -> {
-                    originalZapVideoPlayer?.seekTo(0)
-                }
-                Player.STATE_IDLE -> {}
-                Player.STATE_READY -> {
-                    startShowingVideo()
-                }
-                else -> {}
-            }
-        }
-
-        override fun onRepeatModeChanged(repeatMode: Int) {}
-        override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {}
-        override fun onPlayerError(error: ExoPlaybackException) {}
-        override fun onPositionDiscontinuity(reason: Int) {}
-        override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {}
-        override fun onSeekProcessed() {}
-    }
 
     init {
         binding = DataBindingUtil.inflate(
-            LayoutInflater.from(getContext()), R.layout.tp_parent_zap_view, this, true
+            LayoutInflater.from(getContext()), R.layout.turnip_parent_zap_view, this, true
         )
     }
 
@@ -108,7 +81,7 @@ class TurnipParentZapView @JvmOverloads constructor(
     }
 
 
-    override fun getBinding(): TpParentZapViewBinding {
+    override fun getBinding(): TurnipParentZapViewBinding {
         return binding
     }
 
@@ -156,12 +129,6 @@ class TurnipParentZapView @JvmOverloads constructor(
                     imglyPhotoMetadata?.photoEditModel, LinkStickerMetadata::class.java
                 )
 
-
-//                binding.zapContainer.forEach {
-//                    if(it.tag== "emptyTaggedView"){
-//                        binding.zapContainer.removeView(it)
-//                    }
-//                }
                 taggingData.operations.forEach { operation ->
                     if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
                         operation.options.sprites.forEach { sprite ->
@@ -187,12 +154,9 @@ class TurnipParentZapView @JvmOverloads constructor(
         } catch (exception: Exception) {
             // do nothing. Won't show tags
         }
-//        fetchZapBackCounts(zapDetails)
     }
 
     private fun drawTagsOnZap(sprite: TaggingStickerSprites) {
-//        scope.launch(Dispatchers.IO) {
-
             val emptyTaggedView =
                 LayoutInflater.from(context).inflate(R.layout.empty_tagged_view, null)
             emptyTaggedView.tag = "emptyTaggedView"
@@ -223,12 +187,9 @@ class TurnipParentZapView @JvmOverloads constructor(
             emptyTaggedView.setOnClickListener {
                 onTagClickListener?.onItemClick(it, -1, sprite)
             }
-
-//        }
     }
 
     private fun drawLinksOnZap(sprite: LinkStickerSprites) {
-//        scope.launch(Dispatchers.IO) {
             val emptyTaggedView =
                 LayoutInflater.from(context).inflate(R.layout.empty_tagged_view, null)
             emptyTaggedView.tag = "emptyTaggedView"
@@ -259,23 +220,17 @@ class TurnipParentZapView @JvmOverloads constructor(
             emptyTaggedView.setOnClickListener {
                 onLinkClickListener?.onItemClick(it, -1, sprite)
             }
-//        }
     }
 
     val parentJob = Job()
     val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
     val scope = CoroutineScope(coroutineContext)
     private fun drawOriginalZap(zapDetails: ParentZapDetails) {
-
-
         if (zapDetails.deleted == true) {
             Glide.with(context).load(R.drawable.ic_deleted_parent_zap).transform(RoundedCorners(50))
                 .into(binding.deletedZapView)
             binding.deletedZapView.visibility = View.VISIBLE
-//            binding.imageOriginalZap.visibility = View.GONE
             binding.zapContainer.visibility = View.GONE
-//            binding.ThumbnailImageOriginalZapView.visibility = View.GONE
-//            binding.mediaContainer.visibility = View.GONE
             binding.zapBack.visibility = View.GONE
         } else {
             if (zapDetails.ctaDetails != null && zapDetails.ctaDetails?.textColor != null) {
@@ -302,6 +257,19 @@ class TurnipParentZapView @JvmOverloads constructor(
             } else {
                 binding.zapOptions.visibility = View.GONE
             }
+            if (zapDetails.basis == ZapBasis.RECOMMENDED.value) {
+                binding.zapRecommendLess.visibility = View.VISIBLE
+            } else {
+                binding.zapRecommendLess.visibility = View.GONE
+                binding.zapRecommendLess.visibility = View.VISIBLE
+            }
+
+            if (zapDetails.showUndoRemovingRecommendedZapView) {
+                binding.recommendLessZapContainer.visibility = View.VISIBLE
+            } else {
+                binding.recommendLessZapContainer.visibility = View.GONE
+            }
+
             if ((zapDetails.zapBackCount ?: 0) > 0) {
                 binding.zapBackCount.visibility = View.VISIBLE
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -345,6 +313,18 @@ class TurnipParentZapView @JvmOverloads constructor(
             } else {
                 setZapViewable()
             }
+        }
+
+    }
+
+    fun showUndoRemovingRecommendZapView(rootView: TurnipZapBaseView, zapDetails: ZapDetails) {
+        if(rootView is TurnipParentZapView) {
+            if (zapDetails.showUndoRemovingRecommendedZapView) {
+                rootView.recommendLessZapContainer.visibility = View.VISIBLE
+            } else {
+                rootView.recommendLessZapContainer.visibility = View.GONE
+            }
+
         }
 
     }
@@ -420,6 +400,9 @@ class TurnipParentZapView @JvmOverloads constructor(
 //        originalZapVideoPlayer?.playWhenReady = false
     }
 
+    fun showRemoveZapFromRecommendationView(){
+        recommendLessZapContainer.visibility = View.VISIBLE
+    }
     fun toggleAllReactionsList(
         zapReactionClickListener: OnItemClickListener<String>,
         reactionList: List<ZapReactionItem>,
@@ -492,11 +475,41 @@ class TurnipParentZapView @JvmOverloads constructor(
         }
     }
 
+    val originalPlayerEventListener = object : Player.EventListener {
+        override fun onTimelineChanged(timeline: Timeline, manifest: Any?, reason: Int) {}
+        override fun onTracksChanged(
+            trackGroups: TrackGroupArray, trackSelections: TrackSelectionArray
+        ) {
+        }
+
+        override fun onLoadingChanged(isLoading: Boolean) {}
+        override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
+            when (playbackState) {
+                Player.STATE_BUFFERING -> {}
+                Player.STATE_ENDED -> {
+                    originalZapVideoPlayer?.seekTo(0)
+                }
+                Player.STATE_IDLE -> {}
+                Player.STATE_READY -> {
+                    startShowingVideo()
+                }
+                else -> {}
+            }
+        }
+
+        override fun onRepeatModeChanged(repeatMode: Int) {}
+        override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {}
+        override fun onPlayerError(error: ExoPlaybackException) {}
+        override fun onPositionDiscontinuity(reason: Int) {}
+        override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {}
+        override fun onSeekProcessed() {}
+    }
     fun closeAllOpenFloatingViews() {
         binding.deleteZapContainer.visibility = View.GONE
         binding.rvAllEmojiReactionList.visibility = View.GONE
         binding.rvAllEmojiReactionListBackground.visibility = View.GONE
     }
+
 
     fun setOnTagClickListener(onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>) {
         this.onTagClickListener = onTagClickListener

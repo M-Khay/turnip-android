@@ -34,44 +34,44 @@
             android:id="@+id/zap_level_cta"
             android:layout_width="match_parent"
             android:layout_height="@dimen/forty_dp"
-            android:background="@drawable/background_rounded_corner_24dp_purple"
-            app:layout_constraintTop_toBottomOf="@id/zapBackViewPager"
-            app:layout_constraintBottom_toTopOf="@id/rvZapEmojiReactionList"
-            android:gravity="center"
-            android:visibility="gone"
+            android:layout_marginTop="@dimen/eight_dp"
             android:layout_marginBottom="@dimen/eight_dp"
+            android:background="@drawable/background_rounded_corner_24dp_purple"
+            android:gravity="center"
             android:orientation="horizontal"
-            android:layout_marginTop="@dimen/eight_dp">
+            android:visibility="gone"
+            app:layout_constraintBottom_toTopOf="@id/rvZapEmojiReactionList"
+            app:layout_constraintTop_toBottomOf="@id/zapBackViewPager">
 
             <ImageView
                 android:id="@+id/cta_image"
                 android:layout_width="@dimen/twenty_four_dp"
                 android:layout_height="@dimen/twenty_four_dp"
-                android:scaleType="fitXY"
-                />
+                android:scaleType="fitXY" />
 
             <TextView
                 android:id="@+id/cta_text"
+                style="@style/RubikMedium14spWhite"
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/six_dp"
                 android:gravity="center"
-                style="@style/RubikMedium14spWhite"
-                android:textFontWeight="500"
-                android:layout_marginStart="@dimen/six_dp"/>
+                android:textFontWeight="500" />
 
         </LinearLayout>
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/allReactionListContainer"
             android:layout_width="match_parent"
-            android:visibility="gone"
             android:layout_height="0dp"
             android:background="@drawable/background_rounded_corner_16dp_black_opacity_70"
+            android:visibility="gone"
             app:layout_constraintBottom_toTopOf="@id/rvZapEmojiReactionList"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="@id/zapBackViewPager">
 
             <com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
+
                 android:id="@+id/rvAllEmojiReactionList"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -99,14 +99,27 @@
             android:id="@+id/rvZapEmojiReactionList"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:layout_constraintStart_toStartOf="parent"
             android:layout_marginTop="@dimen/eight_dp"
+            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/zap_level_cta" />
 
+
+        <include
+            android:id="@+id/recommendLessZapContainer"
+            android:layout_width="0dp"
+            android:elevation="10dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_height="0dp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            layout="@layout/recommend_less_zap_view"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <data>
+
         <variable
             name="feedRank"
             type="int" />

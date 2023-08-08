@@ -7,7 +7,9 @@ enum class ZapViewClickableIdentifiers {
     ViewZapOptions,
     ViewZapDepth,
     ViewProfile,
-    ViewParentProfile
+    ViewParentProfile,
+    RECOMMEND_LESS,
+    UNDO_RECOMMEND_LESS
 }
 
 

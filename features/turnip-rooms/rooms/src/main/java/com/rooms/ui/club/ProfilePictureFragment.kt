@@ -35,7 +35,8 @@ class ProfilePictureFragment : BaseNavFragment() {
 
         viewModel.clubDetails.observe(viewLifecycleOwner
         ) {
-            (it as? Success<LiveEvent<ClubDetailsResponse>>)?.data?.peekContent()?.data?.thumbnailUrl?.let { url ->
+            val data = (it as? Success<LiveEvent<ClubDetailsResponse>>)?.data?.peekContent()?.data;
+            (data?.originalProfilePic ?: data?.thumbnailUrl)?.let { url ->
                 Glide.with(requireContext()).load(url).into(profile_icon)
             }
 

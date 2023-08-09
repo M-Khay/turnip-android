@@ -8,6 +8,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/twenty_four_dp">
 
+
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/zapHeader"
             android:layout_width="match_parent"
@@ -110,21 +111,41 @@
                 android:paddingBottom="@dimen/four_dp"
                 android:translationY="@dimen/two_dp"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toStartOf="@id/zap_options"
+                app:layout_constraintEnd_toStartOf="@id/zap_options_container"
                 app:layout_constraintTop_toTopOf="parent"
                 tools:text="8" />
+
+            <RelativeLayout
+                android:id="@+id/zap_options_container"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent" >
 
             <ImageView
                 android:id="@+id/zap_options"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="@dimen/eight_dp"
                 android:src="@drawable/ic_zap_options"
                 android:translationY="@dimen/two_dp"
                 android:visibility="gone"
+                android:layout_marginEnd="@dimen/eight_dp"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
+
+            <ImageView
+                android:id="@+id/zap_recommend_less"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:src="@drawable/ic_zap_cross_white"
+                android:translationY="@dimen/two_dp"
+                android:layout_marginEnd="@dimen/eight_dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+            </RelativeLayout>
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -224,6 +245,8 @@
             app:layout_constraintTop_toTopOf="parent"/>
 
         <com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
+
+
             android:id="@+id/rvAllEmojiReactionList"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -272,6 +295,15 @@
             android:visibility="gone"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/zapHeader" />
+
+        <include
+            android:id="@+id/recommendLessZapContainer"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            layout="@layout/recommend_less_zap_view"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

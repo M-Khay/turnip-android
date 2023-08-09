@@ -92,6 +92,8 @@ dependencies {
     implementation project(':auth:turnip-auth')
     implementation project(':core:turnip-app-style')
     implementation project(':core:turnip-permission-handler')
+    implementation project(':core:remote-configs')
+    implementation project(':core:turnip-platform')
 
     implementation 'androidx.lifecycle:lifecycle-extensions:2.2.0'
     implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:$viewmodel_version"

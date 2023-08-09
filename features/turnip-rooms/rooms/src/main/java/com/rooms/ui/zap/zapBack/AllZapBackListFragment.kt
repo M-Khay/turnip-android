@@ -187,7 +187,7 @@ class AllZapBackListFragment : BaseZapFragment() {
         homeZapSharedViewModel.zapReactionResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ZapReactionResponse> -> {
-                    adapter?.updateZap(it.data.data)
+                    adapter?.updateReactionOnZap(it.data.data)
                 }
             }
         }

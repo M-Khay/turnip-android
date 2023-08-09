@@ -2,6 +2,7 @@ package gg.turnip.android.network
 
 import android.content.Context
 import android.os.Build
+import com.example.remote_configs.impl.TurnipRemoteConfigsApi
 import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
@@ -18,10 +19,12 @@ import gg.turnip.android.network.data.onboarding.OnboardUserRequest
 import gg.turnip.android.network.data.onboarding.OtpRequest
 import gg.turnip.android.network.data.onboarding.VerifyOtpRequest
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.streamer.network.remote.RetrofitInternetCheckInterceptor
 import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Prefs
+import gg.turnip.streamer.utils.StreamerRemoteConfig
 import okhttp3.*
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Response
@@ -76,6 +79,7 @@ class ApiClient(context: Context) {
                                 getUniqueDeviceId(context)
                             )
                             .addHeader("Accept-Language", getDeviceLocale())
+                            .addHeader("x-api-key", StreamerRemoteConfig.getString("android_x_api_secret_key") ?: "")
 
                         if (Prefs.getString(Constants.PRIMARY_CLUB_TOKEN).isNotEmpty()) {
                             requestBuilder.addHeader(

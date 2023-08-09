@@ -48,7 +48,8 @@ data class ClubDetails(
     val username : String?,
     val usernameNormalised : String?,
     var isBestie : Boolean?,
-    var hasBestiedMe: Boolean?
+    var hasBestiedMe: Boolean?,
+    val originalProfilePic : String?
     ) : Parcelable,Serializable {
 
     override fun hashCode(): Int {

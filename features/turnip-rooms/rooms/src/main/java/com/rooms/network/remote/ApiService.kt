@@ -452,6 +452,12 @@ interface ApiService {
         @Path("zapId") zapId: String,
     ): Response<ZapReactionResponse>
 
+    @GET(ApiConstant.REMOVE_RECOMMEND_ZAP)
+    suspend fun removeRecommendedZap(
+        @Path("profileId") profileId: String,
+        @Query("block") block: Boolean= true,
+    ): Response<ResponseBody>
+
 
     @POST(ApiConstant.UPDATE_CLUB_NOTIFICATION)
     suspend fun updateClubSubscription(

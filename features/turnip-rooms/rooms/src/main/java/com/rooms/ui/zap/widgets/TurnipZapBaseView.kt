@@ -1,8 +1,6 @@
 package com.rooms.ui.zap.widgets
 
 import android.content.Context
-import android.graphics.LinearGradient
-import android.graphics.Shader
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.View
@@ -11,6 +9,7 @@ import androidx.annotation.ColorInt
 import androidx.databinding.BindingAdapter
 import androidx.databinding.ViewDataBinding
 import com.rooms.network.data.zap.ZapDetails
+import kotlinx.android.synthetic.main.turnip_parent_zap_view.view.*
 
 
 abstract class TurnipZapBaseView(
@@ -59,4 +58,6 @@ abstract class TurnipZapBaseView(
         shapeDrawable.colors = intArrayOf(startColor, endColor)
         this.background = shapeDrawable
     }
+
+
 }

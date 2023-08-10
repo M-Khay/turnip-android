@@ -605,7 +605,6 @@ class TurnipZapbackView @JvmOverloads constructor(
                             layout.zap_recommend_less.visibility = View.VISIBLE
                         } else {
                             layout.zap_recommend_less.visibility = View.GONE
-                            layout.zap_recommend_less.visibility = View.VISIBLE
                         }
 
                         if (zapBackDetails.zapBackCount!! > 0) {
@@ -781,7 +780,6 @@ class TurnipZapbackView @JvmOverloads constructor(
                             layout.zap_recommend_less.visibility = View.VISIBLE
                         } else {
                             layout.zap_recommend_less.visibility = View.GONE
-                            layout.zap_recommend_less.visibility = View.VISIBLE
                         }
 //                        if (zapBackDetails.parents?.get(finalPosition)?.showUndoRemovingRecommendedZapView == true) {
 //                            layout.recommendLessZapContainer.visibility = View.VISIBLE

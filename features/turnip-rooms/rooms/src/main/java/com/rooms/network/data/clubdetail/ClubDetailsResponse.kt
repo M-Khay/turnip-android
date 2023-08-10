@@ -52,6 +52,7 @@ data class ClubDetails(
     val usernameNormalised : String?,
     var isBestie : Boolean?,
     var hasBestiedMe: Boolean?,
+    val originalProfilePic : String?,
     val analytics : @RawValue JsonObject?
     ) : Parcelable,Serializable {
 

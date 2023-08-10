@@ -204,7 +204,7 @@ class CoverViewHolder(val view: View) : RecyclerView.ViewHolder(view) {
     ) {
         val iv = view.findViewById<ImageView>(R.id.asset_image)
         Glide.with(context)
-            .load(asset.second)
+            .load(asset.first.thumbnailUrl)
             .transform(RoundedCorners(16))
             .into(iv)
 

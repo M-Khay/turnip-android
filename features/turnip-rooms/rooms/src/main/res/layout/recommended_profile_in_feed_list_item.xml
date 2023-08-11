@@ -21,7 +21,7 @@
     <ImageView
         android:layout_width="@dimen/twenty_dp"
         android:layout_height="@dimen/twenty_dp"
-        android:padding="@dimen/two_dp"
+        android:id="@+id/removeRecommendation"
         android:src="@drawable/ic_zap_cross_white"
         app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginEnd="@dimen/four_dp"

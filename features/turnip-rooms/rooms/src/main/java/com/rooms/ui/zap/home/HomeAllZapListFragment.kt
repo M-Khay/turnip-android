@@ -164,7 +164,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 val list = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
 
                 Log.d(TAG, "initAdapter: LIST $list")
-                adapter = ZapListAdapter(getZapsList().toMutableList(), list, getFeedType().feedType)
+                adapter =
+                    ZapListAdapter(getZapsList().toMutableList(), list, getFeedType().feedType)
                 adapter?.stateRestorationPolicy =
                     RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
                 adapter?.setOnZapBackClickListener(zapBackClickListener)
@@ -175,6 +176,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 adapter?.setOnUndoRecommendLessClickListener(undoRecommendLessClickListener)
                 adapter?.setOnZapDepthClickListener(viewZapDepthClickListener)
                 adapter?.setOnZapReactionClickListener(zapReactionClickListener)
+                adapter?.setOnRecommendationCtaClickListener(onctaClickListener)
+                adapter?.setOnRemoveRecommendationClickListener(removeRecommendationClickListener)
                 adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
                 adapter?.setOpenProfileClickListener(openProfileClickListener)
                 adapter?.setZapPageChangeListener(zapPageChangeListener)
@@ -540,7 +543,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     private fun wireObserver() {
 
         homeZapSharedViewModel.removeRecommendZap.observe(viewLifecycleOwner) {
-                adapter?.removeZapFromList(it)
+            adapter?.removeZapFromList(it)
         }
         homeZapSharedViewModel.updateRecommendZap.observe(viewLifecycleOwner) {
             adapter?.updateViewOnZap(it)
@@ -549,8 +552,11 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             updateUploadStatusView(uploadStatus)
         }
 
-        allZapListViewMode.recommendedProfileListForFollow.observe(viewLifecycleOwner){recommendedProfileList->
-            adapter?.addRecommendedProfilesToZapList(recommendedProfileList.profileList,5)
+        allZapListViewMode.recommendedProfileListForFollow.observe(viewLifecycleOwner) { recommendedProfileList ->
+            adapter?.addRecommendedProfilesToZapList(
+                recommendedProfileList.profileList,
+                allZapListViewMode.getRecommendationProfileListIndex()
+            )
         }
 
         allZapListViewMode.allZapList.observe(viewLifecycleOwner) { it ->
@@ -560,21 +566,20 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     zap_list_swipe_container.isRefreshing = false
                     forceRefresh = false
                     isLoadingMoreZaps = false
-//                    rvZaps.pauseAllVideoPlayer()
-//                    rvZaps.resetVideoPlayer()
+//                  rvZaps.pauseAllVideoPlayer()
+//                  rvZaps.resetVideoPlayer()
                     val getZapListData = it.data.getContentIfNotHandled()?.data
                     getZapListData?.let {
                         allZapListViewMode.getRecommendedProfilesForHomeFeed()
                         zapList = it.zaps
-                        val zapListViewUpdated = adapter?.setFreshZapList(
-                            getZapsList()
-                        )
+                        val zapListViewUpdated = adapter?.setFreshZapList(getZapsList())
                         // only update these meta data if newly fetched zap list shown to user.
                         if (zapListViewUpdated == true && it.zaps != null) {
                             allZapListViewMode.setFetchedZapListMeta(
                                 it.zaps.size,
                                 it.nextToken,
-                                it.feedId
+                                it.feedId,
+                                it.recommendationProfileListIndex
                             )
                         }
                     }
@@ -599,7 +604,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                             allZapListViewMode.setFetchedZapListMeta(
                                 it.data.zaps.size,
                                 it.data.nextToken,
-                                it.data.feedId
+                                it.data.feedId,
+                                it.data.recommendationProfileListIndex
                             )
                         }
                     }
@@ -910,6 +916,20 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             if (data.anonymous != true) {
                 openProfile(data.profileId)
             }
+        }
+    }
+
+
+    private val onctaClickListener = object : OnItemClickListener<Profile> {
+        override fun onItemClick(view: View?, position: Int, data: Profile) {
+            Log.d(TAG, "$data")
+        }
+    }
+
+
+    private val removeRecommendationClickListener = object : OnItemClickListener<Profile> {
+        override fun onItemClick(view: View?, position: Int, data: Profile) {
+            Log.d(TAG, "$data")
         }
     }
 

@@ -54,6 +54,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
 
 
     private var fetchedZapListSize: Int = 0
+    private var recommendationProfileListIndex: Int? = null
     private var fetchedZapToken: String? = null
     private var fetchedZapFeedId: String? = null
 
@@ -118,11 +119,13 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
     fun setFetchedZapListMeta(
         fetchedZapListSize: Int,
         fetchedZapToken: String?,
-        fetchedZapFeedId: String?
+        fetchedZapFeedId: String?,
+        recommendationProfileListIndex:Int?
     ) {
         this.fetchedZapListSize += fetchedZapListSize
         this.fetchedZapToken = fetchedZapToken
         this.fetchedZapFeedId = fetchedZapFeedId
+        this.recommendationProfileListIndex = recommendationProfileListIndex
 
     }
 
@@ -152,6 +155,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
 
     fun getLastFetchedZapListSize() = fetchedZapListSize
     fun getLastFetchedZapToken() = fetchedZapToken
+    fun getRecommendationProfileListIndex() = recommendationProfileListIndex
 
     fun deleteZap(zapId: String) {
         scope.launch {

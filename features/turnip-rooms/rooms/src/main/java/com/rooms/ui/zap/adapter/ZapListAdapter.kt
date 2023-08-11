@@ -30,6 +30,8 @@ class ZapListAdapter(
     private var onTagClickListener: OnItemClickListener<TaggingStickerSprites>? = null
     private var onLinkClickListener: OnItemClickListener<LinkStickerSprites>? = null
     private var ctaActionClickListener: OnZapCTAActionClickListener? = null
+    private var recommendationCtaClickListener: OnItemClickListener<Profile>? = null
+    private var removeRecommendationClickListener: OnItemClickListener<Profile>? = null
     private var recommendLessClickListener: OnItemClickListener<ZapDetails>? = null
     private var undoRecommendLessClickListener: OnItemClickListener<ZapDetails>? = null
 
@@ -54,7 +56,7 @@ class ZapListAdapter(
                 onZapPageChangeListener
             )
         }
-        if (viewHolderOriginal is ZapBaseViewHolder ) {
+        if (viewHolderOriginal is ZapBaseViewHolder) {
             onTagClickListener?.let {
                 viewHolderOriginal.setOnTagClickListener(it)
             }
@@ -296,7 +298,12 @@ class ZapListAdapter(
                                 )
                             } else {
                                 this.zapReactionCountClickListener?.onZapReactionClick(
-                                    view, zapPosition, getItem(zapPosition) as ZapDetails, null, 0, 1
+                                    view,
+                                    zapPosition,
+                                    getItem(zapPosition) as ZapDetails,
+                                    null,
+                                    0,
+                                    1
                                 )
                             }
                         }
@@ -327,6 +334,11 @@ class ZapListAdapter(
                     })
 
             }
+            if (holderOriginal !is ZapHeaderViewHolder && holderOriginal is RecommendationBaseViewHolder) {
+                holderOriginal.setOnRecommendationClickListener(recommendationCtaClickListener,removeRecommendationClickListener)
+            }
+
+
             holderOriginal.bind(zapList.elementAt(position), position)
         }
     }
@@ -352,14 +364,16 @@ class ZapListAdapter(
         return true
     }
 
-    fun addRecommendedProfilesToZapList(profileList: List<Profile>, index: Int): Boolean {
+    fun addRecommendedProfilesToZapList(profileList: List<Profile>, index: Int?): Boolean {
         val recommendedProfileList = RecommendedProfileList()
         recommendedProfileList.profileList = profileList
         recommendedProfileList._id = "my fucking id"
         recommendedProfileList.type = ZapType.SUGGESTED_PROFILE.type
-        this.zapList.add(index, recommendedProfileList)
-        notifyItemInserted(index)
-        Log.d(TAG, "setFreshZapList: $zapList")
+        if (index != null) {
+            this.zapList.add(index, recommendedProfileList)
+            notifyItemInserted(index)
+            Log.d(TAG, "setFreshZapList: $zapList")
+        }
         return true
     }
 
@@ -489,6 +503,14 @@ class ZapListAdapter(
 
     fun setOnZapReactionClickListener(zapReactionClickListener: OnZapReactionClickListener<ZapDetails>) {
         this.zapReactionClickListener = zapReactionClickListener
+    }
+
+    fun setOnRecommendationCtaClickListener(recommendationCtaClickListener: OnItemClickListener<Profile>) {
+        this.recommendationCtaClickListener = recommendationCtaClickListener
+    }
+
+    fun setOnRemoveRecommendationClickListener(removeRecommendationClickListener: OnItemClickListener<Profile>) {
+        this.removeRecommendationClickListener = removeRecommendationClickListener
     }
 
     fun setOnZapReactionCountzClickListener(zapReactionCountClickListener: OnZapReactionClickListener<ZapDetails>) {

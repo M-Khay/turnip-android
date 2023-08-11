@@ -9,7 +9,9 @@ import androidx.databinding.ViewDataBinding
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.TurnipRecommendedProfileInFeedViewBinding
+import com.rooms.network.data.zap.Profile
 import com.rooms.network.data.zap.RecommendedProfileList
+import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.RecommendedProfileListInFeedAdapter
 import gg.turnip.streamer.utils.Log
 
@@ -32,16 +34,26 @@ class TurnipRecommendedProfileInFeedView @JvmOverloads constructor(
             this,
             true
         )
+        adapter = RecommendedProfileListInFeedAdapter()
+        binding?.rvRecommendedProfile?.adapter = adapter
+
     }
+
 
     override fun drawRecommendedProfileView(recommendedProfileList: RecommendedProfileList) {
         Log.d(TAG, recommendedProfileList.toString())
         binding?.rvRecommendedProfile?.layoutManager =
             LinearLayoutManager(context,LinearLayoutManager.HORIZONTAL,false)
-        adapter = RecommendedProfileListInFeedAdapter(recommendedProfileList.profileList,null,null)
-        binding?.rvRecommendedProfile?.adapter = adapter
+        adapter?.setRecommendedProfileList(recommendedProfileList.profileList)
     }
 
+    public fun setClickListenerOnRecommendedProfiles(
+        ctaClickListener: OnItemClickListener<Profile>?,
+        removeRecommendationClickListener: OnItemClickListener<Profile>?
+    ) {
+        adapter?.setCTAClickListener(ctaClickListener)
+        adapter?.setRemoveRecommendationClickListener(removeRecommendationClickListener)
+    }
 
     override fun getLayout(): View? {
         return binding?.root

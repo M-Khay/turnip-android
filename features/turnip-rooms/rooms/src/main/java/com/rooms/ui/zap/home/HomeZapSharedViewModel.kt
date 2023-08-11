@@ -6,10 +6,7 @@ import androidx.lifecycle.*
 import androidx.work.*
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
 import com.example.turnip_media_creator.data.ZapImageInfo
-import com.rooms.network.data.zap.AllReactionsOnZapResponse
-import com.rooms.network.data.zap.ZapBackDetails
-import com.rooms.network.data.zap.ZapBackUploadUrlRequest
-import com.rooms.network.data.zap.ZapDetails
+import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.CustomZapReactionsResponse
 import com.rooms.network.data.zap.reaction.PostZapReactionRequest
 import com.rooms.network.data.zap.reaction.ZapReactionRequest
@@ -76,6 +73,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
         MutableLiveData()
     val customReactions: LiveData<StatefulResult<CustomZapReactionsResponse>> get() = _customReactions
 
+
     var fetchedCustomAssets = false
 
     val uploadStatusData: MutableLiveData<UploadStatus?> = MutableLiveData(null)
@@ -139,6 +137,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
             }
         }
     }
+
 
     fun undoRemovingRecommendedZap(data: ZapDetails) {
         removeRecommendedZap?.cancel()

@@ -12,7 +12,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.annotation.ColorInt
 import androidx.databinding.DataBindingUtil
@@ -54,7 +53,6 @@ import kotlinx.android.synthetic.main.fragment_overlap.view.userImage
 import kotlinx.android.synthetic.main.fragment_overlap.view.zapBackCount
 import kotlinx.android.synthetic.main.fragment_overlap.view.zap_options
 import kotlinx.android.synthetic.main.fragment_overlap.view.zap_recommend_less
-import kotlinx.android.synthetic.main.recommend_less_zap_view.view.*
 
 import kotlinx.android.synthetic.main.turnip_zap_back_view.view.*
 import kotlinx.android.synthetic.main.turnip_zap_back_view.view.rvZapEmojiReactionList
@@ -63,11 +61,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlin.coroutines.CoroutineContext
 
-class TurnipZapbackView @JvmOverloads constructor(
+class TurnipZapbackZapView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyle: Int = gg.turnip.chat.ui.R.attr.sb_message_user_style
-) : TurnipZapBaseView(context, attrs, defStyle) {
+) : TurnipBaseZapView(context, attrs, defStyle) {
     private var viewZapBackClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>? =
         null
     private var viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>? =
@@ -525,7 +523,7 @@ class TurnipZapbackView @JvmOverloads constructor(
     }
 
 
-    fun showUndoRemovingRecommendZapView(rootView: TurnipZapBaseView, zapDetails: ZapDetails) {
+    fun showUndoRemovingRecommendZapView( zapDetails: ZapDetails) {
         binding.recommendLessZapContainer.visibility =
             if (zapDetails.showUndoRemovingRecommendedZapView) View.VISIBLE else View.GONE
     }

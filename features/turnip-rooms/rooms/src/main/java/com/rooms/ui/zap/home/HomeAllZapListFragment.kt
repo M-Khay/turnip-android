@@ -164,7 +164,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 val list = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
 
                 Log.d(TAG, "initAdapter: LIST $list")
-                adapter = ZapListAdapter(getZapsList(), list, getFeedType().feedType)
+                adapter = ZapListAdapter(getZapsList().toMutableList(), list, getFeedType().feedType)
                 adapter?.stateRestorationPolicy =
                     RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
                 adapter?.setOnZapBackClickListener(zapBackClickListener)
@@ -425,7 +425,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     if (firstVisibleItemPosition == 0) {
                         adapter?.getItem(0)?.let {
                             onZapInFocusUpdated(
-                                it,
+                                it as ZapDetails,
                                 0,
                                 firstVisibleItemPosition,
                                 getChainLengthForZap(it)
@@ -549,6 +549,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             updateUploadStatusView(uploadStatus)
         }
 
+        allZapListViewMode.recommendedProfileListForFollow.observe(viewLifecycleOwner){recommendedProfileList->
+            adapter?.addRecommendedProfilesToZapList(recommendedProfileList.profileList,5)
+        }
+
         allZapListViewMode.allZapList.observe(viewLifecycleOwner) { it ->
             when (it) {
                 is Success<LiveEvent<ZapListForHome>> -> {
@@ -560,6 +564,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 //                    rvZaps.resetVideoPlayer()
                     val getZapListData = it.data.getContentIfNotHandled()?.data
                     getZapListData?.let {
+                        allZapListViewMode.getRecommendedProfilesForHomeFeed()
                         zapList = it.zaps
                         val zapListViewUpdated = adapter?.setFreshZapList(
                             getZapsList()
@@ -798,25 +803,13 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
     private val recommendLessClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            // start coroutine inside viewmodel to remove recommendation,
             homeZapSharedViewModel.removeRecommendedZap(data)
-            // send message to adapter to update the view.
-//            adapter?.showUndoRemoveRecommendationView(data)
-            //after 3 seconds viewmodel calls the api and sends message
-            // back to this fragment to remove the data from zap list.
-
         }
     }
 
     private val undoRecommendLessClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             homeZapSharedViewModel.undoRemovingRecommendedZap(data)
-            // start coroutine inside viewmodel to remove recommendation,
-            // send message to adapter to update the view.
-//            adapter?.showUndoRemoveRecommendationView(data)
-            //after 3 seconds viewmodel calls the api and sends message
-            // back to this fragment to remove the data from zap list.
-
         }
     }
 

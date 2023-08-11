@@ -9,6 +9,7 @@ import com.example.tunrip_mqtt.data.NewZapInfo
 import com.example.tunrip_mqtt.data.ReactionsDataReceived
 import com.google.gson.Gson
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.zap.RecommendedProfileListResponse
 import com.rooms.network.data.zap.ZapListForHome
 import com.rooms.network.remote.ApiClient
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
@@ -43,10 +44,14 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
         MutableLiveData()
     val nextPageZapList: LiveData<StatefulResult<LiveEvent<ZapListForHome>>> get() = _nextPageZapList
 
+    val _recommendedProfileListForFollow: MutableLiveData<RecommendedProfileListResponse> =
+        MutableLiveData()
+    val recommendedProfileListForFollow: LiveData<RecommendedProfileListResponse> get() = _recommendedProfileListForFollow
 
     val _deleteZapResponse: MutableLiveData<StatefulResult<ResponseBody>> =
         MutableLiveData()
     val deleteZapResponse: LiveData<StatefulResult<ResponseBody>> get() = _deleteZapResponse
+
 
     private var fetchedZapListSize: Int = 0
     private var fetchedZapToken: String? = null
@@ -109,6 +114,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
             }
     }
 
+
     fun setFetchedZapListMeta(
         fetchedZapListSize: Int,
         fetchedZapToken: String?,
@@ -120,6 +126,18 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
 
     }
 
+    fun getRecommendedProfilesForHomeFeed(){
+        scope.launch {
+           val data =  ResponseHandler(
+                repository.getRecommendedProfileListForFollow()).handleResponse(
+                context
+            )
+            data?.let {
+                _recommendedProfileListForFollow.postValue(it)
+            }
+        }
+
+    }
     fun joinInvitedClub(inviteCode: String) {
         scope.launch(ApiConstant.context) {
             val data =

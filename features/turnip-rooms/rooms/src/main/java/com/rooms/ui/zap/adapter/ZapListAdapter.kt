@@ -13,10 +13,10 @@ import com.rooms.ui.zap.viewHolder.*
 import kotlin.math.abs
 
 class ZapListAdapter(
-    var zapList: MutableList<ZapDetails>,
+    var zapList: MutableList<BaseFeedObject>,
     var reactionList: List<ZapReactionItem>,
     val feedType: String
-) : RecyclerView.Adapter<ZapBaseViewHolder>() {
+) : RecyclerView.Adapter<BaseViewHolder>() {
 
     private var zapBackClickListener: OnZapClickListener<ZapDetails>? = null
     private var viewOriginalZapListener: OnItemClickListener<ZapDetails>? = null
@@ -35,13 +35,14 @@ class ZapListAdapter(
 
 //  private val zapReactionsDataMap: MutableMap<String, ZapReactionsData> = mutableMapOf()
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ZapBaseViewHolder {
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
         val inflater = LayoutInflater.from(parent.context)
-        val viewHolderOriginal: ZapBaseViewHolder = ZapViewHolderFactory.createViewHolder(
+        val viewHolderOriginal: BaseViewHolder = ZapViewHolderFactory.createViewHolder(
             inflater, parent, ZapType.from(viewType), reactionList, feedType
         )
         val views = viewHolderOriginal.clickableViewMap
         if (viewHolderOriginal is TurnipZapBackViewHolder) {
+
             // apply zapBackClick listener on ViewPager items
             viewHolderOriginal.setZapBackClickListenerOnViewPager(
                 viewZapBackClickListener,
@@ -53,16 +54,18 @@ class ZapListAdapter(
                 onZapPageChangeListener
             )
         }
-        onTagClickListener?.let {
-            viewHolderOriginal.setOnTagClickListener(it)
-        }
+        if (viewHolderOriginal is ZapBaseViewHolder ) {
+            onTagClickListener?.let {
+                viewHolderOriginal.setOnTagClickListener(it)
+            }
 
-        onLinkClickListener?.let {
-            viewHolderOriginal.setOnLinkClickListener(it)
-        }
+            onLinkClickListener?.let {
+                viewHolderOriginal.setOnLinkClickListener(it)
+            }
 
-        ctaActionClickListener?.let {
-            viewHolderOriginal.setOnZapActionClickListener(it)
+            ctaActionClickListener?.let {
+                viewHolderOriginal.setOnZapActionClickListener(it)
+            }
         }
 
         for ((identifier, value) in views) {
@@ -80,7 +83,7 @@ class ZapListAdapter(
     }
 
     private fun setClickListenerForViewItem(
-        value: View, viewHolderOriginal: ZapBaseViewHolder, identifier: String
+        value: View, viewHolderOriginal: BaseViewHolder, identifier: String
     ) {
         if (viewHolderOriginal is TurnipParentZapViewHolder && viewZapBackClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapBack.name) {
             value.setOnTouchListener(object : View.OnTouchListener {
@@ -108,7 +111,7 @@ class ZapListAdapter(
                             val swipeDistance = abs(x2 - x1)
                             if (swipeDistance < MIN_SWIPE_THRESHOLD && (t2 - t1) < 1000) {
                                 viewZapBackClickListener?.onItemClick(
-                                    view, zapPosition, getItem(zapPosition)
+                                    view, zapPosition, (getItem(zapPosition) as ZapDetails)
                                 )
                             }
                             true
@@ -138,13 +141,13 @@ class ZapListAdapter(
                         )
                     } else {
                         zapBackClickListener?.onItemClick(
-                            view, zapPosition, getItem(zapPosition), 0, 1
+                            view, zapPosition, getItem(zapPosition) as ZapDetails, 0, 1
                         )
                     }
                 }
                 if (viewHolderOriginal is TurnipZapBackViewHolder && viewZapBackClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapBack.name) {
                     viewZapBackClickListener?.onItemClick(
-                        view, zapPosition, getItem(zapPosition)
+                        view, zapPosition, getItem(zapPosition) as ZapDetails
                     )
                 }
                 if (viewOriginalZapListener != null && identifier == ZapViewClickableIdentifiers.ViewOriginal.name) {
@@ -159,26 +162,26 @@ class ZapListAdapter(
                 }
                 if (viewZapOptionsClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapOptions.name) {
                     viewZapOptionsClickListener?.onItemClick(
-                        view, zapPosition, getItem(zapPosition)
+                        view, zapPosition, getItem(zapPosition) as ZapDetails
                     )
                 }
                 if (recommendLessClickListener != null && identifier == ZapViewClickableIdentifiers.RECOMMEND_LESS.name) {
                     recommendLessClickListener?.onItemClick(
-                        view, zapPosition, getItem(zapPosition)
+                        view, zapPosition, getItem(zapPosition) as ZapDetails
                     )
                 }
                 if (undoRecommendLessClickListener != null && identifier == ZapViewClickableIdentifiers.UNDO_RECOMMEND_LESS.name) {
                     undoRecommendLessClickListener?.onItemClick(
-                        view, zapPosition, getItem(zapPosition)
+                        view, zapPosition, getItem(zapPosition) as ZapDetails
                     )
                 }
                 if (viewZapDepthClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapDepth.name) {
                     viewZapDepthClickListener?.onItemClick(
-                        view, zapPosition, getItem(zapPosition)
+                        view, zapPosition, getItem(zapPosition) as ZapDetails
                     )
                 }
                 if (openProfileClickListener != null && identifier == ZapViewClickableIdentifiers.ViewProfile.name) {
-                    val zap = getItem(zapPosition)
+                    val zap = getItem(zapPosition) as ZapDetails
                     openProfileClickListener?.onItemClick(
                         view, zapPosition, zap
                     )
@@ -194,41 +197,37 @@ class ZapListAdapter(
     }
 
 
-    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
-        super.onDetachedFromRecyclerView(recyclerView)
-    }
-
     override fun onBindViewHolder(
-        holderOriginal: ZapBaseViewHolder, position: Int, payloads: MutableList<Any>
+        holderOriginal: BaseViewHolder, position: Int, payloads: MutableList<Any>
     ) {
         if (payloads.isNotEmpty()) {
             when (payloads[0]) {
                 VIEW_UPDATE_TPYE.REACTIONS_ON_ZAP_BACK -> {
-                    (holderOriginal).updateReactionList(
-                        zapList.elementAt(position)
+                    (holderOriginal as ZapBaseViewHolder).updateReactionList(
+                        zapList.elementAt(position) as ZapDetails
                     )
                 }
                 VIEW_UPDATE_TPYE.REACTIONS_ON_ORIGINAL_ZAP -> {
-                    (holderOriginal).updateReactionList(zapList.elementAt(position))
+//                    (holderOriginal).updateReactionList(zapList.elementAt(position))
                 }
                 VIEW_UPDATE_TPYE.UNDO_REMOVE_RECOMMENDED_ZAP -> {
-                    (holderOriginal).showUndoRemovingRecommendedZapView(zapList.elementAt(position))
+//                    (holderOriginal).showUndoRemovingRecommendedZapView(zapList.elementAt(position))
                 }
             }
         } else {
-            if (holderOriginal !is ZapHeaderViewHolder) {
+            if (holderOriginal !is ZapHeaderViewHolder && holderOriginal is ZapBaseViewHolder) {
                 val emptyZapReactions = ZapReactions().apply {
                     this.count = 0
                     this.topReactions = emptyList()
                     this.userReaction = UserZapReaction()
                 }
-                holderOriginal.setEmojiReaction(zapList.elementAt(position)?.viewable?.not()
+                holderOriginal.setEmojiReaction((zapList.elementAt(position) as ZapDetails)?.viewable?.not()
                     ?: false,
-                    zapList.elementAt(position).reactions ?: emptyZapReactions,
+                    (zapList.elementAt(position) as ZapDetails).reactions ?: emptyZapReactions,
                     { view, reactionPosition, reactionKey ->
                         val zapPosition = holderOriginal.bindingAdapterPosition
                         val userReactionId: String? =
-                            getItem(zapPosition).reactions?.userReaction?.reactionId
+                            (getItem(zapPosition) as ZapDetails).reactions?.userReaction?.reactionId
                         if (userReactionId != reactionKey) {
                             if (zapPosition != RecyclerView.NO_POSITION) {
                                 if (holderOriginal is TurnipZapBackViewHolder) {
@@ -244,7 +243,7 @@ class ZapListAdapter(
                                     this.zapReactionClickListener?.onZapReactionClick(
                                         view,
                                         zapPosition,
-                                        getItem(zapPosition),
+                                        getItem(zapPosition) as ZapDetails,
                                         reactionList.firstOrNull { it.id == reactionKey },
                                         0,
                                         1
@@ -271,7 +270,7 @@ class ZapListAdapter(
                                 this.zapReactionClickListener?.onZapReactionClick(
                                     view,
                                     zapPosition,
-                                    getItem(zapPosition),
+                                    getItem(zapPosition) as ZapDetails,
                                     reactionList.firstOrNull { it.id == reactionKey },
                                     0,
                                     1
@@ -297,7 +296,7 @@ class ZapListAdapter(
                                 )
                             } else {
                                 this.zapReactionCountClickListener?.onZapReactionClick(
-                                    view, zapPosition, getItem(zapPosition), null, 0, 1
+                                    view, zapPosition, getItem(zapPosition) as ZapDetails, null, 0, 1
                                 )
                             }
                         }
@@ -318,7 +317,7 @@ class ZapListAdapter(
                                 this.zapReactionCountClickListener?.onZapReactionClick(
                                     view,
                                     zapPosition,
-                                    getItem(zapPosition),
+                                    getItem(zapPosition) as ZapDetails,
                                     reactionList.firstOrNull { it.id == reactionKey },
                                     0,
                                     1
@@ -332,7 +331,7 @@ class ZapListAdapter(
         }
     }
 
-    override fun onBindViewHolder(holderOriginal: ZapBaseViewHolder, position: Int) {
+    override fun onBindViewHolder(holderOriginal: BaseViewHolder, position: Int) {
 
     }
 
@@ -353,6 +352,17 @@ class ZapListAdapter(
         return true
     }
 
+    fun addRecommendedProfilesToZapList(profileList: List<Profile>, index: Int): Boolean {
+        val recommendedProfileList = RecommendedProfileList()
+        recommendedProfileList.profileList = profileList
+        recommendedProfileList._id = "my fucking id"
+        recommendedProfileList.type = ZapType.SUGGESTED_PROFILE.type
+        this.zapList.add(index, recommendedProfileList)
+        notifyItemInserted(index)
+        Log.d(TAG, "setFreshZapList: $zapList")
+        return true
+    }
+
     fun updateReactionList(reactions: List<ZapReactionItem>) {
         Log.d(TAG, "updateReactionList: ${reactions.size}")
         this.reactionList = reactions
@@ -366,17 +376,6 @@ class ZapListAdapter(
     }
 
     fun removeZapFromList(zapDetails: ZapDetails) {
-//        var selectedZapId = zapDetails._id
-//        if (zapDetails is ZapBackDetails) {
-//            selectedZapId = zapDetails.parentZapId
-//        }
-//        if (selectedZap != null) {
-//            val index = zapList.indexOf(selectedZap)
-//            zapList.remove(selectedZap)
-//            notifyItemRemoved(index)
-//        }
-//
-
         var selectedZapIndex: Int? = null
         zapList.forEachIndexed { index, item ->
             if (item is ZapBackDetails) {
@@ -400,32 +399,6 @@ class ZapListAdapter(
         }
     }
 
-//    fun updateZap(zap: ZapDetails) {
-//        if (zap is ParentZapDetails) {
-//            val index = zapList.indexOfFirst { it._id == zap._id }
-//            if (index > -1) {
-//                zapList.elementAt(index).reactions = zap.reactions
-//
-//                notifyItemChanged(index)
-//            }
-//        } else {
-//            zapList.forEachIndexed { index, item ->
-//                if (item is ZapBackDetails) {
-//                    if (item._id == zap._id) {
-//                        zapList.elementAt(index).reactions = zap.reactions
-//                        notifyItemChanged(index)
-//                    }
-//                    item.parents?.forEachIndexed { innerIndex, innerItem ->
-//                        if (innerItem._id == zap._id) {
-//                            innerItem.reactions = zap.reactions
-//                            notifyItemChanged(index)
-//                        }
-//                    }
-//                }
-//            }
-//        }
-//    }
-
     fun updateReactionOnZap(zap: ZapDetails) {
         zapList.forEachIndexed { index, item ->
             if (item is ZapBackDetails) {
@@ -442,7 +415,7 @@ class ZapListAdapter(
             } else {
                 val index = zapList.indexOfFirst { it._id == zap._id }
                 if (index > -1) {
-                    zapList.elementAt(index).reactions = zap.reactions
+                    (zapList.elementAt(index) as ZapDetails).reactions = zap.reactions
                     notifyItemChanged(index, VIEW_UPDATE_TPYE.REACTIONS_ON_ORIGINAL_ZAP)
                 }
             }
@@ -466,7 +439,7 @@ class ZapListAdapter(
             } else {
                 val index = zapList.indexOfFirst { it._id == zap._id }
                 if (index > -1) {
-                    zapList.elementAt(index).showUndoRemovingRecommendedZapView =
+                    (zapList.elementAt(index) as ZapDetails).showUndoRemovingRecommendedZapView =
                         zap.showUndoRemovingRecommendedZapView
                     notifyItemChanged(index, VIEW_UPDATE_TPYE.UNDO_REMOVE_RECOMMENDED_ZAP)
                 }
@@ -478,7 +451,7 @@ class ZapListAdapter(
         return ZapViewHolderFactory.getViewType(zapList.elementAt(position))
     }
 
-    fun getItem(position: Int): ZapDetails {
+    fun getItem(position: Int): BaseFeedObject {
         return zapList.elementAt(position)
     }
 
@@ -551,9 +524,9 @@ class ZapListAdapter(
 
     fun getZapInFocus(itemPosition: Int, viewHolder: RecyclerView.ViewHolder?): ZapDetails? {
         val viewType = getItemViewType(itemPosition)
-        val zap = zapList[itemPosition]
+        val zap = zapList.elementAt(itemPosition)
         return if (viewType == ZapType.ORIGINAL.value) {
-            zap
+            zap as ZapDetails
         } else if (viewType == ZapType.ZAPBACK.value && viewHolder is TurnipZapBackViewHolder) {
             viewHolder.getCurrentlyFocusedZapOnCorousal()
         } else {
@@ -573,6 +546,10 @@ class ZapListAdapter(
             Log.e(TAG, "removeDuplicateForId: ", e)
         }
     }
+
+//    private fun List<BaseFeedObject>.elementAt(position: Int): ZapDetails {
+//        return zapList.get(position) as ZapDetails
+//    }
 
     companion object {
         const val TAG = "ZapListAdapter"

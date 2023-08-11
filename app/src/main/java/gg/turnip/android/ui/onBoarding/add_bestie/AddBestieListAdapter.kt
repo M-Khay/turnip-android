@@ -49,15 +49,10 @@ class AddBestieListAdapter(
                 AddBestieViewHolder(itemView, parent.context, bestieSelectedListener)
             }
         }
-
     }
 
     override fun getItemCount(): Int {
-//        return if (hasBestieAdded) {
-//            contactList.size
-//        } else {
         return contactList.size
-//        }
     }
 
     override fun onBindViewHolder(holder: BaseViewHolder, position: Int) {
@@ -84,7 +79,6 @@ class AddBestieListAdapter(
         contactList.sortBy { it.name?.lowercase() }
         contactList.sortBy { it.type.value }
         notifyDataSetChanged()
-
     }
 
     override fun getItemViewType(position: Int): Int {
@@ -99,7 +93,6 @@ class AddBestieListAdapter(
         override fun bind(data: Any?) {
             if (data is BestiesContact) {
                 view.user_name.text = data.name
-//                view.country_code_tv.text = "+${data.countryPhoneCode}"
                 view.give_iv?.let {
                     Glide.with(view.context).asGif()
                         .load(R.drawable.ic_doggie)

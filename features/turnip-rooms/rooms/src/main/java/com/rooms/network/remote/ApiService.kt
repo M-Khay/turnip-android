@@ -106,6 +106,8 @@ interface ApiService {
         @Path("clubId") roomId: String
     ): Response<ClubDetailsResponse>
 
+    @GET(ApiConstant.GET_RECOMMEND_PROFILE_FOR_FOLLOW)
+    suspend fun getRecommendedProfileListForFollow(): Response<RecommendedProfileListResponse>
 
     @POST(ApiConstant.CREATE_NEW_CLUB)
     suspend fun createNewClub(
@@ -160,17 +162,29 @@ interface ApiService {
         @Body updateRoomInfoRequest: UpdateRoomInfoRequest
     ): Response<Any>
 
- @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
-    suspend fun updateRoomBanner( @Path("roomId") roomId : String, @Body updateRoomInfoRequest: UpdateRoomBannerRequest): Response<Any>
+    @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
+    suspend fun updateRoomBanner(
+        @Path("roomId") roomId: String,
+        @Body updateRoomInfoRequest: UpdateRoomBannerRequest
+    ): Response<Any>
 
     @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
-    suspend fun addOrEditRoomInfo( @Path("roomId") roomId : String, @Body editRoomInfoRequest: EditRoomInfoRequest): Response<RoomDetailsResponse>
+    suspend fun addOrEditRoomInfo(
+        @Path("roomId") roomId: String,
+        @Body editRoomInfoRequest: EditRoomInfoRequest
+    ): Response<RoomDetailsResponse>
 
     @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
-    suspend fun editAudioLobbySettings(@Path("roomId") roomId : String, @Body editRoomRequest: EditAudioLobbySettingsRequest): Response<RoomDetailsResponse>
+    suspend fun editAudioLobbySettings(
+        @Path("roomId") roomId: String,
+        @Body editRoomRequest: EditAudioLobbySettingsRequest
+    ): Response<RoomDetailsResponse>
 
     @PATCH(ApiConstant.UPDATE_ROOM_DETAILS)
-    suspend fun toggleSlowModeForChats( @Path("roomId") roomId : String, @Body slowModelRequest: EditChatSettingsRequest) : Response<RoomDetailsResponse>
+    suspend fun toggleSlowModeForChats(
+        @Path("roomId") roomId: String,
+        @Body slowModelRequest: EditChatSettingsRequest
+    ): Response<RoomDetailsResponse>
 
     @PATCH(ApiConstant.UPDATE_CLUB_DETAILS)
     suspend fun updateClubDetails(
@@ -391,7 +405,7 @@ interface ApiService {
     @GET(ApiConstant.GET_ALL_ZAP_FOR_PROFILE)
     suspend fun getAllZapsForProfile(
         @Path("clubId") clubId: String,
-        @Query("startToken")startToken: String?
+        @Query("startToken") startToken: String?
     ): Response<ZapListForProfileResponse>
 
 
@@ -455,7 +469,7 @@ interface ApiService {
     @GET(ApiConstant.REMOVE_RECOMMEND_ZAP)
     suspend fun removeRecommendedZap(
         @Path("profileId") profileId: String,
-        @Query("block") block: Boolean= true,
+        @Query("block") block: Boolean = true,
     ): Response<ResponseBody>
 
 
@@ -477,7 +491,7 @@ interface ApiService {
 
 
     @GET(ApiConstant.GET_MY_CLUBS)
-    suspend fun getMyClubs() : Response<MyClubsResponse>
+    suspend fun getMyClubs(): Response<MyClubsResponse>
 
     @POST(FOLLOW_CLUB)
     suspend fun followClub(
@@ -488,7 +502,7 @@ interface ApiService {
     @GET(ApiConstant.GET_ALL_NOTIFICATIONS)
     suspend fun getAllNotifications(
         @Query("read") read: Boolean,
-        ): Response<InAppNotificationsResponse>
+    ): Response<InAppNotificationsResponse>
 
     @GET(ApiConstant.GET_FOLLOWERS)
     suspend fun getFollowers(
@@ -522,7 +536,7 @@ interface ApiService {
     @GET(ApiConstant.GET_ZAP_STATUS)
     suspend fun getZapStatus(
         @Path("zapId") zapId: String
-    ) : Response<ZapUploadStateResponse>
+    ): Response<ZapUploadStateResponse>
 
     @GET(ApiConstant.GET_FOLLOW_REQUESTS)
     suspend fun getFollowRequests(

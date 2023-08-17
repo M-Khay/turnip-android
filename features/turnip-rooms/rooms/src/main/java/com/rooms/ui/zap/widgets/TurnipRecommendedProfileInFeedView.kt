@@ -13,6 +13,8 @@ import com.rooms.network.data.zap.Profile
 import com.rooms.network.data.zap.RecommendedProfileList
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.RecommendedProfileListInFeedAdapter
+import com.rooms.util.RECOMMENDED_PROFILE_AGGREGATE_AFTER_INDEX
+import com.rooms.util.RoomRemoteConfigHelper
 import gg.turnip.streamer.utils.Log
 
 class TurnipRecommendedProfileInFeedView @JvmOverloads constructor(
@@ -22,7 +24,6 @@ class TurnipRecommendedProfileInFeedView @JvmOverloads constructor(
 ) : TurnipBaseRecommendedProfileView(context, attrs, defStyle) {
 
     var binding: TurnipRecommendedProfileInFeedViewBinding?  = null
-
 
     private var adapter : RecommendedProfileListInFeedAdapter? = null
     val TAG = TurnipBaseRecommendedProfileView::class.java.toString()
@@ -34,7 +35,9 @@ class TurnipRecommendedProfileInFeedView @JvmOverloads constructor(
             this,
             true
         )
-        adapter = RecommendedProfileListInFeedAdapter()
+       val aggregateAfterIndex =  RoomRemoteConfigHelper.getLong(RECOMMENDED_PROFILE_AGGREGATE_AFTER_INDEX)?:6
+
+        adapter = RecommendedProfileListInFeedAdapter(true,aggregateAfterIndex.toInt())
         binding?.rvRecommendedProfile?.adapter = adapter
 
     }
@@ -47,12 +50,25 @@ class TurnipRecommendedProfileInFeedView @JvmOverloads constructor(
         adapter?.setRecommendedProfileList(recommendedProfileList.profileList)
     }
 
+    override fun updateRecommendedProfileFollowState(recommendedProfileList: RecommendedProfileList) {
+        adapter?.setRecommendedProfileList(recommendedProfileList.profileList)
+
+    }
+    override fun removeRecommendedItem(recommendedProfileList: RecommendedProfileList) {
+        adapter?.setRecommendedProfileList(recommendedProfileList.profileList)
+
+    }
+
     public fun setClickListenerOnRecommendedProfiles(
         ctaClickListener: OnItemClickListener<Profile>?,
-        removeRecommendationClickListener: OnItemClickListener<Profile>?
+        removeRecommendationClickListener: OnItemClickListener<Profile>?,
+        onRecommendedUserProfileClickListener: OnItemClickListener<Profile>?,
+        onSeeAllRecommendationClickListener: OnItemClickListener<Any>?
     ) {
-        adapter?.setCTAClickListener(ctaClickListener)
+        adapter?.setRecommedationCTAClickListener(ctaClickListener)
         adapter?.setRemoveRecommendationClickListener(removeRecommendationClickListener)
+        adapter?.setOnUserProfileClickListener(onRecommendedUserProfileClickListener)
+        adapter?.setSeeAllRecommendationClickListener(onSeeAllRecommendationClickListener)
     }
 
     override fun getLayout(): View? {

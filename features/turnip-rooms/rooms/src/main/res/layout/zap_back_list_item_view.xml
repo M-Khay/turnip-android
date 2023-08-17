@@ -5,6 +5,8 @@
     <com.rooms.ui.zap.widgets.TurnipZapbackZapView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
         android:id="@+id/turnipZapView"
         bind:zapDetails="@{zapDetails}"/>
 

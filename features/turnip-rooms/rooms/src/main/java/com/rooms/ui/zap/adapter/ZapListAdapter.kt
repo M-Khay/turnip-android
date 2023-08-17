@@ -32,6 +32,8 @@ class ZapListAdapter(
     private var ctaActionClickListener: OnZapCTAActionClickListener? = null
     private var recommendationCtaClickListener: OnItemClickListener<Profile>? = null
     private var removeRecommendationClickListener: OnItemClickListener<Profile>? = null
+    private var onRecommendedUserProfileClickListener: OnItemClickListener<Profile>? = null
+    private var onSeeAllRecommendedProfileClickListener: OnItemClickListener<Any>? = null
     private var recommendLessClickListener: OnItemClickListener<ZapDetails>? = null
     private var undoRecommendLessClickListener: OnItemClickListener<ZapDetails>? = null
 
@@ -194,6 +196,10 @@ class ZapListAdapter(
                         openProfileClickListener?.onItemClick(view, zapPosition, it)
                     }
                 }
+                if (onSeeAllRecommendedProfileClickListener != null && identifier == ZapViewClickableIdentifiers.VIEW_ALL_RECOMMENDED_ITEM.name) {
+                    val item = getItem(zapPosition)
+                    onSeeAllRecommendedProfileClickListener?.onItemClick(view, zapPosition, item)
+                }
             }
         }
     }
@@ -210,11 +216,35 @@ class ZapListAdapter(
                     )
                 }
                 VIEW_UPDATE_TPYE.REACTIONS_ON_ORIGINAL_ZAP -> {
-//                    (holderOriginal).updateReactionList(zapList.elementAt(position))
+                    (holderOriginal as TurnipParentZapViewHolder).updateReactionList(
+                        zapList.elementAt(
+                            position
+                        ) as ZapDetails
+                    )
                 }
                 VIEW_UPDATE_TPYE.UNDO_REMOVE_RECOMMENDED_ZAP -> {
-//                    (holderOriginal).showUndoRemovingRecommendedZapView(zapList.elementAt(position))
+                    (holderOriginal as ZapBaseViewHolder).showUndoRemovingRecommendedZapView(
+                        zapList.elementAt(
+                            position
+                        ) as ZapDetails
+                    )
                 }
+                VIEW_UPDATE_TPYE.RECOMMENDED_PROFILE_FOLLOW_STATE -> {
+                    (holderOriginal as RecommendationBaseViewHolder).updateRecommendedProfileFollowState(
+                        zapList.elementAt(
+                            position
+                        ) as RecommendedProfileList
+                    )
+                }
+                VIEW_UPDATE_TPYE.REMOVE_RECOMMENDED_PROFILE -> {
+                    (holderOriginal as RecommendationBaseViewHolder).removeRecommendedItem(
+                        zapList.elementAt(
+                            position
+                        ) as RecommendedProfileList
+                    )
+                }
+
+
             }
         } else {
             if (holderOriginal !is ZapHeaderViewHolder && holderOriginal is ZapBaseViewHolder) {
@@ -335,9 +365,13 @@ class ZapListAdapter(
 
             }
             if (holderOriginal !is ZapHeaderViewHolder && holderOriginal is RecommendationBaseViewHolder) {
-                holderOriginal.setOnRecommendationClickListener(recommendationCtaClickListener,removeRecommendationClickListener)
+                holderOriginal.setOnRecommendationClickListener(
+                    recommendationCtaClickListener,
+                    removeRecommendationClickListener,
+                    onRecommendedUserProfileClickListener,
+                    onSeeAllRecommendedProfileClickListener
+                )
             }
-
 
             holderOriginal.bind(zapList.elementAt(position), position)
         }
@@ -365,16 +399,24 @@ class ZapListAdapter(
     }
 
     fun addRecommendedProfilesToZapList(profileList: List<Profile>, index: Int?): Boolean {
-        val recommendedProfileList = RecommendedProfileList()
-        recommendedProfileList.profileList = profileList
-        recommendedProfileList._id = "my fucking id"
-        recommendedProfileList.type = ZapType.SUGGESTED_PROFILE.type
-        if (index != null) {
-            this.zapList.add(index, recommendedProfileList)
-            notifyItemInserted(index)
-            Log.d(TAG, "setFreshZapList: $zapList")
+        val isPresent = this.zapList.findLast { it.type == ZapType.SUGGESTED_PROFILE.type }
+
+        // only add recommended profile list to the Zap list if,
+        // its not already present.
+        if (isPresent == null) {
+            val recommendedProfileList = RecommendedProfileList()
+            recommendedProfileList.profileList = profileList
+            recommendedProfileList._id = "my fucking id"
+            recommendedProfileList.type = ZapType.SUGGESTED_PROFILE.type
+            if (index != null) {
+                this.zapList.add(index, recommendedProfileList)
+                notifyItemInserted(index)
+                Log.d(TAG, "setFreshZapList: $zapList")
+            }
+            return true
         }
-        return true
+
+        return false
     }
 
     fun updateReactionList(reactions: List<ZapReactionItem>) {
@@ -387,6 +429,31 @@ class ZapListAdapter(
     fun addNextPageZapList(zapList: List<ZapDetails>) {
         this.zapList.addAll(zapList)
         notifyItemInserted(this.zapList.size - zapList.size)
+    }
+
+    fun removeRecommendedProfileFromList(profile: Profile) {
+        val recommendedProfileList =
+            this.zapList.findLast { it.type == ZapType.SUGGESTED_PROFILE.type }
+        val index = this.zapList.indexOf(recommendedProfileList)
+        (recommendedProfileList as RecommendedProfileList).profileList.remove(profile)
+        notifyItemChanged(index, VIEW_UPDATE_TPYE.REMOVE_RECOMMENDED_PROFILE)
+    }
+
+    fun updateRecommendedProfileOnProfileList(profile: Profile) {
+        val recommendedProfileList =
+            this.zapList.findLast { it.type == ZapType.SUGGESTED_PROFILE.type }
+        val recommendedProfileListIndex = this.zapList.indexOf(recommendedProfileList)
+        val recommendedProfileIndex =
+            (recommendedProfileList as RecommendedProfileList).profileList.indexOf(profile)
+        val currentState = (recommendedProfileList as RecommendedProfileList).profileList.get(
+            recommendedProfileIndex
+        )
+        currentState.myFollowState = profile.myFollowState
+        notifyItemChanged(
+            recommendedProfileListIndex,
+            VIEW_UPDATE_TPYE.RECOMMENDED_PROFILE_FOLLOW_STATE
+        )
+
     }
 
     fun removeZapFromList(zapDetails: ZapDetails) {
@@ -461,6 +528,7 @@ class ZapListAdapter(
         }
     }
 
+
     override fun getItemViewType(position: Int): Int {
         return ZapViewHolderFactory.getViewType(zapList.elementAt(position))
     }
@@ -513,6 +581,14 @@ class ZapListAdapter(
         this.removeRecommendationClickListener = removeRecommendationClickListener
     }
 
+    fun setOnUserProfileClickListener(onRecommendedUserProfileClickListener: OnItemClickListener<Profile>) {
+        this.onRecommendedUserProfileClickListener = onRecommendedUserProfileClickListener
+    }
+
+    fun setOnSeeAllRecommendedProfileClickListener(onSeeAllRecommendedProfileClickListener: OnItemClickListener<Any>) {
+        this.onSeeAllRecommendedProfileClickListener = onSeeAllRecommendedProfileClickListener
+    }
+
     fun setOnZapReactionCountzClickListener(zapReactionCountClickListener: OnZapReactionClickListener<ZapDetails>) {
         this.zapReactionCountClickListener = zapReactionCountClickListener
     }
@@ -532,6 +608,7 @@ class ZapListAdapter(
     fun setCTAActionClickListener(actionClickListener: OnZapCTAActionClickListener) {
         ctaActionClickListener = actionClickListener
     }
+
 
     fun onZapUploaded(postedZap: ZapDetails) {
         Log.d(TAG, "onZapUploaded: $postedZap")
@@ -568,6 +645,7 @@ class ZapListAdapter(
             Log.e(TAG, "removeDuplicateForId: ", e)
         }
     }
+
 
 //    private fun List<BaseFeedObject>.elementAt(position: Int): ZapDetails {
 //        return zapList.get(position) as ZapDetails
@@ -622,5 +700,5 @@ interface OnZapCTAActionClickListener {
 }
 
 enum class VIEW_UPDATE_TPYE {
-    REACTIONS_ON_ZAP_BACK, REACTIONS_ON_ORIGINAL_ZAP, UNDO_REMOVE_RECOMMENDED_ZAP
+    REACTIONS_ON_ZAP_BACK, REACTIONS_ON_ORIGINAL_ZAP, UNDO_REMOVE_RECOMMENDED_ZAP, RECOMMENDED_PROFILE_FOLLOW_STATE, REMOVE_RECOMMENDED_PROFILE
 }

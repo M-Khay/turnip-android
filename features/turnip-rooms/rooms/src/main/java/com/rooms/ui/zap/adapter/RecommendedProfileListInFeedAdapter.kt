@@ -9,40 +9,86 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.zap.Profile
 import com.rooms.ui.main.BaseViewHolder
-import kotlinx.android.synthetic.main.item_follow_member.view.*
-import kotlinx.android.synthetic.main.item_follow_member.view.follow_btn
-import kotlinx.android.synthetic.main.item_recommended_profile.view.*
+import kotlinx.android.synthetic.main.aggregated_profile_in_feed_list_item.view.*
 import kotlinx.android.synthetic.main.recommended_profile_in_feed_list_item.view.*
+import kotlinx.android.synthetic.main.recommended_profile_in_feed_list_item.view.ctaButton
+import kotlinx.android.synthetic.main.recommended_profile_in_feed_list_item.view.removeRecommendation
+import kotlinx.android.synthetic.main.recommended_profile_in_feed_list_item.view.userName
 
 class RecommendedProfileListInFeedAdapter(
+    val showAggregatedView: Boolean = false,
+    val aggregateAfterIndex: Int = 6
 ) : RecyclerView.Adapter<BaseViewHolder>() {
     private var profileList: MutableList<Profile> = emptyList<Profile>().toMutableList()
     private var ctaClickListener: OnItemClickListener<Profile>? = null
     private var removeProfileClickListener: OnItemClickListener<Profile>? = null
+    private var onRecommendedUserProfileClickListener: OnItemClickListener<Profile>? = null
+    private var onSeeAllRecommendationClickListener: OnItemClickListener<Any>? = null
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
-        val itemView = LayoutInflater.from(parent.context)
-            .inflate(R.layout.recommended_profile_in_feed_list_item, parent, false)
-        return RecommendedProfileViewHolder(
-            itemView,
-            parent.context,
-            ctaClickListener,
-            removeProfileClickListener
-        )
+        return  when(viewType){
+            RecommendedProfileViewType.INDIVIDUAL.value->{
+                val itemView =    LayoutInflater.from(parent.context)
+                    .inflate(R.layout.recommended_profile_in_feed_list_item, parent, false)
+                RecommendedProfileViewHolder(
+                    itemView,
+                    parent.context,
+                    ctaClickListener,
+                    removeProfileClickListener,
+                    onRecommendedUserProfileClickListener
+                )
+            }
+             RecommendedProfileViewType.AGGREGATED.value->{
+                 val itemView =    LayoutInflater.from(parent.context)
+                     .inflate(R.layout.aggregated_profile_in_feed_list_item, parent, false)
+                 AggregatedProfileViewHolder(
+                     itemView,
+                     parent.context,
+                     onSeeAllRecommendationClickListener,
+                     profileList,
+                     aggregateAfterIndex
+                 )
+            }
+            else->{
+                val itemView =    LayoutInflater.from(parent.context)
+                    .inflate(R.layout.recommended_profile_in_feed_list_item, parent, false)
+                RecommendedProfileViewHolder(
+                    itemView,
+                    parent.context,
+                    ctaClickListener,
+                    removeProfileClickListener,
+                    onRecommendedUserProfileClickListener
+                )
+            }
+        }
     }
 
     override fun getItemCount(): Int {
+        if (showAggregatedView &&  profileList.size > aggregateAfterIndex) {
+          return aggregateAfterIndex + 1
+        }
         return profileList.size
+    }
 
+    override fun getItemViewType(position: Int): Int {
+        if (showAggregatedView && position >= aggregateAfterIndex) {
+            return RecommendedProfileViewType.AGGREGATED.value
+        }
+        return RecommendedProfileViewType.INDIVIDUAL.value
     }
 
     override fun onBindViewHolder(holder: BaseViewHolder, position: Int) {
         holder.bind(profileList[position])
     }
 
-    fun setCTAClickListener(ctaClickListener: OnItemClickListener<Profile>?) {
+    fun setRecommedationCTAClickListener(ctaClickListener: OnItemClickListener<Profile>?) {
         this.ctaClickListener = ctaClickListener
+
+    }
+    fun setSeeAllRecommendationClickListener(onSeeAllRecommendationClickListener: OnItemClickListener<Any>?) {
+        this.onSeeAllRecommendationClickListener = onSeeAllRecommendationClickListener
 
     }
 
@@ -50,16 +96,39 @@ class RecommendedProfileListInFeedAdapter(
         this.removeProfileClickListener = removeProfileClickListener
     }
 
-    fun setRecommendedProfileList(profileList: MutableList<Profile>){
+    fun setOnUserProfileClickListener(onRecommendedUserProfileClickListener: OnItemClickListener<Profile>?) {
+        this.onRecommendedUserProfileClickListener = onRecommendedUserProfileClickListener
+    }
+
+    fun setRecommendedProfileList(profileList: MutableList<Profile>) {
         this.profileList = profileList
         notifyDataSetChanged()
+    }
+
+    fun removeRecommendedProfileFromList(profile: Profile) {
+        val selectedProfileIndex =
+            profileList.indexOf(profile)
+        profileList.remove(profile)
+        notifyItemRemoved(selectedProfileIndex)
+    }
+
+    fun updateRecommendedProfileOnProfileList(profile: Profile) {
+        val selectedProfileIndex =
+            profileList.indexOf(profile)
+        val currentState = profileList.get(selectedProfileIndex)
+        currentState.myFollowState = profile.myFollowState
+        notifyItemChanged(
+            selectedProfileIndex
+        )
+
     }
 
     class RecommendedProfileViewHolder(
         val view: View,
         val context: Context,
         private val ctaClickListener: OnItemClickListener<Profile>?,
-        private val removeRecommendationClickListener: OnItemClickListener<Profile>?
+        private val removeRecommendationClickListener: OnItemClickListener<Profile>?,
+        private val onRecommendedUserProfileClickListener: OnItemClickListener<Profile>?
     ) : BaseViewHolder(view) {
 
         override fun bind(data: Any?) {
@@ -75,7 +144,84 @@ class RecommendedProfileListInFeedAdapter(
             view.removeRecommendation.setOnClickListener {
                 removeRecommendationClickListener?.onItemClick(it, 0, data)
             }
+            view.setOnClickListener {
+                onRecommendedUserProfileClickListener?.onItemClick(it, 0, data)
+            }
+
+            view.ctaButton.text = when (profile.myFollowState) {
+                FollowState.FOLLOWING.state -> {
+                    view.ctaButton.isSelected = false
+                    FollowState.FOLLOWING.state
+                }
+                FollowState.NOT_FOLLOWING.state -> {
+                    view.ctaButton.isSelected = true
+                    "Follow"
+                }
+                FollowState.REQUESTED.state -> {
+                    view.ctaButton.isSelected = false
+                    FollowState.REQUESTED.state
+                }
+
+                else -> "Follow"
+            }
         }
 
+    }
+
+    class AggregatedProfileViewHolder(
+        val view: View,
+        val context: Context,
+        private val onSeeAllRecommendationClickListener: OnItemClickListener<Any>?,
+        val profileList:List<Profile>,
+        val aggregateAfterIndex: Int = 6
+    ) : BaseViewHolder(view) {
+
+        override fun bind(data: Any?) {
+            val moreProfilesCount = profileList.size- aggregateAfterIndex-1
+            var userName = "See others you may know"
+
+//            if(moreProfilesCount>0) {
+//                userName =   profileList.get(aggregateAfterIndex).name + "and $moreProfilesCount others you may know"
+//            }
+
+            view.userName.text = userName
+
+            val moreProfileImageList = mutableListOf<String>()
+
+            profileList.forEachIndexed { index, profile ->
+                if(index>=aggregateAfterIndex){
+                    moreProfileImageList.add(profile.thumbnailUrl)
+                }
+            }
+
+            moreProfileImageList.forEachIndexed{ index, profileThumbnailUrl ->
+               when(index){
+                   0->Glide.with(context).load(profileThumbnailUrl)
+                       .transform(CenterCrop(), RoundedCorners(96))
+                       .into(view.userImage1)
+                   1->Glide.with(context).load(profileThumbnailUrl)
+                       .transform(CenterCrop(), RoundedCorners(96))
+                       .into(view.userImage2)
+                   2->Glide.with(context).load(profileThumbnailUrl)
+                       .transform(CenterCrop(), RoundedCorners(96))
+                       .into(view.userImage3)
+               }
+
+            }
+            view.setOnClickListener {
+                onSeeAllRecommendationClickListener?.onItemClick(it, 0,
+                    profileList[aggregateAfterIndex]
+                )
+            }
+
+            view.ctaButton.text = "See All"
+            view.ctaButton.isSelected = true
+        }
+
+    }
+
+    enum class RecommendedProfileViewType(val value: Int) {
+        INDIVIDUAL(0),
+        AGGREGATED(1)
     }
 }

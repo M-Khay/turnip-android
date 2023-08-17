@@ -38,6 +38,7 @@ import com.rooms.appState.UserStateManager
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.network.data.zap.upload.ZapUploadStateResponse
@@ -89,6 +90,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     //maintains current zap list in view
     var zapList: MutableList<ZapDetails>? = null
 
+    private var rootView: View? = null
+
 
     // Does not reply on BaseFragment to handle backpress on zaps home and explore page.
     val callback: OnBackPressedCallback =
@@ -121,27 +124,27 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_home_all_zap_list, container, false)
+        if (rootView == null) {
+            // Inflate the layout for this fragment
+            rootView = inflater?.inflate(R.layout.fragment_home_all_zap_list, container, false)
+        } else {
+            // Do not inflate the layout again.
+            // The returned View of onCreateView will be added into the fragment.
+            // However it is not allowed to be added twice even if the parent is same.
+            // So we must remove rootView from the existing parent view group
+            // (it will be added back).
+            (rootView?.getParent() as? ViewGroup)?.removeView(rootView)
+        }
+
+        return rootView
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         zapEventTrackerHelper = ZapEventTrackerHelper(requireContext())
-        rvZapLayoutManager =
-            PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
-        rvZaps.layoutManager = rvZapLayoutManager
-
         wireObserver()
         wireListener()
-        rvZaps.apply {
-            fixSwipeToRefresh(zap_list_swipe_container)
-        }
-        rvZaps.enforceSingleScrollDirection()
 
-        if (adapter == null) {
-            fetchZapForFeed()
-        }
         initAdapter()
         handleInviteCode()
     }
@@ -160,14 +163,24 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     private fun initAdapter() {
         lifecycleScope.launch {
-            if (adapter == null) {
+            if (rvZaps.adapter == null) {
                 val list = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
 
                 Log.d(TAG, "initAdapter: LIST $list")
+                rvZapLayoutManager =
+                    PreCachingLayoutManager(requireActivity(), LinearLayoutManager.VERTICAL, false)
+                rvZaps.layoutManager =
+                    PreCachingLayoutManager(requireActivity(), LinearLayoutManager.VERTICAL, false)
+
+                rvZaps.apply {
+                    fixSwipeToRefresh(zap_list_swipe_container)
+                }
+                rvZaps.enforceSingleScrollDirection()
+
                 adapter =
                     ZapListAdapter(getZapsList().toMutableList(), list, getFeedType().feedType)
-                adapter?.stateRestorationPolicy =
-                    RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
+//                adapter?.stateRestorationPolicy =
+//                    RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
                 adapter?.setOnZapBackClickListener(zapBackClickListener)
                 adapter?.setViewOriginalZapListener(viewOriginalZapClickListener)
                 adapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
@@ -176,17 +189,30 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 adapter?.setOnUndoRecommendLessClickListener(undoRecommendLessClickListener)
                 adapter?.setOnZapDepthClickListener(viewZapDepthClickListener)
                 adapter?.setOnZapReactionClickListener(zapReactionClickListener)
-                adapter?.setOnRecommendationCtaClickListener(onctaClickListener)
+                adapter?.setOnRecommendationCtaClickListener(onRecommendationCTAClickListener)
                 adapter?.setOnRemoveRecommendationClickListener(removeRecommendationClickListener)
+                adapter?.setOnUserProfileClickListener(onRecommendedUserProfileClickListener)
+                adapter?.setOnSeeAllRecommendedProfileClickListener(
+                    onSeeAllRecommendedProfileClickListener
+                )
+                adapter?.setOnSeeAllRecommendedProfileClickListener(
+                    onSeeAllRecommendedProfileClickListener
+                )
                 adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
                 adapter?.setOpenProfileClickListener(openProfileClickListener)
                 adapter?.setZapPageChangeListener(zapPageChangeListener)
                 adapter?.setOnTagClickListener(onTagClickListener)
                 adapter?.setOnLinkClickListener(onLinkClickListener)
                 adapter?.setCTAActionClickListener(zapCTAActionClickListener)
+
+                addScrollListenerToRV()
+                rvZaps.adapter = adapter
+                fetchZapForFeed()
             }
-            rvZaps.adapter = adapter
+
         }
+
+
     }
 
 
@@ -378,6 +404,19 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             }
         }
 
+
+
+        ivSearchProfile?.setOnClickListener {
+            findNavController().navigate(R.id.action_homeAllZapListFragment_to_profileSearchFragment)
+        }
+
+        new_zaps_notification.setOnClickListener {
+            onShowNewZapsClicked()
+        }
+
+    }
+
+    private fun addScrollListenerToRV() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             rvZaps.addOnScrollListener(object : PaginationScrollListener(rvZapLayoutManager!!) {
 
@@ -456,15 +495,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 }
             })
         }
-
-        ivSearchProfile?.setOnClickListener {
-            findNavController().navigate(R.id.action_homeAllZapListFragment_to_profileSearchFragment)
-        }
-
-        new_zaps_notification.setOnClickListener {
-            onShowNewZapsClicked()
-        }
-
     }
 
     private fun onShowNewZapsClicked() {
@@ -553,6 +583,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         }
 
         allZapListViewMode.recommendedProfileListForFollow.observe(viewLifecycleOwner) { recommendedProfileList ->
+
             adapter?.addRecommendedProfilesToZapList(
                 recommendedProfileList.profileList,
                 allZapListViewMode.getRecommendationProfileListIndex()
@@ -920,30 +951,57 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
 
-    private val onctaClickListener = object : OnItemClickListener<Profile> {
+    private val onRecommendationCTAClickListener = object : OnItemClickListener<Profile> {
         override fun onItemClick(view: View?, position: Int, data: Profile) {
-            Log.d(TAG, "$data")
+            var follow = false
+            if (data.private) {
+                if (data.myFollowState == FollowState.FOLLOWING.state || data.myFollowState == FollowState.REQUESTED.state) {
+                    data.myFollowState = FollowState.NOT_FOLLOWING.state
+                } else {
+                    follow = true
+                    data.myFollowState = FollowState.REQUESTED.state
+                }
+            } else if (data.myFollowState == FollowState.FOLLOWING.state) {
+                data.myFollowState = FollowState.NOT_FOLLOWING.state
+            } else if (data.myFollowState == FollowState.NOT_FOLLOWING.state) {
+                data.myFollowState = FollowState.FOLLOWING.state
+                follow = true
+            }
+            adapter?.updateRecommendedProfileOnProfileList(data)
+            allZapListViewMode.followRecommendedProfile(data.profileId, follow, requireContext())
         }
     }
 
-
     private val removeRecommendationClickListener = object : OnItemClickListener<Profile> {
         override fun onItemClick(view: View?, position: Int, data: Profile) {
-            Log.d(TAG, "$data")
+            allZapListViewMode.removeRecommendedProfile(data.profileId, requireContext())
+            adapter?.removeRecommendedProfileFromList(data)
+        }
+    }
+
+    private val onRecommendedUserProfileClickListener = object : OnItemClickListener<Profile> {
+        override fun onItemClick(view: View?, position: Int, data: Profile) {
+            openProfile(data.profileId)
+
+        }
+    }
+
+    private val onSeeAllRecommendedProfileClickListener = object : OnItemClickListener<Any> {
+        override fun onItemClick(view: View?, position: Int, data: Any) {
+            //show All Recommended Profiles page.
+
+            findNavController().navigate(R.id.action_homeAllZapListFragment_to_allRecommendedProfileFragment)
+            Log.d(TAG, "show all recommendation page")
+
         }
     }
 
 
     private val onTagClickListener = object : OnItemClickListener<TaggingStickerSprites> {
         override fun onItemClick(view: View?, position: Int, data: TaggingStickerSprites) {
-            gg.turnip.streamer.utils.Log.d("SPRITEEE", data.options.metadata.toString())
-//            if (data.options.metadata is Profile) {
             if (data.options.metadata.source != ProfileSource.CONTACT.value) {
                 openProfile(data.options.metadata.profileId)
             }
-//            }else if (data.options.metadata is CustomLinkStickerMetaData){
-//
-//            }
         }
 
     }
@@ -1077,15 +1135,18 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     fun scrollToTop() {
         if (allZapListViewMode.newZapsInfo.value.isNullOrEmpty().not()) {
             onShowNewZapsClicked()
-        } else if ((rvZaps.layoutManager as LinearLayoutManager).findFirstVisibleItemPosition() < 15) {
-            rvZaps.smoothScrollToPosition(0)
-        } else {
-            rvZaps.scrollToPosition(0)
-        }
+        } else rvZaps?.layoutManager?.let {
+                if ((it as LinearLayoutManager).findFirstVisibleItemPosition() < 15) {
+                    rvZaps.smoothScrollToPosition(0)
+                } else {
+                    rvZaps.scrollToPosition(0)
+                }
+            }
     }
 
     override fun onDestroy() {
         super.onDestroy()
+        Log.d(TAG, "onDestroy: ")
         allZapListViewMode.unSubscribeForNewZapsMqtt()
     }
 }

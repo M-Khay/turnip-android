@@ -11,21 +11,13 @@
 
         <TextView
             android:id="@+id/title"
-            style="@style/RubikSemiBold12spWhite"
+            style="@style/RubikSemiBold16spWhite"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             android:text="@string/people_you_may_know" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="18sp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            android:drawableRight="@drawable/ic_arrow_right_grey_medium"
-            android:text="@string/see_all_text"
-            style="@style/RubikSemiBold14spGreyMediumNormal"/>
 
         <androidx.recyclerview.widget.RecyclerView
             android:layout_width="match_parent"

@@ -13,6 +13,7 @@ abstract class TurnipBaseRecommendedProfileView(
 ) : TurnipBaseFeedView(context, attrs, defStyle) {
 
     abstract fun drawRecommendedProfileView(recommendedProfileList: RecommendedProfileList)
+    abstract fun updateRecommendedProfileFollowState(recommendedProfileList: RecommendedProfileList)
 
 
     companion object {
@@ -26,4 +27,6 @@ abstract class TurnipBaseRecommendedProfileView(
         const val ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS = 36
         const val ZAP_BACK_ROUNDED_CORNER_RADIUS = 32
     }
+
+    abstract fun removeRecommendedItem(recommendedProfileList: RecommendedProfileList)
 }

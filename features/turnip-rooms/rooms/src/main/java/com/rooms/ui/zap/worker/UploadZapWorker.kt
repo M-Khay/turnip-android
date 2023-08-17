@@ -404,11 +404,6 @@ class UploadZapWorker(
                     File(RoomMediaUtil.getRealPathFromUri(Uri.parse(fileUri), appContext)!!),
                     appContext
                 )
-
-                startTimestamp?.let {
-                    zapEventTrackerHelper?.trackPostNewZap(zapId ?: "", it, parentZapId,coverId,coverType,attributes,sourceCtaSubType)
-                }
-
                 return result
 
             }
@@ -429,6 +424,11 @@ class UploadZapWorker(
         ).handleResponse(context)
         if (zapBackResponse is PostZapBackResponse) {
             val zapBackDetails = zapBackResponse.data as ZapBackDetails
+
+            startTimestamp?.let {
+                zapEventTrackerHelper?.trackPostNewZap(zapId ?: "", it, parentZapId,coverId,coverType,attributes,sourceCtaSubType, zapBackDetails.analytics)
+            }
+
             zapId = zapBackDetails._id
             postUploadStatus(FETCH_URL_WEIGHTAGE)
             return Result.success()
@@ -454,6 +454,10 @@ class UploadZapWorker(
             )
         ).handleResponse(context)
         if (postZapResponse is PostNewZapResponse) {
+
+            startTimestamp?.let {
+                zapEventTrackerHelper?.trackPostNewZap(zapId ?: "", it, parentZapId,coverId,coverType,attributes,sourceCtaSubType, postZapResponse.data.analytics)
+            }
             zapId = postZapResponse.data._id
             return Result.success()
         } else {

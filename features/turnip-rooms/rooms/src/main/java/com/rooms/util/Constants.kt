@@ -82,6 +82,7 @@ object Analytics {
 
     const val TRACK_VIEW_PROFILE_FEED = "view_profile_page"
     const val TRACK_VIEW_NOTIFICATIONS = "view_notifications_page"
+    const val TRACK_VIEW_FOLLOW_REQUEST = "view_all_follow_requests_page"
 
     const val TRACK_CREATE_NEW_ZAP= "click_create_zap"
     const val TRACK_POST_NEW_ZAP= "post_zap"
@@ -106,6 +107,10 @@ object Analytics {
     const val TRACK_CLICK_PN = "click_pn"
     const val TRACK_RECEIVE_PN = "receive_pn"
     const val TRACK_CLICK_ZAP_CTA = "click_cta"
+    const val TRACK_CLICK_FOLLOW = "click_follow"
+    const val TRACK_CLICK_UNFOLLOW = "click_unfollow"
+    const val TRACK_CLICK_FOLLOW_CONFIRM = "confirm_follow_request"
+    const val TRACK_CLICK_FOLLOW_REJECT = "reject_follow_request"
     const val TRACK_VIEW_ONBOARDING_BESTIE_PAGE = "view_onboarding_bestie_page"
     const val TRACK_VIEW_ONBOARDING_FOLLOW_PAGE = "view_onboarding_follow_profiles_page"
     const val TRACK_VIEW_CONTACT_SYNC_PAGE = "view_onboarding_contact_sync_page"
@@ -115,14 +120,10 @@ object Analytics {
 }
 
 object AnalyticsProperties {
+
     const val TA_PROPERTY_REACTION_DOUBLE_TAP = "double_tap"
     const val TA_PROPERTY_REACTION_EMOJI_CLICK = "emoji_click"
     const val TA_PROPERTY_REACTION_REACT_BUTTON = "react_button"
-
-
-
-
-
 
     //attrs
     const val PROPERTY_CLUB_ID =  "club_id"

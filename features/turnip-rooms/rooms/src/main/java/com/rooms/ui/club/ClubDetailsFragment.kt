@@ -27,6 +27,7 @@ import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.clubsettings.NotificationType
 import com.rooms.network.data.pusher.RoomPusherEvent
@@ -296,6 +297,13 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             }
 
             updateNotificationIconVisibility(it)
+
+            ZapEventTrackerHelper(context).trackClickFollow(
+                page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
+                referrer_page_type =  args.referrerPageType, referrer_zap_id = args.referrerZapId, viewing_profile_id = it._id,
+                viewing_profile_name = it.name, viewing_profile_follow_state = it.profileFollowState, my_profile_follow_state = it.myFollowState,
+                isFollow = follow
+            )
             sharedViewModel.followClub(
                 getSelectedClubId(),
                 follow,
@@ -468,7 +476,15 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
         sharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
             when (it) {
-                is Success<Any> -> {
+                is Success<FollowProfileResponse> -> {
+                    it.data.data.let {
+                        ZapEventTrackerHelper(context).trackFollowAPI(
+                            page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
+                            referrer_page_type =  args.referrerPageType, referrer_zap_id = args.referrerZapId, viewing_profile_id = "",
+                            viewing_profile_name = "", viewing_profile_follow_state = "", my_profile_follow_state = it.state,
+                            isFollow = it.state == "following"
+                        )
+                    }
                     updateFollowButtonState()
                 }
             }
@@ -676,6 +692,13 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                     clubDetails!!.profileFollowState = FollowState.NOT_FOLLOWING.state
                     follow_request_container.visibility = View.GONE
                     updateFollowButtonState()
+
+                    ZapEventTrackerHelper(context).trackClickFollowAction(
+                        page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
+                        referrer_page_type =  args.referrerPageType, referrer_zap_id = args.referrerZapId, viewing_profile_id = it._id,
+                        viewing_profile_name = it.name, viewing_profile_follow_state = it.profileFollowState, my_profile_follow_state = it.myFollowState,
+                        isConfirm = false
+                    )
                 }
 
                 confirm_button.setOnClickListener { view ->
@@ -683,6 +706,13 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                     clubDetails!!.profileFollowState = FollowState.FOLLOWING.state
                     follow_request_container.visibility = View.GONE
                     updateFollowButtonState()
+
+                    ZapEventTrackerHelper(context).trackClickFollowAction(
+                        page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
+                        referrer_page_type =  args.referrerPageType, referrer_zap_id = args.referrerZapId, viewing_profile_id = it._id,
+                        viewing_profile_name = it.name, viewing_profile_follow_state = it.profileFollowState, my_profile_follow_state = it.myFollowState,
+                        isConfirm = true
+                    )
                 }
             }
             updateBestieView(it)
@@ -1053,8 +1083,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             ZapEventTrackerHelper(requireContext()).trackProfileViewDuration(
                 eventName = Analytics.TRACK_VIEW_PROFILE_FEED,
                 startTime = pageViewTimeStamp,
-                referrer_zap_id = args.referrerZapId,
-                referrer_page_type = args.referrerPageType,
+                referrer_zap_id = "",
+                referrer_page_type = "",
                 analytics = clubDetails?.analytics
             )
         }

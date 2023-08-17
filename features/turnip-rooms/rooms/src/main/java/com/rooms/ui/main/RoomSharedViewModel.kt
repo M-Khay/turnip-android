@@ -8,6 +8,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.appState.PusherEventListener
 import com.rooms.network.data.clubdetail.AddBestiesRequestBody
+import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.notificaton.FollowActionRequest
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.remote.ApiClient
@@ -69,9 +70,9 @@ class RoomSharedViewModel(val context: Application) : AndroidViewModel(context) 
     private val scope = CoroutineScope(coroutineContext)
 
     //follow club
-    private val _followClubResponse: MutableLiveData<StatefulResult<Any>> =
+    private val _followClubResponse: MutableLiveData<StatefulResult<FollowProfileResponse>> =
         MutableLiveData()
-    val followClubResponse: LiveData<StatefulResult<Any>> get() = _followClubResponse
+    val followClubResponse: LiveData<StatefulResult<FollowProfileResponse>> get() = _followClubResponse
 
     //follow action
     private val _followActionResponse: MutableLiveData<StatefulResult<Any>> =

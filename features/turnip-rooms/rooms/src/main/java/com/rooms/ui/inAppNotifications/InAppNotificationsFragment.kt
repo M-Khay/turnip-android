@@ -17,6 +17,7 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.notificaton.FollowRequestsResponse
 import com.rooms.network.data.notificaton.InAppNotificationItem
 import com.rooms.network.data.notificaton.InAppNotificationsResponse
@@ -110,12 +111,25 @@ class InAppNotificationsFragment : BaseNavFragment() {
                     sharedViewModel.followClub(id, true, requireContext())
                 }
 
-                override fun confirmFollowRequest(profileId: String) {
+                override fun confirmFollowRequest(profileId: String,profileName : String, myFollowState : String) {
                     sharedViewModel.followAction(profileId, true)
+                    ZapEventTrackerHelper(context).trackClickFollowAction(
+                        page_type = pageType,
+                        referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = profileId,
+                        viewing_profile_name = profileName, viewing_profile_follow_state = "following", my_profile_follow_state = myFollowState,
+                        isConfirm = true
+                    )
                 }
 
-                override fun deleteFollowRequest(profileId: String) {
+                override fun deleteFollowRequest(profileId: String, profileName : String, myFollowState : String) {
                     sharedViewModel.followAction(profileId, false)
+
+                    ZapEventTrackerHelper(context).trackClickFollowAction(
+                        page_type = pageType,
+                        referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = profileId,
+                        viewing_profile_name = profileName, viewing_profile_follow_state = "notFollowing", my_profile_follow_state = myFollowState,
+                        isConfirm = false
+                    )
                 }
 
                 override fun launchFollowRequestPage() {
@@ -201,8 +215,16 @@ class InAppNotificationsFragment : BaseNavFragment() {
 
         sharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
             when (it) {
-                is Success<Any> -> {
+                is Success<FollowProfileResponse> -> {
                     fetchNotifications()
+                    it.data.data.let {
+                        ZapEventTrackerHelper(context).trackFollowAPI(
+                            page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
+                            referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = "",
+                            viewing_profile_name = "", viewing_profile_follow_state = "", my_profile_follow_state = it.state,
+                            isFollow = it.state == "following"
+                        )
+                    }
                 }
             }
         }
@@ -392,7 +414,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
         super.onPause()
         pageViewTimeStamp?.let {
             ZapEventTrackerHelper(requireContext()).trackPageViewDuration(
-                eventName = Analytics.TRACK_VIEW_NOTIFICATIONS,
+                eventName = Analytics.TRACK_VIEW_FOLLOW_REQUEST,
                 startTime = pageViewTimeStamp,
                 null,null
             )
@@ -423,12 +445,13 @@ class InAppNotificationsFragment : BaseNavFragment() {
                 super.onRequestPermissionsResult(requestCode, permissions, grantResults)
             }
         }
-
     }
+
+    val pageType = ZapContainerFragment.Companion.ZapFeedType.NOTIFICATIONS.feedType
 
     private fun logFeedViewEvent() {
         pageViewTimeStamp = System.currentTimeMillis()
-        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType =  ZapContainerFragment.Companion.ZapFeedType.NOTIFICATIONS.feedType)
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType =  pageType)
     }
 
     val TAG = "InAppNotifications"

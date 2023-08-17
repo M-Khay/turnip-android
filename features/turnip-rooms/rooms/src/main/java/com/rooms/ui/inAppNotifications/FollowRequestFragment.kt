@@ -9,6 +9,7 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.notificaton.FollowRequestsResponse
 import com.rooms.network.data.notificaton.ProfileInfo
 import com.rooms.ui.BaseNavFragment
@@ -71,17 +72,28 @@ class FollowRequestFragment : BaseNavFragment() {
                 }
 
                 override fun followUser(id: String) {
-
                     sharedViewModel.followClub(id, true, requireContext())
                 }
 
-                override fun confirmFollowRequest(profileId: String) {
+                override fun confirmFollowRequest(profileId: String, profileName : String, myFollowState : String) {
                     sharedViewModel.followAction(profileId, true)
+                    ZapEventTrackerHelper(context).trackClickFollowAction(
+                        page_type = pageType,
+                        referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = profileId,
+                        viewing_profile_name = profileName, viewing_profile_follow_state = "following", my_profile_follow_state = myFollowState,
+                        isConfirm = true
+                    )
                 }
 
-                override fun deleteFollowRequest(profileId: String) {
+                override fun deleteFollowRequest(profileId: String, profileName : String, myFollowState : String) {
                     sharedViewModel.followAction(profileId, false)
                     adapter?.deleteRequest(profileId)
+                    ZapEventTrackerHelper(context).trackClickFollowAction(
+                        page_type = pageType,
+                        referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = profileId,
+                        viewing_profile_name = profileName, viewing_profile_follow_state = "notFollowing", my_profile_follow_state = myFollowState,
+                        isConfirm = false
+                    )
                 }
 
                 override fun launchFollowRequestPage() {
@@ -136,20 +148,19 @@ class FollowRequestFragment : BaseNavFragment() {
 
         sharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
             when (it) {
-                is Success<Any> -> {
+                is Success<FollowProfileResponse> -> {
+                    it.data.data.let {
+                        ZapEventTrackerHelper(context).trackFollowAPI(
+                            page_type = pageType,
+                            referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = "",
+                            viewing_profile_name = "", viewing_profile_follow_state = "", my_profile_follow_state = it.state,
+                            isFollow = it.state == "following"
+                        )
+                    }
+                }
                     //fetchFollowRequest()
                 }
-            }
         }
-    }
-
-    private fun fetchFollowRequest() {
-        viewModel.fetchAllFollowRequest(AuthPrefsUtil.getPrimaryClubId())
-    }
-
-    override fun onResume() {
-        super.onResume()
-        logFeedViewEvent()
     }
 
     override fun onPause() {
@@ -163,11 +174,21 @@ class FollowRequestFragment : BaseNavFragment() {
         }
     }
 
-    private fun logFeedViewEvent() {
-        pageViewTimeStamp = System.currentTimeMillis()
-        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType =  "all_follow_requests_page")
+    override fun onResume() {
+        super.onResume()
+        logFeedViewEvent()
     }
 
+    val pageType = "all_follow_requests_page"
+
+    private fun logFeedViewEvent() {
+        pageViewTimeStamp = System.currentTimeMillis()
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType =  pageType)
+    }
+
+    private fun fetchFollowRequest() {
+        viewModel.fetchAllFollowRequest(AuthPrefsUtil.getPrimaryClubId())
+    }
 
 
 

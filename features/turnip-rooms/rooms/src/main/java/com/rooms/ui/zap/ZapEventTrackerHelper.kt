@@ -45,7 +45,16 @@ class ZapEventTrackerHelper(context: Context?) {
     }
 
 
-    fun trackPostNewZap(zapID: String, time: Long?, parentZapId: String?,coverId: String?,coverType: String?,attributes: String?,sourceCtaSubType: String?) {
+    fun trackPostNewZap(
+        zapID: String,
+        time: Long?,
+        parentZapId: String?,
+        coverId: String?,
+        coverType: String?,
+        attributes: String?,
+        sourceCtaSubType: String?,
+        analytics: JsonObject?
+    ) {
         addPropertyValues("zap_id",zapID)
         time?.let {
             addPropertyValues("upload_duration",((System.currentTimeMillis() - it).toDouble() / 1000).roundToInt().toString())
@@ -55,6 +64,10 @@ class ZapEventTrackerHelper(context: Context?) {
         addPropertyValues("cover_type",coverType ?: "")
         addPropertyValues("attributes",attributes ?: "")
         addPropertyValues("source_cta_sub_type",sourceCtaSubType ?: "")
+
+        analytics?.let {
+            addAnalyticsProperties(it)
+        }
 
         val eventName = Analytics.TRACK_POST_NEW_ZAP
         mContext?.let {
@@ -172,6 +185,8 @@ class ZapEventTrackerHelper(context: Context?) {
     ) {
         addZapDetailsToProperties(feedType, currentPosition, zapDetails)
         addChainPositionToProperties(feedType,xPosition,chainLength)
+        addPropertyValues("zap_id",zapDetails._id)
+        addPropertyValues("subtext",zapDetails.subText ?: "")
         zapDetails.analytics?.let {
             addAnalyticsProperties(it)
         }
@@ -325,6 +340,67 @@ class ZapEventTrackerHelper(context: Context?) {
         }
     }
 
+    fun trackClickFollow(page_type : String, referrer_page_type : String, referrer_zap_id : String,
+                         viewing_profile_name : String, viewing_profile_id : String,
+                         viewing_profile_follow_state : String, my_profile_follow_state : String, isFollow : Boolean) {
+
+        addPropertyValues("page_type",page_type)
+        addPropertyValues("referrer_page_type",referrer_page_type)
+        addPropertyValues("referrer_zap_id",referrer_zap_id)
+        addPropertyValues("viewing_profile_name",viewing_profile_name)
+        addPropertyValues("viewing_profile_id",viewing_profile_id)
+        addPropertyValues("viewing_profile_follow_state",viewing_profile_follow_state)
+        addPropertyValues("my_profile_follow_state",my_profile_follow_state)
+
+        mContext?.let {
+            AnalyticsApiImpl.trackOnFirebase(mContext, if (isFollow) Analytics.TRACK_CLICK_FOLLOW else Analytics.TRACK_CLICK_UNFOLLOW, firebaseTrackerProperties)
+        }
+        if (isZapsEnabled()) {
+            AnalyticsApiImpl.trackOnMixpanel(if (isFollow) Analytics.TRACK_CLICK_FOLLOW else Analytics.TRACK_CLICK_UNFOLLOW, mixPanelTrackerProperties)
+        }
+    }
+
+    fun trackFollowAPI(page_type : String, referrer_page_type : String, referrer_zap_id : String,
+                         viewing_profile_name : String, viewing_profile_id : String,
+                         viewing_profile_follow_state : String, my_profile_follow_state : String, isFollow : Boolean) {
+
+        addPropertyValues("page_type",page_type)
+        addPropertyValues("referrer_page_type",referrer_page_type)
+        addPropertyValues("referrer_zap_id",referrer_zap_id)
+        addPropertyValues("viewing_profile_name",viewing_profile_name)
+        addPropertyValues("viewing_profile_id",viewing_profile_id)
+        addPropertyValues("viewing_profile_follow_state",viewing_profile_follow_state)
+        addPropertyValues("my_profile_follow_state",my_profile_follow_state)
+
+        mContext?.let {
+            AnalyticsApiImpl.trackOnFirebase(mContext, if (isFollow) Analytics.TRACK_CLICK_FOLLOW else Analytics.TRACK_CLICK_UNFOLLOW, firebaseTrackerProperties)
+        }
+        if (isZapsEnabled()) {
+            AnalyticsApiImpl.trackOnMixpanel(if (isFollow) Analytics.TRACK_CLICK_FOLLOW else Analytics.TRACK_CLICK_UNFOLLOW, mixPanelTrackerProperties)
+        }
+    }
+
+
+    fun trackClickFollowAction(page_type : String, referrer_page_type : String, referrer_zap_id : String,
+                         viewing_profile_name : String, viewing_profile_id : String,
+                         viewing_profile_follow_state : String, my_profile_follow_state : String, isConfirm : Boolean) {
+
+        addPropertyValues("page_type",page_type)
+        addPropertyValues("referrer_page_type",referrer_page_type)
+        addPropertyValues("referrer_zap_id",referrer_zap_id)
+        addPropertyValues("viewing_profile_name",viewing_profile_name)
+        addPropertyValues("viewing_profile_id",viewing_profile_id)
+        addPropertyValues("viewing_profile_follow_state",viewing_profile_follow_state)
+        addPropertyValues("my_profile_follow_state",my_profile_follow_state)
+
+        mContext?.let {
+            AnalyticsApiImpl.trackOnFirebase(mContext, if (isConfirm) Analytics.TRACK_CLICK_FOLLOW_CONFIRM else Analytics.TRACK_CLICK_FOLLOW_REJECT, firebaseTrackerProperties)
+        }
+        if (isZapsEnabled()) {
+            AnalyticsApiImpl.trackOnMixpanel(if (isConfirm) Analytics.TRACK_CLICK_FOLLOW_CONFIRM else Analytics.TRACK_CLICK_FOLLOW_REJECT, mixPanelTrackerProperties)
+        }
+    }
+
     private fun addCTADetails(ctaDetails: CTADetails) {
         addPropertyValues("cta_text", ctaDetails.text ?: "")
         addPropertyValues("cta_type", ctaDetails.type ?: "")
@@ -394,7 +470,7 @@ class ZapEventTrackerHelper(context: Context?) {
     }
     var isZapsEnabled : Boolean? = null
 
-    fun isZapsEnabled() : Boolean {
+    private fun isZapsEnabled() : Boolean {
         return if (isZapsEnabled != null) {
              isZapsEnabled!!
         } else if (AuthPrefsUtil.isUserTokenPresent()) {

@@ -19,6 +19,7 @@ import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.notificaton.*
 import com.rooms.ui.main.BaseViewHolder
+import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.turnipstyle.UiUtil
 import com.turnipstyle.UiUtil.dpToPx
 import com.turnipstyle.UiUtil.setHTMLToTextView
@@ -277,7 +278,7 @@ class FollowNotificationViewHolder(
 
                 if (profile.accepted.not() && isFollowRequest) {
                     profile.accepted = true
-                    itemClickListener.confirmFollowRequest(profile.profileId)
+                    itemClickListener.confirmFollowRequest(profile.profileId,profile.profileName,profile.myFollowState)
                 } else if (profile.myFollowState == FollowState.FOLLOWING.state || profile.myFollowState == FollowState.REQUESTED.state) {
                     itemClickListener.unFollowUser(profile.profileId,profile.profilePic,profile.myFollowState == FollowState.FOLLOWING.state)
                 } else if (profile.myFollowState == FollowState.NOT_FOLLOWING.state) {
@@ -286,15 +287,20 @@ class FollowNotificationViewHolder(
                     } else {
                         profile.myFollowState = FollowState.FOLLOWING.state
                     }
+
+                    ZapEventTrackerHelper(context).trackClickFollow(
+                        page_type = "all_follow_requests_page",
+                        referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = profile._id,
+                        viewing_profile_name = profile.profileName, viewing_profile_follow_state = if (isFollowRequest) "requested" else "following",
+                        my_profile_follow_state = profile.myFollowState, isFollow = true
+                    )
                     itemClickListener.followUser(profile.profileId)
                 }
                 updateFollowButton( followBtn, profile, isFollowRequest)
             }
 
-
-
             itemView.delete_request.setOnClickListener {
-                itemClickListener.deleteFollowRequest(profile.profileId)
+                itemClickListener.deleteFollowRequest(profile.profileId,profile.profileName,profile.myFollowState)
             }
 
             itemView.findViewById<TextView>(R.id.time_passed).text = UiUtil.getTimeElapsedInString(data.timestamp)
@@ -382,8 +388,8 @@ interface OnNotificationClickListener {
     fun openProfile(id : String, anonymous : Boolean?)
     fun openZap(zapId : String)
     fun followUser(id : String)
-    fun confirmFollowRequest(profileId: String)
-    fun deleteFollowRequest(profileId: String)
+    fun confirmFollowRequest(profileId: String, profileName : String, myFollowState : String)
+    fun deleteFollowRequest(profileId: String, profileName : String, myFollowState : String)
     fun launchFollowRequestPage()
     fun unFollowUser(profileId: String, profilePic: String, needConfirmation : Boolean)
 

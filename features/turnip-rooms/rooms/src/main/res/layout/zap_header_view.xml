@@ -7,7 +7,17 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/turnipGreyNewDarkest"
-        android:padding="@dimen/sixteen_dp">
+        android:layout_marginBottom="@dimen/sixteen_dp">
+
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@drawable/thread"
+            android:id="@+id/thread"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:layout_marginBottom="@dimen/eight_dp"/>
 
         <TextView
 
@@ -15,9 +25,9 @@
             android:layout_height="wrap_content"
             style="@style/Rubik14spWhiteNormal"
             android:id="@+id/title"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            android:text="@string/all_zaps_text"/>
+            android:text="@string/all_zaps_text"
+            app:layout_constraintStart_toEndOf="@id/thread"
+            app:layout_constraintBottom_toBottomOf="parent"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

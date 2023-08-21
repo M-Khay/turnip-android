@@ -129,7 +129,8 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
                             allZapBackList.add(originalZapDetails)
                         }
                     }
-                    (rvZaps.adapter as ZapListAdapter).setFreshZapList(allZapBackList)
+                    //TODO
+                    //(rvZaps.adapter as ZapListAdapter).setFreshZapList(allZapBackList)
                     rvZaps.smoothScrollBy(0,1)
                 }
             }

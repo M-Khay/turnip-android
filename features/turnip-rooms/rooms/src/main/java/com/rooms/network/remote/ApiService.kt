@@ -426,7 +426,7 @@ interface ApiService {
         @Path("zapId") zapId: String
     ): Response<ResponseBody>
 
-    @GET(ApiConstant.GET_ALL_ZAP_BACK_FOR_ZAP)
+    @GET(ApiConstant.GET_ALL_ZAP_FOR_ID)
     suspend fun getAllZapBackForZap(
         @Path("zapId") zapId: String
     ): Response<AllZapBackListResponse>

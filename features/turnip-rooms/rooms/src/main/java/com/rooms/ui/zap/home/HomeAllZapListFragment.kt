@@ -87,7 +87,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
 
     //maintains current zap list in view
-    var zapList: MutableList<ZapDetails>? = null
+    var zapList: MutableList<List<ZapDetails>>? = null
 
 
     // Does not reply on BaseFragment to handle backpress on zaps home and explore page.
@@ -195,9 +195,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         //forceRefresh = true
         if (getFeedType() == ZapFeedType.HOME) {
 
-            val zapPresent = zapList?.firstOrNull { it._id == postedZap._id }
+            val zapPresent = zapList?.firstOrNull { it[0]._id == postedZap._id }
             if (zapPresent == null) {
-                zapList?.add(0, postedZap)
+                zapList?.add(0, listOf(postedZap) )
                 //rvZaps.scrollToPosition(0)
                 adapter?.onZapUploaded(postedZap)
             }
@@ -425,10 +425,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     if (firstVisibleItemPosition == 0) {
                         adapter?.getItem(0)?.let {
                             onZapInFocusUpdated(
-                                it,
+                                it[0],
                                 0,
                                 firstVisibleItemPosition,
-                                getChainLengthForZap(it)
+                                it.size
                             )
                         }
                     } else {
@@ -437,18 +437,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                         } else {
                             1
                         }
-
                         adapter?.getZapInFocus(firstVisibleItemPosition, viewHolder)?.let {
                             onZapInFocusUpdated(it, 0, firstVisibleItemPosition, chainLength)
                         }
-                    }
-                }
-
-                private fun getChainLengthForZap(details: ZapDetails): Int {
-                    return if (details is ZapBackDetails) {
-                        (details.parents?.size ?: 0) + 1
-                    } else {
-                        1
                     }
                 }
             })
@@ -513,7 +504,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
 
-    private fun getZapsList(): MutableList<ZapDetails> = zapList ?: mutableListOf()
+    private fun getZapsList(): MutableList<List<ZapDetails>> = zapList ?: mutableListOf()
 
     fun showZapSuccessToast() {
         Log.d(ZapContainerFragment.TAG, "showZapSuccessToast: ")

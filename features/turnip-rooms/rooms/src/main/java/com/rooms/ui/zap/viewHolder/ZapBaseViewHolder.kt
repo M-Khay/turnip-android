@@ -20,7 +20,7 @@ abstract class ZapBaseViewHolder(viewDataBinding: ViewDataBinding) :
 
     abstract fun getZapView(): View
     abstract fun pauseVideo()
-    abstract fun bind(data: ZapDetails, position : Int)
+    abstract fun bind(data: List<ZapDetails>, position : Int)
     abstract fun showAllReactionsList(zapReactionClickListener: OnItemClickListener<String>)
     abstract fun playReactionAnimation(reactionId: String,view:View,reactionPosition:Int)
     abstract fun setEmojiReaction(
@@ -31,8 +31,8 @@ abstract class ZapBaseViewHolder(viewDataBinding: ViewDataBinding) :
         zapReactionCountClickListener: View.OnClickListener,
         zapUserReactionClickListener: OnItemClickListener<String>
     )
-    abstract fun updateReactionList(zapDetails: ZapDetails)
-    abstract fun showUndoRemovingRecommendedZapView(zapDetails: ZapDetails)
+    abstract fun updateReactionList(zapDetails: List<ZapDetails>)
+    abstract fun showUndoRemovingRecommendedZapView(zapDetails: List<ZapDetails>)
     abstract fun closeAllOpenFloatingViews()
 
     abstract fun setOnTagClickListener( onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>)

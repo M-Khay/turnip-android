@@ -144,16 +144,7 @@ open class AllZapListFragment : BaseZapFragment() {
                     val viewHolder =
                         rvZaps.findViewHolderForAdapterPosition(firstVisibleItemPosition)
 
-                    if (firstVisibleItemPosition == 0) {
-                        zapListAdapter?.getItem(0)?.let {
-                            onZapInFocusUpdated(
-                                it,
-                                0,
-                                firstVisibleItemPosition,
-                                getChainLengthForZap(it)
-                            )
-                        }
-                    } else {
+
                         val chainLength: Int = if (viewHolder is TurnipZapBackViewHolder) {
                             viewHolder.getZapChainLength()
                         } else {
@@ -164,7 +155,6 @@ open class AllZapListFragment : BaseZapFragment() {
                             onZapInFocusUpdated(it, 0, firstVisibleItemPosition, chainLength)
                         }
                     }
-                }
 
                 private fun getChainLengthForZap(details: ZapDetails): Int {
                     return if (details is ZapBackDetails) {
@@ -378,7 +368,7 @@ open class AllZapListFragment : BaseZapFragment() {
                     val zaps = data?.zaps
                     val lastFetchedZapsToken = data?.nextToken
                     zaps?.let {
-                        val zapsList = mutableListOf<ZapDetails>()
+                        val zapsList = mutableListOf<List<ZapDetails>>()
                         zapsList.addAll(zaps)
                         zapListAdapter?.setFreshZapList(zapsList)
                         rvZaps.setZapList(zapsList)

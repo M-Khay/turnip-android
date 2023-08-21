@@ -53,7 +53,8 @@
                 android:layout_marginStart="@dimen/four_dp"
                 android:src="@drawable/zap_back_posted_icon"
                 app:layout_constraintStart_toEndOf="@id/name"
-                app:layout_constraintTop_toTopOf="parent" />
+                app:layout_constraintTop_toTopOf="parent"
+                android:visibility="gone"/>
 
 
             <ImageView

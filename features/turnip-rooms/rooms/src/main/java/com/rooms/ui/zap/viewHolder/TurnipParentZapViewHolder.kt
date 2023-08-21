@@ -48,7 +48,7 @@ class TurnipParentZapViewHolder(
 
     var positionInView = 0
 
-    override fun bind(data: ZapDetails, position: Int) {
+    override fun bind(data: List<ZapDetails>, position: Int) {
         positionInView = position
         binding.setVariable(BR.zapDetails, data)
     }
@@ -110,15 +110,15 @@ class TurnipParentZapViewHolder(
         emojiReactionListView.setReactionViewType(EmojiReactionListAdapter.VIEW_ZAP_EMOJI_REACTION)
     }
 
-    override fun updateReactionList(zapDetails: ZapDetails) {
+    override fun updateReactionList(zapDetails: List<ZapDetails>) {
         emojiReactionListView.setReactionList(
-            zapDetails.reactions,
+            zapDetails[0].reactions,
             ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL
         )
     }
 
-    override fun showUndoRemovingRecommendedZapView(zapDetails: ZapDetails) {
-        rootView.showUndoRemovingRecommendZapView(rootView,zapDetails)
+    override fun showUndoRemovingRecommendedZapView(zapDetails: List<ZapDetails>) {
+        rootView.showUndoRemovingRecommendZapView(rootView,zapDetails[0])
     }
 
     override fun closeAllOpenFloatingViews() {
@@ -134,7 +134,7 @@ class TurnipParentZapViewHolder(
     }
 
     override fun setOnZapActionClickListener(listener: OnZapCTAActionClickListener) {
-        rootView.getBinding().zapLevelCta.setOnClickListener { view ->
+        rootView.getBinding().zapLevelCta.setOnClickListener {
             val ctaType = rootView.parentZapDetails?.ctaDetails?.type
             if (ctaType == "zap") {
                 rootView.parentZapDetails?.let {
@@ -145,6 +145,8 @@ class TurnipParentZapViewHolder(
                 rootView.parentZapDetails?.let {
                     listener.openDeeplink(it, pageType = feedType)
                 }
+            } else {
+
             }
         }
     }

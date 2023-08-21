@@ -30,8 +30,12 @@ object ZapViewHolderFactory {
             }
         return holderOriginal
     }
-    fun getViewType(zap: ZapDetails): Int {
-        return getZapType(zap).value
+    fun getViewType(zap: List<ZapDetails>): Int {
+        return if (zap.size == 1) {
+            getZapType(zap[0]).value
+        } else {
+            ZapType.ZAPBACK.value
+        }
     }
 
     /**

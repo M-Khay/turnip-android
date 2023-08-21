@@ -22,13 +22,13 @@ abstract class TurnipZapBaseView(
 
     abstract fun getBinding(): ViewDataBinding?
 
-    abstract fun drawZap(zapDetails: ZapDetails)
+    abstract fun drawZap(zapDetails: List<ZapDetails>)
 
 
     companion object {
         @JvmStatic
         @BindingAdapter("zapDetails")
-        fun draw(turnipZapBaseView: TurnipZapBaseView, zapDetails: ZapDetails) {
+        fun draw(turnipZapBaseView: TurnipZapBaseView, zapDetails: List<ZapDetails>) {
             turnipZapBaseView.drawZap(zapDetails)
         }
         public const val ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT = 40f

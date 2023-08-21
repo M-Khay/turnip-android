@@ -1,16 +1,10 @@
 package com.rooms.ui.zap.viewHolder
 
-import android.content.Context
-import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
 import android.util.Log
 import android.view.View
-import android.widget.FrameLayout
 import androidx.databinding.ViewDataBinding
 import androidx.databinding.library.baseAdapters.BR
 import androidx.viewpager.widget.ViewPager
-import com.bumptech.glide.Glide
-import com.example.rooms_ui.databinding.TurnipZapBackViewBinding
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.PlayerView
 import com.rooms.database.zapReaction.ZapReactionItem
@@ -20,7 +14,6 @@ import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
 import com.rooms.ui.zap.adapter.OnZapScrollListener
 import com.rooms.ui.zap.adapter.ZapViewClickableIdentifiers
 import com.rooms.ui.zap.widgets.TurnipZapbackView
-import com.rooms.util.AudioRoomCommonUtils
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
@@ -40,7 +33,7 @@ class TurnipZapBackViewHolder(
     private val emojiReactionListView: ZapEmojiReactionListView?
     val binding: ViewDataBinding = viewDataBinding
     val rootView: TurnipZapbackView = binding.root as TurnipZapbackView
-    private var zapBackDetails: ZapBackDetails? = null
+    private var zapBackDetails: List<ZapDetails>? = null
 
     private var pageChangeClickListener: OnZapScrollListener<ZapDetails>? = null
 
@@ -61,19 +54,11 @@ class TurnipZapBackViewHolder(
 
     var positionInView = 0
 
-    override fun bind(data: ZapDetails, position: Int) {
+    override fun bind(data: List<ZapDetails>, position: Int) {
         binding.setVariable(BR.zapDetails, data)
-        val zapBackDetails = data as ZapBackDetails
-        this.zapBackDetails = zapBackDetails
+        this.zapBackDetails = data
         positionInView = position
-        val currentPosition = rootView.getBinding().zapBackViewPager.currentItem
-        if (currentPosition == 0) {
-            rootView.updateActionCTA(zapBackDetails,rootView.context)
-        } else {
-//            zapBackDetails.parents?.get(currentPosition-1)?.let {
-//                updateActionCTA(it,rootView.context,rootView.getBinding())
-//            }
-        }
+        rootView.updateActionCTA(data,rootView.context)
     }
 
     override fun showAllReactionsList(
@@ -142,35 +127,16 @@ class TurnipZapBackViewHolder(
             override fun onPageSelected(position: Int) {
                 Log.d(TAG, "onPageSelected: $position")
 
-                if (position == 0) {
-                    zapBackDetails?.let {
-                        pageChangeClickListener?.onZapFocusChanged(
-                            positionInView,
-                            position,
-                            it,
-                            rootView.pagerAdapter!!.count
-                        )
-                    }
-                    emojiReactionListView?.setReactionList(zapBackDetails?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
-                    rootView.setZapViewableView(zapBackDetails?.viewable == true)
-                    zapBackDetails?.let { rootView.updateActionCTA(it,rootView.context) }
-                } else if (zapBackDetails?.parents != null && (position <= (zapBackDetails!!.parents?.size
-                        ?: 0))
-                ) {
-
-                    var finalPosition = position - 1
-
-                    zapBackDetails?.parents?.get(finalPosition)?.let {
+                    zapBackDetails?.get(position)?.let {
                         pageChangeClickListener?.onZapFocusChanged(positionInView,position,it,rootView.pagerAdapter!!.count)
-                        rootView.updateActionCTA(it,rootView.context)
+                        rootView.updateActionCTA(zapBackDetails!!,rootView.context)
                     }
-                    emojiReactionListView?.setReactionList(zapBackDetails?.parents?.get(finalPosition)?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
+                    emojiReactionListView?.setReactionList(zapBackDetails?.get(position)?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
                     rootView.setZapViewableView(
-                        zapBackDetails?.parents?.get(
-                            finalPosition
+                        zapBackDetails?.get(
+                            position
                         )?.viewable == true
                     )
-                }
                 //fire event then change item
                 lastSelectedItem = position
 
@@ -206,6 +172,7 @@ class TurnipZapBackViewHolder(
                     rootView.getCurrentlyFocusedZapOnCorousal()?.let { zapDetails ->
                         listener.openDeeplink(zapDetails,feedType)
                     }
+                } else {
                 }
         }
     }
@@ -266,32 +233,22 @@ class TurnipZapBackViewHolder(
     }
 
 
-    override fun updateReactionList(zapDetails: ZapDetails) {
-        this.zapBackDetails = zapDetails as ZapBackDetails
+    override fun updateReactionList(zapDetails: List<ZapDetails>) {
+        this.zapBackDetails = zapDetails
         var finalPosition = lastSelectedItem
-        if (lastSelectedItem == 0) {
-            emojiReactionListView?.setReactionList(
-                zapDetails.reactions,
-                ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL
-            )
-        } else {
             finalPosition -= 1
             emojiReactionListView?.setReactionList(
-                zapDetails.parents?.get(finalPosition)?.reactions,
+                zapDetails[finalPosition]?.reactions,
                 ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL
             )
-        }
     }
 
-    override fun showUndoRemovingRecommendedZapView(zapDetails: ZapDetails) {
-        this.zapBackDetails = zapDetails as ZapBackDetails
+    override fun showUndoRemovingRecommendedZapView(zapDetails: List<ZapDetails>) {
+        this.zapBackDetails = zapDetails
         var finalPosition = lastSelectedItem
-        if (lastSelectedItem == 0) {
-            rootView.showUndoRemovingRecommendZapView(rootView,zapDetails)
-        } else {
             finalPosition -= 1
-            rootView.showUndoRemovingRecommendZapView(rootView, zapDetails.parents?.get(finalPosition)!!)
-        }
+            rootView.showUndoRemovingRecommendZapView(rootView, zapDetails.get(finalPosition))
+
     }
 
 

@@ -35,6 +35,10 @@ public class BaseZapDetails {
     @Nullable
     public String basis;
 
+    @Nullable
+    public String pastVerb;
+
+
     public enum ZapBasis {
         RECOMMENDED("recommended");
 

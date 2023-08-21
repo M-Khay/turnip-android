@@ -67,8 +67,6 @@ class TurnipParentZapView @JvmOverloads constructor(
 
     }
 
-
-
     init {
         binding = DataBindingUtil.inflate(
             LayoutInflater.from(getContext()), R.layout.turnip_parent_zap_view, this, true
@@ -90,20 +88,20 @@ class TurnipParentZapView @JvmOverloads constructor(
     }
 
 
-    override fun drawZap(zapDetails: ZapDetails) {
-        val parentZapDetails = zapDetails as ParentZapDetails
+    override fun drawZap(zapDetails: List<ZapDetails>) {
+        val parentZapDetails = zapDetails.get(0) as ParentZapDetails
         this.parentZapDetails = parentZapDetails
         setZapDisplayNameWithZappedText(parentZapDetails,context,binding.name,binding.zappedtv)
         binding.date.text = DateTimeUtil.formattedTimeToTimeAgo(parentZapDetails.timestamp)
         Glide.with(context).load(parentZapDetails.userProfilePic).circleCrop()
             .into(binding.userImage)
         binding.zapHeader.zapHeaderbackgroundGradientDrawable(
-            Color.parseColor(zapDetails.dominantDarkColor),
-            Color.parseColor(zapDetails.baseGradientColor)
+            Color.parseColor(zapDetails[0].dominantDarkColor),
+            Color.parseColor(zapDetails[0].baseGradientColor)
         )
         binding.zapContainer.zapContainerbackgroundGradientDrawable(
-            Color.parseColor(zapDetails.dominantColor),
-            Color.parseColor(zapDetails.baseGradientColor)
+            Color.parseColor(zapDetails[0].dominantColor),
+            Color.parseColor(zapDetails[0].baseGradientColor)
         )
         drawOriginalZap(parentZapDetails)
         wireListeners()
@@ -111,9 +109,9 @@ class TurnipParentZapView @JvmOverloads constructor(
         binding.zapContainer.addView(binding.imageOriginalZap)
         binding.zapContainer.addView(binding.privateZapView)
 
-        if (zapDetails.subText.isNullOrEmpty().not()) {
+        if (zapDetails[0].subText.isNullOrEmpty().not()) {
             binding.subtextContainer.visibility = VISIBLE
-            binding.subText.text = zapDetails.subText
+            binding.subText.text = zapDetails[0].subText
         } else {
             binding.subtextContainer.visibility = GONE
             binding.subText.text = null

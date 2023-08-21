@@ -14,9 +14,9 @@ import kotlinx.android.synthetic.main.fragment_zap.view.*
 class TPRecyclerView : RecyclerView {
     var initilized = false
 
-    private val zapList: MutableList<ZapDetails> = mutableListOf()
+    private val zapList: MutableList<List<ZapDetails>> = mutableListOf()
 
-    fun setZapList(zapList: List<ZapDetails>) {
+    fun setZapList(zapList: MutableList<List<ZapDetails>>) {
         this.zapList.clear()
         this.zapList.addAll(zapList)
     }

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="52dp"
+    android:layout_marginTop="@dimen/twenty_four_dp">
+
+    <ImageView
+        android:id="@+id/display_pic"
+        android:layout_width="@dimen/forty_eight_dp"
+        android:layout_height="@dimen/forty_eight_dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:srcCompat="@tools:sample/avatars" />
+
+    <TextView
+        android:id="@+id/tvUserName"
+        style="@style/RubikSemiBold16spWhite"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="@dimen/eight_dp"
+        android:drawablePadding="@dimen/four_dp"
+        app:layout_constraintEnd_toStartOf="@id/ctaButton"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:gravity="start"
+        app:layout_constraintStart_toEndOf="@+id/display_pic"
+        app:layout_constraintTop_toTopOf="@id/display_pic" />
+
+
+    <TextView
+        android:id="@+id/tvUserUniversity"
+        style="@style/Rubik12spGreyMediumNormal"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="@dimen/four_dp"
+        android:drawablePadding="@dimen/four_dp"
+        app:layout_constraintEnd_toStartOf="@id/ctaButton"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:gravity="start"
+
+        app:layout_constraintStart_toEndOf="@+id/display_pic"
+        app:layout_constraintTop_toBottomOf="@id/tvUserName" />
+
+    <TextView
+        android:id="@+id/ctaButton"
+        style="@style/RubikSemiBold12spWhite"
+        android:layout_width="124dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/eight_dp"
+        android:gravity="center"
+        android:paddingStart="@dimen/twenty_eight_dp"
+        android:paddingTop="@dimen/eight_dp"
+        android:paddingEnd="@dimen/twenty_eight_dp"
+        android:maxLines="1"
+        android:paddingBottom="@dimen/eight_dp"
+        android:background="@drawable/selector_bg_white_and_gray_darkest_rounded_corners_16dp"
+        android:textColor="@drawable/selector_text_color_turnip_black_and_white"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

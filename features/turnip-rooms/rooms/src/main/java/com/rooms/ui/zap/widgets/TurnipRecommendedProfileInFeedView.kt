@@ -37,7 +37,7 @@ class TurnipRecommendedProfileInFeedView @JvmOverloads constructor(
         )
        val aggregateAfterIndex =  RoomRemoteConfigHelper.getLong(RECOMMENDED_PROFILE_AGGREGATE_AFTER_INDEX)?:6
 
-        adapter = RecommendedProfileListInFeedAdapter(true,aggregateAfterIndex.toInt())
+        adapter = RecommendedProfileListInFeedAdapter(true,aggregateAfterIndex.toInt(),RecommendedProfileListInFeedAdapter.UIStyle.GRID)
         binding?.rvRecommendedProfile?.adapter = adapter
 
     }
@@ -51,11 +51,11 @@ class TurnipRecommendedProfileInFeedView @JvmOverloads constructor(
     }
 
     override fun updateRecommendedProfileFollowState(recommendedProfileList: RecommendedProfileList) {
-        adapter?.setRecommendedProfileList(recommendedProfileList.profileList)
+        adapter?.updateRecommendedProfileCompleteList(recommendedProfileList.profileList)
 
     }
     override fun removeRecommendedItem(recommendedProfileList: RecommendedProfileList) {
-        adapter?.setRecommendedProfileList(recommendedProfileList.profileList)
+        adapter?.updateRecommendedProfileCompleteList(recommendedProfileList.profileList)
 
     }
 

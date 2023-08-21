@@ -6,6 +6,7 @@ import androidx.lifecycle.*
 import androidx.work.*
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
 import com.example.turnip_media_creator.data.ZapImageInfo
+import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.CustomZapReactionsResponse
 import com.rooms.network.data.zap.reaction.PostZapReactionRequest
@@ -19,9 +20,13 @@ import com.rooms.ui.zap.worker.UploadZapWorker.Companion.CLUB_ID
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.FILE_URI
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.METADATA_FILE_PATH
 import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -73,6 +78,18 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
         MutableLiveData()
     val customReactions: LiveData<StatefulResult<CustomZapReactionsResponse>> get() = _customReactions
 
+    val _recommendedProfileListForFollow: MutableLiveData<RecommendedProfileListResponse> =
+        MutableLiveData()
+    val recommendedProfileListForFollow: LiveData<RecommendedProfileListResponse> get() = _recommendedProfileListForFollow
+
+    val storedRecommendedProfileListForFollow: MutableLiveData<RecommendedProfileListResponse> =
+        MutableLiveData()
+
+    private val _removeRecommendedProfileResponse: MutableLiveData<StatefulResult<ResponseBody>> =
+        MutableLiveData()
+
+    private val _followRecommendedProfileResponse: MutableLiveData<StatefulResult<Any>> =
+        MutableLiveData()
 
     var fetchedCustomAssets = false
 
@@ -81,6 +98,93 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
     var zapImageInfo: ZapImageInfo? = null
     var workRequest: WorkRequest? = null
     var workManager: WorkManager? = null
+
+    fun getRecommendedProfilesForHomeFeed() {
+        if (storedRecommendedProfileListForFollow.value?.profileList.isNullOrEmpty() ) {
+            scope.launch {
+                val data = ResponseHandler(
+                    repository.getRecommendedProfileListForFollow()
+                ).handleResponse(
+                    context
+                )
+                data?.let {
+                    _recommendedProfileListForFollow.postValue(it)
+                    storedRecommendedProfileListForFollow.postValue(it)
+                }
+            }
+        } else {
+            // if the profile list has already been fetched, just post stored data again to recommended list
+            // so that it can be again attached to the feed list through its( recommendedProfileListForFollow) observer
+            _recommendedProfileListForFollow.postValue(storedRecommendedProfileListForFollow.value)
+        }
+    }
+
+    fun followRecommendedProfile(data: Profile, profileId: String, context: Context) {
+        val follow =  updateProfileInStoredRecommendedProfileList(data)
+        scope.launch(ApiConstant.context) {
+            try {
+                val data =
+                    StatefulResponseHandler(_followRecommendedProfileResponse) {
+                        repository.followClub(profileId, follow)
+                    }.handleResponse(
+                        context
+                    )
+                Log.d("follow club response", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : follow club")
+
+            }
+        }
+    }
+
+    private fun updateProfileInStoredRecommendedProfileList(data: Profile): Boolean {
+        var follow = false
+        if (data.private) {
+            if (data.myFollowState == FollowState.FOLLOWING.state || data.myFollowState == FollowState.REQUESTED.state) {
+                data.myFollowState = FollowState.NOT_FOLLOWING.state
+            } else {
+                follow = true
+                data.myFollowState = FollowState.REQUESTED.state
+            }
+        } else if (data.myFollowState == FollowState.FOLLOWING.state) {
+            data.myFollowState = FollowState.NOT_FOLLOWING.state
+        } else if (data.myFollowState == FollowState.NOT_FOLLOWING.state) {
+            data.myFollowState = FollowState.FOLLOWING.state
+            follow = true
+        }
+        val selectedProfileIndex =
+            storedRecommendedProfileListForFollow.value?.profileList?.indexOf(data)
+
+        selectedProfileIndex?.let {
+            val storedProfile = storedRecommendedProfileListForFollow.value?.profileList?.get(selectedProfileIndex)
+            storedProfile?.myFollowState = data.myFollowState
+            storedRecommendedProfileListForFollow.postValue(storedRecommendedProfileListForFollow.value)
+        }
+        return follow
+    }
+
+    fun removeProfileFromStoredRecommendedProfileList(data: Profile){
+        val selectedProfileIndex =
+            storedRecommendedProfileListForFollow.value?.profileList?.indexOf(data)
+        selectedProfileIndex?.let {
+            storedRecommendedProfileListForFollow.value?.profileList?.removeAt(selectedProfileIndex)
+            storedRecommendedProfileListForFollow.postValue(storedRecommendedProfileListForFollow.value)
+        }
+    }
+
+    fun removeRecommendedProfile(data: Profile,profileId: String, context: Context) {
+        removeProfileFromStoredRecommendedProfileList(data)
+        scope.launch {
+            StatefulResponseHandler(_removeRecommendedProfileResponse) {
+                repository.removeRecommendedZap(profileId)
+            }.handleResponse(
+                context
+            )
+        }
+
+    }
+
 
     fun postZapReaction(zapId: String, reactionId: String, reactionUrl: String) {
         scope.launch {

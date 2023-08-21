@@ -5,10 +5,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.os.bundleOf
-import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
-import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.zap.Profile
@@ -16,11 +16,12 @@ import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.RecommendedProfileListInFeedAdapter
 import com.rooms.ui.zap.home.HomeAllZapListViewModel
+import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import kotlinx.android.synthetic.main.fragment_all_recommended_profile.*
 
 class AllRecommendedProfileFragment : BaseNavFragment() {
 
-    val allZapListViewMode: HomeAllZapListViewModel by viewModels()
+    val homeZapSharedViewModel: HomeZapSharedViewModel by activityViewModels()
     var adapter: RecommendedProfileListInFeedAdapter? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -37,14 +38,16 @@ class AllRecommendedProfileFragment : BaseNavFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        val layoutManager = GridLayoutManager(requireContext(), 2)
-        adapter = RecommendedProfileListInFeedAdapter()
+        val layoutManager = LinearLayoutManager(
+            context, LinearLayoutManager.VERTICAL, false
+        )
+
+        adapter = RecommendedProfileListInFeedAdapter(false,0,RecommendedProfileListInFeedAdapter.UIStyle.LIST)
         adapter?.setRecommedationCTAClickListener(onRecommendationCTAClickListener)
         adapter?.setRemoveRecommendationClickListener(removeRecommendationClickListener)
         adapter?.setOnUserProfileClickListener(onRecommendedUserProfileClickListener)
         rvAllRecommendation.layoutManager = layoutManager;
         rvAllRecommendation.adapter = adapter;
-        allZapListViewMode.getRecommendedProfilesForHomeFeed()
         wireObserver()
         wireListener()
     }
@@ -56,7 +59,7 @@ class AllRecommendedProfileFragment : BaseNavFragment() {
     }
 
     private fun wireObserver() {
-        allZapListViewMode.recommendedProfileListForFollow.observe(viewLifecycleOwner) { recommendedProfileList ->
+        homeZapSharedViewModel.storedRecommendedProfileListForFollow.observe(viewLifecycleOwner) { recommendedProfileList ->
             adapter?.setRecommendedProfileList(
                 recommendedProfileList.profileList.toMutableList()
             )
@@ -65,29 +68,15 @@ class AllRecommendedProfileFragment : BaseNavFragment() {
 
     private val onRecommendationCTAClickListener = object : OnItemClickListener<Profile> {
         override fun onItemClick(view: View?, position: Int, data: Profile) {
-            var follow = false
-            if (data.private) {
-                if (data.myFollowState == FollowState.FOLLOWING.state || data.myFollowState == FollowState.REQUESTED.state) {
-                    data.myFollowState = FollowState.NOT_FOLLOWING.state
-                } else {
-                    follow = true
-                    data.myFollowState = FollowState.REQUESTED.state
-                }
-            } else if (data.myFollowState == FollowState.FOLLOWING.state) {
-                data.myFollowState = FollowState.NOT_FOLLOWING.state
-            } else if (data.myFollowState == FollowState.NOT_FOLLOWING.state) {
-                data.myFollowState = FollowState.FOLLOWING.state
-                follow = true
-            }
-            adapter?.updateRecommendedProfileOnProfileList(data)
-            allZapListViewMode.followRecommendedProfile(data.profileId, follow, requireContext())
+//            adapter?.updateRecommendedProfileOnProfileList(data)
+            homeZapSharedViewModel.followRecommendedProfile(data,data.profileId, requireContext())
         }
     }
 
     private val removeRecommendationClickListener = object : OnItemClickListener<Profile> {
         override fun onItemClick(view: View?, position: Int, data: Profile) {
-            allZapListViewMode.removeRecommendedProfile(data.profileId, requireContext())
-            adapter?.removeRecommendedProfileFromList(data)
+            homeZapSharedViewModel.removeRecommendedProfile(data,data.profileId, requireContext())
+//            adapter?.removeRecommendedProfileFromList(data)
         }
     }
 
@@ -104,7 +93,6 @@ class AllRecommendedProfileFragment : BaseNavFragment() {
 
     companion object {
 
-        // TODO: Rename and change types and number of parameters
         @JvmStatic
         fun newInstance(param1: String, param2: String) =
             AllRecommendedProfileFragment().apply {

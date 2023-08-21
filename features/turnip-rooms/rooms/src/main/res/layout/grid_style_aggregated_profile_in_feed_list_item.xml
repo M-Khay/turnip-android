@@ -48,17 +48,6 @@
             app:layout_constraintBottom_toBottomOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <ImageView
-        android:id="@+id/removeRecommendation"
-        android:layout_width="@dimen/twenty_dp"
-        android:layout_height="@dimen/twenty_dp"
-        android:layout_marginTop="@dimen/four_dp"
-        android:layout_marginEnd="@dimen/four_dp"
-        android:padding="2dp"
-        android:src="@drawable/ic_zap_cross_grey_medium"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
     <TextView
         android:id="@id/userName"
         style="@style/RubikSemiBold12spWhite"

@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
+import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.zap.viewHolder.*
 import kotlin.math.abs
 
@@ -398,17 +399,17 @@ class ZapListAdapter(
         return true
     }
 
-    fun addRecommendedProfilesToZapList(profileList: List<Profile>, index: Int?): Boolean {
+    fun addRecommendedProfilesToZapList(profileList: List<Profile>, indexes: List<Int>?): Boolean {
         val isPresent = this.zapList.findLast { it.type == ZapType.SUGGESTED_PROFILE.type }
 
         // only add recommended profile list to the Zap list if,
-        // its not already present.
-        if (isPresent == null) {
+        // its not already present and feedType is friends
+        if (isPresent == null && profileList.isNotEmpty() && feedType == ZapContainerFragment.Companion.ZapFeedType.HOME.feedType) {
             val recommendedProfileList = RecommendedProfileList()
             recommendedProfileList.profileList = profileList
             recommendedProfileList._id = "my fucking id"
             recommendedProfileList.type = ZapType.SUGGESTED_PROFILE.type
-            if (index != null) {
+            indexes?.forEach { index ->
                 this.zapList.add(index, recommendedProfileList)
                 notifyItemInserted(index)
                 Log.d(TAG, "setFreshZapList: $zapList")
@@ -435,24 +436,40 @@ class ZapListAdapter(
         val recommendedProfileList =
             this.zapList.findLast { it.type == ZapType.SUGGESTED_PROFILE.type }
         val index = this.zapList.indexOf(recommendedProfileList)
-        (recommendedProfileList as RecommendedProfileList).profileList.remove(profile)
-        notifyItemChanged(index, VIEW_UPDATE_TPYE.REMOVE_RECOMMENDED_PROFILE)
+        val currentProfileList = (recommendedProfileList as RecommendedProfileList).profileList
+
+        currentProfileList.remove(profile)
+        // remove the entire recommended profile view if there are no more profiles left in the recommendation list..
+        if (currentProfileList.size == 0) {
+            this.zapList.removeAt(index)
+            notifyItemRemoved(index)
+        } else {
+            notifyItemChanged(index, VIEW_UPDATE_TPYE.REMOVE_RECOMMENDED_PROFILE)
+        }
     }
 
-    fun updateRecommendedProfileOnProfileList(profile: Profile) {
-        val recommendedProfileList =
-            this.zapList.findLast { it.type == ZapType.SUGGESTED_PROFILE.type }
-        val recommendedProfileListIndex = this.zapList.indexOf(recommendedProfileList)
-        val recommendedProfileIndex =
-            (recommendedProfileList as RecommendedProfileList).profileList.indexOf(profile)
-        val currentState = (recommendedProfileList as RecommendedProfileList).profileList.get(
-            recommendedProfileIndex
-        )
-        currentState.myFollowState = profile.myFollowState
-        notifyItemChanged(
-            recommendedProfileListIndex,
-            VIEW_UPDATE_TPYE.RECOMMENDED_PROFILE_FOLLOW_STATE
-        )
+    fun updateRecommendedProfileOnProfileList(profileList: List<Profile>) {
+//        val recommendedProfileList =
+//            this.zapList.find { it.type == ZapType.SUGGESTED_PROFILE.type }
+        this.zapList.forEachIndexed {index, baseFeedObject ->
+            if(baseFeedObject.type ==ZapType.SUGGESTED_PROFILE.type){
+                (baseFeedObject as RecommendedProfileList).profileList = profileList
+                notifyItemChanged(
+                    index,
+                    VIEW_UPDATE_TPYE.RECOMMENDED_PROFILE_FOLLOW_STATE
+                )
+            }
+        }
+//        val recommendedProfileListIndex = this.zapList.indexOf(recommendedProfileList)
+//        (recommendedProfileList as RecommendedProfileList).profileList = profileList
+//        val currentState = (recommendedProfileList as RecommendedProfileList).profileList.get(
+//            recommendedProfileIndex
+//        )
+//        currentState.myFollowState = profile.myFollowState
+//        notifyItemChanged(
+//            recommendedProfileListIndex,
+//            VIEW_UPDATE_TPYE.RECOMMENDED_PROFILE_FOLLOW_STATE
+//        )
 
     }
 

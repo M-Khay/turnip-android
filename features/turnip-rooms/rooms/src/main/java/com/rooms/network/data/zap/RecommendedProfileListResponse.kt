@@ -5,7 +5,7 @@ import gg.turnip.auth.network.data.Institute
 
 @Keep
 data class RecommendedProfileListResponse(
-    val profileList: List<Profile>
+    val profileList: MutableList<Profile>
 )
 
 @Keep

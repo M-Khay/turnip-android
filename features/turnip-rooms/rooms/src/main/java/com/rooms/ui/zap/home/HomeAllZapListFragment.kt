@@ -164,13 +164,13 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     private fun initAdapter() {
         lifecycleScope.launch {
             if (rvZaps.adapter == null) {
+                allZapListViewMode.setRecommendationProfileListIndexes()
                 val list = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
 
                 Log.d(TAG, "initAdapter: LIST $list")
                 rvZapLayoutManager =
                     PreCachingLayoutManager(requireActivity(), LinearLayoutManager.VERTICAL, false)
-                rvZaps.layoutManager =
-                    PreCachingLayoutManager(requireActivity(), LinearLayoutManager.VERTICAL, false)
+                rvZaps.layoutManager = rvZapLayoutManager
 
                 rvZaps.apply {
                     fixSwipeToRefresh(zap_list_swipe_container)
@@ -572,9 +572,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     private fun wireObserver() {
 
-        homeZapSharedViewModel.removeRecommendZap.observe(viewLifecycleOwner) {
-            adapter?.removeZapFromList(it)
-        }
         homeZapSharedViewModel.updateRecommendZap.observe(viewLifecycleOwner) {
             adapter?.updateViewOnZap(it)
         }
@@ -582,12 +579,16 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             updateUploadStatusView(uploadStatus)
         }
 
-        allZapListViewMode.recommendedProfileListForFollow.observe(viewLifecycleOwner) { recommendedProfileList ->
-
+        homeZapSharedViewModel.recommendedProfileListForFollow.observe(viewLifecycleOwner) { recommendedProfileList ->
             adapter?.addRecommendedProfilesToZapList(
                 recommendedProfileList.profileList,
                 allZapListViewMode.getRecommendationProfileListIndex()
             )
+        }
+
+        homeZapSharedViewModel.storedRecommendedProfileListForFollow.observe(viewLifecycleOwner) { recommendedProfileList ->
+            adapter?.updateRecommendedProfileOnProfileList(
+                recommendedProfileList.profileList)
         }
 
         allZapListViewMode.allZapList.observe(viewLifecycleOwner) { it ->
@@ -601,7 +602,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 //                  rvZaps.resetVideoPlayer()
                     val getZapListData = it.data.getContentIfNotHandled()?.data
                     getZapListData?.let {
-                        allZapListViewMode.getRecommendedProfilesForHomeFeed()
+                        homeZapSharedViewModel.getRecommendedProfilesForHomeFeed()
                         zapList = it.zaps
                         val zapListViewUpdated = adapter?.setFreshZapList(getZapsList())
                         // only update these meta data if newly fetched zap list shown to user.
@@ -610,7 +611,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                                 it.zaps.size,
                                 it.nextToken,
                                 it.feedId,
-                                it.recommendationProfileListIndex
                             )
                         }
                     }
@@ -636,7 +636,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                                 it.data.zaps.size,
                                 it.data.nextToken,
                                 it.data.feedId,
-                                it.data.recommendationProfileListIndex
                             )
                         }
                     }
@@ -953,29 +952,29 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     private val onRecommendationCTAClickListener = object : OnItemClickListener<Profile> {
         override fun onItemClick(view: View?, position: Int, data: Profile) {
-            var follow = false
-            if (data.private) {
-                if (data.myFollowState == FollowState.FOLLOWING.state || data.myFollowState == FollowState.REQUESTED.state) {
-                    data.myFollowState = FollowState.NOT_FOLLOWING.state
-                } else {
-                    follow = true
-                    data.myFollowState = FollowState.REQUESTED.state
-                }
-            } else if (data.myFollowState == FollowState.FOLLOWING.state) {
-                data.myFollowState = FollowState.NOT_FOLLOWING.state
-            } else if (data.myFollowState == FollowState.NOT_FOLLOWING.state) {
-                data.myFollowState = FollowState.FOLLOWING.state
-                follow = true
-            }
-            adapter?.updateRecommendedProfileOnProfileList(data)
-            allZapListViewMode.followRecommendedProfile(data.profileId, follow, requireContext())
+//            var follow = false
+//            if (data.private) {
+//                if (data.myFollowState == FollowState.FOLLOWING.state || data.myFollowState == FollowState.REQUESTED.state) {
+//                    data.myFollowState = FollowState.NOT_FOLLOWING.state
+//                } else {
+//                    follow = true
+//                    data.myFollowState = FollowState.REQUESTED.state
+//                }
+//            } else if (data.myFollowState == FollowState.FOLLOWING.state) {
+//                data.myFollowState = FollowState.NOT_FOLLOWING.state
+//            } else if (data.myFollowState == FollowState.NOT_FOLLOWING.state) {
+//                data.myFollowState = FollowState.FOLLOWING.state
+//                follow = true
+//            }
+//            adapter?.updateRecommendedProfileOnProfileList(data)
+            homeZapSharedViewModel.followRecommendedProfile(data,data.profileId, requireContext())
         }
     }
 
     private val removeRecommendationClickListener = object : OnItemClickListener<Profile> {
         override fun onItemClick(view: View?, position: Int, data: Profile) {
-            allZapListViewMode.removeRecommendedProfile(data.profileId, requireContext())
-            adapter?.removeRecommendedProfileFromList(data)
+            homeZapSharedViewModel.removeRecommendedProfile(data,data.profileId, requireContext())
+//            adapter?.removeRecommendedProfileFromList(data)
         }
     }
 

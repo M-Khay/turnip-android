@@ -7,14 +7,17 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.example.tunrip_mqtt.TurnipMqttAPI
 import com.example.tunrip_mqtt.data.NewZapInfo
-import com.example.tunrip_mqtt.data.ReactionsDataReceived
 import com.google.gson.Gson
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.clubdetail.FollowState
+import com.rooms.network.data.zap.Profile
 import com.rooms.network.data.zap.RecommendedProfileListResponse
 import com.rooms.network.data.zap.ZapListForHome
+import com.rooms.network.data.zap.feed.RecommendedProfileIndexes
 import com.rooms.network.remote.ApiClient
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
-import com.rooms.ui.room.details.RoomAudioLobbyViewModel
+import com.rooms.util.RECOMMENDED_PROFILE_FEED_INDEXES
+import com.rooms.util.RoomRemoteConfigHelper
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -22,7 +25,6 @@ import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.*
-import kotlinx.coroutines.sync.withLock
 import okhttp3.ResponseBody
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken
 import org.eclipse.paho.client.mqttv3.MqttCallback
@@ -44,25 +46,13 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
         MutableLiveData()
     val nextPageZapList: LiveData<StatefulResult<LiveEvent<ZapListForHome>>> get() = _nextPageZapList
 
-    val _recommendedProfileListForFollow: MutableLiveData<RecommendedProfileListResponse> =
-        MutableLiveData()
-    val recommendedProfileListForFollow: LiveData<RecommendedProfileListResponse> get() = _recommendedProfileListForFollow
 
     val _deleteZapResponse: MutableLiveData<StatefulResult<ResponseBody>> =
         MutableLiveData()
     val deleteZapResponse: LiveData<StatefulResult<ResponseBody>> get() = _deleteZapResponse
 
-    //follow club
-    private val _followRecommendedProfileResponse: MutableLiveData<StatefulResult<Any>> =
-        MutableLiveData()
-    val followRecommendedProfileResponse: LiveData<StatefulResult<Any>> get() = _followRecommendedProfileResponse
-
-    private val _removeRecommendedProfileResponse: MutableLiveData<StatefulResult<ResponseBody>> =
-        MutableLiveData()
-    val removeRecommendedProfileResponse: LiveData<StatefulResult<ResponseBody>> get() = _removeRecommendedProfileResponse
-
     private var fetchedZapListSize: Int = 0
-    private var recommendationProfileListIndex: Int? = null
+    private var recommendationProfileListIndex: List<Int>? = null
     private var fetchedZapToken: String? = null
     private var fetchedZapFeedId: String? = null
 
@@ -71,6 +61,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
         get() = _joinClubDetails
 
     val newZapsInfo: MutableLiveData<MutableList<NewZapInfo>> = MutableLiveData()
+
 
     fun getFreshZapList(feedType: ZapFeedType) {
         when (feedType) {
@@ -93,6 +84,8 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
                 }
             }
         }
+
+
     }
 
 
@@ -123,62 +116,28 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
         }
     }
 
-    fun followRecommendedProfile(profileId: String, follow: Boolean, context: Context) {
-        scope.launch(ApiConstant.context) {
-            try {
-                val data =
-                    StatefulResponseHandler(_followRecommendedProfileResponse) {
-                        repository.followClub(profileId, follow)
-                    }.handleResponse(
-                        context
-                    )
-                Log.d("follow club response", data.toString())
-            } catch (e: Exception) {
-                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
-                    ?.logExceptionWithMessage(e, "API : follow club")
-
-            }
-        }
-    }
-
-    fun removeRecommendedProfile(profileId: String, context: Context) {
-        scope.launch {
-            StatefulResponseHandler(_removeRecommendedProfileResponse) {
-                repository.removeRecommendedZap(profileId)
-            }.handleResponse(
-                context
-            )
-        }
-
-    }
-
-
     fun setFetchedZapListMeta(
         fetchedZapListSize: Int,
         fetchedZapToken: String?,
         fetchedZapFeedId: String?,
-        recommendationProfileListIndex: Int?
     ) {
         this.fetchedZapListSize += fetchedZapListSize
         this.fetchedZapToken = fetchedZapToken
         this.fetchedZapFeedId = fetchedZapFeedId
-        this.recommendationProfileListIndex = recommendationProfileListIndex
 
     }
 
-    fun getRecommendedProfilesForHomeFeed() {
-        scope.launch {
-            val data = ResponseHandler(
-                repository.getRecommendedProfileListForFollow()
-            ).handleResponse(
-                context
-            )
-            data?.let {
-                _recommendedProfileListForFollow.postValue(it)
-            }
-        }
-
+    fun setRecommendationProfileListIndexes(){
+        val indexes =  RoomRemoteConfigHelper.getString(RECOMMENDED_PROFILE_FEED_INDEXES)
+       val recommendedProfileIndexes =  Gson().fromJson(indexes,RecommendedProfileIndexes::class.java)
+        this.recommendationProfileListIndex = recommendedProfileIndexes.positions
     }
+
+
+
+
+
+
 
     fun joinInvitedClub(inviteCode: String) {
         scope.launch(ApiConstant.context) {

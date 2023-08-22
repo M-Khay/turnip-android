@@ -59,7 +59,7 @@ object ApiConstant {
     const val GET_POLL_SUMMARY = "/api/v1/poll/{pollId}/summary"
     const val DELETE_POLL = "/api/v1/poll/{pollId}"
 
-    const val GET_ALL_ZAP_FOR_PROFILE = "/api/v1/clubs/{clubId}/zaps"
+    const val GET_ALL_ZAP_FOR_PROFILE = "/api/v2/clubs/{clubId}/zaps"
     const val GET_ALL_ZAP_HOME = "/api/v3/zaps/feed/friends"
     const val GET_ALL_ZAP_EXPLORE = "api/v3/zaps/feed/explore"
     const val GET_PROFILE_LIST_FOR_SEARCH_TEXT = "api/v1/search/profile"

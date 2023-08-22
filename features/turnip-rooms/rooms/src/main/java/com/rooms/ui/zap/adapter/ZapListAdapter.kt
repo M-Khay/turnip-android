@@ -217,7 +217,7 @@ class ZapListAdapter(
                     )
                 }
                 VIEW_UPDATE_TPYE.REACTIONS_ON_ORIGINAL_ZAP -> {
-                    (holderOriginal as TurnipParentZapViewHolder).updateReactionList(
+                    (holderOriginal as ZapBaseViewHolder).updateReactionList(
                         zapList.elementAt(
                             position
                         ) as ZapDetails
@@ -401,18 +401,16 @@ class ZapListAdapter(
 
     fun addRecommendedProfilesToZapList(profileList: List<Profile>, indexes: List<Int>?): Boolean {
         val isPresent = this.zapList.findLast { it.type == ZapType.SUGGESTED_PROFILE.type }
-
         // only add recommended profile list to the Zap list if,
         // its not already present and feedType is friends
         if (isPresent == null && profileList.isNotEmpty() && feedType == ZapContainerFragment.Companion.ZapFeedType.HOME.feedType) {
             val recommendedProfileList = RecommendedProfileList()
             recommendedProfileList.profileList = profileList
-            recommendedProfileList._id = "my fucking id"
+            recommendedProfileList._id = ""
             recommendedProfileList.type = ZapType.SUGGESTED_PROFILE.type
             indexes?.forEach { index ->
-                this.zapList.add(index, recommendedProfileList)
+                this.zapList.add(index-1, recommendedProfileList)
                 notifyItemInserted(index)
-                Log.d(TAG, "setFreshZapList: $zapList")
             }
             return true
         }

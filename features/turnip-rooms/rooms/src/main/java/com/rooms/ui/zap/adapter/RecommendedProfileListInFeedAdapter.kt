@@ -217,7 +217,7 @@ class RecommendedProfileListInFeedAdapter(
             view.ctaButton.text = when (profile.myFollowState) {
                 FollowState.FOLLOWING.state -> {
                     view.ctaButton.isSelected = false
-                    FollowState.FOLLOWING.state
+                    "Following"
                 }
                 FollowState.NOT_FOLLOWING.state -> {
                     view.ctaButton.isSelected = true
@@ -225,7 +225,7 @@ class RecommendedProfileListInFeedAdapter(
                 }
                 FollowState.REQUESTED.state -> {
                     view.ctaButton.isSelected = false
-                    FollowState.REQUESTED.state
+                    "Requested"
                 }
 
                 else -> "Follow"
@@ -313,7 +313,7 @@ class RecommendedProfileListInFeedAdapter(
             view.ctaButton.text = when (profile.myFollowState) {
                 FollowState.FOLLOWING.state -> {
                     view.ctaButton.isSelected = false
-                    FollowState.FOLLOWING.state
+                    "Following"
                 }
                 FollowState.NOT_FOLLOWING.state -> {
                     view.ctaButton.isSelected = true
@@ -321,7 +321,7 @@ class RecommendedProfileListInFeedAdapter(
                 }
                 FollowState.REQUESTED.state -> {
                     view.ctaButton.isSelected = false
-                    FollowState.REQUESTED.state
+                   "Requested"
                 }
 
                 else -> "Follow"

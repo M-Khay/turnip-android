@@ -41,20 +41,19 @@
         app:layout_constraintEnd_toStartOf="@id/ctaButton"
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:gravity="start"
-
         app:layout_constraintStart_toEndOf="@+id/display_pic"
         app:layout_constraintTop_toBottomOf="@id/tvUserName" />
 
     <TextView
         android:id="@+id/ctaButton"
-        style="@style/RubikSemiBold12spWhite"
-        android:layout_width="124dp"
+        style="@style/RubikSemiBold14spWhite"
+        android:layout_width="116dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/eight_dp"
         android:gravity="center"
-        android:paddingStart="@dimen/twenty_eight_dp"
+        android:paddingStart="@dimen/twelve_dp"
         android:paddingTop="@dimen/eight_dp"
-        android:paddingEnd="@dimen/twenty_eight_dp"
+        android:paddingEnd="@dimen/twelve_dp"
         android:maxLines="1"
         android:paddingBottom="@dimen/eight_dp"
         android:background="@drawable/selector_bg_white_and_gray_darkest_rounded_corners_16dp"

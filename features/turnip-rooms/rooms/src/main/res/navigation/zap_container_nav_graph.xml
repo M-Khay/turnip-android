@@ -95,11 +95,13 @@
 
         <argument
             android:name="referrerPageType"
-            app:argType="string"/>
+            app:argType="string"
+            android:defaultValue=""/>
 
         <argument
             android:name="referrerZapId"
-            app:argType="string"/>
+            app:argType="string"
+            android:defaultValue=""/>
 
     </fragment>
 

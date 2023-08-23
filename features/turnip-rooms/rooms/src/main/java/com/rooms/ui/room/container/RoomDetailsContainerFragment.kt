@@ -409,8 +409,7 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                 try {
                     navigate(
                         RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToClubDetailsFragment(
-                            roomInfo?.club?._id ?: "",
-                            ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,"")
+                            roomInfo?.club?._id ?: "")
                     )
                     popBackStack(R.id.roomDetailsContainerFragment, true)
                 } catch (e : Exception) {

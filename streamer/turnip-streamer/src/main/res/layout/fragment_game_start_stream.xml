@@ -296,7 +296,7 @@
                     android:layout_marginTop="@dimen/four_dp"
                     android:layout_marginRight="@dimen/four_dp"
                     android:layout_marginBottom="@dimen/four_dp"
-                    android:src="@drawable/ic_arrow_right"
+                    android:src="@drawable/ic_arrow_right_white"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />

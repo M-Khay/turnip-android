@@ -5,7 +5,8 @@ enum class ZapType(var type: String, var value: Int) {
     ORIGINAL("original", 1),
     ZAPBACK("zapBack", 2),
     GRAND_PARENT("grand_parent", 3),
-    HEADER("header",4);
+    HEADER("header",4),
+    SUGGESTED_PROFILE("suggested_profile",5);
 
     companion object {
         fun from(type: String?): ZapType {

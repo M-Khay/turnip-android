@@ -130,7 +130,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
 
                     if (firstVisibleItemPosition == 0) {
                         adapter?.getItem(0)?.let {
-                            onZapInFocusUpdated(it,0,firstVisibleItemPosition,getChainLengthForZap(it))
+                            onZapInFocusUpdated(it as ZapDetails,0,firstVisibleItemPosition,getChainLengthForZap(it))
                         }
                     } else {
                         val chainLength : Int = if (viewHolder is TurnipZapBackViewHolder) {

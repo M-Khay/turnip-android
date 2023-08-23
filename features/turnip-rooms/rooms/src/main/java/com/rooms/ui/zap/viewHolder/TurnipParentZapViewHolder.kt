@@ -48,7 +48,8 @@ class TurnipParentZapViewHolder(
 
     var positionInView = 0
 
-    override fun bind(data: ZapDetails, position: Int) {
+    override fun bind(data: BaseFeedObject, position: Int) {
+
         positionInView = position
         binding.setVariable(BR.zapDetails, data)
     }
@@ -118,7 +119,8 @@ class TurnipParentZapViewHolder(
     }
 
     override fun showUndoRemovingRecommendedZapView(zapDetails: ZapDetails) {
-        rootView.showUndoRemovingRecommendZapView(rootView,zapDetails)
+        rootView.showUndoRemovingRecommendZapView(zapDetails)
+
     }
 
     override fun closeAllOpenFloatingViews() {

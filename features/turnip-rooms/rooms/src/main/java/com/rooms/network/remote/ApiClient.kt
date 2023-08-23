@@ -151,6 +151,7 @@ class ApiClient(context: Context) {
         apiService.addOrEditRoomInfo(roomId, editRoomInfoRequest)
 
 
+    suspend fun getRecommendedProfileListForFollow() = apiService.getRecommendedProfileListForFollow()
     suspend fun getAllZapsForProfile(profileId:String,startToken: String?) =
         apiService.getAllZapsForProfile(profileId,startToken)
 

@@ -13,14 +13,9 @@ import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
 import java.util.concurrent.ConcurrentHashMap
 
 abstract class ZapBaseViewHolder(viewDataBinding: ViewDataBinding) :
-    RecyclerView.ViewHolder(viewDataBinding.root) {
-
-    //list for multiple views to have same listener/action
-    var clickableViewMap: MutableMap<String, Any> = ConcurrentHashMap()
-
+    BaseViewHolder(viewDataBinding) {
     abstract fun getZapView(): View
     abstract fun pauseVideo()
-    abstract fun bind(data: ZapDetails, position : Int)
     abstract fun showAllReactionsList(zapReactionClickListener: OnItemClickListener<String>)
     abstract fun playReactionAnimation(reactionId: String,view:View,reactionPosition:Int)
     abstract fun setEmojiReaction(
@@ -33,11 +28,9 @@ abstract class ZapBaseViewHolder(viewDataBinding: ViewDataBinding) :
     )
     abstract fun updateReactionList(zapDetails: ZapDetails)
     abstract fun showUndoRemovingRecommendedZapView(zapDetails: ZapDetails)
-    abstract fun closeAllOpenFloatingViews()
 
     abstract fun setOnTagClickListener( onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>)
     abstract fun setOnLinkClickListener(onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>)
-
     abstract fun setOnZapActionClickListener(listener: OnZapCTAActionClickListener)
 }
 

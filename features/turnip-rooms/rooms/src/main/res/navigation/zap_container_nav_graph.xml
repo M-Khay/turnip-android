@@ -24,6 +24,9 @@
         <action
             android:id="@+id/action_homeAllZapListFragment_to_profileSearchFragment"
             app:destination="@id/profileSearchFragment" />
+        <action
+            android:id="@+id/action_homeAllZapListFragment_to_allRecommendedProfileFragment"
+            app:destination="@id/allRecommendedProfileFragment" />
     </fragment>
 
     <fragment
@@ -200,6 +203,10 @@
         android:name="com.rooms.ui.profile.search.ViewAllProfileSearchFragment"
         android:label="ViewAllProfileSearchFragment"
         tools:layout="@layout/fragment_view_all_profile_search"/>
+    <fragment
+        android:id="@+id/allRecommendedProfileFragment"
+        android:name="com.rooms.ui.zap.recommendation.AllRecommendedProfileFragment"
+        android:label="AllRecommendedProfileFragment" />
 
 
 </navigation>

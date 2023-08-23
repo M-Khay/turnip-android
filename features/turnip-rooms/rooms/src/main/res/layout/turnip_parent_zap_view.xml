@@ -137,9 +137,9 @@
 
             <ImageView
                 android:id="@+id/zap_recommend_less"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:src="@drawable/ic_zap_cross_white"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/ic_zap_cross_grey_medium"
                 android:translationY="@dimen/two_dp"
                 android:layout_marginEnd="@dimen/eight_dp"
                 app:layout_constraintBottom_toBottomOf="parent"

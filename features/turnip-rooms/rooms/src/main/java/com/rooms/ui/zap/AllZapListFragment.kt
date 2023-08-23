@@ -147,7 +147,7 @@ open class AllZapListFragment : BaseZapFragment() {
                     if (firstVisibleItemPosition == 0) {
                         zapListAdapter?.getItem(0)?.let {
                             onZapInFocusUpdated(
-                                it,
+                                it as ZapDetails,
                                 0,
                                 firstVisibleItemPosition,
                                 getChainLengthForZap(it)

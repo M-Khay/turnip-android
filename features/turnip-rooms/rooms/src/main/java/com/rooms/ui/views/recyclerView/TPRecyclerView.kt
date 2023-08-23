@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.rooms.network.data.zap.ZapDetails
+import com.rooms.ui.zap.viewHolder.BaseViewHolder
 import com.rooms.ui.zap.viewHolder.ZapBaseViewHolder
 import kotlinx.android.synthetic.main.fragment_zap.view.*
 
@@ -56,7 +57,7 @@ class TPRecyclerView : RecyclerView {
 
         for (i in firstVisiblePosition..lastVisiblePosition) {
             val holder = findViewHolderForAdapterPosition(i)
-                val zapBaseViewHolder = holder as ZapBaseViewHolder?
+                val zapBaseViewHolder = holder as BaseViewHolder?
                 holder?.closeAllOpenFloatingViews()
         }
 

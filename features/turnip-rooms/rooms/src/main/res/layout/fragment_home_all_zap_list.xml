@@ -58,9 +58,8 @@
             android:id="@+id/rvZaps"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginStart="@dimen/sixteen_dp"
             android:layout_marginTop="@dimen/twenty_dp"
-            android:layout_marginEnd="@dimen/sixteen_dp"
+
             android:nestedScrollingEnabled="true"
             app:layout_behavior="@string/appbar_scrolling_view_behavior"
             app:layout_constraintBottom_toBottomOf="parent"

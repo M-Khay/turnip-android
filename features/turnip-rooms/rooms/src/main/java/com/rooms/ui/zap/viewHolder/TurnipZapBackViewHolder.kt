@@ -1,16 +1,10 @@
 package com.rooms.ui.zap.viewHolder
 
-import android.content.Context
-import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
 import android.util.Log
 import android.view.View
-import android.widget.FrameLayout
 import androidx.databinding.ViewDataBinding
 import androidx.databinding.library.baseAdapters.BR
 import androidx.viewpager.widget.ViewPager
-import com.bumptech.glide.Glide
-import com.example.rooms_ui.databinding.TurnipZapBackViewBinding
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.PlayerView
 import com.rooms.database.zapReaction.ZapReactionItem
@@ -19,8 +13,7 @@ import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
 import com.rooms.ui.zap.adapter.OnZapScrollListener
 import com.rooms.ui.zap.adapter.ZapViewClickableIdentifiers
-import com.rooms.ui.zap.widgets.TurnipZapbackView
-import com.rooms.util.AudioRoomCommonUtils
+import com.rooms.ui.zap.widgets.TurnipZapbackZapView
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
@@ -39,7 +32,7 @@ class TurnipZapBackViewHolder(
     private var lastSelectedItem: Int = 0
     private val emojiReactionListView: ZapEmojiReactionListView?
     val binding: ViewDataBinding = viewDataBinding
-    val rootView: TurnipZapbackView = binding.root as TurnipZapbackView
+    val rootView: TurnipZapbackZapView = binding.root as TurnipZapbackZapView
     private var zapBackDetails: ZapBackDetails? = null
 
     private var pageChangeClickListener: OnZapScrollListener<ZapDetails>? = null
@@ -61,7 +54,7 @@ class TurnipZapBackViewHolder(
 
     var positionInView = 0
 
-    override fun bind(data: ZapDetails, position: Int) {
+    override fun bind(data: BaseFeedObject, position: Int) {
         binding.setVariable(BR.zapDetails, data)
         val zapBackDetails = data as ZapBackDetails
         this.zapBackDetails = zapBackDetails
@@ -287,10 +280,10 @@ class TurnipZapBackViewHolder(
         this.zapBackDetails = zapDetails as ZapBackDetails
         var finalPosition = lastSelectedItem
         if (lastSelectedItem == 0) {
-            rootView.showUndoRemovingRecommendZapView(rootView,zapDetails)
+            rootView.showUndoRemovingRecommendZapView(zapDetails)
         } else {
             finalPosition -= 1
-            rootView.showUndoRemovingRecommendZapView(rootView, zapDetails.parents?.get(finalPosition)!!)
+            rootView.showUndoRemovingRecommendZapView( zapDetails.parents?.get(finalPosition)!!)
         }
     }
 

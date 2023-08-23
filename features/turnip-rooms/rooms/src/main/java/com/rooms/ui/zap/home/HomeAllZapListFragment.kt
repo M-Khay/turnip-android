@@ -846,6 +846,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     private val undoRecommendLessClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             homeZapSharedViewModel.undoRemovingRecommendedZap(data)
+
         }
     }
 

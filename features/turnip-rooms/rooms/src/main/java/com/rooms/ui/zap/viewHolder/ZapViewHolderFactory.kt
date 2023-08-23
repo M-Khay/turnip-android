@@ -17,6 +17,7 @@ object ZapViewHolderFactory {
         feedType : String
     ): BaseViewHolder {
         val holderOriginal: BaseViewHolder = when (viewType) {
+
                 ZapType.ORIGINAL -> TurnipParentZapViewHolder(DataBindingUtil.inflate(inflater, R.layout.zap_list_view_item,parent,false),reactionList,feedType)
                 ZapType.ZAPBACK -> TurnipZapBackViewHolder(DataBindingUtil.inflate(inflater, R.layout.zap_back_list_item_view,parent,false),reactionList,feedType)
                 ZapType.GRAND_PARENT -> GrandParentZapViewHolder(DataBindingUtil.inflate(inflater, R.layout.grand_parent_list_item_view,parent,false),reactionList,feedType)

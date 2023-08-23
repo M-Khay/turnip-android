@@ -469,7 +469,7 @@ interface ApiService {
     @GET(ApiConstant.REMOVE_RECOMMEND_ZAP)
     suspend fun removeRecommendedZap(
         @Path("profileId") profileId: String,
-        @Query("block") block: Boolean = true,
+        @Query("block") block: Boolean= true,
     ): Response<ResponseBody>
 
 

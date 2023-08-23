@@ -91,6 +91,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
     private val _followRecommendedProfileResponse: MutableLiveData<StatefulResult<Any>> =
         MutableLiveData()
 
+
     var fetchedCustomAssets = false
 
     val uploadStatusData: MutableLiveData<UploadStatus?> = MutableLiveData(null)
@@ -186,6 +187,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
     }
 
 
+
     fun postZapReaction(zapId: String, reactionId: String, reactionUrl: String) {
         scope.launch {
             StatefulResponseHandler(_zapReactionResponse) {
@@ -241,7 +243,6 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
             }
         }
     }
-
 
     fun undoRemovingRecommendedZap(data: ZapDetails) {
         removeRecommendedZap?.cancel()

@@ -322,6 +322,7 @@ class TurnipParentZapView @JvmOverloads constructor(
                 binding.recommendLessZapContainer.visibility = View.VISIBLE
             } else {
                 binding.recommendLessZapContainer.visibility = View.GONE
+
             }
 
         }

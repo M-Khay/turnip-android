@@ -53,7 +53,7 @@ import kotlinx.android.synthetic.main.fragment_overlap.view.userImage
 import kotlinx.android.synthetic.main.fragment_overlap.view.zapBackCount
 import kotlinx.android.synthetic.main.fragment_overlap.view.zap_options
 import kotlinx.android.synthetic.main.fragment_overlap.view.zap_recommend_less
-
+import kotlinx.android.synthetic.main.recommend_less_zap_view.view.*
 import kotlinx.android.synthetic.main.turnip_zap_back_view.view.*
 import kotlinx.android.synthetic.main.turnip_zap_back_view.view.rvZapEmojiReactionList
 import kotlinx.coroutines.CoroutineScope

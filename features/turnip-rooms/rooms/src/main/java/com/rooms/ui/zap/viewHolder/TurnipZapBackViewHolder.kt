@@ -236,7 +236,6 @@ class TurnipZapBackViewHolder(
     override fun updateReactionList(zapDetails: List<ZapDetails>) {
         this.zapBackDetails = zapDetails
         var finalPosition = lastSelectedItem
-            finalPosition -= 1
             emojiReactionListView?.setReactionList(
                 zapDetails[finalPosition]?.reactions,
                 ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL
@@ -246,7 +245,6 @@ class TurnipZapBackViewHolder(
     override fun showUndoRemovingRecommendedZapView(zapDetails: List<ZapDetails>) {
         this.zapBackDetails = zapDetails
         var finalPosition = lastSelectedItem
-            finalPosition -= 1
             rootView.showUndoRemovingRecommendZapView(rootView, zapDetails.get(finalPosition))
 
     }

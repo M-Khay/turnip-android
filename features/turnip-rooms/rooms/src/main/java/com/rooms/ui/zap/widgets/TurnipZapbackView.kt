@@ -53,7 +53,6 @@ import kotlinx.android.synthetic.main.fragment_overlap.view.userImage
 import kotlinx.android.synthetic.main.fragment_overlap.view.zapBackCount
 import kotlinx.android.synthetic.main.fragment_overlap.view.zap_options
 import kotlinx.android.synthetic.main.fragment_overlap.view.zap_recommend_less
-import kotlinx.android.synthetic.main.recommend_less_zap_view.view.*
 
 import kotlinx.android.synthetic.main.turnip_zap_back_view.view.*
 import kotlinx.android.synthetic.main.turnip_zap_back_view.view.rvZapEmojiReactionList
@@ -130,13 +129,13 @@ class TurnipZapbackView @JvmOverloads constructor(
         this.zapBackDetails = zapDetails
         keyZapIndex = zapDetails.indexOfFirst { it.keyZap == true }
         binding.recommendLessZapContainer.visibility = View.GONE
-        setZapBackViewContinerDimension()
+        setZapBackViewContinerDimension(zapDetails)
         drawZapBackCarouselView(zapDetails)
 
     }
 
 
-    private fun setZapBackViewContinerDimension() {
+    private fun setZapBackViewContinerDimension(zapDetails: List<ZapDetails>) {
         val density = Resources.getSystem().displayMetrics.density
         val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
 
@@ -151,8 +150,8 @@ class TurnipZapbackView @JvmOverloads constructor(
                 36,
                 context
             )) * zapBackWidthToHeightRation).toInt()
-        //TODO index which?
-        setZapViewableView(zapBackDetails?.get(keyZapIndex)?.viewable ?: false)
+        //TODO viewable check? call on pagechange
+        setZapViewableView(true)
 
     }
 

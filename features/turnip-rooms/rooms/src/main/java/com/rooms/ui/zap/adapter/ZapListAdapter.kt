@@ -430,9 +430,8 @@ class ZapListAdapter(
                     }
                 }
             } else {
-                val index = item.indexOfFirst { it._id == zap._id }
-                if (index > -1) {
-                    item.elementAt(index).reactions = zap.reactions
+                if (item[0]._id == zap._id) {
+                    item.elementAt(0).reactions = zap.reactions
                     notifyItemChanged(index, VIEW_UPDATE_TPYE.REACTIONS_ON_ORIGINAL_ZAP)
                 }
             }

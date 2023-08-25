@@ -13,6 +13,7 @@ import gg.turnip.analytics.Property
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.Constants.FEATURE_ZAPS
 import gg.turnip.auth.util.Prefs
+import gg.turnip.streamer.utils.Log
 import org.json.JSONObject
 import kotlin.math.roundToInt
 
@@ -21,6 +22,9 @@ class ZapEventTrackerHelper(context: Context?) {
     val firebaseTrackerProperties = mutableListOf<Property>()
     val mixPanelTrackerProperties = JSONObject()
 
+    companion object{
+        val TAG = ZapEventTrackerHelper.javaClass.name
+    }
     init {
         mContext = context
         firebaseTrackerProperties.add(Property("profile", AuthPrefsUtil.getPrimaryClubId()))
@@ -69,6 +73,7 @@ class ZapEventTrackerHelper(context: Context?) {
         xPosition : Int,
         chainLength: Int
     ) {
+        Log.d(TAG,"Track view_zap event ")
         val eventName = Analytics.TRACK_ZAP_VIEW
         addZapDetailsToProperties(feedType, currentPosition, zap)
         addChainPositionToProperties(feedType,xPosition,chainLength)

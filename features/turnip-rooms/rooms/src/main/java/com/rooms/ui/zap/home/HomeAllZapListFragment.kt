@@ -144,7 +144,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         zapEventTrackerHelper = ZapEventTrackerHelper(requireContext())
         wireObserver()
         wireListener()
-
         initAdapter()
         handleInviteCode()
     }
@@ -588,7 +587,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
         homeZapSharedViewModel.storedRecommendedProfileListForFollow.observe(viewLifecycleOwner) { recommendedProfileList ->
             adapter?.updateRecommendedProfileOnProfileList(
-                recommendedProfileList.profileList)
+                recommendedProfileList.profileList
+            )
         }
 
         allZapListViewMode.allZapList.observe(viewLifecycleOwner) { it ->
@@ -602,16 +602,16 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 //                  rvZaps.resetVideoPlayer()
                     val getZapListData = it.data.getContentIfNotHandled()?.data
                     getZapListData?.let {
-                        homeZapSharedViewModel.getRecommendedProfilesForHomeFeed()
                         zapList = it.zaps
                         val zapListViewUpdated = adapter?.setFreshZapList(getZapsList())
-                        // only update these meta data if newly fetched zap list shown to user.
+                        //only do this if newly fetched zap list shown to user
                         if (zapListViewUpdated == true && it.zaps != null) {
                             allZapListViewMode.setFetchedZapListMeta(
                                 it.zaps.size,
                                 it.nextToken,
                                 it.feedId,
                             )
+                            homeZapSharedViewModel.getRecommendedProfilesForHomeFeed()
                         }
                     }
                     manageLoginFlowOnZapsFeed()
@@ -968,13 +968,13 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 //                follow = true
 //            }
 //            adapter?.updateRecommendedProfileOnProfileList(data)
-            homeZapSharedViewModel.followRecommendedProfile(data,data.profileId, requireContext())
+            homeZapSharedViewModel.followRecommendedProfile(data, data.profileId, requireContext())
         }
     }
 
     private val removeRecommendationClickListener = object : OnItemClickListener<Profile> {
         override fun onItemClick(view: View?, position: Int, data: Profile) {
-            homeZapSharedViewModel.removeRecommendedProfile(data,data.profileId, requireContext())
+            homeZapSharedViewModel.removeRecommendedProfile(data, data.profileId, requireContext())
 //            adapter?.removeRecommendedProfileFromList(data)
         }
     }
@@ -1136,12 +1136,12 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         if (allZapListViewMode.newZapsInfo.value.isNullOrEmpty().not()) {
             onShowNewZapsClicked()
         } else rvZaps?.layoutManager?.let {
-                if ((it as LinearLayoutManager).findFirstVisibleItemPosition() < 15) {
-                    rvZaps.smoothScrollToPosition(0)
-                } else {
-                    rvZaps.scrollToPosition(0)
-                }
+            if ((it as LinearLayoutManager).findFirstVisibleItemPosition() < 15) {
+                rvZaps.smoothScrollToPosition(0)
+            } else {
+                rvZaps.scrollToPosition(0)
             }
+        }
     }
 
     override fun onDestroy() {

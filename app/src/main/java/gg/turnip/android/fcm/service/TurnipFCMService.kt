@@ -91,7 +91,6 @@ class TurnipFCMService : FirebaseMessagingService() {
     private fun sendNotification(message: RemoteMessage) {
         try {
             runBlocking {
-                Log.d(TAG, "sendNotification Start for $this@TurnipFCMService")
                 var primaryImageDownload: Deferred<Bitmap?>? = null
                 var profileImageDownload: Deferred<Bitmap?>? = null
                 val profileThumbnailUrl = message.data["profileThumbnailUrl"]
@@ -117,7 +116,6 @@ class TurnipFCMService : FirebaseMessagingService() {
                 primaryImageDownload = null
                 profileImageDownload = null
                 showNotificationResult.await()
-                Log.d(TAG, "sendNotification End")
             }
         } catch (e: Exception) {
             Log.e(TAG, "sendNotification: ${e.localizedMessage}", e)
@@ -133,7 +131,6 @@ class TurnipFCMService : FirebaseMessagingService() {
                 .submit()
 
             val bitmap = futureTarget.get()
-
             val size = Math.max(bitmap.width, bitmap.height)
             val resizedBitmap = Bitmap.createScaledBitmap(bitmap, size, size, true);
             val roundedBitmapDrawable: RoundedBitmapDrawable =
@@ -261,20 +258,20 @@ class TurnipFCMService : FirebaseMessagingService() {
                 .setContentIntent(intent)
                 .setContentTitle("display name")
 
-        val summaryNotification = NotificationCompat.Builder(this, CHANNEL_ID)
-//            .setContentTitle(title)
-            // Set content text to support devices running API level < 24.
-//            .setContentText("content: $description")
-            .setLargeIcon(profileImageBitmap)
-            .setSmallIcon(R.drawable.ic_turnip_small)
-            .setStyle(
-                NotificationCompat.InboxStyle()
-//                    .addLine(title)
-//                    .setSummaryText("")
-            )
-            .setGroup(groupID)
-            .setGroupSummary(true)
-            .build()
+//        val summaryNotification = NotificationCompat.Builder(this, CHANNEL_ID)
+////            .setContentTitle(title)
+//            // Set content text to support devices running API level < 24.
+////            .setContentText("content: $description")
+//            .setLargeIcon(profileImageBitmap)
+//            .setSmallIcon(R.drawable.ic_turnip_small)
+//            .setStyle(
+//                NotificationCompat.InboxStyle()
+////                    .addLine(title)
+////                    .setSummaryText("")
+//            )
+//            .setGroup(groupID)
+//            .setGroupSummary(true)
+//            .build()
 
 
         val chatMessageStyle: MessagingStyle = MessagingStyle(person)
@@ -300,7 +297,7 @@ class TurnipFCMService : FirebaseMessagingService() {
 
         NotificationManagerCompat.from(this).apply {
             notify(notificationId, notificationBuilder.build())
-            notify(groupID.hashCode(), summaryNotification)
+//            notify(groupID.hashCode(), summaryNotification)
         }
 
         textMessage = null

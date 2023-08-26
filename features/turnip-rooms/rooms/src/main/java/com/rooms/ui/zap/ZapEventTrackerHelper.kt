@@ -260,6 +260,7 @@ class ZapEventTrackerHelper(context: Context?) {
         }
         addPropertyValues("reaction_count", zapDetails.reactions?.count?.toString() ?: "")
         addPropertyValues("zapback_count", zapDetails.zapBackCount?.toString() ?: "")
+        addPropertyValues("subtext",zapDetails.subText ?: "")
     }
 
     private fun addChainPositionToProperties(feedType: String,xPosition: Int, chainLength: Int) {
@@ -373,10 +374,10 @@ class ZapEventTrackerHelper(context: Context?) {
         addPropertyValues("my_profile_follow_state",my_profile_follow_state)
 
         mContext?.let {
-            AnalyticsApiImpl.trackOnFirebase(mContext, if (isFollow) Analytics.TRACK_CLICK_FOLLOW else Analytics.TRACK_CLICK_UNFOLLOW, firebaseTrackerProperties)
+            AnalyticsApiImpl.trackOnFirebase(mContext, if (isFollow) Analytics.TRACK_FOLLOW else Analytics.TRACK_UNFOLLOW, firebaseTrackerProperties)
         }
         if (isZapsEnabled()) {
-            AnalyticsApiImpl.trackOnMixpanel(if (isFollow) Analytics.TRACK_CLICK_FOLLOW else Analytics.TRACK_CLICK_UNFOLLOW, mixPanelTrackerProperties)
+            AnalyticsApiImpl.trackOnMixpanel(if (isFollow) Analytics.TRACK_FOLLOW else Analytics.TRACK_UNFOLLOW, mixPanelTrackerProperties)
         }
     }
 

@@ -60,7 +60,7 @@ class ClubMembersFragment : BaseNavFragment() {
 
                 ClubMembersAdapter.ClubMemberEventListener{
                 override fun onItemClicked(user: FollowMember) {
-                    findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to user._id,"referrerPageType" to "club_member_page","referrerZapId" to null))
+                    findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to user._id,"referrerPageType" to "club_member_page","referrerZapId" to ""))
                 }
             }
         )

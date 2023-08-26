@@ -424,12 +424,10 @@ class UploadZapWorker(
         ).handleResponse(context)
         if (zapBackResponse is PostZapBackResponse) {
             val zapBackDetails = zapBackResponse.data as ZapBackDetails
-
+            zapId = zapBackDetails._id
             startTimestamp?.let {
                 zapEventTrackerHelper?.trackPostNewZap(zapId ?: "", it, parentZapId,coverId,coverType,attributes,sourceCtaSubType, zapBackDetails.analytics)
             }
-
-            zapId = zapBackDetails._id
             postUploadStatus(FETCH_URL_WEIGHTAGE)
             return Result.success()
         } else {

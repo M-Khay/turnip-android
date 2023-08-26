@@ -96,7 +96,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
             object : OnNotificationClickListener {
                 override fun openProfile(id: String, anonymous: Boolean?) {
                     if (anonymous != true) {
-                        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to id, "referrerPageType" to "all_follow_requests_page","referrerZapId" to null))
+                        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to id, "referrerPageType" to "all_follow_requests_page","referrerZapId" to ""))
                     }
                 }
 

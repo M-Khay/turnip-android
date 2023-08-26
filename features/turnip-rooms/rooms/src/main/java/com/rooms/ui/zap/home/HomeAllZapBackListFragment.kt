@@ -417,7 +417,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
 
     private fun openProfile(data: String) {
         findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to data,
-            "referrerPageType" to ZapContainerFragment.Companion.ZapFeedType.NOTIFICATIONS.feedType,"referrerZapId" to null))
+            "referrerPageType" to ZapContainerFragment.Companion.ZapFeedType.NOTIFICATIONS.feedType,"referrerZapId" to ""))
     }
 
 

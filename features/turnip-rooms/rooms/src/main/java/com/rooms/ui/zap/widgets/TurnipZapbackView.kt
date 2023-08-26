@@ -439,23 +439,17 @@ class TurnipZapbackView @JvmOverloads constructor(
         } else {
 
             binding.feedRank = positionInView
-            if (zapBackDetails?.parentZapDetails == null) {
+
+            getCurrentlyFocusedZapOnCorousal()?.let {
                 ZapEventTrackerHelper(context).trackClickAddZapReaction(
-                    zapBackDetails!!,
-                    feedType,
-                    positionInView,
-                    binding.zapBackViewPager.currentItem,
-                    pagerAdapter?.count ?: 1
-                )
-            } else {
-                ZapEventTrackerHelper(context).trackClickAddZapReaction(
-                    zapBackDetails!!,
+                    it,
                     feedType,
                     positionInView,
                     binding.zapBackViewPager.currentItem,
                     pagerAdapter?.count ?: 1
                 )
             }
+
             val allReactions =
                 ZapReactionUtil.getZapReactionsList(reactionList, context)
             val zapReactions = ZapReactions()

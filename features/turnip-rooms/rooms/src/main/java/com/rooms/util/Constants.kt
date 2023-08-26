@@ -109,6 +109,8 @@ object Analytics {
     const val TRACK_CLICK_ZAP_CTA = "click_cta"
     const val TRACK_CLICK_FOLLOW = "click_follow"
     const val TRACK_CLICK_UNFOLLOW = "click_unfollow"
+    const val TRACK_FOLLOW = "follow"
+    const val TRACK_UNFOLLOW = "unfollow"
     const val TRACK_CLICK_FOLLOW_CONFIRM = "confirm_follow_request"
     const val TRACK_CLICK_FOLLOW_REJECT = "reject_follow_request"
     const val TRACK_VIEW_ONBOARDING_BESTIE_PAGE = "view_onboarding_bestie_page"

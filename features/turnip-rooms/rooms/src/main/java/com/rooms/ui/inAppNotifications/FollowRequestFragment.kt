@@ -59,7 +59,7 @@ class FollowRequestFragment : BaseNavFragment() {
                 override fun openProfile(id: String, anonymous: Boolean?) {
                     if (anonymous != true) {
                         findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to id,
-                            "referrerPageType" to ZapContainerFragment.Companion.ZapFeedType.NOTIFICATIONS.feedType,"referrerZapId" to null))
+                            "referrerPageType" to ZapContainerFragment.Companion.ZapFeedType.NOTIFICATIONS.feedType,"referrerZapId" to ""))
                     }
                 }
 

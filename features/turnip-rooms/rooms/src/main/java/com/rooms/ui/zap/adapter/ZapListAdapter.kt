@@ -43,7 +43,8 @@ class ZapListAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
         val inflater = LayoutInflater.from(parent.context)
         val viewHolderOriginal: BaseViewHolder = ZapViewHolderFactory.createViewHolder(
-            inflater, parent, ZapType.from(viewType), reactionList, feedType)
+            inflater, parent, ZapType.from(viewType), reactionList, feedType
+        )
         val views = viewHolderOriginal.clickableViewMap
         if (viewHolderOriginal is TurnipZapBackViewHolder) {
 
@@ -403,18 +404,21 @@ class ZapListAdapter(
         val isPresent = this.zapList.findLast { it.type == ZapType.SUGGESTED_PROFILE.type }
         // only add recommended profile list to the Zap list if,
         // its not already present and feedType is friends
-        if (isPresent == null && profileList.isNotEmpty() && feedType == ZapContainerFragment.Companion.ZapFeedType.HOME.feedType) {
+        if (isPresent == null && this.zapList.size > 0 && profileList.isNotEmpty() && feedType == ZapContainerFragment.Companion.ZapFeedType.HOME.feedType) {
             val recommendedProfileList = RecommendedProfileList()
             recommendedProfileList.profileList = profileList
             recommendedProfileList._id = ""
             recommendedProfileList.type = ZapType.SUGGESTED_PROFILE.type
             indexes?.forEach { index ->
-                this.zapList.add(index-1, recommendedProfileList)
-                notifyItemInserted(index)
+                // just a check if in case total size of list is 4 but RemoteConfig
+                // tells to add recommended profile at position 6 then we should not do it otherwise app will crash.
+                if (this.zapList.size > index - 1) {
+                    this.zapList.add(index - 1, recommendedProfileList)
+                    notifyItemInserted(index)
+                }
             }
             return true
         }
-
         return false
     }
 
@@ -449,8 +453,8 @@ class ZapListAdapter(
     fun updateRecommendedProfileOnProfileList(profileList: List<Profile>) {
 //        val recommendedProfileList =
 //            this.zapList.find { it.type == ZapType.SUGGESTED_PROFILE.type }
-        this.zapList.forEachIndexed {index, baseFeedObject ->
-            if(baseFeedObject.type ==ZapType.SUGGESTED_PROFILE.type){
+        this.zapList.forEachIndexed { index, baseFeedObject ->
+            if (baseFeedObject.type == ZapType.SUGGESTED_PROFILE.type) {
                 (baseFeedObject as RecommendedProfileList).profileList = profileList
                 notifyItemChanged(
                     index,

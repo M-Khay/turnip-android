@@ -5,6 +5,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.MutableLiveData
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import gg.turnip.auth.helper.Util
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.utils.Config
@@ -44,6 +45,7 @@ class StatefulResponseHandlerWithLiveEvent<out T >(private val taskStatefulResul
                              errorResponse.errors[0].title + " - " + errorResponse.errors[0].detail,
                              context
                          )
+                         Util.launchOnboarding(context)
                      } catch (e: Exception) {
                          e.printStackTrace()
                      }

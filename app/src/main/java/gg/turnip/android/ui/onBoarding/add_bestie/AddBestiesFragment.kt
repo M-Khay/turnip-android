@@ -88,7 +88,7 @@ class AddBestiesFragment : Fragment() {
     private fun wireListener() {
         binding?.startZappingButton?.clickWithDebounce {
             val addBestiesRequest = AddBestiesRequest(finalBestiesList)
-            addBestiesViewModel.addBesties(addBestiesRequest, requireContext())
+            addBestiesViewModel.addBesties(addBestiesRequest, requireActivity())
         }
         binding?.searchTextView?.textChanges()?.debounce(400)
             ?.onEach {

@@ -156,7 +156,7 @@ class AddGraduationInfoFragment : Fragment() {
                 )
             } else// onboard a new user
             {
-                userOnboardingViewModel.onboardUser(requireContext())
+                userOnboardingViewModel.onboardUser(requireActivity())
             }
 
             OnboardingUtils.saveUserAddedGraduationInfo(

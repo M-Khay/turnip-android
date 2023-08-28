@@ -57,7 +57,7 @@ class AddProfilePictureFragment : Fragment() {
             selectedImage = firstImage
             ImageUtil.getRequestBodyForUpload(requireContext(), selectedImage?.uri, "profilePic")
                 ?.let {
-                    userOnboardingViewModel.getProfileImageUploadUrl(requireContext(), it)
+                    userOnboardingViewModel.getProfileImageUploadUrl(requireActivity(), it)
                     showImageUploadingView()
                 }
         }

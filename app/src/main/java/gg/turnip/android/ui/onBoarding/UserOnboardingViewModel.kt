@@ -1,5 +1,6 @@
 package gg.turnip.android.ui.onBoarding
 
+import android.app.Activity
 import android.app.Application
 import android.content.Context
 import androidx.lifecycle.AndroidViewModel
@@ -126,7 +127,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun onboardUser(context: Context) {
+    fun onboardUser(context: Activity) {
 
         val onboardUserRequest = OnboardUserRequest(
             enteredProfileName,
@@ -143,7 +144,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun checkUserHandleAvailability(context: Context, userNameToCheck: String) {
+    fun checkUserHandleAvailability(context: Activity, userNameToCheck: String) {
         val trimmedUserNameToCheck = getTrimmedUserName(userNameToCheck)
         job?.cancel()
         job = scope.launch(ApiConstant.context) {
@@ -153,7 +154,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun getProfileImageUploadUrl(context: Context, uploadUrlRequest: GetOverlayUrlRequestBody) {
+    fun getProfileImageUploadUrl(context: Activity, uploadUrlRequest: GetOverlayUrlRequestBody) {
         scope.launch(ApiConstant.context) {
             try {
                 val result = StatefulResponseHandler(_uploadImageUrl) {
@@ -167,7 +168,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun getInstituteList(context: Context, searchText: String) {
+    fun getInstituteList(context: Activity, searchText: String) {
         scope.launch(ApiConstant.context) {
             StatefulResponseHandler(_instituteListResponse) {
                 repository.getInstituteList(searchText)

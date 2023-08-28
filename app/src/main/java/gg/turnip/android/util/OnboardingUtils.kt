@@ -43,7 +43,7 @@ object OnboardingUtils {
         Prefs.putBoolean(Constants.HAS_VERIFIED_PHONE_NUMBER, true)
     }
 
-    fun hasVerifiedPhoneNumber() =
+    fun hasVerifiedPhoneNumber() = AuthUtils.isUserLoggedIn() &&
         Prefs.getBoolean(Constants.HAS_VERIFIED_PHONE_NUMBER, false)
 
 

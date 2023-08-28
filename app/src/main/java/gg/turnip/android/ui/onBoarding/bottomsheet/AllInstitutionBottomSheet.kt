@@ -64,7 +64,7 @@ class AllInstitutionBottomSheet(val institutionSelectListener: InstitutionSelect
         setupView()
         wireObserver()
         wireListener()
-        userOnboardingViewModel.getInstituteList(requireContext(), "")
+        userOnboardingViewModel.getInstituteList(requireActivity(), "")
     }
 
     private fun wireListener() {
@@ -75,7 +75,7 @@ class AllInstitutionBottomSheet(val institutionSelectListener: InstitutionSelect
             .onEach { searchText ->
                 if (searchText.isNullOrBlank().not()) {
                     userOnboardingViewModel.getInstituteList(
-                        requireContext(),
+                        requireActivity(),
                         searchText.toString()
                     )
                 }

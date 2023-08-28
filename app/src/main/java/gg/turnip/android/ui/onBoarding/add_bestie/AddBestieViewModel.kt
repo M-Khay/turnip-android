@@ -1,5 +1,6 @@
 package gg.turnip.android.ui.onBoarding.add_bestie
 
+import android.app.Activity
 import android.app.Application
 import android.content.Context
 import androidx.lifecycle.AndroidViewModel
@@ -29,7 +30,7 @@ class AddBestieViewModel (val app: Application) : AndroidViewModel(app) {
 
     private val repository = ApiClient(app)
 
-    fun addBesties(addBestieRequest:AddBestiesRequest,context: Context) {
+    fun addBesties(addBestieRequest:AddBestiesRequest,context: Activity) {
         scope.launch(ApiConstant.context) {
             StatefulResponseHandler(_addBestieResponse) {
                 repository.addBesties(addBestieRequest)

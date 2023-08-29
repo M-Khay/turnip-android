@@ -304,7 +304,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         setupViews()
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
         if (adapter != null && zapList != null && zapList!!.size > adapter!!.zapList.size) {
-            adapter!!.setFreshZapList(zapList!!)
+            adapter!!.setFreshZapList(getZapsList())
         }
         logFeedViewEvent()
     }
@@ -537,8 +537,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
 
-    private fun getZapsList(): MutableList<ZapChainObject> {
-        val newList = mutableListOf<ZapChainObject>()
+    private fun getZapsList(): MutableList<BaseFeedObject> {
+        val newList = mutableListOf<BaseFeedObject>()
         zapList?.forEach{
             newList.add(ZapChainObject(it))
         }

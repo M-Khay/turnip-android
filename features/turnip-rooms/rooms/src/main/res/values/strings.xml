@@ -126,6 +126,8 @@
     <string name="club_name">Profile Name</string>
     <string name="club_cover">Profile Cover</string>
     <string name="room_cover">Room Cover</string>
+    <string name="people_you_may_know">People you may know</string>
+    <string name="see_all_text">See All</string>
     <string name="posted_a_zap_text">zapped</string>
     <string name="zapping_this_text"> %d  zapping</string>
     <string name="club_cover_subtitle">Dimensions: 1080x360px | Size: 5mb max </string>

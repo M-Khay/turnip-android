@@ -3,6 +3,7 @@ package com.example.turnip_media_creator.network
 import android.content.Context
 import androidx.lifecycle.MutableLiveData
 import com.google.gson.Gson
+import gg.turnip.auth.helper.Util
 import gg.turnip.auth.util.AuthUtils
 import retrofit2.Response
 
@@ -30,6 +31,7 @@ class StatefulResponseHandlerWithLiveEvent<out T >(private val taskStatefulResul
                      try {
                          AuthUtils.clearAccessToken()
                          taskStatefulResult.postValue(Failed(null, "error 401", false))
+                         Util.launchOnboarding(context)
                      } catch (e: Exception) {
                          e.printStackTrace()
                      }

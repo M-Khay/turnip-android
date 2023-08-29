@@ -1,18 +1,23 @@
 package com.example.turnip_media_creator.util
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.Canvas
-import android.graphics.Paint
+import android.graphics.*
 import android.media.ExifInterface
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import androidx.annotation.FloatRange
+import androidx.annotation.RequiresApi
 import com.bumptech.glide.load.resource.bitmap.TransformationUtils
 import com.example.turnip_media_creator.R
+import com.vansuita.gaussianblur.GaussianBlur
 import java.io.*
 import java.lang.Long
+import kotlin.Exception
+import kotlin.Float
+import kotlin.Int
+import kotlin.Throws
+
 
 object MediaUtil {
     /**
@@ -104,7 +109,7 @@ object MediaUtil {
      * @return The resulted Bitmap after manipulation
      */
     @Throws(IOException::class)
-     fun rotateImageIfRequired(context: Context, img: Bitmap, selectedImage: Uri): Bitmap? {
+    fun rotateImageIfRequired(context: Context, img: Bitmap, selectedImage: Uri): Bitmap? {
         val input = context.contentResolver.openInputStream(selectedImage)
         val ei: ExifInterface
         if (Build.VERSION.SDK_INT > 23) ei = ExifInterface(input!!) else ei =
@@ -136,7 +141,7 @@ object MediaUtil {
                     Long.toHexString(System.currentTimeMillis()) + ".jpeg"
         )
 
-        if(!file.parentFile.exists()){
+        if (!file.parentFile.exists()) {
             file.parentFile.mkdirs()
         }
 //        val file =
@@ -158,13 +163,20 @@ object MediaUtil {
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.M)
     fun scaleImageWhilePreservingAspectRatio(
-        imageToScale: Bitmap?, destinationWidth: Int,
+        imageToScaleInput: Bitmap?, destinationWidth: Int,
         destinationHeight: Int,
         context: Context
     ): Bitmap? {
-        var imageToScale = imageToScale
+        var imageToScale = imageToScaleInput
         return if (destinationHeight > 0 && destinationWidth > 0 && imageToScale != null) {
+            var backgroundImageBitmap = Bitmap.createScaledBitmap(imageToScale, destinationWidth, destinationHeight, true)
+//            val tempBlurredImage = getBlurredBitmapWithColorEffect(backgroundImageBitmap, context)
+            val backgroundBlurredImageBitmap =
+                Bitmap.createScaledBitmap(getBlurredBitmapWithColorEffect(backgroundImageBitmap, context), destinationWidth, destinationHeight, true)
+
+
             val width = imageToScale.width
             val height = imageToScale.height
             val widthRatio = destinationWidth.toFloat() / width.toFloat()
@@ -182,11 +194,21 @@ object MediaUtil {
                 Bitmap.createBitmap(destinationWidth, destinationHeight, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(scaledImage)
 
-            val paint = Paint()
-            paint.color = context.resources.getColor(R.color.black)
+            val paint = Paint();
+//            val filter: ColorFilter = LightingColorFilter(context.getColor(R.color.grey_med_opacity_20), 0)
+//            paint.setColorFilter(filter);
+
+//            paint.maskFilter = BlurMaskFilter(
+//                2000f /* shadowRadius */,
+//                BlurMaskFilter.Blur.SOLID
+//            )
             paint.style = Paint.Style.FILL
+            canvas.drawBitmap(backgroundBlurredImageBitmap, 0f, 0f, paint)
+
+            paint.color = context.resources.getColor(R.color.turnipBlackOpacity30)
             canvas.drawRect(0f, 0f, canvas.width.toFloat(), canvas.height.toFloat(), paint)
 
+            // <--- till here
             //Calculate the ratios and decide which part will have empty areas (width or height)
             val ratioBitmap = finalWidth.toFloat() / finalHeight.toFloat()
             val destinationRatio = destinationWidth.toFloat() / destinationHeight.toFloat()
@@ -199,5 +221,12 @@ object MediaUtil {
         } else {
             imageToScale
         }
+    }
+
+
+    private fun getBlurredBitmapWithColorEffect(bitmap: Bitmap, context: Context): Bitmap {
+        var blurredBitmap: Bitmap  = GaussianBlur.with(context).size(100f).radius(25).render(bitmap)
+        return blurredBitmap
+
     }
 }

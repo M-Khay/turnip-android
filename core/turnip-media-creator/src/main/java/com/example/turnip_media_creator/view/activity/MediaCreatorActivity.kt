@@ -172,7 +172,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
         val settings = PhotoEditorSettingsList(true)
             .configure<UiConfigText> {
-
                 it.setFontList(getFonts())
             }.configure<PhotoEditorSaveSettings> {
                 it.setOutputToGallery(Environment.DIRECTORY_PICTURES)

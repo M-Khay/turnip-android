@@ -50,7 +50,7 @@ class TurnipParentZapView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyle: Int = gg.turnip.chat.ui.R.attr.sb_message_user_style
-) : TurnipZapBaseView(context, attrs, defStyle) {
+) : TurnipBaseZapView(context, attrs, defStyle) {
 
     private val binding: TurnipParentZapViewBinding
     var parentZapDetails: ParentZapDetails? = null
@@ -314,12 +314,13 @@ class TurnipParentZapView @JvmOverloads constructor(
 
     }
 
-    fun showUndoRemovingRecommendZapView(rootView: TurnipZapBaseView, zapDetails: ZapDetails) {
+    fun showUndoRemovingRecommendZapView( zapDetails: ZapDetails) {
         if(rootView is TurnipParentZapView) {
             if (zapDetails.showUndoRemovingRecommendedZapView) {
-                rootView.recommendLessZapContainer.visibility = View.VISIBLE
+                binding.recommendLessZapContainer.visibility = View.VISIBLE
             } else {
-                rootView.recommendLessZapContainer.visibility = View.GONE
+                binding.recommendLessZapContainer.visibility = View.GONE
+
             }
 
         }

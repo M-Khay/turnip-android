@@ -1,27 +1,30 @@
 package com.rooms.ui.zap.home
 
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.example.tunrip_mqtt.TurnipMqttAPI
 import com.example.tunrip_mqtt.data.NewZapInfo
-import com.example.tunrip_mqtt.data.ReactionsDataReceived
 import com.google.gson.Gson
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.clubdetail.FollowState
+import com.rooms.network.data.zap.Profile
+import com.rooms.network.data.zap.RecommendedProfileListResponse
 import com.rooms.network.data.zap.ZapListForHome
+import com.rooms.network.data.zap.feed.RecommendedProfileIndexes
 import com.rooms.network.remote.ApiClient
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
-import com.rooms.ui.room.details.RoomAudioLobbyViewModel
+import com.rooms.util.RECOMMENDED_PROFILE_FEED_INDEXES
+import com.rooms.util.RoomRemoteConfigHelper
 import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import okhttp3.ResponseBody
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken
 import org.eclipse.paho.client.mqttv3.MqttCallback
@@ -49,6 +52,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
     val deleteZapResponse: LiveData<StatefulResult<ResponseBody>> get() = _deleteZapResponse
 
     private var fetchedZapListSize: Int = 0
+    private var recommendationProfileListIndex: List<Int>? = null
     private var fetchedZapToken: String? = null
     private var fetchedZapFeedId: String? = null
 
@@ -57,6 +61,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
         get() = _joinClubDetails
 
     val newZapsInfo: MutableLiveData<MutableList<NewZapInfo>> = MutableLiveData()
+
 
     fun getFreshZapList(feedType: ZapFeedType) {
         when (feedType) {
@@ -79,46 +84,60 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
                 }
             }
         }
+
+
     }
 
 
     fun getMoreZapsForExistingZapList(feedType: ZapFeedType) {
-            when (feedType) {
-                ZapFeedType.HOME -> {
-                    scope.launch {
-                        StatefulResponseHandlerWithLiveEvent(_nextPageZapList) {
-                            repository.getAllZapsForHome(10, fetchedZapToken ?: "")
-                        }.handleResponse(
-                            context
-                        )
-                    }
-                }
-                ZapFeedType.EXPLORE -> {
-                    scope.launch {
-                        StatefulResponseHandlerWithLiveEvent(_nextPageZapList) {
-                            repository.getAllZapsForExplore(
-                                10,
-                                fetchedZapFeedId ?: "",
-                                fetchedZapToken ?: ""
-                            )
-                        }.handleResponse(
-                            context
-                        )
-                    }
+        when (feedType) {
+            ZapFeedType.HOME -> {
+                scope.launch {
+                    StatefulResponseHandlerWithLiveEvent(_nextPageZapList) {
+                        repository.getAllZapsForHome(10, fetchedZapToken ?: "")
+                    }.handleResponse(
+                        context
+                    )
                 }
             }
+            ZapFeedType.EXPLORE -> {
+                scope.launch {
+                    StatefulResponseHandlerWithLiveEvent(_nextPageZapList) {
+                        repository.getAllZapsForExplore(
+                            10,
+                            fetchedZapFeedId ?: "",
+                            fetchedZapToken ?: ""
+                        )
+                    }.handleResponse(
+                        context
+                    )
+                }
+            }
+        }
     }
 
     fun setFetchedZapListMeta(
         fetchedZapListSize: Int,
         fetchedZapToken: String?,
-        fetchedZapFeedId: String?
+        fetchedZapFeedId: String?,
     ) {
         this.fetchedZapListSize += fetchedZapListSize
         this.fetchedZapToken = fetchedZapToken
         this.fetchedZapFeedId = fetchedZapFeedId
 
     }
+
+    fun setRecommendationProfileListIndexes(){
+        val indexes =  RoomRemoteConfigHelper.getString(RECOMMENDED_PROFILE_FEED_INDEXES)
+       val recommendedProfileIndexes =  Gson().fromJson(indexes,RecommendedProfileIndexes::class.java)
+        this.recommendationProfileListIndex = recommendedProfileIndexes.positions
+    }
+
+
+
+
+
+
 
     fun joinInvitedClub(inviteCode: String) {
         scope.launch(ApiConstant.context) {
@@ -131,9 +150,9 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
     }
 
 
-
     fun getLastFetchedZapListSize() = fetchedZapListSize
     fun getLastFetchedZapToken() = fetchedZapToken
+    fun getRecommendationProfileListIndex() = recommendationProfileListIndex
 
     fun deleteZap(zapId: String) {
         scope.launch {
@@ -145,7 +164,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
         }
     }
 
-    private val newZapCallback : MqttCallback = object : MqttCallback {
+    private val newZapCallback: MqttCallback = object : MqttCallback {
         override fun connectionLost(cause: Throwable?) {
             Log.d(TAG, "connectionLost: mqtt $cause")
         }
@@ -155,11 +174,11 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
             try {
                 val messageData = message.toString()
                 val data = Gson().fromJson(messageData, NewZapInfo::class.java)
-                val currentNewZaps : MutableList<NewZapInfo> = newZapsInfo.value ?: mutableListOf()
+                val currentNewZaps: MutableList<NewZapInfo> = newZapsInfo.value ?: mutableListOf()
                 currentNewZaps.add(data)
                 newZapsInfo.postValue(currentNewZaps)
                 Log.d(TAG, "messageArrived: $data")
-            } catch (e : Exception) {
+            } catch (e: Exception) {
                 Log.e(TAG, "messageArrived: ", e)
             }
         }
@@ -171,11 +190,13 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
     }
 
     fun subscribeForNewZapsMqtt() {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)?.subscribeForNewZaps(AuthPrefsUtil.getPrimaryClubId(),newZapCallback)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)
+            ?.subscribeForNewZaps(AuthPrefsUtil.getPrimaryClubId(), newZapCallback)
     }
 
     fun unSubscribeForNewZapsMqtt() {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)?.unSubscribeForNewZaps(AuthPrefsUtil.getPrimaryClubId())
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)
+            ?.unSubscribeForNewZaps(AuthPrefsUtil.getPrimaryClubId())
     }
 
     companion object {

@@ -48,7 +48,8 @@ class TurnipParentZapViewHolder(
 
     var positionInView = 0
 
-    override fun bind(data: List<ZapDetails>, position: Int) {
+    override fun bind(data: BaseFeedObject, position: Int) {
+
         positionInView = position
         binding.setVariable(BR.zapDetails, data)
     }

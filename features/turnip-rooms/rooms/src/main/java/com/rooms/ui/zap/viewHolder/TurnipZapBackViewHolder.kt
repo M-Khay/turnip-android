@@ -13,7 +13,7 @@ import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
 import com.rooms.ui.zap.adapter.OnZapScrollListener
 import com.rooms.ui.zap.adapter.ZapViewClickableIdentifiers
-import com.rooms.ui.zap.widgets.TurnipZapbackView
+import com.rooms.ui.zap.widgets.TurnipZapbackZapView
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
@@ -32,7 +32,7 @@ class TurnipZapBackViewHolder(
     private var lastSelectedItem: Int = 0
     private val emojiReactionListView: ZapEmojiReactionListView?
     val binding: ViewDataBinding = viewDataBinding
-    val rootView: TurnipZapbackView = binding.root as TurnipZapbackView
+    val rootView: TurnipZapbackZapView = binding.root as TurnipZapbackZapView
     private var zapBackDetails: List<ZapDetails>? = null
 
     private var pageChangeClickListener: OnZapScrollListener<ZapDetails>? = null
@@ -54,7 +54,7 @@ class TurnipZapBackViewHolder(
 
     var positionInView = 0
 
-    override fun bind(data: List<ZapDetails>, position: Int) {
+    override fun bind(data: BaseFeedObject, position: Int) {
         binding.setVariable(BR.zapDetails, data)
         this.zapBackDetails = data
         positionInView = position

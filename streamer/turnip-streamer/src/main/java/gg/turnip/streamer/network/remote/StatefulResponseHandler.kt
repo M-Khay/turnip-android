@@ -6,6 +6,8 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.MutableLiveData
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import gg.turnip.auth.helper.Util
+import gg.turnip.auth.helper.Util.launchOnboarding
 import gg.turnip.streamer.network.processor.ResponseProcessor
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
@@ -45,6 +47,7 @@ class StatefulResponseHandler<out T>(
                             errorResponse.errors[0].title + " - " + errorResponse.errors[0].detail,
                             context
                         )
+                        launchOnboarding(context)
                     } catch (e: Exception) {
                         e.printStackTrace()
                     }
@@ -138,6 +141,7 @@ class StatefulResponseHandler<out T>(
                         ),
                         activity
                     )
+                    launchOnboarding(activity)
                 } catch (e: Exception) {
                     taskStatefulResult.postValue(Failed(e, null, false))
                     e.printStackTrace()

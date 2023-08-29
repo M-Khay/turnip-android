@@ -4,15 +4,13 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Point
 import android.util.AttributeSet
-import android.util.Log
 import android.view.MotionEvent
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import androidx.cardview.widget.CardView
 import androidx.core.view.ViewCompat
 import androidx.fragment.app.Fragment
 import androidx.viewpager.widget.ViewPager
-import com.rooms.ui.zap.widgets.TurnipZapbackView
+import com.rooms.ui.zap.widgets.TurnipZapbackZapView
 import com.rooms.util.CarousalUtils
 
 class CarouselPagerContainer : FrameLayout, ViewPager.OnPageChangeListener {
@@ -158,7 +156,7 @@ class CarouselPagerContainer : FrameLayout, ViewPager.OnPageChangeListener {
                 if (loopCounter < mPager.adapter?.count!!) {
 //                    val `object`: Any = mPager.adapter!!.instantiateItem(mPager, loopCounter)
                     val `object`: Any =
-                        (mPager.adapter!! as TurnipZapbackView.MyFragmentPagerAdapter).getItemAt(
+                        (mPager.adapter!! as TurnipZapbackZapView.MyFragmentPagerAdapter).getItemAt(
                             mPager,
                             loopCounter
                         )
@@ -184,7 +182,7 @@ class CarouselPagerContainer : FrameLayout, ViewPager.OnPageChangeListener {
                             view.elevation = (loopCounter + 1) * -8.0f
                         }
                         val `object`: Any =
-                            (mPager.adapter!! as TurnipZapbackView.MyFragmentPagerAdapter).getItemAt(
+                            (mPager.adapter!! as TurnipZapbackZapView.MyFragmentPagerAdapter).getItemAt(
                                 mPager,
                                 loopCounter
                             )

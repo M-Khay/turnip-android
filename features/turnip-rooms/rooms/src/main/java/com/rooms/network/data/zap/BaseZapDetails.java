@@ -15,7 +15,6 @@ public class BaseZapDetails {
     public String contentType;
     public String userProfilePic;
     public String userUsername;
-    public String type;
 
     @Nullable
     public Boolean anonymous;

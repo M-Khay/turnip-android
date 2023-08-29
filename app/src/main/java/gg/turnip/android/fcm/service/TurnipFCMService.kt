@@ -91,7 +91,6 @@ class TurnipFCMService : FirebaseMessagingService() {
     private fun sendNotification(message: RemoteMessage) {
         try {
             runBlocking {
-                Log.d(TAG, "sendNotification Start for $this@TurnipFCMService")
                 var primaryImageDownload: Deferred<Bitmap?>? = null
                 var profileImageDownload: Deferred<Bitmap?>? = null
                 val profileThumbnailUrl = message.data["profileThumbnailUrl"]
@@ -117,7 +116,6 @@ class TurnipFCMService : FirebaseMessagingService() {
                 primaryImageDownload = null
                 profileImageDownload = null
                 showNotificationResult.await()
-                Log.d(TAG, "sendNotification End")
             }
         } catch (e: Exception) {
             Log.e(TAG, "sendNotification: ${e.localizedMessage}", e)
@@ -133,7 +131,6 @@ class TurnipFCMService : FirebaseMessagingService() {
                 .submit()
 
             val bitmap = futureTarget.get()
-
             val size = Math.max(bitmap.width, bitmap.height)
             val resizedBitmap = Bitmap.createScaledBitmap(bitmap, size, size, true);
             val roundedBitmapDrawable: RoundedBitmapDrawable =

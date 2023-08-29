@@ -2,16 +2,21 @@
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:bind="http://schemas.android.com/tools">
 
-    <com.rooms.ui.zap.widgets.TurnipZapbackView
+    <com.rooms.ui.zap.widgets.TurnipZapbackZapView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
         android:id="@+id/turnipZapView"
         bind:zapDetails="@{zapDetails}"/>
 
     <data>
+
+        <import type="java.util.List" />
+
         <variable
             name="zapDetails"
-            type="com.rooms.network.data.zap.ZapDetails" />
+            type="List&lt;com.rooms.network.data.zap.ZapDetails>" />
     </data>
 
 </layout>

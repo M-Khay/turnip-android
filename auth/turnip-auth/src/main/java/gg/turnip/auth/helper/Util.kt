@@ -40,5 +40,16 @@ object Util {
         Toast.makeText(context, message, Toast.LENGTH_LONG).show()
     }
 
+    private fun getIntentForOnboarding(context: Context): Intent {
+        return Intent(context, Class.forName("gg.turnip.android.ui.onBoarding.UserOnBoardingActivity")).apply {
+            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+        }
+    }
+
+    public fun launchOnboarding(context: Context) {
+        context.startActivity(getIntentForOnboarding(context))
+    }
+
+
 }
 

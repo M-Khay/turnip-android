@@ -4,10 +4,7 @@ import android.view.View
 import androidx.databinding.ViewDataBinding
 import androidx.databinding.library.baseAdapters.BR
 import com.rooms.database.zapReaction.ZapReactionItem
-import com.rooms.network.data.zap.LinkStickerSprites
-import com.rooms.network.data.zap.TaggingStickerSprites
-import com.rooms.network.data.zap.ZapDetails
-import com.rooms.network.data.zap.ZapReactions
+import com.rooms.network.data.zap.*
 import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
 import com.rooms.ui.zap.widgets.TurnipGrandParentZapView
 import com.rooms.ui.zap.adapter.ZapViewClickableIdentifiers
@@ -32,7 +29,7 @@ class GrandParentZapViewHolder(
     }
 
 
-    override fun bind(data: ZapDetails, position: Int) {
+    override fun bind(data: BaseFeedObject, position: Int) {
         binding.setVariable(BR.zapDetails, data)
     }
 
@@ -62,12 +59,12 @@ class GrandParentZapViewHolder(
     ) {
     }
 
-    override fun updateReactionList(zapDetails: ZapDetails) {
-        // do nothing
+    override fun updateReactionList(zapDetails: List<ZapDetails>) {
+        TODO("Not yet implemented")
     }
 
-    override fun showUndoRemovingRecommendedZapView(zapDetails: ZapDetails) {
-        // do nothing
+    override fun showUndoRemovingRecommendedZapView(zapDetails: List<ZapDetails>) {
+        TODO("Not yet implemented")
     }
 
     override fun closeAllOpenFloatingViews() {

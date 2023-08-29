@@ -15,6 +15,7 @@ import gg.turnip.analytics.Property
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.Constants.FEATURE_ZAPS
 import gg.turnip.auth.util.Prefs
+import gg.turnip.streamer.utils.Log
 import org.json.JSONObject
 import kotlin.math.roundToInt
 
@@ -23,6 +24,9 @@ class ZapEventTrackerHelper(context: Context?) {
     val firebaseTrackerProperties = mutableListOf<Property>()
     val mixPanelTrackerProperties = JSONObject()
 
+    companion object{
+        val TAG = ZapEventTrackerHelper.javaClass.name
+    }
     init {
         mContext = context
         firebaseTrackerProperties.add(Property("profile", AuthPrefsUtil.getPrimaryClubId()))
@@ -84,6 +88,7 @@ class ZapEventTrackerHelper(context: Context?) {
         xPosition : Int,
         chainLength: Int
     ) {
+        Log.d(TAG,"Track view_zap event ")
         val eventName = Analytics.TRACK_ZAP_VIEW
         addZapDetailsToProperties(feedType, currentPosition, zap)
         addChainPositionToProperties(feedType,xPosition,chainLength)
@@ -429,7 +434,8 @@ class ZapEventTrackerHelper(context: Context?) {
         startTime: Long?,
         referrer_zap_id: String?,
         referrer_page_type: String?,
-        analytics: JsonObject?
+        analytics: JsonObject?,
+        whose_profile : String
     ) {
         if (isZapsEnabled()) {
             addTimeElapsedProperty(startTime)
@@ -439,6 +445,7 @@ class ZapEventTrackerHelper(context: Context?) {
             referrer_zap_id?.let {
                 addPropertyValues("referrer_zap_id",it)
             }
+            addPropertyValues("whose_profile",whose_profile)
             analytics?.let {
                 addAnalyticsProperties(it)
             }

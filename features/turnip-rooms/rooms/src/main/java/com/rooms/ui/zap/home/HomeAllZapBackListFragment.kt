@@ -19,6 +19,7 @@ import com.example.turnip_media_creator.data.ProfileSource
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.data.ZapChainObject
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.zap.BaseZapFragment
@@ -128,11 +129,6 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                     }
                     val viewHolder = rvZaps.findViewHolderForAdapterPosition(firstVisibleItemPosition)
 
-                    if (firstVisibleItemPosition == 0) {
-                        adapter?.getItem(0)?.let {
-                            onZapInFocusUpdated(it,0,firstVisibleItemPosition,getChainLengthForZap(it))
-                        }
-                    } else {
                         val chainLength : Int = if (viewHolder is TurnipZapBackViewHolder) {
                             viewHolder.getZapChainLength()
                         } else {
@@ -142,7 +138,6 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                         adapter?.getZapInFocus(firstVisibleItemPosition,viewHolder)?.let {
                             onZapInFocusUpdated(it, 0, firstVisibleItemPosition, chainLength)
                         }
-                    }
                 }
 
                 private fun getChainLengthForZap(details: ZapDetails): Int {
@@ -175,38 +170,52 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         allZapBackListViewModel.allZapBackList.observe(viewLifecycleOwner) { it ->
             when (it) {
                 is Success<AllZapBackListResponse> -> {
-                    val allZapBackList = mutableListOf<ZapDetails>()
-                    if (it.data.data.zaps.parentZap is ParentZapDetails) {
-                        allZapBackList.add(it.data.data.zaps.parentZap)
-                    } else {
-                        val zapBackDetails = it.data.data.zaps.parentZap as ZapBackDetails
-                        if (zapBackDetails.parentZapDetails != null) {
-                            val grandParentZap = zapBackDetails.parentZapDetails
-                            grandParentZap?.type = ZapType.GRAND_PARENT.type
-                            grandParentZap?.let {
-                                allZapBackList.add(grandParentZap)
-                            }
+
+//                    if (it.data.data.zaps.parentZap is ParentZapDetails) {
+//                        allZapBackList.add(it.data.data.zaps.parentZap)
+//                    } else {
+//                        val zapBackDetails = it.data.data.zaps.parentZap as ZapBackDetails
+//                        if (zapBackDetails.parentZapDetails != null) {
+//                            val grandParentZap = zapBackDetails.parentZapDetails
+//                            grandParentZap?.type = ZapType.GRAND_PARENT.type
+//                            grandParentZap?.let {
+//                                allZapBackList.add(grandParentZap)
+//                            }
+//                        }
+//                        var originalZapDetails =
+//                            ParentZapDetails()
+//                        originalZapDetails.copyZapBackDetailsIntoParentZapDetails(zapBackDetails)
+//                        allZapBackList.add(originalZapDetails)
+//                    }
+
+//                    val zapHeaderDetails = ZapHeaderDetails()
+//                    zapHeaderDetails.headerTitle = "Showing All ${it.data.data.zaps.zaps.size} Zaps"
+//                    zapHeaderDetails.type = ZapType.HEADER.type
+//                    allZapBackList.add(zapHeaderDetails)
+//
+//                    it.data.data.zaps.zaps.forEach {
+//                        var originalZapDetails =
+//                            ParentZapDetails()
+//                        originalZapDetails.copyZapDetailsIntoParentZapDetails(it)
+//
+//                        allZapBackList.add(originalZapDetails)
+//                    }
+                    val allZapBackList = mutableListOf<BaseFeedObject>()
+
+                    allZapBackList.add(ZapChainObject(it.data.data.rootZapChain))
+                    if (it.data.data.subChains.isNotEmpty()) {
+                        val zapHeaderDetails = ZapHeaderDetails().apply {
+                            headerTitle = "Showing All ${it.data.data.subChains.size} Zapback"
+                            type = ZapType.HEADER.type
                         }
-                        var originalZapDetails =
-                            ParentZapDetails()
-                        originalZapDetails.copyZapBackDetailsIntoParentZapDetails(zapBackDetails)
-                        allZapBackList.add(originalZapDetails)
-                    }
-
-                    val zapHeaderDetails = ZapHeaderDetails()
-                    zapHeaderDetails.headerTitle = "Showing All ${it.data.data.zaps.zaps.size} Zaps"
-                    zapHeaderDetails.type = ZapType.HEADER.type
-                    allZapBackList.add(zapHeaderDetails)
-
-                    it.data.data.zaps.zaps.forEach {
-                        var originalZapDetails =
-                            ParentZapDetails()
-                        originalZapDetails.copyZapDetailsIntoParentZapDetails(it)
-
-                        allZapBackList.add(originalZapDetails)
+                        allZapBackList.add(zapHeaderDetails)
+                        it.data.data.subChains.forEach {
+                            allZapBackList.add(ZapChainObject(it))
+                        }
                     }
 
                     adapter?.setFreshZapList(allZapBackList)
+
                     forceRefresh = false
                     rvZaps.smoothScrollBy(0, 5)
                 }

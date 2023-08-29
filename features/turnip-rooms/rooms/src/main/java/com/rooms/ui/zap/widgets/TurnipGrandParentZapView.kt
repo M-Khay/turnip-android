@@ -22,7 +22,7 @@ class TurnipGrandParentZapView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyle: Int = gg.turnip.chat.ui.R.attr.sb_message_user_style
-) : TurnipZapBaseView(context, attrs, defStyle) {
+) : TurnipBaseZapView(context, attrs, defStyle) {
 
     private val binding: TurnipGrandParentZapViewBinding
 
@@ -44,9 +44,9 @@ class TurnipGrandParentZapView @JvmOverloads constructor(
     }
 
 
-    override fun drawZap(zapDetails: ZapDetails) {
-        val originalZapDetails = zapDetails
-        ClubCommonUtil.setZapDisplayName(zapDetails, context,binding.name);
+    override fun drawZap(zapDetails: List<ZapDetails>) {
+        val originalZapDetails = zapDetails.get(0)
+        ClubCommonUtil.setZapDisplayName(originalZapDetails, context,binding.name);
         binding.date.text = DateTimeUtil.formattedTimeToTimeAgo(originalZapDetails.timestamp)
 //        binding.date.text= DateTimeUtil.getFormattedDateAndTimeAsHoursAgo(originalZapDetails.updatedAt)
         Glide.with(context).load(originalZapDetails.userProfilePic)

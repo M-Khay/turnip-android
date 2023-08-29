@@ -54,7 +54,7 @@ data class ClubDetails(
     var hasBestiedMe: Boolean?,
     val originalProfilePic : String?,
     val analytics : @RawValue JsonObject?
-    ) : Parcelable,Serializable {
+) : Parcelable,Serializable {
 
     override fun hashCode(): Int {
         return updatedAt?.toInt() ?: System.currentTimeMillis().toInt()

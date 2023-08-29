@@ -17,7 +17,6 @@ public class BaseZapDetails {
     public String contentType;
     public String userProfilePic;
     public String userUsername;
-    public String type;
 
     @Nullable
     public Boolean anonymous;
@@ -36,6 +35,9 @@ public class BaseZapDetails {
     public String subText;
     @Nullable
     public String basis;
+
+    @Nullable
+    public String pastVerb;
 
     @Nullable public JsonObject analytics;
 

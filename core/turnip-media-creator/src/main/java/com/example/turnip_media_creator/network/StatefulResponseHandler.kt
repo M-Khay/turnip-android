@@ -11,6 +11,7 @@ import gg.turnip.streamer.network.remote.ErrorResponse
 import com.example.turnip_media_creator.network.Failed
 import com.example.turnip_media_creator.network.Loading
 import com.example.turnip_media_creator.network.Success
+import gg.turnip.auth.helper.Util.launchOnboarding
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.utils.Config
 import retrofit2.Response
@@ -47,6 +48,7 @@ class StatefulResponseHandler <out T>(
                             errorResponse.errors[0].title + " - " + errorResponse.errors[0].detail,
                             context
                         )
+                        launchOnboarding(context)
                     } catch (e: Exception) {
                         e.printStackTrace()
                     }
@@ -140,6 +142,7 @@ class StatefulResponseHandler <out T>(
                         ),
                         activity
                     )
+                    launchOnboarding(activity)
                 } catch (e: Exception) {
                     taskStatefulResult.postValue(Failed(e, null, false))
                     e.printStackTrace()

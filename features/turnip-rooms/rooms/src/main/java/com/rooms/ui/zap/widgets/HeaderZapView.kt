@@ -10,11 +10,11 @@ import com.example.rooms_ui.databinding.ZapHeaderViewBinding
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapHeaderDetails
 
-class ZapHeaderView @JvmOverloads constructor(
+class HeaderZapView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyle: Int =  gg.turnip.chat.ui.R.attr.sb_message_user_style
-) : TurnipZapBaseView(context, attrs, defStyle) {
+) : TurnipBaseZapView(context, attrs, defStyle) {
 
     private val binding: ZapHeaderViewBinding
 
@@ -36,8 +36,8 @@ class ZapHeaderView @JvmOverloads constructor(
     }
 
 
-    override fun drawZap(zapDetails: ZapDetails){
-        val zapHeaderDetails = zapDetails as ZapHeaderDetails
+    override fun drawZap(zapDetails: List<ZapDetails>){
+        val zapHeaderDetails = zapDetails[0] as ZapHeaderDetails
         binding.title.text= zapHeaderDetails.headerTitle
     }
 

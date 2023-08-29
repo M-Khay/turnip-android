@@ -35,6 +35,7 @@ import com.rooms.util.AudioRoomCommonUtils.dpToPixel
 import com.rooms.util.ClubCommonUtil.setZapDisplayNameWithZappedText
 import com.rooms.util.DateTimeUtil
 import com.rooms.util.ZapReactionUtil
+import com.turnipstyle.UiUtil.parseColorNonEmpty
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
@@ -50,7 +51,7 @@ class TurnipParentZapView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyle: Int = gg.turnip.chat.ui.R.attr.sb_message_user_style
-) : TurnipZapBaseView(context, attrs, defStyle) {
+) : TurnipBaseZapView(context, attrs, defStyle) {
 
     private val binding: TurnipParentZapViewBinding
     var parentZapDetails: ParentZapDetails? = null
@@ -66,8 +67,6 @@ class TurnipParentZapView @JvmOverloads constructor(
         super.onDraw(canvas)
 
     }
-
-
 
     init {
         binding = DataBindingUtil.inflate(
@@ -90,20 +89,24 @@ class TurnipParentZapView @JvmOverloads constructor(
     }
 
 
-    override fun drawZap(zapDetails: ZapDetails) {
-        val parentZapDetails = zapDetails as ParentZapDetails
+    override fun drawZap(zapDetails: List<ZapDetails>) {
+        if (zapDetails.isEmpty()) {
+            return
+        }
+        val parentZapDetails = ParentZapDetails().copyZapDetailsIntoParentZapDetails(zapDetails.get(0))
         this.parentZapDetails = parentZapDetails
         setZapDisplayNameWithZappedText(parentZapDetails,context,binding.name,binding.zappedtv)
         binding.date.text = DateTimeUtil.formattedTimeToTimeAgo(parentZapDetails.timestamp)
         Glide.with(context).load(parentZapDetails.userProfilePic).circleCrop()
             .into(binding.userImage)
+
         binding.zapHeader.zapHeaderbackgroundGradientDrawable(
-            Color.parseColor(zapDetails.dominantDarkColor),
-            Color.parseColor(zapDetails.baseGradientColor)
+            parseColorNonEmpty(zapDetails[0].dominantDarkColor),
+            parseColorNonEmpty(zapDetails[0].baseGradientColor)
         )
         binding.zapContainer.zapContainerbackgroundGradientDrawable(
-            Color.parseColor(zapDetails.dominantColor),
-            Color.parseColor(zapDetails.baseGradientColor)
+            parseColorNonEmpty(zapDetails[0].dominantColor),
+            parseColorNonEmpty(zapDetails[0].baseGradientColor)
         )
         drawOriginalZap(parentZapDetails)
         wireListeners()
@@ -111,9 +114,9 @@ class TurnipParentZapView @JvmOverloads constructor(
         binding.zapContainer.addView(binding.imageOriginalZap)
         binding.zapContainer.addView(binding.privateZapView)
 
-        if (zapDetails.subText.isNullOrEmpty().not()) {
+        if (zapDetails[0].subText.isNullOrEmpty().not()) {
             binding.subtextContainer.visibility = VISIBLE
-            binding.subText.text = zapDetails.subText
+            binding.subText.text = zapDetails[0].subText
         } else {
             binding.subtextContainer.visibility = GONE
             binding.subText.text = null
@@ -316,12 +319,13 @@ class TurnipParentZapView @JvmOverloads constructor(
 
     }
 
-    fun showUndoRemovingRecommendZapView(rootView: TurnipZapBaseView, zapDetails: ZapDetails) {
+    fun showUndoRemovingRecommendZapView( zapDetails: ZapDetails) {
         if(rootView is TurnipParentZapView) {
             if (zapDetails.showUndoRemovingRecommendedZapView) {
-                rootView.recommendLessZapContainer.visibility = View.VISIBLE
+                binding.recommendLessZapContainer.visibility = View.VISIBLE
             } else {
-                rootView.recommendLessZapContainer.visibility = View.GONE
+                binding.recommendLessZapContainer.visibility = View.GONE
+
             }
 
         }

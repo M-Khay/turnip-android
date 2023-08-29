@@ -1083,9 +1083,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             ZapEventTrackerHelper(requireContext()).trackProfileViewDuration(
                 eventName = Analytics.TRACK_VIEW_PROFILE_FEED,
                 startTime = pageViewTimeStamp,
-                referrer_zap_id = "",
-                referrer_page_type = "",
-                analytics = clubDetails?.analytics
+                referrer_zap_id = args.referrerZapId,
+                referrer_page_type = args.referrerPageType,
+                analytics = clubDetails?.analytics,
+                whose_profile = args.clubId
             )
         }
     }

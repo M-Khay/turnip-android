@@ -13,6 +13,9 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.work.WorkManager
+import com.rooms.ui.zap.BaseZapFragment
+import com.rooms.ui.zap.ZapEventTrackerHelper
+import com.rooms.util.Analytics
 import gg.turnip.android.AppApi
 import gg.turnip.android.ContactSyncWorker
 import gg.turnip.android.R
@@ -29,7 +32,7 @@ import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.Prefs
 import okhttp3.ResponseBody
 
-class MandatorySyncContactsFragment : Fragment() {
+class MandatorySyncContactsFragment : BaseZapFragment() {
     private var binding: FragmentMandatorySyncContactsBinding? = null
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels()
@@ -64,6 +67,17 @@ class MandatorySyncContactsFragment : Fragment() {
             if(activity is SyncContactListFragment.SyncContactFragmentListListener){
                 (activity as SyncContactListFragment.SyncContactFragmentListListener).showRecommendationsPage()
             }
+        }
+        logPageViewEvent()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        pageViewTimeStamp?.let {
+            ZapEventTrackerHelper(requireContext()).trackPageViewDuration(
+                eventName = Analytics.TRACK_VIEW_ONBOARDING_FOLLOW_PAGE,
+                startTime = pageViewTimeStamp,
+                null,null)
         }
     }
 
@@ -121,6 +135,14 @@ class MandatorySyncContactsFragment : Fragment() {
         val workRequest = ContactSyncWorker.buildRequest(ContactSyncWorker.CONTACT_SYNC_FOR_RECOMMENDATION)
         workManager.enqueue(workRequest)
     }
+
+
+
+    private fun logPageViewEvent() {
+        pageViewTimeStamp = System.currentTimeMillis()
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = "onboarding_contact_permission_denied_page")
+    }
+
 
     companion object {
         val TAG = MandatorySyncContactsFragment::class.java.name

@@ -453,10 +453,10 @@ class UploadZapWorker(
         ).handleResponse(context)
         if (postZapResponse is PostNewZapResponse) {
 
+            zapId = postZapResponse.data._id
             startTimestamp?.let {
                 zapEventTrackerHelper?.trackPostNewZap(zapId ?: "", it, parentZapId,coverId,coverType,attributes,sourceCtaSubType, postZapResponse.data.analytics)
             }
-            zapId = postZapResponse.data._id
             return Result.success()
         } else {
             return if (retryAttempts > 0) {

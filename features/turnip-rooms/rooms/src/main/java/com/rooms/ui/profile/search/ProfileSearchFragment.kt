@@ -311,7 +311,7 @@ class ProfileSearchFragment : BaseNavFragment() {
             }
             findNavController().navigate(
                 R.id.clubDetailsFragment,
-                bundleOf("clubId" to data.profileId)
+                bundleOf("clubId" to data.profileId,  "referrerPageType" to "search_page","referrerZapId" to "")
             )
         }
     }

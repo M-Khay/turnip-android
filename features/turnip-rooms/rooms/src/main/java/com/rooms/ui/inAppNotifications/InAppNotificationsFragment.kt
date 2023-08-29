@@ -414,7 +414,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
         super.onPause()
         pageViewTimeStamp?.let {
             ZapEventTrackerHelper(requireContext()).trackPageViewDuration(
-                eventName = Analytics.TRACK_VIEW_FOLLOW_REQUEST,
+                eventName = Analytics.TRACK_VIEW_NOTIFICATIONS,
                 startTime = pageViewTimeStamp,
                 null,null
             )

@@ -21,6 +21,7 @@ import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.data.ZapChainObject
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.ui.club.ClubDetailsViewModel
 import com.rooms.ui.navcontainer.ZapContainerFragment
@@ -368,8 +369,10 @@ open class AllZapListFragment : BaseZapFragment() {
                     val zaps = data?.zaps
                     val lastFetchedZapsToken = data?.nextToken
                     zaps?.let {
-                        val zapsList = mutableListOf<List<ZapDetails>>()
-                        zapsList.addAll(zaps)
+                        val zapsList = mutableListOf<BaseFeedObject>()
+                        zaps.forEach {z ->
+                            zapsList.add(ZapChainObject(z))
+                        }
                         zapListAdapter?.setFreshZapList(zapsList)
                         rvZaps.setZapList(zapsList)
                         allZapListViewMode.setLastFetchedZapToken(lastFetchedZapsToken)
@@ -394,7 +397,11 @@ open class AllZapListFragment : BaseZapFragment() {
                 is Success<LiveEvent<ZapListForProfileResponse>> -> {
                     it.data.getContentIfNotHandled()?.let {
                         isLoadingMoreZaps = false
-                        zapListAdapter?.addNextPageZapList(it.data.zaps)
+                        val list = mutableListOf<BaseFeedObject>()
+                        it.data.zaps.forEach {
+                            list.add(ZapChainObject(it))
+                        }
+                        zapListAdapter?.addNextPageZapList(list)
                         allZapListViewMode.setLastFetchedZapToken(it.data.nextToken)
                     }
                 }

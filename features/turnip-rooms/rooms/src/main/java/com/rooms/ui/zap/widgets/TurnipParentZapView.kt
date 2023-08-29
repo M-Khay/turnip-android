@@ -35,6 +35,7 @@ import com.rooms.util.AudioRoomCommonUtils.dpToPixel
 import com.rooms.util.ClubCommonUtil.setZapDisplayNameWithZappedText
 import com.rooms.util.DateTimeUtil
 import com.rooms.util.ZapReactionUtil
+import com.turnipstyle.UiUtil.parseColorNonEmpty
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
@@ -89,19 +90,23 @@ class TurnipParentZapView @JvmOverloads constructor(
 
 
     override fun drawZap(zapDetails: List<ZapDetails>) {
-        val parentZapDetails = zapDetails.get(0) as ParentZapDetails
+        if (zapDetails.isEmpty()) {
+            return
+        }
+        val parentZapDetails = ParentZapDetails().copyZapDetailsIntoParentZapDetails(zapDetails.get(0))
         this.parentZapDetails = parentZapDetails
         setZapDisplayNameWithZappedText(parentZapDetails,context,binding.name,binding.zappedtv)
         binding.date.text = DateTimeUtil.formattedTimeToTimeAgo(parentZapDetails.timestamp)
         Glide.with(context).load(parentZapDetails.userProfilePic).circleCrop()
             .into(binding.userImage)
+
         binding.zapHeader.zapHeaderbackgroundGradientDrawable(
-            Color.parseColor(zapDetails[0].dominantDarkColor),
-            Color.parseColor(zapDetails[0].baseGradientColor)
+            parseColorNonEmpty(zapDetails[0].dominantDarkColor),
+            parseColorNonEmpty(zapDetails[0].baseGradientColor)
         )
         binding.zapContainer.zapContainerbackgroundGradientDrawable(
-            Color.parseColor(zapDetails[0].dominantColor),
-            Color.parseColor(zapDetails[0].baseGradientColor)
+            parseColorNonEmpty(zapDetails[0].dominantColor),
+            parseColorNonEmpty(zapDetails[0].baseGradientColor)
         )
         drawOriginalZap(parentZapDetails)
         wireListeners()

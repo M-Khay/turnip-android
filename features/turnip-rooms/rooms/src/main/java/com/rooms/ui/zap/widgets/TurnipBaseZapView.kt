@@ -21,7 +21,7 @@ abstract class TurnipBaseZapView(context: Context,
     companion object {
         @JvmStatic
         @BindingAdapter("zapDetails")
-        fun draw(turnipBaseZapView: TurnipBaseZapView, zapDetails: List<ZapDetails) {
+        fun draw(turnipBaseZapView: TurnipBaseZapView, zapDetails: List<ZapDetails>) {
             turnipBaseZapView.drawZap(zapDetails)
         }
 

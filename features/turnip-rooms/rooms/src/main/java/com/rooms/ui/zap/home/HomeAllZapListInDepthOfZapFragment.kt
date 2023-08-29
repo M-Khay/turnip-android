@@ -12,15 +12,21 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.data.zap.AllZapInDepthOfZapResponse
+import com.rooms.network.data.zap.BaseFeedObject
 import com.rooms.network.data.zap.ParentZapDetails
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapHeaderDetails
+import com.rooms.network.data.zap.data.ZapChainObject
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.zap.BaseZapFragment
-import com.rooms.ui.zap.adapter.*
+import com.rooms.ui.zap.adapter.OnItemClickListener
+import com.rooms.ui.zap.adapter.OnZapClickListener
+import com.rooms.ui.zap.adapter.PreCachingLayoutManager
+import com.rooms.ui.zap.adapter.ZapListAdapter
+import com.rooms.ui.zap.adapter.ZapType
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.Success
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list_in_depth_of_zap.*
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list_in_depth_of_zap.exit
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list_in_depth_of_zap.rvZaps
 import kotlinx.coroutines.launch
 
@@ -87,7 +93,7 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
             when (it) {
                 is Success<AllZapInDepthOfZapResponse> -> {
 //                    clubDetails?._id?.let {
-                    val allZapBackList = mutableListOf<ZapDetails>()
+                    val allZapBackList = mutableListOf<BaseFeedObject>()
                     if (it.data.data.zaps.zap != null) {
                     val zapBackDetails = it.data.data.zaps.zap
                         val originalZapDetails =
@@ -98,12 +104,11 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
                         originalZapDetails.profileId = zapBackDetails?.profileId
                         originalZapDetails.fileUrl = zapBackDetails?.fileUrl
                         originalZapDetails.fileThumbnailUrl = zapBackDetails?.fileThumbnailUrl
-                        originalZapDetails.type = ZapType.ORIGINAL.type
                         originalZapDetails.userProfilePic = zapBackDetails?.userProfilePic
                         originalZapDetails.userUsername = zapBackDetails?.userUsername
                         originalZapDetails.userId = zapBackDetails?.userId
                         originalZapDetails.timestamp = zapBackDetails?.timestamp
-                        allZapBackList.add(originalZapDetails)
+                        allZapBackList.add(ZapChainObject(listOf( originalZapDetails)).apply { type = ZapType.ORIGINAL.type })
                     }
 
                     val zapHeaderDetails = ZapHeaderDetails()
@@ -121,12 +126,11 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
                             originalZapDetails.profileId = it.profileId
                             originalZapDetails.fileUrl = it.fileUrl
                             originalZapDetails.fileThumbnailUrl = it.fileThumbnailUrl
-                            originalZapDetails.type = ZapType.ORIGINAL.type
                             originalZapDetails.userProfilePic = it.userProfilePic
                             originalZapDetails.userUsername = it.userUsername
                             originalZapDetails.userId = it.userId
                             originalZapDetails.timestamp = it.timestamp
-                            allZapBackList.add(originalZapDetails)
+                            allZapBackList.add(ZapChainObject(listOf(originalZapDetails)).apply { type = ZapType.ORIGINAL.type })
                         }
                     }
                     //TODO

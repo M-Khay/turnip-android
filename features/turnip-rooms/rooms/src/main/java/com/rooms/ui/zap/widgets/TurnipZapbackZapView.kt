@@ -38,6 +38,7 @@ import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.ClubCommonUtil
 import com.rooms.util.DateTimeUtil
 import com.rooms.util.ZapReactionUtil
+import com.turnipstyle.UiUtil.parseColorNonEmpty
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
@@ -131,7 +132,6 @@ class TurnipZapbackZapView @JvmOverloads constructor(
         binding.recommendLessZapContainer.visibility = View.GONE
         setZapBackViewContinerDimension(zapDetails)
         drawZapBackCarouselView(zapDetails)
-
     }
 
 
@@ -710,12 +710,12 @@ class TurnipZapbackZapView @JvmOverloads constructor(
 //                            .into(layout.zappedUserImage)
 //                    }
             layout.zapBackHeader.zapHeaderbackgroundGradientDrawable(
-                Color.parseColor(zapBackDetails.dominantDarkColor),
-                Color.parseColor(zapBackDetails.baseGradientColor)
+                parseColorNonEmpty(zapBackDetails.dominantDarkColor),
+                parseColorNonEmpty(zapBackDetails.baseGradientColor)
             )
             layout.zapBackContainer.zapContainerbackgroundGradientDrawable(
-                Color.parseColor(zapBackDetails.dominantDarkColor),
-                Color.parseColor(zapBackDetails.baseGradientColor)
+                parseColorNonEmpty(zapBackDetails.dominantDarkColor),
+                parseColorNonEmpty(zapBackDetails.baseGradientColor)
             )
 
 //                else -> {

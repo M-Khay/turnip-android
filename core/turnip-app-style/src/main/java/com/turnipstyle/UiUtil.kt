@@ -2,6 +2,7 @@ package com.turnipstyle
 
 import android.content.Context
 import android.content.res.Resources
+import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Shader
 import android.text.Html
@@ -332,6 +333,13 @@ object UiUtil {
         dp,
         context.resources.displayMetrics
     ).toInt()
+
+    public fun parseColorNonEmpty(colorString : String?) : Int{
+        if (colorString.isNullOrEmpty().not()) {
+            return Color.parseColor(colorString)
+        }
+        return Color.parseColor("#000000")
+    }
 
 }
 

@@ -466,12 +466,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
                     if (firstVisibleItemPosition == 0) {
                         adapter?.getItem(0)?.let {
-                            onZapInFocusUpdated(
-                                (it as List<ZapDetails>).get(0),
-                                0,
-                                firstVisibleItemPosition,
-                                it.size
-                            )
+                            (it as? ZapChainObject)?.zaps?.let { z ->
+                                onZapInFocusUpdated(z.get(0), 0, firstVisibleItemPosition, z.size)
+                            }
                         }
                     } else {
                         val chainLength: Int = if (viewHolder is TurnipZapBackViewHolder) {
@@ -629,7 +626,11 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 is Success<LiveEvent<ZapListForHome>> -> {
                     it.data.getContentIfNotHandled()?.let {
                         if (it.data.zaps != null) {
-                            adapter?.addNextPageZapList(it.data.zaps)
+                            val list = mutableListOf<BaseFeedObject>()
+                            it.data.zaps.forEach { z ->
+                                list.add(ZapChainObject(z))
+                            }
+                            adapter?.addNextPageZapList(list)
                             allZapListViewMode.setFetchedZapListMeta(
                                 it.data.zaps.size,
                                 it.data.nextToken,

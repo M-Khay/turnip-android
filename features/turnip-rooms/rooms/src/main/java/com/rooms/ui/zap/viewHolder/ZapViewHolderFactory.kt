@@ -6,6 +6,7 @@ import androidx.databinding.DataBindingUtil
 import com.example.rooms_ui.R
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.BaseFeedObject
+import com.rooms.network.data.zap.data.ZapChainObject
 import com.rooms.ui.zap.adapter.ZapType
 
 object ZapViewHolderFactory {
@@ -40,7 +41,10 @@ object ZapViewHolderFactory {
      * Return the type of zap as [ZapType].
      */
     fun getZapType(zap: BaseFeedObject): ZapType {
-        var type: ZapType = when (ZapType.from(zap.type)) {
+        if (zap is ZapChainObject) {
+            return if (zap.zaps.size > 1) ZapType.ZAPBACK else ZapType.ORIGINAL
+        }
+        val type: ZapType = when (ZapType.from(zap.type)) {
             ZapType.ORIGINAL-> ZapType.ORIGINAL
             ZapType.ZAPBACK-> ZapType.ZAPBACK
             ZapType.GRAND_PARENT-> ZapType.GRAND_PARENT

@@ -28,7 +28,6 @@ public class ParentZapDetails extends ZapDetails {
         this.viewable = zapBackDetails.viewable;
         this.metadata = zapBackDetails.metadata;
         this.anonymous = zapBackDetails.anonymous;
-        this.type = ZapType.ORIGINAL.getType();
         this.guessable = zapBackDetails.guessable;
         this.ctaDetails = zapBackDetails.ctaDetails;
         this.guessedCorrectly = zapBackDetails.guessedCorrectly;
@@ -60,9 +59,6 @@ public class ParentZapDetails extends ZapDetails {
         this.ctaDetails = zapDetails.ctaDetails;
         this.guessable = zapDetails.guessable;
         this.guessedCorrectly = zapDetails.guessedCorrectly;
-
-        this.type = ZapType.ORIGINAL.getType();
-
         return this;
 
 

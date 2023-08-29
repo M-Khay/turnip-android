@@ -7,6 +7,7 @@ import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.PlayerView
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.data.ZapChainObject
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
 import com.rooms.ui.zap.adapter.ZapViewClickableIdentifiers
@@ -50,8 +51,10 @@ class TurnipParentZapViewHolder(
 
     override fun bind(data: BaseFeedObject, position: Int) {
 
-        positionInView = position
-        binding.setVariable(BR.zapDetails, data)
+        (data as? ZapChainObject)?.let {
+            positionInView = position
+            binding.setVariable(BR.zapDetails, it.zaps)
+        }
     }
 
     override fun showAllReactionsList(
@@ -119,7 +122,7 @@ class TurnipParentZapViewHolder(
     }
 
     override fun showUndoRemovingRecommendedZapView(zapDetails: List<ZapDetails>) {
-        rootView.showUndoRemovingRecommendZapView(rootView,zapDetails[0])
+        rootView.showUndoRemovingRecommendZapView(zapDetails[0])
     }
 
     override fun closeAllOpenFloatingViews() {

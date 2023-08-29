@@ -19,6 +19,7 @@ import com.example.turnip_media_creator.data.ProfileSource
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.data.ZapChainObject
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.zap.BaseZapFragment
@@ -169,7 +170,6 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         allZapBackListViewModel.allZapBackList.observe(viewLifecycleOwner) { it ->
             when (it) {
                 is Success<AllZapBackListResponse> -> {
-                    val allZapBackList = mutableListOf<List<ZapDetails>>()
 
 //                    if (it.data.data.zaps.parentZap is ParentZapDetails) {
 //                        allZapBackList.add(it.data.data.zaps.parentZap)
@@ -200,19 +200,19 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
 //
 //                        allZapBackList.add(originalZapDetails)
 //                    }
+                    val allZapBackList = mutableListOf<BaseFeedObject>()
 
-                    allZapBackList.add(it.data.data.rootZapChain)
+                    allZapBackList.add(ZapChainObject(it.data.data.rootZapChain))
                     if (it.data.data.subChains.isNotEmpty()) {
-
-                        val zapHeaderDetails = listOf(ZapHeaderDetails().apply {
+                        val zapHeaderDetails = ZapHeaderDetails().apply {
                             headerTitle = "Showing All ${it.data.data.subChains.size} Zapback"
                             type = ZapType.HEADER.type
-                        })
-
+                        }
                         allZapBackList.add(zapHeaderDetails)
-                        allZapBackList.addAll(it.data.data.subChains)
+                        it.data.data.subChains.forEach {
+                            allZapBackList.add(ZapChainObject(it))
+                        }
                     }
-
 
                     adapter?.setFreshZapList(allZapBackList)
 

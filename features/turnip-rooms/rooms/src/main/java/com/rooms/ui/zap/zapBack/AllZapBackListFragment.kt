@@ -28,7 +28,10 @@ import com.rooms.util.Analytics
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
+import kotlinx.android.synthetic.main.fragment_all_zap_back_list.exit
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.rvZaps
+import kotlinx.android.synthetic.main.fragment_all_zap_back_list.shimmerLayout
+import kotlinx.android.synthetic.main.fragment_home_all_zap_back_list.*
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
@@ -170,8 +173,11 @@ class AllZapBackListFragment : BaseZapFragment() {
 
                         allZapBackList.add(originalZapDetails)
                     }
-
                     adapter?.setFreshZapList(allZapBackList)
+                    stopLoadingEffectWithShimmer()
+                }
+                else->{
+                    showLoadingEffectWithShimmer()
 
                 }
             }
@@ -349,6 +355,19 @@ class AllZapBackListFragment : BaseZapFragment() {
     }
 
 
+    private fun showLoadingEffectWithShimmer() {
+        shimmerLayout.startShimmer()
+        shimmerLayout.visibility=View.VISIBLE
+        exit.visibility=View.GONE
+
+    }
+
+    private fun stopLoadingEffectWithShimmer() {
+        shimmerLayout.stopShimmer()
+        shimmerLayout.visibility=View.GONE
+        exit.visibility=View.VISIBLE
+
+    }
     companion object {
         @JvmStatic
         fun newInstance() = AllZapBackListFragment()

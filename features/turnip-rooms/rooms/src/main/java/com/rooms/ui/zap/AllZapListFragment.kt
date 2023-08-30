@@ -38,7 +38,10 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
 import kotlinx.android.synthetic.main.fragment_zap.*
+import kotlinx.android.synthetic.main.fragment_zap.rvZaps
+import kotlinx.android.synthetic.main.fragment_zap.shimmerLayout
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
@@ -66,13 +69,11 @@ open class AllZapListFragment : BaseZapFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
         setUpAdapter()
         wireObserver()
         wireListener()
         rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ZAPBACK.value, 0)
         rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ORIGINAL.value, 0)
-
         rvZaps.enforceSingleScrollDirection()
 
     }
@@ -383,7 +384,6 @@ open class AllZapListFragment : BaseZapFragment() {
                         zapListAdapter?.setFreshZapList(zapsList)
                         rvZaps.setZapList(zapsList)
                         allZapListViewMode.setLastFetchedZapToken(lastFetchedZapsToken)
-
                         if (zapListAdapter?.itemCount == 0) {
                             if (clubDetails?.owner == false) {
                                 icon_image.setImageResource(R.drawable.no_zap_to_see)
@@ -395,6 +395,10 @@ open class AllZapListFragment : BaseZapFragment() {
                             empty_zaps.visibility = View.GONE
                         }
                     }
+                    stopLoadingEffectWithShimmer()
+                }
+                else->{
+                    showLoadingEffectWithShimmer()
                 }
             }
         }
@@ -483,11 +487,15 @@ open class AllZapListFragment : BaseZapFragment() {
                         empty_zaps.visibility = View.VISIBLE
                     }
                     setupUI()
+                    stopLoadingEffectWithShimmer()
+
                 }
                 is Loading -> {
+                    showLoadingEffectWithShimmer()
 
                 }
                 is Failed -> {
+                    showLoadingEffectWithShimmer()
 
                 }
             }
@@ -510,6 +518,19 @@ open class AllZapListFragment : BaseZapFragment() {
         ZapEventTrackerHelper(context).trackCreateNewZap(getFeedType().feedType)
         launchZapMediaCreator(null, null)
     }
+
+    private fun showLoadingEffectWithShimmer() {
+//        if (zapListAdapter?.zapList?.size == 0) {
+            shimmerLayout.visibility = View.VISIBLE
+            shimmerLayout.startShimmer()
+//        }
+    }
+
+    private fun stopLoadingEffectWithShimmer() {
+        shimmerLayout.stopShimmer()
+        shimmerLayout.visibility = View.GONE
+    }
+
 
     companion object {
         @JvmStatic

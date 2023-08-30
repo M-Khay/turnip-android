@@ -86,9 +86,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
     }
 
     private fun initView() {
-
         notifications_rv.layoutManager = LinearLayoutManager(requireContext())
-
         swipe_refresh.setOnRefreshListener { fetchNotifications() }
 
         adapter = InAppNotificationsAdapter(requireContext(), mutableListOf(),
@@ -143,9 +141,8 @@ class InAppNotificationsFragment : BaseNavFragment() {
                 }
             })
 
-
         notifications_rv.adapter = adapter
-
+        shimmerLayout.startShimmer();
 
     }
 
@@ -176,7 +173,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
     private fun wireObservers() {
         viewModel.allNotifications.observe(viewLifecycleOwner) {
             if (it is Success<InAppNotificationsResponse>) {
-                swipe_refresh.isRefreshing = false
+//                swipe_refresh.isRefreshing = false
 
                 if (it.data.data.isEmpty()) {
                     empty_notifications.visibility = View.VISIBLE
@@ -190,7 +187,15 @@ class InAppNotificationsFragment : BaseNavFragment() {
                     populateNotifications(it.data.data)
                     //adapter!!.onListUpdated(it.data.data)
                 }
-            } else swipe_refresh.isRefreshing = it is Loading
+                shimmerLayout.visibility = View.GONE
+                shimmerLayout.stopShimmer();
+            } else {
+                if((adapter?.itemCount ?: 0) == 0) {
+                    shimmerLayout.visibility = View.VISIBLE
+                    shimmerLayout.startShimmer();
+                }
+//                swipe_refresh.isRefreshing = it is Loading
+            }
         }
 
         viewModel.allFollowRequest.observe(viewLifecycleOwner) {

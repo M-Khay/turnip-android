@@ -30,8 +30,9 @@ import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
 import com.rooms.ui.zap.zapBack.AllZapBackListViewModel
 import com.rooms.util.Analytics
 import gg.turnip.streamer.network.remote.Success
-import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
+import kotlinx.android.synthetic.main.fragment_all_zap_back_list.exit
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.rvZaps
+import kotlinx.android.synthetic.main.fragment_home_all_zap_back_list.*
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
@@ -57,7 +58,6 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         zapEventTrackerHelper = ZapEventTrackerHelper(requireContext())
-
 
         initAdapter()
         wireObserver()
@@ -209,6 +209,12 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                     adapter?.setFreshZapList(allZapBackList)
                     forceRefresh = false
                     rvZaps.smoothScrollBy(0, 5)
+
+                    stopLoadingEffectWithShimmer()
+                }
+                else->{
+                    showLoadingEffectWithShimmer()
+
                 }
             }
         }
@@ -257,6 +263,20 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                 }
             }
         }
+
+    }
+
+    private fun showLoadingEffectWithShimmer() {
+        shimmerLayout.startShimmer()
+        shimmerLayout.visibility=View.VISIBLE
+        exit.visibility=View.GONE
+
+    }
+
+    private fun stopLoadingEffectWithShimmer() {
+        shimmerLayout.stopShimmer()
+        shimmerLayout.visibility=View.GONE
+        exit.visibility=View.VISIBLE
 
     }
 

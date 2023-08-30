@@ -72,7 +72,12 @@ import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.empty_zap_feed_view.*
+import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
+import kotlinx.android.synthetic.main.fragment_home_all_zap_back_list.*
+import kotlinx.android.synthetic.main.fragment_home_all_zap_back_list.exit
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.rvZaps
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.shimmerLayout
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
@@ -612,9 +617,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                                 it.feedId,
                             )
                             homeZapSharedViewModel.getRecommendedProfilesForHomeFeed()
+                            stopLoadingEffectWithShimmer()
                         }
                     }
-                    manageLoginFlowOnZapsFeed()
                     manageZapFeedView()
                     //  rvZaps.smoothScrollBy(0, 2)
                 }
@@ -622,7 +627,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     zap_list_swipe_container.isRefreshing = false
                 }
                 else -> {
-                    zap_list_swipe_container.isRefreshing = true
+                    showLoadingEffectWithShimmer()
+
+//                    zap_list_swipe_container.isRefreshing = true
                 }
             }
         }
@@ -1046,21 +1053,18 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         }
     }
 
-    private fun manageLoginFlowOnZapsFeed() {
-//        val feedtype = getFeedType()
-//        if (!AuthUtils.isUserLoggedIn()) {
-//            when (feedtype) {
-//                ZapFeedType.HOME -> {
-////                    loginZapsFeedView.visibility = View.VISIBLE
-////                    zap_login_signup_bottom_view.visibility = View.GONE
-//                }
-//                ZapFeedType.EXPLORE -> {
-////                    loginZapsFeedView.visibility = View.GONE
-////                    zap_login_signup_bottom_view.visibility = View.VISIBLE
-//                }
-//            }
-//        }
+    private fun showLoadingEffectWithShimmer() {
+        if (adapter?.zapList?.size == 0) {
+            shimmerLayout.visibility = View.VISIBLE
+            shimmerLayout.startShimmer()
+        }
     }
+
+    private fun stopLoadingEffectWithShimmer() {
+        shimmerLayout.stopShimmer()
+        shimmerLayout.visibility = View.GONE
+    }
+
 
     private fun getFeedType(): ZapFeedType {
         return (parentFragment?.parentFragment as? ZapContainerFragment)?.feedType

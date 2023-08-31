@@ -75,7 +75,7 @@ class MandatorySyncContactsFragment : BaseZapFragment() {
         super.onPause()
         pageViewTimeStamp?.let {
             ZapEventTrackerHelper(requireContext()).trackPageViewDuration(
-                eventName = Analytics.TRACK_VIEW_ONBOARDING_FOLLOW_PAGE,
+                eventName = Analytics.TRACK_VIEW_CONTACT_PERMISSION_DENIED_PAGE,
                 startTime = pageViewTimeStamp,
                 null,null)
         }

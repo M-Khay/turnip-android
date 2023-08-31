@@ -21,6 +21,7 @@ import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.util.Analytics
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.LiveEvent
 import kotlinx.android.synthetic.main.fragment_follow_request.*
 
 class FollowRequestFragment : BaseNavFragment() {
@@ -59,7 +60,7 @@ class FollowRequestFragment : BaseNavFragment() {
                 override fun openProfile(id: String, anonymous: Boolean?) {
                     if (anonymous != true) {
                         findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to id,
-                            "referrerPageType" to ZapContainerFragment.Companion.ZapFeedType.NOTIFICATIONS.feedType,"referrerZapId" to ""))
+                            "referrerPageType" to pageType,"referrerZapId" to ""))
                     }
                 }
 
@@ -148,13 +149,13 @@ class FollowRequestFragment : BaseNavFragment() {
 
         sharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
             when (it) {
-                is Success<FollowProfileResponse> -> {
-                    it.data.data.let {
+                is Success<LiveEvent<FollowProfileResponse>> -> {
+                    it.data.getContentIfNotHandled()?.let {
                         ZapEventTrackerHelper(context).trackFollowAPI(
                             page_type = pageType,
                             referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = "",
-                            viewing_profile_name = "", viewing_profile_follow_state = "", my_profile_follow_state = it.state,
-                            isFollow = it.state == "following"
+                            viewing_profile_name = "", viewing_profile_follow_state = "", my_profile_follow_state = it.data.state,
+                            isFollow = it.data.state == "following" || it.data.state == "requested"
                         )
                     }
                 }

@@ -133,18 +133,7 @@ class ZapEventTrackerHelper(context: Context?) {
         AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
-    fun trackClickProfileFollow(
-        pageType: String,referrer_page_type : String, referrer_zap_id : String, profile : FollowRequestItem
-    ) {
-        val eventName = Analytics.ZAP_CLICK_ADD_REACTION
-        mContext?.let {
-            AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
-        }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
-    }
-
-    fun trackClickCreateZap(pageType : String
-    ) {
+    fun trackClickCreateZap(pageType : String) {
         val eventName = Analytics.TRACK_CLICK_CREATE_ZAP
         addPropertyValues("page_type",pageType)
         mContext?.let {

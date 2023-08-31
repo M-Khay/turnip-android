@@ -36,6 +36,7 @@ import gg.turnip.auth.util.UserUtil
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.fragment_inapp_notifications.*
 import kotlinx.android.synthetic.main.fragment_inapp_notifications.pnPermissionHeader
@@ -96,7 +97,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
             object : OnNotificationClickListener {
                 override fun openProfile(id: String, anonymous: Boolean?) {
                     if (anonymous != true) {
-                        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to id, "referrerPageType" to "all_follow_requests_page","referrerZapId" to ""))
+                        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to id, "referrerPageType" to pageType,"referrerZapId" to ""))
                     }
                 }
 
@@ -215,15 +216,19 @@ class InAppNotificationsFragment : BaseNavFragment() {
 
         sharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
             when (it) {
-                is Success<FollowProfileResponse> -> {
-                    fetchNotifications()
-                    it.data.data.let {
-                        ZapEventTrackerHelper(context).trackFollowAPI(
-                            page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
-                            referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = "",
-                            viewing_profile_name = "", viewing_profile_follow_state = "", my_profile_follow_state = it.state,
-                            isFollow = it.state == "following"
-                        )
+                is Success<LiveEvent<FollowProfileResponse>> -> {
+                    it.data.getContentIfNotHandled()?.let {
+                        fetchNotifications()
+                            ZapEventTrackerHelper(context).trackFollowAPI(
+                                page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
+                                referrer_page_type = "",
+                                referrer_zap_id = "",
+                                viewing_profile_id = "",
+                                viewing_profile_name = "",
+                                viewing_profile_follow_state = "",
+                                my_profile_follow_state = it.data.state,
+                                isFollow = it.data.state == "following" || it.data.state == "requested"
+                            )
                     }
                 }
             }

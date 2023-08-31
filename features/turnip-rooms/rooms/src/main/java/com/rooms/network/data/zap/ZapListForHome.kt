@@ -7,4 +7,7 @@ import androidx.annotation.Keep
 data class ZapListForHome(val data: ZapListForHomeBody)
 
 @Keep
-data class ZapListForHomeBody(val zaps: MutableList<List<ZapDetails>>?, val nextToken:String?, val feedId:String?, val recommendationProfileListIndex:Int? = null)
+data class ZapListForHomeBody(val zapChains: MutableList<ZapFeedChainItem>?, val nextToken:String?, val feedId:String?, val recommendationProfileListIndex:Int? = null)
+
+@Keep
+data class ZapFeedChainItem(val zaps : List<ZapDetails>, val score : Int, val chainId : String) : BaseFeedObject()

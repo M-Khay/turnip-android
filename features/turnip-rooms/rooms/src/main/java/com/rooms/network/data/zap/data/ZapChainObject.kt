@@ -5,4 +5,4 @@ import com.rooms.network.data.zap.BaseFeedObject
 import com.rooms.network.data.zap.ZapDetails
 
 @Keep
-data class ZapChainObject(val zaps : List<ZapDetails>) : BaseFeedObject()
+data class ZapChainObjects(val zaps : List<ZapDetails>) : BaseFeedObject()

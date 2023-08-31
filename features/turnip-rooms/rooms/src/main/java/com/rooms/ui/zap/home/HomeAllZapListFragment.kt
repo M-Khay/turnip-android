@@ -23,7 +23,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.bumptech.glide.Glide
@@ -38,9 +37,7 @@ import com.rooms.appState.UserStateManager
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
-import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.zap.*
-import com.rooms.network.data.zap.data.ZapChainObject
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.network.data.zap.upload.ZapUploadStateResponse
 import com.rooms.ui.navcontainer.ZapContainerFragment
@@ -82,14 +79,12 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     private var rvZapLayoutManager: PreCachingLayoutManager? = null
 
     val allZapListViewMode: HomeAllZapListViewModel by viewModels()
-    var itemTouchHelper: ItemTouchHelper? = null
     var adapter: ZapListAdapter? = null
-    var isFetchingMoreZaps: Boolean = false
 
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
 
     //maintains current zap list in view
-    var zapList: MutableList<List<ZapDetails>>? = null
+    var zapList: MutableList<ZapFeedChainItem>? = null
 
     private var rootView: View? = null
 
@@ -222,11 +217,12 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         //forceRefresh = true
         if (getFeedType() == ZapFeedType.HOME) {
 
-            val zapPresent = zapList?.firstOrNull { it[0]._id == postedZap._id }
+            val zapPresent = zapList?.firstOrNull { it.zaps[0]._id == postedZap._id }
             if (zapPresent == null) {
-                zapList?.add(0, listOf(postedZap) )
-                //rvZaps.scrollToPosition(0)
-                adapter?.onZapUploaded(postedZap)
+                //TODO upload thing
+//                zapList?.add(0, listOf(postedZap) )
+//                //rvZaps.scrollToPosition(0)
+//                adapter?.onZapUploaded(postedZap)
             }
         }
 
@@ -464,7 +460,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
                     if (firstVisibleItemPosition == 0) {
                         adapter?.getItem(0)?.let {
-                            (it as? ZapChainObject)?.zaps?.let { z ->
+                            (it as? ZapFeedChainItem)?.zaps?.let { z ->
                                 onZapInFocusUpdated(z.get(0), 0, firstVisibleItemPosition, z.size)
                             }
                         }
@@ -535,7 +531,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     private fun getZapsList(): MutableList<BaseFeedObject> {
         val newList = mutableListOf<BaseFeedObject>()
         zapList?.forEach{
-            newList.add(ZapChainObject(it))
+            newList.add(it)
         }
         return newList
     }
@@ -595,12 +591,12 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 //                  rvZaps.resetVideoPlayer()
                     val getZapListData = it.data.getContentIfNotHandled()?.data
                     getZapListData?.let {
-                        zapList = it.zaps
+                        zapList = it.zapChains
                         val zapListViewUpdated = adapter?.setFreshZapList(getZapsList())
                         //only do this if newly fetched zap list shown to user
-                        if (zapListViewUpdated == true && it.zaps != null) {
+                        if (zapListViewUpdated == true && it.zapChains != null) {
                             allZapListViewMode.setFetchedZapListMeta(
-                                it.zaps.size,
+                                it.zapChains.size,
                                 it.nextToken,
                                 it.feedId,
                             )
@@ -623,14 +619,14 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             when (it) {
                 is Success<LiveEvent<ZapListForHome>> -> {
                     it.data.getContentIfNotHandled()?.let {
-                        if (it.data.zaps != null) {
+                        if (it.data.zapChains != null) {
                             val list = mutableListOf<BaseFeedObject>()
-                            it.data.zaps.forEach { z ->
-                                list.add(ZapChainObject(z))
+                            it.data.zapChains.forEach { z ->
+                                list.add(z)
                             }
                             adapter?.addNextPageZapList(list)
                             allZapListViewMode.setFetchedZapListMeta(
-                                it.data.zaps.size,
+                                it.data.zapChains.size,
                                 it.data.nextToken,
                                 it.data.feedId,
                             )

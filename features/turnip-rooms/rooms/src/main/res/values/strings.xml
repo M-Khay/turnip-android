@@ -129,7 +129,7 @@
     <string name="people_you_may_know">People you may know</string>
     <string name="see_all_text">See All</string>
     <string name="posted_a_zap_text">zapped</string>
-    <string name="zapping_this_text"> %d  zapping</string>
+    <string name="zapping_this_text"> %d  zaps</string>
     <string name="club_cover_subtitle">Dimensions: 1080x360px | Size: 5mb max </string>
     <string name="share_club_invite">Share Profile</string>
     <string name="report_club">Report Profile</string>

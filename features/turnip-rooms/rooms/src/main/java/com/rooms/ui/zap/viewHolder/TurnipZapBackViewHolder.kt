@@ -9,7 +9,6 @@ import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.PlayerView
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
-import com.rooms.network.data.zap.data.ZapChainObject
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
 import com.rooms.ui.zap.adapter.OnZapScrollListener
@@ -56,7 +55,7 @@ class TurnipZapBackViewHolder(
     var positionInView = 0
 
     override fun bind(data: BaseFeedObject, position: Int) {
-        if (data is ZapChainObject) {
+        if (data is ZapFeedChainItem) {
 
         binding.setVariable(BR.zapDetails, data.zaps)
         this.zapBackDetails = data.zaps

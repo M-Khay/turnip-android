@@ -15,8 +15,8 @@ import com.rooms.network.data.zap.AllZapInDepthOfZapResponse
 import com.rooms.network.data.zap.BaseFeedObject
 import com.rooms.network.data.zap.ParentZapDetails
 import com.rooms.network.data.zap.ZapDetails
+import com.rooms.network.data.zap.ZapFeedChainItem
 import com.rooms.network.data.zap.ZapHeaderDetails
-import com.rooms.network.data.zap.data.ZapChainObject
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.adapter.OnItemClickListener
@@ -108,7 +108,7 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
                         originalZapDetails.userUsername = zapBackDetails?.userUsername
                         originalZapDetails.userId = zapBackDetails?.userId
                         originalZapDetails.timestamp = zapBackDetails?.timestamp
-                        allZapBackList.add(ZapChainObject(listOf( originalZapDetails)).apply { type = ZapType.ORIGINAL.type })
+                        allZapBackList.add(ZapFeedChainItem(listOf( originalZapDetails),0,originalZapDetails._id).apply { type = ZapType.ORIGINAL.type })
                     }
 
                     val zapHeaderDetails = ZapHeaderDetails()
@@ -130,7 +130,7 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
                             originalZapDetails.userUsername = it.userUsername
                             originalZapDetails.userId = it.userId
                             originalZapDetails.timestamp = it.timestamp
-                            allZapBackList.add(ZapChainObject(listOf(originalZapDetails)).apply { type = ZapType.ORIGINAL.type })
+                            allZapBackList.add(ZapFeedChainItem(listOf(originalZapDetails),0, originalZapDetails._id).apply { type = ZapType.ORIGINAL.type })
                         }
                     }
                     //TODO

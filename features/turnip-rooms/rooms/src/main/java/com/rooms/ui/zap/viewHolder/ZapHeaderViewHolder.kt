@@ -4,7 +4,6 @@ import android.view.View
 import androidx.databinding.ViewDataBinding
 import androidx.databinding.library.baseAdapters.BR
 import com.rooms.network.data.zap.*
-import com.rooms.network.data.zap.data.ZapChainObject
 import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.chat.ui.interfaces.OnItemLongClickListener

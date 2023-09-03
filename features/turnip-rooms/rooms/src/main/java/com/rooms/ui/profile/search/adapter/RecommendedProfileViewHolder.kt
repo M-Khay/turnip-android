@@ -38,6 +38,15 @@ class RecommendedProfileViewHolder(val itemView: View) : RecyclerView.ViewHolder
             val context = itemView.context
             itemView.follow_btn.visibility = View.VISIBLE
             itemView.follow_btn.setOnClickListener {
+
+                ZapEventTrackerHelper(context).trackClickFollow(
+                    page_type = "search_page",
+                    referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = data._id,
+                    viewing_profile_name = data.name, viewing_profile_follow_state = "",
+                    my_profile_follow_state = data.myFollowState,
+                    isFollow = data.myFollowState == FollowState.NOT_FOLLOWING.state
+                )
+
                 if (data.myFollowState == FollowState.NOT_FOLLOWING.state) {
                     recommendedProfileActionListener?.followProfile(data.profileId, true)
                     if (data.private) {
@@ -55,14 +64,6 @@ class RecommendedProfileViewHolder(val itemView: View) : RecyclerView.ViewHolder
                     itemView.follow_btn.text = context.getText(R.string.follow)
                     itemView.follow_btn.setTextColor(context.resources.getColor(R.color.turnipWhite))
                 }
-
-                ZapEventTrackerHelper(context).trackClickFollow(
-                    page_type = "all_follow_requests_page",
-                    referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = data._id,
-                    viewing_profile_name = data.name, viewing_profile_follow_state = "",
-                    my_profile_follow_state = data.myFollowState,
-                    isFollow = data.myFollowState == FollowState.NOT_FOLLOWING.state
-                )
             }
             itemView.shimmer_view_placeholder.visibility = View.GONE
             itemView.shimmer_layout.hideShimmer()

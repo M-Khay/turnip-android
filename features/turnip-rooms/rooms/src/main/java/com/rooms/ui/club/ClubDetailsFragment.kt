@@ -282,6 +282,15 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private fun onFollowConfirmed() {
         clubDetails?.let {
             var follow = false
+
+
+            ZapEventTrackerHelper(context).trackClickFollow(
+                page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
+                referrer_page_type =  args.referrerPageType, referrer_zap_id = args.referrerZapId, viewing_profile_id = it._id,
+                viewing_profile_name = it.name, viewing_profile_follow_state = it.profileFollowState, my_profile_follow_state = it.myFollowState,
+                isFollow = it.myFollowState == FollowState.NOT_FOLLOWING.state
+            )
+
             if (it.private) {
                 if (it.myFollowState == FollowState.FOLLOWING.state || it.myFollowState == FollowState.REQUESTED.state) {
                     clubDetails!!.myFollowState = FollowState.NOT_FOLLOWING.state
@@ -297,13 +306,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             }
 
             updateNotificationIconVisibility(it)
-
-            ZapEventTrackerHelper(context).trackClickFollow(
-                page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
-                referrer_page_type =  args.referrerPageType, referrer_zap_id = args.referrerZapId, viewing_profile_id = it._id,
-                viewing_profile_name = it.name, viewing_profile_follow_state = it.profileFollowState, my_profile_follow_state = it.myFollowState,
-                isFollow = follow
-            )
             sharedViewModel.followClub(
                 getSelectedClubId(),
                 follow,
@@ -688,10 +690,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 setBoldTextToTextView(it.name, getString(R.string.wants_to_follow_you), text_title)
 
                 delete_icon.setOnClickListener { view ->
-                    sharedViewModel.followAction(it._id, false)
-                    clubDetails!!.profileFollowState = FollowState.NOT_FOLLOWING.state
-                    follow_request_container.visibility = View.GONE
-                    updateFollowButtonState()
 
                     ZapEventTrackerHelper(context).trackClickFollowAction(
                         page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
@@ -699,13 +697,14 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                         viewing_profile_name = it.name, viewing_profile_follow_state = it.profileFollowState, my_profile_follow_state = it.myFollowState,
                         isConfirm = false
                     )
+
+                    sharedViewModel.followAction(it._id, false)
+                    clubDetails!!.profileFollowState = FollowState.NOT_FOLLOWING.state
+                    follow_request_container.visibility = View.GONE
+                    updateFollowButtonState()
                 }
 
                 confirm_button.setOnClickListener { view ->
-                    sharedViewModel.followAction(it._id, true)
-                    clubDetails!!.profileFollowState = FollowState.FOLLOWING.state
-                    follow_request_container.visibility = View.GONE
-                    updateFollowButtonState()
 
                     ZapEventTrackerHelper(context).trackClickFollowAction(
                         page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
@@ -713,6 +712,11 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                         viewing_profile_name = it.name, viewing_profile_follow_state = it.profileFollowState, my_profile_follow_state = it.myFollowState,
                         isConfirm = true
                     )
+
+                    sharedViewModel.followAction(it._id, true)
+                    clubDetails!!.profileFollowState = FollowState.FOLLOWING.state
+                    follow_request_container.visibility = View.GONE
+                    updateFollowButtonState()
                 }
             }
             updateBestieView(it)

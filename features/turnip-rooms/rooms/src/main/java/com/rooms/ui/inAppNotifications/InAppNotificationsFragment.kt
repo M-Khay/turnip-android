@@ -2,7 +2,6 @@ package com.rooms.ui.inAppNotifications
 
 import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -112,7 +111,12 @@ class InAppNotificationsFragment : BaseNavFragment() {
                     sharedViewModel.followClub(id, true, requireContext())
                 }
 
-                override fun confirmFollowRequest(profileId: String,profileName : String, myFollowState : String) {
+                override fun confirmFollowRequest(
+                    profileId: String,
+                    profileName: String,
+                    myFollowState: String,
+                    profileFollowState: String
+                ) {
                     sharedViewModel.followAction(profileId, true)
                     ZapEventTrackerHelper(context).trackClickFollowAction(
                         page_type = pageType,
@@ -122,13 +126,13 @@ class InAppNotificationsFragment : BaseNavFragment() {
                     )
                 }
 
-                override fun deleteFollowRequest(profileId: String, profileName : String, myFollowState : String) {
+                override fun deleteFollowRequest(profileId: String, profileName : String, myFollowState : String, profileFollowState: String) {
                     sharedViewModel.followAction(profileId, false)
 
                     ZapEventTrackerHelper(context).trackClickFollowAction(
                         page_type = pageType,
                         referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = profileId,
-                        viewing_profile_name = profileName, viewing_profile_follow_state = "notFollowing", my_profile_follow_state = myFollowState,
+                        viewing_profile_name = profileName, viewing_profile_follow_state = profileFollowState, my_profile_follow_state = myFollowState,
                         isConfirm = false
                     )
                 }
@@ -152,6 +156,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
                             }
                         }).show(childFragmentManager,"UnFollowConfirmationBottomSheet")
                     } else {
+                        sharedViewModel.followClub(profileId,false,requireContext())
                         adapter?.onUnfollowConfirmed(profileId)
                     }
 
@@ -220,7 +225,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
                     it.data.getContentIfNotHandled()?.let {
                         fetchNotifications()
                             ZapEventTrackerHelper(context).trackFollowAPI(
-                                page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
+                                page_type = ZapContainerFragment.Companion.ZapFeedType.NOTIFICATIONS.feedType,
                                 referrer_page_type = "",
                                 referrer_zap_id = "",
                                 viewing_profile_id = "",

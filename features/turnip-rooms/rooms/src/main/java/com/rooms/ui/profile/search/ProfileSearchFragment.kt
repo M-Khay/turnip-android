@@ -20,12 +20,14 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.rooms.database.TurnipRoomDatabaseClient
+import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.profile.Profile
 import com.rooms.network.data.profile.SearchProfileResponse
 import com.rooms.network.data.search.FollowRecommendationResponse
 import com.rooms.network.data.search.FollowRecommendationProfile
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.main.RoomSharedViewModel
+import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.profile.search.adapter.ProfileSearchListAdapter
 import com.rooms.ui.profile.search.adapter.RecommendedProfileActionListener
 import com.rooms.ui.zap.ZapEventTrackerHelper
@@ -213,6 +215,25 @@ class ProfileSearchFragment : BaseNavFragment() {
                 }
                 else -> {
                     //do nothing
+                }
+            }
+        }
+
+        sharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<LiveEvent<FollowProfileResponse>> -> {
+                    it.data.getContentIfNotHandled()?.let {
+                        ZapEventTrackerHelper(context).trackFollowAPI(
+                            page_type = "search_page",
+                            referrer_page_type = "",
+                            referrer_zap_id = "",
+                            viewing_profile_id = "",
+                            viewing_profile_name = "",
+                            viewing_profile_follow_state = "",
+                            my_profile_follow_state = it.data.state,
+                            isFollow = it.data.state == "following" || it.data.state == "requested"
+                        )
+                    }
                 }
             }
         }

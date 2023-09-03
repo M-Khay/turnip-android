@@ -15,7 +15,6 @@ import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.notificaton.FollowRequestItem
 import com.rooms.network.data.notificaton.FollowRequests
 import com.rooms.ui.main.BaseViewHolder
-import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.turnipstyle.UiUtil
 import kotlinx.android.synthetic.main.item_follow_request_notification.view.*
@@ -96,14 +95,23 @@ class FollowRequestVH(
             val followBtn = itemView.findViewById<TextView>(R.id.follow_btn)
 
             itemView.delete_request.setOnClickListener {
-                itemClickListener.deleteFollowRequest(data.followerProfileId, data.followerName,data.myFollowState)
+                itemClickListener.deleteFollowRequest(data.followerProfileId, data.followerName,data.myFollowState,data.profileFollowState)
             }
 
             updateFollowButton(data, followBtn)
 
             followBtn.setOnClickListener {
+
+                ZapEventTrackerHelper(context).trackClickFollow(
+                    page_type = "all_follow_requests_page",
+                    referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = data._id,
+                    viewing_profile_name = data.followerName, viewing_profile_follow_state = data.profileFollowState,
+                    my_profile_follow_state = data.profileFollowState,
+                    isFollow = data.myFollowState == FollowState.NOT_FOLLOWING.state
+                )
+
                 if (data.profileFollowState == FollowState.REQUESTED.state) {
-                    itemClickListener.confirmFollowRequest(data.followerProfileId, data.followerName,data.myFollowState)
+                    itemClickListener.confirmFollowRequest(data.followerProfileId, data.followerName,data.myFollowState,data.profileFollowState)
                     data.profileFollowState = FollowState.FOLLOWING.state
                 } else if (data.myFollowState == FollowState.REQUESTED.state ) {
                     data.myFollowState = FollowState.NOT_FOLLOWING.state
@@ -112,14 +120,6 @@ class FollowRequestVH(
                     itemClickListener.unFollowUser(data.followerProfileId, data.followerProfilePic, true)
                 } else if (data.myFollowState != FollowState.FOLLOWING.state) {
                     data.myFollowState = FollowState.REQUESTED.state
-
-                    ZapEventTrackerHelper(context).trackClickFollow(
-                        page_type = "all_follow_requests_page",
-                        referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = data._id,
-                        viewing_profile_name = data.followerName, viewing_profile_follow_state = data.profileFollowState,
-                        my_profile_follow_state = data.profileFollowState,
-                        isFollow = true
-                    )
                     itemClickListener.followUser(data.followerProfileId)
                 }
                 updateFollowButton(data, followBtn)

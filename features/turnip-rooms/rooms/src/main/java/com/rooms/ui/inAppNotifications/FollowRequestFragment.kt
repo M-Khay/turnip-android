@@ -11,10 +11,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.notificaton.FollowRequestsResponse
-import com.rooms.network.data.notificaton.ProfileInfo
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.main.RoomSharedViewModel
-import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.room.bottomsheet.OnUnfollowConfirmationListener
 import com.rooms.ui.room.bottomsheet.UnFollowConfirmationBottomSheet
 import com.rooms.ui.zap.ZapEventTrackerHelper
@@ -76,25 +74,32 @@ class FollowRequestFragment : BaseNavFragment() {
                     sharedViewModel.followClub(id, true, requireContext())
                 }
 
-                override fun confirmFollowRequest(profileId: String, profileName : String, myFollowState : String) {
-                    sharedViewModel.followAction(profileId, true)
+                override fun confirmFollowRequest(
+                    profileId: String,
+                    profileName: String,
+                    myFollowState: String,
+                    profileFollowState: String
+                ) {
                     ZapEventTrackerHelper(context).trackClickFollowAction(
                         page_type = pageType,
                         referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = profileId,
-                        viewing_profile_name = profileName, viewing_profile_follow_state = "following", my_profile_follow_state = myFollowState,
+                        viewing_profile_name = profileName, viewing_profile_follow_state = profileFollowState, my_profile_follow_state = myFollowState,
                         isConfirm = true
                     )
+                    sharedViewModel.followAction(profileId, true)
+
                 }
 
-                override fun deleteFollowRequest(profileId: String, profileName : String, myFollowState : String) {
-                    sharedViewModel.followAction(profileId, false)
-                    adapter?.deleteRequest(profileId)
+                override fun deleteFollowRequest(profileId: String, profileName : String, myFollowState : String, profileFollowState: String) {
                     ZapEventTrackerHelper(context).trackClickFollowAction(
                         page_type = pageType,
                         referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = profileId,
-                        viewing_profile_name = profileName, viewing_profile_follow_state = "notFollowing", my_profile_follow_state = myFollowState,
+                        viewing_profile_name = profileName, viewing_profile_follow_state = profileFollowState, my_profile_follow_state = myFollowState,
                         isConfirm = false
                     )
+
+                    sharedViewModel.followAction(profileId, false)
+                    adapter?.deleteRequest(profileId)
                 }
 
                 override fun launchFollowRequestPage() {
@@ -117,7 +122,8 @@ class FollowRequestFragment : BaseNavFragment() {
                                     }
                                 }).show(childFragmentManager,"UnFollowConfirmationBottomSheet")
                             } else {
-                                adapter?.unFollowConfirmed(profileId)
+                        sharedViewModel.followClub(profileId,false,requireContext())
+                        adapter?.unFollowConfirmed(profileId)
                             }
                         }
 

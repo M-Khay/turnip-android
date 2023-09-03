@@ -58,4 +58,8 @@
         <key>android_x_api_secret_key</key>
         <value>821eb3bd-4086-4a4d-b793-f8add4345787</value>
     </entry>
+    <entry>
+        <key>android_zap_seen_marker_time_threshold</key>
+        <value>1500</value>
+    </entry>
 </defaultsMap>

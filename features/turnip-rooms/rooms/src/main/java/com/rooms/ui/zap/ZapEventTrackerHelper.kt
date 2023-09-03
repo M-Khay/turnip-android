@@ -1,6 +1,7 @@
 package com.rooms.ui.zap
 
 import android.content.Context
+import android.widget.Toast
 import com.google.gson.JsonObject
 import com.rooms.network.data.notificaton.FollowRequestItem
 import com.rooms.network.data.roomdetails.RoomInfo
@@ -9,6 +10,8 @@ import com.rooms.network.data.zap.CTADetails
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.util.Analytics
+import com.rooms.util.RoomRemoteConfigHelper
+import com.rooms.util.ZAP_SEEN_THRESHOLD
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
@@ -88,6 +91,11 @@ class ZapEventTrackerHelper(context: Context?) {
         xPosition : Int,
         chainLength: Int
     ) {
+        val duration = System.currentTimeMillis() - time!!
+        if (duration < (RoomRemoteConfigHelper.getLong(ZAP_SEEN_THRESHOLD) ?: 1500)) {
+            return
+        }
+        Toast.makeText(mContext, "view_zap duration : $duration", Toast.LENGTH_SHORT).show()
         Log.d(TAG,"Track view_zap event ")
         val eventName = Analytics.TRACK_ZAP_VIEW
         addZapDetailsToProperties(feedType, currentPosition, zap)
@@ -404,6 +412,9 @@ class ZapEventTrackerHelper(context: Context?) {
 
     fun trackPageViewDuration(eventName: String,startTime: Long?, zap_id : String?,whose_profile : String?) {
         if (isZapsEnabled()) {
+            val duration = System.currentTimeMillis() - startTime!!
+            Toast.makeText(mContext, "$eventName : $duration", Toast.LENGTH_SHORT).show()
+
         addTimeElapsedProperty(startTime)
         zap_id?.let {
             addPropertyValues("zap_id",it)

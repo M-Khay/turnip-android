@@ -12,6 +12,7 @@ import com.rooms.network.data.zap.*
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.zap.viewHolder.*
 import kotlin.math.abs
+import kotlin.math.log
 
 class ZapListAdapter(
     var zapList: MutableList<BaseFeedObject>,
@@ -41,6 +42,7 @@ class ZapListAdapter(
 //  private val zapReactionsDataMap: MutableMap<String, ZapReactionsData> = mutableMapOf()
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
+        Log.d(TAG, "onCreateViewHolder: ")
         val inflater = LayoutInflater.from(parent.context)
         val viewHolderOriginal: BaseViewHolder = ZapViewHolderFactory.createViewHolder(
             inflater, parent, ZapType.from(viewType), reactionList, feedType
@@ -210,6 +212,7 @@ class ZapListAdapter(
     override fun onBindViewHolder(
         holderOriginal: BaseViewHolder, position: Int, payloads: MutableList<Any>
     ) {
+        Log.d(TAG, "onBindViewHolder: $position")
         if (payloads.isNotEmpty()) {
             when (payloads[0]) {
                 VIEW_UPDATE_TPYE.REACTIONS_ON_ZAP_BACK -> {
@@ -427,6 +430,7 @@ class ZapListAdapter(
 
 
     fun addNextPageZapList(zapList: List<BaseFeedObject>) {
+        Log.d(TAG, "addNextPageZapList: ")
         this.zapList.addAll(zapList)
         notifyItemInserted(this.zapList.size - zapList.size)
     }
@@ -472,32 +476,6 @@ class ZapListAdapter(
 
     }
 
-//    fun updateZap(zap: ZapDetails) {
-//        if (zap is ParentZapDetails) {
-//            val index = zapList.indexOfFirst { it._id == zap._id }
-//            if (index > -1) {
-//                zapList.elementAt(index).reactions = zap.reactions
-//
-//                notifyItemChanged(index)
-//            }
-//        } else {
-//            zapList.forEachIndexed { index, item ->
-//                if (item is ZapBackDetails) {
-//                    if (item._id == zap._id) {
-//                        zapList.elementAt(index).reactions = zap.reactions
-//                        notifyItemChanged(index)
-//                    }
-//                    item.parents?.forEachIndexed { innerIndex, innerItem ->
-//                        if (innerItem._id == zap._id) {
-//                            innerItem.reactions = zap.reactions
-//                            notifyItemChanged(index)
-//                        }
-//                    }
-//                }
-//            }
-//        }
-//    }
-
     fun updateReactionOnZap(zap: ZapDetails) {
         zapList.forEachIndexed { index, item ->
             if (item is ZapFeedChainItem) {
@@ -519,6 +497,7 @@ class ZapListAdapter(
     }
 
     fun updateViewOnZap(zap: ZapDetails) {
+        Log.d(TAG, "updateViewOnZap: ")
         zapList.forEachIndexed { index, item ->
             if (item is ZapFeedChainItem) {
                 val i = item.zaps.indexOfFirst { it._id == zap._id }

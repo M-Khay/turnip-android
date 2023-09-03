@@ -158,7 +158,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     private fun initAdapter() {
         lifecycleScope.launch {
-            if (rvZaps.adapter == null) {
+            if (adapter == null) {
                 allZapListViewMode.setRecommendationProfileListIndexes()
                 val list = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
 
@@ -202,19 +202,12 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 rvZaps.adapter = adapter
                 fetchZapForFeed()
             }
-
         }
-
-
     }
 
 
     override fun onZapUploaded(postedZap: ZapDetails) {
-//        zapPostedContainer.visibility = View.VISIBLE
-//        Handler(Looper.getMainLooper()).postDelayed({
-//            zapPostedContainer?.visibility = View.GONE
-//        }, 3000)
-        //forceRefresh = true
+
         if (getFeedType() == ZapFeedType.HOME) {
 
             val zapPresent = zapList?.firstOrNull { it.zaps[0]._id == postedZap._id }
@@ -592,6 +585,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     val getZapListData = it.data.getContentIfNotHandled()?.data
                     getZapListData?.let {
                         zapList = it.zapChains
+                        rvZaps.adapter = adapter
                         val zapListViewUpdated = adapter?.setFreshZapList(getZapsList())
                         //only do this if newly fetched zap list shown to user
                         if (zapListViewUpdated == true && it.zapChains != null) {

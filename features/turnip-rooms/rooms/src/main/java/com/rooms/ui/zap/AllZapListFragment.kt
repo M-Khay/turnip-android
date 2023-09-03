@@ -397,10 +397,12 @@ open class AllZapListFragment : BaseZapFragment() {
                     it.data.getContentIfNotHandled()?.let {
                         isLoadingMoreZaps = false
                         val list = mutableListOf<BaseFeedObject>()
-                        it.data.zapChains.forEach {item ->
-                            list.add(item)
+                        if (it.data.zapChains.isNullOrEmpty().not()) {
+                            it.data.zapChains.forEach {item ->
+                                list.add(item)
+                            }
+                            zapListAdapter?.addNextPageZapList(list)
                         }
-                        zapListAdapter?.addNextPageZapList(list)
                         allZapListViewMode.setLastFetchedZapToken(it.data.nextToken)
                     }
                 }

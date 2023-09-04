@@ -6,6 +6,11 @@
     app:startDestination="@id/profileSearchFragment">
 
     <fragment
+        android:id="@+id/editProfileFragment"
+        android:name="gg.turnip.streamer.ui.user.EditUserDetailsFragment"
+        android:label="fragment_edit_profile"
+        tools:layout="@layout/fragment_edit_profile" />
+    <fragment
         android:id="@+id/homeAllZapListFragment"
         android:name="com.rooms.ui.zap.home.HomeAllZapListFragment"
         android:label="HomeAllZapListFragment" >

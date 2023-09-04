@@ -8,7 +8,7 @@
 
     <RelativeLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:padding="@dimen/sixteen_dp">
 
         <ImageView
@@ -222,6 +222,16 @@
             android:textColor="@color/colorTextTitle"
             android:textSize="@dimen/sixteen_sp"
             android:visibility="gone" />
+
+
+        <TextView
+            android:id="@+id/tvDeleteAccount"
+            style="@style/Rubik14spGreyMediumNormal"
+            android:layout_below="@+id/btnLogout"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="@dimen/eight_dp"
+            android:padding="@dimen/four_dp"
+            android:text="@string/delete_account" />
 
         <include
             android:id="@+id/loading_view"

@@ -166,4 +166,9 @@ interface ApiService {
 
     @POST(ApiConstant.LOGOUT)
     suspend fun logoutUser(): Response<ResponseBody>
+
+    @DELETE(ApiConstant.DELETE_PROFILE)
+    suspend fun deleteProfile(
+        @Path("profileId") profileId:String
+    ): Response<ResponseBody>
 }

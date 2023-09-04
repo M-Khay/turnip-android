@@ -21,7 +21,6 @@ import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
@@ -212,7 +211,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
             val zapPresent = zapList?.firstOrNull { it.zaps[0]._id == postedZap._id }
             if (zapPresent == null) {
-                //TODO upload thing
 //                zapList?.add(0, listOf(postedZap) )
 //                //rvZaps.scrollToPosition(0)
 //                adapter?.onZapUploaded(postedZap)
@@ -504,12 +502,13 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         xPosition: Int,
         chainLength: Int
     ) {
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)
-            ?.publishZapSeenEvent(zap._id!!, zap.timestamp!!)
+        val feed = getFeedType().feedType
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)?.publishZapSeenEvent(zap._id!!, zap.timestamp!!, feed)
+
         ZapEventTrackerHelper(context).trackViewZap(
             zap,
             time,
-            getFeedType().feedType,
+            feed,
             currentPosition,
             xPosition,
             chainLength
@@ -534,6 +533,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         zap_container_view.visibility = View.VISIBLE
         upload_success_view.visibility = View.VISIBLE
         upload_progress_view.visibility = View.GONE
+
+        upload_success_view.setOnClickListener {
+            onShowNewZapsClicked()
+        }
 
         Handler(Looper.getMainLooper()).postDelayed({
             if (isAdded) {
@@ -681,7 +684,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 val state = data.data.data.state
                 if (state == "processed") {
                     if (getFeedType() == ZapFeedType.HOME) {
-                        onZapUploaded(data.data.data)
+                        //onZapUploaded(data.data.data)
                     }
                     showZapSuccessToast()
                 } else if (state == "processing" || state == "uploading" && getFeedType() == ZapFeedType.HOME) {
@@ -768,6 +771,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         super.onPause()
         zapInFocus?.let {
             logZapViewEvent(it.zap, it.timestamp, it.yPosition, it.xPosition, it.chainLength)
+            zapInFocus = null
         }
         pageViewTimeStamp?.let {
             ZapEventTrackerHelper(requireContext()).trackPageViewDuration(
@@ -775,6 +779,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 startTime = pageViewTimeStamp,
                 null, null
             )
+            pageViewTimeStamp = System.currentTimeMillis()
         }
     }
 
@@ -848,7 +853,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             chainLength: Int
         ) {
             if (AuthUtils.isUserLoggedIn()) {
-                if (reaction != null && data.reactions?.userReaction?.reactionId != reaction.id) {
+                if (reaction != null ) {
                     val feedtype = getFeedType()
                     zapEventTrackerHelper?.trackAddZapReaction(
                         data,

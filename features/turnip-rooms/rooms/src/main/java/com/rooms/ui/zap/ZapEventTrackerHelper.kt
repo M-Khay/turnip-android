@@ -414,7 +414,6 @@ class ZapEventTrackerHelper(context: Context?) {
         if (isZapsEnabled()) {
             val duration = System.currentTimeMillis() - startTime!!
             Toast.makeText(mContext, "$eventName : $duration", Toast.LENGTH_SHORT).show()
-
         addTimeElapsedProperty(startTime)
         zap_id?.let {
             addPropertyValues("zap_id",it)
@@ -438,6 +437,10 @@ class ZapEventTrackerHelper(context: Context?) {
         whose_profile : String
     ) {
         if (isZapsEnabled()) {
+
+            val duration = System.currentTimeMillis() - startTime!!
+            Toast.makeText(mContext, "$eventName : $duration", Toast.LENGTH_SHORT).show()
+
             addTimeElapsedProperty(startTime)
             referrer_page_type?.let {
                 addPropertyValues("referrer_page_type",it)
@@ -459,6 +462,8 @@ class ZapEventTrackerHelper(context: Context?) {
 
     fun trackPageViewDurationWithCount(eventName: String,startTime: Long?,pair : Pair<String,String>?) {
         if (isZapsEnabled()) {
+            val duration = System.currentTimeMillis() - startTime!!
+            Toast.makeText(mContext, "$eventName : $duration", Toast.LENGTH_SHORT).show()
             addTimeElapsedProperty(startTime)
             pair?.let {
                 addPropertyValues(pair.first,pair.second)

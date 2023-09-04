@@ -48,7 +48,7 @@ class FollowRequestAdapter (val context: Context, var list : MutableList<FollowR
     }
 
     fun deleteRequest(profileId: String) {
-        val index = list.indexOfFirst { it._id == profileId }
+        val index = list.indexOfFirst { it.followerProfileId == profileId }
         if (index > -1) {
             list.removeAt(index)
             notifyItemRemoved(index)
@@ -102,13 +102,15 @@ class FollowRequestVH(
 
             followBtn.setOnClickListener {
 
-                ZapEventTrackerHelper(context).trackClickFollow(
-                    page_type = "all_follow_requests_page",
-                    referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = data._id,
-                    viewing_profile_name = data.followerName, viewing_profile_follow_state = data.profileFollowState,
-                    my_profile_follow_state = data.profileFollowState,
-                    isFollow = data.myFollowState == FollowState.NOT_FOLLOWING.state
-                )
+                if (data.profileFollowState != FollowState.REQUESTED.state) {
+                    ZapEventTrackerHelper(context).trackClickFollow(
+                        page_type = "all_follow_requests_page",
+                        referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = data._id,
+                        viewing_profile_name = data.followerName, viewing_profile_follow_state = data.profileFollowState,
+                        my_profile_follow_state = data.profileFollowState,
+                        isFollow = data.myFollowState == FollowState.NOT_FOLLOWING.state
+                    )
+                }
 
                 if (data.profileFollowState == FollowState.REQUESTED.state) {
                     itemClickListener.confirmFollowRequest(data.followerProfileId, data.followerName,data.myFollowState,data.profileFollowState)

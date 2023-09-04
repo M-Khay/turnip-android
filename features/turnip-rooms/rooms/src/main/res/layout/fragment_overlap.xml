@@ -139,7 +139,7 @@
                 android:paddingBottom="@dimen/four_dp"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toStartOf="@id/zap_options"
+                app:layout_constraintEnd_toEndOf="parent"
                 tools:text="8" />
             <RelativeLayout
                 android:id="@+id/zap_options_container"

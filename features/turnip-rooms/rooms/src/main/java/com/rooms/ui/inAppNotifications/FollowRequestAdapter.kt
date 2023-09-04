@@ -64,6 +64,17 @@ class FollowRequestAdapter (val context: Context, var list : MutableList<FollowR
             notifyItemChanged(index)
         }
     }
+
+    fun getProfilesForIds(followedProfileIds: List<String>) : List<FollowRequestItem>{
+        val profileList = mutableListOf<FollowRequestItem>()
+        followedProfileIds.forEach { id ->
+            val data = list.firstOrNull{it.followerProfileId == id}
+            data?.let { item ->
+                profileList.add(item)
+            }
+        }
+        return profileList;
+    }
 }
 
 class FollowRequestVH(

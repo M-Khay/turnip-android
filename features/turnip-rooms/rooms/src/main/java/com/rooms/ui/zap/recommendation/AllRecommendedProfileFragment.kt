@@ -10,18 +10,22 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.zap.Profile
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.zap.BaseZapFragment
+import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.RecommendedProfileListInFeedAdapter
 import com.rooms.ui.zap.home.HomeAllZapListViewModel
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
+import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.LiveEvent
 import kotlinx.android.synthetic.main.fragment_all_recommended_profile.*
 
-class AllRecommendedProfileFragment : BaseNavFragment() {
+class AllRecommendedProfileFragment : BaseZapFragment() {
 
-    val homeZapSharedViewModel: HomeZapSharedViewModel by activityViewModels()
     var adapter: RecommendedProfileListInFeedAdapter? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -64,19 +68,47 @@ class AllRecommendedProfileFragment : BaseNavFragment() {
                 recommendedProfileList.profileList.toMutableList()
             )
         }
+
+        roomSharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<LiveEvent<FollowProfileResponse>> -> {
+                    it.data.getContentIfNotHandled()?.let {response ->
+                        adapter?.findProfilesForIds(response.data.followedProfileIds)?.forEach { profile ->
+                            ZapEventTrackerHelper(context).trackFollowAPI(
+                                page_type = "search_page",
+                                referrer_page_type = "",
+                                referrer_zap_id = "",
+                                viewing_profile_id = profile.profileId,
+                                viewing_profile_name = profile.name,
+                                viewing_profile_follow_state = profile.profileFollowState,
+                                my_profile_follow_state = response.data.state,
+                                isFollow = response.data.state == "following" || response.data.state == "requested"
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private val onRecommendationCTAClickListener = object : OnItemClickListener<Profile> {
         override fun onItemClick(view: View?, position: Int, data: Profile) {
 //            adapter?.updateRecommendedProfileOnProfileList(data)
-            homeZapSharedViewModel.followRecommendedProfile(data,data.profileId, requireContext())
+            ZapEventTrackerHelper(context).trackClickFollow(
+                page_type = "",
+                referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = data.profileId,
+                viewing_profile_name = data.name, viewing_profile_follow_state = data.profileFollowState,
+                my_profile_follow_state = data.myFollowState,
+                isFollow = true
+            )
+            roomSharedViewModel.followClub(data.profileId, true,requireContext())
         }
     }
 
     private val removeRecommendationClickListener = object : OnItemClickListener<Profile> {
         override fun onItemClick(view: View?, position: Int, data: Profile) {
             homeZapSharedViewModel.removeRecommendedProfile(data,data.profileId, requireContext())
-//            adapter?.removeRecommendedProfileFromList(data)
+            adapter?.removeRecommendedProfileFromList(data)
         }
     }
 

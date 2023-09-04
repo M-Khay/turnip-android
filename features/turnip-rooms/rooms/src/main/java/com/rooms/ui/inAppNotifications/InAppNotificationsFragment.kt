@@ -223,17 +223,19 @@ class InAppNotificationsFragment : BaseNavFragment() {
             when (it) {
                 is Success<LiveEvent<FollowProfileResponse>> -> {
                     it.data.getContentIfNotHandled()?.let {
-                        fetchNotifications()
+                        adapter?.getFollowProfilesForID(it.data.followedProfileIds)?.forEach { profileInfo ->
                             ZapEventTrackerHelper(context).trackFollowAPI(
                                 page_type = ZapContainerFragment.Companion.ZapFeedType.NOTIFICATIONS.feedType,
                                 referrer_page_type = "",
                                 referrer_zap_id = "",
-                                viewing_profile_id = "",
-                                viewing_profile_name = "",
-                                viewing_profile_follow_state = "",
-                                my_profile_follow_state = it.data.state,
+                                viewing_profile_id = profileInfo._id,
+                                viewing_profile_name = profileInfo.profileName,
+                                viewing_profile_follow_state = "requested",
+                                my_profile_follow_state = profileInfo.myFollowState,
                                 isFollow = it.data.state == "following" || it.data.state == "requested"
                             )
+                        }
+                        fetchNotifications()
                     }
                 }
             }

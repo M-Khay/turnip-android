@@ -9,6 +9,7 @@ import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.os.bundleOf
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.work.*
@@ -25,6 +26,7 @@ import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.reaction.CustomZapReactionsResponse
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
 import com.rooms.ui.zap.home.HomeAllZapListFragmentDirections
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
@@ -44,7 +46,9 @@ import kotlinx.coroutines.launch
 open class BaseZapFragment : BaseNavFragment() {
 
     val homeZapSharedViewModel: HomeZapSharedViewModel by activityViewModels()
-//  var selectedMedia: Image? = null
+
+    val roomSharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
+    //  var selectedMedia: Image? = null
     var forceRefresh: Boolean = false
     var isLoadingMoreZaps: Boolean = false
     var stickers: List<CustomZapAsset>? = null

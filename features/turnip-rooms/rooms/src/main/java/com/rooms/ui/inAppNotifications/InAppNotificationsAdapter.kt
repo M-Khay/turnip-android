@@ -96,6 +96,17 @@ class InAppNotificationsAdapter(val context: Context, var list : MutableList<Not
             notifyItemChanged(index)
         }
     }
+
+    fun getFollowProfilesForID(followedProfileIds: List<String>): MutableList<ProfileInfo> {
+        val profileList = mutableListOf<ProfileInfo>()
+        followedProfileIds.forEach { id ->
+            val data = list.firstOrNull{it.data is InAppNotificationItem && ((it.data as InAppNotificationItem).profileList[0].profileId == id)}
+            data?.let { item ->
+                profileList.add((item.data as InAppNotificationItem).profileList[0])
+            }
+        }
+        return profileList;
+    }
 }
 
 @Keep
@@ -283,13 +294,6 @@ class FollowNotificationViewHolder(
                         my_profile_follow_state = profile.myFollowState, isFollow = profile.myFollowState == FollowState.NOT_FOLLOWING.state
                     )
                 }
-                ZapEventTrackerHelper(context).trackClickFollow(
-                    page_type = "notifications_page",
-                    referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = profile._id,
-                    viewing_profile_name = profile.profileName, viewing_profile_follow_state = if (isFollowRequest) "requested" else "following",
-                    my_profile_follow_state = profile.myFollowState, isFollow = profile.myFollowState == FollowState.NOT_FOLLOWING.state
-                )
-
                 if (profile.accepted.not() && isFollowRequest) {
                     profile.accepted = true
                     itemClickListener.confirmFollowRequest(

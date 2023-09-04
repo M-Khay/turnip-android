@@ -156,13 +156,16 @@ class FollowRequestFragment : BaseNavFragment() {
         sharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<LiveEvent<FollowProfileResponse>> -> {
-                    it.data.getContentIfNotHandled()?.let {
-                        ZapEventTrackerHelper(context).trackFollowAPI(
-                            page_type = pageType,
-                            referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = "",
-                            viewing_profile_name = "", viewing_profile_follow_state = "", my_profile_follow_state = it.data.state,
-                            isFollow = it.data.state == "following" || it.data.state == "requested"
-                        )
+                    it.data.getContentIfNotHandled()?.let {response ->
+                        adapter?.getProfilesForIds(response.data.followedProfileIds)?.forEach {item ->
+                            ZapEventTrackerHelper(context).trackFollowAPI(
+                                page_type = pageType,
+                                referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = item.followedProfileId,
+                                viewing_profile_name = item.followerName, viewing_profile_follow_state = item.profileFollowState, my_profile_follow_state = response.data.state,
+                                isFollow = response.data.state == "following" || response.data.state == "requested"
+                            )
+                        }
+
                     }
                 }
                     //fetchFollowRequest()

@@ -189,6 +189,16 @@ class RecommendedProfileListInFeedAdapter(
 
     }
 
+    fun findProfilesForIds(followedProfileIds: List<String>): MutableList<Profile> {
+        val profiles = mutableListOf<Profile>()
+        followedProfileIds.forEach { id ->
+            profileList.firstOrNull { it.profileId == id }?.let {
+                profiles.add(it)
+            }
+        }
+        return profiles
+    }
+
     class RecommendedProfileViewHolder(
         val view: View,
         val context: Context,

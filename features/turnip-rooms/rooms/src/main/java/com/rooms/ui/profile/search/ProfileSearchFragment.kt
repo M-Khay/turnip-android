@@ -223,16 +223,19 @@ class ProfileSearchFragment : BaseNavFragment() {
             when (it) {
                 is Success<LiveEvent<FollowProfileResponse>> -> {
                     it.data.getContentIfNotHandled()?.let {
-                        ZapEventTrackerHelper(context).trackFollowAPI(
-                            page_type = "search_page",
-                            referrer_page_type = "",
-                            referrer_zap_id = "",
-                            viewing_profile_id = "",
-                            viewing_profile_name = "",
-                            viewing_profile_follow_state = "",
-                            my_profile_follow_state = it.data.state,
-                            isFollow = it.data.state == "following" || it.data.state == "requested"
-                        )
+                        adapter?.findProfilesForId(it.data.followedProfileIds)?.forEach { profile ->
+                            ZapEventTrackerHelper(context).trackFollowAPI(
+                                page_type = "search_page",
+                                referrer_page_type = "",
+                                referrer_zap_id = "",
+                                viewing_profile_id = profile.profileId,
+                                viewing_profile_name = profile.name,
+                                viewing_profile_follow_state = "",
+                                my_profile_follow_state = it.data.state,
+                                isFollow = it.data.state == "following" || it.data.state == "requested"
+                            )
+                        }
+
                     }
                 }
             }

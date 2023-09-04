@@ -630,6 +630,20 @@ class ZapListAdapter(
         }
     }
 
+    fun findProfilesForId(followedProfileIds: List<String>): MutableList<Profile> {
+        val profiles = mutableListOf<Profile>()
+        this.zapList.findLast { it.type == ZapType.SUGGESTED_PROFILE.type }?.let {
+            if (it is RecommendedProfileList) {
+                followedProfileIds.forEach {id ->
+                    it.profileList.firstOrNull { it.profileId == id }?.let { profile: Profile ->
+                        profiles.add(profile)
+                    }
+                }
+            }
+        }
+        return profiles
+    }
+
 
 //    private fun List<BaseFeedObject>.elementAt(position: Int): ZapDetails {
 //        return zapList.get(position) as ZapDetails

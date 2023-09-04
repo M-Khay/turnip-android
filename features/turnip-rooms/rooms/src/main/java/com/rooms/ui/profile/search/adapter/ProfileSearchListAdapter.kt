@@ -175,6 +175,20 @@ class ProfileSearchListAdapter(val context : Context) : RecyclerView.Adapter<Rec
         return finalResultList[position].itemType.value
         }
 
+    fun findProfilesForId(followedProfileIds: List<String>): MutableList<Profile> {
+        val profiles = mutableListOf<Profile>()
+        followedProfileIds.forEach {id ->
+            finalResultList.firstOrNull {  (it.data is Profile && it.data.profileId == id) || (it.data is FollowRecommendationProfile && it.data.profileId == id)}?.let { result ->
+                if (result.data is Profile) {
+                    profiles.add(result.data)
+                } else if (result.data is FollowRecommendationProfile) {
+                    profiles.add(Profile(result.data._id,result.data.profileId,result.data.username,result.data.name,result.data.thumbnailUrl))
+                }
+            }
+        }
+        return profiles
+    }
+
     enum class SearchItemViewType(val value: Int) {
         FRESH_SEARCH_ITEM(0),
         SAVED_SEARCH_ITEM(1),

@@ -54,7 +54,7 @@ class TurnipParentZapView @JvmOverloads constructor(
 ) : TurnipBaseZapView(context, attrs, defStyle) {
 
     private val binding: TurnipParentZapViewBinding
-    var parentZapDetails: ParentZapDetails? = null
+    var parentZapDetails: ZapDetails? = null
     private var originalZapVideoPlayer: SimpleExoPlayer? = null
     private var zapReactionClickListener: OnItemClickListener<String>? = null
 
@@ -93,7 +93,7 @@ class TurnipParentZapView @JvmOverloads constructor(
         if (zapDetails.isEmpty()) {
             return
         }
-        val parentZapDetails = ParentZapDetails().copyZapDetailsIntoParentZapDetails(zapDetails.get(0))
+        val parentZapDetails = zapDetails.get(0)
         this.parentZapDetails = parentZapDetails
         setZapDisplayNameWithZappedText(parentZapDetails,context,binding.name,binding.zappedtv)
         binding.date.text = DateTimeUtil.formattedTimeToTimeAgo(parentZapDetails.timestamp)
@@ -228,7 +228,7 @@ class TurnipParentZapView @JvmOverloads constructor(
     val parentJob = Job()
     val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
     val scope = CoroutineScope(coroutineContext)
-    private fun drawOriginalZap(zapDetails: ParentZapDetails) {
+    private fun drawOriginalZap(zapDetails: ZapDetails) {
         if (zapDetails.deleted == true) {
             Glide.with(context).load(R.drawable.ic_deleted_parent_zap).transform(RoundedCorners(50))
                 .into(binding.deletedZapView)
@@ -332,7 +332,7 @@ class TurnipParentZapView @JvmOverloads constructor(
 
     }
 
-    private fun setZapNotViewable(zapDetails: ParentZapDetails) {
+    private fun setZapNotViewable(zapDetails: ZapDetails) {
         Glide.with(context).load(zapDetails.fileUrl).transform(
             BlurTransformation(40),
             CenterCrop(),

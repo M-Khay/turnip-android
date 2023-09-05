@@ -13,7 +13,6 @@ import com.example.rooms_ui.R
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.data.zap.AllZapInDepthOfZapResponse
 import com.rooms.network.data.zap.BaseFeedObject
-import com.rooms.network.data.zap.ParentZapDetails
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapFeedChainItem
 import com.rooms.network.data.zap.ZapHeaderDetails
@@ -96,19 +95,7 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
                     val allZapBackList = mutableListOf<BaseFeedObject>()
                     if (it.data.data.zaps.zap != null) {
                     val zapBackDetails = it.data.data.zaps.zap
-                        val originalZapDetails =
-                            ParentZapDetails()
-                        originalZapDetails._id = zapBackDetails?._id
-                        originalZapDetails.deleted = zapBackDetails?.deleted
-                        originalZapDetails.contentType = zapBackDetails?.contentType
-                        originalZapDetails.profileId = zapBackDetails?.profileId
-                        originalZapDetails.fileUrl = zapBackDetails?.fileUrl
-                        originalZapDetails.fileThumbnailUrl = zapBackDetails?.fileThumbnailUrl
-                        originalZapDetails.userProfilePic = zapBackDetails?.userProfilePic
-                        originalZapDetails.userUsername = zapBackDetails?.userUsername
-                        originalZapDetails.userId = zapBackDetails?.userId
-                        originalZapDetails.timestamp = zapBackDetails?.timestamp
-                        allZapBackList.add(ZapFeedChainItem(listOf( originalZapDetails),0,originalZapDetails._id).apply { type = ZapType.ORIGINAL.type })
+                        allZapBackList.add(ZapFeedChainItem(listOf( zapBackDetails!!),0,zapBackDetails._id).apply { type = ZapType.ORIGINAL.type })
                     }
 
                     val zapHeaderDetails = ZapHeaderDetails()
@@ -118,19 +105,7 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
 
                     if (it.data.data.zaps.parents.isNullOrEmpty().not()) {
                         it.data.data.zaps.parents?.forEach {
-                            val originalZapDetails =
-                                ParentZapDetails()
-                            originalZapDetails._id = it._id
-                            originalZapDetails.deleted = it.deleted
-                            originalZapDetails.contentType = it.contentType
-                            originalZapDetails.profileId = it.profileId
-                            originalZapDetails.fileUrl = it.fileUrl
-                            originalZapDetails.fileThumbnailUrl = it.fileThumbnailUrl
-                            originalZapDetails.userProfilePic = it.userProfilePic
-                            originalZapDetails.userUsername = it.userUsername
-                            originalZapDetails.userId = it.userId
-                            originalZapDetails.timestamp = it.timestamp
-                            allZapBackList.add(ZapFeedChainItem(listOf(originalZapDetails),0, originalZapDetails._id).apply { type = ZapType.ORIGINAL.type })
+                            allZapBackList.add(ZapFeedChainItem(listOf(it),0, it._id).apply { type = ZapType.ORIGINAL.type })
                         }
                     }
                     //TODO

@@ -27,6 +27,7 @@ import androidx.work.WorkManager
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.example.rooms_ui.R
+import com.example.tunrip_mqtt.MQTTManager
 import com.example.tunrip_mqtt.TurnipMqttAPI
 import com.example.turnip_media_creator.data.ProfileSource
 import com.google.android.gms.tasks.OnSuccessListener
@@ -511,6 +512,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         if (duration < (RoomRemoteConfigHelper.getLong(ZAP_SEEN_THRESHOLD) ?: 1500)) {
             return
         }
+        Log.d(TAG, "publishZapSeen: ${zap.userUsername} ")
         val feed = getFeedType().feedType
         TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)?.publishZapSeenEvent(zap._id!!, zap.timestamp!!, feed)
         ZapEventTrackerHelper(context).trackViewZap(
@@ -1156,9 +1158,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     fun scrollToTop() {
-        if (allZapListViewMode.newZapsInfo.value.isNullOrEmpty().not()) {
-            onShowNewZapsClicked()
-        } else rvZaps?.layoutManager?.let {
+     rvZaps?.layoutManager?.let {
             if ((it as LinearLayoutManager).findFirstVisibleItemPosition() < 15) {
                 rvZaps.smoothScrollToPosition(0)
             } else {

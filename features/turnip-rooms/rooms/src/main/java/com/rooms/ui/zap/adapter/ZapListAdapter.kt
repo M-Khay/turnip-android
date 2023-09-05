@@ -397,6 +397,15 @@ class ZapListAdapter(
         this.zapList.addAll(zapList)
         notifyDataSetChanged()
         Log.d(TAG, "setFreshZapList: ${zapList.size}")
+        if (zapList.size > 0) {
+            val firstZap = zapList[0]
+            if (firstZap is ZapFeedChainItem) {
+                firstZap.zaps.firstOrNull { it.keyZap == true }?.let { zapDetail ->
+                    onZapPageChangeListener?.onZapFocusChanged(0,0, zapDetail,firstZap.zaps.size)
+
+                }
+            }
+        }
         return true
     }
 

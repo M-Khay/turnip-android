@@ -494,7 +494,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 logZapViewEvent(it.zap, it.timestamp, it.yPosition, it.xPosition, it.chainLength)
             }
             zapInFocus = ZapStateData(zap, xPosition, yPosition, chainLength)
-            if (xPosition != 0 && rvZaps.isComputingLayout.not()) {
+            if ( rvZaps.isComputingLayout.not()) {
                 adapter?.removeDuplicateForId(zap._id, yPosition)
             }
         }

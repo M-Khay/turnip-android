@@ -29,6 +29,8 @@ public class ZapDetails extends BaseZapDetails {
 
     @Nullable public Boolean keyZap;
 
+    @Nullable public Boolean keyZappable;
+
 }
 
 

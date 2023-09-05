@@ -619,12 +619,38 @@ class ZapListAdapter(
 
     fun removeDuplicateForId(id: String, yPosition: Int) {
         try {
-            val index = zapList.indexOfFirst { it is ZapFeedChainItem && it.zaps.get(0)._id == id }
-            Log.d(TAG, "removeDuplicateForId: index :$index Y:$yPosition")
-            if (index != -1 && index > yPosition + 1) {
-                zapList.removeAt(index)
-                notifyItemRemoved(index)
+
+            for ( i in yPosition..(zapList.size-2)) {
+                (zapList[i] as? ZapFeedChainItem)?.let {
+                    if (i == yPosition) {
+                        it.zaps.forEach { z ->
+                            z.keyZap = z._id == id
+                        }
+                    } else {
+                        val index = it.zaps.indexOfFirst {  zapDetails ->  zapDetails._id == id  && zapDetails.keyZap == true}
+                        if (index > -1 ) {
+                            it.zaps[index].keyZap = false
+                            var isKeyZapFound = false
+                            for (x in index..(it.zaps.size -1)) {
+                                if (it.zaps[x].keyZappable == true) {
+                                    it.zaps[x].keyZap = true
+                                    isKeyZapFound = true
+                                    //todo
+                                    removeDuplicateForId(it.zaps[x]._id,i)
+                                    break;
+                                }
+                            }
+                            if (isKeyZapFound.not()) {
+                                Log.d(TAG, "removeDuplicateForId: remove at $yPosition")
+                                zapList.removeAt(i)
+                                notifyItemRemoved(i)
+                            }
+                        }
+                    }
+                }
             }
+
+
         } catch (e: Exception) {
             Log.e(TAG, "removeDuplicateForId: ", e)
         }

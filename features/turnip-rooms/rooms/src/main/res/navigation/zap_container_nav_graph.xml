@@ -216,7 +216,14 @@
     <fragment
         android:id="@+id/allRecommendedProfileFragment"
         android:name="com.rooms.ui.zap.recommendation.AllRecommendedProfileFragment"
-        android:label="AllRecommendedProfileFragment" />
+        android:label="AllRecommendedProfileFragment" >
+
+        <argument
+            android:name="widget_feed_rank"
+            app:argType="string"
+            android:defaultValue=""/>
+
+    </fragment>
 
 
 </navigation>

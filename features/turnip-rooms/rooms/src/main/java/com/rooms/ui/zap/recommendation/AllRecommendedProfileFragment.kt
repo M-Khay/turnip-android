@@ -8,6 +8,7 @@ import androidx.core.os.bundleOf
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.FollowProfileResponse
@@ -20,6 +21,7 @@ import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.RecommendedProfileListInFeedAdapter
 import com.rooms.ui.zap.home.HomeAllZapListViewModel
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
+import com.rooms.util.Analytics
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import kotlinx.android.synthetic.main.fragment_all_recommended_profile.*
@@ -27,6 +29,7 @@ import kotlinx.android.synthetic.main.fragment_all_recommended_profile.*
 class AllRecommendedProfileFragment : BaseZapFragment() {
 
     var adapter: RecommendedProfileListInFeedAdapter? = null
+    val args : AllRecommendedProfileFragmentArgs by navArgs()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -120,7 +123,32 @@ class AllRecommendedProfileFragment : BaseZapFragment() {
     }
 
     private fun openProfile(data: String) {
-        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to data))
+        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to data,"referrerPageType" to pageType,"referrerZapId" to ""))
+    }
+
+    override fun onResume() {
+        super.onResume()
+        logFeedViewEvent()
+    }
+
+    private fun logFeedViewEvent() {
+        pageViewTimeStamp = System.currentTimeMillis()
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = pageType)
+    }
+
+    val pageType = Analytics.TRACK_FOLLOW_RECOMMENDATION_PAGE
+
+
+    override fun onPause() {
+        super.onPause()
+
+        pageViewTimeStamp?.let {
+            ZapEventTrackerHelper(requireContext()).trackPageViewDurationWithCount(
+                eventName = Analytics.TRACK_VIEW_FOLLOW_RECOMMENDATION_PAGE,
+                startTime = pageViewTimeStamp,
+                Pair("widget_feed_rank",args.widgetFeedRank)
+            )
+        }
     }
 
     companion object {

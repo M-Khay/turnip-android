@@ -52,6 +52,8 @@ import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
 import com.rooms.util.Analytics.TRACK_VIEW_EXPLORE_FEED
 import com.rooms.util.Analytics.TRACK_VIEW_FRIENDS_FEED
+import com.rooms.util.RoomRemoteConfigHelper
+import com.rooms.util.ZAP_SEEN_THRESHOLD
 import com.rooms.util.enforceSingleScrollDirection
 import com.turnipstyle.UiUtil
 import com.turnipstyle.util.RandomUtils.clickWithDebounce
@@ -451,13 +453,13 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     val viewHolder =
                         rvZaps.findViewHolderForAdapterPosition(firstVisibleItemPosition)
 
-                    if (firstVisibleItemPosition == 0) {
-                        adapter?.getItem(0)?.let {
-                            (it as? ZapFeedChainItem)?.zaps?.let { z ->
-                                onZapInFocusUpdated(z.get(0), 0, firstVisibleItemPosition, z.size)
-                            }
-                        }
-                    } else {
+//                    if (firstVisibleItemPosition == 0) {
+//                        adapter?.getItem(0)?.let {
+//                            (it as? ZapFeedChainItem)?.zaps?.let { z ->
+//                                onZapInFocusUpdated(z.get(0), 0, firstVisibleItemPosition, z.size)
+//                            }
+//                        }
+//                    } else {
                         val chainLength: Int = if (viewHolder is TurnipZapBackViewHolder) {
                             viewHolder.getZapChainLength()
                         } else {
@@ -465,7 +467,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                         }
                         adapter?.getZapInFocus(firstVisibleItemPosition, viewHolder)?.let {
                             onZapInFocusUpdated(it, 0, firstVisibleItemPosition, chainLength)
-                        }
+                        //}
                     }
                 }
             })
@@ -486,6 +488,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         yPosition: Int,
         chainLength: Int
     ) {
+        Log.d(TAG, "onZapInFocusUpdated: ${zap.userUsername} $yPosition")
         if (zap._id != zapInFocus?.zap?._id) {
             zapInFocus?.let {
                 logZapViewEvent(it.zap, it.timestamp, it.yPosition, it.xPosition, it.chainLength)
@@ -504,9 +507,12 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         xPosition: Int,
         chainLength: Int
     ) {
+        val duration = System.currentTimeMillis() - time
+        if (duration < (RoomRemoteConfigHelper.getLong(ZAP_SEEN_THRESHOLD) ?: 1500)) {
+            return
+        }
         val feed = getFeedType().feedType
         TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)?.publishZapSeenEvent(zap._id!!, zap.timestamp!!, feed)
-
         ZapEventTrackerHelper(context).trackViewZap(
             zap,
             time,
@@ -610,6 +616,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     zap_list_swipe_container.isRefreshing = false
                 }
                 else -> {
+                    zapInFocus?.let {
+                        logZapViewEvent(it.zap, it.timestamp, it.yPosition, it.xPosition, it.chainLength)
+                    }
+                    zapInFocus = null
                     zap_list_swipe_container.isRefreshing = true
                 }
             }
@@ -1001,7 +1011,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         override fun onItemClick(view: View?, position: Int, data: Any) {
             //show All Recommended Profiles page.
 
-            findNavController().navigate(R.id.action_homeAllZapListFragment_to_allRecommendedProfileFragment)
+            findNavController().navigate(R.id.action_homeAllZapListFragment_to_allRecommendedProfileFragment, bundleOf("widget_feed_rank" to position.toString()) )
             Log.d(TAG, "show all recommendation page")
 
         }

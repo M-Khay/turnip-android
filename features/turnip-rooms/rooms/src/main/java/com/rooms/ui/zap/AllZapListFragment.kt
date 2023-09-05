@@ -32,6 +32,8 @@ import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 
 import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
+import com.rooms.util.RoomRemoteConfigHelper
+import com.rooms.util.ZAP_SEEN_THRESHOLD
 import com.rooms.util.enforceSingleScrollDirection
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
@@ -207,6 +209,10 @@ open class AllZapListFragment : BaseZapFragment() {
         xPosition: Int,
         chainLength: Int
     ) {
+        val duration = System.currentTimeMillis() - time
+        if (duration < (RoomRemoteConfigHelper.getLong(ZAP_SEEN_THRESHOLD) ?: 1500)) {
+            return
+        }
         val feed = "profile_page"
         TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)
             ?.publishZapSeenEvent(zap._id!!, zap.timestamp!!, feed)

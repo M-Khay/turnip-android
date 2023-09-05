@@ -30,6 +30,8 @@ import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
 import com.rooms.ui.zap.zapBack.AllZapBackListViewModel
 import com.rooms.util.Analytics
+import com.rooms.util.RoomRemoteConfigHelper
+import com.rooms.util.ZAP_SEEN_THRESHOLD
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
@@ -448,6 +450,10 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
     }
 
     private fun logZapViewEvent(zap: ZapDetails, time: Long, currentPosition: Int, xPosition: Int, chainLength: Int) {
+        val duration = System.currentTimeMillis() - time
+        if (duration < (RoomRemoteConfigHelper.getLong(ZAP_SEEN_THRESHOLD) ?: 1500)) {
+            return
+        }
         val feed = getFeedType()
         TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)
             ?.publishZapSeenEvent(zap._id!!, zap.timestamp!!, feed)

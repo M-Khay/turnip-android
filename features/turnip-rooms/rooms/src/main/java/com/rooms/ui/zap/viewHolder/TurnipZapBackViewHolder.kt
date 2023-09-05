@@ -14,6 +14,7 @@ import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
 import com.rooms.ui.zap.adapter.OnZapScrollListener
 import com.rooms.ui.zap.adapter.ZapViewClickableIdentifiers
 import com.rooms.ui.zap.widgets.TurnipZapbackZapView
+import com.turnipstyle.UiUtil.isVisible
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
@@ -132,7 +133,10 @@ class TurnipZapBackViewHolder(
                 Log.d(TAG, "onPageSelected: $position")
 
                     zapBackDetails?.get(position)?.let {
-                        pageChangeClickListener?.onZapFocusChanged(positionInView,position,it,rootView.pagerAdapter!!.count)
+
+                        if (isVisible(rootView)) {
+                            pageChangeClickListener?.onZapFocusChanged(positionInView,position,it,rootView.pagerAdapter!!.count)
+                        }
                         rootView.updateActionCTA(zapBackDetails!!,rootView.context)
                     }
                     emojiReactionListView?.setReactionList(zapBackDetails?.get(position)?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)

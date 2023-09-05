@@ -286,7 +286,7 @@ class RecommendedProfileListInFeedAdapter(
             }
             view.setOnClickListener {
                 onSeeAllRecommendationClickListener?.onItemClick(
-                    it, 0,
+                    it, aggregateAfterIndex,
                     profileList[aggregateAfterIndex]
                 )
             }

@@ -423,7 +423,7 @@ class UploadZapWorker(
             )
         ).handleResponse(context)
         if (zapBackResponse is PostZapBackResponse) {
-            val zapBackDetails = zapBackResponse.data as ZapBackDetails
+            val zapBackDetails = zapBackResponse.data
             zapId = zapBackDetails._id
             startTimestamp?.let {
                 zapEventTrackerHelper?.trackPostNewZap(zapId ?: "", it, parentZapId,coverId,coverType,attributes,sourceCtaSubType, zapBackDetails.analytics)

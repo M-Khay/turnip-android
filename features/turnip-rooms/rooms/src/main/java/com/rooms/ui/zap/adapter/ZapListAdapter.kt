@@ -463,8 +463,8 @@ class ZapListAdapter(
     fun updateRecommendedProfileOnProfileList(profileList: List<Profile>) {
 //        val recommendedProfileList =
 //            this.zapList.find { it.type == ZapType.SUGGESTED_PROFILE.type }
-        this.zapList.forEachIndexed { index, baseFeedObject ->
-            if (baseFeedObject.type == ZapType.SUGGESTED_PROFILE.type) {
+        this.zapList.forEachIndexed {index, baseFeedObject ->
+            if(baseFeedObject.type ==ZapType.SUGGESTED_PROFILE.type){
                 (baseFeedObject as RecommendedProfileList).profileList = profileList
                 notifyItemChanged(
                     index,
@@ -483,6 +483,31 @@ class ZapListAdapter(
 //            VIEW_UPDATE_TPYE.RECOMMENDED_PROFILE_FOLLOW_STATE
 //        )
 
+    }
+
+    fun removeZapFromList(zapDetails: ZapDetails) {
+
+        var selectedZapIndex: Int? = null
+        zapList.forEachIndexed { index, item ->
+            if (item is ZapBackDetails) {
+                if (item._id == zapDetails._id) {
+                    selectedZapIndex = index
+                }
+                item.parents?.forEachIndexed { innerIndex, innerItem ->
+                    if (innerItem._id == zapDetails._id) {
+                        selectedZapIndex = index
+                    }
+                }
+            } else if (item._id == zapDetails._id) {
+                selectedZapIndex = index
+            }
+
+        }
+
+        selectedZapIndex?.let {
+            zapList.removeAt(it)
+            notifyItemRemoved(it)
+        }
     }
 
     fun updateReactionOnZap(zap: ZapDetails) {

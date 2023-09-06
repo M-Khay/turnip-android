@@ -227,7 +227,8 @@ class UploadZapWorker(
                                                 anyStickerOption1.sprites.add(
                                                     TaggingStickerSprites(
                                                         "sticker",
-                                                        taggingStickerSprite
+                                                        taggingStickerSprite,
+                                                        null
                                                     )
                                                 )
                                                 taggedProfiles.add(

@@ -72,26 +72,29 @@ class AllRecommendedProfileFragment : BaseZapFragment() {
             )
         }
 
-        roomSharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
+
+
+        homeZapSharedViewModel.followRecommendedProfileResponse.observe(viewLifecycleOwner) {
             when (it) {
-                is Success<LiveEvent<FollowProfileResponse>> -> {
-                    it.data.getContentIfNotHandled()?.let {response ->
-                        adapter?.findProfilesForIds(response.data.followedProfileIds)?.forEach { profile ->
+                is Success<FollowProfileResponse> -> {
+                    adapter?.findProfilesForId(it.data.data.followedProfileIds)
+                        ?.forEach { profile ->
                             ZapEventTrackerHelper(context).trackFollowAPI(
-                                page_type = "search_page",
+                                page_type = "follow_recommendations_page",
                                 referrer_page_type = "",
                                 referrer_zap_id = "",
                                 viewing_profile_id = profile.profileId,
                                 viewing_profile_name = profile.name,
                                 viewing_profile_follow_state = profile.profileFollowState,
-                                my_profile_follow_state = response.data.state,
-                                isFollow = response.data.state == "following" || response.data.state == "requested"
+                                my_profile_follow_state = profile.myFollowState,
+                                isFollow = it.data.data.state == "following" || it.data.data.state == "requested"
                             )
                         }
-                    }
+
                 }
             }
         }
+
     }
 
     private val onRecommendationCTAClickListener = object : OnItemClickListener<Profile> {
@@ -102,7 +105,7 @@ class AllRecommendedProfileFragment : BaseZapFragment() {
                 referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = data.profileId,
                 viewing_profile_name = data.name, viewing_profile_follow_state = data.profileFollowState,
                 my_profile_follow_state = data.myFollowState,
-                isFollow = true
+                isFollow = data.myFollowState == FollowState.NOT_FOLLOWING.state
             )
             homeZapSharedViewModel.followRecommendedProfile(data,data.profileId, requireContext())
         }

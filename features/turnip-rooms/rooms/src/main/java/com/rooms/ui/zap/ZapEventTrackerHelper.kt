@@ -1,7 +1,6 @@
 package com.rooms.ui.zap
 
 import android.content.Context
-import android.util.Log
 import com.google.gson.JsonObject
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomType
@@ -298,13 +297,15 @@ class ZapEventTrackerHelper(context: Context?) {
         title: String,
         messageId: String,
         deviceId: String,
-        description: String?
+        description: String?,
+        analytics: String?
     ) {
         addPropertyValues("title",title)
         addPropertyValues("action",action ?: "")
         addPropertyValues("messageId",messageId)
         addPropertyValues("deviceId",deviceId)
         addPropertyValues("description",description ?: "")
+        addPropertyValues("analytics",analytics ?: "")
         if (isZapsEnabled()) {
             AnalyticsApiImpl.trackOnMixpanel(Analytics.TRACK_RECEIVE_PN, mixPanelTrackerProperties)
         }

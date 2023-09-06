@@ -231,7 +231,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
                                 viewing_profile_id = profileInfo._id,
                                 viewing_profile_name = profileInfo.profileName,
                                 viewing_profile_follow_state = "requested",
-                                my_profile_follow_state = profileInfo.myFollowState,
+                                my_profile_follow_state = it.data.state,
                                 isFollow = it.data.state == "following" || it.data.state == "requested"
                             )
                         }

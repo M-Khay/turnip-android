@@ -92,7 +92,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
     private val _followRecommendedProfileResponse: MutableLiveData<StatefulResult<FollowProfileResponse>> =
         MutableLiveData()
 
-     val followRecommendedProfileResponse: MutableLiveData<StatefulResult<FollowProfileResponse>> get() = MutableLiveData()
+     val followRecommendedProfileResponse: MutableLiveData<StatefulResult<FollowProfileResponse>> get() = _followRecommendedProfileResponse
 
 
     var fetchedCustomAssets = false

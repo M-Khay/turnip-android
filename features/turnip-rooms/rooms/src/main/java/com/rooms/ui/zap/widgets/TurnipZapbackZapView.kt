@@ -14,6 +14,7 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.ImageView
 import androidx.annotation.ColorInt
+import androidx.core.view.children
 import androidx.databinding.DataBindingUtil
 import androidx.viewpager.widget.PagerAdapter
 import androidx.viewpager.widget.ViewPager
@@ -564,6 +565,7 @@ class TurnipZapbackZapView @JvmOverloads constructor(
                         inflater.inflate(R.layout.fragment_overlap, container, false) as View
                     }
                 }
+            layout.tag = position
 
             setZapBackViewContinerDimension(layout);
 
@@ -648,7 +650,7 @@ class TurnipZapbackZapView @JvmOverloads constructor(
                                     if (sprite.options.metadata.profileId.isNullOrEmpty()
                                             .not()
                                     )
-                                        drawTagsOnZap(container, sprite)
+                                        drawTagsOnZap(container, sprite, zapBackDetails._id)
 
 
                                 }
@@ -696,19 +698,7 @@ class TurnipZapbackZapView @JvmOverloads constructor(
             Glide.with(mContext).load(zapBackDetails.userProfilePic)
                 .circleCrop()
                 .into(layout.userImage)
-//                    zapBackDetails?.let {
-//
-//                        ClubCommonUtil.setZappedUserDisplayName(
-//                            zapBackDetails.parents?.get(0)!!,
-//                            mContext,
-//                            layout.zappedUsername
-//                        )
-//
-//                        Glide.with(mContext)
-//                            .load(zapBackDetails.parents?.get(0)?.userProfilePic)
-//                            .circleCrop()
-//                            .into(layout.zappedUserImage)
-//                    }
+
             layout.zapBackHeader.zapHeaderbackgroundGradientDrawable(
                 parseColorNonEmpty(zapBackDetails.dominantDarkColor),
                 parseColorNonEmpty(zapBackDetails.baseGradientColor)
@@ -975,8 +965,8 @@ class TurnipZapbackZapView @JvmOverloads constructor(
     }
 
     fun getItemAt(container: ViewGroup, loopCounter: Int): View {
-        val view = container.getChildAt(loopCounter)
-        return view
+        val view = container.children.firstOrNull { it.tag == loopCounter }
+        return view!!
     }
 
     private fun setZapBackViewContinerDimension(view: View) {
@@ -1039,7 +1029,7 @@ class TurnipZapbackZapView @JvmOverloads constructor(
         this.background = shapeDrawable
     }
 
-    private fun drawTagsOnZap(currentZapView: ViewGroup, sprite: TaggingStickerSprites) {
+    private fun drawTagsOnZap(currentZapView: ViewGroup, sprite: TaggingStickerSprites, zapId: String) {
 //            scope.launch(Dispatchers.IO) {
 
         val emptyTaggedView =
@@ -1070,6 +1060,7 @@ class TurnipZapbackZapView @JvmOverloads constructor(
         emptyTaggedView.rotation =
             (sprite.options?.rotation
                 ?: 0f) * 57.29f
+        sprite.referrerZapID = zapId
         emptyTaggedView.setOnClickListener {
             onTagClickListener?.onItemClick(it, -1, sprite)
         }

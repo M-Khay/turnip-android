@@ -765,7 +765,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                                 adapter?.findProfilesForId(it.data.data.followedProfileIds)
                                     ?.forEach { profile ->
                                         ZapEventTrackerHelper(context).trackFollowAPI(
-                                            page_type = "search_page",
+                                            page_type = getFeedType().feedType,
                                             referrer_page_type = "",
                                             referrer_zap_id = "",
                                             viewing_profile_id = profile.profileId,
@@ -1013,7 +1013,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     viewing_profile_name = data.name,
                     viewing_profile_follow_state = data.profileFollowState,
                     my_profile_follow_state = data.myFollowState,
-                    isFollow = true
+                    isFollow = data.myFollowState == FollowState.NOT_FOLLOWING.state
                 )
                 homeZapSharedViewModel.followRecommendedProfile(data,data.profileId, requireContext())
             }
@@ -1055,7 +1055,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             override fun onItemClick(view: View?, position: Int, data: TaggingStickerSprites) {
 //            if (data.options.metadata is Profile) {
                 if (data.options.metadata.source != ProfileSource.CONTACT.value) {
-                    openProfile(data.options.metadata.profileId, null)
+                    openProfile(data.options.metadata.profileId, data.referrerZapID ?: "")
                 }
             }
 
@@ -1194,7 +1194,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
         fun scrollToTop() {
             rvZaps?.layoutManager?.let {
-                if ((it as LinearLayoutManager).findFirstVisibleItemPosition() < 15) {
+                if ((it as LinearLayoutManager).findFirstVisibleItemPosition() < 10) {
                     rvZaps.smoothScrollToPosition(0)
                 } else {
                     rvZaps.scrollToPosition(0)

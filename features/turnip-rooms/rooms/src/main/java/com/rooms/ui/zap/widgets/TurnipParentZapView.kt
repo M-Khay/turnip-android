@@ -188,6 +188,7 @@ class TurnipParentZapView @JvmOverloads constructor(
                 (sprite.options?.rotation
                     ?: 0f) * 57.29f
             emptyTaggedView.setOnClickListener {
+                sprite.referrerZapID = parentZapDetails?._id
                 onTagClickListener?.onItemClick(it, -1, sprite)
             }
     }

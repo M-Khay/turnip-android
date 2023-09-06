@@ -5,8 +5,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.os.bundleOf
-import androidx.fragment.app.activityViewModels
-import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -14,16 +12,12 @@ import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.zap.Profile
-import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.RecommendedProfileListInFeedAdapter
-import com.rooms.ui.zap.home.HomeAllZapListViewModel
-import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.util.Analytics
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.utils.LiveEvent
 import kotlinx.android.synthetic.main.fragment_all_recommended_profile.*
 
 class AllRecommendedProfileFragment : BaseZapFragment() {
@@ -87,7 +81,8 @@ class AllRecommendedProfileFragment : BaseZapFragment() {
                                 viewing_profile_name = profile.name,
                                 viewing_profile_follow_state = profile.profileFollowState,
                                 my_profile_follow_state = profile.myFollowState,
-                                isFollow = it.data.data.state == "following" || it.data.data.state == "requested"
+                                isFollow = it.data.data.state == "following" || it.data.data.state == "requested",
+                                analytics = it.data.data.analytics
                             )
                         }
 
@@ -101,7 +96,7 @@ class AllRecommendedProfileFragment : BaseZapFragment() {
         override fun onItemClick(view: View?, position: Int, data: Profile) {
 //            adapter?.updateRecommendedProfileOnProfileList(data)
             ZapEventTrackerHelper(context).trackClickFollow(
-                page_type = "",
+                page_type = "follow_recommendations_page",
                 referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = data.profileId,
                 viewing_profile_name = data.name, viewing_profile_follow_state = data.profileFollowState,
                 my_profile_follow_state = data.myFollowState,

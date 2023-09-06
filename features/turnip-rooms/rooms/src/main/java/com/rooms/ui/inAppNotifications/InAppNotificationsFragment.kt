@@ -33,7 +33,6 @@ import com.turnipstyle.UiUtil.getYesterdayTimestamp
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.platform.TurnipActivity
-import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.PermissionHelper
@@ -87,9 +86,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
     }
 
     private fun initView() {
-
         notifications_rv.layoutManager = LinearLayoutManager(requireContext())
-
         swipe_refresh.setOnRefreshListener { fetchNotifications() }
 
         adapter = InAppNotificationsAdapter(requireContext(), mutableListOf(),
@@ -163,9 +160,8 @@ class InAppNotificationsFragment : BaseNavFragment() {
                 }
             })
 
-
         notifications_rv.adapter = adapter
-
+        shimmerLayout.startShimmer();
 
     }
 
@@ -196,7 +192,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
     private fun wireObservers() {
         viewModel.allNotifications.observe(viewLifecycleOwner) {
             if (it is Success<InAppNotificationsResponse>) {
-                swipe_refresh.isRefreshing = false
+//                swipe_refresh.isRefreshing = false
 
                 if (it.data.data.isEmpty()) {
                     empty_notifications.visibility = View.VISIBLE
@@ -210,7 +206,15 @@ class InAppNotificationsFragment : BaseNavFragment() {
                     populateNotifications(it.data.data)
                     //adapter!!.onListUpdated(it.data.data)
                 }
-            } else swipe_refresh.isRefreshing = it is Loading
+                shimmerLayout.visibility = View.GONE
+                shimmerLayout.stopShimmer();
+            } else {
+                if((adapter?.itemCount ?: 0) == 0) {
+                    shimmerLayout.visibility = View.VISIBLE
+                    shimmerLayout.startShimmer();
+                }
+//                swipe_refresh.isRefreshing = it is Loading
+            }
         }
 
         viewModel.allFollowRequest.observe(viewLifecycleOwner) {
@@ -228,11 +232,12 @@ class InAppNotificationsFragment : BaseNavFragment() {
                                 page_type = ZapContainerFragment.Companion.ZapFeedType.NOTIFICATIONS.feedType,
                                 referrer_page_type = "",
                                 referrer_zap_id = "",
-                                viewing_profile_id = profileInfo._id,
+                                viewing_profile_id = profileInfo.profileId,
                                 viewing_profile_name = profileInfo.profileName,
                                 viewing_profile_follow_state = "requested",
                                 my_profile_follow_state = it.data.state,
-                                isFollow = it.data.state == "following" || it.data.state == "requested"
+                                isFollow = it.data.state == "following" || it.data.state == "requested",
+                                analytics = it.data.analytics
                             )
                         }
                         fetchNotifications()

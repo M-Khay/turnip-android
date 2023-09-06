@@ -134,6 +134,7 @@ class ApiClient(context: Context) {
 
     suspend fun getEarnings() = apiService.getEarnings()
     suspend fun logoutUser() = apiService.logoutUser()
+    suspend fun deleteProfile(profileId:String) = apiService.deleteProfile(profileId)
     suspend fun editUser(updateUserRequest: UpdateUserRequest) = apiService.editUser(updateUserRequest)
 
     suspend fun updateCustomRTMP(customRTMPRequestBody: CustomRTMPRequestBody) = apiService.updateCustomRTMP(customRTMPRequestBody)

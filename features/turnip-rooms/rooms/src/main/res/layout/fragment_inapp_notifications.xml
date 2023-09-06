@@ -12,12 +12,13 @@
 
         <include
             android:id="@+id/pnPermissionHeader"
+            layout="@layout/pn_permission_nudge_header"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/sixteen_dp"
-            android:layout_width="match_parent"
-            layout="@layout/pn_permission_nudge_header"
-            app:layout_constraintTop_toTopOf="parent"
-            />
+            app:layout_constraintTop_toTopOf="parent" />
+
+
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/notifications_rv"
             android:layout_width="match_parent"
@@ -26,36 +27,71 @@
             android:background="@color/turnipGreyNewDarkest"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintTop_toBottomOf="@id/pnPermissionHeader" />
-        
+
         <LinearLayout
             android:id="@+id/empty_notifications"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:visibility="gone"
+            android:gravity="center"
             android:orientation="vertical"
-            android:gravity="center">
-            
+            android:visibility="gone">
+
             <ImageView
                 android:layout_width="@dimen/two_hundred_forty_dp"
                 android:layout_height="@dimen/two_hundred_forty_dp"
-                android:src="@drawable/lonely_turnip_seesaw"/>
+                android:src="@drawable/lonely_turnip_seesaw" />
 
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/it_s_a_little_lonely_in_here"
                 style="@style/RubikMedium20spTurnipWhite"
-                android:layout_marginTop="-25dp"/>
-
-            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/no_notifications_desc"
+                android:layout_marginTop="-25dp"
+                android:text="@string/it_s_a_little_lonely_in_here" />
+
+            <TextView
                 style="@style/Rubik14spGreyMediumNormal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/eight_dp"
                 android:gravity="center"
-                android:layout_marginTop="@dimen/eight_dp"/>
+                android:text="@string/no_notifications_desc" />
 
         </LinearLayout>
+
+        <com.facebook.shimmer.ShimmerFrameLayout
+            android:id="@+id/shimmerLayout"
+            android:elevation="@dimen/ten_dp"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/pnPermissionHeader">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+
+                android:orientation="vertical">
+
+                <include layout="@layout/inapp_notification_shimmer_view_item" />
+
+                <include layout="@layout/inapp_notification_shimmer_view_item" />
+
+                <include layout="@layout/inapp_notification_shimmer_view_item" />
+
+                <include layout="@layout/inapp_notification_shimmer_view_item" />
+
+                <include layout="@layout/inapp_notification_shimmer_view_item" />
+
+                <include layout="@layout/inapp_notification_shimmer_view_item" />
+
+                <include layout="@layout/inapp_notification_shimmer_view_item" />
+
+                <include layout="@layout/inapp_notification_shimmer_view_item" />
+
+                <include layout="@layout/inapp_notification_shimmer_view_item" />
+            </LinearLayout>
+        </com.facebook.shimmer.ShimmerFrameLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

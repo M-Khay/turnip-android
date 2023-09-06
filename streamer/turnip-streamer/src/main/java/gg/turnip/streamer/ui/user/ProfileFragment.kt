@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
+import android.view.View.OnClickListener
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.RelativeLayout
@@ -36,6 +37,7 @@ import gg.turnip.auth.helper.FbConnectHelper
 import gg.turnip.auth.helper.TwitchBrandSignInHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.auth.helper.bottomsheet.SignInDialogFragment
+import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.in_app_notification.InAppNotificationApi
@@ -55,6 +57,7 @@ import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
 import gg.turnip.streamer.ui.user.adapter.ProfileContentAdapter
+import gg.turnip.streamer.ui.user.bottomsheet.DeleteAccountConfirmationBottomSheet
 import gg.turnip.streamer.ui.user.bottomsheet.StreamRemoveChannelBottomsheet
 import gg.turnip.streamer.utils.*
 import kotlinx.android.synthetic.main.fragment_profile.*
@@ -71,6 +74,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
     private var fbConnectHelper = FbConnectHelper(this, this)
 
     private val streamerSharedViewModel: StreamerSharedViewModel by activityViewModels()
+    private var deleteAccountConfirmationBottomSheet: DeleteAccountConfirmationBottomSheet? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -110,6 +114,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
         tvVersion.text = Config.getVersion(requireActivity())
         tvFAQ.visibility = if (isStreamModule()) View.VISIBLE else View.GONE
         tvEditName.setOnClickListener(this)
+        tvDeleteAccount.setOnClickListener(this)
         loading_view.visibility = View.GONE
         setUpTabsView()
         onTabSelected(true)
@@ -123,6 +128,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
         view.findViewById<AppCompatButton>(R.id.btnGotoRecordings).setOnClickListener {
             openRecordingsFolder()
         }
+
     }
 
     private fun openRecordingsFolder(): Boolean {
@@ -159,16 +165,17 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
     }
 
     private fun showLoggedInView() {
-        val profilePicUrl = Prefs.getString(Constants.PROFILE_PIC)
+        val userProfileImage = AuthPrefsUtil.getPrimaryClubIcon()
+        val userProfileName = AuthPrefsUtil.getPrimaryClubName()
 
-        Glide.with(requireContext()).load(profilePicUrl)
+        Glide.with(requireContext()).load(userProfileImage)
             .fitCenter()
             .error(R.drawable.ic_turnip_icon_rounded)
             .transform(CenterCrop(), RoundedCorners(72))
             .placeholder(R.drawable.ic_turnip_icon_rounded)
             .into(ivProfilePic as ImageView)
 
-        tvUserName.text = Prefs.getString(Constants.USER_NAME, "Turnip")
+        tvUserName.text = userProfileName
 
         if (AuthUtils.isUserTokenPresent()) {
             tvEditName.visibility = View.VISIBLE
@@ -190,7 +197,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
         /**
          * request for medata and save it to shared viewmodel
          * */
-        if (AuthUtils.isUserTokenPresent()  && parentFragment is StreamerNavHostFragment) {
+        if (AuthUtils.isUserTokenPresent() && parentFragment is StreamerNavHostFragment) {
             sharedViewModel.meData(AuthUtils.getAccessToken())
             showLogoutButton()
         }
@@ -296,6 +303,17 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
     }
 
     private fun wireObserver(view: View) {
+        profileViewModel.deleteProfileResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<ResponseBody> -> {
+                    profileViewModel.logoutUser()
+                }
+                is Failed -> {
+                    deleteAccountConfirmationBottomSheet?.dismiss()
+
+                }
+            }
+        }
         sharedViewModel.googleAuthToken.observe(viewLifecycleOwner, Observer {
             loading_view.visibility = View.VISIBLE
 
@@ -445,6 +463,7 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
                     loading_view.visibility = View.VISIBLE
                 }
                 is Failed -> {
+                    deleteAccountConfirmationBottomSheet?.dismiss()
                     loading_view.visibility = View.GONE
                     Toast.makeText(
                         requireContext(),
@@ -778,7 +797,27 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
             R.id.tvEditName -> findNavController().navigate(R.id.editProfileFragment)
 
             R.id.tvSignupButton -> initiateLogin(false)
+
+            R.id.tvDeleteAccount -> {
+                requireActivity().supportFragmentManager.let {
+                    deleteAccountConfirmationBottomSheet =
+                        DeleteAccountConfirmationBottomSheet.newInstance(
+                            onDeleteProfileClickListener,
+                            onCancelProfileDeleteClickListener
+                        )
+                    deleteAccountConfirmationBottomSheet?.show(it, tag)
+                }
+            }
         }
+    }
+
+    private val onDeleteProfileClickListener = OnClickListener {
+        val profileId = AuthPrefsUtil.getPrimaryClubId()
+        profileViewModel.deleteUserProfile(profileId)
+    }
+
+    private val onCancelProfileDeleteClickListener = OnClickListener {
+        // do nothing as of now.
     }
 
     private fun initiateLogin(isLoggingIn: Boolean) {

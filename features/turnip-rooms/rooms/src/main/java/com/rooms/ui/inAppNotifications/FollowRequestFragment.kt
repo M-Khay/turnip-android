@@ -160,9 +160,10 @@ class FollowRequestFragment : BaseNavFragment() {
                         adapter?.getProfilesForIds(response.data.followedProfileIds)?.forEach {item ->
                             ZapEventTrackerHelper(context).trackFollowAPI(
                                 page_type = pageType,
-                                referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = item.followedProfileId,
+                                referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = item.followerProfileId,
                                 viewing_profile_name = item.followerName, viewing_profile_follow_state = item.profileFollowState, my_profile_follow_state = response.data.state,
-                                isFollow = response.data.state == "following" || response.data.state == "requested"
+                                isFollow = response.data.state == "following" || response.data.state == "requested",
+                                analytics = response.data.analytics
                             )
                         }
 

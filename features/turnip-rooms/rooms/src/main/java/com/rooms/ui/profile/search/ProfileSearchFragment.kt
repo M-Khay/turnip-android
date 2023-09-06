@@ -27,7 +27,6 @@ import com.rooms.network.data.search.FollowRecommendationResponse
 import com.rooms.network.data.search.FollowRecommendationProfile
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.main.RoomSharedViewModel
-import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.profile.search.adapter.ProfileSearchListAdapter
 import com.rooms.ui.profile.search.adapter.RecommendedProfileActionListener
 import com.rooms.ui.zap.ZapEventTrackerHelper
@@ -232,7 +231,8 @@ class ProfileSearchFragment : BaseNavFragment() {
                                 viewing_profile_name = profile.name,
                                 viewing_profile_follow_state = "",
                                 my_profile_follow_state = it.data.state,
-                                isFollow = it.data.state == "following" || it.data.state == "requested"
+                                isFollow = it.data.state == "following" || it.data.state == "requested",
+                                analytics = it.data.analytics
                             )
                         }
 

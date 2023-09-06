@@ -289,7 +289,7 @@ class FollowNotificationViewHolder(
                 if (isFollowRequest.not() || profile.accepted) {
                     ZapEventTrackerHelper(context).trackClickFollow(
                         page_type = "notifications_page",
-                        referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = profile._id,
+                        referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = profile.profileId,
                         viewing_profile_name = profile.profileName, viewing_profile_follow_state = if (isFollowRequest) "requested" else "following",
                         my_profile_follow_state = profile.myFollowState, isFollow = profile.myFollowState == FollowState.NOT_FOLLOWING.state
                     )

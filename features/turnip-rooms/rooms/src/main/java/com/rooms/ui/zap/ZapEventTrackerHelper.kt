@@ -1,6 +1,7 @@
 package com.rooms.ui.zap
 
 import android.content.Context
+import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomType
@@ -14,6 +15,7 @@ import gg.turnip.analytics.Property
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.Constants.FEATURE_ZAPS
 import gg.turnip.auth.util.Prefs
+import gg.turnip.streamer.utils.Log
 import org.json.JSONObject
 import kotlin.math.roundToInt
 
@@ -86,7 +88,7 @@ class ZapEventTrackerHelper(context: Context?) {
         xPosition : Int,
         chainLength: Int
     ) {
-        val eventName = Analytics.TRACK_ZAP_VIEW;
+        val eventName = Analytics.TRACK_ZAP_VIEW
         addZapDetailsToProperties(feedType, currentPosition, zap)
         addChainPositionToProperties(feedType,xPosition,chainLength)
         zap.ctaDetails?.let { ctaDetails ->
@@ -356,7 +358,7 @@ class ZapEventTrackerHelper(context: Context?) {
 
     fun trackFollowAPI(page_type : String, referrer_page_type : String, referrer_zap_id : String,
                          viewing_profile_name : String, viewing_profile_id : String,
-                         viewing_profile_follow_state : String, my_profile_follow_state : String, isFollow : Boolean) {
+                         viewing_profile_follow_state : String, my_profile_follow_state : String, isFollow : Boolean, analytics: JsonObject?) {
 
         addPropertyValues("page_type",page_type)
         addPropertyValues("referrer_page_type",referrer_page_type)
@@ -365,6 +367,10 @@ class ZapEventTrackerHelper(context: Context?) {
         addPropertyValues("viewing_profile_id",viewing_profile_id)
         addPropertyValues("viewing_profile_follow_state",viewing_profile_follow_state)
         addPropertyValues("my_profile_follow_state",my_profile_follow_state)
+
+        analytics?.get(viewing_profile_id)?.let {
+            addAnalyticsProperties(it.asJsonObject)
+        }
 
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, if (isFollow) Analytics.TRACK_FOLLOW else Analytics.TRACK_UNFOLLOW, firebaseTrackerProperties)

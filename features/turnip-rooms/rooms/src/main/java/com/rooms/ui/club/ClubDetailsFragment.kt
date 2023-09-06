@@ -85,6 +85,12 @@ import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.empty_club_view_with_button.*
 import kotlinx.android.synthetic.main.fragment_club_details.*
+import kotlinx.android.synthetic.main.fragment_club_details.shimmerLayout
+import kotlinx.android.synthetic.main.fragment_club_details.text_title
+import kotlinx.android.synthetic.main.fragment_zap.*
+import java.time.Instant
+import java.time.ZoneId
+import java.util.*
 
 val TAG = ClubDetailsFragment::class.java.name
 
@@ -133,19 +139,21 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         super.onViewCreated(view, savedInstanceState)
         wireObservers()
         initListeners()
+
         iv_club_cover.initialize(this)
 //        if (ShowFeatureCoachmark.showNewFeatureCoachmark(FEATURE_NAME.COACHMARK_PROFILE_CLUB_SETTINGS)) {
 //            val sourceString =
 //                "${getString(R.string.most_selected_club)}<b>${getString(R.string.tap_to_switch_club)}</b>"
 //            showSimpleTextCoachmark(Html.fromHtml(sourceString), null, setting)
 //        }
+        scheduleFetchClubDetails()
+        setupFragments()
         activity?.actionBar?.setBackgroundDrawable(ColorDrawable(resources.getColor(R.color.turnipGreyDarkest)))
 
     }
 
     override fun onStart() {
         super.onStart()
-        scheduleFetchClubDetails()
         if (linkYoutubeInitiated) {
             linkingProgressBar.visibility = View.VISIBLE
             Handler(Looper.getMainLooper()).postDelayed({
@@ -446,8 +454,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                         if (deletedClub) {
                             onDeleteClubSuccess()
                         }
+
                     }
                     is Loading -> {
+
                         Log.d(RoomSettingsFragment.TAG, "club delete Loading ")
                     }
                     is Failed -> {
@@ -484,7 +494,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                             page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
                             referrer_page_type =  args.referrerPageType, referrer_zap_id = args.referrerZapId, viewing_profile_id = clubDetails?._id ?: "",
                             viewing_profile_name = clubDetails?.name ?: "", viewing_profile_follow_state = clubDetails?.profileFollowState ?: "", my_profile_follow_state = it.data.state,
-                            isFollow = it.data.state == "following" || it.data.state == "requested"
+                            isFollow = it.data.state == "following" || it.data.state == "requested",
+                            analytics = it.data.analytics
                         )
                     }
                     updateFollowButtonState()
@@ -570,25 +581,20 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             when (state) {
                 is Success<LiveEvent<ClubDetailsResponse>> -> {
                     clubDetails = state.data.getContentIfNotHandled()?.data
-                    initClubDetailsView()
-                    updatedRoomList = clubDetails?.rooms as MutableList<Room>?
-                    trackOpebClubEvent()
-                    checkYoutubeLinking()
-                    loading_view.visibility = View.GONE
-
                     clubDetails?.let {
-//                    if (it.owner.not()) {
-//                        showOnboardingCoachmark()
-//                    }
+                        initClubDetailsView()
+                        updatedRoomList = clubDetails?.rooms as MutableList<Room>?
+                        trackOpebClubEvent()
+                        checkYoutubeLinking()
                         updateNotificationIconVisibility(it)
                         if (it._id == AuthPrefsUtil.getPrimaryClubId()) {
                             AuthPrefsUtil.updateClubInfo(it.name, it.thumbnailUrl, it.clubToken)
                         }
                     }
-
+                    stopLoadingEffectWithShimmer()
                 }
                 is Loading -> {
-                    loading_view.visibility = View.VISIBLE
+                    showLoadingEffectWithShimmer()
                 }
                 is Failed -> {
                     empty_room_list_ghost_view.visibility = View.VISIBLE
@@ -600,7 +606,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
         clubDetails?.let {
 
-            setupFragments()
             showClubHeaders()
             if (AudioRoomCommonUtils.hasCreateRoomPermissions(it.permissions)) {
                 addNewRoomToClub.visibility = View.VISIBLE
@@ -624,7 +629,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 greduation_info_iv.visibility = View.VISIBLE
                 greduation_info_tv.text = it
             }
-            if(birthdate!=null){
+            if (birthdate != null) {
                 birthday_info_iv.visibility = View.VISIBLE
                 birthday_info_tv.text = "" + birthdate?.first + " " + birthdate?.second
             }
@@ -783,21 +788,21 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             roomsListTitle.visibility = View.VISIBLE
         }
 
-        if (clubDetails?.about?.banners?.isNotEmpty() == true) {
-            clubDetailsFragmentList.add(SneakPeakFragment.newInstance())
-            sneakPeakTitle.text = clubDetails?.about?.title
-            sneakPeakTitle.visibility = View.VISIBLE
-        } else {
+//        if (clubDetails?.about?.banners?.isNotEmpty() == true) {
+//            clubDetailsFragmentList.add(SneakPeakFragment.newInstance())
+//            sneakPeakTitle.text = clubDetails?.about?.title
+//            sneakPeakTitle.visibility = View.VISIBLE
+//        } else {
             sneakPeakTitle.visibility = View.GONE
-        }
-
-        if (clubDetails?.leaderBoard?.boards?.isNotEmpty() == true) {
-            clubDetailsFragmentList.add(LeaderboardFragment.newInstance())
-            leaderboardTitle.visibility = View.VISIBLE
-            leaderboardTitle.text = clubDetails?.leaderBoard?.title
-        } else {
+//        }
+//
+//        if (clubDetails?.leaderBoard?.boards?.isNotEmpty() == true) {
+//            clubDetailsFragmentList.add(LeaderboardFragment.newInstance())
+//            leaderboardTitle.visibility = View.VISIBLE
+//            leaderboardTitle.text = clubDetails?.leaderBoard?.title
+//        } else {
             leaderboardTitle.visibility = View.GONE
-        }
+//        }
         val adapter = ContainerFragmentPagerAdapter(this, clubDetailsFragmentList)
         clubViewPager.adapter = adapter
         clubViewPager.isUserInputEnabled = false
@@ -1093,6 +1098,26 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 whose_profile = args.clubId
             )
         }
+    }
+
+
+    private fun showLoadingEffectWithShimmer() {
+        shimmerLayout.visibility = View.VISIBLE
+        back_icon.visibility = View.GONE
+        share_room.visibility = View.GONE
+        setting.visibility = View.GONE
+        shimmerLayout.startShimmer()
+    }
+
+    private fun stopLoadingEffectWithShimmer() {
+//        Handler().postDelayed({
+            shimmerLayout.stopShimmer()
+            shimmerLayout.visibility = View.GONE
+            back_icon.visibility = View.VISIBLE
+            share_room.visibility = View.VISIBLE
+            setting.visibility = View.VISIBLE
+//        },200)
+
     }
 
     fun unfollowClub(id: String) {

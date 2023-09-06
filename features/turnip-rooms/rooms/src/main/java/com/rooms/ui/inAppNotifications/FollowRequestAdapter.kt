@@ -118,7 +118,7 @@ class FollowRequestVH(
                         page_type = "all_follow_requests_page",
                         referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = data._id,
                         viewing_profile_name = data.followerName, viewing_profile_follow_state = data.profileFollowState,
-                        my_profile_follow_state = data.profileFollowState,
+                        my_profile_follow_state = data.myFollowState,
                         isFollow = data.myFollowState == FollowState.NOT_FOLLOWING.state
                     )
                 }

@@ -759,12 +759,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 }
             }
 
-            roomSharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
+            homeZapSharedViewModel.followRecommendedProfileResponse.observe(viewLifecycleOwner) {
                 when (it) {
-                    is Success<LiveEvent<FollowProfileResponse>> -> {
-                        it.data.getContentIfNotHandled()?.let { response ->
-                            {
-                                adapter?.findProfilesForId(response.data.followedProfileIds)
+                    is Success<FollowProfileResponse> -> {
+                                adapter?.findProfilesForId(it.data.data.followedProfileIds)
                                     ?.forEach { profile ->
                                         ZapEventTrackerHelper(context).trackFollowAPI(
                                             page_type = "search_page",
@@ -774,15 +772,12 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                                             viewing_profile_name = profile.name,
                                             viewing_profile_follow_state = profile.profileFollowState,
                                             my_profile_follow_state = profile.myFollowState,
-                                            isFollow = response.data.state == "following" || response.data.state == "requested"
+                                            isFollow = it.data.data.state == "following" || it.data.data.state == "requested"
                                         )
-                                    }
-
                             }
 
                         }
                     }
-                }
             }
         }
 
@@ -1020,7 +1015,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     my_profile_follow_state = data.myFollowState,
                     isFollow = true
                 )
-                roomSharedViewModel.followClub(data.profileId, true, requireContext())
+                homeZapSharedViewModel.followRecommendedProfile(data,data.profileId, requireContext())
             }
         }
 

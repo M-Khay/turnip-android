@@ -89,6 +89,11 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
     private val _removeRecommendedProfileResponse: MutableLiveData<StatefulResult<ResponseBody>> =
         MutableLiveData()
 
+    private val _followRecommendedProfileResponse: MutableLiveData<StatefulResult<FollowProfileResponse>> =
+        MutableLiveData()
+
+     val followRecommendedProfileResponse: MutableLiveData<StatefulResult<FollowProfileResponse>> get() = MutableLiveData()
+
 
     var fetchedCustomAssets = false
 
@@ -115,6 +120,22 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
             // if the profile list has already been fetched, just post stored data again to recommended list
             // so that it can be again attached to the feed list through its( recommendedProfileListForFollow) observer
             _recommendedProfileListForFollow.postValue(storedRecommendedProfileListForFollow.value)
+        }
+    }
+
+    fun followRecommendedProfile(data: Profile, profileId: String, context: Context) {
+        val follow =  updateProfileInStoredRecommendedProfileList(data)
+        scope.launch(ApiConstant.context) {
+            try {
+                val data =
+                    StatefulResponseHandler(_followRecommendedProfileResponse) {
+                        repository.followClub(profileId, follow)
+                    }.handleResponse(context)
+                Log.d("follow club response", data.toString())
+            } catch (e: Exception) {
+                TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                    ?.logExceptionWithMessage(e, "API : follow club")
+            }
         }
     }
 

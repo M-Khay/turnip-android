@@ -104,7 +104,7 @@ class AllRecommendedProfileFragment : BaseZapFragment() {
                 my_profile_follow_state = data.myFollowState,
                 isFollow = true
             )
-            roomSharedViewModel.followClub(data.profileId, true,requireContext())
+            homeZapSharedViewModel.followRecommendedProfile(data,data.profileId, requireContext())
         }
     }
 

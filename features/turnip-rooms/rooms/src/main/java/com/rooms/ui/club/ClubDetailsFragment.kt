@@ -489,13 +489,13 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         sharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<LiveEvent<FollowProfileResponse>> -> {
-                    it.data.getContentIfNotHandled()?.let {
+                    it.data.getContentIfNotHandled()?.data?.let {
                         ZapEventTrackerHelper(context).trackFollowAPI(
                             page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
                             referrer_page_type =  args.referrerPageType, referrer_zap_id = args.referrerZapId, viewing_profile_id = clubDetails?._id ?: "",
-                            viewing_profile_name = clubDetails?.name ?: "", viewing_profile_follow_state = clubDetails?.profileFollowState ?: "", my_profile_follow_state = it.data.state,
-                            isFollow = it.data.state == "following" || it.data.state == "requested",
-                            analytics = it.data.analytics
+                            viewing_profile_name = clubDetails?.name ?: "", viewing_profile_follow_state = clubDetails?.profileFollowState ?: "", my_profile_follow_state = it.state,
+                            isFollow = it.state == "following" || it.state == "requested",
+                            analytics = it.analytics
                         )
                     }
                     updateFollowButtonState()

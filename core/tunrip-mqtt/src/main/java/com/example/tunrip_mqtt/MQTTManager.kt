@@ -2,12 +2,12 @@ package com.example.tunrip_mqtt
 
 import android.content.Context
 import android.util.Log
+import androidx.annotation.Keep
 import com.example.tunrip_mqtt.data.ChatData
 import com.example.tunrip_mqtt.data.HeartBeatData
 import com.example.tunrip_mqtt.data.LobbyReactionData
 import com.example.tunrip_mqtt.data.ZapInfo
 import com.example.tunrip_mqtt.data.ZapSeenMetadata
-import com.google.errorprone.annotations.Keep
 import com.google.gson.Gson
 import gg.turnip.auth.util.AuthPrefsUtil
 import org.eclipse.paho.client.mqttv3.IMqttActionListener

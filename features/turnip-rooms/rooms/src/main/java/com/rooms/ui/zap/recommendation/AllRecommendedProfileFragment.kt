@@ -18,6 +18,7 @@ import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.RecommendedProfileListInFeedAdapter
 import com.rooms.util.Analytics
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.LiveEvent
 import kotlinx.android.synthetic.main.fragment_all_recommended_profile.*
 
 class AllRecommendedProfileFragment : BaseZapFragment() {
@@ -70,26 +71,25 @@ class AllRecommendedProfileFragment : BaseZapFragment() {
 
         homeZapSharedViewModel.followRecommendedProfileResponse.observe(viewLifecycleOwner) {
             when (it) {
-                is Success<FollowProfileResponse> -> {
-                    adapter?.findProfilesForId(it.data.data.followedProfileIds)
-                        ?.forEach { profile ->
-                            ZapEventTrackerHelper(context).trackFollowAPI(
-                                page_type = "follow_recommendations_page",
-                                referrer_page_type = "",
-                                referrer_zap_id = "",
-                                viewing_profile_id = profile.profileId,
-                                viewing_profile_name = profile.name,
-                                viewing_profile_follow_state = profile.profileFollowState,
-                                my_profile_follow_state = profile.myFollowState,
-                                isFollow = it.data.data.state == "following" || it.data.data.state == "requested",
-                                analytics = it.data.data.analytics
-                            )
-                        }
-
+                is Success<LiveEvent<FollowProfileResponse>> -> {
+                    it.data.getContentIfNotHandled()?.data?.let { response ->
+                        adapter?.findProfilesForId(response.followedProfileIds)?.forEach { profile ->
+                                ZapEventTrackerHelper(context).trackFollowAPI(
+                                    page_type = "follow_recommendations_page",
+                                    referrer_page_type = "",
+                                    referrer_zap_id = "",
+                                    viewing_profile_id = profile.profileId,
+                                    viewing_profile_name = profile.name,
+                                    viewing_profile_follow_state = profile.profileFollowState,
+                                    my_profile_follow_state = profile.myFollowState,
+                                    isFollow = response.state == "following" || response.state == "requested",
+                                    analytics = response.analytics
+                                )
+                            }
+                    }
                 }
             }
         }
-
     }
 
     private val onRecommendationCTAClickListener = object : OnItemClickListener<Profile> {

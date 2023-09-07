@@ -9,10 +9,12 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
+import android.widget.Toast
 import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
@@ -221,8 +223,8 @@ class ProfileSearchFragment : BaseNavFragment() {
         sharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<LiveEvent<FollowProfileResponse>> -> {
-                    it.data.getContentIfNotHandled()?.let {
-                        adapter?.findProfilesForId(it.data.followedProfileIds)?.forEach { profile ->
+                    it.data.getContentIfNotHandled()?.data?.let {response ->
+                        adapter?.findProfilesForId(response.followedProfileIds)?.forEach { profile ->
                             ZapEventTrackerHelper(context).trackFollowAPI(
                                 page_type = "search_page",
                                 referrer_page_type = "",
@@ -230,9 +232,9 @@ class ProfileSearchFragment : BaseNavFragment() {
                                 viewing_profile_id = profile.profileId,
                                 viewing_profile_name = profile.name,
                                 viewing_profile_follow_state = "",
-                                my_profile_follow_state = it.data.state,
-                                isFollow = it.data.state == "following" || it.data.state == "requested",
-                                analytics = it.data.analytics
+                                my_profile_follow_state = response.state,
+                                isFollow = response.state == "following" || response.state == "requested",
+                                analytics = response.analytics
                             )
                         }
 

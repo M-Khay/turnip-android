@@ -226,8 +226,8 @@ class InAppNotificationsFragment : BaseNavFragment() {
         sharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<LiveEvent<FollowProfileResponse>> -> {
-                    it.data.getContentIfNotHandled()?.let {
-                        adapter?.getFollowProfilesForID(it.data.followedProfileIds)?.forEach { profileInfo ->
+                    it.data.getContentIfNotHandled()?.data?.let {
+                        adapter?.getFollowProfilesForID(it.followedProfileIds)?.forEach { profileInfo ->
                             ZapEventTrackerHelper(context).trackFollowAPI(
                                 page_type = ZapContainerFragment.Companion.ZapFeedType.NOTIFICATIONS.feedType,
                                 referrer_page_type = "",
@@ -235,9 +235,9 @@ class InAppNotificationsFragment : BaseNavFragment() {
                                 viewing_profile_id = profileInfo.profileId,
                                 viewing_profile_name = profileInfo.profileName,
                                 viewing_profile_follow_state = "requested",
-                                my_profile_follow_state = it.data.state,
-                                isFollow = it.data.state == "following" || it.data.state == "requested",
-                                analytics = it.data.analytics
+                                my_profile_follow_state = it.state,
+                                isFollow = it.state == "following" || it.state == "requested",
+                                analytics = it.analytics
                             )
                         }
                         fetchNotifications()

@@ -166,7 +166,9 @@ class AllZapBackListFragment : BaseZapFragment() {
                     allZapBackList.addAll(it.data.data.rootZapChain)
                     if (it.data.data.subChains.isNotEmpty()) {
                         val zapHeaderDetails = ZapHeaderDetails().apply {
-                            headerTitle = "Showing All ${it.data.data.subChains.size} Zapback"
+                            it.data.data.rootZapChain[0].zaps.firstOrNull { it.keyZap == true }?.let {
+                                headerTitle = "Showing All ${it.zapBackCount ?: ""} Zaps"
+                            }
                             type = ZapType.HEADER.type
                         }
                         allZapBackList.add(zapHeaderDetails)

@@ -1,6 +1,6 @@
 package com.rooms.network.data.clubdetail
 
-import com.google.errorprone.annotations.Keep
+import androidx.annotation.Keep
 import com.google.gson.JsonObject
 
 @Keep

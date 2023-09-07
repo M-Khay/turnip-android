@@ -127,9 +127,6 @@ class UploadZapWorker(
         )
     }
 
-
-    data class zapMetadaClass(val operations: Any, val type: String)
-
     suspend fun getUploadUrlForZap(
         context: Context,
         zapBackUploadRequest: ZapBackUploadUrlRequest?

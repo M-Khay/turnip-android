@@ -2,6 +2,7 @@ package com.rooms.ui.zap.home
 
 import android.app.Application
 import android.content.Context
+import androidx.annotation.Keep
 import androidx.lifecycle.*
 import androidx.work.*
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
@@ -26,7 +27,9 @@ import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
+import gg.turnip.streamer.network.remote.StatefulResponseHandlerWithLiveEvent
 import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
@@ -89,10 +92,10 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
     private val _removeRecommendedProfileResponse: MutableLiveData<StatefulResult<ResponseBody>> =
         MutableLiveData()
 
-    private val _followRecommendedProfileResponse: MutableLiveData<StatefulResult<FollowProfileResponse>> =
+    private val _followRecommendedProfileResponse: MutableLiveData<StatefulResult<LiveEvent<FollowProfileResponse>>> =
         MutableLiveData()
 
-     val followRecommendedProfileResponse: MutableLiveData<StatefulResult<FollowProfileResponse>> get() = _followRecommendedProfileResponse
+     val followRecommendedProfileResponse: MutableLiveData<StatefulResult<LiveEvent<FollowProfileResponse>>> get() = _followRecommendedProfileResponse
 
 
     var fetchedCustomAssets = false
@@ -128,7 +131,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
         scope.launch(ApiConstant.context) {
             try {
                 val data =
-                    StatefulResponseHandler(_followRecommendedProfileResponse) {
+                    StatefulResponseHandlerWithLiveEvent(_followRecommendedProfileResponse) {
                         repository.followClub(profileId, follow)
                     }.handleResponse(context)
                 Log.d("follow club response", data.toString())
@@ -382,6 +385,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
 
 }
 
+@Keep
 data class UploadStatus(
     val state: WorkInfo.State,
     val progressPercentage: Int = 0,

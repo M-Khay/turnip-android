@@ -4,9 +4,9 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.annotation.Keep
 import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
-import com.google.errorprone.annotations.Keep
 import com.rooms.network.data.profile.Profile
 import com.rooms.network.data.search.FollowRecommendationProfile
 import com.rooms.ui.zap.adapter.OnItemClickListener

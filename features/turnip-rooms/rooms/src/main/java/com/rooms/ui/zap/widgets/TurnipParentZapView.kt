@@ -35,6 +35,7 @@ import com.rooms.util.AudioRoomCommonUtils.dpToPixel
 import com.rooms.util.ClubCommonUtil.setZapDisplayNameWithZappedText
 import com.rooms.util.DateTimeUtil
 import com.rooms.util.ZapReactionUtil
+import com.turnipstyle.UiUtil.parseColorNonEmpty
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
@@ -53,7 +54,7 @@ class TurnipParentZapView @JvmOverloads constructor(
 ) : TurnipBaseZapView(context, attrs, defStyle) {
 
     private val binding: TurnipParentZapViewBinding
-    var parentZapDetails: ParentZapDetails? = null
+    var parentZapDetails: ZapDetails? = null
     private var originalZapVideoPlayer: SimpleExoPlayer? = null
     private var zapReactionClickListener: OnItemClickListener<String>? = null
 
@@ -66,8 +67,6 @@ class TurnipParentZapView @JvmOverloads constructor(
         super.onDraw(canvas)
 
     }
-
-
 
     init {
         binding = DataBindingUtil.inflate(
@@ -90,20 +89,24 @@ class TurnipParentZapView @JvmOverloads constructor(
     }
 
 
-    override fun drawZap(zapDetails: ZapDetails) {
-        val parentZapDetails = zapDetails as ParentZapDetails
+    override fun drawZap(zapDetails: List<ZapDetails>) {
+        if (zapDetails.isEmpty()) {
+            return
+        }
+        val parentZapDetails = zapDetails.get(0)
         this.parentZapDetails = parentZapDetails
         setZapDisplayNameWithZappedText(parentZapDetails,context,binding.name,binding.zappedtv)
         binding.date.text = DateTimeUtil.formattedTimeToTimeAgo(parentZapDetails.timestamp)
         Glide.with(context).load(parentZapDetails.userProfilePic).circleCrop()
             .into(binding.userImage)
+
         binding.zapHeader.zapHeaderbackgroundGradientDrawable(
-            Color.parseColor(zapDetails.dominantDarkColor),
-            Color.parseColor(zapDetails.baseGradientColor)
+            parseColorNonEmpty(zapDetails[0].dominantDarkColor),
+            parseColorNonEmpty(zapDetails[0].baseGradientColor)
         )
         binding.zapContainer.zapContainerbackgroundGradientDrawable(
-            Color.parseColor(zapDetails.dominantColor),
-            Color.parseColor(zapDetails.baseGradientColor)
+            parseColorNonEmpty(zapDetails[0].dominantColor),
+            parseColorNonEmpty(zapDetails[0].baseGradientColor)
         )
         drawOriginalZap(parentZapDetails)
         wireListeners()
@@ -111,9 +114,9 @@ class TurnipParentZapView @JvmOverloads constructor(
         binding.zapContainer.addView(binding.imageOriginalZap)
         binding.zapContainer.addView(binding.privateZapView)
 
-        if (zapDetails.subText.isNullOrEmpty().not()) {
+        if (zapDetails[0].subText.isNullOrEmpty().not()) {
             binding.subtextContainer.visibility = VISIBLE
-            binding.subText.text = zapDetails.subText
+            binding.subText.text = zapDetails[0].subText
         } else {
             binding.subtextContainer.visibility = GONE
             binding.subText.text = null
@@ -185,6 +188,7 @@ class TurnipParentZapView @JvmOverloads constructor(
                 (sprite.options?.rotation
                     ?: 0f) * 57.29f
             emptyTaggedView.setOnClickListener {
+                sprite.referrerZapID = parentZapDetails?._id
                 onTagClickListener?.onItemClick(it, -1, sprite)
             }
     }
@@ -225,7 +229,7 @@ class TurnipParentZapView @JvmOverloads constructor(
     val parentJob = Job()
     val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
     val scope = CoroutineScope(coroutineContext)
-    private fun drawOriginalZap(zapDetails: ParentZapDetails) {
+    private fun drawOriginalZap(zapDetails: ZapDetails) {
         if (zapDetails.deleted == true) {
             Glide.with(context).load(R.drawable.ic_deleted_parent_zap).transform(RoundedCorners(50))
                 .into(binding.deletedZapView)
@@ -329,7 +333,7 @@ class TurnipParentZapView @JvmOverloads constructor(
 
     }
 
-    private fun setZapNotViewable(zapDetails: ParentZapDetails) {
+    private fun setZapNotViewable(zapDetails: ZapDetails) {
         Glide.with(context).load(zapDetails.fileUrl).transform(
             BlurTransformation(40),
             CenterCrop(),

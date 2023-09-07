@@ -85,7 +85,8 @@ class AllZapBackListFragment : BaseZapFragment() {
     private val openProfileClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             if (data.anonymous != true) {
-                findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to  data))
+                findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to  data,
+                ))
             }
         }
     }
@@ -142,36 +143,38 @@ class AllZapBackListFragment : BaseZapFragment() {
             when (it) {
                 is Success<AllZapBackListResponse> -> {
 
-                    val allZapBackList = mutableListOf<ZapDetails>()
-                    if (it.data.data.zaps.parentZap is ParentZapDetails) {
-                        allZapBackList.add(it.data.data.zaps.parentZap)
-                    } else {
-                        val zapBackDetails = it.data.data.zaps.parentZap as ZapBackDetails
-                        if(zapBackDetails.parentZapDetails !=null) {
-                            val grandParentZap = zapBackDetails.parentZapDetails
-                            grandParentZap?.type = ZapType.GRAND_PARENT.type
-                            grandParentZap?.let {
-                                allZapBackList.add(grandParentZap)
+//                    if (it.data.data.zaps.parentZap is ParentZapDetails) {
+//                        allZapBackList.add(it.data.data.zaps.parentZap)
+//                    } else {
+//                        val zapBackDetails = it.data.data.zaps.parentZap as ZapBackDetails
+//                        if(zapBackDetails.parentZapDetails !=null) {
+//                            val grandParentZap = zapBackDetails.parentZapDetails
+//                            grandParentZap?.type = ZapType.GRAND_PARENT.type
+//                            grandParentZap?.let {
+//                                allZapBackList.add(grandParentZap)
+//                            }
+//                        }
+//
+//                        var originalZapDetails =
+//                            ParentZapDetails()
+//                        originalZapDetails.copyZapBackDetailsIntoParentZapDetails( zapBackDetails)
+//                        allZapBackList.add(originalZapDetails)
+//                    }
+
+                    val allZapBackList = mutableListOf<BaseFeedObject>()
+
+                    allZapBackList.addAll(it.data.data.rootZapChain)
+                    if (it.data.data.subChains.isNotEmpty()) {
+                        val zapHeaderDetails = ZapHeaderDetails().apply {
+                            it.data.data.rootZapChain[0].zaps.firstOrNull { it.keyZap == true }?.let {
+                                headerTitle = "Showing All ${it.zapBackCount ?: ""} Zaps"
                             }
+                            type = ZapType.HEADER.type
                         }
-
-                        var originalZapDetails =
-                            ParentZapDetails()
-                        originalZapDetails.copyZapBackDetailsIntoParentZapDetails( zapBackDetails)
-                        allZapBackList.add(originalZapDetails)
-                    }
-
-                    val zapHeaderDetails = ZapHeaderDetails()
-                    zapHeaderDetails.headerTitle = "Showing All ${it.data.data.zaps.zaps.size} Zaps"
-                    zapHeaderDetails.type = ZapType.HEADER.type
-                    allZapBackList.add(zapHeaderDetails)
-
-                    it.data.data.zaps.zaps.forEach {
-                        var originalZapDetails =
-                            ParentZapDetails()
-                        originalZapDetails.copyZapDetailsIntoParentZapDetails(it)
-
-                        allZapBackList.add(originalZapDetails)
+                        allZapBackList.add(zapHeaderDetails)
+                        it.data.data.subChains.forEach {
+                            allZapBackList.add(it)
+                        }
                     }
                     adapter?.setFreshZapList(allZapBackList)
                     stopLoadingEffectWithShimmer()
@@ -328,7 +331,8 @@ class AllZapBackListFragment : BaseZapFragment() {
     }
 
     private fun openProfile(profileId: String) {
-        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to profileId))
+        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to profileId,
+            "referrerPageType" to ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType,"referrerZapId" to arguments.zapId))
     }
 
     private fun logFeedViewEvent() {

@@ -3,6 +3,7 @@ package com.rooms.ui.zap.viewHolder
 import android.view.View
 import androidx.databinding.ViewDataBinding
 import androidx.recyclerview.widget.RecyclerView
+import com.rooms.network.data.zap.BaseFeedObject
 import com.rooms.network.data.zap.LinkStickerSprites
 import com.rooms.network.data.zap.TaggingStickerSprites
 import com.rooms.network.data.zap.ZapDetails
@@ -10,7 +11,6 @@ import com.rooms.network.data.zap.ZapReactions
 import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
-import java.util.concurrent.ConcurrentHashMap
 
 abstract class ZapBaseViewHolder(viewDataBinding: ViewDataBinding) :
     BaseViewHolder(viewDataBinding) {
@@ -26,8 +26,8 @@ abstract class ZapBaseViewHolder(viewDataBinding: ViewDataBinding) :
         zapReactionCountClickListener: View.OnClickListener,
         zapUserReactionClickListener: OnItemClickListener<String>
     )
-    abstract fun updateReactionList(zapDetails: ZapDetails)
-    abstract fun showUndoRemovingRecommendedZapView(zapDetails: ZapDetails)
+    abstract fun updateReactionList(zapDetails: List<ZapDetails>)
+    abstract fun showUndoRemovingRecommendedZapView(zapDetails: List<ZapDetails>)
 
     abstract fun setOnTagClickListener( onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>)
     abstract fun setOnLinkClickListener(onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>)

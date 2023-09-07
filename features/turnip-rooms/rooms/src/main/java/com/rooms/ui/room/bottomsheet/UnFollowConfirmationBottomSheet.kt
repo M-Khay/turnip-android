@@ -9,6 +9,8 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.rooms.ui.navcontainer.ZapContainerFragment
+import com.rooms.ui.zap.ZapEventTrackerHelper
 import kotlinx.android.synthetic.main.bottomsheet_unfollow_confirmation.*
 
 class UnFollowConfirmationBottomSheet(
@@ -41,6 +43,7 @@ class UnFollowConfirmationBottomSheet(
         Glide.with(requireContext()).load(thumbnail).transform(CircleCrop()).into(room_icon)
 
         unfollow_btn.setOnClickListener {
+            //analytics not needed
             listener.onUnFollowConfirmed(clubId, thumbnail)
             dismiss()
         }

@@ -127,9 +127,6 @@ class UploadZapWorker(
         )
     }
 
-
-    data class zapMetadaClass(val operations: Any, val type: String)
-
     suspend fun getUploadUrlForZap(
         context: Context,
         zapBackUploadRequest: ZapBackUploadUrlRequest?
@@ -227,7 +224,8 @@ class UploadZapWorker(
                                                 anyStickerOption1.sprites.add(
                                                     TaggingStickerSprites(
                                                         "sticker",
-                                                        taggingStickerSprite
+                                                        taggingStickerSprite,
+                                                        null
                                                     )
                                                 )
                                                 taggedProfiles.add(
@@ -404,11 +402,6 @@ class UploadZapWorker(
                     File(RoomMediaUtil.getRealPathFromUri(Uri.parse(fileUri), appContext)!!),
                     appContext
                 )
-
-                startTimestamp?.let {
-                    zapEventTrackerHelper?.trackPostNewZap(zapId ?: "", it, parentZapId,coverId,coverType,attributes,sourceCtaSubType)
-                }
-
                 return result
 
             }
@@ -428,8 +421,11 @@ class UploadZapWorker(
             )
         ).handleResponse(context)
         if (zapBackResponse is PostZapBackResponse) {
-            val zapBackDetails = zapBackResponse.data as ZapBackDetails
+            val zapBackDetails = zapBackResponse.data
             zapId = zapBackDetails._id
+            startTimestamp?.let {
+                zapEventTrackerHelper?.trackPostNewZap(zapId ?: "", it, parentZapId,coverId,coverType,attributes,sourceCtaSubType, zapBackDetails.analytics)
+            }
             postUploadStatus(FETCH_URL_WEIGHTAGE)
             return Result.success()
         } else {
@@ -454,7 +450,11 @@ class UploadZapWorker(
             )
         ).handleResponse(context)
         if (postZapResponse is PostNewZapResponse) {
+
             zapId = postZapResponse.data._id
+            startTimestamp?.let {
+                zapEventTrackerHelper?.trackPostNewZap(zapId ?: "", it, parentZapId,coverId,coverType,attributes,sourceCtaSubType, postZapResponse.data.analytics)
+            }
             return Result.success()
         } else {
             return if (retryAttempts > 0) {

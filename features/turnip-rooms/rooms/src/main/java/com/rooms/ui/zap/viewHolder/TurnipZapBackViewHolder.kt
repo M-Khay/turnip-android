@@ -14,6 +14,7 @@ import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
 import com.rooms.ui.zap.adapter.OnZapScrollListener
 import com.rooms.ui.zap.adapter.ZapViewClickableIdentifiers
 import com.rooms.ui.zap.widgets.TurnipZapbackZapView
+import com.turnipstyle.UiUtil.isVisible
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
@@ -33,7 +34,7 @@ class TurnipZapBackViewHolder(
     private val emojiReactionListView: ZapEmojiReactionListView?
     val binding: ViewDataBinding = viewDataBinding
     val rootView: TurnipZapbackZapView = binding.root as TurnipZapbackZapView
-    private var zapBackDetails: ZapBackDetails? = null
+    private var zapBackDetails: List<ZapDetails>? = null
 
     private var pageChangeClickListener: OnZapScrollListener<ZapDetails>? = null
 
@@ -55,18 +56,14 @@ class TurnipZapBackViewHolder(
     var positionInView = 0
 
     override fun bind(data: BaseFeedObject, position: Int) {
-        binding.setVariable(BR.zapDetails, data)
-        val zapBackDetails = data as ZapBackDetails
-        this.zapBackDetails = zapBackDetails
+        if (data is ZapFeedChainItem) {
+
+        binding.setVariable(BR.zapDetails, data.zaps)
+        this.zapBackDetails = data.zaps
         positionInView = position
-        val currentPosition = rootView.getBinding().zapBackViewPager.currentItem
-        if (currentPosition == 0) {
-            rootView.updateActionCTA(zapBackDetails,rootView.context)
-        } else {
-//            zapBackDetails.parents?.get(currentPosition-1)?.let {
-//                updateActionCTA(it,rootView.context,rootView.getBinding())
-//            }
+        rootView.updateActionCTA(data.zaps,rootView.context)
         }
+
     }
 
     override fun showAllReactionsList(
@@ -135,35 +132,19 @@ class TurnipZapBackViewHolder(
             override fun onPageSelected(position: Int) {
                 Log.d(TAG, "onPageSelected: $position")
 
-                if (position == 0) {
-                    zapBackDetails?.let {
-                        pageChangeClickListener?.onZapFocusChanged(
-                            positionInView,
-                            position,
-                            it,
-                            rootView.pagerAdapter!!.count
-                        )
-                    }
-                    emojiReactionListView?.setReactionList(zapBackDetails?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
-                    rootView.setZapViewableView(zapBackDetails?.viewable == true)
-                    zapBackDetails?.let { rootView.updateActionCTA(it,rootView.context) }
-                } else if (zapBackDetails?.parents != null && (position <= (zapBackDetails!!.parents?.size
-                        ?: 0))
-                ) {
+                    zapBackDetails?.get(position)?.let {
 
-                    var finalPosition = position - 1
-
-                    zapBackDetails?.parents?.get(finalPosition)?.let {
-                        pageChangeClickListener?.onZapFocusChanged(positionInView,position,it,rootView.pagerAdapter!!.count)
-                        rootView.updateActionCTA(it,rootView.context)
+                        if (isVisible(rootView)) {
+                            pageChangeClickListener?.onZapFocusChanged(positionInView,position,it,rootView.pagerAdapter!!.count)
+                        }
+                        rootView.updateActionCTA(zapBackDetails!!,rootView.context)
                     }
-                    emojiReactionListView?.setReactionList(zapBackDetails?.parents?.get(finalPosition)?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
+                    emojiReactionListView?.setReactionList(zapBackDetails?.get(position)?.reactions,ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL)
                     rootView.setZapViewableView(
-                        zapBackDetails?.parents?.get(
-                            finalPosition
+                        zapBackDetails?.get(
+                            position
                         )?.viewable == true
                     )
-                }
                 //fire event then change item
                 lastSelectedItem = position
 
@@ -199,6 +180,7 @@ class TurnipZapBackViewHolder(
                     rootView.getCurrentlyFocusedZapOnCorousal()?.let { zapDetails ->
                         listener.openDeeplink(zapDetails,feedType)
                     }
+                } else {
                 }
         }
     }
@@ -259,32 +241,20 @@ class TurnipZapBackViewHolder(
     }
 
 
-    override fun updateReactionList(zapDetails: ZapDetails) {
-        this.zapBackDetails = zapDetails as ZapBackDetails
+    override fun updateReactionList(zapDetails: List<ZapDetails>) {
+        this.zapBackDetails = zapDetails
         var finalPosition = lastSelectedItem
-        if (lastSelectedItem == 0) {
             emojiReactionListView?.setReactionList(
-                zapDetails.reactions,
+                zapDetails[finalPosition]?.reactions,
                 ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL
             )
-        } else {
-            finalPosition -= 1
-            emojiReactionListView?.setReactionList(
-                zapDetails.parents?.get(finalPosition)?.reactions,
-                ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL
-            )
-        }
     }
 
-    override fun showUndoRemovingRecommendedZapView(zapDetails: ZapDetails) {
-        this.zapBackDetails = zapDetails as ZapBackDetails
+    override fun showUndoRemovingRecommendedZapView(zapDetails: List<ZapDetails>) {
+        this.zapBackDetails = zapDetails
         var finalPosition = lastSelectedItem
-        if (lastSelectedItem == 0) {
-            rootView.showUndoRemovingRecommendZapView(zapDetails)
-        } else {
-            finalPosition -= 1
-            rootView.showUndoRemovingRecommendZapView( zapDetails.parents?.get(finalPosition)!!)
-        }
+        rootView.showUndoRemovingRecommendZapView(zapDetails.get(finalPosition))
+
     }
 
 

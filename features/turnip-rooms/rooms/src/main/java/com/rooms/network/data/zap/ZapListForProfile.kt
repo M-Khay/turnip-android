@@ -6,4 +6,4 @@ import androidx.annotation.Keep
 data class ZapListForProfileResponse(val data: ZapListForProfileBody)
 
 @Keep
-data class ZapListForProfileBody(val zaps: List<ZapDetails>, val nextToken:String)
+data class ZapListForProfileBody(val zapChains: List<ZapFeedChainItem>, val nextToken:String)

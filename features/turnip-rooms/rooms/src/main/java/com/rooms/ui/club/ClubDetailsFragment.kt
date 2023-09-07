@@ -2,7 +2,6 @@ package com.rooms.ui.club
 
 import android.content.Intent
 import android.graphics.drawable.ColorDrawable
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -25,10 +24,10 @@ import androidx.viewpager2.widget.ViewPager2
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
-import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.clubsettings.NotificationType
 import com.rooms.network.data.pusher.RoomPusherEvent
@@ -291,6 +290,15 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private fun onFollowConfirmed() {
         clubDetails?.let {
             var follow = false
+
+
+            ZapEventTrackerHelper(context).trackClickFollow(
+                page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
+                referrer_page_type =  args.referrerPageType, referrer_zap_id = args.referrerZapId, viewing_profile_id = it._id,
+                viewing_profile_name = it.name, viewing_profile_follow_state = it.profileFollowState, my_profile_follow_state = it.myFollowState,
+                isFollow = it.myFollowState == FollowState.NOT_FOLLOWING.state
+            )
+
             if (it.private) {
                 if (it.myFollowState == FollowState.FOLLOWING.state || it.myFollowState == FollowState.REQUESTED.state) {
                     clubDetails!!.myFollowState = FollowState.NOT_FOLLOWING.state
@@ -480,7 +488,16 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
         sharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
             when (it) {
-                is Success<Any> -> {
+                is Success<LiveEvent<FollowProfileResponse>> -> {
+                    it.data.getContentIfNotHandled()?.data?.let {
+                        ZapEventTrackerHelper(context).trackFollowAPI(
+                            page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
+                            referrer_page_type =  args.referrerPageType, referrer_zap_id = args.referrerZapId, viewing_profile_id = clubDetails?._id ?: "",
+                            viewing_profile_name = clubDetails?.name ?: "", viewing_profile_follow_state = clubDetails?.profileFollowState ?: "", my_profile_follow_state = it.state,
+                            isFollow = it.state == "following" || it.state == "requested",
+                            analytics = it.analytics
+                        )
+                    }
                     updateFollowButtonState()
                 }
             }
@@ -678,6 +695,14 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 setBoldTextToTextView(it.name, getString(R.string.wants_to_follow_you), text_title)
 
                 delete_icon.setOnClickListener { view ->
+
+                    ZapEventTrackerHelper(context).trackClickFollowAction(
+                        page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
+                        referrer_page_type =  args.referrerPageType, referrer_zap_id = args.referrerZapId, viewing_profile_id = it._id,
+                        viewing_profile_name = it.name, viewing_profile_follow_state = it.profileFollowState, my_profile_follow_state = it.myFollowState,
+                        isConfirm = false
+                    )
+
                     sharedViewModel.followAction(it._id, false)
                     clubDetails!!.profileFollowState = FollowState.NOT_FOLLOWING.state
                     follow_request_container.visibility = View.GONE
@@ -685,6 +710,14 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 }
 
                 confirm_button.setOnClickListener { view ->
+
+                    ZapEventTrackerHelper(context).trackClickFollowAction(
+                        page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
+                        referrer_page_type =  args.referrerPageType, referrer_zap_id = args.referrerZapId, viewing_profile_id = it._id,
+                        viewing_profile_name = it.name, viewing_profile_follow_state = it.profileFollowState, my_profile_follow_state = it.myFollowState,
+                        isConfirm = true
+                    )
+
                     sharedViewModel.followAction(it._id, true)
                     clubDetails!!.profileFollowState = FollowState.FOLLOWING.state
                     follow_request_container.visibility = View.GONE
@@ -1056,10 +1089,12 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     override fun onPause() {
         super.onPause()
         pageViewTimeStamp?.let {
-            ZapEventTrackerHelper(requireContext()).trackPageViewDuration(
+            ZapEventTrackerHelper(requireContext()).trackProfileViewDuration(
                 eventName = Analytics.TRACK_VIEW_PROFILE_FEED,
                 startTime = pageViewTimeStamp,
-                null,
+                referrer_zap_id = args.referrerZapId,
+                referrer_page_type = args.referrerPageType,
+                analytics = clubDetails?.analytics,
                 whose_profile = args.clubId
             )
         }

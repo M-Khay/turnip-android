@@ -53,7 +53,8 @@
                 android:layout_marginStart="@dimen/four_dp"
                 android:src="@drawable/zap_back_posted_icon"
                 app:layout_constraintStart_toEndOf="@id/name"
-                app:layout_constraintTop_toTopOf="parent" />
+                app:layout_constraintTop_toTopOf="parent"
+                android:visibility="gone"/>
 
 
             <ImageView
@@ -199,7 +200,6 @@
                 android:id="@+id/ImageZapBackView"
                 android:layout_width="240dp"
                 android:layout_height="0dp"
-                android:adjustViewBounds="true"
                 android:scaleType="fitXY"
                 app:layout_constraintDimensionRatio="4:5"
                 app:layout_constraintStart_toStartOf="parent"
@@ -210,7 +210,6 @@
                 android:layout_width="match_parent"
                 layout="@layout/layout_private_zap_view"
                 android:layout_height="0dp"
-                android:adjustViewBounds="true"
                 android:visibility="gone"
                 app:layout_constraintDimensionRatio="4:5"
                 app:layout_constraintTop_toTopOf="parent"/>

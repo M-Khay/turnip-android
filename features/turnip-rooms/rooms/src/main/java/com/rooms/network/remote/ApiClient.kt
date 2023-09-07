@@ -125,12 +125,10 @@ class ApiClient(context: Context) {
             }
 
 
-        val gson =
-            GsonBuilder().registerTypeAdapter(ZapDetails::class.java, ZapDesearializer()).create();
 
         return Retrofit.Builder().baseUrl(baseUrl)
             .addConverterFactory( NullOrEmptyConverterFactory())
-            .addConverterFactory(GsonConverterFactory.create(gson))
+            .addConverterFactory(GsonConverterFactory.create())
             .client(client.build())
             .build()
     }

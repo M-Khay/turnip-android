@@ -4,6 +4,8 @@ import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.google.gson.JsonObject;
+
 import java.lang.reflect.Array;
 import java.util.List;
 
@@ -32,6 +34,12 @@ public class BaseZapDetails extends BaseFeedObject{
     public String subText;
     @Nullable
     public String basis;
+
+    @Nullable
+    public String pastVerb;
+
+    @Nullable public JsonObject analytics;
+
 
     public enum ZapBasis {
         RECOMMENDED("recommended");

@@ -18,12 +18,7 @@ public class ZapDesearializer implements JsonDeserializer<ZapDetails> {
     public ZapDetails deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
         JsonObject obj = json.getAsJsonObject();
         String type = obj.get("type").getAsString();
-        ZapDetails data = null;
-        if (type.equalsIgnoreCase("original")) {
-            data = new Gson().fromJson(json, ParentZapDetails.class);
-        } else {
-            data = new Gson().fromJson(json, ZapBackDetails.class);
-        }
+        ZapDetails data = new Gson().fromJson(json, ZapBackDetails.class);
         return data;
     }
 }

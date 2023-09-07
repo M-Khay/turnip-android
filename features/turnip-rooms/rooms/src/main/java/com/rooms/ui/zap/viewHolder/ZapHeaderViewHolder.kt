@@ -14,7 +14,9 @@ class ZapHeaderViewHolder (viewDataBinding: ViewDataBinding) :
     val binding: ViewDataBinding = viewDataBinding
 
     override fun bind(data: BaseFeedObject, position: Int) {
-        binding.setVariable(BR.zapDetails, data)
+        if (data is ZapHeaderDetails) {
+            binding.setVariable(BR.zapDetails, listOf(data))
+        }
     }
 
     override fun showAllReactionsList(zapReactionClickListener: OnItemClickListener<String>,
@@ -42,13 +44,14 @@ class ZapHeaderViewHolder (viewDataBinding: ViewDataBinding) :
     ) {
     }
 
-    override fun updateReactionList(zapDetails: ZapDetails) {
-
+    override fun updateReactionList(zapDetails: List<ZapDetails>) {
+        TODO("Not yet implemented")
     }
 
-    override fun showUndoRemovingRecommendedZapView(zapDetails: ZapDetails) {
-        // do nothing
+    override fun showUndoRemovingRecommendedZapView(zapDetails: List<ZapDetails>) {
+        TODO("Not yet implemented")
     }
+
 
     override fun closeAllOpenFloatingViews() {
         // NA

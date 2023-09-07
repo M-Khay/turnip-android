@@ -56,7 +56,8 @@ data class LinkStickerOption1(val sprites: MutableList<LinkStickerSprites>)
 @Keep
 data class TaggingStickerSprites(
     val type: String,
-    val options: TaggingStickerOptions
+    val options: TaggingStickerOptions,
+    var referrerZapID : String?
 )
 @Keep
 data class AnyStickerSprites(

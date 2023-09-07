@@ -1,10 +1,11 @@
 package gg.turnip.streamer.utils
 
-import androidx.annotation.Nullable
+import androidx.annotation.Keep
 
 /**
  * Used as a wrapper for data that is exposed via a LiveData that represents an event.
  */
+@Keep
 class LiveEvent<out T>(private var content: T) {
 
     var hasBeenHandled = false

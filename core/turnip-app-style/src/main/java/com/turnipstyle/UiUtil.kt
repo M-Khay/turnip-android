@@ -2,12 +2,15 @@ package com.turnipstyle
 
 import android.content.Context
 import android.content.res.Resources
+import android.graphics.Color
 import android.graphics.LinearGradient
+import android.graphics.Rect
 import android.graphics.Shader
 import android.text.Html
 import android.text.format.DateUtils
 import android.util.Log
 import android.util.TypedValue
+import android.view.View
 import android.widget.EditText
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -16,8 +19,12 @@ import com.example.turnip_app_style.R
 import com.turnipstyle.UiUtil.DateFormats.MILLISECONDS_FORMAT
 import java.text.DateFormat
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 import java.util.regex.Pattern
+
 
 object UiUtil {
 
@@ -51,6 +58,21 @@ object UiUtil {
             return false
         }
         return true
+    }
+
+    fun isVisible(view: View?): Boolean {
+        if (view == null) {
+            return false
+        }
+        if (!view.isShown) {
+            return false
+        }
+        val actualPosition = Rect()
+        view.getGlobalVisibleRect(actualPosition)
+        val screenWidth = getScreenWidth()
+        val screenHeight = getScreenHeight()
+        val screen = Rect(0, 0, screenWidth, screenHeight)
+        return actualPosition.intersect(screen) &&  view.y < screenHeight - view.height
     }
 
     fun editTextMinLengthValidation(
@@ -332,6 +354,13 @@ object UiUtil {
         dp,
         context.resources.displayMetrics
     ).toInt()
+
+    public fun parseColorNonEmpty(colorString : String?) : Int{
+        if (colorString.isNullOrEmpty().not()) {
+            return Color.parseColor(colorString)
+        }
+        return Color.parseColor("#000000")
+    }
 
 }
 

@@ -180,8 +180,7 @@ class TurnipFCMService : FirebaseMessagingService() {
         val description = message.data["description"]
         val action = message.data["action"]
         val groupID = message.data["groupId"]
-        val profileId = message.data["profileId"]
-        val body = message.data["body"]
+        val analytics = message.data["analytics"]
 
         val notificationId = kotlin.random.Random.nextInt()
         val deeplink =
@@ -196,7 +195,7 @@ class TurnipFCMService : FirebaseMessagingService() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        logPNReceived(title ?: "", action, message.messageId ?: "",description)
+        logPNReceived(title ?: "", action, message.messageId ?: "",description, analytics)
         val person: Person =
             Person.Builder()
                 .setIcon(profileImageBitmap?.let { IconCompat.createWithAdaptiveBitmap(it) })
@@ -330,10 +329,11 @@ class TurnipFCMService : FirebaseMessagingService() {
         title: String,
         action: String?,
         messageId: String,
-        description: String?
+        description: String?,
+        analytics: String?
     ) {
         val deviceId = RandomUtils.getUniqueDeviceId(this)
-        ZapEventTrackerHelper(applicationContext).trackPNReceive(action, title, messageId, deviceId,description)
+        ZapEventTrackerHelper(applicationContext).trackPNReceive(action, title, messageId, deviceId,description, analytics)
     }
 
     companion object {

@@ -1,6 +1,7 @@
 package com.rooms.network.data.clubdetail
 
-import com.google.errorprone.annotations.Keep
+import androidx.annotation.Keep
+
 
 @Keep
 data class AddBestiesRequestBody(val besties:List<AddBestiesBody>)

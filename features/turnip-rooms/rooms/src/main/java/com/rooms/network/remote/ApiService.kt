@@ -4,10 +4,7 @@ import com.example.turnip_media_creator.data.CustomZapAssetsResponse
 import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.audit.AuditDataResponse
-import com.rooms.network.data.clubdetail.AddBestiesRequestBody
-import com.rooms.network.data.clubdetail.ClubDetailsResponse
-import com.rooms.network.data.clubdetail.ClubMemberResponse
-import com.rooms.network.data.clubdetail.FollowRequestBody
+import com.rooms.network.data.clubdetail.*
 import com.rooms.network.data.clubsettings.ClubNotificationsRequest
 import com.rooms.network.data.clubsettings.UpdateClubBannerRequest
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
@@ -440,7 +437,7 @@ interface ApiService {
         @Path("zapId") zapId: String
     ): Response<ResponseBody>
 
-    @GET(ApiConstant.GET_ALL_ZAP_BACK_FOR_ZAP)
+    @GET(ApiConstant.GET_ALL_ZAP_FOR_ID)
     suspend fun getAllZapBackForZap(
         @Path("zapId") zapId: String
     ): Response<AllZapBackListResponse>
@@ -497,7 +494,7 @@ interface ApiService {
     suspend fun followClub(
         @Path("clubId") clubId: String,
         @Body followBody: FollowRequestBody,
-    ): Response<Any>
+    ): Response<FollowProfileResponse>
 
     @GET(ApiConstant.GET_ALL_NOTIFICATIONS)
     suspend fun getAllNotifications(

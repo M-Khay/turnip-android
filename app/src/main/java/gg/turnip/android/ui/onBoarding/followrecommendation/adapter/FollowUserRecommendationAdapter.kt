@@ -155,4 +155,8 @@ class FollowUserRecommendationAdapter() :
         this.followUserClickListener = followUserClickListener
     }
 
+    fun getFollowedCount(): Int {
+        return recommendedUserList.count { it is FollowUserData && it.isSelected }
+    }
+
 }

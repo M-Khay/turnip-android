@@ -11,6 +11,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.zap.Profile
+import com.rooms.network.data.zap.RecommendedProfileList
 import com.rooms.ui.main.BaseViewHolder
 import kotlinx.android.synthetic.main.grid_style_aggregated_profile_in_feed_list_item.view.*
 import kotlinx.android.synthetic.main.grid_style_aggregated_profile_in_feed_list_item.view.ctaButton
@@ -189,6 +190,27 @@ class RecommendedProfileListInFeedAdapter(
 
     }
 
+    fun findProfilesForIds(followedProfileIds: List<String>): MutableList<Profile> {
+        val profiles = mutableListOf<Profile>()
+        followedProfileIds.forEach { id ->
+            profileList.firstOrNull { it.profileId == id }?.let {
+                profiles.add(it)
+            }
+        }
+        return profiles
+    }
+
+    fun findProfilesForId(followedProfileIds: List<String>): MutableList<Profile> {
+        val profiles = mutableListOf<Profile>()
+        followedProfileIds.forEach { id ->
+            profileList.firstOrNull { it.profileId == id}?.let {
+                profiles.add(it)
+            }
+        }
+        return profiles
+    }
+
+
     class RecommendedProfileViewHolder(
         val view: View,
         val context: Context,
@@ -276,7 +298,7 @@ class RecommendedProfileListInFeedAdapter(
             }
             view.setOnClickListener {
                 onSeeAllRecommendationClickListener?.onItemClick(
-                    it, 0,
+                    it, aggregateAfterIndex,
                     profileList[aggregateAfterIndex]
                 )
             }

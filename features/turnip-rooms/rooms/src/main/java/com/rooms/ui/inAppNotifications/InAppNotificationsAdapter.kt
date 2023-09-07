@@ -19,6 +19,7 @@ import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.notificaton.*
 import com.rooms.ui.main.BaseViewHolder
+import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.turnipstyle.UiUtil
 import com.turnipstyle.UiUtil.dpToPx
 import com.turnipstyle.UiUtil.setHTMLToTextView
@@ -94,6 +95,17 @@ class InAppNotificationsAdapter(val context: Context, var list : MutableList<Not
             list[index].data = item
             notifyItemChanged(index)
         }
+    }
+
+    fun getFollowProfilesForID(followedProfileIds: List<String>): MutableList<ProfileInfo> {
+        val profileList = mutableListOf<ProfileInfo>()
+        followedProfileIds.forEach { id ->
+            val data = list.firstOrNull{it.data is InAppNotificationItem && ((it.data as InAppNotificationItem).profileList[0].profileId == id)}
+            data?.let { item ->
+                profileList.add((item.data as InAppNotificationItem).profileList[0])
+            }
+        }
+        return profileList;
     }
 }
 
@@ -274,10 +286,22 @@ class FollowNotificationViewHolder(
             updateFollowButton( followBtn, profile, isFollowRequest)
 
             followBtn.setOnClickListener {
-
+                if (isFollowRequest.not() || profile.accepted) {
+                    ZapEventTrackerHelper(context).trackClickFollow(
+                        page_type = "notifications_page",
+                        referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = profile.profileId,
+                        viewing_profile_name = profile.profileName, viewing_profile_follow_state = if (isFollowRequest) "requested" else "following",
+                        my_profile_follow_state = profile.myFollowState, isFollow = profile.myFollowState == FollowState.NOT_FOLLOWING.state
+                    )
+                }
                 if (profile.accepted.not() && isFollowRequest) {
                     profile.accepted = true
-                    itemClickListener.confirmFollowRequest(profile.profileId)
+                    itemClickListener.confirmFollowRequest(
+                        profile.profileId,
+                        profile.profileName,
+                        profile.myFollowState,
+                        "requested"
+                    )
                 } else if (profile.myFollowState == FollowState.FOLLOWING.state || profile.myFollowState == FollowState.REQUESTED.state) {
                     itemClickListener.unFollowUser(profile.profileId,profile.profilePic,profile.myFollowState == FollowState.FOLLOWING.state)
                 } else if (profile.myFollowState == FollowState.NOT_FOLLOWING.state) {
@@ -291,10 +315,8 @@ class FollowNotificationViewHolder(
                 updateFollowButton( followBtn, profile, isFollowRequest)
             }
 
-
-
             itemView.delete_request.setOnClickListener {
-                itemClickListener.deleteFollowRequest(profile.profileId)
+                itemClickListener.deleteFollowRequest(profile.profileId,profile.profileName,profile.myFollowState,"requested")
             }
 
             itemView.findViewById<TextView>(R.id.time_passed).text = UiUtil.getTimeElapsedInString(data.timestamp)
@@ -382,8 +404,13 @@ interface OnNotificationClickListener {
     fun openProfile(id : String, anonymous : Boolean?)
     fun openZap(zapId : String)
     fun followUser(id : String)
-    fun confirmFollowRequest(profileId: String)
-    fun deleteFollowRequest(profileId: String)
+    fun confirmFollowRequest(
+        profileId: String,
+        profileName: String,
+        myFollowState: String,
+        profileFollowState: String
+    )
+    fun deleteFollowRequest(profileId: String, profileName : String, myFollowState : String, profileFollowState: String)
     fun launchFollowRequestPage()
     fun unFollowUser(profileId: String, profilePic: String, needConfirmation : Boolean)
 

@@ -15,6 +15,7 @@ import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.notificaton.FollowRequestItem
 import com.rooms.network.data.notificaton.FollowRequests
 import com.rooms.ui.main.BaseViewHolder
+import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.turnipstyle.UiUtil
 import kotlinx.android.synthetic.main.item_follow_request_notification.view.*
 
@@ -47,7 +48,7 @@ class FollowRequestAdapter (val context: Context, var list : MutableList<FollowR
     }
 
     fun deleteRequest(profileId: String) {
-        val index = list.indexOfFirst { it._id == profileId }
+        val index = list.indexOfFirst { it.followerProfileId == profileId }
         if (index > -1) {
             list.removeAt(index)
             notifyItemRemoved(index)
@@ -62,6 +63,17 @@ class FollowRequestAdapter (val context: Context, var list : MutableList<FollowR
             list[index] = item
             notifyItemChanged(index)
         }
+    }
+
+    fun getProfilesForIds(followedProfileIds: List<String>) : List<FollowRequestItem>{
+        val profileList = mutableListOf<FollowRequestItem>()
+        followedProfileIds.forEach { id ->
+            val data = list.firstOrNull{it.followerProfileId == id}
+            data?.let { item ->
+                profileList.add(item)
+            }
+        }
+        return profileList;
     }
 }
 
@@ -94,14 +106,25 @@ class FollowRequestVH(
             val followBtn = itemView.findViewById<TextView>(R.id.follow_btn)
 
             itemView.delete_request.setOnClickListener {
-                itemClickListener.deleteFollowRequest(data.followerProfileId)
+                itemClickListener.deleteFollowRequest(data.followerProfileId, data.followerName,data.myFollowState,data.profileFollowState)
             }
 
             updateFollowButton(data, followBtn)
 
             followBtn.setOnClickListener {
+
+                if (data.profileFollowState != FollowState.REQUESTED.state) {
+                    ZapEventTrackerHelper(context).trackClickFollow(
+                        page_type = "all_follow_requests_page",
+                        referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = data._id,
+                        viewing_profile_name = data.followerName, viewing_profile_follow_state = data.profileFollowState,
+                        my_profile_follow_state = data.myFollowState,
+                        isFollow = data.myFollowState == FollowState.NOT_FOLLOWING.state
+                    )
+                }
+
                 if (data.profileFollowState == FollowState.REQUESTED.state) {
-                    itemClickListener.confirmFollowRequest(data.followerProfileId)
+                    itemClickListener.confirmFollowRequest(data.followerProfileId, data.followerName,data.myFollowState,data.profileFollowState)
                     data.profileFollowState = FollowState.FOLLOWING.state
                 } else if (data.myFollowState == FollowState.REQUESTED.state ) {
                     data.myFollowState = FollowState.NOT_FOLLOWING.state

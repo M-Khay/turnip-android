@@ -59,12 +59,12 @@ class GrandParentZapViewHolder(
     ) {
     }
 
-    override fun updateReactionList(zapDetails: ZapDetails) {
-        // do nothing
+    override fun updateReactionList(zapDetails: List<ZapDetails>) {
+        TODO("Not yet implemented")
     }
 
-    override fun showUndoRemovingRecommendedZapView(zapDetails: ZapDetails) {
-        // do nothing
+    override fun showUndoRemovingRecommendedZapView(zapDetails: List<ZapDetails>) {
+        TODO("Not yet implemented")
     }
 
     override fun closeAllOpenFloatingViews() {

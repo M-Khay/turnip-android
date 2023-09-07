@@ -14,6 +14,7 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.ImageView
 import androidx.annotation.ColorInt
+import androidx.core.view.children
 import androidx.databinding.DataBindingUtil
 import androidx.viewpager.widget.PagerAdapter
 import androidx.viewpager.widget.ViewPager
@@ -38,6 +39,7 @@ import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.ClubCommonUtil
 import com.rooms.util.DateTimeUtil
 import com.rooms.util.ZapReactionUtil
+import com.turnipstyle.UiUtil.parseColorNonEmpty
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
@@ -93,7 +95,9 @@ class TurnipZapbackZapView @JvmOverloads constructor(
     private var selectedZapView: Int = 0
 
     var pagerAdapter: MyFragmentPagerAdapter? = null
-    private var zapBackDetails: ZapBackDetails? = null
+    private var zapBackDetails: List<ZapDetails>? = null
+
+    private var keyZapIndex = 0
 
     private val binding: TurnipZapBackViewBinding = DataBindingUtil.inflate(
         LayoutInflater.from(getContext()),
@@ -111,8 +115,7 @@ class TurnipZapbackZapView @JvmOverloads constructor(
         return binding.root
     }
 
-    override fun drawZap(zapDetails: ZapDetails) {
-        val zapBackDetails = zapDetails as ZapBackDetails
+    override fun drawZap(zapDetails: List<ZapDetails>) {
         try {
 //            val imglyPhotoMetadata = zapBackDetails.metadata
 //            if (imglyPhotoMetadata?.photoEditModel.isNullOrEmpty().not()) {
@@ -125,16 +128,15 @@ class TurnipZapbackZapView @JvmOverloads constructor(
         } catch (exception: Exception) {
             // do nothing. Won't show tags
         }
-        this.zapBackDetails = zapBackDetails
+        this.zapBackDetails = zapDetails
+        keyZapIndex = zapDetails.indexOfFirst { it.keyZap == true }
         binding.recommendLessZapContainer.visibility = View.GONE
-        setZapBackViewContinerDimension()
-        wireClickListener(zapBackDetails)
-        drawZapBackCarouselView(zapBackDetails)
-
+        setZapBackViewContinerDimension(zapDetails)
+        drawZapBackCarouselView(zapDetails)
     }
 
 
-    private fun setZapBackViewContinerDimension() {
+    private fun setZapBackViewContinerDimension(zapDetails: List<ZapDetails>) {
         val density = Resources.getSystem().displayMetrics.density
         val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
 
@@ -149,7 +151,8 @@ class TurnipZapbackZapView @JvmOverloads constructor(
                 36,
                 context
             )) * zapBackWidthToHeightRation).toInt()
-        setZapViewableView(zapBackDetails?.viewable == true)
+        //TODO viewable check? call on pagechange
+        setZapViewableView(true)
 
     }
 
@@ -164,8 +167,12 @@ class TurnipZapbackZapView @JvmOverloads constructor(
 
     }
 
-    fun updateActionCTA(zapDetails: ZapDetails, context: Context) {
-        if (zapDetails.ctaDetails != null && zapDetails.ctaDetails?.textColor != null) {
+    fun updateActionCTA(zapList: List<ZapDetails>, context: Context) {
+        //todo zapback list?
+        val currentPosition = zapBackViewPager.currentItem
+
+        val zapDetails = zapBackDetails?.get(currentPosition)
+        if (zapDetails?.ctaDetails != null && zapDetails.ctaDetails?.textColor != null) {
             zapDetails.ctaDetails?.let {
                 binding.zapLevelCta.visibility = VISIBLE
                 Glide.with(context).load(it.iconUrl).into(binding.ctaImage)
@@ -181,7 +188,7 @@ class TurnipZapbackZapView @JvmOverloads constructor(
         }
     }
 
-    private fun drawZapBackCarouselView(zapBackDetails: ZapBackDetails) {
+    private fun drawZapBackCarouselView(zapBackDetails: List<ZapDetails>) {
         pagerAdapter =
             MyFragmentPagerAdapter(
                 context,
@@ -194,11 +201,12 @@ class TurnipZapbackZapView @JvmOverloads constructor(
                 undoRecommendLessClickListener,
                 onTagClickListener,
                 onLinkClickListener,
-                currentItem = zapBackDetails.currentPosition,
+                currentItem = keyZapIndex,
                 zapBackViewPager
             )
         pagerAdapter?.let {
             zapBackViewPager.adapter = it
+            zapBackViewPager.currentItem = keyZapIndex
             zapBackViewPager.clipChildren = false
             zapBackViewPager.offscreenPageLimit = it.count
         }
@@ -211,11 +219,6 @@ class TurnipZapbackZapView @JvmOverloads constructor(
             .build()
 
         updateActionCTA(zapBackDetails, context)
-
-    }
-
-    private fun wireClickListener(zapBackDetails: ZapBackDetails) {
-
 
     }
 
@@ -325,12 +328,7 @@ class TurnipZapbackZapView @JvmOverloads constructor(
     }
 
     fun getCurrentlyFocusedZapOnCorousal(): ZapDetails? {
-        return if (zapBackViewPager.currentItem != 0) {
-            var finalPosition = zapBackViewPager.currentItem - 1
-            zapBackDetails?.parents?.get(finalPosition)
-        } else {
-            zapBackDetails
-        }
+        return zapBackDetails?.get(zapBackViewPager.currentItem)
     }
 
     fun startShowingVideo() {
@@ -364,13 +362,16 @@ class TurnipZapbackZapView @JvmOverloads constructor(
             when (playbackState) {
                 Player.STATE_BUFFERING -> {
                 }
+
                 Player.STATE_ENDED -> {
                     originalZapVideoPlayer?.seekTo(0)
                 }
+
                 Player.STATE_IDLE -> {}
                 Player.STATE_READY -> {
                     startShowingVideo()
                 }
+
                 else -> {}
             }
         }
@@ -397,13 +398,16 @@ class TurnipZapbackZapView @JvmOverloads constructor(
             when (playbackState) {
                 Player.STATE_BUFFERING -> {
                 }
+
                 Player.STATE_ENDED -> {
                     originalZapVideoPlayer?.seekTo(0)
                 }
+
                 Player.STATE_IDLE -> {}
                 Player.STATE_READY -> {
                     startShowingVideo()
                 }
+
                 else -> {}
             }
         }
@@ -437,23 +441,13 @@ class TurnipZapbackZapView @JvmOverloads constructor(
         } else {
 
             binding.feedRank = positionInView
-            if (zapBackDetails?.parentZapDetails == null) {
-                ZapEventTrackerHelper(context).trackClickAddZapReaction(
-                    zapBackDetails!!,
-                    feedType,
-                    positionInView,
-                    binding.zapBackViewPager.currentItem,
-                    pagerAdapter?.count ?: 1
-                )
-            } else {
-                ZapEventTrackerHelper(context).trackClickAddZapReaction(
-                    zapBackDetails!!,
-                    feedType,
-                    positionInView,
-                    binding.zapBackViewPager.currentItem,
-                    pagerAdapter?.count ?: 1
-                )
-            }
+            ZapEventTrackerHelper(context).trackClickAddZapReaction(
+                zapBackDetails!![binding.zapBackViewPager.currentItem],
+                feedType,
+                positionInView,
+                binding.zapBackViewPager.currentItem,
+                pagerAdapter?.count ?: 1
+            )
             val allReactions =
                 ZapReactionUtil.getZapReactionsList(reactionList, context)
             val zapReactions = ZapReactions()
@@ -530,7 +524,7 @@ class TurnipZapbackZapView @JvmOverloads constructor(
 
     class MyFragmentPagerAdapter(
         val mContext: Context,
-        val zapBackDetails: ZapBackDetails,
+        val zapList: List<ZapDetails>,
         val viewZapBackClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         val viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         val viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
@@ -550,457 +544,389 @@ class TurnipZapbackZapView @JvmOverloads constructor(
         val scope = CoroutineScope(coroutineContext)
 
         init {
-
             viewPager.currentItem = currentItem
         }
 
         override fun instantiateItem(container: ViewGroup, position: Int): Any {
             val inflater = LayoutInflater.from(mContext)
-            var finalPosition = position
-            if (position != 0) {
-                finalPosition = position - 1
-            }
+            val zapBackDetails = zapList[position]
 
             layout =
                 when (position) {
                     0 -> {
                         inflater.inflate(R.layout.fragment_overlap_zero, container, false) as View
                     }
+
                     count - 1 -> {
                         inflater.inflate(R.layout.fragment_overlap_last, container, false) as View
                     }
+
                     else -> {
                         inflater.inflate(R.layout.fragment_overlap, container, false) as View
                     }
                 }
+            layout.tag = position
 
-            setZapBackViewContinerDimension(layout)
+            setZapBackViewContinerDimension(layout);
 
-            when (position) {
-                0 -> {
-                    if (zapBackDetails.deleted == false) {
-                        Glide.with(mContext).load(zapBackDetails.fileUrl)
-                            .transform(RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS))
-                            .diskCacheStrategy(DiskCacheStrategy.ALL)
-                            .thumbnail(
-                                Glide.with(mContext).load(zapBackDetails.fileThumbnailUrl)
-                                    .priority(Priority.IMMEDIATE)
-                                    .transform(
-                                        BlurTransformation(25),
-                                        CenterCrop(),
-                                        RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS)
-                                    )
+            if (zapBackDetails.deleted == false) {
+                Glide.with(mContext).load(zapBackDetails.fileUrl)
+                    .transform(RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS))
+                    .diskCacheStrategy(DiskCacheStrategy.ALL)
+                    .thumbnail(
+                        Glide.with(mContext).load(zapBackDetails.fileThumbnailUrl)
+                            .priority(Priority.IMMEDIATE)
+                            .transform(
+                                BlurTransformation(25),
+                                CenterCrop(),
+                                RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS)
                             )
-                            .into(layout.ImageZapBackView)
-                        layout.deleteZapContainer.visibility = View.GONE
-
-                        if (zapBackDetails.profileId == AuthPrefsUtil.getPrimaryClubId())
-                            layout.zap_options.visibility = View.VISIBLE
-                        else {
-                            layout.zap_options.visibility = View.GONE
-                        }
-                        if (zapBackDetails.basis == BaseZapDetails.ZapBasis.RECOMMENDED.value) {
-                            layout.zap_recommend_less.visibility = View.VISIBLE
-                        } else {
-                            layout.zap_recommend_less.visibility = View.GONE
-                        }
-
-                        if (zapBackDetails.zapBackCount!! > 0) {
-                            layout.zapBackCount.visibility = View.VISIBLE
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                                layout.zapBackCount.setTextAppearance(R.style.Rubik14spWhiteNormal)
-                            }
-                            layout.zapBackCount.text =
-                                mContext.resources.getString(
-                                    R.string.zapping_this_text,
-                                    zapBackDetails.zapBackCount
-                                )
-
-                            layout.zapBackCount.setCompoundDrawablesWithIntrinsicBounds(
-                                R.drawable.ic_zap_icon_active,
-                                0,
-                                0,
-                                0
-                            )
-
-                        }
-//                        fetchZapBackCounts(zapBackDetails)
-                        if (zapBackDetails?.viewable?.not()) {
-                            Glide.with(mContext).load(zapBackDetails.fileUrl)
-                                .transform(
-                                    BlurTransformation(40),
-                                    CenterCrop(),
-                                    RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS)
-                                )
-                                .diskCacheStrategy(DiskCacheStrategy.ALL)
-                                .into(layout.ImageZapBackView)
-                            layout.privateZapView.visibility = View.VISIBLE
-
-                        } else {
-                            layout.privateZapView.visibility = View.GONE
-                        }
-                        try {
-                            val imglyPhotoMetadata = zapBackDetails.metadata
-                            if (imglyPhotoMetadata?.photoEditModel.isNullOrEmpty().not()) {
-                                val taggingData = Gson().fromJson(
-                                    imglyPhotoMetadata?.photoEditModel,
-                                    TaggingStickerMetadata::class.java
-                                )
-
-                                val linkData = Gson().fromJson(
-                                    imglyPhotoMetadata?.photoEditModel,
-                                    LinkStickerMetadata::class.java
-                                )
-
-
-                                taggingData.operations.forEach { operation ->
-                                    if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
-                                        operation.options.sprites.forEach { sprite ->
-                                            if (sprite.options.metadata.profileId.isNullOrEmpty()
-                                                    .not()
-                                            )
-                                                drawTagsOnZap(container, sprite)
-
-
-                                        }
-                                    }
-                                }
-
-                                linkData.operations.forEach { operation ->
-                                    if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
-                                        operation.options.sprites.forEach { sprite ->
-                                            if (sprite.options.metadata.link.isNullOrEmpty()
-                                                    .not()
-                                            ) {
-                                                drawLinksOnZap(sprite)
-                                            }
-                                        }
-                                    }
-
-                                }
-                            }
-
-                        } catch (exception: Exception) {
-                            // do nothing. Won't show tags
-                        }
-                    } else {
-                        Glide.with(mContext).load(R.drawable.ic_deleted_zap_back)
-                            .transform(RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS))
-                            .into(layout.ImageZapBackView)
-                    }
-                    ClubCommonUtil.setZapDisplayNameZapBack(
-                        zapBackDetails,
-                        mContext,
-                        layout.name
                     )
-                    layout.date.text =
-                        DateTimeUtil.formattedTimeToTimeAgo(zapBackDetails.timestamp)
+                    .into(layout.ImageZapBackView)
+                layout.deleteZapContainer.visibility = View.GONE
 
-
-                    if (zapBackDetails.subText.isNullOrEmpty().not()) {
-                        layout.subtext_container.visibility = VISIBLE
-                        layout.sub_text.text = zapBackDetails.subText
-                    } else {
-                        layout.sub_text.visibility = GONE
-                    }
-
-                    Glide.with(mContext).load(zapBackDetails.userProfilePic)
-                        .circleCrop()
-                        .into(layout.userImage)
-                    zapBackDetails.parents?.let {
-
-                        ClubCommonUtil.setZappedUserDisplayName(
-                            zapBackDetails.parents?.get(0)!!,
-                            mContext,
-                            layout.zappedUsername
-                        )
-
-                        Glide.with(mContext)
-                            .load(zapBackDetails.parents?.get(0)?.userProfilePic)
-                            .circleCrop()
-                            .into(layout.zappedUserImage)
-                    }
-                    layout.zapBackHeader.zapHeaderbackgroundGradientDrawable(
-                        Color.parseColor(zapBackDetails.dominantDarkColor),
-                        Color.parseColor(zapBackDetails.baseGradientColor)
-                    )
-                    layout.zapBackContainer.zapContainerbackgroundGradientDrawable(
-                        Color.parseColor(zapBackDetails.dominantDarkColor),
-                        Color.parseColor(zapBackDetails.baseGradientColor)
-                    )
+                if (zapBackDetails.profileId == AuthPrefsUtil.getPrimaryClubId())
+                    layout.zap_options.visibility = View.VISIBLE
+                else {
+                    layout.zap_options.visibility = View.GONE
                 }
-                else -> {
-                    if (zapBackDetails.parents!![finalPosition].deleted == false) {
-                        Glide.with(mContext).load(zapBackDetails.parents!![finalPosition].fileUrl)
-                            .transform(RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS))
-                            .diskCacheStrategy(DiskCacheStrategy.ALL)
-                            .thumbnail(
-                                Glide.with(mContext)
-                                    .load(zapBackDetails.parents!![finalPosition].fileThumbnailUrl)
-                                    .priority(Priority.IMMEDIATE)
-                                    .transform(
-
-                                        BlurTransformation(40),
-                                        CenterCrop(),
-                                        RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS)
-                                    )
-                            )
-                            .into(layout.ImageZapBackView)
-                        if (zapBackDetails.parents!![finalPosition].zapBackCount!! > 0) {
-                            layout.zapBackCount.visibility = View.VISIBLE
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                                layout.zapBackCount.setTextAppearance(R.style.Rubik14spWhiteNormal)
-                            }
-                            layout.zapBackCount.text =
-                                mContext.resources.getString(
-                                    R.string.zapping_this_text,
-                                    zapBackDetails.parents!![finalPosition].zapBackCount
-                                )
-
-                            layout.zapBackCount.setCompoundDrawablesWithIntrinsicBounds(
-                                R.drawable.ic_zap_icon_active,
-                                0,
-                                0,
-                                0
-                            )
-
-                        }
-                        layout.deleteZapContainer.visibility = View.GONE
-
-//                        fetchZapBackCounts(zapBackDetails.parents?.get(finalPosition))
-                        if (zapBackDetails.parents?.get(finalPosition)?.profileId == AuthPrefsUtil.getPrimaryClubId()) {
-                            layout.zap_options.visibility = View.VISIBLE
-                        } else {
-                            layout.zap_options.visibility = View.GONE
-                        }
-
-                        if (zapBackDetails.parents?.get(finalPosition)?.basis == BaseZapDetails.ZapBasis.RECOMMENDED.value) {
-                            layout.zap_recommend_less.visibility = View.VISIBLE
-                        } else {
-                            layout.zap_recommend_less.visibility = View.GONE
-                        }
-//                        if (zapBackDetails.parents?.get(finalPosition)?.showUndoRemovingRecommendedZapView == true) {
-//                            layout.recommendLessZapContainer.visibility = View.VISIBLE
-//                        } else {
-//                            layout.recommendLessZapContainer.visibility = View.GONE
-//                        }
-                        if (zapBackDetails.parents!![finalPosition]?.viewable?.not() ?: true) {
-                            Glide.with(mContext)
-                                .load(zapBackDetails.parents!![finalPosition].fileUrl)
-                                .transform(
-                                    BlurTransformation(25),
-                                    CenterCrop(),
-                                    RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS)
-                                )
-                                .diskCacheStrategy(DiskCacheStrategy.ALL)
-                                .into(layout.ImageZapBackView)
-                            layout.privateZapView.visibility = View.VISIBLE
-                        } else {
-                            layout.privateZapView.visibility = View.GONE
-                        }
-                        try {
-                            val imglyPhotoMetadata =
-                                zapBackDetails.parents!![finalPosition]?.metadata
-                            if (imglyPhotoMetadata?.photoEditModel.isNullOrEmpty().not()) {
-                                val taggingData = Gson().fromJson(
-                                    imglyPhotoMetadata?.photoEditModel,
-                                    TaggingStickerMetadata::class.java
-                                )
-
-                                val linkData = Gson().fromJson(
-                                    imglyPhotoMetadata?.photoEditModel,
-                                    LinkStickerMetadata::class.java
-                                )
-                                taggingData.operations.forEach { operation ->
-                                    if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
-                                        operation.options.sprites.forEach { sprite ->
-                                            if (sprite.options.metadata.profileId.isNullOrEmpty()
-                                                    .not()
-                                            )
-                                                drawTagsOnZap(container, sprite)
-
-                                        }
-                                    }
-                                }
-                                linkData.operations.forEach { operation ->
-                                    if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
-                                        operation.options.sprites.forEach { sprite ->
-                                            if (sprite.options.metadata.link.isNullOrEmpty()
-                                                    .not()
-                                            ) {
-                                                drawLinksOnZap(sprite)
-                                            }
-                                        }
-                                    }
-
-                                }
-                            }
-
-                        } catch (exception: Exception) {
-                            // do nothing. Won't show tags
-                        }
-                    } else {
-                        Glide.with(mContext).load(R.drawable.ic_deleted_zap_back)
-                            .transform(RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS))
-                            .into(layout.ImageZapBackView)
-                    }
-                    val subtext = zapBackDetails.parents!![finalPosition].subText;
-
-                    if (subtext.isNullOrEmpty().not()) {
-                        layout.subtext_container.visibility = VISIBLE
-                        layout.sub_text.text = subtext
-                    } else {
-                        layout.sub_text.visibility = GONE
-                    }
-
-                    ClubCommonUtil.setZapDisplayNameZapBack(
-                        zapBackDetails.parents!![finalPosition],
-                        mContext,
-                        layout.name
-                    )
-                    layout.date.text =
-                        DateTimeUtil.formattedTimeToTimeAgo(zapBackDetails.parents!![finalPosition].timestamp)
-                    Glide.with(mContext)
-                        .load(zapBackDetails.parents!![finalPosition].userProfilePic)
-                        .circleCrop()
-                        .into(layout.userImage)
-                    zapBackDetails.parents?.get(finalPosition)?.parentZapDetails?.let {
-
-                        ClubCommonUtil.setZappedUserDisplayName(
-                            it,
-                            mContext,
-                            layout.zappedUsername
-                        )
-
-                        Glide.with(mContext)
-                            .load(it.userProfilePic)
-                            .circleCrop()
-                            .into(layout.zappedUserImage)
-                    }
-                    layout.zapBackHeader.zapHeaderbackgroundGradientDrawable(
-                        Color.parseColor(zapBackDetails.parents?.get(finalPosition)?.dominantDarkColor),
-                        Color.parseColor(zapBackDetails.parents?.get(finalPosition)?.baseGradientColor)
-                    )
-                    layout.zapBackContainer.zapContainerbackgroundGradientDrawable(
-                        Color.parseColor(zapBackDetails.parents?.get(finalPosition)?.dominantColor),
-                        Color.parseColor(zapBackDetails.parents?.get(finalPosition)?.baseGradientColor)
-                    )
-                }
-            }
-            zapBackImageView = layout.ImageZapBackView
-            layout.ImageZapBackView.setOnClickListener {
-                viewZapBackClickListener?.let { viewZapBackClickListener ->
-                    if (viewPager.currentItem == position) {
-                        if (position == 0) {
-                            viewZapBackClickListener.onItemClick(it, finalPosition, zapBackDetails)
-                        } else {
-                            viewZapBackClickListener.onItemClick(
-                                it,
-                                finalPosition,
-                                zapBackDetails.parents!![finalPosition]
-                            )
-                        }
-                    }
-                }
-            }
-            layout.name.setOnClickListener {
-                viewProfileClickListener?.let { viewProfileClickListener ->
-                    if (position == 0) {
-                        viewProfileClickListener.onItemClick(
-                            it,
-                            finalPosition,
-                            zapBackDetails
-                        )
-                    } else {
-                        viewProfileClickListener.onItemClick(
-                            it,
-                            finalPosition,
-                            zapBackDetails.parents!![finalPosition]
-                        )
-                    }
-                }
-            }
-            layout.zap_options.setOnClickListener {
-                val parentLayout = getItemAt(container, position)
-                if (parentLayout.deleteZapContainer.visibility == View.VISIBLE) {
-                    parentLayout.deleteZapContainer.visibility = View.GONE
+                if (zapBackDetails.basis == BaseZapDetails.ZapBasis.RECOMMENDED.value) {
+                    layout.zap_recommend_less.visibility = View.VISIBLE
                 } else {
-                    parentLayout.deleteZapContainer.visibility = View.VISIBLE
+                    layout.zap_recommend_less.visibility = View.GONE
                 }
-            }
-            layout.userImage.setOnClickListener {
-                viewProfileClickListener?.let { viewProfileClickListener ->
-                    if (position == 0) {
-                        viewProfileClickListener.onItemClick(
-                            it,
-                            finalPosition,
-                            zapBackDetails
-                        )
-                    } else {
-                        viewProfileClickListener.onItemClick(
-                            it,
-                            finalPosition,
-                            zapBackDetails.parents!![finalPosition]
-                        )
+
+                if (zapBackDetails.zapBackCount!! > 0) {
+                    layout.zapBackCount.visibility = View.VISIBLE
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        layout.zapBackCount.setTextAppearance(R.style.Rubik14spWhiteNormal)
                     }
-                }
-            }
-            layout.zappedUsername.setOnClickListener { view ->
-                viewProfileClickListener?.let { viewProfileClickListener ->
-                    if (position == 0) {
-                        viewProfileClickListener.onItemClick(
-                            view,
-                            finalPosition,
-                            zapBackDetails.parents!![0]
+                    layout.zapBackCount.text =
+                        mContext.resources.getString(
+                            R.string.zapping_this_text,
+                            zapBackDetails.zapBackCount
                         )
-                    } else {
-                        zapBackDetails.parents?.get(finalPosition)?.parentZapDetails?.let { profileId ->
-                            viewProfileClickListener.onItemClick(view, finalPosition, profileId)
+
+                    layout.zapBackCount.setCompoundDrawablesWithIntrinsicBounds(
+                        R.drawable.ic_zap_icon_active,
+                        0,
+                        0,
+                        0
+                    )
+
+                }
+//                        fetchZapBackCounts(zapBackDetails)
+                if (zapBackDetails?.viewable?.not()) {
+                    Glide.with(mContext).load(zapBackDetails.fileUrl)
+                        .transform(
+                            BlurTransformation(40),
+                            CenterCrop(),
+                            RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS)
+                        )
+                        .diskCacheStrategy(DiskCacheStrategy.ALL)
+                        .into(layout.ImageZapBackView)
+                    layout.privateZapView.visibility = View.VISIBLE
+
+                } else {
+                    layout.privateZapView.visibility = View.GONE
+                }
+                try {
+                    val imglyPhotoMetadata = zapBackDetails.metadata
+                    if (imglyPhotoMetadata?.photoEditModel.isNullOrEmpty().not()) {
+                        val taggingData = Gson().fromJson(
+                            imglyPhotoMetadata?.photoEditModel,
+                            TaggingStickerMetadata::class.java
+                        )
+
+                        val linkData = Gson().fromJson(
+                            imglyPhotoMetadata?.photoEditModel,
+                            LinkStickerMetadata::class.java
+                        )
+
+
+                        taggingData.operations.forEach { operation ->
+                            if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
+                                operation.options.sprites.forEach { sprite ->
+                                    if (sprite.options.metadata.profileId.isNullOrEmpty()
+                                            .not()
+                                    )
+                                        drawTagsOnZap(container, sprite, zapBackDetails._id)
+
+
+                                }
+                            }
+                        }
+
+                        linkData.operations.forEach { operation ->
+                            if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
+                                operation.options.sprites.forEach { sprite ->
+                                    if (sprite.options.metadata.link.isNullOrEmpty()
+                                            .not()
+                                    ) {
+                                        drawLinksOnZap(sprite)
+                                    }
+                                }
+                            }
+
                         }
                     }
+
+                } catch (exception: Exception) {
+                    // do nothing. Won't show tags
                 }
+            } else {
+                Glide.with(mContext).load(R.drawable.ic_deleted_zap_back)
+                    .transform(RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS))
+                    .into(layout.ImageZapBackView)
             }
-            layout.zappedUserImage.setOnClickListener { view ->
-                viewProfileClickListener?.let { viewProfileClickListener ->
-                    if (position == 0) {
-                        viewProfileClickListener.onItemClick(
-                            view,
-                            finalPosition,
-                            zapBackDetails.parents?.get(0)!!
-                        )
-                    } else {
-                        zapBackDetails.parents?.get(finalPosition)?.parentZapDetails?.let { profileId ->
-                            viewProfileClickListener.onItemClick(view, finalPosition, profileId)
-                        }
-                    }
-                }
+            ClubCommonUtil.setZapDisplayNameZapBack(
+                zapBackDetails,
+                mContext,
+                layout.name
+            )
+            layout.date.text =
+                DateTimeUtil.formattedTimeToTimeAgo(zapBackDetails.timestamp)
+
+
+            if (zapBackDetails.subText.isNullOrEmpty().not()) {
+                layout.subtext_container.visibility = VISIBLE
+                layout.sub_text.text = zapBackDetails.subText
+            } else {
+                layout.sub_text.visibility = GONE
             }
-            layout.zapBackCount.setOnClickListener {
-                viewZappingThisClickListener?.let { viewZappingThisClickListener ->
-                    if (position == 0) {
-                        viewZappingThisClickListener.onItemClick(it, finalPosition, zapBackDetails)
-                    } else if (zapBackDetails.parents != null) {
-                        viewZappingThisClickListener.onItemClick(
-                            it,
-                            finalPosition,
-                            zapBackDetails.parents!![finalPosition]
-                        )
-                    }
-                }
+
+            Glide.with(mContext).load(zapBackDetails.userProfilePic)
+                .circleCrop()
+                .into(layout.userImage)
+
+            layout.zapBackHeader.zapHeaderbackgroundGradientDrawable(
+                parseColorNonEmpty(zapBackDetails.dominantDarkColor),
+                parseColorNonEmpty(zapBackDetails.baseGradientColor)
+            )
+            layout.zapBackContainer.zapContainerbackgroundGradientDrawable(
+                parseColorNonEmpty(zapBackDetails.dominantDarkColor),
+                parseColorNonEmpty(zapBackDetails.baseGradientColor)
+            )
+
+//                else -> {
+//                    if (zapBackDetails.parents!![finalPosition].deleted == false) {
+//                        Glide.with(mContext).load(zapBackDetails.parents!![finalPosition].fileUrl)
+//                            .transform(RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS))
+//                            .diskCacheStrategy(DiskCacheStrategy.ALL)
+//                            .thumbnail(
+//                                Glide.with(mContext)
+//                                    .load(zapBackDetails.parents!![finalPosition].fileThumbnailUrl)
+//                                    .priority(Priority.IMMEDIATE)
+//                                    .transform(
+//
+//                                        BlurTransformation(40),
+//                                        CenterCrop(),
+//                                        RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS)
+//                                    )
+//                            )
+//                            .into(layout.ImageZapBackView)
+//                        if (zapBackDetails.parents!![finalPosition].zapBackCount!! > 0) {
+//                            layout.zapBackCount.visibility = View.VISIBLE
+//                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+//                                layout.zapBackCount.setTextAppearance(R.style.Rubik14spWhiteNormal)
+//                            }
+//                            layout.zapBackCount.text =
+//                                mContext.resources.getString(
+//                                    R.string.zapping_this_text,
+//                                    zapBackDetails.parents!![finalPosition].zapBackCount
+//                                )
+//
+//                            layout.zapBackCount.setCompoundDrawablesWithIntrinsicBounds(
+//                                R.drawable.ic_zap_icon_active,
+//                                0,
+//                                0,
+//                                0
+//                            )
+//
+//                        }
+//                        layout.deleteZapContainer.visibility = View.GONE
+//
+////                        fetchZapBackCounts(zapBackDetails.parents?.get(finalPosition))
+//                        if (zapBackDetails.parents?.get(finalPosition)?.profileId == AuthPrefsUtil.getPrimaryClubId()) {
+//                            layout.zap_options.visibility = View.VISIBLE
+//                        } else {
+//                            layout.zap_options.visibility = View.GONE
+//                        }
+//
+//                        if (zapBackDetails.parents?.get(finalPosition)?.basis == BaseZapDetails.ZapBasis.RECOMMENDED.value) {
+//                            layout.zap_recommend_less.visibility = View.VISIBLE
+//                        } else {
+//                            layout.zap_recommend_less.visibility = View.GONE
+//                        }
+////                        if (zapBackDetails.parents?.get(finalPosition)?.showUndoRemovingRecommendedZapView == true) {
+////                            layout.recommendLessZapContainer.visibility = View.VISIBLE
+////                        } else {
+////                            layout.recommendLessZapContainer.visibility = View.GONE
+////                        }
+//                        if (zapBackDetails.parents!![finalPosition]?.viewable?.not() ?: true) {
+//                            Glide.with(mContext)
+//                                .load(zapBackDetails.parents!![finalPosition].fileUrl)
+//                                .transform(
+//                                    BlurTransformation(25),
+//                                    CenterCrop(),
+//                                    RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS)
+//                                )
+//                                .diskCacheStrategy(DiskCacheStrategy.ALL)
+//                                .into(layout.ImageZapBackView)
+//                            layout.privateZapView.visibility = View.VISIBLE
+//                        } else {
+//                            layout.privateZapView.visibility = View.GONE
+//                        }
+//                        try {
+//                            val imglyPhotoMetadata =
+//                                zapBackDetails.parents!![finalPosition]?.metadata
+//                            if (imglyPhotoMetadata?.photoEditModel.isNullOrEmpty().not()) {
+//                                val taggingData = Gson().fromJson(
+//                                    imglyPhotoMetadata?.photoEditModel,
+//                                    TaggingStickerMetadata::class.java
+//                                )
+//
+//                                val linkData = Gson().fromJson(
+//                                    imglyPhotoMetadata?.photoEditModel,
+//                                    LinkStickerMetadata::class.java
+//                                )
+//                                taggingData.operations.forEach { operation ->
+//                                    if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
+//                                        operation.options.sprites.forEach { sprite ->
+//                                            if (sprite.options.metadata.profileId.isNullOrEmpty()
+//                                                    .not()
+//                                            )
+//                                                drawTagsOnZap(container, sprite)
+//
+//                                        }
+//                                    }
+//                                }
+//                                linkData.operations.forEach { operation ->
+//                                    if (operation.type == ZapImageMetadataOperationsType.SPRITE.type) {
+//                                        operation.options.sprites.forEach { sprite ->
+//                                            if (sprite.options.metadata.link.isNullOrEmpty()
+//                                                    .not()
+//                                            ) {
+//                                                drawLinksOnZap(sprite)
+//                                            }
+//                                        }
+//                                    }
+//
+//                                }
+//                            }
+//
+//                        } catch (exception: Exception) {
+//                            // do nothing. Won't show tags
+//                        }
+//                    } else {
+//                        Glide.with(mContext).load(R.drawable.ic_deleted_zap_back)
+//                            .transform(RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS))
+//                            .into(layout.ImageZapBackView)
+//                    }
+//                    val subtext = zapBackDetails.parents!![finalPosition].subText;
+//
+//                    if (subtext.isNullOrEmpty().not()) {
+//                        layout.subtext_container.visibility = VISIBLE
+//                        layout.sub_text.text = subtext
+//                    } else {
+//                        layout.sub_text.visibility = GONE
+//                    }
+//
+//                    ClubCommonUtil.setZapDisplayNameZapBack(
+//                        zapBackDetails.parents!![finalPosition],
+//                        mContext,
+//                        layout.name
+//                    )
+//                    layout.date.text =
+//                        DateTimeUtil.formattedTimeToTimeAgo(zapBackDetails.parents!![finalPosition].timestamp)
+//                    Glide.with(mContext)
+//                        .load(zapBackDetails.parents!![finalPosition].userProfilePic)
+//                        .circleCrop()
+//                        .into(layout.userImage)
+//                    zapBackDetails.parents?.get(finalPosition)?.parentZapDetails?.let {
+//
+//                        ClubCommonUtil.setZappedUserDisplayName(
+//                            it,
+//                            mContext,
+//                            layout.zappedUsername
+//                        )
+//
+//                        Glide.with(mContext)
+//                            .load(it.userProfilePic)
+//                            .circleCrop()
+//                            .into(layout.zappedUserImage)
+//                    }
+//                    layout.zapBackHeader.zapHeaderbackgroundGradientDrawable(
+//                        Color.parseColor(zapBackDetails.parents?.get(finalPosition)?.dominantDarkColor),
+//                        Color.parseColor(zapBackDetails.parents?.get(finalPosition)?.baseGradientColor)
+//                    )
+//                    layout.zapBackContainer.zapContainerbackgroundGradientDrawable(
+//                        Color.parseColor(zapBackDetails.parents?.get(finalPosition)?.dominantColor),
+//                        Color.parseColor(zapBackDetails.parents?.get(finalPosition)?.baseGradientColor)
+//                    )
+//                }
+
+
+        zapBackImageView = layout.ImageZapBackView
+        layout.ImageZapBackView.setOnClickListener {
+            viewZapBackClickListener?.onItemClick(it, viewPager.currentItem, zapBackDetails)
+        }
+        layout.name.setOnClickListener {
+            viewProfileClickListener?.onItemClick(
+                it,
+                viewPager.currentItem,
+                zapBackDetails
+            )
+        }
+        layout.zap_options.setOnClickListener {
+            val parentLayout = getItemAt(container, position)
+            if (parentLayout.deleteZapContainer.visibility == View.VISIBLE) {
+                parentLayout.deleteZapContainer.visibility = View.GONE
+            } else {
+                parentLayout.deleteZapContainer.visibility = View.VISIBLE
             }
-            layout.zap_recommend_less.setOnClickListener {
+        }
+        layout.userImage.setOnClickListener {
+            viewProfileClickListener?.onItemClick(
+                it,
+                viewPager.currentItem,
+                zapBackDetails
+            )
+        }
+        layout.zappedUsername.setOnClickListener {
+            view ->
+            viewProfileClickListener?.let { viewProfileClickListener ->
                 if (position == 0) {
-                    zapBackDetails.currentPosition = viewPager.currentItem
-                    recommendLessClickListener?.onItemClick(it, finalPosition, zapBackDetails)
-                } else if (zapBackDetails.parents != null) {
-                    zapBackDetails.parents!![finalPosition].currentPosition = viewPager.currentItem
-                    recommendLessClickListener?.onItemClick(
-                        it,
-                        finalPosition,
-                        zapBackDetails.parents!![finalPosition]
+                    viewProfileClickListener.onItemClick(
+                        view,
+                        viewPager.currentItem,
+                        zapList[viewPager.currentItem]
                     )
                 }
             }
+        }
+//            layout.zappedUserImage.setOnClickListener { view ->
+//                viewProfileClickListener?.let { viewProfileClickListener ->
+//                    if (position == 0) {
+//                        viewProfileClickListener.onItemClick(
+//                            view,
+//                            finalPosition,
+//                            zapBackDetails.parents?.get(0)!!
+//                        )
+//                    } else {
+//                        zapBackDetails.parents?.get(finalPosition)?.parentZapDetails?.let { profileId ->
+//                            viewProfileClickListener.onItemClick(view, finalPosition, profileId)
+//                        }
+//                    }
+//                }
+//            }
+        layout.zapBackCount.setOnClickListener {
+            viewZappingThisClickListener?.onItemClick(it, viewPager.currentItem, zapBackDetails)
+        }
+        layout.zap_recommend_less.setOnClickListener{
+                zapBackDetails.currentPosition = viewPager.currentItem
+                recommendLessClickListener?.onItemClick(it, viewPager.currentItem, zapBackDetails)
+        }
 //            layout.recommendLessZapContainer.undoRecommendLessButton.setOnClickListener {
 //
 //                if (position == 0) {
@@ -1017,182 +943,175 @@ class TurnipZapbackZapView @JvmOverloads constructor(
 //                    )
 //                }
 //            }
-            layout.deleteZapContainer.setOnClickListener {
-                deleteZapClickListener?.let { deleteZapClickListener ->
-                    if (position == 0) {
-                        deleteZapClickListener.onItemClick(it, finalPosition, zapBackDetails)
-                    } else {
-                        deleteZapClickListener.onItemClick(
-                            it,
-                            finalPosition,
-                            zapBackDetails.parents!![finalPosition]
-                        )
-                    }
-                }
+        layout.deleteZapContainer.setOnClickListener{
+            deleteZapClickListener?.let { deleteZapClickListener ->
+                    deleteZapClickListener.onItemClick(it, viewPager.currentItem, zapBackDetails)
             }
-            container.addView(layout)
-            return layout
         }
+        container.addView(layout)
+        return layout
+    }
 
-        override fun isViewFromObject(view: View, `object`: Any): Boolean {
-            return view === `object`
-        }
+    override fun isViewFromObject(view: View, `object`: Any): Boolean {
+        return view === `object`
+    }
 
-        override fun getCount(): Int {
-            return (zapBackDetails.parents?.size ?: 0) + 1
-        }
+    override fun getCount(): Int {
+        return zapList.size
+    }
 
-        override fun destroyItem(container: ViewGroup, position: Int, `object`: Any) {
-            (container as ViewPager).removeView(`object` as View)
-        }
+    override fun destroyItem(container: ViewGroup, position: Int, `object`: Any) {
+        (container as ViewPager).removeView(`object` as View)
+    }
 
-        fun getItemAt(container: ViewGroup, loopCounter: Int): View {
-            val view = container.getChildAt(loopCounter)
-            return view
-        }
+    fun getItemAt(container: ViewGroup, loopCounter: Int): View {
+        val view = container.children.firstOrNull { it.tag == loopCounter }
+        return view!!
+    }
 
-        private fun setZapBackViewContinerDimension(view: View) {
-            val density = Resources.getSystem().displayMetrics.density
-            val windowManager = mContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-            val display = windowManager.getDefaultDisplay();
-            val size = Point();
-            display.getSize(size);
-            var width = size.x
-            width = (width - 32 * density).toInt()
-            val initialZapBackWidth = (width * zapBackWidthToScreenPercent).toInt()
-            view.ImageZapBackView.layoutParams.width = initialZapBackWidth
-            view.ImageZapBackView.layoutParams.height =
-                (initialZapBackWidth * zapBackWidthToHeightRation).toInt()
-            view.privateZapView.layoutParams.width = initialZapBackWidth
-            view.privateZapView.layoutParams.height =
-                (initialZapBackWidth * zapBackWidthToHeightRation).toInt()
+    private fun setZapBackViewContinerDimension(view: View) {
+        val density = Resources.getSystem().displayMetrics.density
+        val windowManager = mContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        val display = windowManager.getDefaultDisplay();
+        val size = Point();
+        display.getSize(size);
+        var width = size.x
+        width = (width - 32 * density).toInt()
+        val initialZapBackWidth = (width * zapBackWidthToScreenPercent).toInt()
+        view.ImageZapBackView.layoutParams.width = initialZapBackWidth
+        view.ImageZapBackView.layoutParams.height =
+            (initialZapBackWidth * zapBackWidthToHeightRation).toInt()
+        view.privateZapView.layoutParams.width = initialZapBackWidth
+        view.privateZapView.layoutParams.height =
+            (initialZapBackWidth * zapBackWidthToHeightRation).toInt()
 //            view.ThumbnailImageZapBackView.layoutParams.width = initialZapBackWidth
 
 //            view.zapBackContainer.layoutParams.height =
 //                (initialZapBackWidth  * zapBackWidthToHeightRation).toInt()
-        }
+    }
 
-        fun View.zapHeaderbackgroundGradientDrawable(
-            @ColorInt startColor: Int,
-            @ColorInt endColor: Int
-        ) {
-            val h = this.height.toFloat()
-            val shapeDrawable = GradientDrawable()
-            shapeDrawable.shape = GradientDrawable.RECTANGLE
+    fun View.zapHeaderbackgroundGradientDrawable(
+        @ColorInt startColor: Int,
+        @ColorInt endColor: Int
+    ) {
+        val h = this.height.toFloat()
+        val shapeDrawable = GradientDrawable()
+        shapeDrawable.shape = GradientDrawable.RECTANGLE
 //            val roundCornersRadius = FloatArray(8) { ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT }
-            shapeDrawable.cornerRadii = floatArrayOf(
-                ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT,
-                ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT,
-                ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT,
-                ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT,
-                0f,
-                0f,
-                0f,
-                0f
-            )
-            shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT
-            shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT;
-            shapeDrawable.colors = intArrayOf(startColor, endColor)
-            this.background = shapeDrawable
-        }
+        shapeDrawable.cornerRadii = floatArrayOf(
+            ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT,
+            ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT,
+            ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT,
+            ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT,
+            0f,
+            0f,
+            0f,
+            0f
+        )
+        shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT
+        shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT;
+        shapeDrawable.colors = intArrayOf(startColor, endColor)
+        this.background = shapeDrawable
+    }
 
-        fun View.zapContainerbackgroundGradientDrawable(
-            @ColorInt startColor: Int,
-            @ColorInt endColor: Int
-        ) {
-            val h = this.height.toFloat()
-            val shapeDrawable = GradientDrawable()
-            shapeDrawable.shape = GradientDrawable.RECTANGLE
-            val roundCornersRadius = FloatArray(8) { ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT }
-            shapeDrawable.cornerRadii = roundCornersRadius
-            shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT
-            shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT;
-            shapeDrawable.colors = intArrayOf(startColor, endColor)
-            this.background = shapeDrawable
-        }
+    fun View.zapContainerbackgroundGradientDrawable(
+        @ColorInt startColor: Int,
+        @ColorInt endColor: Int
+    ) {
+        val h = this.height.toFloat()
+        val shapeDrawable = GradientDrawable()
+        shapeDrawable.shape = GradientDrawable.RECTANGLE
+        val roundCornersRadius = FloatArray(8) { ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT }
+        shapeDrawable.cornerRadii = roundCornersRadius
+        shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT
+        shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT;
+        shapeDrawable.colors = intArrayOf(startColor, endColor)
+        this.background = shapeDrawable
+    }
 
-        private fun drawTagsOnZap(currentZapView: ViewGroup, sprite: TaggingStickerSprites) {
+    private fun drawTagsOnZap(currentZapView: ViewGroup, sprite: TaggingStickerSprites, zapId: String) {
 //            scope.launch(Dispatchers.IO) {
 
-            val emptyTaggedView =
-                LayoutInflater.from(mContext).inflate(R.layout.empty_tagged_view, null)
-            emptyTaggedView.tag = "emptyTaggedView"
+        val emptyTaggedView =
+            LayoutInflater.from(mContext).inflate(R.layout.empty_tagged_view, null)
+        emptyTaggedView.tag = "emptyTaggedView"
 
-            layout.zapBackContainer.addView(emptyTaggedView)
-            val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
-            emptyTaggedViewLayoutParams.width =
-                (sprite.options.dimensions.x
-                        * layout.ImageZapBackView.layoutParams.width).toInt()
-            emptyTaggedViewLayoutParams.height =
-                (sprite.options.dimensions.y
-                        * layout.ImageZapBackView.layoutParams.height).toInt()
-            emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
+        layout.zapBackContainer.addView(emptyTaggedView)
+        val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
+        emptyTaggedViewLayoutParams.width =
+            (sprite.options.dimensions.x
+                    * layout.ImageZapBackView.layoutParams.width).toInt()
+        emptyTaggedViewLayoutParams.height =
+            (sprite.options.dimensions.y
+                    * layout.ImageZapBackView.layoutParams.height).toInt()
+        emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
 
-            val xCoordinate =
-                ((sprite.options?.position?.x
-                        * (layout.ImageZapBackView.layoutParams.width))
-                        - emptyTaggedViewLayoutParams.width / 2)
-            val yCoordinate =
-                ((sprite.options?.position?.y
-                        * (layout.ImageZapBackView.layoutParams.height))
-                        - emptyTaggedViewLayoutParams.height / 2)
+        val xCoordinate =
+            ((sprite.options?.position?.x
+                    * (layout.ImageZapBackView.layoutParams.width))
+                    - emptyTaggedViewLayoutParams.width / 2)
+        val yCoordinate =
+            ((sprite.options?.position?.y
+                    * (layout.ImageZapBackView.layoutParams.height))
+                    - emptyTaggedViewLayoutParams.height / 2)
 
-            emptyTaggedView.translationX = xCoordinate.toFloat()
-            emptyTaggedView.translationY = yCoordinate.toFloat()
-            emptyTaggedView.rotation =
-                (sprite.options?.rotation
-                    ?: 0f) * 57.29f
-            emptyTaggedView.setOnClickListener {
-                onTagClickListener?.onItemClick(it, -1, sprite)
-            }
+        emptyTaggedView.translationX = xCoordinate.toFloat()
+        emptyTaggedView.translationY = yCoordinate.toFloat()
+        emptyTaggedView.rotation =
+            (sprite.options?.rotation
+                ?: 0f) * 57.29f
+        sprite.referrerZapID = zapId
+        emptyTaggedView.setOnClickListener {
+            onTagClickListener?.onItemClick(it, -1, sprite)
+        }
 //            }
-        }
+    }
 
-        private fun drawLinksOnZap(sprite: LinkStickerSprites) {
+    private fun drawLinksOnZap(sprite: LinkStickerSprites) {
 //            scope.launch(Dispatchers.IO) {
 
-            val emptyTaggedView =
-                LayoutInflater.from(mContext).inflate(R.layout.empty_tagged_view, null)
-            emptyTaggedView.tag = "emptyTaggedView"
+        val emptyTaggedView =
+            LayoutInflater.from(mContext).inflate(R.layout.empty_tagged_view, null)
+        emptyTaggedView.tag = "emptyTaggedView"
 
-            layout.zapBackContainer.addView(emptyTaggedView)
-            val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
-            emptyTaggedViewLayoutParams.width =
-                (sprite.options.dimensions.x
-                        * layout.ImageZapBackView.layoutParams.width).toInt()
-            emptyTaggedViewLayoutParams.height =
-                (sprite.options.dimensions.y
-                        * layout.ImageZapBackView.layoutParams.height).toInt()
-            emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
+        layout.zapBackContainer.addView(emptyTaggedView)
+        val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
+        emptyTaggedViewLayoutParams.width =
+            (sprite.options.dimensions.x
+                    * layout.ImageZapBackView.layoutParams.width).toInt()
+        emptyTaggedViewLayoutParams.height =
+            (sprite.options.dimensions.y
+                    * layout.ImageZapBackView.layoutParams.height).toInt()
+        emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
 
-            val xCoordinate =
-                ((sprite.options?.position?.x
-                        * (layout.ImageZapBackView.layoutParams.width))
-                        - emptyTaggedViewLayoutParams.width / 2)
-            val yCoordinate =
-                ((sprite.options?.position?.y
-                        * (layout.ImageZapBackView.layoutParams.height))
-                        - emptyTaggedViewLayoutParams.height / 2)
+        val xCoordinate =
+            ((sprite.options?.position?.x
+                    * (layout.ImageZapBackView.layoutParams.width))
+                    - emptyTaggedViewLayoutParams.width / 2)
+        val yCoordinate =
+            ((sprite.options?.position?.y
+                    * (layout.ImageZapBackView.layoutParams.height))
+                    - emptyTaggedViewLayoutParams.height / 2)
 
-            emptyTaggedView.translationX = xCoordinate.toFloat()
-            emptyTaggedView.translationY = yCoordinate.toFloat()
-            emptyTaggedView.rotation =
-                (sprite.options?.rotation
-                    ?: 0f) * 57.29f
-            emptyTaggedView.setOnClickListener {
-                onLinkClickListener?.onItemClick(it, -1, sprite)
-            }
+        emptyTaggedView.translationX = xCoordinate.toFloat()
+        emptyTaggedView.translationY = yCoordinate.toFloat()
+        emptyTaggedView.rotation =
+            (sprite.options?.rotation
+                ?: 0f) * 57.29f
+        emptyTaggedView.setOnClickListener {
+            onLinkClickListener?.onItemClick(it, -1, sprite)
         }
-
-
     }
 
-    fun setOnTagClickListener(onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>) {
-        this.onTagClickListener = onTagClickListener
-    }
 
-    fun setOnLinkClickListener(onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>) {
-        this.onLinkClickListener = onLinkClickListener
-    }
+}
+
+fun setOnTagClickListener(onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>) {
+    this.onTagClickListener = onTagClickListener
+}
+
+fun setOnLinkClickListener(onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>) {
+    this.onLinkClickListener = onLinkClickListener
+}
 
 }

@@ -101,6 +101,16 @@
             android:name="clubId"
             app:argType="string" />
 
+        <argument
+            android:name="referrerPageType"
+            app:argType="string"
+            android:defaultValue=""/>
+
+        <argument
+            android:name="referrerZapId"
+            app:argType="string"
+            android:defaultValue=""/>
+
     </fragment>
 
     <fragment
@@ -211,7 +221,14 @@
     <fragment
         android:id="@+id/allRecommendedProfileFragment"
         android:name="com.rooms.ui.zap.recommendation.AllRecommendedProfileFragment"
-        android:label="AllRecommendedProfileFragment" />
+        android:label="AllRecommendedProfileFragment" >
+
+        <argument
+            android:name="widget_feed_rank"
+            app:argType="string"
+            android:defaultValue=""/>
+
+    </fragment>
 
 
 </navigation>

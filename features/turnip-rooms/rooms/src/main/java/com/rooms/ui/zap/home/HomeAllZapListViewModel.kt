@@ -133,12 +133,6 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
         this.recommendationProfileListIndex = recommendedProfileIndexes.positions
     }
 
-
-
-
-
-
-
     fun joinInvitedClub(inviteCode: String) {
         scope.launch(ApiConstant.context) {
             val data =

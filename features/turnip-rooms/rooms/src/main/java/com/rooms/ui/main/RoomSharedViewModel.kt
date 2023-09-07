@@ -8,6 +8,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.appState.PusherEventListener
 import com.rooms.network.data.clubdetail.AddBestiesRequestBody
+import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.notificaton.FollowActionRequest
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.remote.ApiClient
@@ -15,6 +16,7 @@ import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
+import gg.turnip.streamer.network.remote.StatefulResponseHandlerWithLiveEvent
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
@@ -69,9 +71,9 @@ class RoomSharedViewModel(val context: Application) : AndroidViewModel(context) 
     private val scope = CoroutineScope(coroutineContext)
 
     //follow club
-    private val _followClubResponse: MutableLiveData<StatefulResult<Any>> =
+    private val _followClubResponse: MutableLiveData<StatefulResult<LiveEvent<FollowProfileResponse>>> =
         MutableLiveData()
-    val followClubResponse: LiveData<StatefulResult<Any>> get() = _followClubResponse
+    val followClubResponse: LiveData<StatefulResult<LiveEvent<FollowProfileResponse>>> get() = _followClubResponse
 
     //follow action
     private val _followActionResponse: MutableLiveData<StatefulResult<Any>> =
@@ -82,7 +84,7 @@ class RoomSharedViewModel(val context: Application) : AndroidViewModel(context) 
         scope.launch(ApiConstant.context) {
             try {
                 val data =
-                    StatefulResponseHandler(_followClubResponse) {
+                    StatefulResponseHandlerWithLiveEvent(_followClubResponse) {
                         repository.followClub(clubId, follow)
                     }.handleResponse(
                         context

@@ -14,6 +14,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.example.tunrip_mqtt.TurnipMqttAPI
 import com.example.turnip_media_creator.data.ProfileSource
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
@@ -31,14 +32,20 @@ import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 
 import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
+import com.rooms.util.RoomRemoteConfigHelper
+import com.rooms.util.ZAP_SEEN_THRESHOLD
 import com.rooms.util.enforceSingleScrollDirection
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
 import kotlinx.android.synthetic.main.fragment_zap.*
+import kotlinx.android.synthetic.main.fragment_zap.rvZaps
+import kotlinx.android.synthetic.main.fragment_zap.shimmerLayout
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
@@ -66,13 +73,11 @@ open class AllZapListFragment : BaseZapFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
         setUpAdapter()
         wireObserver()
         wireListener()
         rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ZAPBACK.value, 0)
         rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ORIGINAL.value, 0)
-
         rvZaps.enforceSingleScrollDirection()
 
     }
@@ -144,16 +149,7 @@ open class AllZapListFragment : BaseZapFragment() {
                     val viewHolder =
                         rvZaps.findViewHolderForAdapterPosition(firstVisibleItemPosition)
 
-                    if (firstVisibleItemPosition == 0) {
-                        zapListAdapter?.getItem(0)?.let {
-                            onZapInFocusUpdated(
-                                it as ZapDetails,
-                                0,
-                                firstVisibleItemPosition,
-                                getChainLengthForZap(it)
-                            )
-                        }
-                    } else {
+
                         val chainLength: Int = if (viewHolder is TurnipZapBackViewHolder) {
                             viewHolder.getZapChainLength()
                         } else {
@@ -164,7 +160,6 @@ open class AllZapListFragment : BaseZapFragment() {
                             onZapInFocusUpdated(it, 0, firstVisibleItemPosition, chainLength)
                         }
                     }
-                }
 
                 private fun getChainLengthForZap(details: ZapDetails): Int {
                     return if (details is ZapBackDetails) {
@@ -215,10 +210,17 @@ open class AllZapListFragment : BaseZapFragment() {
         xPosition: Int,
         chainLength: Int
     ) {
+        val duration = System.currentTimeMillis() - time
+        if (duration < (RoomRemoteConfigHelper.getLong(ZAP_SEEN_THRESHOLD) ?: 1500)) {
+            return
+        }
+        val feed = "profile_page"
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)
+            ?.publishZapSeenEvent(zap._id!!, zap.timestamp!!, feed)
         ZapEventTrackerHelper(context).trackViewZap(
             zap,
             time,
-            "profile_page",
+            feed,
             currentPosition,
             xPosition,
             chainLength
@@ -288,7 +290,7 @@ open class AllZapListFragment : BaseZapFragment() {
         override fun onItemClick(view: View?, position: Int, data: TaggingStickerSprites) {
             Log.d("SPRITEEE", data.options.metadata.toString())
             if (data.options.metadata.source != ProfileSource.CONTACT.value) {
-                openProfile(data.options.metadata.profileId)
+                openProfile(data.options.metadata.profileId,null)
             }
         }
     }
@@ -375,15 +377,16 @@ open class AllZapListFragment : BaseZapFragment() {
                 is Success<LiveEvent<ZapListForProfileResponse>> -> {
                     isLoadingMoreZaps = false
                     val data = it.data.getContentIfNotHandled()?.data
-                    val zaps = data?.zaps
+                    val zaps = data?.zapChains
                     val lastFetchedZapsToken = data?.nextToken
                     zaps?.let {
-                        val zapsList = mutableListOf<ZapDetails>()
-                        zapsList.addAll(zaps)
+                        val zapsList = mutableListOf<BaseFeedObject>()
+                        zaps.forEach {z ->
+                            zapsList.add(z)
+                        }
                         zapListAdapter?.setFreshZapList(zapsList)
                         rvZaps.setZapList(zapsList)
                         allZapListViewMode.setLastFetchedZapToken(lastFetchedZapsToken)
-
                         if (zapListAdapter?.itemCount == 0) {
                             if (clubDetails?.owner == false) {
                                 icon_image.setImageResource(R.drawable.no_zap_to_see)
@@ -395,6 +398,10 @@ open class AllZapListFragment : BaseZapFragment() {
                             empty_zaps.visibility = View.GONE
                         }
                     }
+                    stopLoadingEffectWithShimmer()
+                }
+                else->{
+                    showLoadingEffectWithShimmer()
                 }
             }
         }
@@ -404,7 +411,13 @@ open class AllZapListFragment : BaseZapFragment() {
                 is Success<LiveEvent<ZapListForProfileResponse>> -> {
                     it.data.getContentIfNotHandled()?.let {
                         isLoadingMoreZaps = false
-                        zapListAdapter?.addNextPageZapList(it.data.zaps)
+                        val list = mutableListOf<BaseFeedObject>()
+                        if (it.data.zapChains.isNullOrEmpty().not()) {
+                            it.data.zapChains.forEach {item ->
+                                list.add(item)
+                            }
+                            zapListAdapter?.addNextPageZapList(list)
+                        }
                         allZapListViewMode.setLastFetchedZapToken(it.data.nextToken)
                     }
                 }
@@ -436,6 +449,7 @@ open class AllZapListFragment : BaseZapFragment() {
                 is Success<AllReactionsOnZapResponse> -> {
                     Log.d("AlReactionsResponse", it.data.data.toString())
                     val allUserReactions = ArrayList(it.data.data)
+                    val zapId = selectedZapId
                     ViewAllZapReactionsBottomsheet.newInstance(
                         selectedZapId,
                         allUserReactions,
@@ -451,7 +465,7 @@ open class AllZapListFragment : BaseZapFragment() {
                             }
 
                             override fun onProfileClick(profileId: String) {
-                                openProfile(profileId)
+                                openProfile(profileId, zapId)
                             }
                         }).show(childFragmentManager, tag)
                     selectedZapId = null
@@ -461,8 +475,9 @@ open class AllZapListFragment : BaseZapFragment() {
         }
     }
 
-    private fun openProfile(profileId: String) {
-        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to profileId))
+    private fun openProfile(profileId: String, zapId: String?) {
+        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to profileId,
+            "referrerPageType" to getFeedType().feedType,"referrerZapId" to zapId))
     }
 
 
@@ -483,11 +498,15 @@ open class AllZapListFragment : BaseZapFragment() {
                         empty_zaps.visibility = View.VISIBLE
                     }
                     setupUI()
+                    stopLoadingEffectWithShimmer()
+
                 }
                 is Loading -> {
+                    showLoadingEffectWithShimmer()
 
                 }
                 is Failed -> {
+                    showLoadingEffectWithShimmer()
 
                 }
             }
@@ -510,6 +529,19 @@ open class AllZapListFragment : BaseZapFragment() {
         ZapEventTrackerHelper(context).trackCreateNewZap(getFeedType().feedType)
         launchZapMediaCreator(null, null)
     }
+
+    private fun showLoadingEffectWithShimmer() {
+//        if (zapListAdapter?.zapList?.size == 0) {
+            shimmerLayout.visibility = View.VISIBLE
+            shimmerLayout.startShimmer()
+//        }
+    }
+
+    private fun stopLoadingEffectWithShimmer() {
+        shimmerLayout.stopShimmer()
+        shimmerLayout.visibility = View.GONE
+    }
+
 
     companion object {
         @JvmStatic

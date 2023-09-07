@@ -15,6 +15,10 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.navcontainer.ZapContainerFragment
+import com.rooms.ui.zap.ZapEventTrackerHelper
+import com.rooms.util.Analytics
 import com.turnipstyle.util.RandomUtils.clickWithDebounce
 import com.turnipstyle.util.TextUtil.textChanges
 import contacts.core.Contacts
@@ -37,7 +41,7 @@ import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
 
-class AddBestiesFragment : Fragment() {
+class AddBestiesFragment : BaseNavFragment() {
 
     private var addBestieListAdapter: AddBestieListAdapter? = null
     private var searchBestieListAdapter: AddBestieListAdapter? = null
@@ -88,7 +92,7 @@ class AddBestiesFragment : Fragment() {
     private fun wireListener() {
         binding?.startZappingButton?.clickWithDebounce {
             val addBestiesRequest = AddBestiesRequest(finalBestiesList)
-            addBestiesViewModel.addBesties(addBestiesRequest, requireContext())
+            addBestiesViewModel.addBesties(addBestiesRequest, requireActivity())
         }
         binding?.searchTextView?.textChanges()?.debounce(400)
             ?.onEach {
@@ -305,6 +309,27 @@ class AddBestiesFragment : Fragment() {
         val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as
                 InputMethodManager
         imm.hideSoftInputFromWindow(this.windowToken, 0)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        logPageViewEvent()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        pageViewTimeStamp?.let {
+            ZapEventTrackerHelper(requireContext()).trackPageViewDurationWithCount(
+                eventName = Analytics.TRACK_VIEW_ONBOARDING_BESTIE_PAGE,
+                startTime = pageViewTimeStamp,
+                Pair("count_besties_added",finalBestiesList.size.toString())
+            )
+        }
+    }
+
+    private fun logPageViewEvent() {
+        pageViewTimeStamp = System.currentTimeMillis()
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = "onboarding_bestie_page")
     }
 
     interface AddBestieFragmentListener {

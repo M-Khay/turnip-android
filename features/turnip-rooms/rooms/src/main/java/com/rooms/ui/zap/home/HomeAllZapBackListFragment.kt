@@ -15,6 +15,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.example.tunrip_mqtt.TurnipMqttAPI
 import com.example.turnip_media_creator.data.ProfileSource
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
@@ -29,9 +30,13 @@ import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
 import com.rooms.ui.zap.zapBack.AllZapBackListViewModel
 import com.rooms.util.Analytics
+import com.rooms.util.RoomRemoteConfigHelper
+import com.rooms.util.ZAP_SEEN_THRESHOLD
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Success
-import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
+import kotlinx.android.synthetic.main.fragment_all_zap_back_list.exit
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.rvZaps
+import kotlinx.android.synthetic.main.fragment_home_all_zap_back_list.*
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
@@ -57,7 +62,6 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         zapEventTrackerHelper = ZapEventTrackerHelper(requireContext())
-
 
         initAdapter()
         wireObserver()
@@ -128,11 +132,6 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                     }
                     val viewHolder = rvZaps.findViewHolderForAdapterPosition(firstVisibleItemPosition)
 
-                    if (firstVisibleItemPosition == 0) {
-                        adapter?.getItem(0)?.let {
-                            onZapInFocusUpdated(it as ZapDetails,0,firstVisibleItemPosition,getChainLengthForZap(it))
-                        }
-                    } else {
                         val chainLength : Int = if (viewHolder is TurnipZapBackViewHolder) {
                             viewHolder.getZapChainLength()
                         } else {
@@ -142,7 +141,6 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                         adapter?.getZapInFocus(firstVisibleItemPosition,viewHolder)?.let {
                             onZapInFocusUpdated(it, 0, firstVisibleItemPosition, chainLength)
                         }
-                    }
                 }
 
                 private fun getChainLengthForZap(details: ZapDetails): Int {
@@ -175,40 +173,62 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         allZapBackListViewModel.allZapBackList.observe(viewLifecycleOwner) { it ->
             when (it) {
                 is Success<AllZapBackListResponse> -> {
-                    val allZapBackList = mutableListOf<ZapDetails>()
-                    if (it.data.data.zaps.parentZap is ParentZapDetails) {
-                        allZapBackList.add(it.data.data.zaps.parentZap)
-                    } else {
-                        val zapBackDetails = it.data.data.zaps.parentZap as ZapBackDetails
-                        if (zapBackDetails.parentZapDetails != null) {
-                            val grandParentZap = zapBackDetails.parentZapDetails
-                            grandParentZap?.type = ZapType.GRAND_PARENT.type
-                            grandParentZap?.let {
-                                allZapBackList.add(grandParentZap)
+
+//                    if (it.data.data.zaps.parentZap is ParentZapDetails) {
+//                        allZapBackList.add(it.data.data.zaps.parentZap)
+//                    } else {
+//                        val zapBackDetails = it.data.data.zaps.parentZap as ZapBackDetails
+//                        if (zapBackDetails.parentZapDetails != null) {
+//                            val grandParentZap = zapBackDetails.parentZapDetails
+//                            grandParentZap?.type = ZapType.GRAND_PARENT.type
+//                            grandParentZap?.let {
+//                                allZapBackList.add(grandParentZap)
+//                            }
+//                        }
+//                        var originalZapDetails =
+//                            ParentZapDetails()
+//                        originalZapDetails.copyZapBackDetailsIntoParentZapDetails(zapBackDetails)
+//                        allZapBackList.add(originalZapDetails)
+//                    }
+
+//                    val zapHeaderDetails = ZapHeaderDetails()
+//                    zapHeaderDetails.headerTitle = "Showing All ${it.data.data.zaps.zaps.size} Zaps"
+//                    zapHeaderDetails.type = ZapType.HEADER.type
+//                    allZapBackList.add(zapHeaderDetails)
+//
+//                    it.data.data.zaps.zaps.forEach {
+//                        var originalZapDetails =
+//                            ParentZapDetails()
+//                        originalZapDetails.copyZapDetailsIntoParentZapDetails(it)
+//
+//                        allZapBackList.add(originalZapDetails)
+//                    }
+                    val allZapBackList = mutableListOf<BaseFeedObject>()
+
+                    allZapBackList.addAll(it.data.data.rootZapChain)
+                    if (it.data.data.subChains.isNotEmpty()) {
+                        val zapHeaderDetails = ZapHeaderDetails().apply {
+                            it.data.data.rootZapChain[0].zaps.firstOrNull { it.keyZap == true }?.let {
+                                headerTitle = "Showing All ${it.zapBackCount ?: ""} Zaps"
                             }
+                            type = ZapType.HEADER.type
                         }
-                        var originalZapDetails =
-                            ParentZapDetails()
-                        originalZapDetails.copyZapBackDetailsIntoParentZapDetails(zapBackDetails)
-                        allZapBackList.add(originalZapDetails)
-                    }
-
-                    val zapHeaderDetails = ZapHeaderDetails()
-                    zapHeaderDetails.headerTitle = "Showing All ${it.data.data.zaps.zaps.size} Zaps"
-                    zapHeaderDetails.type = ZapType.HEADER.type
-                    allZapBackList.add(zapHeaderDetails)
-
-                    it.data.data.zaps.zaps.forEach {
-                        var originalZapDetails =
-                            ParentZapDetails()
-                        originalZapDetails.copyZapDetailsIntoParentZapDetails(it)
-
-                        allZapBackList.add(originalZapDetails)
+                        allZapBackList.add(zapHeaderDetails)
+                        it.data.data.subChains.forEach {
+                            allZapBackList.add(it)
+                        }
                     }
 
                     adapter?.setFreshZapList(allZapBackList)
+
                     forceRefresh = false
                     rvZaps.smoothScrollBy(0, 5)
+
+                    stopLoadingEffectWithShimmer()
+                }
+                else->{
+                    showLoadingEffectWithShimmer()
+
                 }
             }
         }
@@ -257,6 +277,20 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                 }
             }
         }
+
+    }
+
+    private fun showLoadingEffectWithShimmer() {
+        shimmerLayout.startShimmer()
+        shimmerLayout.visibility=View.VISIBLE
+        exit.visibility=View.GONE
+
+    }
+
+    private fun stopLoadingEffectWithShimmer() {
+        shimmerLayout.stopShimmer()
+        shimmerLayout.visibility=View.GONE
+        exit.visibility=View.VISIBLE
 
     }
 
@@ -416,7 +450,8 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
     }
 
     private fun openProfile(data: String) {
-        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to data))
+        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to data,
+            "referrerPageType" to ZapContainerFragment.Companion.ZapFeedType.NOTIFICATIONS.feedType,"referrerZapId" to ""))
     }
 
 
@@ -437,8 +472,15 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
     }
 
     private fun logZapViewEvent(zap: ZapDetails, time: Long, currentPosition: Int, xPosition: Int, chainLength: Int) {
+        val duration = System.currentTimeMillis() - time
+        if (duration < (RoomRemoteConfigHelper.getLong(ZAP_SEEN_THRESHOLD) ?: 1500)) {
+            return
+        }
+        val feed = getFeedType()
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)
+            ?.publishZapSeenEvent(zap._id!!, zap.timestamp!!, feed)
         ZapEventTrackerHelper(context).trackViewZap(zap,time,
-            getFeedType(),currentPosition,xPosition,chainLength)
+            feed,currentPosition,xPosition,chainLength)
     }
 
     private fun logFeedViewEvent() {

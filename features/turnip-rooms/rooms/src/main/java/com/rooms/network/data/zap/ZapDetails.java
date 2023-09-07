@@ -27,6 +27,10 @@ public class ZapDetails extends BaseZapDetails {
     public Boolean showUndoRemovingRecommendedZapView = false;
     public int currentPosition = 0;
 
+    @Nullable public Boolean keyZap;
+
+    @Nullable public Boolean keyZappable;
+
 }
 
 

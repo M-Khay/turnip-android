@@ -9,10 +9,12 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
+import android.widget.Toast
 import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
@@ -20,6 +22,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.rooms.database.TurnipRoomDatabaseClient
+import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.profile.Profile
 import com.rooms.network.data.profile.SearchProfileResponse
 import com.rooms.network.data.search.FollowRecommendationResponse
@@ -216,6 +219,29 @@ class ProfileSearchFragment : BaseNavFragment() {
                 }
             }
         }
+
+        sharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<LiveEvent<FollowProfileResponse>> -> {
+                    it.data.getContentIfNotHandled()?.data?.let {response ->
+                        adapter?.findProfilesForId(response.followedProfileIds)?.forEach { profile ->
+                            ZapEventTrackerHelper(context).trackFollowAPI(
+                                page_type = "search_page",
+                                referrer_page_type = "",
+                                referrer_zap_id = "",
+                                viewing_profile_id = profile.profileId,
+                                viewing_profile_name = profile.name,
+                                viewing_profile_follow_state = "",
+                                my_profile_follow_state = response.state,
+                                isFollow = response.state == "following" || response.state == "requested",
+                                analytics = response.analytics
+                            )
+                        }
+
+                    }
+                }
+            }
+        }
     }
 
     private fun showNoResultsState() {
@@ -311,7 +337,7 @@ class ProfileSearchFragment : BaseNavFragment() {
             }
             findNavController().navigate(
                 R.id.clubDetailsFragment,
-                bundleOf("clubId" to data.profileId)
+                bundleOf("clubId" to data.profileId,  "referrerPageType" to "search_page","referrerZapId" to "")
             )
         }
     }

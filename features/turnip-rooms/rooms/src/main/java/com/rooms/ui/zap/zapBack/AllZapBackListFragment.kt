@@ -28,7 +28,10 @@ import com.rooms.util.Analytics
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
+import kotlinx.android.synthetic.main.fragment_all_zap_back_list.exit
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.rvZaps
+import kotlinx.android.synthetic.main.fragment_all_zap_back_list.shimmerLayout
+import kotlinx.android.synthetic.main.fragment_home_all_zap_back_list.*
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
@@ -82,7 +85,8 @@ class AllZapBackListFragment : BaseZapFragment() {
     private val openProfileClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             if (data.anonymous != true) {
-                findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to  data))
+                findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to  data,
+                ))
             }
         }
     }
@@ -139,39 +143,44 @@ class AllZapBackListFragment : BaseZapFragment() {
             when (it) {
                 is Success<AllZapBackListResponse> -> {
 
-                    val allZapBackList = mutableListOf<ZapDetails>()
-                    if (it.data.data.zaps.parentZap is ParentZapDetails) {
-                        allZapBackList.add(it.data.data.zaps.parentZap)
-                    } else {
-                        val zapBackDetails = it.data.data.zaps.parentZap as ZapBackDetails
-                        if(zapBackDetails.parentZapDetails !=null) {
-                            val grandParentZap = zapBackDetails.parentZapDetails
-                            grandParentZap?.type = ZapType.GRAND_PARENT.type
-                            grandParentZap?.let {
-                                allZapBackList.add(grandParentZap)
+//                    if (it.data.data.zaps.parentZap is ParentZapDetails) {
+//                        allZapBackList.add(it.data.data.zaps.parentZap)
+//                    } else {
+//                        val zapBackDetails = it.data.data.zaps.parentZap as ZapBackDetails
+//                        if(zapBackDetails.parentZapDetails !=null) {
+//                            val grandParentZap = zapBackDetails.parentZapDetails
+//                            grandParentZap?.type = ZapType.GRAND_PARENT.type
+//                            grandParentZap?.let {
+//                                allZapBackList.add(grandParentZap)
+//                            }
+//                        }
+//
+//                        var originalZapDetails =
+//                            ParentZapDetails()
+//                        originalZapDetails.copyZapBackDetailsIntoParentZapDetails( zapBackDetails)
+//                        allZapBackList.add(originalZapDetails)
+//                    }
+
+                    val allZapBackList = mutableListOf<BaseFeedObject>()
+
+                    allZapBackList.addAll(it.data.data.rootZapChain)
+                    if (it.data.data.subChains.isNotEmpty()) {
+                        val zapHeaderDetails = ZapHeaderDetails().apply {
+                            it.data.data.rootZapChain[0].zaps.firstOrNull { it.keyZap == true }?.let {
+                                headerTitle = "Showing All ${it.zapBackCount ?: ""} Zaps"
                             }
+                            type = ZapType.HEADER.type
                         }
-
-                        var originalZapDetails =
-                            ParentZapDetails()
-                        originalZapDetails.copyZapBackDetailsIntoParentZapDetails( zapBackDetails)
-                        allZapBackList.add(originalZapDetails)
+                        allZapBackList.add(zapHeaderDetails)
+                        it.data.data.subChains.forEach {
+                            allZapBackList.add(it)
+                        }
                     }
-
-                    val zapHeaderDetails = ZapHeaderDetails()
-                    zapHeaderDetails.headerTitle = "Showing All ${it.data.data.zaps.zaps.size} Zaps"
-                    zapHeaderDetails.type = ZapType.HEADER.type
-                    allZapBackList.add(zapHeaderDetails)
-
-                    it.data.data.zaps.zaps.forEach {
-                        var originalZapDetails =
-                            ParentZapDetails()
-                        originalZapDetails.copyZapDetailsIntoParentZapDetails(it)
-
-                        allZapBackList.add(originalZapDetails)
-                    }
-
                     adapter?.setFreshZapList(allZapBackList)
+                    stopLoadingEffectWithShimmer()
+                }
+                else->{
+                    showLoadingEffectWithShimmer()
 
                 }
             }
@@ -322,7 +331,8 @@ class AllZapBackListFragment : BaseZapFragment() {
     }
 
     private fun openProfile(profileId: String) {
-        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to profileId))
+        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to profileId,
+            "referrerPageType" to ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType,"referrerZapId" to arguments.zapId))
     }
 
     private fun logFeedViewEvent() {
@@ -349,6 +359,19 @@ class AllZapBackListFragment : BaseZapFragment() {
     }
 
 
+    private fun showLoadingEffectWithShimmer() {
+        shimmerLayout.startShimmer()
+        shimmerLayout.visibility=View.VISIBLE
+        exit.visibility=View.GONE
+
+    }
+
+    private fun stopLoadingEffectWithShimmer() {
+        shimmerLayout.stopShimmer()
+        shimmerLayout.visibility=View.GONE
+        exit.visibility=View.VISIBLE
+
+    }
     companion object {
         @JvmStatic
         fun newInstance() = AllZapBackListFragment()

@@ -64,12 +64,12 @@ object ClubCommonUtil {
         val myProfileId : String= AuthPrefsUtil.getPrimaryClubId();
         val text : String = if (zapDetails.anonymous == true ) {
             if (myProfileId == zapDetails.profileId) {
-                "<b>You</b>"
+                "<b>You</b> ${zapDetails.pastVerb}"
             }else {
-                "<b>Someone</b>"
+                "<b>Someone</b> ${zapDetails.pastVerb}"
             }
         } else {
-            zapDetails.userUsername
+            "${zapDetails.userUsername} ${zapDetails.pastVerb}"
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             textView.text = Html.fromHtml(text, HtmlCompat.FROM_HTML_MODE_LEGACY)

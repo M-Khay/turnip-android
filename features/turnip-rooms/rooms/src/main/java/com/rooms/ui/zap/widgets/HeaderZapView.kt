@@ -36,8 +36,8 @@ class HeaderZapView @JvmOverloads constructor(
     }
 
 
-    override fun drawZap(zapDetails: ZapDetails){
-        val zapHeaderDetails = zapDetails as ZapHeaderDetails
+    override fun drawZap(zapDetails: List<ZapDetails>){
+        val zapHeaderDetails = zapDetails[0] as ZapHeaderDetails
         binding.title.text= zapHeaderDetails.headerTitle
     }
 

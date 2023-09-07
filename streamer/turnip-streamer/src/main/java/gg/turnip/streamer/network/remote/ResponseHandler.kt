@@ -6,6 +6,7 @@ import android.util.Log
 import androidx.fragment.app.FragmentActivity
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import gg.turnip.auth.helper.Util
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.auth.util.AuthUtils
 import retrofit2.Response
@@ -32,6 +33,7 @@ open class ResponseHandler<out T>(private val response: Response<T>) {
                             errorResponse.errors[0].title + " - " + errorResponse.errors[0].detail,
                             context
                         )
+                        Util.launchOnboarding(context)
                     } catch (e: Exception) {
                         e.printStackTrace()
                     }

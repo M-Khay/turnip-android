@@ -74,9 +74,9 @@ class ApiClient(context: Context) {
 
         }
         val client = OkHttpClient.Builder()
-            .connectTimeout(15, TimeUnit.SECONDS) //10 sec - test
-            .readTimeout(15, TimeUnit.SECONDS)
-            .writeTimeout(20, TimeUnit.SECONDS)
+            .connectTimeout(60, TimeUnit.SECONDS) //10 sec - test
+            .readTimeout(120, TimeUnit.SECONDS)
+            .writeTimeout(120, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
             .apply {
                 networkInterceptors().add(
@@ -125,12 +125,10 @@ class ApiClient(context: Context) {
             }
 
 
-        val gson =
-            GsonBuilder().registerTypeAdapter(ZapDetails::class.java, ZapDesearializer()).create();
 
         return Retrofit.Builder().baseUrl(baseUrl)
             .addConverterFactory( NullOrEmptyConverterFactory())
-            .addConverterFactory(GsonConverterFactory.create(gson))
+            .addConverterFactory(GsonConverterFactory.create())
             .client(client.build())
             .build()
     }

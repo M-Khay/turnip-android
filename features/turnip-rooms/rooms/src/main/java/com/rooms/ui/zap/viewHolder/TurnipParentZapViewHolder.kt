@@ -50,8 +50,10 @@ class TurnipParentZapViewHolder(
 
     override fun bind(data: BaseFeedObject, position: Int) {
 
-        positionInView = position
-        binding.setVariable(BR.zapDetails, data)
+        (data as? ZapFeedChainItem)?.let {
+            positionInView = position
+            binding.setVariable(BR.zapDetails, it.zaps)
+        }
     }
 
     override fun showAllReactionsList(
@@ -93,7 +95,7 @@ class TurnipParentZapViewHolder(
         emojiReactionListView.setMoreButtonClickListener {
             // if user is not logged In, don't let him open the all reaction list view.
             // and open signup bottom sheet.
-            if (AuthUtils.isUserLoggedIn().not()) {
+            if(AuthUtils.isUserLoggedIn().not()){
                 zapReactionCountClickListener.onClick(it)
                 return@setMoreButtonClickListener
             }
@@ -111,16 +113,15 @@ class TurnipParentZapViewHolder(
         emojiReactionListView.setReactionViewType(EmojiReactionListAdapter.VIEW_ZAP_EMOJI_REACTION)
     }
 
-    override fun updateReactionList(zapDetails: ZapDetails) {
+    override fun updateReactionList(zapDetails: List<ZapDetails>) {
         emojiReactionListView.setReactionList(
-            zapDetails.reactions,
+            zapDetails[0].reactions,
             ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL
         )
     }
 
-    override fun showUndoRemovingRecommendedZapView(zapDetails: ZapDetails) {
-        rootView.showUndoRemovingRecommendZapView(zapDetails)
-
+    override fun showUndoRemovingRecommendedZapView(zapDetails: List<ZapDetails>) {
+        rootView.showUndoRemovingRecommendZapView(zapDetails[0])
     }
 
     override fun closeAllOpenFloatingViews() {
@@ -136,7 +137,7 @@ class TurnipParentZapViewHolder(
     }
 
     override fun setOnZapActionClickListener(listener: OnZapCTAActionClickListener) {
-        rootView.getBinding().zapLevelCta.setOnClickListener { view ->
+        rootView.getBinding().zapLevelCta.setOnClickListener {
             val ctaType = rootView.parentZapDetails?.ctaDetails?.type
             if (ctaType == "zap") {
                 rootView.parentZapDetails?.let {
@@ -147,6 +148,8 @@ class TurnipParentZapViewHolder(
                 rootView.parentZapDetails?.let {
                     listener.openDeeplink(it, pageType = feedType)
                 }
+            } else {
+
             }
         }
     }

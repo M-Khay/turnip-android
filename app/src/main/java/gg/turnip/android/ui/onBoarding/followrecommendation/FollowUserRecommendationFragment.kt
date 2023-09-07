@@ -13,7 +13,10 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.bumptech.glide.Glide
+import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.OnItemClickListener
+import com.rooms.util.Analytics
 import gg.turnip.android.ContactSyncWorker
 import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentFollowUserRecommendationBinding
@@ -30,7 +33,7 @@ import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 import kotlin.math.min
 
-class FollowUserRecommendationFragment : Fragment() {
+class FollowUserRecommendationFragment : BaseNavFragment() {
 
     val viewModel: FollowUserRecommendationViewModel by viewModels()
     private var binding: FragmentFollowUserRecommendationBinding? = null
@@ -211,10 +214,26 @@ class FollowUserRecommendationFragment : Fragment() {
 
     }
 
-
     override fun onResume() {
         super.onResume()
+        logPageViewEvent()
+    }
 
+    override fun onPause() {
+        super.onPause()
+        pageViewTimeStamp?.let {
+            val followCount = followUserRecommendationAdapter?.getFollowedCount()
+            ZapEventTrackerHelper(requireContext()).trackPageViewDurationWithCount(
+                eventName = Analytics.TRACK_VIEW_ONBOARDING_FOLLOW_PAGE,
+                startTime = pageViewTimeStamp,
+                Pair("count_followed_profiles",followCount.toString())
+            )
+        }
+    }
+
+    private fun logPageViewEvent() {
+        pageViewTimeStamp = System.currentTimeMillis()
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = "onboarding_follow_profiles_page")
     }
 
 

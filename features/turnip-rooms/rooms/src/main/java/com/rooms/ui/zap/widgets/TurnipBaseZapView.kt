@@ -15,13 +15,13 @@ abstract class TurnipBaseZapView(context: Context,
                                  defStyle: Int
 ) : TurnipBaseFeedView(context, attrs, defStyle) {
 
-    abstract fun drawZap(zapDetails: ZapDetails)
+    abstract fun drawZap(zapDetails: List<ZapDetails>)
 
 
     companion object {
         @JvmStatic
         @BindingAdapter("zapDetails")
-        fun draw(turnipBaseZapView: TurnipBaseZapView, zapDetails: ZapDetails) {
+        fun draw(turnipBaseZapView: TurnipBaseZapView, zapDetails: List<ZapDetails>) {
             turnipBaseZapView.drawZap(zapDetails)
         }
 

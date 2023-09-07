@@ -29,6 +29,7 @@ import androidx.work.WorkManager
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.example.rooms_ui.R
+import com.example.tunrip_mqtt.MQTTManager
 import com.example.tunrip_mqtt.TurnipMqttAPI
 import com.example.turnip_media_creator.data.ProfileSource
 import com.google.android.gms.tasks.OnSuccessListener
@@ -38,6 +39,7 @@ import com.rooms.appState.UserStateManager
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
@@ -53,6 +55,8 @@ import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
 import com.rooms.util.Analytics.TRACK_VIEW_EXPLORE_FEED
 import com.rooms.util.Analytics.TRACK_VIEW_FRIENDS_FEED
+import com.rooms.util.RoomRemoteConfigHelper
+import com.rooms.util.ZAP_SEEN_THRESHOLD
 import com.rooms.util.enforceSingleScrollDirection
 import com.turnipstyle.UiUtil
 import com.turnipstyle.util.RandomUtils.clickWithDebounce
@@ -72,7 +76,12 @@ import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.empty_zap_feed_view.*
+import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
+import kotlinx.android.synthetic.main.fragment_home_all_zap_back_list.*
+import kotlinx.android.synthetic.main.fragment_home_all_zap_back_list.exit
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.rvZaps
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.shimmerLayout
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
@@ -81,17 +90,14 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     private var rvZapLayoutManager: PreCachingLayoutManager? = null
 
     val allZapListViewMode: HomeAllZapListViewModel by viewModels()
-    var itemTouchHelper: ItemTouchHelper? = null
     var adapter: ZapListAdapter? = null
-    var isFetchingMoreZaps: Boolean = false
 
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
 
     //maintains current zap list in view
-    var zapList: MutableList<ZapDetails>? = null
+    var zapList: MutableList<ZapFeedChainItem>? = null
 
     private var rootView: View? = null
-
 
     // Does not reply on BaseFragment to handle backpress on zaps home and explore page.
     val callback: OnBackPressedCallback =
@@ -102,6 +108,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     ZapFeedType.HOME -> {
                         onBackPressed()
                     }
+
                     ZapFeedType.EXPLORE -> {
                         (requireActivity() as TurnipActivity).switchBottomNaviationTab(
                             0
@@ -144,7 +151,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         zapEventTrackerHelper = ZapEventTrackerHelper(requireContext())
         wireObserver()
         wireListener()
-
         initAdapter()
         handleInviteCode()
     }
@@ -163,7 +169,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     private fun initAdapter() {
         lifecycleScope.launch {
-            if (rvZaps.adapter == null) {
+            if (adapter == null) {
                 allZapListViewMode.setRecommendationProfileListIndexes()
                 val list = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
 
@@ -185,8 +191,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 adapter?.setViewOriginalZapListener(viewOriginalZapClickListener)
                 adapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
                 adapter?.setOnZapOptionsClickListener(viewZapOptionsClickListener)
-                adapter?.setOnRecommendLessClickListener(recommendLessClickListener)
-                adapter?.setOnUndoRecommendLessClickListener(undoRecommendLessClickListener)
                 adapter?.setOnZapDepthClickListener(viewZapDepthClickListener)
                 adapter?.setOnZapReactionClickListener(zapReactionClickListener)
                 adapter?.setOnRecommendationCtaClickListener(onRecommendationCTAClickListener)
@@ -209,7 +213,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 rvZaps.adapter = adapter
                 fetchZapForFeed()
             }
-
         }
 
 
@@ -217,18 +220,14 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
 
     override fun onZapUploaded(postedZap: ZapDetails) {
-//        zapPostedContainer.visibility = View.VISIBLE
-//        Handler(Looper.getMainLooper()).postDelayed({
-//            zapPostedContainer?.visibility = View.GONE
-//        }, 3000)
-        //forceRefresh = true
+
         if (getFeedType() == ZapFeedType.HOME) {
 
-            val zapPresent = zapList?.firstOrNull { it._id == postedZap._id }
+            val zapPresent = zapList?.firstOrNull { it.zaps[0]._id == postedZap._id }
             if (zapPresent == null) {
-                zapList?.add(0, postedZap)
-                //rvZaps.scrollToPosition(0)
-                adapter?.onZapUploaded(postedZap)
+//                zapList?.add(0, listOf(postedZap) )
+//                //rvZaps.scrollToPosition(0)
+//                adapter?.onZapUploaded(postedZap)
             }
         }
 
@@ -286,6 +285,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     allZapListViewMode.getFreshZapList(ZapFeedType.HOME)
                 }
             }
+
             ZapFeedType.EXPLORE -> {
                 allZapListViewMode.getFreshZapList(ZapFeedType.EXPLORE)
             }
@@ -304,7 +304,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         setupViews()
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
         if (adapter != null && zapList != null && zapList!!.size > adapter!!.zapList.size) {
-            adapter!!.setFreshZapList(zapList!!)
+            adapter!!.setFreshZapList(getZapsList())
         }
         logFeedViewEvent()
     }
@@ -373,7 +373,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         ivProfile.setOnClickListener {
             AnalyticsApiImpl.track(requireContext(), Constants.PROFILE)
             if (AuthUtils.isUserLoggedIn())
-                openClubDetails(AuthPrefsUtil.getPrimaryClubId())
+                openClubDetails(AuthPrefsUtil.getPrimaryClubId(), "")
             else
                 initiateLogin(false)
         }
@@ -429,6 +429,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
                             }
                         }
+
                         ZapFeedType.EXPLORE -> {
                             allZapListViewMode.getMoreZapsForExistingZapList(ZapFeedType.EXPLORE)
                         }
@@ -464,33 +465,21 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     val viewHolder =
                         rvZaps.findViewHolderForAdapterPosition(firstVisibleItemPosition)
 
-                    if (firstVisibleItemPosition == 0) {
-                        adapter?.getItem(0)?.let {
-                            onZapInFocusUpdated(
-                                it as ZapDetails,
-                                0,
-                                firstVisibleItemPosition,
-                                getChainLengthForZap(it)
-                            )
-                        }
-                    } else {
+//                    if (firstVisibleItemPosition == 0) {
+//                        adapter?.getItem(0)?.let {
+//                            (it as? ZapFeedChainItem)?.zaps?.let { z ->
+//                                onZapInFocusUpdated(z.get(0), 0, firstVisibleItemPosition, z.size)
+//                            }
+//                        }
+//                    } else {
                         val chainLength: Int = if (viewHolder is TurnipZapBackViewHolder) {
                             viewHolder.getZapChainLength()
                         } else {
                             1
                         }
-
                         adapter?.getZapInFocus(firstVisibleItemPosition, viewHolder)?.let {
                             onZapInFocusUpdated(it, 0, firstVisibleItemPosition, chainLength)
-                        }
-                    }
-                }
-
-                private fun getChainLengthForZap(details: ZapDetails): Int {
-                    return if (details is ZapBackDetails) {
-                        (details.parents?.size ?: 0) + 1
-                    } else {
-                        1
+                        //}
                     }
                 }
             })
@@ -511,12 +500,13 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         yPosition: Int,
         chainLength: Int
     ) {
+        Log.d(TAG, "onZapInFocusUpdated: ${zap.userUsername} $yPosition")
         if (zap._id != zapInFocus?.zap?._id) {
             zapInFocus?.let {
                 logZapViewEvent(it.zap, it.timestamp, it.yPosition, it.xPosition, it.chainLength)
             }
             zapInFocus = ZapStateData(zap, xPosition, yPosition, chainLength)
-            if (xPosition != 0 && rvZaps.isComputingLayout.not()) {
+            if (rvZaps.isComputingLayout.not()) {
                 adapter?.removeDuplicateForId(zap._id, yPosition)
             }
         }
@@ -529,30 +519,53 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         xPosition: Int,
         chainLength: Int
     ) {
+        val duration = System.currentTimeMillis() - time
+        if (duration < (RoomRemoteConfigHelper.getLong(ZAP_SEEN_THRESHOLD) ?: 1500)) {
+            return
+        }
+        Log.d(TAG, "publishZapSeen: ${zap.userUsername} ")
+        val feed = getFeedType().feedType
         TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)
-            ?.publishZapSeenEvent(zap._id!!, zap.timestamp!!)
+            ?.publishZapSeenEvent(zap._id!!, zap.timestamp!!, feed)
         ZapEventTrackerHelper(context).trackViewZap(
             zap,
             time,
-            getFeedType().feedType,
+            feed,
             currentPosition,
             xPosition,
             chainLength
         )
     }
 
-    private fun openClubDetails(id: String?) {
-        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to id))
+    private fun openClubDetails(id: String?, zapId: String) {
+        findNavController().navigate(
+            R.id.clubDetailsFragment,
+            bundleOf(
+                "clubId" to id,
+                "referrerPageType" to "club_member_page",
+                "referrerZapId" to zapId
+            )
+        )
     }
 
 
-    private fun getZapsList(): MutableList<ZapDetails> = zapList ?: mutableListOf()
+    private fun getZapsList(): MutableList<BaseFeedObject> {
+        val newList = mutableListOf<BaseFeedObject>()
+        zapList?.forEach {
+            newList.add(it)
+        }
+        return newList
+    }
 
     fun showZapSuccessToast() {
         Log.d(ZapContainerFragment.TAG, "showZapSuccessToast: ")
         zap_container_view.visibility = View.VISIBLE
         upload_success_view.visibility = View.VISIBLE
         upload_progress_view.visibility = View.GONE
+
+        upload_success_view.setOnClickListener {
+            onShowNewZapsClicked()
+        }
 
         Handler(Looper.getMainLooper()).postDelayed({
             if (isAdded) {
@@ -588,7 +601,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
         homeZapSharedViewModel.storedRecommendedProfileListForFollow.observe(viewLifecycleOwner) { recommendedProfileList ->
             adapter?.updateRecommendedProfileOnProfileList(
-                recommendedProfileList.profileList)
+                recommendedProfileList.profileList
+            )
         }
 
         allZapListViewMode.allZapList.observe(viewLifecycleOwner) { it ->
@@ -603,550 +617,601 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     val getZapListData = it.data.getContentIfNotHandled()?.data
                     getZapListData?.let {
                         homeZapSharedViewModel.getRecommendedProfilesForHomeFeed()
-                        zapList = it.zaps
+                        zapList = it.zapChains
+                        rvZaps.adapter = adapter
                         val zapListViewUpdated = adapter?.setFreshZapList(getZapsList())
-                        // only update these meta data if newly fetched zap list shown to user.
-                        if (zapListViewUpdated == true && it.zaps != null) {
+                        //only do this if newly fetched zap list shown to user
+                        if (zapListViewUpdated == true && it.zapChains != null) {
                             allZapListViewMode.setFetchedZapListMeta(
-                                it.zaps.size,
+                                it.zapChains.size,
                                 it.nextToken,
                                 it.feedId,
                             )
+                            homeZapSharedViewModel.getRecommendedProfilesForHomeFeed()
+                            stopLoadingEffectWithShimmer()
                         }
                     }
-                    manageLoginFlowOnZapsFeed()
                     manageZapFeedView()
                     //  rvZaps.smoothScrollBy(0, 2)
                 }
-                is Failed -> {
-                    zap_list_swipe_container.isRefreshing = false
-                }
-                else -> {
-                    zap_list_swipe_container.isRefreshing = true
-                }
-            }
-        }
-        allZapListViewMode.nextPageZapList.observe(viewLifecycleOwner) {
-            when (it) {
-                is Success<LiveEvent<ZapListForHome>> -> {
-                    it.data.getContentIfNotHandled()?.let {
-                        if (it.data.zaps != null) {
-                            adapter?.addNextPageZapList(it.data.zaps)
-                            allZapListViewMode.setFetchedZapListMeta(
-                                it.data.zaps.size,
-                                it.data.nextToken,
-                                it.data.feedId,
+                    is Failed -> {
+                        zap_list_swipe_container.isRefreshing = false
+                    }
+                    else -> {
+                        zapInFocus?.let {
+                            logZapViewEvent(
+                                it.zap,
+                                it.timestamp,
+                                it.yPosition,
+                                it.xPosition,
+                                it.chainLength
                             )
                         }
-                    }
-                    isLoadingMoreZaps = false
-                }
-            }
-        }
-        allZapListViewMode.deleteZapResponse.observe(viewLifecycleOwner) {
-            when (it) {
-                is Success<ResponseBody> -> {
-                    forceRefresh = true
-                    allZapListViewMode.getFreshZapList(getFeedType() ?: ZapFeedType.HOME)
-                }
-            }
-        }
+                        zapInFocus = null
+                        // zap_list_swipe_container.isRefreshing = true
+                        showLoadingEffectWithShimmer()
 
-        homeZapSharedViewModel.zapReactionResponse.observe(viewLifecycleOwner) {
-            when (it) {
-                is Success<ZapReactionResponse> -> {
-                    adapter?.updateReactionOnZap(it.data.data)
+                    }
                 }
             }
-        }
-        homeZapSharedViewModel.allReactionsOnZapResponse.observe(viewLifecycleOwner) {
-            when (it) {
-                is Success<AllReactionsOnZapResponse> -> {
-                    val allUserReactions = ArrayList(it.data.data)
-                    ViewAllZapReactionsBottomsheet.newInstance(
-                        selectedZapId,
-                        allUserReactions,
-                        object :
-                            ViewAllZapReactionAdapter.ItemClickListener {
-                            override fun removeReactionClicked(
-                                zapId: String?,
-                                userReactionValue: UsersZapReaction
-                            ) {
-                                zapId?.let {
-                                    homeZapSharedViewModel.deleteZapReaction(zapId)
+            allZapListViewMode.nextPageZapList.observe(viewLifecycleOwner) {
+                when (it) {
+                    is Success<LiveEvent<ZapListForHome>> -> {
+                        it.data.getContentIfNotHandled()?.let {
+                            if (it.data.zapChains != null) {
+                                val list = mutableListOf<BaseFeedObject>()
+                                it.data.zapChains.forEach { z ->
+                                    list.add(z)
                                 }
-                            }
-
-                            override fun onProfileClick(profileId: String) {
-                                openProfile(profileId)
-                            }
-                        }).show(childFragmentManager, tag)
-                    homeZapSharedViewModel._allReactionsOnZapResponse.value = null
-                    selectedZapId = null
-                }
-            }
-        }
-
-
-        homeZapSharedViewModel.uploadStateResponse.observe(viewLifecycleOwner) { data ->
-            if (data is Success<ZapUploadStateResponse>) {
-                val state = data.data.data.state
-                if (state == "processed") {
-                    if (getFeedType() == ZapFeedType.HOME) {
-                        onZapUploaded(data.data.data)
-                    }
-                    showZapSuccessToast()
-                } else if (state == "processing" || state == "uploading" && getFeedType() == ZapFeedType.HOME) {
-                    scheduleStatusUpdate(data.data.data._id)
-                }
-            } else if (data is Failed) {
-                //hiding the state
-                homeZapSharedViewModel.updateUploadState(null)
-            }
-        }
-
-        allZapListViewMode.joinClubDetails.observe(viewLifecycleOwner) { state ->
-            when (state) {
-                is Success<ClubDetailsResponse> -> {
-                    openClubDetails(state.data.data._id)
-                    allZapListViewMode._joinClubDetails.postValue(Failed(null, null, false))
-                }
-            }
-        }
-
-        if (getFeedType() == ZapFeedType.HOME) {
-            allZapListViewMode.newZapsInfo.observe(viewLifecycleOwner) { list ->
-                if (list.isNullOrEmpty()) {
-                    new_zaps_notification.visibility = View.GONE
-                } else {
-                    val profiles = mutableListOf<String>()
-                    list.forEach {
-                        it.payload?.thumbnailUrl?.let { profileUrl ->
-                            if (profiles.contains(profileUrl).not()) {
-                                profiles.add(profileUrl)
+                                adapter?.addNextPageZapList(list)
+                                allZapListViewMode.setFetchedZapListMeta(
+                                    it.data.zapChains.size,
+                                    it.data.nextToken,
+                                    it.data.feedId,
+                                )
                             }
                         }
+                        isLoadingMoreZaps = false
                     }
-                    setProfileForPeople(profiles, zap_profiles)
-                    new_zaps_notification.visibility = View.VISIBLE
+                }
+            }
+            allZapListViewMode.deleteZapResponse.observe(viewLifecycleOwner) {
+                when (it) {
+                    is Success<ResponseBody> -> {
+                        forceRefresh = true
+                        allZapListViewMode.getFreshZapList(getFeedType() ?: ZapFeedType.HOME)
+                    }
+                }
+            }
+
+            homeZapSharedViewModel.zapReactionResponse.observe(viewLifecycleOwner) {
+                when (it) {
+                    is Success<ZapReactionResponse> -> {
+                        adapter?.updateReactionOnZap(it.data.data)
+                    }
+                }
+            }
+            homeZapSharedViewModel.allReactionsOnZapResponse.observe(viewLifecycleOwner) {
+                when (it) {
+                    is Success<AllReactionsOnZapResponse> -> {
+                        val allUserReactions = ArrayList(it.data.data)
+                        val zapId = selectedZapId
+                        ViewAllZapReactionsBottomsheet.newInstance(
+                            selectedZapId,
+                            allUserReactions,
+                            object :
+                                ViewAllZapReactionAdapter.ItemClickListener {
+                                override fun removeReactionClicked(
+                                    zapId: String?,
+                                    userReactionValue: UsersZapReaction
+                                ) {
+                                    zapId?.let {
+                                        homeZapSharedViewModel.deleteZapReaction(zapId)
+                                    }
+                                }
+
+                                override fun onProfileClick(profileId: String) {
+                                    openProfile(profileId, zapId)
+                                }
+                            }).show(childFragmentManager, tag)
+                        homeZapSharedViewModel._allReactionsOnZapResponse.value = null
+                        selectedZapId = null
+                    }
+                }
+            }
+
+
+            homeZapSharedViewModel.uploadStateResponse.observe(viewLifecycleOwner) { data ->
+                if (data is Success<ZapUploadStateResponse>) {
+                    val state = data.data.data.state
+                    if (state == "processed") {
+                        if (getFeedType() == ZapFeedType.HOME) {
+                            //onZapUploaded(data.data.data)
+                        }
+                        showZapSuccessToast()
+                    } else if (state == "processing" || state == "uploading" && getFeedType() == ZapFeedType.HOME) {
+                        scheduleStatusUpdate(data.data.data._id)
+                    }
+                } else if (data is Failed) {
+                    //hiding the state
+                    homeZapSharedViewModel.updateUploadState(null)
+                }
+            }
+
+            allZapListViewMode.joinClubDetails.observe(viewLifecycleOwner) { state ->
+                when (state) {
+                    is Success<ClubDetailsResponse> -> {
+                        openClubDetails(state.data.data._id, "")
+                        allZapListViewMode._joinClubDetails.postValue(Failed(null, null, false))
+                    }
+                }
+            }
+
+            if (getFeedType() == ZapFeedType.HOME) {
+                allZapListViewMode.newZapsInfo.observe(viewLifecycleOwner) { list ->
+                    if (list.isNullOrEmpty()) {
+                        new_zaps_notification.visibility = View.GONE
+                    } else {
+                        val profiles = mutableListOf<String>()
+                        list.forEach {
+                            it.payload?.thumbnailUrl?.let { profileUrl ->
+                                if (profiles.contains(profileUrl).not()) {
+                                    profiles.add(profileUrl)
+                                }
+                            }
+                        }
+                        setProfileForPeople(profiles, zap_profiles)
+                        new_zaps_notification.visibility = View.VISIBLE
+                    }
+                }
+            }
+
+            homeZapSharedViewModel.followRecommendedProfileResponse.observe(viewLifecycleOwner) {
+                when (it) {
+                    is Success<LiveEvent<FollowProfileResponse>> -> {
+                        it.data.getContentIfNotHandled()?.data?.let { response ->
+                            adapter?.findProfilesForId(response.followedProfileIds)
+                                ?.forEach { profile ->
+                                    ZapEventTrackerHelper(context).trackFollowAPI(
+                                        page_type = getFeedType().feedType,
+                                        referrer_page_type = "",
+                                        referrer_zap_id = "",
+                                        viewing_profile_id = profile.profileId,
+                                        viewing_profile_name = profile.name,
+                                        viewing_profile_follow_state = profile.profileFollowState,
+                                        my_profile_follow_state = profile.myFollowState,
+                                        isFollow = response.state == "following" || response.state == "requested",
+                                        analytics = response.analytics
+                                    )
+                                }
+                        }
+
+                        }
+                    }
+            }
+        }
+
+        private fun setProfileForPeople(
+            profileList: List<String>,
+            container: RelativeLayout
+        ) {
+            container.removeAllViews()
+            if (profileList.size == 1) {
+                container.addView(getSplitScreenProfileIV(profileList[0], 0f))
+            } else if (profileList.size == 2) {
+                container.addView(getSplitScreenProfileIV(profileList[1], 16f))
+                container.addView(getSplitScreenProfileIV(profileList[0], 0f))
+            } else if (profileList.size >= 2) {
+                container.addView(getSplitScreenProfileIV(profileList[2], 32f))
+                container.addView(getSplitScreenProfileIV(profileList[1], 16f))
+                container.addView(getSplitScreenProfileIV(profileList[0], 0f))
+            }
+        }
+
+        private fun getSplitScreenProfileIV(url: String, marginLeft: Float): View {
+            val context = requireContext()
+            val inflater =
+                context.getSystemService(Context.LAYOUT_INFLATER_SERVICE) as LayoutInflater
+            val view: View? =
+                inflater.inflate(R.layout.item_imageview_white_stroke_24_24, null, false)
+            val imageView: ImageView = view!!.findViewById(R.id.profile_icon)
+
+            val params = RelativeLayout.LayoutParams(
+                UiUtil.dpToPx(24f, context),
+                UiUtil.dpToPx(24f, context)
+            ).apply {
+                setMargins(
+                    UiUtil.dpToPx(marginLeft, context),
+                    0, 0, 0
+                )
+            }
+            view.layoutParams = params
+
+            Glide.with(context).load(url)
+                .transform(CircleCrop())
+                .into(imageView)
+
+            return view
+        }
+
+
+        override fun onPause() {
+            super.onPause()
+            zapInFocus?.let {
+                logZapViewEvent(it.zap, it.timestamp, it.yPosition, it.xPosition, it.chainLength)
+                zapInFocus = null
+            }
+            pageViewTimeStamp?.let {
+                ZapEventTrackerHelper(requireContext()).trackPageViewDuration(
+                    eventName = if (getFeedType() == ZapFeedType.HOME) TRACK_VIEW_FRIENDS_FEED else TRACK_VIEW_EXPLORE_FEED,
+                    startTime = pageViewTimeStamp,
+                    null, null
+                )
+                pageViewTimeStamp = System.currentTimeMillis()
+            }
+        }
+
+        override fun onDestroyView() {
+            super.onDestroyView()
+            Log.d(TAG, "onDestroyView: ")
+            // Imp: attach listener onResume, but remove it onDestroyView only.
+            UserStateManager.removeAppStateListener(this)
+        }
+
+
+        private val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {
+            override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+                if (AuthUtils.isUserLoggedIn()) {
+                    findNavController().navigate(
+                        HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapBackListFragment(
+                            data._id,
+                        )
+                    )
+                } else {
+                    initiateLogin(false)
                 }
             }
         }
-    }
 
-    private fun setProfileForPeople(
-        profileList: List<String>,
-        container: RelativeLayout
-    ) {
-        container.removeAllViews()
-        if (profileList.size == 1) {
-            container.addView(getSplitScreenProfileIV(profileList[0], 0f))
-        } else if (profileList.size == 2) {
-            container.addView(getSplitScreenProfileIV(profileList[1], 16f))
-            container.addView(getSplitScreenProfileIV(profileList[0], 0f))
-        } else if (profileList.size >= 2) {
-            container.addView(getSplitScreenProfileIV(profileList[2], 32f))
-            container.addView(getSplitScreenProfileIV(profileList[1], 16f))
-            container.addView(getSplitScreenProfileIV(profileList[0], 0f))
+        private val viewZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
+            override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+                if (AuthUtils.isUserLoggedIn()) {
+                    allZapListViewMode.deleteZap(data._id)
+                } else {
+                    initiateLogin(false)
+                }
+            }
         }
-    }
-
-    private fun getSplitScreenProfileIV(url: String, marginLeft: Float): View {
-        val context = requireContext()
-        val inflater = context.getSystemService(Context.LAYOUT_INFLATER_SERVICE) as LayoutInflater
-        val view: View? = inflater.inflate(R.layout.item_imageview_white_stroke_24_24, null, false)
-        val imageView: ImageView = view!!.findViewById(R.id.profile_icon)
-
-        val params = RelativeLayout.LayoutParams(
-            UiUtil.dpToPx(24f, context),
-            UiUtil.dpToPx(24f, context)
-        ).apply {
-            setMargins(
-                UiUtil.dpToPx(marginLeft, context),
-                0, 0, 0
-            )
-        }
-        view.layoutParams = params
-
-        Glide.with(context).load(url)
-            .transform(CircleCrop())
-            .into(imageView)
-
-        return view
-    }
 
 
-    override fun onPause() {
-        super.onPause()
-        zapInFocus?.let {
-            logZapViewEvent(it.zap, it.timestamp, it.yPosition, it.xPosition, it.chainLength)
-        }
-        pageViewTimeStamp?.let {
-            ZapEventTrackerHelper(requireContext()).trackPageViewDuration(
-                eventName = if (getFeedType() == ZapFeedType.HOME) TRACK_VIEW_FRIENDS_FEED else TRACK_VIEW_EXPLORE_FEED,
-                startTime = pageViewTimeStamp,
-                null, null
-            )
-        }
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        Log.d(TAG, "onDestroyView: ")
-        // Imp: attach listener onResume, but remove it onDestroyView only.
-        UserStateManager.removeAppStateListener(this)
-    }
-
-
-    private val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {
-        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            if (AuthUtils.isUserLoggedIn()) {
-                findNavController().navigate(
-                    HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapBackListFragment(
-                        data._id,
+        private val viewZapDepthClickListener = object : OnItemClickListener<ZapDetails> {
+            override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+                if (AuthUtils.isUserLoggedIn()) {
+                    findNavController().navigate(
+                        HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapListInDepthOfZapFragment(
+                            data._id,
+                            data.profileId
+                        )
                     )
-                )
-            } else {
-                initiateLogin(false)
+                } else {
+                    initiateLogin(false)
+                }
             }
         }
-    }
-
-    private val viewZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
-        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            if (AuthUtils.isUserLoggedIn()) {
-                allZapListViewMode.deleteZap(data._id)
-            } else {
-                initiateLogin(false)
+        private val recommendLessClickListener = object : OnItemClickListener<ZapDetails> {
+            override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+                homeZapSharedViewModel.removeRecommendedZap(data)
             }
         }
-    }
 
+        private val undoRecommendLessClickListener = object : OnItemClickListener<ZapDetails> {
+            override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+                homeZapSharedViewModel.undoRemovingRecommendedZap(data)
 
-    private val viewZapDepthClickListener = object : OnItemClickListener<ZapDetails> {
-        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            if (AuthUtils.isUserLoggedIn()) {
-                findNavController().navigate(
-                    HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapListInDepthOfZapFragment(
-                        data._id,
-                        data.profileId
-                    )
-                )
-            } else {
-                initiateLogin(false)
             }
         }
-    }
-    private val recommendLessClickListener = object : OnItemClickListener<ZapDetails> {
-        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            homeZapSharedViewModel.removeRecommendedZap(data)
+
+        private val zapReactionClickListener = object : OnZapReactionClickListener<ZapDetails> {
+            override fun onZapReactionClick(
+                view: View?,
+                position: Int,
+                data: ZapDetails,
+                reaction: ZapReactionItem?,
+                xPosition: Int,
+                chainLength: Int
+            ) {
+                if (AuthUtils.isUserLoggedIn()) {
+                    if (reaction != null) {
+                        val feedtype = getFeedType()
+                        zapEventTrackerHelper?.trackAddZapReaction(
+                            data,
+                            feedtype.feedType,
+                            position,
+                            reaction.tag,
+                            xPosition,
+                            chainLength
+                        )
+                        homeZapSharedViewModel.postZapReaction(
+                            data._id,
+                            reaction.id,
+                            reaction.thumbnailUrl
+                        )
+                    } else {
+                        homeZapSharedViewModel.deleteZapReaction(data._id)
+                    }
+                } else {
+                    initiateLogin(false)
+                }
+            }
         }
-    }
 
-    private val undoRecommendLessClickListener = object : OnItemClickListener<ZapDetails> {
-        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            homeZapSharedViewModel.undoRemovingRecommendedZap(data)
+        private val zapReactionCountClickListener =
+            object : OnZapReactionClickListener<ZapDetails> {
+                override fun onZapReactionClick(
+                    view: View?,
+                    position: Int,
+                    data: ZapDetails,
+                    reaction: ZapReactionItem?,
+                    xPosition: Int,
+                    chainLength: Int
+                ) {
+                    // TODO
+                    // remove this selectedZapId and rather get this in the api response
+                    if (AuthUtils.isUserLoggedIn()) {
+                        selectedZapId = data._id
+                        homeZapSharedViewModel.getAllReactionsOnZap(data._id)
+                        val feedtype = getFeedType()
+                        zapEventTrackerHelper?.trackClickViewZapReaction(
+                            data,
+                            feedtype.feedType,
+                            position,
+                            xPosition,
+                            chainLength
+                        )
+                    } else {
+                        initiateLogin(false)
+                    }
 
-        }
-    }
+                }
+            }
 
-    private val zapReactionClickListener = object : OnZapReactionClickListener<ZapDetails> {
-        override fun onZapReactionClick(
-            view: View?,
-            position: Int,
-            data: ZapDetails,
-            reaction: ZapReactionItem?,
-            xPosition: Int,
-            chainLength: Int
-        ) {
-            if (AuthUtils.isUserLoggedIn()) {
-                if (reaction != null && data.reactions?.userReaction?.reactionId != reaction.id) {
+        private val zapBackClickListener = object : OnZapClickListener<ZapDetails> {
+            override fun onItemClick(
+                view: View?,
+                position: Int,
+                data: ZapDetails,
+                xPosition: Int,
+                chainLength: Int
+            ) {
+                if (AuthUtils.isUserLoggedIn()) {
                     val feedtype = getFeedType()
-                    zapEventTrackerHelper?.trackAddZapReaction(
+
+                    zapEventTrackerHelper?.trackAddZapBack(
                         data,
                         feedtype.feedType,
                         position,
-                        reaction.tag,
                         xPosition,
                         chainLength
                     )
-                    homeZapSharedViewModel.postZapReaction(
-                        data._id,
-                        reaction.id,
-                        reaction.thumbnailUrl
+                    selectedZapId = data._id
+                    launchZapMediaCreator(
+                        data.userUsername,
+                        data.userProfilePic
                     )
                 } else {
-                    homeZapSharedViewModel.deleteZapReaction(data._id)
+                    initiateLogin(false)
                 }
-            } else {
-                initiateLogin(false)
             }
         }
-    }
 
-    private val zapReactionCountClickListener = object : OnZapReactionClickListener<ZapDetails> {
-        override fun onZapReactionClick(
-            view: View?,
-            position: Int,
-            data: ZapDetails,
-            reaction: ZapReactionItem?,
-            xPosition: Int,
-            chainLength: Int
-        ) {
-            // TODO
-            // remove this selectedZapId and rather get this in the api response
-            if (AuthUtils.isUserLoggedIn()) {
-                selectedZapId = data._id
-                homeZapSharedViewModel.getAllReactionsOnZap(data._id)
-                val feedtype = getFeedType()
-                zapEventTrackerHelper?.trackClickViewZapReaction(
+        private val openProfileClickListener = object : OnItemClickListener<ZapDetails> {
+            override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+                if (data.anonymous != true) {
+                    openProfile(data.profileId, data._id)
+                }
+            }
+        }
+
+
+        private val onRecommendationCTAClickListener = object : OnItemClickListener<Profile> {
+            override fun onItemClick(view: View?, position: Int, data: Profile) {
+                ZapEventTrackerHelper(context).trackClickFollow(
+                    page_type = getFeedType().feedType,
+                    referrer_page_type = "",
+                    referrer_zap_id = "",
+                    viewing_profile_id = data.profileId,
+                    viewing_profile_name = data.name,
+                    viewing_profile_follow_state = data.profileFollowState,
+                    my_profile_follow_state = data.myFollowState,
+                    isFollow = data.myFollowState == FollowState.NOT_FOLLOWING.state
+                )
+                homeZapSharedViewModel.followRecommendedProfile(data,data.profileId, requireContext())
+            }
+        }
+
+        private val removeRecommendationClickListener = object : OnItemClickListener<Profile> {
+            override fun onItemClick(view: View?, position: Int, data: Profile) {
+                homeZapSharedViewModel.removeRecommendedProfile(
                     data,
-                    feedtype.feedType,
-                    position,
-                    xPosition,
-                    chainLength
+                    data.profileId,
+                    requireContext()
                 )
-            } else {
-                initiateLogin(false)
+                adapter?.removeRecommendedProfileFromList(data)
             }
-
         }
-    }
 
-    private val zapBackClickListener = object : OnZapClickListener<ZapDetails> {
-        override fun onItemClick(
-            view: View?,
-            position: Int,
-            data: ZapDetails,
-            xPosition: Int,
-            chainLength: Int
-        ) {
-            if (AuthUtils.isUserLoggedIn()) {
-                val feedtype = getFeedType()
+        private val onRecommendedUserProfileClickListener = object : OnItemClickListener<Profile> {
+            override fun onItemClick(view: View?, position: Int, data: Profile) {
+                openProfile(data.profileId, "")
 
-                zapEventTrackerHelper?.trackAddZapBack(
-                    data,
-                    feedtype.feedType,
-                    position,
-                    xPosition,
-                    chainLength
+            }
+        }
+
+        private val onSeeAllRecommendedProfileClickListener = object : OnItemClickListener<Any> {
+            override fun onItemClick(view: View?, position: Int, data: Any) {
+                //show All Recommended Profiles page.
+
+                findNavController().navigate(
+                    R.id.action_homeAllZapListFragment_to_allRecommendedProfileFragment,
+                    bundleOf("widget_feed_rank" to position.toString())
                 )
-                selectedZapId = data._id
-                launchZapMediaCreator(
-                    data.userUsername,
-                    data.userProfilePic
-                )
-            } else {
-                initiateLogin(false)
-            }
-        }
-    }
+                Log.d(TAG, "show all recommendation page")
 
-    private val openProfileClickListener = object : OnItemClickListener<ZapDetails> {
-        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            if (data.anonymous != true) {
-                openProfile(data.profileId)
-            }
-        }
-    }
-
-
-    private val onRecommendationCTAClickListener = object : OnItemClickListener<Profile> {
-        override fun onItemClick(view: View?, position: Int, data: Profile) {
-//            var follow = false
-//            if (data.private) {
-//                if (data.myFollowState == FollowState.FOLLOWING.state || data.myFollowState == FollowState.REQUESTED.state) {
-//                    data.myFollowState = FollowState.NOT_FOLLOWING.state
-//                } else {
-//                    follow = true
-//                    data.myFollowState = FollowState.REQUESTED.state
-//                }
-//            } else if (data.myFollowState == FollowState.FOLLOWING.state) {
-//                data.myFollowState = FollowState.NOT_FOLLOWING.state
-//            } else if (data.myFollowState == FollowState.NOT_FOLLOWING.state) {
-//                data.myFollowState = FollowState.FOLLOWING.state
-//                follow = true
-//            }
-//            adapter?.updateRecommendedProfileOnProfileList(data)
-            homeZapSharedViewModel.followRecommendedProfile(data,data.profileId, requireContext())
-        }
-    }
-
-    private val removeRecommendationClickListener = object : OnItemClickListener<Profile> {
-        override fun onItemClick(view: View?, position: Int, data: Profile) {
-            homeZapSharedViewModel.removeRecommendedProfile(data,data.profileId, requireContext())
-//            adapter?.removeRecommendedProfileFromList(data)
-        }
-    }
-
-    private val onRecommendedUserProfileClickListener = object : OnItemClickListener<Profile> {
-        override fun onItemClick(view: View?, position: Int, data: Profile) {
-            openProfile(data.profileId)
-
-        }
-    }
-
-    private val onSeeAllRecommendedProfileClickListener = object : OnItemClickListener<Any> {
-        override fun onItemClick(view: View?, position: Int, data: Any) {
-            //show All Recommended Profiles page.
-
-            findNavController().navigate(R.id.action_homeAllZapListFragment_to_allRecommendedProfileFragment)
-            Log.d(TAG, "show all recommendation page")
-
-        }
-    }
-
-
-    private val onTagClickListener = object : OnItemClickListener<TaggingStickerSprites> {
-        override fun onItemClick(view: View?, position: Int, data: TaggingStickerSprites) {
-            if (data.options.metadata.source != ProfileSource.CONTACT.value) {
-                openProfile(data.options.metadata.profileId)
             }
         }
 
-    }
 
-    private val onLinkClickListener = object : OnItemClickListener<LinkStickerSprites> {
-        override fun onItemClick(view: View?, position: Int, data: LinkStickerSprites) {
-            gg.turnip.streamer.utils.Log.d("SPRITEEE", data.options.metadata.toString())
+        private val onTagClickListener = object : OnItemClickListener<TaggingStickerSprites> {
+            override fun onItemClick(view: View?, position: Int, data: TaggingStickerSprites) {
+//            if (data.options.metadata is Profile) {
+                if (data.options.metadata.source != ProfileSource.CONTACT.value) {
+                    openProfile(data.options.metadata.profileId, data.referrerZapID ?: "")
+                }
+            }
+
+        }
+
+        private val onLinkClickListener = object : OnItemClickListener<LinkStickerSprites> {
+            override fun onItemClick(view: View?, position: Int, data: LinkStickerSprites) {
+                gg.turnip.streamer.utils.Log.d("SPRITEEE", data.options.metadata.toString())
 //            if (data.options.metadata is Profile) {
 //            openProfile(data.options.metadata.profileId)
 //            }else if (data.options.metadata is CustomLinkStickerMetaData){
 //
 //            }
 
-            var url = data.options.metadata.link
-            if (!url.startsWith("https://") && !url.startsWith("http://")) {
-                "http://$url".also { url = it };
+                var url = data.options.metadata.link
+                if (!url.startsWith("https://") && !url.startsWith("http://")) {
+                    "http://$url".also { url = it };
+                }
+                val openURL = Intent(Intent.ACTION_VIEW)
+                openURL.data = Uri.parse(url)
+                startActivity(openURL)
+
             }
-            val openURL = Intent(Intent.ACTION_VIEW)
-            openURL.data = Uri.parse(url)
-            startActivity(openURL)
 
         }
+        private val zapPageChangeListener = object : OnZapScrollListener<ZapDetails> {
 
+            override fun onZapFocusChanged(
+                yPosition: Int,
+                xPosition: Int,
+                data: ZapDetails,
+                chainLength: Int
+            ) {
+                onZapInFocusUpdated(data, xPosition, yPosition, chainLength)
+            }
+        }
+
+        private fun openProfile(data: String, zapId: String?) {
+            if (AuthUtils.isUserLoggedIn()) {
+                findNavController().navigate(
+                    R.id.clubDetailsFragment, bundleOf(
+                        "clubId" to data,
+                        "referrerPageType" to getFeedType().feedType, "referrerZapId" to zapId
+                    )
+                )
+            } else {
+                initiateLogin(false)
+            }
+        }
+
+    private fun showLoadingEffectWithShimmer() {
+        if (adapter?.zapList?.size == 0) {
+            shimmerLayout.visibility = View.VISIBLE
+            shimmerLayout.startShimmer()
+        }
     }
-    private val zapPageChangeListener = object : OnZapScrollListener<ZapDetails> {
 
-        override fun onZapFocusChanged(
-            yPosition: Int,
-            xPosition: Int,
-            data: ZapDetails,
-            chainLength: Int
+    private fun stopLoadingEffectWithShimmer() {
+        shimmerLayout.stopShimmer()
+        shimmerLayout.visibility = View.GONE
+    }
+
+
+        private fun getFeedType(): ZapFeedType {
+            return (parentFragment?.parentFragment as? ZapContainerFragment)?.feedType
+                ?: ZapFeedType.HOME
+        }
+
+        private fun initiateLogin(isLoggingIn: Boolean) {
+            val loginDialog = SignInDialogFragment.newInstance(isLoggingIn)
+            loginDialog.show(childFragmentManager, "login_fragment")
+        }
+
+        private fun setProfileIcon(profileIcon: String) {
+            Glide.with(requireActivity()).load(profileIcon)
+                .fitCenter()
+                .error(R.drawable.ic_profile_placeholder)
+                .transform(CircleCrop())
+                .placeholder(gg.turnip.streamer.R.drawable.ic_profile_placeholder)
+                .into(ivProfile as ImageView)
+        }
+
+        companion object {
+            var inviteCode: String? = null
+
+            @JvmStatic
+            fun newInstance() = HomeAllZapListFragment()
+            const val TAG = "HomeAllZapListFragment"
+            val dynamicLinkSuccessListener =
+                OnSuccessListener<PendingDynamicLinkData> { pendingDynamicLinkData ->
+                    val deepLink = pendingDynamicLinkData.link
+                    handleDeeplinkURL(deepLink.toString())
+                }
+
+            private fun handleDeeplinkURL(deepLink: String) {
+                if (deepLink.contains("club")) {
+                    inviteCode = deepLink.replace("https://clubs.turnip.gg/", "")
+                }
+            }
+        }
+
+        override fun onLoginStateChanged() {
+            if (this.isAdded) {
+                forceRefresh = true
+                fetchZapForFeed()
+                setupViews()
+                fetchStickersOverlays()
+            }
+        }
+
+        override fun onRequestPermissionsResult(
+            requestCode: Int, permissions: Array<out String>, grantResults: IntArray
         ) {
-            onZapInFocusUpdated(data, xPosition, yPosition, chainLength)
-        }
-    }
-
-    private fun openProfile(data: String) {
-        if (AuthUtils.isUserLoggedIn()) {
-            findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to data))
-        } else {
-            initiateLogin(false)
-        }
-    }
-
-    private fun manageLoginFlowOnZapsFeed() {
-//        val feedtype = getFeedType()
-//        if (!AuthUtils.isUserLoggedIn()) {
-//            when (feedtype) {
-//                ZapFeedType.HOME -> {
-////                    loginZapsFeedView.visibility = View.VISIBLE
-////                    zap_login_signup_bottom_view.visibility = View.GONE
-//                }
-//                ZapFeedType.EXPLORE -> {
-////                    loginZapsFeedView.visibility = View.GONE
-////                    zap_login_signup_bottom_view.visibility = View.VISIBLE
-//                }
-//            }
-//        }
-    }
-
-    private fun getFeedType(): ZapFeedType {
-        return (parentFragment?.parentFragment as? ZapContainerFragment)?.feedType
-            ?: ZapFeedType.HOME
-    }
-
-    private fun initiateLogin(isLoggingIn: Boolean) {
-        val loginDialog = SignInDialogFragment.newInstance(isLoggingIn)
-        loginDialog.show(childFragmentManager, "login_fragment")
-    }
-
-    private fun setProfileIcon(profileIcon: String) {
-        Glide.with(requireActivity()).load(profileIcon)
-            .fitCenter()
-            .error(R.drawable.ic_profile_placeholder)
-            .transform(CircleCrop())
-            .placeholder(gg.turnip.streamer.R.drawable.ic_profile_placeholder)
-            .into(ivProfile as ImageView)
-    }
-
-    companion object {
-        var inviteCode: String? = null
-
-        @JvmStatic
-        fun newInstance() = HomeAllZapListFragment()
-        const val TAG = "HomeAllZapListFragment"
-        val dynamicLinkSuccessListener =
-            OnSuccessListener<PendingDynamicLinkData> { pendingDynamicLinkData ->
-                val deepLink = pendingDynamicLinkData.link
-                handleDeeplinkURL(deepLink.toString())
-            }
-
-        private fun handleDeeplinkURL(deepLink: String) {
-            if (deepLink.contains("club")) {
-                inviteCode = deepLink.replace("https://clubs.turnip.gg/", "")
-            }
-        }
-    }
-
-    override fun onLoginStateChanged() {
-        if (this.isAdded) {
-            forceRefresh = true
-            fetchZapForFeed()
-            setupViews()
-            fetchStickersOverlays()
-        }
-    }
-
-    override fun onRequestPermissionsResult(
-        requestCode: Int, permissions: Array<out String>, grantResults: IntArray
-    ) {
-        when (requestCode) {
-            PermissionHelper.REQUEST_CODE_PERMISSION_READ_CONTACTS -> {
-                var allPermissionGranted: Boolean = true
-                for (result in grantResults) {
-                    if (result != PackageManager.PERMISSION_GRANTED) {
-                        allPermissionGranted = false
-                        break
+            when (requestCode) {
+                PermissionHelper.REQUEST_CODE_PERMISSION_READ_CONTACTS -> {
+                    var allPermissionGranted: Boolean = true
+                    for (result in grantResults) {
+                        if (result != PackageManager.PERMISSION_GRANTED) {
+                            allPermissionGranted = false
+                            break
+                        }
+                    }
+                    if (allPermissionGranted) {
+                        (requireActivity() as TurnipActivity).startContactSyncWorker()
                     }
                 }
-                if (allPermissionGranted) {
-                    (requireActivity() as TurnipActivity).startContactSyncWorker()
+                else -> {
+                    super.onRequestPermissionsResult(requestCode, permissions, grantResults)
                 }
             }
-            else -> {
-                super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-            }
+
         }
 
-    }
-
-    fun scrollToTop() {
-        if (allZapListViewMode.newZapsInfo.value.isNullOrEmpty().not()) {
-            onShowNewZapsClicked()
-        } else rvZaps?.layoutManager?.let {
-                if ((it as LinearLayoutManager).findFirstVisibleItemPosition() < 15) {
+        fun scrollToTop() {
+            rvZaps?.layoutManager?.let {
+                if ((it as LinearLayoutManager).findFirstVisibleItemPosition() < 10) {
                     rvZaps.smoothScrollToPosition(0)
                 } else {
                     rvZaps.scrollToPosition(0)
                 }
             }
-    }
+        }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        Log.d(TAG, "onDestroy: ")
-        allZapListViewMode.unSubscribeForNewZapsMqtt()
+        override fun onDestroy() {
+            super.onDestroy()
+            Log.d(TAG, "onDestroy: ")
+            allZapListViewMode.unSubscribeForNewZapsMqtt()
+        }
     }
-}

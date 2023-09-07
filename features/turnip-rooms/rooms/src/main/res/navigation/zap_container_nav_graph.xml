@@ -6,6 +6,11 @@
     app:startDestination="@id/profileSearchFragment">
 
     <fragment
+        android:id="@+id/editProfileFragment"
+        android:name="gg.turnip.streamer.ui.user.EditUserDetailsFragment"
+        android:label="fragment_edit_profile"
+        tools:layout="@layout/fragment_edit_profile" />
+    <fragment
         android:id="@+id/homeAllZapListFragment"
         android:name="com.rooms.ui.zap.home.HomeAllZapListFragment"
         android:label="HomeAllZapListFragment" >
@@ -95,6 +100,16 @@
         <argument
             android:name="clubId"
             app:argType="string" />
+
+        <argument
+            android:name="referrerPageType"
+            app:argType="string"
+            android:defaultValue=""/>
+
+        <argument
+            android:name="referrerZapId"
+            app:argType="string"
+            android:defaultValue=""/>
 
     </fragment>
 
@@ -206,7 +221,14 @@
     <fragment
         android:id="@+id/allRecommendedProfileFragment"
         android:name="com.rooms.ui.zap.recommendation.AllRecommendedProfileFragment"
-        android:label="AllRecommendedProfileFragment" />
+        android:label="AllRecommendedProfileFragment" >
+
+        <argument
+            android:name="widget_feed_rank"
+            app:argType="string"
+            android:defaultValue=""/>
+
+    </fragment>
 
 
 </navigation>

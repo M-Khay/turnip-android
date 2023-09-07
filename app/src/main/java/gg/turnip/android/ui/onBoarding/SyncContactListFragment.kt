@@ -9,6 +9,9 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.work.WorkManager
+import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.zap.ZapEventTrackerHelper
+import com.rooms.util.Analytics
 import gg.turnip.android.ContactSyncWorker
 import gg.turnip.android.ContactSyncWorker.Companion.CONTACT_SYNC_FOR_RECOMMENDATION
 import gg.turnip.android.databinding.FragmentSyncContactListBinding
@@ -22,7 +25,7 @@ import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION_READ_CONTACTS
 
-class SyncContactListFragment : Fragment() {
+class SyncContactListFragment : BaseNavFragment() {
 
     var contactList: UserUtil.ContactListSharingPreference? = null
 
@@ -46,10 +49,6 @@ class SyncContactListFragment : Fragment() {
         wireListener()
         OnboardingUtils.saveUserOnboardingStage(SYNC_CONTACTS)
 
-    }
-
-    override fun onResume() {
-        super.onResume()
     }
 
     private fun setupVieW() {
@@ -193,6 +192,27 @@ class SyncContactListFragment : Fragment() {
         super.onDestroy()
         binding = null
     }
+
+    override fun onResume() {
+        super.onResume()
+        logPageViewEvent()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        pageViewTimeStamp?.let {
+            ZapEventTrackerHelper(requireContext()).trackPageViewDurationWithCount(
+                eventName = Analytics.TRACK_VIEW_CONTACT_SYNC_PAGE,
+                startTime = pageViewTimeStamp,
+            null)
+        }
+    }
+
+    private fun logPageViewEvent() {
+        pageViewTimeStamp = System.currentTimeMillis()
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = "onboarding_contact_sync_page")
+    }
+
 
     companion object {
         val TAG = SyncContactListFragment::class.java.name

@@ -2,7 +2,6 @@ package com.rooms.ui.inAppNotifications
 
 import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -17,6 +16,7 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.notificaton.FollowRequestsResponse
 import com.rooms.network.data.notificaton.InAppNotificationItem
 import com.rooms.network.data.notificaton.InAppNotificationsResponse
@@ -33,8 +33,8 @@ import com.turnipstyle.UiUtil.getYesterdayTimestamp
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.platform.TurnipActivity
-import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.fragment_inapp_notifications.*
 import kotlinx.android.synthetic.main.fragment_inapp_notifications.pnPermissionHeader
@@ -86,16 +86,14 @@ class InAppNotificationsFragment : BaseNavFragment() {
     }
 
     private fun initView() {
-
         notifications_rv.layoutManager = LinearLayoutManager(requireContext())
-
         swipe_refresh.setOnRefreshListener { fetchNotifications() }
 
         adapter = InAppNotificationsAdapter(requireContext(), mutableListOf(),
             object : OnNotificationClickListener {
                 override fun openProfile(id: String, anonymous: Boolean?) {
                     if (anonymous != true) {
-                        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to id))
+                        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to id, "referrerPageType" to pageType,"referrerZapId" to ""))
                     }
                 }
 
@@ -110,12 +108,30 @@ class InAppNotificationsFragment : BaseNavFragment() {
                     sharedViewModel.followClub(id, true, requireContext())
                 }
 
-                override fun confirmFollowRequest(profileId: String) {
+                override fun confirmFollowRequest(
+                    profileId: String,
+                    profileName: String,
+                    myFollowState: String,
+                    profileFollowState: String
+                ) {
                     sharedViewModel.followAction(profileId, true)
+                    ZapEventTrackerHelper(context).trackClickFollowAction(
+                        page_type = pageType,
+                        referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = profileId,
+                        viewing_profile_name = profileName, viewing_profile_follow_state = "following", my_profile_follow_state = myFollowState,
+                        isConfirm = true
+                    )
                 }
 
-                override fun deleteFollowRequest(profileId: String) {
+                override fun deleteFollowRequest(profileId: String, profileName : String, myFollowState : String, profileFollowState: String) {
                     sharedViewModel.followAction(profileId, false)
+
+                    ZapEventTrackerHelper(context).trackClickFollowAction(
+                        page_type = pageType,
+                        referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = profileId,
+                        viewing_profile_name = profileName, viewing_profile_follow_state = profileFollowState, my_profile_follow_state = myFollowState,
+                        isConfirm = false
+                    )
                 }
 
                 override fun launchFollowRequestPage() {
@@ -137,15 +153,15 @@ class InAppNotificationsFragment : BaseNavFragment() {
                             }
                         }).show(childFragmentManager,"UnFollowConfirmationBottomSheet")
                     } else {
+                        sharedViewModel.followClub(profileId,false,requireContext())
                         adapter?.onUnfollowConfirmed(profileId)
                     }
 
                 }
             })
 
-
         notifications_rv.adapter = adapter
-
+        shimmerLayout.startShimmer();
 
     }
 
@@ -176,7 +192,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
     private fun wireObservers() {
         viewModel.allNotifications.observe(viewLifecycleOwner) {
             if (it is Success<InAppNotificationsResponse>) {
-                swipe_refresh.isRefreshing = false
+//                swipe_refresh.isRefreshing = false
 
                 if (it.data.data.isEmpty()) {
                     empty_notifications.visibility = View.VISIBLE
@@ -190,7 +206,15 @@ class InAppNotificationsFragment : BaseNavFragment() {
                     populateNotifications(it.data.data)
                     //adapter!!.onListUpdated(it.data.data)
                 }
-            } else swipe_refresh.isRefreshing = it is Loading
+                shimmerLayout.visibility = View.GONE
+                shimmerLayout.stopShimmer();
+            } else {
+                if((adapter?.itemCount ?: 0) == 0) {
+                    shimmerLayout.visibility = View.VISIBLE
+                    shimmerLayout.startShimmer();
+                }
+//                swipe_refresh.isRefreshing = it is Loading
+            }
         }
 
         viewModel.allFollowRequest.observe(viewLifecycleOwner) {
@@ -201,8 +225,23 @@ class InAppNotificationsFragment : BaseNavFragment() {
 
         sharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
             when (it) {
-                is Success<Any> -> {
-                    fetchNotifications()
+                is Success<LiveEvent<FollowProfileResponse>> -> {
+                    it.data.getContentIfNotHandled()?.data?.let {
+                        adapter?.getFollowProfilesForID(it.followedProfileIds)?.forEach { profileInfo ->
+                            ZapEventTrackerHelper(context).trackFollowAPI(
+                                page_type = ZapContainerFragment.Companion.ZapFeedType.NOTIFICATIONS.feedType,
+                                referrer_page_type = "",
+                                referrer_zap_id = "",
+                                viewing_profile_id = profileInfo.profileId,
+                                viewing_profile_name = profileInfo.profileName,
+                                viewing_profile_follow_state = "requested",
+                                my_profile_follow_state = it.state,
+                                isFollow = it.state == "following" || it.state == "requested",
+                                analytics = it.analytics
+                            )
+                        }
+                        fetchNotifications()
+                    }
                 }
             }
         }
@@ -423,12 +462,13 @@ class InAppNotificationsFragment : BaseNavFragment() {
                 super.onRequestPermissionsResult(requestCode, permissions, grantResults)
             }
         }
-
     }
+
+    val pageType = ZapContainerFragment.Companion.ZapFeedType.NOTIFICATIONS.feedType
 
     private fun logFeedViewEvent() {
         pageViewTimeStamp = System.currentTimeMillis()
-        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType =  ZapContainerFragment.Companion.ZapFeedType.NOTIFICATIONS.feedType)
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType =  pageType)
     }
 
     val TAG = "InAppNotifications"

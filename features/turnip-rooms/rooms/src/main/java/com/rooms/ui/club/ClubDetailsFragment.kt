@@ -2,7 +2,6 @@ package com.rooms.ui.club
 
 import android.content.Intent
 import android.graphics.drawable.ColorDrawable
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -25,10 +24,10 @@ import androidx.viewpager2.widget.ViewPager2
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
-import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.clubsettings.NotificationType
 import com.rooms.network.data.pusher.RoomPusherEvent
@@ -86,6 +85,9 @@ import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.empty_club_view_with_button.*
 import kotlinx.android.synthetic.main.fragment_club_details.*
+import kotlinx.android.synthetic.main.fragment_club_details.shimmerLayout
+import kotlinx.android.synthetic.main.fragment_club_details.text_title
+import kotlinx.android.synthetic.main.fragment_zap.*
 import java.time.Instant
 import java.time.ZoneId
 import java.util.*
@@ -137,19 +139,21 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         super.onViewCreated(view, savedInstanceState)
         wireObservers()
         initListeners()
+
         iv_club_cover.initialize(this)
 //        if (ShowFeatureCoachmark.showNewFeatureCoachmark(FEATURE_NAME.COACHMARK_PROFILE_CLUB_SETTINGS)) {
 //            val sourceString =
 //                "${getString(R.string.most_selected_club)}<b>${getString(R.string.tap_to_switch_club)}</b>"
 //            showSimpleTextCoachmark(Html.fromHtml(sourceString), null, setting)
 //        }
+        scheduleFetchClubDetails()
+        setupFragments()
         activity?.actionBar?.setBackgroundDrawable(ColorDrawable(resources.getColor(R.color.turnipGreyDarkest)))
 
     }
 
     override fun onStart() {
         super.onStart()
-        scheduleFetchClubDetails()
         if (linkYoutubeInitiated) {
             linkingProgressBar.visibility = View.VISIBLE
             Handler(Looper.getMainLooper()).postDelayed({
@@ -286,6 +290,15 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private fun onFollowConfirmed() {
         clubDetails?.let {
             var follow = false
+
+
+            ZapEventTrackerHelper(context).trackClickFollow(
+                page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
+                referrer_page_type =  args.referrerPageType, referrer_zap_id = args.referrerZapId, viewing_profile_id = it._id,
+                viewing_profile_name = it.name, viewing_profile_follow_state = it.profileFollowState, my_profile_follow_state = it.myFollowState,
+                isFollow = it.myFollowState == FollowState.NOT_FOLLOWING.state
+            )
+
             if (it.private) {
                 if (it.myFollowState == FollowState.FOLLOWING.state || it.myFollowState == FollowState.REQUESTED.state) {
                     clubDetails!!.myFollowState = FollowState.NOT_FOLLOWING.state
@@ -441,8 +454,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                         if (deletedClub) {
                             onDeleteClubSuccess()
                         }
+
                     }
                     is Loading -> {
+
                         Log.d(RoomSettingsFragment.TAG, "club delete Loading ")
                     }
                     is Failed -> {
@@ -473,7 +488,16 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
         sharedViewModel.followClubResponse.observe(viewLifecycleOwner) {
             when (it) {
-                is Success<Any> -> {
+                is Success<LiveEvent<FollowProfileResponse>> -> {
+                    it.data.getContentIfNotHandled()?.data?.let {
+                        ZapEventTrackerHelper(context).trackFollowAPI(
+                            page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
+                            referrer_page_type =  args.referrerPageType, referrer_zap_id = args.referrerZapId, viewing_profile_id = clubDetails?._id ?: "",
+                            viewing_profile_name = clubDetails?.name ?: "", viewing_profile_follow_state = clubDetails?.profileFollowState ?: "", my_profile_follow_state = it.state,
+                            isFollow = it.state == "following" || it.state == "requested",
+                            analytics = it.analytics
+                        )
+                    }
                     updateFollowButtonState()
                 }
             }
@@ -557,25 +581,20 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             when (state) {
                 is Success<LiveEvent<ClubDetailsResponse>> -> {
                     clubDetails = state.data.getContentIfNotHandled()?.data
-                    initClubDetailsView()
-                    updatedRoomList = clubDetails?.rooms as MutableList<Room>?
-                    trackOpebClubEvent()
-                    checkYoutubeLinking()
-                    loading_view.visibility = View.GONE
-
                     clubDetails?.let {
-//                    if (it.owner.not()) {
-//                        showOnboardingCoachmark()
-//                    }
+                        initClubDetailsView()
+                        updatedRoomList = clubDetails?.rooms as MutableList<Room>?
+                        trackOpebClubEvent()
+                        checkYoutubeLinking()
                         updateNotificationIconVisibility(it)
                         if (it._id == AuthPrefsUtil.getPrimaryClubId()) {
                             AuthPrefsUtil.updateClubInfo(it.name, it.thumbnailUrl, it.clubToken)
                         }
                     }
-
+                    stopLoadingEffectWithShimmer()
                 }
                 is Loading -> {
-                    loading_view.visibility = View.VISIBLE
+                    showLoadingEffectWithShimmer()
                 }
                 is Failed -> {
                     empty_room_list_ghost_view.visibility = View.VISIBLE
@@ -586,16 +605,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private fun initClubDetailsView() {
 
         clubDetails?.let {
-
-            setupFragments()
             showClubHeaders()
-            if (AudioRoomCommonUtils.hasCreateRoomPermissions(it.permissions)) {
-                addNewRoomToClub.visibility = View.VISIBLE
-                empty_ghost_view_cta.visibility = View.VISIBLE
-            } else {
-                addNewRoomToClub.visibility = View.GONE
-                empty_ghost_view_cta.visibility = View.GONE
-            }
+            showSelectedFragmentView(0)
             Glide.with(requireContext()).load(it.thumbnailUrl)
                 .transform(CircleCrop())
                 .into(clubImage as ImageView)
@@ -611,7 +622,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 greduation_info_iv.visibility = View.VISIBLE
                 greduation_info_tv.text = it
             }
-            if(birthdate!=null){
+            if (birthdate != null) {
                 birthday_info_iv.visibility = View.VISIBLE
                 birthday_info_tv.text = "" + birthdate?.first + " " + birthdate?.second
             }
@@ -677,6 +688,14 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 setBoldTextToTextView(it.name, getString(R.string.wants_to_follow_you), text_title)
 
                 delete_icon.setOnClickListener { view ->
+
+                    ZapEventTrackerHelper(context).trackClickFollowAction(
+                        page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
+                        referrer_page_type =  args.referrerPageType, referrer_zap_id = args.referrerZapId, viewing_profile_id = it._id,
+                        viewing_profile_name = it.name, viewing_profile_follow_state = it.profileFollowState, my_profile_follow_state = it.myFollowState,
+                        isConfirm = false
+                    )
+
                     sharedViewModel.followAction(it._id, false)
                     clubDetails!!.profileFollowState = FollowState.NOT_FOLLOWING.state
                     follow_request_container.visibility = View.GONE
@@ -684,6 +703,14 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 }
 
                 confirm_button.setOnClickListener { view ->
+
+                    ZapEventTrackerHelper(context).trackClickFollowAction(
+                        page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
+                        referrer_page_type =  args.referrerPageType, referrer_zap_id = args.referrerZapId, viewing_profile_id = it._id,
+                        viewing_profile_name = it.name, viewing_profile_follow_state = it.profileFollowState, my_profile_follow_state = it.myFollowState,
+                        isConfirm = true
+                    )
+
                     sharedViewModel.followAction(it._id, true)
                     clubDetails!!.profileFollowState = FollowState.FOLLOWING.state
                     follow_request_container.visibility = View.GONE
@@ -754,21 +781,21 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             roomsListTitle.visibility = View.VISIBLE
         }
 
-        if (clubDetails?.about?.banners?.isNotEmpty() == true) {
-            clubDetailsFragmentList.add(SneakPeakFragment.newInstance())
-            sneakPeakTitle.text = clubDetails?.about?.title
-            sneakPeakTitle.visibility = View.VISIBLE
-        } else {
+//        if (clubDetails?.about?.banners?.isNotEmpty() == true) {
+//            clubDetailsFragmentList.add(SneakPeakFragment.newInstance())
+//            sneakPeakTitle.text = clubDetails?.about?.title
+//            sneakPeakTitle.visibility = View.VISIBLE
+//        } else {
             sneakPeakTitle.visibility = View.GONE
-        }
-
-        if (clubDetails?.leaderBoard?.boards?.isNotEmpty() == true) {
-            clubDetailsFragmentList.add(LeaderboardFragment.newInstance())
-            leaderboardTitle.visibility = View.VISIBLE
-            leaderboardTitle.text = clubDetails?.leaderBoard?.title
-        } else {
+//        }
+//
+//        if (clubDetails?.leaderBoard?.boards?.isNotEmpty() == true) {
+//            clubDetailsFragmentList.add(LeaderboardFragment.newInstance())
+//            leaderboardTitle.visibility = View.VISIBLE
+//            leaderboardTitle.text = clubDetails?.leaderBoard?.title
+//        } else {
             leaderboardTitle.visibility = View.GONE
-        }
+//        }
         val adapter = ContainerFragmentPagerAdapter(this, clubDetailsFragmentList)
         clubViewPager.adapter = adapter
         clubViewPager.isUserInputEnabled = false
@@ -1055,13 +1082,35 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     override fun onPause() {
         super.onPause()
         pageViewTimeStamp?.let {
-            ZapEventTrackerHelper(requireContext()).trackPageViewDuration(
+            ZapEventTrackerHelper(requireContext()).trackProfileViewDuration(
                 eventName = Analytics.TRACK_VIEW_PROFILE_FEED,
                 startTime = pageViewTimeStamp,
-                null,
+                referrer_zap_id = args.referrerZapId,
+                referrer_page_type = args.referrerPageType,
+                analytics = clubDetails?.analytics,
                 whose_profile = args.clubId
             )
         }
+    }
+
+
+    private fun showLoadingEffectWithShimmer() {
+        shimmerLayout.visibility = View.VISIBLE
+        back_icon.visibility = View.GONE
+        share_room.visibility = View.GONE
+        setting.visibility = View.GONE
+        shimmerLayout.startShimmer()
+    }
+
+    private fun stopLoadingEffectWithShimmer() {
+//        Handler().postDelayed({
+            shimmerLayout.stopShimmer()
+            shimmerLayout.visibility = View.GONE
+            back_icon.visibility = View.VISIBLE
+            share_room.visibility = View.VISIBLE
+            setting.visibility = View.VISIBLE
+//        },200)
+
     }
 
     fun unfollowClub(id: String) {

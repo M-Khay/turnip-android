@@ -11,9 +11,10 @@
         bind:zapDetails="@{zapDetails}"/>
 
     <data>
+        <import type="java.util.List"/>
         <variable
             name="zapDetails"
-            type="com.rooms.network.data.zap.ZapDetails" />
+            type="List&lt;com.rooms.network.data.zap.ZapDetails>" />
     </data>
 
 </layout>

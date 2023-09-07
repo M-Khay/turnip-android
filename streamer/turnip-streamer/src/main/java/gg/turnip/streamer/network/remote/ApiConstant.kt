@@ -31,6 +31,7 @@ object ApiConstant {
 
     const val CUSTOM_RTMP = "/api/v1/streaming_accounts/custom_rtmp"
     const val LOGOUT = "/api/v1/users/logout"
+    const val DELETE_PROFILE = "/api/v1/clubs/profile/{profileId}"
 
     const val STREAM_STAT = "/api/v1/streams/{streamId}/stats"
     const val CLIENT_RTMP_UPDATE = "/api/v1/rtmp/update"

@@ -7,6 +7,7 @@ import androidx.annotation.Nullable
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import com.rooms.network.data.zap.BaseFeedObject
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.ui.zap.viewHolder.BaseViewHolder
 import com.rooms.ui.zap.viewHolder.ZapBaseViewHolder
@@ -15,9 +16,9 @@ import kotlinx.android.synthetic.main.fragment_zap.view.*
 class TPRecyclerView : RecyclerView {
     var initilized = false
 
-    private val zapList: MutableList<ZapDetails> = mutableListOf()
+    private val zapList: MutableList<BaseFeedObject> = mutableListOf()
 
-    fun setZapList(zapList: List<ZapDetails>) {
+    fun setZapList(zapList: MutableList<BaseFeedObject>) {
         this.zapList.clear()
         this.zapList.addAll(zapList)
     }

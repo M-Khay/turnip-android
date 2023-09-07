@@ -1007,8 +1007,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         if (findNavController().currentDestination?.id == roomsListFragment) {
             val action =
                 RoomsListFragmentDirections.actionRoomsListFragmentToClubDetailsFragment(
-                    id ?: ""
-                )
+                    id ?: "")
             findNavController().navigate(action)
         }
     }

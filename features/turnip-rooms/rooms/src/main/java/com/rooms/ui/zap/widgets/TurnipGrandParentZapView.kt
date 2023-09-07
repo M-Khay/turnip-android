@@ -44,9 +44,9 @@ class TurnipGrandParentZapView @JvmOverloads constructor(
     }
 
 
-    override fun drawZap(zapDetails: ZapDetails) {
-        val originalZapDetails = zapDetails
-        ClubCommonUtil.setZapDisplayName(zapDetails, context,binding.name);
+    override fun drawZap(zapDetails: List<ZapDetails>) {
+        val originalZapDetails = zapDetails.get(0)
+        ClubCommonUtil.setZapDisplayName(originalZapDetails, context,binding.name);
         binding.date.text = DateTimeUtil.formattedTimeToTimeAgo(originalZapDetails.timestamp)
 //        binding.date.text= DateTimeUtil.getFormattedDateAndTimeAsHoursAgo(originalZapDetails.updatedAt)
         Glide.with(context).load(originalZapDetails.userProfilePic)

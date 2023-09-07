@@ -30,18 +30,20 @@ import com.turnipstyle.UiUtil
 import com.turnipstyle.util.RandomUtils.clickWithDebounce
 import gg.turnip.auth.util.AuthPrefsUtil
 import java.io.File
+import kotlin.random.Random
 
 class TextBackgroundFragment : Fragment() {
 
-    lateinit var mBinding : FragmentTextBackgroundBinding
-    var selectedOverlay : Pair<CustomZapAsset, File>? = null
+    lateinit var mBinding: FragmentTextBackgroundBinding
+    var selectedOverlay: Pair<CustomZapAsset, File>? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        mBinding = DataBindingUtil.inflate(inflater, R.layout.fragment_text_background,container,false)
+        mBinding =
+            DataBindingUtil.inflate(inflater, R.layout.fragment_text_background, container, false)
         return mBinding.root
     }
 
@@ -65,15 +67,15 @@ class TextBackgroundFragment : Fragment() {
                 return false
             }
             prevState = action
-            when(action) {
+            when (action) {
                 MotionEvent.ACTION_DOWN -> {
                     (activity as MediaCreatorActivity).mBinding.fragmentViewPager
                         .isUserInputEnabled = false
                 }
-                    MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL -> {
-                        (activity as MediaCreatorActivity).mBinding.fragmentViewPager
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    (activity as MediaCreatorActivity).mBinding.fragmentViewPager
                         .isUserInputEnabled = true
-                    }
+                }
                 else -> {
 
                 }
@@ -95,7 +97,7 @@ class TextBackgroundFragment : Fragment() {
         if (zappingUser.isNullOrEmpty()) {
             UiUtil.setBoldTextToTextView(
                 "You",
-                context?.resources?.getString(R.string.user_zapping_with_emoji)?:"are zapping 💥",
+                context?.resources?.getString(R.string.user_zapping_with_emoji) ?: "are zapping 💥",
                 mBinding.zapActionVerb
             )
             mBinding.zapperProfileOthers.visibility = View.GONE
@@ -104,7 +106,7 @@ class TextBackgroundFragment : Fragment() {
         } else {
             UiUtil.setBoldTextToTextView(
                 "You",
-                context?.resources?.getString(R.string.user_zapping_without_emoji)?:"are zapping",
+                context?.resources?.getString(R.string.user_zapping_without_emoji) ?: "are zapping",
                 mBinding.zapActionVerb
             )
             mBinding.zapperProfileOthers.visibility = View.VISIBLE
@@ -138,9 +140,9 @@ class TextBackgroundFragment : Fragment() {
         ImglyConfigManager.overlays?.forEach { asset ->
             if (asset.textCover == true) {
                 files?.let { allFiles ->
-                        allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
-                            validOverlays.add(Pair(asset,file))
-                        }
+                    allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
+                        validOverlays.add(Pair(asset, file))
+                    }
                 }
             }
         }
@@ -151,14 +153,23 @@ class TextBackgroundFragment : Fragment() {
 
             mBinding.previewImageView.clickWithDebounce {
                 ImglyConfigManager.launchTextByDefault = true
-                (requireActivity() as MediaCreatorActivity).onOverlayForTextSelected(selectedOverlay,coverProperty = "text_based_cover", imageInput = "", overlaysToShow = validOverlays)
+                (requireActivity() as MediaCreatorActivity).onOverlayForTextSelected(
+                    selectedOverlay,
+                    coverProperty = "text_based_cover",
+                    imageInput = "",
+                    overlaysToShow = validOverlays
+                )
             }
         }
     }
 
     private fun populateOverlays(validOverlays: MutableList<Pair<CustomZapAsset, File>>) {
-        mBinding.textBgSelectionRv.layoutManager = LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL,false)
-        mBinding.textBgSelectionRv.adapter = TextBGSelectionAdapter(requireContext(),validOverlays,
+        val selectedItem = Random.nextInt(validOverlays.size)
+
+        mBinding.textBgSelectionRv.layoutManager =
+            LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false)
+        mBinding.textBgSelectionRv.adapter = TextBGSelectionAdapter(
+            requireContext(), validOverlays,
             object : OnItemClickListener<Pair<CustomZapAsset, File>> {
                 override fun onItemClick(
                     view: View?,
@@ -167,14 +178,18 @@ class TextBackgroundFragment : Fragment() {
                 ) {
                     onTextBackgroundSelected(data)
                 }
-            })
-        onTextBackgroundSelected(validOverlays[0])
+            }, selectedItem
+        )
+        if (validOverlays.size - selectedItem <= validOverlays.size - 4) {
+            mBinding.textBgSelectionRv.scrollToPosition(selectedItem - 2)
+        }
+        onTextBackgroundSelected(validOverlays[selectedItem])
     }
 
     private fun onTextBackgroundSelected(data: Pair<CustomZapAsset, File>) {
         selectedOverlay = data
         Glide.with(requireContext()).load(data.second)
-            .transform(RoundedCorners(UiUtil.dpToPx(16f,requireContext())))
+            .transform(RoundedCorners(UiUtil.dpToPx(16f, requireContext())))
             .into(mBinding.previewImageView)
     }
 }
@@ -182,32 +197,42 @@ class TextBackgroundFragment : Fragment() {
 class TextBGSelectionAdapter(
     val context: Context,
     val validOverlays: MutableList<Pair<CustomZapAsset, File>>,
-    val onItemClickListener: OnItemClickListener<Pair<CustomZapAsset, File>>
+    val onItemClickListener: OnItemClickListener<Pair<CustomZapAsset, File>>,
+    var selectedItem: Int
 ) : RecyclerView.Adapter<TextButtonViewHolder>() {
 
-    var selectedItem = 0
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TextButtonViewHolder {
-        return TextButtonViewHolder(LayoutInflater.from(parent.context).inflate(R.layout.item_text_bg_selection,parent,false),::markSelected)
+        return TextButtonViewHolder(
+            LayoutInflater.from(parent.context)
+                .inflate(R.layout.item_text_bg_selection, parent, false), ::markSelected
+        )
     }
 
     override fun getItemCount(): Int {
         return validOverlays.size
     }
 
-    fun markSelected(item : Int) {
+    fun markSelected(item: Int) {
         notifyItemChanged(selectedItem)
         selectedItem = item
         notifyItemChanged(selectedItem)
     }
 
     override fun onBindViewHolder(holder: TextButtonViewHolder, position: Int) {
-        holder.onBind(context,validOverlays[position],onItemClickListener,position,selectedItem == position)
+        holder.onBind(
+            context,
+            validOverlays[position],
+            onItemClickListener,
+            position,
+            selectedItem == position
+        )
     }
 
 }
 
-class TextButtonViewHolder(val view: View, val onSelected: (Int) -> Unit) : RecyclerView.ViewHolder(view) {
+class TextButtonViewHolder(val view: View, val onSelected: (Int) -> Unit) :
+    RecyclerView.ViewHolder(view) {
 
     fun onBind(
         context: Context,
@@ -216,6 +241,7 @@ class TextButtonViewHolder(val view: View, val onSelected: (Int) -> Unit) : Recy
         position: Int,
         isSelected: Boolean
     ) {
+
         val iv = view.findViewById<ImageView>(R.id.image)
         Glide.with(context)
             .load(asset.second)
@@ -224,9 +250,11 @@ class TextButtonViewHolder(val view: View, val onSelected: (Int) -> Unit) : Recy
 
         view.setOnClickListener {
             onSelected(position)
-            onItemClickListener.onItemClick(it,position,asset)
+            onItemClickListener.onItemClick(it, position, asset)
         }
-        view.findViewById<ImageView>(R.id.highlighter).visibility = if (isSelected) View.VISIBLE else View.GONE
+
+        view.findViewById<ImageView>(R.id.highlighter).visibility =
+            if (isSelected) View.VISIBLE else View.GONE
 
     }
 

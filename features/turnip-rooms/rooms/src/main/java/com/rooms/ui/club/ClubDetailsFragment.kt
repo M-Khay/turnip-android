@@ -605,15 +605,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private fun initClubDetailsView() {
 
         clubDetails?.let {
-
             showClubHeaders()
-            if (AudioRoomCommonUtils.hasCreateRoomPermissions(it.permissions)) {
-                addNewRoomToClub.visibility = View.VISIBLE
-                empty_ghost_view_cta.visibility = View.VISIBLE
-            } else {
-                addNewRoomToClub.visibility = View.GONE
-                empty_ghost_view_cta.visibility = View.GONE
-            }
+            showSelectedFragmentView(0)
             Glide.with(requireContext()).load(it.thumbnailUrl)
                 .transform(CircleCrop())
                 .into(clubImage as ImageView)

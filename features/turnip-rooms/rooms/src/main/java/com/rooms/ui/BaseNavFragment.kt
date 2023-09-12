@@ -2,19 +2,18 @@ package com.rooms.ui
 
 import android.os.Bundle
 import android.text.Spanned
+import android.util.Log
 import android.view.View
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.fragment.findNavController
 import com.example.rooms_ui.R
-import com.rooms.network.data.zap.ZapDetails
 import com.rooms.ui.coachmark.SimpleTextCoachmark
 import com.rooms.util.AudioRoomCommonUtils
-import com.rooms.util.Coachmark
 import com.skydoves.balloon.balloon
-import gg.turnip.analytics.AnalyticsApiImpl
-import org.json.JSONObject
+import java.lang.NullPointerException
 
 
 open class BaseNavFragment : Fragment() {
@@ -33,9 +32,13 @@ open class BaseNavFragment : Fragment() {
     }
 
     protected fun onBackPressed() {
-        if (!findNavController().popBackStack()) {
-            // Call finish() on your Activity
-            requireActivity().finish()
+        try {
+            if (!findNavController().popBackStack()) {
+                // Call finish() on your Activity
+                requireActivity().finish()
+            }
+        } catch (e : Exception) {
+            Log.e("BaseNavFragment", "onBackPressed: ", )
         }
     }
 

@@ -3,8 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/turnipGreyNewDarkest"
-    >
+    android:background="@color/turnipGreyNewDarkest">
 
     <include
         android:id="@+id/close_button"
@@ -21,22 +20,22 @@
 
     <TextView
         android:id="@+id/heading"
+        style="@style/RubikSemiBold16spWhite"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginTop="@dimen/twenty_four_dp"
-        app:layout_constraintTop_toBottomOf="@id/close_button"
-        style="@style/RubikSemiBold16spWhite"
-        android:text="@string/add_your_university_text" />
+        android:text="@string/add_your_university_text"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/close_button" />
 
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/institution_search_box"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/twenty_four_dp"
         android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginTop="@dimen/twenty_four_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:background="@drawable/background_rounded_corners_gray_darkest_20dp"
         android:paddingStart="@dimen/twelve_dp"
@@ -82,7 +81,7 @@
         android:layout_width="match_parent"
         android:layout_height="350dp"
         android:layout_gravity="center"
-        android:visibility="visible"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -92,19 +91,47 @@
         android:id="@+id/cancelSearch"
         style="@style/Rubik16spWhiteNormal"
         android:layout_width="wrap_content"
-        android:layout_marginEnd="@dimen/sixteen_dp"
         android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/sixteen_dp"
         android:text="@string/cancel"
         app:layout_constraintBottom_toBottomOf="@id/institution_search_box"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@id/institution_search_box" />
 
+    <ImageView
+        android:id="@+id/emptySearchIV"
+        android:layout_width="96dp"
+        android:layout_height="96dp"
+        android:layout_marginTop="@dimen/fifty_six_dp"
+        android:layout_marginBottom="@dimen/sixteen_dp"
+        android:src="@drawable/background_empty_college_search_view"
+        app:layout_constraintBottom_toTopOf="@id/emptySearchTV"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/institution_search_box" />
+
+    <TextView
+        android:id="@+id/emptySearchTV"
+        style="@style/RubikSemiBold16spWhite"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/fifty_two_dp"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:layout_marginEnd="@dimen/fifty_two_dp"
+        android:layout_marginBottom="@dimen/eighty_eight_dp"
+        android:gravity="center"
+        android:text="@string/find_collete_text"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rv_institution_list"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:layout_constrainedHeight="true"
         android:layout_marginTop="@dimen/twenty_four_dp"
+        app:layout_constrainedHeight="true"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toBottomOf="@id/institution_search_box" />
 

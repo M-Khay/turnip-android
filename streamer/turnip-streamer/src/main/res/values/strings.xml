@@ -143,6 +143,11 @@
     <string name="logout">Logout</string>
     <string name="delete_account"><u>Delete Account</u></string>
     <string name="delete_text">Delete</string>
+    <string name="explore_now">Explore now</string>
+    <string name="explore_widget_title">Dive into topics you like</string>
+    <string name="friends_feed_footer_title">Time to make new friends</string>
+    <string name="friends_feed_footer_sub_title">Explore more interesting content from people around the world!</string>
+    <string name="explore_widget_sub_title">Talk to people with shared interests and make new friends!</string>
     <string name="delete_account_title">Are you sure you want to delete your account?</string>
     <string name="delete_account_point1">This will delete all the account related activity, and any content published on the Turnip app</string>
     <string name="delete_account_point2">You can recover your account within 30 days of deleting, after which it will be deleted permanently</string>

@@ -36,6 +36,7 @@ class ZapListAdapter(
     private var removeRecommendationClickListener: OnItemClickListener<Profile>? = null
     private var onRecommendedUserProfileClickListener: OnItemClickListener<Profile>? = null
     private var onSeeAllRecommendedProfileClickListener: OnItemClickListener<Any>? = null
+    private var onViewExploreClickListener: OnItemClickListener<Any>? = null
     private var recommendLessClickListener: OnItemClickListener<ZapDetails>? = null
     private var undoRecommendLessClickListener: OnItemClickListener<ZapDetails>? = null
 
@@ -204,6 +205,10 @@ class ZapListAdapter(
                 if (onSeeAllRecommendedProfileClickListener != null && identifier == ZapViewClickableIdentifiers.VIEW_ALL_RECOMMENDED_ITEM.name) {
                     val item = getItem(zapPosition)
                     onSeeAllRecommendedProfileClickListener?.onItemClick(view, zapPosition, item)
+                }
+                if (onViewExploreClickListener != null && identifier == ZapViewClickableIdentifiers.VIEW_EXPLORE_FEED.name) {
+                    val item = getItem(zapPosition)
+                    onViewExploreClickListener?.onItemClick(view, zapPosition, item)
                 }
             }
         }
@@ -416,7 +421,7 @@ class ZapListAdapter(
         if (isPresent == null && this.zapList.size > 0 && profileList.isNotEmpty() && feedType == ZapContainerFragment.Companion.ZapFeedType.HOME.feedType) {
             val recommendedProfileList = RecommendedProfileList()
             recommendedProfileList.profileList = profileList
-            recommendedProfileList._id = ""
+            recommendedProfileList._id = System.currentTimeMillis().toString()
             recommendedProfileList.type = ZapType.SUGGESTED_PROFILE.type
             indexes?.forEach { index ->
                 // just a check if in case total size of list is 4 but RemoteConfig
@@ -428,6 +433,46 @@ class ZapListAdapter(
             }
             return true
         }
+        return false
+    }
+
+    fun addExploreWidgetOnZapList(index: Int?): Boolean {
+
+        index?.let {
+            val isPresent = this.zapList.findLast { it.type == ZapType.EXPLORE_WIDGET.type }
+            // only add recommended profile list to the Zap list if,
+            // it's not already present and feedType is friends
+            if (isPresent == null && this.zapList.size > 0 && feedType == ZapContainerFragment.Companion.ZapFeedType.HOME.feedType) {
+                val exploreWidgetObject = ExploreWidgetObject()
+                exploreWidgetObject._id = System.currentTimeMillis().toString()
+                exploreWidgetObject.type = ZapType.EXPLORE_WIDGET.type
+                if (this.zapList.size > index - 1) {
+                    this.zapList.add(index - 1, exploreWidgetObject)
+                    notifyItemInserted(index)
+                }
+                return true
+
+            }
+        }
+
+        return false
+    }
+
+    fun addFooterItemOnZapList(): Boolean {
+        val isPresent = this.zapList.findLast { it.type == ZapType.FRIENDS_FEED_FOOTER.type }
+        // only add recommended profile list to the Zap list if,
+        // it's not already present and feedType is friends
+        if (isPresent == null && this.zapList.size > 0 && feedType == ZapContainerFragment.Companion.ZapFeedType.HOME.feedType) {
+            val exploreWidgetObject = ExploreWidgetObject()
+            exploreWidgetObject._id = System.currentTimeMillis().toString()
+            exploreWidgetObject.type = ZapType.FRIENDS_FEED_FOOTER.type
+//                if (this.zapList.size > index ) {
+            this.zapList.add(zapList.size, exploreWidgetObject)
+            notifyItemInserted(zapList.size)
+//                }
+            return true
+        }
+
         return false
     }
 
@@ -603,6 +648,10 @@ class ZapListAdapter(
 
     fun setOnSeeAllRecommendedProfileClickListener(onSeeAllRecommendedProfileClickListener: OnItemClickListener<Any>) {
         this.onSeeAllRecommendedProfileClickListener = onSeeAllRecommendedProfileClickListener
+    }
+
+    fun setOnViewExploreClickListener(onViewExploreClickListener: OnItemClickListener<Any>) {
+        this.onViewExploreClickListener = onViewExploreClickListener
     }
 
     fun setOnZapReactionCountzClickListener(zapReactionCountClickListener: OnZapReactionClickListener<ZapDetails>) {

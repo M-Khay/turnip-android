@@ -1,7 +1,6 @@
 package com.rooms.ui.zap.home
 
 import android.app.Application
-import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -9,22 +8,25 @@ import com.example.tunrip_mqtt.TurnipMqttAPI
 import com.example.tunrip_mqtt.data.NewZapInfo
 import com.google.gson.Gson
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
-import com.rooms.network.data.clubdetail.FollowState
-import com.rooms.network.data.zap.Profile
-import com.rooms.network.data.zap.RecommendedProfileListResponse
 import com.rooms.network.data.zap.ZapListForHome
 import com.rooms.network.data.zap.feed.RecommendedProfileIndexes
 import com.rooms.network.remote.ApiClient
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
+import com.rooms.util.EXPLORE_WIDGET_FEED_INDEX
+import com.rooms.util.EXPLORE_WIDGET_IMPRESSION_COUNT
 import com.rooms.util.RECOMMENDED_PROFILE_FEED_INDEXES
 import com.rooms.util.RoomRemoteConfigHelper
 import gg.turnip.auth.util.AuthPrefsUtil
-import gg.turnip.crash_reporting.TurnipCrashReportingApi
+import gg.turnip.auth.util.Constants.EXPLORE_FEED_VISIT_COUNT
+import gg.turnip.auth.util.Prefs
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken
 import org.eclipse.paho.client.mqttv3.MqttCallback
@@ -55,6 +57,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
 
     private var fetchedZapListSize: Int = 0
     private var recommendationProfileListIndex: List<Int>? = null
+    private var exploreWidgetFeedIndex: Int? = null
     private var fetchedZapToken: String? = null
     private var fetchedZapFeedId: String? = null
 
@@ -129,11 +132,34 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
 
     }
 
-    fun setRecommendationProfileListIndexes(){
-        val indexes =  RoomRemoteConfigHelper.getString(RECOMMENDED_PROFILE_FEED_INDEXES)
-       val recommendedProfileIndexes =  Gson().fromJson(indexes,RecommendedProfileIndexes::class.java)
+    fun shouldAddGotoExploreWidgetOnFriendsFeed(): Boolean {
+        val currentCount = Prefs.getInt(EXPLORE_FEED_VISIT_COUNT, 0)
+        val thresholdCount = RoomRemoteConfigHelper.getLong(EXPLORE_WIDGET_IMPRESSION_COUNT)?.toInt()?:0
+        if (currentCount >= thresholdCount) {
+            return false
+        }
+        return true
+    }
+
+    fun addExploreFeedVisitCount() {
+        val currentCount = Prefs.getInt(EXPLORE_FEED_VISIT_COUNT, 0)
+        val newCount= currentCount+1
+        Prefs.putInt(EXPLORE_FEED_VISIT_COUNT, newCount)
+
+    }
+
+    fun setRecommendationProfileListIndexes() {
+        val indexes = RoomRemoteConfigHelper.getString(RECOMMENDED_PROFILE_FEED_INDEXES)
+        val recommendedProfileIndexes =
+            Gson().fromJson(indexes, RecommendedProfileIndexes::class.java)
         this.recommendationProfileListIndex = recommendedProfileIndexes.positions
     }
+
+    fun setExploreWidgetFeedIndex() {
+        val index = RoomRemoteConfigHelper.getLong(EXPLORE_WIDGET_FEED_INDEX)
+        this.exploreWidgetFeedIndex = index?.toInt()
+    }
+
 
     fun joinInvitedClub(inviteCode: String) {
         scope.launch(ApiConstant.context) {
@@ -149,6 +175,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
     fun getLastFetchedZapListSize() = fetchedZapListSize
     fun getLastFetchedZapToken() = fetchedZapToken
     fun getRecommendationProfileListIndex() = recommendationProfileListIndex
+    fun getExploreWidgetFeedIndex() = exploreWidgetFeedIndex
 
     fun deleteZap(zapId: String) {
         scope.launch {

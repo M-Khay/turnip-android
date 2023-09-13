@@ -31,6 +31,8 @@ import org.eclipse.paho.client.mqttv3.MqttCallback
 import org.eclipse.paho.client.mqttv3.MqttMessage
 import kotlin.coroutines.CoroutineContext
 
+private const val ZAP_FEED_PAGE_SIZE = 10
+
 class HomeAllZapListViewModel(private val context: Application) : AndroidViewModel(context) {
 
     private val repository = ApiClient(context)
@@ -68,7 +70,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
             ZapFeedType.HOME -> {
                 scope.launch {
                     StatefulResponseHandlerWithLiveEvent(_allZapList) {
-                        repository.getAllZapsForHome(10, "")
+                        repository.getAllZapsForHome(ZAP_FEED_PAGE_SIZE, "")
                     }.handleResponse(
                         context
                     )
@@ -77,7 +79,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
             ZapFeedType.EXPLORE -> {
                 scope.launch {
                     StatefulResponseHandlerWithLiveEvent(_allZapList) {
-                        repository.getAllZapsForExplore(10, "", "")
+                        repository.getAllZapsForExplore(ZAP_FEED_PAGE_SIZE, "", "")
                     }.handleResponse(
                         context
                     )
@@ -94,7 +96,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
             ZapFeedType.HOME -> {
                 scope.launch {
                     StatefulResponseHandlerWithLiveEvent(_nextPageZapList) {
-                        repository.getAllZapsForHome(10, fetchedZapToken ?: "")
+                        repository.getAllZapsForHome(ZAP_FEED_PAGE_SIZE, fetchedZapToken ?: "")
                     }.handleResponse(
                         context
                     )
@@ -104,7 +106,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
                 scope.launch {
                     StatefulResponseHandlerWithLiveEvent(_nextPageZapList) {
                         repository.getAllZapsForExplore(
-                            10,
+                            ZAP_FEED_PAGE_SIZE,
                             fetchedZapFeedId ?: "",
                             fetchedZapToken ?: ""
                         )

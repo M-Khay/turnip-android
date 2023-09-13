@@ -48,6 +48,7 @@ class ZapListAdapter(
             inflater, parent, ZapType.from(viewType), reactionList, feedType
         )
         val views = viewHolderOriginal.clickableViewMap
+
         if (viewHolderOriginal is TurnipZapBackViewHolder) {
 
             // apply zapBackClick listener on ViewPager items
@@ -244,7 +245,6 @@ class ZapListAdapter(
                         ) as RecommendedProfileList
                     )
                 }
-
             }
         } else {
             if (holderOriginal !is ZapHeaderViewHolder && holderOriginal is ZapBaseViewHolder) {
@@ -660,18 +660,19 @@ class ZapListAdapter(
                         it.zaps.forEach { z ->
                             z.keyZap = z._id == id
                         }
+                        //logKeyZapChanged(yPosition,(zapList[yPosition] as ZapFeedChainItem).zaps.indexOfFirst { it._id == id })
                     } else {
                         val index = it.zaps.indexOfFirst {  zapDetails ->  zapDetails._id == id  && zapDetails.keyZap == true}
                         if (index > -1 ) {
                             it.zaps[index].keyZap = false
                             var isKeyZapFound = false
-                            for (x in index..(it.zaps.size -1)) {
+                            for (x in (index + 1)..(it.zaps.size -1)) {
                                 if (it.zaps[x].keyZappable == true) {
                                     it.zaps[x].keyZap = true
                                     isKeyZapFound = true
                                     //todo
                                     removeDuplicateForId(it.zaps[x]._id,i)
-                                    break;
+                                    break
                                 }
                             }
                             if (isKeyZapFound.not()) {
@@ -688,6 +689,10 @@ class ZapListAdapter(
         } catch (e: Exception) {
             Log.e(TAG, "removeDuplicateForId: ", e)
         }
+    }
+
+    private fun logKeyZapChanged(yPosition: Int, indexOfFirst: Int) {
+        Log.d(TAG, "logKeyZapChanged: position : $yPosition index : $indexOfFirst")
     }
 
     fun findProfilesForId(followedProfileIds: List<String>): MutableList<Profile> {

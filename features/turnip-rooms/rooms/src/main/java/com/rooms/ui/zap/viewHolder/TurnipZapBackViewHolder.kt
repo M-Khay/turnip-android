@@ -134,8 +134,8 @@ class TurnipZapBackViewHolder(
 
                     zapBackDetails?.get(position)?.let {
 
-                        if (isVisible(rootView)) {
-                            pageChangeClickListener?.onZapFocusChanged(positionInView,position,it,rootView.pagerAdapter!!.count)
+                        if (isVisible(rootView) && positionInView != null) {
+                            pageChangeClickListener?.onZapFocusChanged(positionInView,position,it,rootView.pagerAdapter?.count ?: 1)
                         }
                         rootView.updateActionCTA(zapBackDetails!!,rootView.context)
                     }
@@ -242,7 +242,7 @@ class TurnipZapBackViewHolder(
 
 
     override fun updateReactionList(zapDetails: List<ZapDetails>) {
-        this.zapBackDetails = zapDetails
+        this.zapBackDetails = zapDetails;
         var finalPosition = lastSelectedItem
             emojiReactionListView?.setReactionList(
                 zapDetails[finalPosition]?.reactions,

@@ -242,7 +242,7 @@ class TurnipZapBackViewHolder(
 
 
     override fun updateReactionList(zapDetails: List<ZapDetails>) {
-        this.zapBackDetails = zapDetails
+        this.zapBackDetails = zapDetails;
         var finalPosition = lastSelectedItem
             emojiReactionListView?.setReactionList(
                 zapDetails[finalPosition]?.reactions,

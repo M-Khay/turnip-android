@@ -239,7 +239,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         }
         if (AuthPrefsUtil.isUserTokenPresent()) {
             bottomNavigationMenu.background =
-                resources.getDrawable(R.drawable.background_bottom_navigation_view)
+                resources.getDrawable(R.drawable.turnip_bottomnavigation_background)
         }
         overrideSelectedTabPosition?.let {
             overrideSelectedTabPosition = null

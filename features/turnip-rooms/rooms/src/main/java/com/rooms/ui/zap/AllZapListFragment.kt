@@ -42,7 +42,6 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
 import kotlinx.android.synthetic.main.fragment_zap.*
 import kotlinx.android.synthetic.main.fragment_zap.rvZaps
 import kotlinx.android.synthetic.main.fragment_zap.shimmerLayout
@@ -190,16 +189,26 @@ open class AllZapListFragment : BaseZapFragment() {
     var zapInFocus: ZapStateData? = null
 
     private fun onZapInFocusUpdated(
-        zap: ZapDetails,
+        zap: BaseFeedObject,
         xPosition: Int,
         yPosition: Int,
         chainLength: Int
     ) {
         if (zap._id != zapInFocus?.zap?._id) {
             zapInFocus?.let {
-                logZapViewEvent(it.zap, it.timestamp, it.yPosition, it.xPosition, it.chainLength)
+                when (it.zap) {
+                    is ExploreWidgetObject -> {
+                        logExploreWidgetViewEvent(it.yPosition)
+                    }
+                    is ZapDetails -> {
+                        logZapViewEvent(it.zap, it.timestamp, it.yPosition, it.xPosition, it.chainLength)
+                    }
+                    else -> {
+
+                    }
+                }
             }
-            zapInFocus = ZapStateData(zap, xPosition, yPosition, chainLength)
+            zapInFocus = ZapStateData(zap as ZapDetails, xPosition, yPosition, chainLength)
         }
     }
 
@@ -226,6 +235,11 @@ open class AllZapListFragment : BaseZapFragment() {
             chainLength
         )
     }
+
+    private fun logExploreWidgetViewEvent(currentPosition: Int) {
+        ZapEventTrackerHelper(context).trackViewWidget(ZapType.EXPLORE_REDIRECT.type,currentPosition,getFeedType().feedType)
+    }
+
 
     private val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
@@ -520,7 +534,16 @@ open class AllZapListFragment : BaseZapFragment() {
     override fun onStop() {
         super.onStop()
         zapInFocus?.let {
-            logZapViewEvent(it.zap, it.timestamp, it.yPosition, it.xPosition, it.chainLength)
+            when (it.zap) {
+                is ExploreWidgetObject -> {
+                    logExploreWidgetViewEvent(it.yPosition)
+                }
+                is ZapDetails -> {
+                    logZapViewEvent(it.zap, it.timestamp, it.yPosition, it.xPosition, it.chainLength)
+                }
+                else -> {
+                }
+            }
         }
         zapInFocus = null
     }

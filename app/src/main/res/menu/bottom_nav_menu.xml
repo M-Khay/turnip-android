@@ -16,7 +16,7 @@
         app:showAsAction="always"
         android:visible="false"
         android:icon="@drawable/bottom_navigation_zap_explore_icon_selector"
-        android:title="@string/explore_zap_text" />
+        android:title="@string/popular_zap_text" />
 
 
     <item
@@ -33,7 +33,7 @@
 
 
         android:icon="@drawable/bottom_navigation_room_icon_selector"
-        android:title="@string/run_clubs" />
+        android:title="@string/run_rooms" />
 
     <item
         android:id="@+id/navigation_streamer"

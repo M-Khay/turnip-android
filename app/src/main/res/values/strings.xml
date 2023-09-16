@@ -22,8 +22,10 @@
     <string name="welcome_text_point_1">Run community events inside Clubs and Rooms</string>
     <string name="welcome_text_point_2">Stream 1000+ games on Youtube, Facebook, &amp; Twitch</string>
     <string name="run_clubs">Clubs</string>
+    <string name="run_rooms">Rooms</string>
     <string name="zaps_text">Zaps</string>
     <string name="explore_zap_text">Explore</string>
+    <string name="popular_zap_text">Popular</string>
     <string name="notification_text">Notification</string>
     <string name="facebook_client_token">4e7dabb4811ccbbb6e6e7c7b0f1559c4</string>
     <!-- TODO: Remove or change this placeholder text -->

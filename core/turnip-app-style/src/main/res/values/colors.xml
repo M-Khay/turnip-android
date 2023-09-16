@@ -97,6 +97,7 @@
     <color name="turnip_danger">#E75656</color>
     <color name="turnipDarthVaderDark">#11151A</color>
     <color name="turnipDarthVaderDark_30">#3311151A</color>
+    <color name="turnipDarthVaderDark_90">#E611151A</color>
     <color name="turnipMainBlack">#11151A</color>
     <color name="turnipBlackBackgroundStroke">#000000</color>
 

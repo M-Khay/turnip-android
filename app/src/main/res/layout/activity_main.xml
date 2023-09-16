@@ -32,7 +32,7 @@
             android:paddingTop="4dp"
             app:itemRippleColor="@null"
             android:layout_gravity="bottom"
-            android:background="@drawable/background_bottom_navigation_view"
+            android:background="@drawable/turnip_bottomnavigation_background"
             app:itemTextAppearanceActive="@style/Space12spWhiteBold"
             app:itemTextAppearanceInactive="@style/SpaceRegular12spGreyMedium"
             app:itemTextColor="@drawable/bottom_navigation_view_text_selector"

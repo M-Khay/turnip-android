@@ -322,7 +322,7 @@ class TurnipParentZapView @JvmOverloads constructor(
     }
 
     fun showUndoRemovingRecommendZapView( zapDetails: ZapDetails) {
-        if(rootView is TurnipParentZapView) {
+//        if(rootView is TurnipParentZapView) {
             if (zapDetails.showUndoRemovingRecommendedZapView) {
                 binding.recommendLessZapContainer.visibility = View.VISIBLE
             } else {
@@ -330,7 +330,7 @@ class TurnipParentZapView @JvmOverloads constructor(
 
             }
 
-        }
+//        }
 
     }
 

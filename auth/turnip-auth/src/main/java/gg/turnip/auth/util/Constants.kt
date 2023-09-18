@@ -33,5 +33,6 @@ object Constants {
     const val HAVE_MARKED_BESTIE = "have_marked_bestie"
     const val SHOULD_SHOW_BIRTHDATE_PAGE = "should_show_birthdate_page"
     const val SHOULD_SHOW_ADD_INSTITUTE_PAGE = "should_show_add_institute_page"
+    const val EXPLORE_FEED_VISIT_COUNT = "explore_feed_widget_count"
 
 }

@@ -208,7 +208,7 @@ class TurnipZapbackZapView @JvmOverloads constructor(
             zapBackViewPager.adapter = it
             zapBackViewPager.currentItem = keyZapIndex
             zapBackViewPager.clipChildren = false
-            zapBackViewPager.offscreenPageLimit = it.count
+            zapBackViewPager.offscreenPageLimit = 2
         }
 
 

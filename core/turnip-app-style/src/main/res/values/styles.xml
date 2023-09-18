@@ -244,7 +244,7 @@
     <style name="BottomSheetDialog" parent="Theme.Design.Light.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/bottomSheetStyleWrapper</item>
         <item name="android:windowIsFloating">false</item>
-        <item name="android:windowSoftInputMode">adjustResize</item>
+        <item name="android:windowSoftInputMode">adjustResize|stateVisible</item>
     </style>
 
     <style name="BottomSheetDialogAdjustNothing" parent="BottomSheetDialog">
@@ -1551,6 +1551,14 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:textSize">@dimen/twenty_four_sp</item>
+        <item name="android:fontFamily">@font/sans_heavy</item>
+    </style>
+
+    <style name="SansHeavy20spTurnipWhite" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipWhite</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/twenty_sp</item>
         <item name="android:fontFamily">@font/sans_heavy</item>
     </style>
 

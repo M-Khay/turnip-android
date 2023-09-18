@@ -6,7 +6,11 @@ enum class ZapType(var type: String, var value: Int) {
     ZAPBACK("zapBack", 2),
     GRAND_PARENT("grand_parent", 3),
     HEADER("header",4),
-    SUGGESTED_PROFILE("suggested_profile",5);
+    SUGGESTED_PROFILE("suggested_profile",5),
+    EXPLORE_WIDGET("explore_widget",6),
+    FRIENDS_FEED_FOOTER("friends_feed_footer",7);
+
+
 
     companion object {
         fun from(type: String?): ZapType {

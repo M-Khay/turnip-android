@@ -468,6 +468,9 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                 logZapViewEvent(it.zap,it.timestamp, it.yPosition,it.xPosition,it.chainLength)
             }
             zapInFocus = ZapStateData(zap,xPosition,yPosition,chainLength)
+            if (rvZaps.isComputingLayout.not()) {
+                adapter?.removeDuplicateForId(zap._id, yPosition)
+            }
         }
     }
 

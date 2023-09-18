@@ -31,10 +31,10 @@ open class TurnipBaseSmartSticker(
     val stickerType: SmartStickerType
 ) : SmartSticker(context), MetadataProvider {
     override lateinit var stickerMetadataListener: StickerMetadataListener
-    private val fontSize = 17.0f
-    private val verticalMargin = 12.0f
-    private val leftMargin = 10.0f
-    private val rightMargin = 24.0f
+    private val fontSize = 6.0f
+    private val verticalMargin = 4.0f
+    private val leftMargin = 8.0f
+    private val rightMargin = 10.0f
     private val cornerRadius = 8.0f
     private val drawableSize = 24.0f
     private val drawablePadding = 4.0f
@@ -179,10 +179,10 @@ open class TurnipBaseSmartSticker(
         userName = remove_Emojis_For_Devices_API_24_Onwards(userName) ?: ""
         if (stickerType == SmartStickerType.TAGGING_STICKER) {
             canvas.drawText(
-                userName, 24f, 4f, textPaintWithUndelrine
+                userName, 10f, 1f, textPaintWithUndelrine
             )
             canvas.drawText(
-                "@", 8f, 4f, textPaint
+                "@", 4f, 1f, textPaint
             )
         } else {
             canvas.drawText(

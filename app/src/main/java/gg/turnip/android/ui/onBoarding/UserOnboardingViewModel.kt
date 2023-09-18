@@ -95,9 +95,9 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     private var _birthdate: Long = getAverageUserDate().time
     val birthdate: Long get() = _birthdate
 
-    private val _instituteListResponse: MutableLiveData<StatefulResult<InstitutionListResponse>> =
+    private val _instituteListResponse: MutableLiveData<StatefulResult<LiveEvent<InstitutionListResponse>>> =
         MutableLiveData()
-    val instituteListResponse: LiveData<StatefulResult<InstitutionListResponse>> get() = _instituteListResponse
+    val instituteListResponse: LiveData<StatefulResult<LiveEvent<InstitutionListResponse>>>  get() = _instituteListResponse
 
 
     fun requestOtp(generateOtpRequest: OtpRequest, context: Context) {
@@ -170,7 +170,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
 
     fun getInstituteList(context: Activity, searchText: String) {
         scope.launch(ApiConstant.context) {
-            StatefulResponseHandler(_instituteListResponse) {
+            StatefulResponseHandlerWithLiveEvent(_instituteListResponse) {
                 repository.getInstituteList(searchText)
             }.handleResponse(context)
         }

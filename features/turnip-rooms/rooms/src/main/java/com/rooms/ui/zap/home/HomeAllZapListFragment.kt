@@ -23,7 +23,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.bumptech.glide.Glide
@@ -75,13 +74,8 @@ import gg.turnip.streamer.utils.Constants.APP_ICON_URL
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.Prefs
-import kotlinx.android.synthetic.main.empty_zap_feed_view.*
-import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
-import kotlinx.android.synthetic.main.fragment_home_all_zap_back_list.*
-import kotlinx.android.synthetic.main.fragment_home_all_zap_back_list.exit
+import kotlinx.android.synthetic.main.empty_home_zap_feed_view.*
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.rvZaps
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.shimmerLayout
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
@@ -121,6 +115,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         subscribeToNewZapsMqtt()
+
     }
 
     private fun subscribeToNewZapsMqtt() {
@@ -133,6 +128,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     ): View? {
         if (rootView == null) {
             // Inflate the layout for this fragment
+
             rootView = inflater?.inflate(R.layout.fragment_home_all_zap_list, container, false)
         } else {
             // Do not inflate the layout again.
@@ -163,6 +159,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     private fun logFeedViewEvent() {
+        if (getFeedType() == ZapFeedType.EXPLORE) {
+            allZapListViewMode.addExploreFeedVisitCount()
+        }
         pageViewTimeStamp = System.currentTimeMillis()
         ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = getFeedType().feedType)
     }
@@ -171,6 +170,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         lifecycleScope.launch {
             if (adapter == null) {
                 allZapListViewMode.setRecommendationProfileListIndexes()
+                allZapListViewMode.setExploreWidgetFeedIndex()
                 val list = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
 
                 Log.d(TAG, "initAdapter: LIST $list")
@@ -198,6 +198,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 adapter?.setOnUserProfileClickListener(onRecommendedUserProfileClickListener)
                 adapter?.setOnSeeAllRecommendedProfileClickListener(
                     onSeeAllRecommendedProfileClickListener
+                )
+                adapter?.setOnViewExploreClickListener(
+                    setOnViewExploreClickListener
                 )
                 adapter?.setOnSeeAllRecommendedProfileClickListener(
                     onSeeAllRecommendedProfileClickListener
@@ -354,10 +357,33 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     private fun manageZapFeedView() {
+        stopLoadingEffectWithShimmer()
         if ((adapter?.itemCount ?: -1) <= 0) {
-            emptyZapsFeedView?.visibility = View.VISIBLE
+            showEmptyZapFeedView()
         } else {
-            emptyZapsFeedView?.visibility = View.GONE
+            hideEmptyZapFeedView()
+        }
+    }
+
+    private fun hideEmptyZapFeedView() {
+        when (getFeedType()) {
+            ZapFeedType.HOME -> {
+                emptyHomeZapsFeedView?.visibility = View.GONE
+            }
+            ZapFeedType.EXPLORE -> {
+                emptyExploreZapsFeedView?.visibility = View.GONE
+            }
+        }
+    }
+
+    private fun showEmptyZapFeedView() {
+        when (getFeedType()) {
+            ZapFeedType.HOME -> {
+                emptyHomeZapsFeedView?.visibility = View.VISIBLE
+            }
+            ZapFeedType.EXPLORE -> {
+                emptyExploreZapsFeedView?.visibility = View.VISIBLE
+            }
         }
     }
 
@@ -462,6 +488,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                         }
                     }
 
+                    if (isLastPage()) {
+                        adapter?.addFooterItemOnZapList()
+                    }
+
                     val viewHolder =
                         rvZaps.findViewHolderForAdapterPosition(firstVisibleItemPosition)
 
@@ -536,6 +566,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             chainLength
         )
     }
+
+
+
 
     private fun openClubDetails(id: String?, zapId: String) {
         findNavController().navigate(
@@ -620,6 +653,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                         zapList = it.zapChains
                         rvZaps.adapter = adapter
                         val zapListViewUpdated = adapter?.setFreshZapList(getZapsList())
+                        if (allZapListViewMode.shouldAddGotoExploreWidgetOnFriendsFeed()) {
+                            adapter?.addExploreWidgetOnZapList(allZapListViewMode.getExploreWidgetFeedIndex())
+                        }
                         //only do this if newly fetched zap list shown to user
                         if (zapListViewUpdated == true && it.zapChains != null) {
                             allZapListViewMode.setFetchedZapListMeta(
@@ -635,7 +671,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     //  rvZaps.smoothScrollBy(0, 2)
                 }
                     is Failed -> {
+                        rvZaps.visibility = View.GONE
                         zap_list_swipe_container.isRefreshing = false
+                        manageZapFeedView()
                     }
                     else -> {
                         zapInFocus?.let {
@@ -1059,6 +1097,12 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
             }
         }
+
+    private val setOnViewExploreClickListener = object : OnItemClickListener<Any> {
+        override fun onItemClick(view: View?, position: Int, data: Any) {
+            (requireActivity() as TurnipActivity).switchBottomNaviationTab(1)
+        }
+    }
 
 
         private val onTagClickListener = object : OnItemClickListener<TaggingStickerSprites> {

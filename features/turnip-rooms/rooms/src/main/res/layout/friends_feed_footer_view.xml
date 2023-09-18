@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/one_hundred_twenty_eight">
+
+        <ImageView
+            android:id="@+id/exploreWidgetIV"
+            android:layout_width="match_parent"
+            app:layout_constraintDimensionRatio="1:1.2"
+            android:layout_height="0dp"
+            android:src="@drawable/background_friends_feed_footer"
+            app:layout_constraintTop_toTopOf="parent"
+            />
+
+<!--        <TextView-->
+<!--            android:id="@+id/exploreWidgetTitle"-->
+<!--            android:layout_width="0dp"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            app:layout_constraintTop_toBottomOf="@+id/exploreWidgetIV"-->
+<!--            app:layout_constraintStart_toStartOf="parent"-->
+<!--            app:layout_constraintEnd_toEndOf="parent"-->
+<!--            android:gravity="center"-->
+<!--            android:layout_marginTop="@dimen/forty_two_dp"-->
+<!--            style="@style/SansHeavy20spTurnipWhite"-->
+<!--            android:text="@string/friends_feed_footer_title"-->
+<!--            />-->
+
+<!--        <TextView-->
+<!--            android:id="@+id/exploreWidgetSubTitle"-->
+<!--            android:layout_width="0dp"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            app:layout_constraintTop_toBottomOf="@+id/exploreWidgetTitle"-->
+<!--            app:layout_constraintStart_toStartOf="parent"-->
+<!--            app:layout_constraintEnd_toEndOf="parent"-->
+<!--            android:gravity="center"-->
+<!--            android:layout_marginTop="@dimen/four_dp"-->
+<!--            style="@style/Rubik14spWhiteNormal"-->
+<!--            android:text="@string/friends_feed_footer_sub_title"-->
+<!--            />-->
+<!--        <LinearLayout-->
+<!--            android:id="@+id/exploreWidgetCTA"-->
+<!--            android:layout_width="wrap_content"-->
+<!--            android:layout_height="@dimen/forty_dp"-->
+<!--            android:paddingTop="@dimen/ten_dp"-->
+<!--            android:paddingStart="@dimen/sixteen_dp"-->
+<!--            android:paddingEnd="@dimen/sixteen_dp"-->
+<!--            android:paddingBottom="@dimen/ten_dp"-->
+<!--            android:layout_marginBottom="@dimen/ten_dp"-->
+<!--            android:background="@drawable/background_rounded_corner_white_16dp"-->
+<!--            android:gravity="center"-->
+<!--            android:layout_marginTop="@dimen/sixteen_dp"-->
+<!--            app:layout_constraintStart_toStartOf="parent"-->
+<!--            app:layout_constraintEnd_toEndOf="parent"-->
+<!--            android:orientation="horizontal"-->
+<!--            app:layout_constraintTop_toBottomOf="@id/exploreWidgetSubTitle">-->
+
+<!--            <ImageView-->
+<!--                android:id="@+id/ctaImage"-->
+<!--                android:layout_width="@dimen/sixteen_dp"-->
+<!--                android:src="@drawable/ic_explore_black_filled"-->
+<!--                android:layout_height="@dimen/sixteen_dp"-->
+<!--                android:scaleType="fitXY" />-->
+
+<!--            <TextView-->
+<!--                android:id="@+id/ctaText"-->
+<!--                style="@style/RubikMedium14spTurnipGreyDarkest"-->
+<!--                android:layout_width="wrap_content"-->
+<!--                android:layout_height="match_parent"-->
+<!--                android:layout_marginStart="@dimen/six_dp"-->
+<!--                android:text="@string/explore_now"-->
+<!--                android:gravity="center"-->
+<!--                />-->
+
+<!--        </LinearLayout>-->
+
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

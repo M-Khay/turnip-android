@@ -12,7 +12,6 @@ import com.rooms.network.data.zap.*
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.zap.viewHolder.*
 import kotlin.math.abs
-import kotlin.math.log
 
 class ZapListAdapter(
     var zapList: MutableList<BaseFeedObject>,
@@ -120,7 +119,9 @@ class ZapListAdapter(
                             val swipeDistance = abs(x2 - x1)
                             if (swipeDistance < MIN_SWIPE_THRESHOLD && (t2 - t1) < 1000) {
                                 viewZapBackClickListener?.onItemClick(
-                                    view, zapPosition, ((getItem(zapPosition) as ZapFeedChainItem).zaps.get(0))
+                                    view,
+                                    zapPosition,
+                                    ((getItem(zapPosition) as ZapFeedChainItem).zaps.get(0))
                                 )
                             }
                             true
@@ -150,21 +151,26 @@ class ZapListAdapter(
                         )
                     } else {
                         zapBackClickListener?.onItemClick(
-                            view, zapPosition, (getItem(zapPosition) as ZapFeedChainItem).zaps.get(0), 0, 1
+                            view,
+                            zapPosition,
+                            (getItem(zapPosition) as ZapFeedChainItem).zaps.get(0),
+                            0,
+                            1
                         )
                     }
                 }
                 if (viewHolderOriginal is TurnipZapBackViewHolder && viewZapBackClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapBack.name) {
                     viewZapBackClickListener?.onItemClick(
-                        view, zapPosition, viewHolderOriginal.getCurrentlyFocusedZapOnCorousal()!!)
+                        view, zapPosition, viewHolderOriginal.getCurrentlyFocusedZapOnCorousal()!!
+                    )
                 }
                 if (viewOriginalZapListener != null && identifier == ZapViewClickableIdentifiers.ViewOriginal.name) {
-                        val item = (getItem(zapPosition) as ZapBackDetails).parents?.get(0)
-                        item?.let {
-                            viewOriginalZapListener?.onItemClick(
-                                view, zapPosition, item
-                            )
-                        }
+                    val item = (getItem(zapPosition) as ZapBackDetails).parents?.get(0)
+                    item?.let {
+                        viewOriginalZapListener?.onItemClick(
+                            view, zapPosition, item
+                        )
+                    }
                 }
                 if (viewZapOptionsClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapOptions.name) {
                     viewZapOptionsClickListener?.onItemClick(
@@ -189,7 +195,9 @@ class ZapListAdapter(
                 if (openProfileClickListener != null && identifier == ZapViewClickableIdentifiers.ViewProfile.name) {
                     val zap = if (viewHolderOriginal is TurnipZapBackViewHolder) {
                         viewHolderOriginal.getCurrentlyFocusedZapOnCorousal()
-                    } else {(getItem(zapPosition) as ZapFeedChainItem).zaps.get(0)}
+                    } else {
+                        (getItem(zapPosition) as ZapFeedChainItem).zaps.get(0)
+                    }
                     openProfileClickListener?.onItemClick(
                         view, zapPosition, zap!!
                     )
@@ -197,7 +205,9 @@ class ZapListAdapter(
                 if (openProfileClickListener != null && identifier == ZapViewClickableIdentifiers.ViewParentProfile.name) {
                     val zap = if (viewHolderOriginal is TurnipZapBackViewHolder) {
                         viewHolderOriginal.getCurrentlyFocusedZapOnCorousal()
-                    } else {(getItem(zapPosition) as ZapFeedChainItem).zaps.get(0)}
+                    } else {
+                        (getItem(zapPosition) as ZapFeedChainItem).zaps.get(0)
+                    }
                     zap?.let {
                         openProfileClickListener?.onItemClick(view, zapPosition, it)
                     }
@@ -258,9 +268,12 @@ class ZapListAdapter(
                     this.topReactions = emptyList()
                     this.userReaction = UserZapReaction()
                 }
-                holderOriginal.setEmojiReaction((zapList.elementAt(position) as? ZapFeedChainItem)?.zaps?.get(0)?.viewable?.not()
+                holderOriginal.setEmojiReaction((zapList.elementAt(position) as? ZapFeedChainItem)?.zaps?.get(
+                    0
+                )?.viewable?.not()
                     ?: false,
-                    (zapList.elementAt(position) as ZapFeedChainItem).zaps.get(0).reactions ?: emptyZapReactions,
+                    (zapList.elementAt(position) as ZapFeedChainItem).zaps.get(0).reactions
+                        ?: emptyZapReactions,
 
                     { view, reactionPosition, reactionKey ->
                         val zapPosition = holderOriginal.bindingAdapterPosition
@@ -281,7 +294,7 @@ class ZapListAdapter(
                                     this.zapReactionClickListener?.onZapReactionClick(
                                         view,
                                         zapPosition,
-                                        (getItem(zapPosition)as ZapFeedChainItem).zaps.get(0),
+                                        (getItem(zapPosition) as ZapFeedChainItem).zaps.get(0),
                                         reactionList.firstOrNull { it.id == reactionKey },
                                         0,
                                         1
@@ -406,7 +419,7 @@ class ZapListAdapter(
             val firstZap = zapList[0]
             if (firstZap is ZapFeedChainItem) {
                 firstZap.zaps.firstOrNull { it.keyZap == true }?.let { zapDetail ->
-                    onZapPageChangeListener?.onZapFocusChanged(0,0, zapDetail,firstZap.zaps.size)
+                    onZapPageChangeListener?.onZapFocusChanged(0, 0, zapDetail, firstZap.zaps.size)
 
                 }
             }
@@ -439,13 +452,13 @@ class ZapListAdapter(
     fun addExploreWidgetOnZapList(index: Int?): Boolean {
 
         index?.let {
-            val isPresent = this.zapList.findLast { it.type == ZapType.EXPLORE_WIDGET.type }
+            val isPresent = this.zapList.findLast { it.type == ZapType.EXPLORE_REDIRECT.type }
             // only add recommended profile list to the Zap list if,
             // it's not already present and feedType is friends
             if (isPresent == null && this.zapList.size > 0 && feedType == ZapContainerFragment.Companion.ZapFeedType.HOME.feedType) {
                 val exploreWidgetObject = ExploreWidgetObject()
                 exploreWidgetObject._id = System.currentTimeMillis().toString()
-                exploreWidgetObject.type = ZapType.EXPLORE_WIDGET.type
+                exploreWidgetObject.type = ZapType.EXPLORE_REDIRECT.type
                 if (this.zapList.size > index - 1) {
                     this.zapList.add(index - 1, exploreWidgetObject)
                     notifyItemInserted(index)
@@ -508,8 +521,8 @@ class ZapListAdapter(
     fun updateRecommendedProfileOnProfileList(profileList: List<Profile>) {
 //        val recommendedProfileList =
 //            this.zapList.find { it.type == ZapType.SUGGESTED_PROFILE.type }
-        this.zapList.forEachIndexed {index, baseFeedObject ->
-            if(baseFeedObject.type ==ZapType.SUGGESTED_PROFILE.type){
+        this.zapList.forEachIndexed { index, baseFeedObject ->
+            if (baseFeedObject.type == ZapType.SUGGESTED_PROFILE.type) {
                 (baseFeedObject as RecommendedProfileList).profileList = profileList
                 notifyItemChanged(
                     index,
@@ -581,7 +594,7 @@ class ZapListAdapter(
             if (item is ZapFeedChainItem) {
                 val i = item.zaps.indexOfFirst { it._id == zap._id }
                 if (i > -1) {
-                    item.zaps.elementAt(i) .showUndoRemovingRecommendedZapView =
+                    item.zaps.elementAt(i).showUndoRemovingRecommendedZapView =
                         zap.showUndoRemovingRecommendedZapView
                     notifyItemChanged(index, VIEW_UPDATE_TPYE.UNDO_REMOVE_RECOMMENDED_ZAP)
                 }
@@ -678,7 +691,8 @@ class ZapListAdapter(
     fun onZapUploaded(postedZap: ZapDetails) {
         Log.d(TAG, "onZapUploaded: $postedZap")
 
-        val zapPresent = zapList.firstOrNull { it is ZapFeedChainItem && it.zaps.get(0)._id == postedZap._id }
+        val zapPresent =
+            zapList.firstOrNull { it is ZapFeedChainItem && it.zaps.get(0)._id == postedZap._id }
         //upload thing
 //        if (zapPresent == null) {
 //            zapList.add(0, ZapFeedChainItem(listOf(postedZap)))
@@ -688,13 +702,15 @@ class ZapListAdapter(
     }
 
 
-    fun getZapInFocus(itemPosition: Int, viewHolder: RecyclerView.ViewHolder?): ZapDetails? {
+    fun getZapInFocus(itemPosition: Int, viewHolder: RecyclerView.ViewHolder?): BaseFeedObject? {
         val viewType = getItemViewType(itemPosition)
         val zap = zapList.elementAt(itemPosition)
         return if (viewType == ZapType.ORIGINAL.value) {
             (zap as ZapFeedChainItem).zaps[0]
         } else if (viewType == ZapType.ZAPBACK.value && viewHolder is TurnipZapBackViewHolder) {
             viewHolder.getCurrentlyFocusedZapOnCorousal()
+        } else if (viewType == ZapType.EXPLORE_REDIRECT.value) {
+            zap
         } else {
             null
         }
@@ -703,7 +719,7 @@ class ZapListAdapter(
     fun removeDuplicateForId(id: String, yPosition: Int) {
         try {
 
-            for ( i in yPosition..(zapList.size-2)) {
+            for (i in yPosition..(zapList.size - 2)) {
                 (zapList[i] as? ZapFeedChainItem)?.let {
                     if (i == yPosition) {
                         it.zaps.forEach { z ->
@@ -711,16 +727,17 @@ class ZapListAdapter(
                         }
                         //logKeyZapChanged(yPosition,(zapList[yPosition] as ZapFeedChainItem).zaps.indexOfFirst { it._id == id })
                     } else {
-                        val index = it.zaps.indexOfFirst {  zapDetails ->  zapDetails._id == id  && zapDetails.keyZap == true}
-                        if (index > -1 ) {
+                        val index =
+                            it.zaps.indexOfFirst { zapDetails -> zapDetails._id == id && zapDetails.keyZap == true }
+                        if (index > -1) {
                             it.zaps[index].keyZap = false
                             var isKeyZapFound = false
-                            for (x in (index + 1)..(it.zaps.size -1)) {
+                            for (x in (index + 1)..(it.zaps.size - 1)) {
                                 if (it.zaps[x].keyZappable == true) {
                                     it.zaps[x].keyZap = true
                                     isKeyZapFound = true
                                     //todo
-                                    removeDuplicateForId(it.zaps[x]._id,i)
+                                    removeDuplicateForId(it.zaps[x]._id, i)
                                     break
                                 }
                             }
@@ -748,7 +765,7 @@ class ZapListAdapter(
         val profiles = mutableListOf<Profile>()
         this.zapList.findLast { it.type == ZapType.SUGGESTED_PROFILE.type }?.let {
             if (it is RecommendedProfileList) {
-                followedProfileIds.forEach {id ->
+                followedProfileIds.forEach { id ->
                     it.profileList.firstOrNull { it.profileId == id }?.let { profile: Profile ->
                         profiles.add(profile)
                     }

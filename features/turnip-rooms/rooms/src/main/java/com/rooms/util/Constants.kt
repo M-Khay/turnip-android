@@ -105,6 +105,7 @@ object Analytics {
     const val TRACK_CLICK_CREATE_ZAP = "click_create_zap"
     const val TRACK_VIEW_FRIENDS_FEED = "view_friends_feed"
     const val TRACK_VIEW_EXPLORE_FEED = "view_explore_feed"
+    const val EXPLORE_WIDGET = "explore_redirect"
     const val TRACK_CLICK_POST_ZAP = "click_post_zap"
     const val TRACK_CLICK_RETRY_POST_ZAP = "click_retry_post_zap"
     const val TRACK_PAGE_VIEW = "page_view"

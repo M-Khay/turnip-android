@@ -7,7 +7,7 @@ enum class ZapType(var type: String, var value: Int) {
     GRAND_PARENT("grand_parent", 3),
     HEADER("header",4),
     SUGGESTED_PROFILE("suggested_profile",5),
-    EXPLORE_WIDGET("explore_widget",6),
+    EXPLORE_REDIRECT("explore_redirect",6),
     FRIENDS_FEED_FOOTER("friends_feed_footer",7);
 
 

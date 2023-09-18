@@ -119,7 +119,6 @@ class TurnipZapBackViewHolder(
         emojiReactionListView?.setEmojiReactionLongClickListener(zapReactionLongClickListener)
         emojiReactionListView?.setReactionViewType(EmojiReactionListAdapter.VIEW_ZAP_EMOJI_REACTION)
         //rootView.zapBackViewPager.currentItem = lastSelectedItem
-
         rootView.zapBackViewPager.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
 
             override fun onPageScrolled(

@@ -21,14 +21,12 @@ import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.example.rooms_ui.R
-import com.example.tunrip_mqtt.MQTTManager
 import com.example.tunrip_mqtt.TurnipMqttAPI
 import com.example.turnip_media_creator.data.ProfileSource
 import com.google.android.gms.tasks.OnSuccessListener
@@ -210,6 +208,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 adapter?.setZapPageChangeListener(zapPageChangeListener)
                 adapter?.setOnTagClickListener(onTagClickListener)
                 adapter?.setOnLinkClickListener(onLinkClickListener)
+                adapter?.setCTAActionClickListener(zapCTAActionClickListener)
+                adapter?.setOnUndoRecommendLessClickListener(undoRecommendLessClickListener)
+                adapter?.setOnRecommendLessClickListener(recommendLessClickListener)
                 adapter?.setCTAActionClickListener(zapCTAActionClickListener)
 
                 addScrollListenerToRV()
@@ -525,15 +526,24 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     var zapInFocus: ZapStateData? = null
 
     private fun onZapInFocusUpdated(
-        zap: ZapDetails,
+        zap: BaseFeedObject,
         xPosition: Int,
         yPosition: Int,
         chainLength: Int
     ) {
-        Log.d(TAG, "onZapInFocusUpdated: ${zap.userUsername} $yPosition")
         if (zap._id != zapInFocus?.zap?._id) {
             zapInFocus?.let {
-                logZapViewEvent(it.zap, it.timestamp, it.yPosition, it.xPosition, it.chainLength)
+                when (it.zap) {
+                    is ExploreWidgetObject -> {
+                        logExploreWidgetViewEvent(it.yPosition)
+                    }
+                    is ZapDetails -> {
+                        logZapViewEvent(it.zap, it.timestamp, it.yPosition, it.xPosition, it.chainLength)
+                    }
+                    else -> {
+
+                    }
+                }
             }
             zapInFocus = ZapStateData(zap, xPosition, yPosition, chainLength)
             if (rvZaps.isComputingLayout.not()) {
@@ -567,7 +577,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         )
     }
 
-
+    private fun logExploreWidgetViewEvent(currentPosition: Int) {
+        ZapEventTrackerHelper(context).trackViewWidget(ZapType.EXPLORE_REDIRECT.type,currentPosition,getFeedType().feedType)
+    }
 
 
     private fun openClubDetails(id: String?, zapId: String) {
@@ -677,13 +689,24 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     }
                     else -> {
                         zapInFocus?.let {
-                            logZapViewEvent(
-                                it.zap,
-                                it.timestamp,
-                                it.yPosition,
-                                it.xPosition,
-                                it.chainLength
-                            )
+                            when (it.zap) {
+                                is ExploreWidgetObject -> {
+                                    logExploreWidgetViewEvent(it.yPosition)
+                                }
+                                is ZapDetails -> {
+                                    logZapViewEvent(
+                                        it.zap,
+                                        it.timestamp,
+                                        it.yPosition,
+                                        it.xPosition,
+                                        it.chainLength
+                                    )
+                                }
+                                else -> {
+
+                                }
+                            }
+
                         }
                         zapInFocus = null
                         // zap_list_swipe_container.isRefreshing = true
@@ -876,7 +899,16 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         override fun onPause() {
             super.onPause()
             zapInFocus?.let {
-                logZapViewEvent(it.zap, it.timestamp, it.yPosition, it.xPosition, it.chainLength)
+                when (it.zap) {
+                    is ExploreWidgetObject -> {
+                        logExploreWidgetViewEvent(it.yPosition)
+                    }
+                    is ZapDetails -> {
+                        logZapViewEvent(it.zap, it.timestamp, it.yPosition, it.xPosition, it.chainLength)
+                    }
+                    else -> {
+                    }
+                }
                 zapInFocus = null
             }
             pageViewTimeStamp?.let {
@@ -1100,6 +1132,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     private val setOnViewExploreClickListener = object : OnItemClickListener<Any> {
         override fun onItemClick(view: View?, position: Int, data: Any) {
+            ZapEventTrackerHelper(context).trackClickWidget(ZapType.EXPLORE_REDIRECT.type,position,getFeedType().feedType)
             (requireActivity() as TurnipActivity).switchBottomNaviationTab(1)
         }
     }

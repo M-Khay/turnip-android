@@ -105,7 +105,7 @@ class ZapEventTrackerHelper(context: Context?) {
         AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
-    private fun trackViewWidget(widgetType:String,feedRank:Int, pageType:String){
+     fun trackViewWidget(widgetType:String,feedRank:Int, pageType:String){
         val eventName = Analytics.TRACK_VIEW_WIDGET
         addPropertyValues("widget_type", widgetType)
         addPropertyValues("page_type", pageType)
@@ -116,7 +116,7 @@ class ZapEventTrackerHelper(context: Context?) {
         AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
-    private fun trackClickWidget(widgetType:String,feedRank:Int, pageType:String){
+     fun trackClickWidget(widgetType:String,feedRank:Int, pageType:String){
         val eventName = Analytics.TRACK_CLICK_WIDGET
         addPropertyValues("widget_type", widgetType)
         addPropertyValues("page_type", pageType)

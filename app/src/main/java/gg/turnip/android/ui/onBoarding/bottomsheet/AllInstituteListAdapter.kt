@@ -66,10 +66,10 @@ class AllInstituteListAdapter(
     }
 
     override fun getItemViewType(position: Int): Int {
-        return if (position < instituteList.size) {
-            EXISTING_INSTITUTE.value
-        } else {
+        return if (position == 0) {
             ADD_NEW_INSTITUTE1.value
+        } else {
+            EXISTING_INSTITUTE.value
         }
     }
 

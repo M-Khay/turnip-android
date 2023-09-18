@@ -1,5 +1,6 @@
 package gg.turnip.android.ui.onBoarding.bottomsheet
 
+import android.app.Dialog
 import android.content.Context
 import android.os.Bundle
 import android.text.Editable
@@ -14,6 +15,8 @@ import androidx.annotation.CheckResult
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.android.R
@@ -26,6 +29,7 @@ import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.LiveEvent
 import kotlinx.android.synthetic.main.bottomsheet_all_institution_list.*
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
@@ -37,6 +41,23 @@ class AllInstitutionBottomSheet(val institutionSelectListener: InstitutionSelect
     var adapter: AllInstituteListAdapter? = null
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
 
+
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val dialog = super.onCreateDialog(savedInstanceState) as BottomSheetDialog
+        dialog.setOnShowListener {
+            val dialog = it as BottomSheetDialog
+            dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.apply {
+                resources.displayMetrics.run {
+                    dialog.behavior.peekHeight = (this.heightPixels * .60).toInt()
+                }
+                this.parent.parent.requestLayout()
+                val behavior = BottomSheetBehavior.from(this)
+                behavior.isFitToContents = true
+                behavior.halfExpandedRatio = 0.6f
+            }
+        }
+        return dialog
+    }
 
     companion object {
         val TAG = AllInstitutionBottomSheet::javaClass.name
@@ -64,7 +85,7 @@ class AllInstitutionBottomSheet(val institutionSelectListener: InstitutionSelect
         setupView()
         wireObserver()
         wireListener()
-        userOnboardingViewModel.getInstituteList(requireActivity(), "")
+//        userOnboardingViewModel.getInstituteList(requireActivity(), "")
     }
 
     private fun wireListener() {
@@ -78,6 +99,8 @@ class AllInstitutionBottomSheet(val institutionSelectListener: InstitutionSelect
                         requireActivity(),
                         searchText.toString()
                     )
+                } else {
+                    showEmptySearchView()
                 }
             }
             .launchIn(lifecycleScope)
@@ -96,43 +119,69 @@ class AllInstitutionBottomSheet(val institutionSelectListener: InstitutionSelect
 
     }
 
+    private fun showEmptySearchView() {
+        emptySearchTV.visibility = View.VISIBLE
+        emptySearchIV.visibility = View.VISIBLE
+        rv_institution_list.visibility = View.GONE
+    }
+
+    private fun hidEmptySearchView() {
+        rv_institution_list.visibility = View.VISIBLE
+        emptySearchTV.visibility = View.GONE
+        emptySearchIV.visibility = View.GONE
+    }
+
     private fun wireObserver() {
         userOnboardingViewModel.instituteListResponse.observe(viewLifecycleOwner) {
             when (it) {
-                is Success<InstitutionListResponse> -> {
+                is Success<LiveEvent<InstitutionListResponse>> -> {
                     onboardingProgressBar.visibility = View.GONE
-                    val instituteList =  it.data.institute.toMutableList()
-                    OnboardingUtils.getUserAddedGraduationInfo()?.institute?.let {institue->
-                        if(institue.instituteId.isNullOrEmpty())
-                            instituteList.add(0,InstituteInfo(institue.instituteId,institue.name,null,"1 member",null,null))
+                    val instituteList = it.data.getContentIfNotHandled()?.institute?.toMutableList()
+                    instituteList?.let {
+                        hidEmptySearchView()
+                        OnboardingUtils.getUserAddedGraduationInfo()?.institute?.let { institue ->
+                            if (institue.instituteId.isNullOrEmpty())
+                                instituteList.add(
+                                    0,
+                                    InstituteInfo(
+                                        institue.instituteId,
+                                        institue.name,
+                                        null,
+                                        "1 member",
+                                        null,
+                                        null
+                                    )
+                                )
+                        }
+                        adapter = AllInstituteListAdapter(
+                            requireContext(),
+                            instituteList,
+                            OnboardingUtils.getUserAddedGraduationInfo()?.institute,
+                            object : AllInstituteListAdapter.OnItemClickListener<InstituteInfo> {
+                                override fun onItemClick(
+                                    view: View?,
+                                    position: Int,
+                                    data: InstituteInfo
+                                ) {
+                                    institutionSelectListener.onInstitutionSelected(data)
+                                    dismiss()
+                                }
+
+                            },
+                            object : AllInstituteListAdapter.OnItemClickListener<Any?> {
+                                override fun onItemClick(
+                                    view: View?,
+                                    position: Int,
+                                    data: Any?
+                                ) {
+                                    AddNewInstitueDialogBox()
+                                    dismiss()
+                                }
+
+                            })
+                        rv_institution_list.adapter = adapter
                     }
-                    adapter = AllInstituteListAdapter(
-                        requireContext(),
-                        instituteList,
-                        OnboardingUtils.getUserAddedGraduationInfo()?.institute,
-                        object : AllInstituteListAdapter.OnItemClickListener<InstituteInfo> {
-                            override fun onItemClick(
-                                view: View?,
-                                position: Int,
-                                data: InstituteInfo
-                            ) {
-                                institutionSelectListener.onInstitutionSelected(data)
-                                dismiss()
-                            }
 
-                        },
-                        object : AllInstituteListAdapter.OnItemClickListener<Any?> {
-                            override fun onItemClick(
-                                view: View?,
-                                position: Int,
-                                data: Any?
-                            ) {
-                               AddNewInstitueDialogBox()
-                                dismiss()
-                            }
-
-                        })
-                    rv_institution_list.adapter = adapter
                 }
                 is Loading -> {
                     onboardingProgressBar.visibility = View.VISIBLE
@@ -148,18 +197,24 @@ class AllInstitutionBottomSheet(val institutionSelectListener: InstitutionSelect
     }
 
     private fun setupView() {
+        searchTextView.requestFocus()
         rv_institution_list.layoutManager = LinearLayoutManager(requireContext())
-
+        showEmptySearchView()
     }
 
 
-    fun AddNewInstitueDialogBox(){
+    fun AddNewInstitueDialogBox() {
         fragmentManager?.let {
-            AddNewInstituteBottomsheet(searchTextView.text.toString(),institutionSelectListener).show(
-                it,AddNewInstituteBottomsheet::class.simpleName)
+            AddNewInstituteBottomsheet(
+                searchTextView.text.toString(),
+                institutionSelectListener
+            ).show(
+                it, AddNewInstituteBottomsheet::class.simpleName
+            )
         }
         dismiss()
     }
+
     @ExperimentalCoroutinesApi
     @CheckResult
     fun EditText.textChanges(): Flow<CharSequence?> {

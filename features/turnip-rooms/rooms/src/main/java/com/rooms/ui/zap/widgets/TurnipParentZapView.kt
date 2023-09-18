@@ -237,6 +237,7 @@ class TurnipParentZapView @JvmOverloads constructor(
             binding.zapContainer.visibility = View.GONE
             binding.zapBack.visibility = View.GONE
         } else {
+            binding.zapContainer.visibility = View.VISIBLE
             if (zapDetails.ctaDetails != null && zapDetails.ctaDetails?.textColor != null) {
                 zapDetails.ctaDetails?.let {
                     binding.zapLevelCta.visibility = VISIBLE

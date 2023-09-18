@@ -11,6 +11,7 @@ enum class ZapViewClickableIdentifiers {
     RECOMMEND_LESS,
     UNDO_RECOMMEND_LESS,
     VIEW_ALL_RECOMMENDED_ITEM,
+    VIEW_EXPLORE_FEED
 }
 
 

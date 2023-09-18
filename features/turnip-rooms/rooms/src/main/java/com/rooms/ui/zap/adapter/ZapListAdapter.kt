@@ -36,6 +36,7 @@ class ZapListAdapter(
     private var removeRecommendationClickListener: OnItemClickListener<Profile>? = null
     private var onRecommendedUserProfileClickListener: OnItemClickListener<Profile>? = null
     private var onSeeAllRecommendedProfileClickListener: OnItemClickListener<Any>? = null
+    private var onViewExploreClickListener: OnItemClickListener<Any>? = null
     private var recommendLessClickListener: OnItemClickListener<ZapDetails>? = null
     private var undoRecommendLessClickListener: OnItemClickListener<ZapDetails>? = null
 
@@ -48,6 +49,7 @@ class ZapListAdapter(
             inflater, parent, ZapType.from(viewType), reactionList, feedType
         )
         val views = viewHolderOriginal.clickableViewMap
+
         if (viewHolderOriginal is TurnipZapBackViewHolder) {
 
             // apply zapBackClick listener on ViewPager items
@@ -204,6 +206,10 @@ class ZapListAdapter(
                     val item = getItem(zapPosition)
                     onSeeAllRecommendedProfileClickListener?.onItemClick(view, zapPosition, item)
                 }
+                if (onViewExploreClickListener != null && identifier == ZapViewClickableIdentifiers.VIEW_EXPLORE_FEED.name) {
+                    val item = getItem(zapPosition)
+                    onViewExploreClickListener?.onItemClick(view, zapPosition, item)
+                }
             }
         }
     }
@@ -244,7 +250,6 @@ class ZapListAdapter(
                         ) as RecommendedProfileList
                     )
                 }
-
             }
         } else {
             if (holderOriginal !is ZapHeaderViewHolder && holderOriginal is ZapBaseViewHolder) {
@@ -416,7 +421,7 @@ class ZapListAdapter(
         if (isPresent == null && this.zapList.size > 0 && profileList.isNotEmpty() && feedType == ZapContainerFragment.Companion.ZapFeedType.HOME.feedType) {
             val recommendedProfileList = RecommendedProfileList()
             recommendedProfileList.profileList = profileList
-            recommendedProfileList._id = ""
+            recommendedProfileList._id = System.currentTimeMillis().toString()
             recommendedProfileList.type = ZapType.SUGGESTED_PROFILE.type
             indexes?.forEach { index ->
                 // just a check if in case total size of list is 4 but RemoteConfig
@@ -428,6 +433,46 @@ class ZapListAdapter(
             }
             return true
         }
+        return false
+    }
+
+    fun addExploreWidgetOnZapList(index: Int?): Boolean {
+
+        index?.let {
+            val isPresent = this.zapList.findLast { it.type == ZapType.EXPLORE_WIDGET.type }
+            // only add recommended profile list to the Zap list if,
+            // it's not already present and feedType is friends
+            if (isPresent == null && this.zapList.size > 0 && feedType == ZapContainerFragment.Companion.ZapFeedType.HOME.feedType) {
+                val exploreWidgetObject = ExploreWidgetObject()
+                exploreWidgetObject._id = System.currentTimeMillis().toString()
+                exploreWidgetObject.type = ZapType.EXPLORE_WIDGET.type
+                if (this.zapList.size > index - 1) {
+                    this.zapList.add(index - 1, exploreWidgetObject)
+                    notifyItemInserted(index)
+                }
+                return true
+
+            }
+        }
+
+        return false
+    }
+
+    fun addFooterItemOnZapList(): Boolean {
+        val isPresent = this.zapList.findLast { it.type == ZapType.FRIENDS_FEED_FOOTER.type }
+        // only add recommended profile list to the Zap list if,
+        // it's not already present and feedType is friends
+        if (isPresent == null && this.zapList.size > 0 && feedType == ZapContainerFragment.Companion.ZapFeedType.HOME.feedType) {
+            val exploreWidgetObject = ExploreWidgetObject()
+            exploreWidgetObject._id = System.currentTimeMillis().toString()
+            exploreWidgetObject.type = ZapType.FRIENDS_FEED_FOOTER.type
+//                if (this.zapList.size > index ) {
+            this.zapList.add(zapList.size, exploreWidgetObject)
+            notifyItemInserted(zapList.size)
+//                }
+            return true
+        }
+
         return false
     }
 
@@ -605,6 +650,10 @@ class ZapListAdapter(
         this.onSeeAllRecommendedProfileClickListener = onSeeAllRecommendedProfileClickListener
     }
 
+    fun setOnViewExploreClickListener(onViewExploreClickListener: OnItemClickListener<Any>) {
+        this.onViewExploreClickListener = onViewExploreClickListener
+    }
+
     fun setOnZapReactionCountzClickListener(zapReactionCountClickListener: OnZapReactionClickListener<ZapDetails>) {
         this.zapReactionCountClickListener = zapReactionCountClickListener
     }
@@ -660,18 +709,19 @@ class ZapListAdapter(
                         it.zaps.forEach { z ->
                             z.keyZap = z._id == id
                         }
+                        //logKeyZapChanged(yPosition,(zapList[yPosition] as ZapFeedChainItem).zaps.indexOfFirst { it._id == id })
                     } else {
                         val index = it.zaps.indexOfFirst {  zapDetails ->  zapDetails._id == id  && zapDetails.keyZap == true}
                         if (index > -1 ) {
                             it.zaps[index].keyZap = false
                             var isKeyZapFound = false
-                            for (x in index..(it.zaps.size -1)) {
+                            for (x in (index + 1)..(it.zaps.size -1)) {
                                 if (it.zaps[x].keyZappable == true) {
                                     it.zaps[x].keyZap = true
                                     isKeyZapFound = true
                                     //todo
                                     removeDuplicateForId(it.zaps[x]._id,i)
-                                    break;
+                                    break
                                 }
                             }
                             if (isKeyZapFound.not()) {
@@ -688,6 +738,10 @@ class ZapListAdapter(
         } catch (e: Exception) {
             Log.e(TAG, "removeDuplicateForId: ", e)
         }
+    }
+
+    private fun logKeyZapChanged(yPosition: Int, indexOfFirst: Int) {
+        Log.d(TAG, "logKeyZapChanged: position : $yPosition index : $indexOfFirst")
     }
 
     fun findProfilesForId(followedProfileIds: List<String>): MutableList<Profile> {

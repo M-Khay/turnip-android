@@ -304,7 +304,7 @@ open class AllZapListFragment : BaseZapFragment() {
         override fun onItemClick(view: View?, position: Int, data: TaggingStickerSprites) {
             Log.d("SPRITEEE", data.options.metadata.toString())
             if (data.options.metadata.source != ProfileSource.CONTACT.value) {
-                openProfile(data.options.metadata.profileId,null)
+                openProfile(data.options.metadata.profileId,"")
             }
         }
     }
@@ -479,7 +479,7 @@ open class AllZapListFragment : BaseZapFragment() {
                             }
 
                             override fun onProfileClick(profileId: String) {
-                                openProfile(profileId, zapId)
+                                openProfile(profileId, zapId?:"")
                             }
                         }).show(childFragmentManager, tag)
                     selectedZapId = null
@@ -489,7 +489,7 @@ open class AllZapListFragment : BaseZapFragment() {
         }
     }
 
-    private fun openProfile(profileId: String, zapId: String?) {
+    private fun openProfile(profileId: String, zapId: String) {
         findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to profileId,
             "referrerPageType" to getFeedType().feedType,"referrerZapId" to zapId))
     }

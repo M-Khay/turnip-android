@@ -522,6 +522,7 @@ class CameraCaptureFragment : Fragment() {
     fun updatePreview() {
         if (null == cameraDevice) {
             Log.e(MediaCreatorActivity.TAG, "updatePreview error, return")
+            return
         }
         captureRequestBuilder!!.set(
             CaptureRequest.CONTROL_MODE,
@@ -533,9 +534,12 @@ class CameraCaptureFragment : Fragment() {
                 null,
                 mBackgroundHandler
             )
-        } catch (e: CameraAccessException) {
+        } catch (e: Exception) {
+            e.printStackTrace()
+        } catch (e : IllegalStateException){
             e.printStackTrace()
         }
+
     }
 
     private fun openCamera(width: Int, height: Int) {

@@ -772,7 +772,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                                 }
 
                                 override fun onProfileClick(profileId: String) {
-                                    openProfile(profileId, zapId)
+                                    openProfile(profileId, zapId?:"")
                                 }
                             }).show(childFragmentManager, tag)
                         homeZapSharedViewModel._allReactionsOnZapResponse.value = null
@@ -1180,7 +1180,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             }
         }
 
-        private fun openProfile(data: String, zapId: String?) {
+        private fun openProfile(data: String, zapId: String) {
             if (AuthUtils.isUserLoggedIn()) {
                 findNavController().navigate(
                     R.id.clubDetailsFragment, bundleOf(

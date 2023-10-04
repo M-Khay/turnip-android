@@ -518,16 +518,21 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         chainLength: Int
     ) {
         val duration = System.currentTimeMillis() - time
-        if (duration < (RoomRemoteConfigHelper.getLong(ZAP_SEEN_THRESHOLD) ?: 1500)) {
-            return
-        }
+        Log.d(HomeAllZapListFragment.TAG, "publishZapSeen: ${zap.userUsername} ")
         val feed = getFeedType()
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)
-            ?.publishZapSeenEvent(zap._id!!, zap.timestamp!!, feed)
         ZapEventTrackerHelper(context).trackViewZap(
-            zap, time,
-            feed, currentPosition, xPosition, chainLength
+            zap,
+            time,
+            feed,
+            currentPosition,
+            xPosition,
+            chainLength
         )
+        if (duration > (RoomRemoteConfigHelper.getLong(ZAP_SEEN_THRESHOLD) ?: 1500)) {
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)
+                ?.publishZapSeenEvent(zap._id!!, zap.timestamp!!, feed)
+        }
+
     }
 
     private fun logExploreWidgetViewEvent(currentPosition: Int) {

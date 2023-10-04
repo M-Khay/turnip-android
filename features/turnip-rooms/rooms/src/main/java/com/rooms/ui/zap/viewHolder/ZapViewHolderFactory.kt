@@ -25,7 +25,9 @@ object ZapViewHolderFactory {
                 ZapType.HEADER -> ZapHeaderViewHolder(DataBindingUtil.inflate(inflater, R.layout.zap_header_list_item_view,parent,false))
                 ZapType.SUGGESTED_PROFILE -> RecommendedProfileViewHolder(DataBindingUtil.inflate(inflater, R.layout.recommended_profile_list_item_view,parent,false))
                 ZapType.EXPLORE_REDIRECT -> ExploreWidgetViewHolder(DataBindingUtil.inflate(inflater, R.layout.explore_widget_in_feed_list_item,parent,false))
+                ZapType.USER_INTEREST_WIDGET -> UserInterestWidgetViewHolder(DataBindingUtil.inflate(inflater, R.layout.user_interest_widget_list_item_view,parent,false))
                 ZapType.FRIENDS_FEED_FOOTER -> FriendsFeedFooterViewHolder(DataBindingUtil.inflate(inflater, R.layout.friends_feed_footer_list_item,parent,false))
+                ZapType.EXPLORE_FEED_HEADER -> UserInterestWidgetViewHolder(DataBindingUtil.inflate(inflater, R.layout.user_interest_widget_list_item_view,parent,false))
 
                 else -> TurnipParentZapViewHolder(
                     DataBindingUtil.inflate(inflater, R.layout.zap_list_view_item,parent,false),
@@ -53,7 +55,9 @@ object ZapViewHolderFactory {
             ZapType.HEADER-> ZapType.HEADER
             ZapType.SUGGESTED_PROFILE-> ZapType.SUGGESTED_PROFILE
             ZapType.EXPLORE_REDIRECT-> ZapType.EXPLORE_REDIRECT
+            ZapType.USER_INTEREST_WIDGET-> ZapType.USER_INTEREST_WIDGET
             ZapType.FRIENDS_FEED_FOOTER-> ZapType.FRIENDS_FEED_FOOTER
+            ZapType.EXPLORE_FEED_HEADER-> ZapType.EXPLORE_FEED_HEADER
 
             else -> ZapType.UNKNOWN
         }

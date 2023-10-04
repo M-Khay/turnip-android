@@ -8,17 +8,18 @@ import com.example.tunrip_mqtt.TurnipMqttAPI
 import com.example.tunrip_mqtt.data.NewZapInfo
 import com.google.gson.Gson
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.zap.SetUserInterestRequest
 import com.rooms.network.data.zap.ZapListForHome
 import com.rooms.network.data.zap.feed.RecommendedProfileIndexes
 import com.rooms.network.remote.ApiClient
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
-import com.rooms.util.EXPLORE_WIDGET_FEED_INDEX
-import com.rooms.util.EXPLORE_WIDGET_IMPRESSION_COUNT
-import com.rooms.util.RECOMMENDED_PROFILE_FEED_INDEXES
-import com.rooms.util.RoomRemoteConfigHelper
+import com.rooms.util.*
+import gg.turnip.auth.network.data.UserInterestObject
 import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.Constants
 import gg.turnip.auth.util.Constants.EXPLORE_FEED_VISIT_COUNT
 import gg.turnip.auth.util.Prefs
+import gg.turnip.auth.util.UserUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.utils.LiveEvent
@@ -58,6 +59,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
     private var fetchedZapListSize: Int = 0
     private var recommendationProfileListIndex: List<Int>? = null
     private var exploreWidgetFeedIndex: Int? = null
+    private var userInterestWidgetFeedIndex: Int? = null
     private var fetchedZapToken: String? = null
     private var fetchedZapFeedId: String? = null
 
@@ -121,6 +123,8 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
         }
     }
 
+
+
     fun setFetchedZapListMeta(
         fetchedZapListSize: Int,
         fetchedZapToken: String?,
@@ -134,16 +138,98 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
 
     fun shouldAddGotoExploreWidgetOnFriendsFeed(): Boolean {
         val currentCount = Prefs.getInt(EXPLORE_FEED_VISIT_COUNT, 0)
-        val thresholdCount = RoomRemoteConfigHelper.getLong(EXPLORE_WIDGET_IMPRESSION_COUNT)?.toInt()?:0
+        val thresholdCount =
+            RoomRemoteConfigHelper.getLong(USER_INTEREST_WIDGET_IMPRESSION_COUNT)?.toInt() ?: 0
         if (currentCount >= thresholdCount) {
             return false
         }
         return true
     }
 
+
+    fun addUserInterestWidgetImpressionCount() {
+        val currentCount = Prefs.getInt(USER_INTEREST_WIDGET_IMPRESSION_COUNT, 0)
+        Prefs.putInt(USER_INTEREST_WIDGET_IMPRESSION_COUNT, currentCount + 1)
+    }
+
+    fun addUserInterestWidgetClickCount() {
+        val currentCount = Prefs.getInt(USER_INTEREST_WIDGET_CLICK_COUNT, 0)
+        Prefs.putInt(USER_INTEREST_WIDGET_CLICK_COUNT, currentCount + 1)
+    }
+
+    fun getUserInterestWidgetImpressionCount():Int {
+        return Prefs.getInt(USER_INTEREST_WIDGET_IMPRESSION_COUNT, 0)
+    }
+
+    fun getUserInterestWidgetClickCount():Int {
+        return Prefs.getInt(USER_INTEREST_WIDGET_CLICK_COUNT, 0)
+    }
+
+    fun shouldAddUserInterestWidgetAsHeader(feedType: ZapFeedType): Boolean {
+        val impressionCountThreshold =
+            RoomRemoteConfigHelper.getLong(USER_INTEREST_WIDGET_IMPRESSION_COUNT)?.toInt() ?: 0
+        val clickCountThreshold =
+            RoomRemoteConfigHelper.getLong(USER_INTEREST_WIDGET_CLICK_COUNT)?.toInt() ?: 0
+        val userInterestWidgetImpressionCount =
+            Prefs.getInt(USER_INTEREST_WIDGET_IMPRESSION_COUNT, 0)
+        val userInterestWidgetClickCount =
+            Prefs.getInt(USER_INTEREST_WIDGET_CLICK_COUNT, 0)
+        val userAlreadySelectedInterestCount =
+            UserUtil.getUserSelectedInterestList(AuthPrefsUtil.getPrimaryClubId())?.size ?: 0
+        return when (feedType) {
+            ZapFeedType.EXPLORE -> {
+                if (userAlreadySelectedInterestCount > 0) {
+                    return false
+                } else if (userInterestWidgetClickCount >= clickCountThreshold
+                    || userInterestWidgetImpressionCount >= impressionCountThreshold
+                ) {
+                    return false
+                }
+                return true
+            }
+            else -> {
+                false
+                // do nothing as of now.
+            }
+        }
+
+    }
+
+    fun shouldAddUserInterestWidgetOnFeed(feedType: ZapFeedType): Boolean {
+        val impressionCountThreshold =
+            RoomRemoteConfigHelper.getLong(USER_INTEREST_WIDGET_IMPRESSION_COUNT)?.toInt() ?: 0
+        val clickCountThreshold =
+            RoomRemoteConfigHelper.getLong(USER_INTEREST_WIDGET_CLICK_COUNT)?.toInt() ?: 0
+        val userInterestWidgetImpressionCount =
+            Prefs.getInt(USER_INTEREST_WIDGET_IMPRESSION_COUNT, 0)
+        val userInterestWidgetClickCount =
+            Prefs.getInt(USER_INTEREST_WIDGET_CLICK_COUNT, 0)
+        val userAlreadySelectedInterestCount =
+            UserUtil.getUserSelectedInterestList(AuthPrefsUtil.getPrimaryClubId())?.size ?: 0
+        val userSelectedInterestCountCap = RoomRemoteConfigHelper.getLong(USER_SELECTED_INTEREST_COUNT_CAP)?.toInt() ?: 0
+
+        return when (feedType) {
+            ZapFeedType.EXPLORE -> {
+                if (userAlreadySelectedInterestCount >= userSelectedInterestCountCap) {
+                    return false
+                } else if (userInterestWidgetClickCount >= clickCountThreshold
+                    || userInterestWidgetImpressionCount >= impressionCountThreshold
+                ) {
+                    return false
+                }
+                return true
+            }
+            else -> {
+                false
+                // do nothing as of now.
+            }
+        }
+
+    }
+
     fun addExploreFeedVisitCount() {
         val currentCount = Prefs.getInt(EXPLORE_FEED_VISIT_COUNT, 0)
-        val newCount= currentCount+1
+        val newCount = currentCount + 1
         Prefs.putInt(EXPLORE_FEED_VISIT_COUNT, newCount)
 
     }
@@ -158,6 +244,11 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
     fun setExploreWidgetFeedIndex() {
         val index = RoomRemoteConfigHelper.getLong(EXPLORE_WIDGET_FEED_INDEX)
         this.exploreWidgetFeedIndex = index?.toInt()
+    }
+
+    fun setUserInterestWidgetFeedIndex() {
+        val index = RoomRemoteConfigHelper.getLong(USER_INTEREST_WIDGET_EXPLORE_FEED_INDEX)
+        this.userInterestWidgetFeedIndex = index?.toInt()
     }
 
 
@@ -176,6 +267,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
     fun getLastFetchedZapToken() = fetchedZapToken
     fun getRecommendationProfileListIndex() = recommendationProfileListIndex
     fun getExploreWidgetFeedIndex() = exploreWidgetFeedIndex
+    fun getUserInterestWidgetFeedIndex() = userInterestWidgetFeedIndex
 
     fun deleteZap(zapId: String) {
         scope.launch {

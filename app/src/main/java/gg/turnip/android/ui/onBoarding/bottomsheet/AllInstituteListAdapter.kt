@@ -57,7 +57,7 @@ class AllInstituteListAdapter(
     override fun onBindViewHolder(holder: BaseViewHolder, position: Int) {
         if (position == 0) holder.bind(null)
         else if((position-1 < instituteList.size))
-            holder.bind(instituteList[position-1])
+        holder.bind(instituteList[position-1])
 
     }
 

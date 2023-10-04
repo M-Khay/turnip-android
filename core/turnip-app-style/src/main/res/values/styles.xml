@@ -1553,6 +1553,13 @@
         <item name="android:textSize">@dimen/twenty_four_sp</item>
         <item name="android:fontFamily">@font/sans_heavy</item>
     </style>
+    <style name="SansHeavy16spTurnipWhite" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/turnipWhite</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/sixteen_sp</item>
+        <item name="android:fontFamily">@font/sans_heavy</item>
+    </style>
 
     <style name="SansHeavy20spTurnipWhite" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipWhite</item>

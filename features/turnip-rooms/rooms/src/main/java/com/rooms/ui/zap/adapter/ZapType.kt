@@ -8,7 +8,9 @@ enum class ZapType(var type: String, var value: Int) {
     HEADER("header",4),
     SUGGESTED_PROFILE("suggested_profile",5),
     EXPLORE_REDIRECT("explore_redirect",6),
-    FRIENDS_FEED_FOOTER("friends_feed_footer",7);
+    USER_INTEREST_WIDGET("user_interest_widget",7),
+    FRIENDS_FEED_FOOTER("friends_feed_footer",8),
+    EXPLORE_FEED_HEADER("explore_feed_header",9);
 
 
 

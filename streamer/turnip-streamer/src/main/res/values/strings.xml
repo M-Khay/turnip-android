@@ -143,6 +143,13 @@
     <string name="logout">Logout</string>
     <string name="delete_account"><u>Delete Account</u></string>
     <string name="delete_text">Delete</string>
+    <string name="user_interest_title">What do you like talking about?</string>
+    <string name="user_interest_2nd_widget_title_">Discover what else is buzzing</string>
+    <string name="user_interest_sub_title">We will curate feed based on your interests</string>
+    <string name="user_interest_2nd_widget_sub_title_">Add more trending interests and talk to people</string>
+    <string name="show_all">Show all</string>
+    <string name="pick_interest_text">Pick as many as you like</string>
+    <string name="interest_selected_count_text">%d interest added</string>
     <string name="explore_now">Explore now</string>
     <string name="explore_widget_title">Dive into topics you like</string>
     <string name="friends_feed_footer_title">Time to make new friends</string>
@@ -271,6 +278,7 @@
     <string name="name_pan_4_digit_error">Name should be minimum 4 characters</string>
     <string name="phone_10_digit_error">Phone no. should be minimum 10 digits</string>
     <string name="edit">Edit</string>
+    <string name="my_interest_edit">Edit Interests</string>
     <string name="rtmp_note"><![CDATA[💡 Chats, Subscribers & Donations from the RTMP source cannot be shown during stream.]]></string>
     <string name="add_link">Add Link</string>
     <string name="rtmp_url">RTMP URL</string>

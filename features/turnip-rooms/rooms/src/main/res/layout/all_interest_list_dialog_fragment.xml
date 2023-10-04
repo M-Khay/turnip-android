@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:orientation="vertical"
+        android:layout_height="wrap_content">
+        
+        <ImageView
+            android:layout_width="@dimen/thirty_two_dp"
+            android:layout_height="@dimen/thirty_two_dp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_cross_white_with_grey_background"
+            android:id="@+id/closeAddInteretWindow"/>
+
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginStart="@dimen/eight_dp"
+        android:layout_marginEnd="@dimen/eight_dp"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        android:background="@drawable/background_rounded_corners_gray_darkest_16dp"
+        android:paddingTop="@dimen/twelve_dp"
+        android:paddingBottom="@dimen/eight_dp">
+
+        <TextView
+            android:id="@+id/userInterestTitle"
+            style="@style/SansHeavy16spTurnipWhite"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/twelve_dp"
+            android:gravity="start"
+            android:text="@string/user_interest_title"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/userInterestSubTitle"
+            style="@style/Rubik14spGreyMediumNormal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/twelve_dp"
+            android:layout_marginTop="@dimen/eight_dp"
+            android:gravity="start"
+            android:text="@string/user_interest_sub_title"
+            app:layout_constraintTop_toBottomOf="@id/userInterestTitle" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/userInterestRV"
+            android:layout_width="match_parent"
+            android:paddingEnd="@dimen/four_dp"
+            android:paddingStart="@dimen/ten_dp"
+            android:layout_height="0dp"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:layout_marginBottom="@dimen/sixteen_dp"
+            app:layout_constraintBottom_toTopOf="@id/userInterestSelectionDone"
+            app:layout_constraintTop_toBottomOf="@id/userInterestSubTitle" />
+
+        <TextView
+            android:id="@+id/selectInterestCount"
+            style="@style/RubikMedium14spWhite"
+            android:layout_width="0dp"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/twelve_dp"
+            android:layout_marginEnd="@dimen/sixteen_dp"
+            android:gravity="start"
+            android:paddingTop="@dimen/ten_dp"
+            android:paddingBottom="@dimen/five_dp"
+            android:text="@string/pick_interest_text"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/userInterestSelectionDone"
+            />
+
+
+        <TextView
+            android:id="@+id/userInterestSelectionDone"
+            style="@style/RubikMedium14spWhite"
+            android:layout_width="wrap_content"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/eight_dp"
+            android:layout_marginEnd="@dimen/eight_dp"
+            android:background="@drawable/selector_text_color_turnip_grey_black_and_white"
+            android:textColor="@drawable/selector_text_color_turnip_grey_and_white"
+            android:gravity="center"
+            android:paddingTop="@dimen/six_dp"
+            android:paddingBottom="@dimen/six_dp"
+            android:paddingStart="@dimen/thirty_two_dp"
+
+            android:paddingEnd="@dimen/thirty_two_dp"
+            android:text="@string/done_text"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            />
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+    </LinearLayout>
+
+</layout>

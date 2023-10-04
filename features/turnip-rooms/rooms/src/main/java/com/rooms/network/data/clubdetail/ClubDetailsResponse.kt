@@ -6,6 +6,7 @@ import com.google.gson.JsonObject
 import com.rooms.network.data.clubsettings.NotificationType
 import com.rooms.network.data.roomList.Room
 import gg.turnip.auth.network.data.Institute
+import gg.turnip.auth.network.data.UserInterestObject
 import kotlinx.android.parcel.Parcelize
 import kotlinx.android.parcel.RawValue
 import org.json.JSONObject
@@ -53,6 +54,7 @@ data class ClubDetails(
     var isBestie : Boolean?,
     var hasBestiedMe: Boolean?,
     val originalProfilePic : String?,
+    val topics:List<String>?,
     val analytics : @RawValue JsonObject?
 ) : Parcelable,Serializable {
 

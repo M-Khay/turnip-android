@@ -27,10 +27,10 @@ import com.rooms.ui.club.ClubDetailsViewModel
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType.PROFILE
 import com.rooms.ui.zap.adapter.*
+import com.rooms.ui.zap.home.HomeAllZapListFragment
 import com.rooms.ui.zap.home.ZapStateData
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
-
 import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
 import com.rooms.util.RoomRemoteConfigHelper
 import com.rooms.util.ZAP_SEEN_THRESHOLD
@@ -43,8 +43,6 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_zap.*
-import kotlinx.android.synthetic.main.fragment_zap.rvZaps
-import kotlinx.android.synthetic.main.fragment_zap.shimmerLayout
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
@@ -149,16 +147,16 @@ open class AllZapListFragment : BaseZapFragment() {
                         rvZaps.findViewHolderForAdapterPosition(firstVisibleItemPosition)
 
 
-                        val chainLength: Int = if (viewHolder is TurnipZapBackViewHolder) {
-                            viewHolder.getZapChainLength()
-                        } else {
-                            1
-                        }
-
-                        zapListAdapter?.getZapInFocus(firstVisibleItemPosition, viewHolder)?.let {
-                            onZapInFocusUpdated(it, 0, firstVisibleItemPosition, chainLength)
-                        }
+                    val chainLength: Int = if (viewHolder is TurnipZapBackViewHolder) {
+                        viewHolder.getZapChainLength()
+                    } else {
+                        1
                     }
+
+                    zapListAdapter?.getZapInFocus(firstVisibleItemPosition, viewHolder)?.let {
+                        onZapInFocusUpdated(it, 0, firstVisibleItemPosition, chainLength)
+                    }
+                }
 
                 private fun getChainLengthForZap(details: ZapDetails): Int {
                     return if (details is ZapBackDetails) {
@@ -201,7 +199,13 @@ open class AllZapListFragment : BaseZapFragment() {
                         logExploreWidgetViewEvent(it.yPosition)
                     }
                     is ZapDetails -> {
-                        logZapViewEvent(it.zap, it.timestamp, it.yPosition, it.xPosition, it.chainLength)
+                        logZapViewEvent(
+                            it.zap,
+                            it.timestamp,
+                            it.yPosition,
+                            it.xPosition,
+                            it.chainLength
+                        )
                     }
                     else -> {
 
@@ -220,12 +224,7 @@ open class AllZapListFragment : BaseZapFragment() {
         chainLength: Int
     ) {
         val duration = System.currentTimeMillis() - time
-        if (duration < (RoomRemoteConfigHelper.getLong(ZAP_SEEN_THRESHOLD) ?: 1500)) {
-            return
-        }
         val feed = "profile_page"
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)
-            ?.publishZapSeenEvent(zap._id!!, zap.timestamp!!, feed)
         ZapEventTrackerHelper(context).trackViewZap(
             zap,
             time,
@@ -234,11 +233,22 @@ open class AllZapListFragment : BaseZapFragment() {
             xPosition,
             chainLength
         )
+        if (duration > (RoomRemoteConfigHelper.getLong(ZAP_SEEN_THRESHOLD) ?: 1500)) {
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)
+                ?.publishZapSeenEvent(zap._id!!, zap.timestamp!!, feed)
+        }
+
     }
 
     private fun logExploreWidgetViewEvent(currentPosition: Int) {
-        ZapEventTrackerHelper(context).trackViewWidget(ZapType.EXPLORE_REDIRECT.type,currentPosition,getFeedType().feedType)
+        ZapEventTrackerHelper(context).trackViewWidget(
+            ZapType.EXPLORE_REDIRECT.type,
+            currentPosition,
+            getFeedType().feedType
+        )
     }
+
+
 
 
     private val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {
@@ -395,7 +405,7 @@ open class AllZapListFragment : BaseZapFragment() {
                     val lastFetchedZapsToken = data?.nextToken
                     zaps?.let {
                         val zapsList = mutableListOf<BaseFeedObject>()
-                        zaps.forEach {z ->
+                        zaps.forEach { z ->
                             zapsList.add(z)
                         }
                         zapListAdapter?.setFreshZapList(zapsList)
@@ -414,7 +424,7 @@ open class AllZapListFragment : BaseZapFragment() {
                     }
                     stopLoadingEffectWithShimmer()
                 }
-                else->{
+                else -> {
                     showLoadingEffectWithShimmer()
                 }
             }
@@ -427,7 +437,7 @@ open class AllZapListFragment : BaseZapFragment() {
                         isLoadingMoreZaps = false
                         val list = mutableListOf<BaseFeedObject>()
                         if (it.data.zapChains.isNullOrEmpty().not()) {
-                            it.data.zapChains.forEach {item ->
+                            it.data.zapChains.forEach { item ->
                                 list.add(item)
                             }
                             zapListAdapter?.addNextPageZapList(list)
@@ -539,7 +549,13 @@ open class AllZapListFragment : BaseZapFragment() {
                     logExploreWidgetViewEvent(it.yPosition)
                 }
                 is ZapDetails -> {
-                    logZapViewEvent(it.zap, it.timestamp, it.yPosition, it.xPosition, it.chainLength)
+                    logZapViewEvent(
+                        it.zap,
+                        it.timestamp,
+                        it.yPosition,
+                        it.xPosition,
+                        it.chainLength
+                    )
                 }
                 else -> {
                 }
@@ -555,8 +571,8 @@ open class AllZapListFragment : BaseZapFragment() {
 
     private fun showLoadingEffectWithShimmer() {
 //        if (zapListAdapter?.zapList?.size == 0) {
-            shimmerLayout.visibility = View.VISIBLE
-            shimmerLayout.startShimmer()
+        shimmerLayout.visibility = View.VISIBLE
+        shimmerLayout.startShimmer()
 //        }
     }
 

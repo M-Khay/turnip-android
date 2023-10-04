@@ -1,20 +1,19 @@
 package com.rooms.ui.club.setting
 
-import android.Manifest
 import android.os.Build
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.Log
-import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CompoundButton
 import android.widget.ImageView
-import androidx.fragment.app.FragmentManager
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
@@ -24,17 +23,23 @@ import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
-import com.rooms.network.data.clubdetail.Details
 import com.rooms.network.data.clubsettings.ClubDescription
 import com.rooms.network.data.roomList.Room
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.Dialog.AllInterestListDialogFragment
 import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.club.ClubDetailsViewModel
 import com.rooms.ui.room.bottomsheet.SwitchToPublicBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.ui.widget.bannerView.TurnipBannerView
+import com.rooms.ui.zap.ZapEventTrackerHelper
+import com.rooms.ui.zap.adapter.UserSelectedInterestListAdapter
+import com.rooms.ui.zap.adapter.ZapType
+import com.rooms.ui.zap.home.HomeZapSharedViewModel
+import com.rooms.util.Analytics
 import com.rooms.util.RoomCommonUtil
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.auth.network.data.UserInterestObject
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.Constants.FEATURE_ZAPS
 import gg.turnip.permission.util.PermissionsUtil.getStoragePermissionsNeededList
@@ -48,6 +53,11 @@ import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_club_settings.*
+import kotlinx.android.synthetic.main.fragment_club_settings.addInterestContainer
+import kotlinx.android.synthetic.main.fragment_club_settings.back_icon
+import kotlinx.android.synthetic.main.fragment_club_settings.iv_club_cover
+import kotlinx.android.synthetic.main.fragment_club_settings.myInterestContainer
+import kotlinx.android.synthetic.main.fragment_club_settings.myInterestRV
 import java.io.File
 
 
@@ -55,9 +65,11 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private val viewModel: ClubDetailsViewModel by viewModels(ownerProducer = {requireActivity()})
     private val clubSettingViewModel: ClubSettingsViewModel by viewModels()
+    val homeZapSharedViewModel: HomeZapSharedViewModel by activityViewModels()
     private var clubDetails : ClubDetails? = null
     private var imagePickerLauncher: ImagePickerLauncher? = null
     private var newClubImageUrl :String?= null
+    val adapter  =  UserSelectedInterestListAdapter(emptyList<UserInterestObject>().toMutableList())
 
     var selectedImage: Image? = null
 
@@ -108,6 +120,19 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         if (Prefs.getBoolean(FEATURE_ZAPS)) {
             private_switch_container.visibility = View.VISIBLE
         }
+        myInterestRV.adapter = adapter
+        myInterestRV.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL,false)
+        val userSelectedInterestList = homeZapSharedViewModel.getUserSelectedInterestList()
+        if(userSelectedInterestList!=null) {
+            adapter.setUserSelectedInterestList(userSelectedInterestList)
+            myInterestRV.visibility = View.VISIBLE
+            editMyInterest.visibility = View.VISIBLE
+            addInterestContainer.visibility = View.GONE
+        }else{
+            myInterestRV.visibility = View.GONE
+            editMyInterest.visibility = View.GONE
+            addInterestContainer.visibility = View.VISIBLE
+        }
     }
 
     private fun initListeners() {
@@ -126,8 +151,74 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         tvEditBanner.setOnClickListener {
             iv_club_cover.onBannerImageClicked()
         }
+        addInterestContainer.setOnClickListener {
+            showAllInterestDialog()
+
+        }
+
+        editMyInterest.setOnClickListener {
+            showAllInterestDialog()
+
+        }
+    }
+
+    private fun showAllInterestDialog() {
+
+        val allInterestDialog = AllInterestListDialogFragment.newInstance(
+            homeZapSharedViewModel.allInterestList?.data?.topics,
+            null,
+            true,
+            true,
+
+            object : AllInterestListDialogFragment.AllInterestDialogInterface {
+                override fun onCompletedSelectingInterest(
+                    allInterestSelectedByUserList: List<UserInterestObject>?,
+                    newSelectedInterest: List<UserInterestObject>
+                ) {
+                    allInterestSelectedByUserList?.let {
+                        homeZapSharedViewModel.setUserInterest(it)
+                        adapter.setUserSelectedInterestList(allInterestSelectedByUserList)
+                        myInterestContainer.visibility = View.VISIBLE
+                        addInterestContainer.visibility = View.GONE
+                        // locally show the result of selected interest items and wait if the response is successfule good,
+                        // else revert it back to add interest thing showing some toast message.
+                    }
+                    ZapEventTrackerHelper(context).trackInterestDetails(
+                        allInterestSelectedByUserList?.toMutableList(),
+                        newSelectedInterest,
+                        0,
+                        "profile_setting",
+                        ZapType.USER_INTEREST_WIDGET.type,
+                    )
+                    logInterestWidgetDismissEvent(0,
+                        Analytics.CLICK_DONE_BUTTON,allInterestSelectedByUserList?.toMutableList())
+
+                }
+
+                override fun onCancelSelectingInterest(allInterestSelectedByUserList: List<UserInterestObject>?) {
+                    logInterestWidgetDismissEvent(0,
+                        Analytics.CLICK_CROSS_BUTTON,allInterestSelectedByUserList?.toMutableList())
+
+                }
+
+            }
+        ).apply {
+            this.isCancelable = false
+        }
+        allInterestDialog.show(childFragmentManager, tag)
 
     }
+
+    private fun logInterestWidgetDismissEvent(currentPosition: Int, dismissAction:String,allInterestSelectedByUserList: MutableList<UserInterestObject>?) {
+        ZapEventTrackerHelper(context).trackDismissWidget(
+            ZapType.USER_INTEREST_WIDGET.type,
+            currentPosition,
+            "profile_setting",
+            dismissAction,
+            allInterestSelectedByUserList
+        )
+    }
+
 
     private val checkedChangeListener = CompoundButton.OnCheckedChangeListener { _, isChecked ->
         if (isChecked.not()) {

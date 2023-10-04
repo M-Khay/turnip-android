@@ -95,6 +95,7 @@ open class BaseLoginActivity : AppCompatActivity() {
         AuthPrefsUtil.saveClubsList(userData.clubs)
         saveShouldShowRecommendation(userData.clubs)
         saveShouldShowAddBirthday(userData.clubs)
+        saveUserInterestList(userData.clubs)
         // by default use first club in list as primary club.
         if (AuthPrefsUtil.getPrimaryClubId().isEmpty()) {
             AuthPrefsUtil.savePrimaryClub(userData.clubs[0])
@@ -135,6 +136,11 @@ open class BaseLoginActivity : AppCompatActivity() {
     private fun saveShouldShowRecommendation(userData: List<MyClubInfo>) {
         userData.forEach {
             UserUtil.setShouldShowRecommendations(it.shouldShowRecommendedProfiles ?: false, it._id)
+        }
+    }
+  private fun saveUserInterestList(userData: List<MyClubInfo>) {
+        userData.forEach {
+            UserUtil.saveUserInterestList(it._id,it.topics?: emptyList())
         }
     }
 

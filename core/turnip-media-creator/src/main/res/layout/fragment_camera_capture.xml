@@ -165,6 +165,7 @@
                 app:layout_constraintTop_toTopOf="@id/camera_capture_button"
                 android:layout_marginStart="@dimen/sixteen_dp"
                 android:elevation="@dimen/two_dp"
+                android:src="@drawable/ic_gallery_placeholder_icon"
                 />
 
             <ImageView
@@ -175,7 +176,8 @@
                 app:layout_constraintStart_toStartOf="@id/gallery_stroke"
                 app:layout_constraintEnd_toEndOf="@id/gallery_stroke"
                 app:layout_constraintTop_toTopOf="@id/gallery_stroke"
-                app:layout_constraintBottom_toBottomOf="@id/gallery_stroke"/>
+                app:layout_constraintBottom_toBottomOf="@id/gallery_stroke"
+                />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 

@@ -36,9 +36,11 @@ class TurnipMQTTApiImpl(applicationContext: Context) : TurnipMqttAPI {
     override fun publishZapSeenEvent(
         zapId: String,
         zapTimestamp: Long,
-        feed : String
+        feed : String,
+        swipeFromZapId : String,
+        chainId : String
     ) {
-        mqttManager.publishZapSeen(zapId,zapTimestamp,feed)
+        mqttManager.publishZapSeen(zapId,zapTimestamp,feed,swipeFromZapId, chainId)
     }
 
     override fun emitHeartBeat(

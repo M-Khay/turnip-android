@@ -436,7 +436,7 @@ class ZapListAdapter(
             val firstZap = zapList[0]
             if (firstZap is ZapFeedChainItem) {
                 firstZap.zaps.firstOrNull { it.keyZap == true }?.let { zapDetail ->
-                    onZapPageChangeListener?.onZapFocusChanged(0, 0, zapDetail, firstZap.zaps.size)
+                    onZapPageChangeListener?.onZapFocusChanged(0, 0, zapDetail, firstZap.zaps.size, "", "")
 
                 }
             }
@@ -942,7 +942,7 @@ interface OnZapReactionClickListener<T> {
 }
 
 interface OnZapScrollListener<T> {
-    fun onZapFocusChanged(yPosition: Int, xPosition: Int, data: T, chainLength: Int)
+    fun onZapFocusChanged(yPosition: Int, xPosition: Int, data: T, chainLength: Int, swipeFromZapId : String , chainId : String)
 }
 
 interface OnZapCTAActionClickListener {

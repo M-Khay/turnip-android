@@ -213,7 +213,7 @@ class ZapEventTrackerHelper(context: Context?) {
 
     private fun addAnalyticsProperties(jsonObject: JsonObject) {
         jsonObject.keySet().forEach { key ->
-            addPropertyValues(key, jsonObject.get(key)?.toString() ?: "")
+            addPropertyValues(key, jsonObject.get(key).toString().replace("\"", ""))
         }
     }
 

@@ -148,9 +148,9 @@ class MQTTManager(val context: Context) {
         })
     }
 
-    fun publishZapSeen(zapId: String, zapTimestamp: Long, feed : String) {
+    fun publishZapSeen(zapId: String, zapTimestamp: Long, feed : String, swipeFromZapId : String, chainId : String) {
         val topic = "/be/zaps/seen"
-        val reactionString: String = Gson().toJson(ZapSeenMetadata(getUserId(), getProfileId(), ZapInfo(zapId, zapTimestamp), source =  feed))
+        val reactionString: String = Gson().toJson(ZapSeenMetadata(getUserId(), getProfileId(), ZapInfo(zapId, zapTimestamp,swipeFromZapId,chainId), source =  feed))
         getClient().publish(topic, reactionString, publishListener,context)
     }
 

@@ -58,12 +58,12 @@ class TurnipZapBackViewHolder(
 
     override fun bind(data: BaseFeedObject, position: Int) {
         if (data is ZapFeedChainItem) {
-
-        binding.setVariable(BR.zapDetails, data.zaps)
-        this.zapBackDetails = data.zaps
+            binding.setVariable(BR.zapDetails, data.zaps)
+            this.zapBackDetails = data.zaps
             this.chainId = data.chainId
-        positionInView = position
-        rootView.updateActionCTA(data.zaps,rootView.context)
+            positionInView = position
+            rootView.updateActionCTA(data.zaps, rootView.context)
+            lastSelectedItem = rootView.keyZapIndex
         }
 
     }
@@ -135,8 +135,11 @@ class TurnipZapBackViewHolder(
 
                     zapBackDetails?.get(position)?.let {
                         if (isVisible(rootView)) {
-                            pageChangeClickListener?.onZapFocusChanged(positionInView,position,it,rootView.pagerAdapter?.count ?: 1,
-                                zapBackDetails!![lastSelectedItem]._id ,chainId!!)
+                            val swipeFromId = if (lastSelectedItem < zapBackDetails!!.size -1) zapBackDetails!![lastSelectedItem]._id else ""
+                            pageChangeClickListener?.onZapFocusChanged(
+                                positionInView, position, it, rootView.pagerAdapter?.count ?: 1,
+                                swipeFromId, chainId!!
+                            )
                         }
                         rootView.updateActionCTA(zapBackDetails!!,rootView.context)
                     }

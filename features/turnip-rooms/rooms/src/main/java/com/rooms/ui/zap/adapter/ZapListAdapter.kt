@@ -512,17 +512,29 @@ class ZapListAdapter(
         val isPresent = this.zapList.findLast { it.type == ZapType.EXPLORE_FEED_HEADER.type }
         // only add recommended profile list to the Zap list if,
         // its not already present and feedType is friends
-        if (isPresent == null && this.zapList.size > 0 && feedType == ZapContainerFragment.Companion.ZapFeedType.EXPLORE.feedType) {
+        if (isPresent == null && this.zapList.size > 0) {
             userInterestFeedObject?._id = System.currentTimeMillis().toString()
             userInterestFeedObject?.type = ZapType.EXPLORE_FEED_HEADER.type
-//            indexes?.forEach { index ->
-            // just a check if in case total size of list is 4 but RemoteConfig
-            // tells to add recommended profile at position 6 then we should not do it otherwise app will crash.
-//                if (this.zapList.size > index - 1) {
             this.zapList.add(0, userInterestFeedObject!!)
             notifyItemInserted(0)
-//                }
-//            }
+            return true
+        }
+        return false
+    }
+
+
+    fun addPostInterestAddedCardOnExploreFeed(topics: AllTopicsList?): Boolean {
+        val userInterestFeedObject = UserInterestFeedObject()
+        userInterestFeedObject.data = topics
+        userInterestFeedObject.hasCompletedSelectingInterest = true
+        val isPresent = this.zapList.findLast { it.type == ZapType.EXPLORE_FEED_HEADER.type }
+        // only add recommended profile list to the Zap list if,
+        // its not already present and feedType is friends
+        if (isPresent == null && this.zapList.size > 0) {
+            userInterestFeedObject?._id = System.currentTimeMillis().toString()
+            userInterestFeedObject?.type = ZapType.EXPLORE_FEED_HEADER.type
+            this.zapList.add(0, userInterestFeedObject!!)
+            notifyItemInserted(0)
             return true
         }
         return false
@@ -535,21 +547,14 @@ class ZapListAdapter(
             val isPresent = this.zapList.findLast { it.type == ZapType.USER_INTEREST_WIDGET.type }
             // only add recommended profile list to the Zap list if,
             // its not already present and feedType is friends
-            if (isPresent == null && this.zapList.size > 0 && feedType == ZapContainerFragment.Companion.ZapFeedType.EXPLORE.feedType) {
-                userInterestFeedObject?._id = System.currentTimeMillis().toString()
-                userInterestFeedObject?.type = ZapType.USER_INTEREST_WIDGET.type
-//            indexes?.forEach { index ->
-                // just a check if in case total size of list is 4 but RemoteConfig
-                // tells to add recommended profile at position 6 then we should not do it otherwise app will crash.
-//                if (this.zapList.size > index - 1) {
-                this.zapList.add(index, userInterestFeedObject!!)
+            if (isPresent == null && this.zapList.size > 0 && this.zapList.size > index  && feedType == ZapContainerFragment.Companion.ZapFeedType.EXPLORE.feedType) {
+                userInterestFeedObject._id = System.currentTimeMillis().toString()
+                userInterestFeedObject.type = ZapType.USER_INTEREST_WIDGET.type
+                this.zapList.add(index, userInterestFeedObject)
                 notifyItemInserted(index)
-//                }
-//            }
                 return true
             }
         }
-
         return false
     }
 
@@ -563,7 +568,6 @@ class ZapListAdapter(
     }
 
     fun refreshUserInterestWidget() {
-
         this.zapList.forEachIndexed {index, item->
             if(item.type == ZapType.USER_INTEREST_WIDGET.type || item.type == ZapType.EXPLORE_FEED_HEADER.type){
                 notifyItemChanged(index)

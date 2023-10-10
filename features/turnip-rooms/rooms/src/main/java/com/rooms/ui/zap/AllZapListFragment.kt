@@ -196,7 +196,7 @@ open class AllZapListFragment : BaseZapFragment() {
             zapInFocus?.let {
                 when (it.zap) {
                     is ExploreWidgetObject -> {
-                        logExploreWidgetViewEvent(it.yPosition)
+                        logExploreWidgetViewEvent(it.yPosition,it.timestamp)
                     }
                     is ZapDetails -> {
                         logZapViewEvent(
@@ -240,11 +240,12 @@ open class AllZapListFragment : BaseZapFragment() {
 
     }
 
-    private fun logExploreWidgetViewEvent(currentPosition: Int) {
+    private fun logExploreWidgetViewEvent(currentPosition: Int, time: Long,) {
         ZapEventTrackerHelper(context).trackViewWidget(
             ZapType.EXPLORE_REDIRECT.type,
             currentPosition,
-            getFeedType().feedType
+            getFeedType().feedType,
+            time
         )
     }
 
@@ -546,7 +547,7 @@ open class AllZapListFragment : BaseZapFragment() {
         zapInFocus?.let {
             when (it.zap) {
                 is ExploreWidgetObject -> {
-                    logExploreWidgetViewEvent(it.yPosition)
+                    logExploreWidgetViewEvent(it.yPosition,it.timestamp)
                 }
                 is ZapDetails -> {
                     logZapViewEvent(

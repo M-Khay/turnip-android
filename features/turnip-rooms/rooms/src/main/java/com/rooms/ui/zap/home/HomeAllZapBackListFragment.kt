@@ -484,7 +484,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
             zapInFocus?.let {
                 when (it.zap) {
                     is ExploreWidgetObject -> {
-                        logExploreWidgetViewEvent(it.yPosition)
+                        logExploreWidgetViewEvent(it.yPosition,it.timestamp)
                     }
                     is ZapDetails -> {
                         logZapViewEvent(
@@ -535,8 +535,8 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
 
     }
 
-    private fun logExploreWidgetViewEvent(currentPosition: Int) {
-        ZapEventTrackerHelper(context).trackViewWidget(ZapType.EXPLORE_REDIRECT.type,currentPosition,getFeedType())
+    private fun logExploreWidgetViewEvent(currentPosition: Int, time: Long) {
+        ZapEventTrackerHelper(context).trackViewWidget(ZapType.EXPLORE_REDIRECT.type,currentPosition,getFeedType(),time)
     }
     private fun logFeedViewEvent() {
         pageViewTimeStamp = System.currentTimeMillis()
@@ -569,7 +569,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         zapInFocus?.let {
             when (it.zap) {
                 is ExploreWidgetObject -> {
-                    logExploreWidgetViewEvent(it.yPosition)
+                    logExploreWidgetViewEvent(it.yPosition,it.timestamp)
                 }
                 is ZapDetails -> {
                     logZapViewEvent(

@@ -167,6 +167,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun initListeners() {
         addInterestContainer.setOnClickListener {
+            val openTime = System.currentTimeMillis()
             val allInterestDialog = AllInterestListDialogFragment.newInstance(
                 homeZapSharedViewModel.allInterestList?.data?.topics,
                 null,
@@ -193,13 +194,13 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                             ZapType.USER_INTEREST_WIDGET.type,
                         )
                         logInterestWidgetDismissEvent(0,
-                            Analytics.CLICK_DONE_BUTTON,allInterestSelectedByUserList?.toMutableList())
+                            Analytics.CLICK_DONE_BUTTON,allInterestSelectedByUserList?.toMutableList(),openTime)
 
                     }
 
                     override fun onCancelSelectingInterest(allInterestSelectedByUserList: List<UserInterestObject>?) {
                         logInterestWidgetDismissEvent(0,
-                            Analytics.CLICK_CROSS_BUTTON,allInterestSelectedByUserList?.toMutableList())
+                            Analytics.CLICK_CROSS_BUTTON,allInterestSelectedByUserList?.toMutableList(),openTime)
 
                     }
 
@@ -388,13 +389,15 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
     }
 
-    private fun logInterestWidgetDismissEvent(currentPosition: Int, dismissAction:String,allInterestSelectedByUserList: MutableList<UserInterestObject>?) {
+    private fun logInterestWidgetDismissEvent(currentPosition: Int, dismissAction:String,allInterestSelectedByUserList: MutableList<UserInterestObject>?,
+                                              time: Long? ) {
         ZapEventTrackerHelper(context).trackDismissWidget(
             ZapType.USER_INTEREST_WIDGET.type,
             currentPosition,
             "profile_setting",
             dismissAction,
-            allInterestSelectedByUserList
+            allInterestSelectedByUserList,
+            time
         )
     }
 
@@ -800,8 +803,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                     myInterestContainer.visibility = View.VISIBLE
                     addInterestContainer.visibility = View.GONE
                 } else {
-                    myInterestContainer.visibility = View.GONE
                     addInterestContainer.visibility = View.VISIBLE
+                    myInterestContainer.visibility = View.GONE
                 }
             } else {
                 val userSelectedInterestList =

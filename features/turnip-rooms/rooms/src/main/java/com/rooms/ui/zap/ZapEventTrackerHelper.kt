@@ -111,14 +111,15 @@ class ZapEventTrackerHelper(context: Context?) {
         AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
-    fun trackViewWidget(widgetType: String, feedRank: Int, pageType: String) {
+    fun trackViewWidget(widgetType: String, feedRank: Int, pageType: String,time: Long?) {
         val eventName = Analytics.TRACK_VIEW_WIDGET
         val currentClickCount = Prefs.getInt(USER_INTEREST_WIDGET_CLICK_COUNT, 0)
         val currentImpressionCount = Prefs.getInt(USER_INTEREST_WIDGET_IMPRESSION_COUNT, 0)
+        addTimeElapsedProperty(time)
         addPropertyValues("widget_type", widgetType)
         addPropertyValues("page_type", pageType)
         addPropertyValues("widget_feed_rank", (feedRank + 1).toString())
-        addPropertyValues("impression_count",currentImpressionCount.toString())
+        addPropertyValues("impression_count", currentImpressionCount.toString())
         addPropertyValues("click_count", currentClickCount.toString())
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
@@ -126,17 +127,23 @@ class ZapEventTrackerHelper(context: Context?) {
         AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
-    fun trackClickWidget(widgetType: String, feedRank: Int, pageType: String, clickShowAll: Boolean?) {
+    fun trackClickWidget(
+        widgetType: String,
+        feedRank: Int,
+        pageType: String,
+        clickShowAll: Boolean?
+    ) {
         val eventName = Analytics.TRACK_CLICK_WIDGET
         val currentClickCount = Prefs.getInt(USER_INTEREST_WIDGET_CLICK_COUNT, 0)
         val currentImpressionCount = Prefs.getInt(USER_INTEREST_WIDGET_IMPRESSION_COUNT, 0)
         addPropertyValues("widget_type", widgetType)
         addPropertyValues("page_type", pageType)
         addPropertyValues("widget_feed_rank", (feedRank + 1).toString())
-        addPropertyValues("impression_count",currentImpressionCount.toString())
+        addPropertyValues("impression_count", currentImpressionCount.toString())
         addPropertyValues("click_count", currentClickCount.toString())
         clickShowAll?.let {
-        addPropertyValues("click_show_all",clickShowAll.toString())
+            addPropertyValues("click_show_all", clickShowAll.toString())
+
         }
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
@@ -144,16 +151,29 @@ class ZapEventTrackerHelper(context: Context?) {
         AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
-    fun trackDismissWidget(widgetType: String, feedRank: Int, pageType: String, dismissAction:String, allInterestSelectedByUserList: MutableList<UserInterestObject>?,) {
+    fun trackDismissWidget(
+        widgetType: String,
+        feedRank: Int,
+        pageType: String,
+        dismissAction: String,
+        allInterestSelectedByUserList: MutableList<UserInterestObject>?,
+        time: Long?
+    ) {
         val eventName = Analytics.TRACK_DISMISS_WIDGET
         val currentClickCount = Prefs.getInt(USER_INTEREST_WIDGET_CLICK_COUNT, 0)
         val currentImpressionCount = Prefs.getInt(USER_INTEREST_WIDGET_IMPRESSION_COUNT, 0)
+        val allSelectedInterestName = mutableListOf<String>()
+        allInterestSelectedByUserList?.forEach {
+            if (it.isSelected)
+                allSelectedInterestName.add(it.name)
+        }
+        addTimeElapsedProperty(time)
         addPropertyValues("widget_type", widgetType)
         addPropertyValues("page_type", pageType)
         addPropertyValues("widget_feed_rank", (feedRank + 1).toString())
-        addPropertyValues("impression_count",currentImpressionCount.toString())
+        addPropertyValues("impression_count", currentImpressionCount.toString())
         addPropertyValues("click_count", currentClickCount.toString())
-        addPropertyValues("interest_selected", allInterestSelectedByUserList.toString())
+        addPropertyValues("interest_selected", allSelectedInterestName.toString())
         addPropertyValues("count_interests", allInterestSelectedByUserList?.size.toString())
         addPropertyValues("dismiss_action", dismissAction)
 
@@ -170,12 +190,18 @@ class ZapEventTrackerHelper(context: Context?) {
         pageType: String,
         widgetType: String,
     ) {
+        val allSelectedInterestName = mutableListOf<String>()
+        allInterestSelectedByUserList?.forEach {
+            if (it.isSelected)
+                allSelectedInterestName.add(it.name)
+        }
         val eventName = Analytics.TRACK_INTEREST_DETAILS
-        val beforeInterestCount =
-            allInterestSelectedByUserList?.removeAll(newInterestSelectedByUserList?: emptyList())
+        allInterestSelectedByUserList?.removeAll(newInterestSelectedByUserList ?: emptyList())
+        val beforeInterestCount = allInterestSelectedByUserList?.size
+
         addPropertyValues("before_interest_count", beforeInterestCount.toString())
-        addPropertyValues("after_interest_count", allInterestSelectedByUserList?.size.toString())
-        addPropertyValues("interest_selected", allInterestSelectedByUserList.toString())
+        addPropertyValues("after_interest_count", allSelectedInterestName?.size.toString())
+        addPropertyValues("interest_selected", allSelectedInterestName.toString())
         addPropertyValues("widget_type", widgetType)
         addPropertyValues("page_type", pageType)
         addPropertyValues("widget_feed_rank", (feedRank + 1).toString())

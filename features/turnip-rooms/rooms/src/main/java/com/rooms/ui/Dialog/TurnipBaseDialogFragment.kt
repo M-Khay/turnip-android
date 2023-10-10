@@ -4,20 +4,21 @@ import android.content.res.Resources
 import android.graphics.Rect
 import android.view.Gravity
 import android.view.ViewGroup
+import android.view.WindowManager
 import androidx.fragment.app.DialogFragment
 
 
 open class TurnipBaseDialogFragment: DialogFragment() {
 
-    fun DialogFragment.setWidthAndHeightPercent(widthPercentage: Int, heightPercentage: Int) {
+    fun DialogFragment.setWidthAndHeightPercent(widthPercentage: Int) {
 
         val widthPercentage = widthPercentage.toFloat() / 100
-        val heightPercentage = heightPercentage.toFloat() / 100
+//        val heightPercentage = heightPercentage.toFloat() / 100
         val dm = Resources.getSystem().displayMetrics
         val rect = dm.run { Rect(0, 0, widthPixels, heightPixels) }
         val percentWidth = rect.width() * widthPercentage
-        val percentHeight = rect.height() * heightPercentage
-        dialog?.window?.setLayout(percentWidth.toInt(), percentHeight.toInt())
+//        val percentHeight = rect.height() * heightPercentage
+        dialog?.window?.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
     }
 
     fun DialogFragment.setPosition(distanceX:Int?, distanceY:Int?) {

@@ -111,6 +111,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
     val _setUserInterestResponseOnWidget = MutableLiveData<StatefulResult<ResponseBody>>()
     val setUserInterestResponseOnWidget: LiveData<StatefulResult<ResponseBody>>
         get() = _setUserInterestResponseOnWidget
+    val shouldShowPostAddInterestCard = MutableLiveData<Boolean?>()
 
     var allInterestList: UserInterestFeedObject? = null
 
@@ -209,6 +210,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
 
     fun setUserInterestFromWidget(topics: List<UserInterestObject>) {
         UserUtil.saveUserInterestList(AuthPrefsUtil.getPrimaryClubId(), topics)
+        shouldShowPostAddInterestCard.value = true
         scope.launch {
             val selectedInterestIdList = mutableListOf<String>()
             topics.forEach {

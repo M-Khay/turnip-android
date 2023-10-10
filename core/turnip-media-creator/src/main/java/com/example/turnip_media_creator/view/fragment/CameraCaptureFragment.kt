@@ -97,7 +97,6 @@ class CameraCaptureFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         mBinding.textureView.surfaceTextureListener = textureListener
         initView()
-        setGalleryIcon()
     }
 
     private fun initView() {
@@ -231,8 +230,8 @@ class CameraCaptureFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        setGalleryIcon()
         MediaCreatorEventLogger(requireContext()).trackPageViewEvent(page_type)
-
         startBackgroundThread()
         if (mBinding.textureView.isAvailable) {
             openCamera(mBinding.textureView.width, mBinding.textureView.height)

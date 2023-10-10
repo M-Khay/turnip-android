@@ -154,7 +154,7 @@ open class AllZapListFragment : BaseZapFragment() {
                     }
 
                     zapListAdapter?.getZapInFocus(firstVisibleItemPosition, viewHolder)?.let {
-                        onZapInFocusUpdated(it, 0, firstVisibleItemPosition, chainLength)
+                        onZapInFocusUpdated(it, 0, firstVisibleItemPosition, chainLength, "","")
                     }
                 }
 
@@ -190,7 +190,9 @@ open class AllZapListFragment : BaseZapFragment() {
         zap: BaseFeedObject,
         xPosition: Int,
         yPosition: Int,
-        chainLength: Int
+        chainLength: Int,
+        swipeFromZapId: String,
+        chainId: String
     ) {
         if (zap._id != zapInFocus?.zap?._id) {
             zapInFocus?.let {
@@ -204,7 +206,9 @@ open class AllZapListFragment : BaseZapFragment() {
                             it.timestamp,
                             it.yPosition,
                             it.xPosition,
-                            it.chainLength
+                            it.chainLength,
+                            it.swipeFromZapId,
+                            it.chainId
                         )
                     }
                     else -> {
@@ -212,7 +216,7 @@ open class AllZapListFragment : BaseZapFragment() {
                     }
                 }
             }
-            zapInFocus = ZapStateData(zap as ZapDetails, xPosition, yPosition, chainLength)
+            zapInFocus = ZapStateData(zap as ZapDetails, xPosition, yPosition, chainLength, swipeFromZapId = swipeFromZapId, chainId = chainId)
         }
     }
 
@@ -221,7 +225,9 @@ open class AllZapListFragment : BaseZapFragment() {
         time: Long,
         currentPosition: Int,
         xPosition: Int,
-        chainLength: Int
+        chainLength: Int,
+        swipeFromZapId: String,
+        chainId: String
     ) {
         val duration = System.currentTimeMillis() - time
         val feed = "profile_page"
@@ -235,7 +241,7 @@ open class AllZapListFragment : BaseZapFragment() {
         )
         if (duration > (RoomRemoteConfigHelper.getLong(ZAP_SEEN_THRESHOLD) ?: 1500)) {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)
-                ?.publishZapSeenEvent(zap._id!!, zap.timestamp!!, feed)
+                ?.publishZapSeenEvent(zap._id!!, zap.timestamp!!,feed, swipeFromZapId, chainId)
         }
 
     }
@@ -338,9 +344,11 @@ open class AllZapListFragment : BaseZapFragment() {
             yPosition: Int,
             xPosition: Int,
             data: ZapDetails,
-            chainLength: Int
+            chainLength: Int,
+            swipeFromZapId: String,
+            chainId: String
         ) {
-            onZapInFocusUpdated(data, xPosition, yPosition, chainLength)
+            onZapInFocusUpdated(data, xPosition, yPosition, chainLength, swipeFromZapId, chainId)
         }
     }
 
@@ -554,7 +562,9 @@ open class AllZapListFragment : BaseZapFragment() {
                         it.timestamp,
                         it.yPosition,
                         it.xPosition,
-                        it.chainLength
+                        it.chainLength,
+                        "",
+                        ""
                     )
                 }
                 else -> {

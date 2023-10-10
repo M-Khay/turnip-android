@@ -523,7 +523,14 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                         1
                     }
                     adapter?.getZapInFocus(firstVisibleItemPosition, viewHolder)?.let {
-                        onZapInFocusUpdated(it, 0, firstVisibleItemPosition, chainLength)
+                        onZapInFocusUpdated(
+                            it,
+                            0,
+                            firstVisibleItemPosition,
+                            chainLength,
+                            "",
+                            ""
+                        )
                         //}
                     }
                 }
@@ -543,7 +550,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         zap: BaseFeedObject,
         xPosition: Int,
         yPosition: Int,
-        chainLength: Int
+        chainLength: Int,
+        swipeFromZapId: String,
+        chainId: String
     ) {
         if (zap._id != zapInFocus?.zap?._id) {
             zapInFocus?.let {
@@ -561,15 +570,16 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                             it.timestamp,
                             it.yPosition,
                             it.xPosition,
-                            it.chainLength
+                            it.chainLength,
+                            it.swipeFromZapId,
+                            it.chainId
                         )
                     }
                     else -> {
-
                     }
                 }
             }
-            zapInFocus = ZapStateData(zap, xPosition, yPosition, chainLength)
+            zapInFocus = ZapStateData(zap, xPosition, yPosition, chainLength, swipeFromZapId = swipeFromZapId, chainId = chainId)
             if (rvZaps.isComputingLayout.not()) {
                 adapter?.removeDuplicateForId(zap._id, yPosition)
             }
@@ -581,10 +591,11 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         time: Long,
         currentPosition: Int,
         xPosition: Int,
-        chainLength: Int
+        chainLength: Int,
+        swipeFromZapId: String,
+        chainId: String
     ) {
         val duration = System.currentTimeMillis() - time
-        Log.d(TAG, "publishZapSeen: ${zap.userUsername} ")
         val feed = getFeedType().feedType
         ZapEventTrackerHelper(context).trackViewZap(
             zap,
@@ -596,7 +607,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         )
         if (duration > (RoomRemoteConfigHelper.getLong(ZAP_SEEN_THRESHOLD) ?: 1500)) {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)
-                ?.publishZapSeenEvent(zap._id!!, zap.timestamp!!, feed)
+                ?.publishZapSeenEvent(zap._id!!, zap.timestamp!!, feed,swipeFromZapId, chainId)
         }
 
     }
@@ -797,7 +808,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                                     it.timestamp,
                                     it.yPosition,
                                     it.xPosition,
-                                    it.chainLength
+                                    it.chainLength,
+                                    "",
+                                    ""
                                 )
                             }
                             else -> {
@@ -1007,7 +1020,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                         it.timestamp,
                         it.yPosition,
                         it.xPosition,
-                        it.chainLength
+                        it.chainLength,
+                        "",
+                        ""
                     )
                 }
                 else -> {
@@ -1395,9 +1410,11 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             yPosition: Int,
             xPosition: Int,
             data: ZapDetails,
-            chainLength: Int
+            chainLength: Int,
+            swipeFromZapId: String,
+            chainId: String
         ) {
-            onZapInFocusUpdated(data, xPosition, yPosition, chainLength)
+            onZapInFocusUpdated(data, xPosition, yPosition, chainLength, swipeFromZapId, chainId)
         }
     }
 

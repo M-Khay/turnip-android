@@ -38,7 +38,7 @@ interface TurnipMqttAPI {
     fun unSubscribeForRoomMetaData(
         roomId: String,
     )
-    fun publishZapSeenEvent(zapId : String, zapTimestamp: Long, feed : String)
+    fun publishZapSeenEvent(zapId : String, zapTimestamp: Long, feed : String, swipeFromZapId : String, chainId : String)
 
     fun subscribeForNewZaps(
         profileId: String,

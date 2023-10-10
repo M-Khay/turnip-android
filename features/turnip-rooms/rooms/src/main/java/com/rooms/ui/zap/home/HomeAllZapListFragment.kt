@@ -69,6 +69,7 @@ import gg.turnip.auth.util.UserUtil
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.APP_HEADER_TEXT
@@ -549,10 +550,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             zapInFocus?.let {
                 when (it.zap) {
                     is ExploreWidgetObject -> {
-                        logExploreWidgetViewEvent(it.yPosition)
+                        logExploreWidgetViewEvent(it.yPosition, it.timestamp)
                     }
                     is UserInterestFeedObject -> {
-                        logInterestWidgetViewEvent(it.yPosition)
+                        logInterestWidgetViewEvent(it.yPosition, it.timestamp)
                         storeUserInterestWidgetViewCount()
                     }
                     is ZapDetails -> {
@@ -601,24 +602,28 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     }
 
-    private fun logExploreWidgetViewEvent(currentPosition: Int) {
+    private fun logExploreWidgetViewEvent(currentPosition: Int, time: Long,
+    ) {
         ZapEventTrackerHelper(context).trackViewWidget(
             ZapType.EXPLORE_REDIRECT.type,
             currentPosition,
-            getFeedType().feedType
+            getFeedType().feedType,
+            time
         )
     }
 
 
-    private fun logInterestWidgetViewEvent(currentPosition: Int) {
+    private fun logInterestWidgetViewEvent(currentPosition: Int,        time: Long,
+    ) {
         ZapEventTrackerHelper(context).trackViewWidget(
             ZapType.USER_INTEREST_WIDGET.type,
             currentPosition,
-            getFeedType().feedType
+            getFeedType().feedType,
+            time
         )
     }
 
-    private fun logInterestWidgetClickEvent(currentPosition: Int, clickShowAll:Boolean) {
+    private fun logInterestWidgetClickEvent(currentPosition: Int, clickShowAll: Boolean) {
         ZapEventTrackerHelper(context).trackClickWidget(
             ZapType.USER_INTEREST_WIDGET.type,
             currentPosition,
@@ -627,13 +632,19 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         )
     }
 
-    private fun logInterestWidgetDismissEvent(currentPosition: Int, dismissAction:String,allInterestSelectedByUserList: MutableList<UserInterestObject>?) {
+    private fun logInterestWidgetDismissEvent(
+        currentPosition: Int,
+        dismissAction: String,
+        allInterestSelectedByUserList: MutableList<UserInterestObject>?,
+        time: Long?
+    ) {
         ZapEventTrackerHelper(context).trackDismissWidget(
             ZapType.USER_INTEREST_WIDGET.type,
             currentPosition,
             getFeedType().feedType,
             dismissAction,
-            allInterestSelectedByUserList
+            allInterestSelectedByUserList,
+            time
         )
     }
 
@@ -705,14 +716,38 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         homeZapSharedViewModel.updateRecommendZap.observe(viewLifecycleOwner) {
             adapter?.updateViewOnZap(it)
         }
-        homeZapSharedViewModel.setUserInterestResponse.observe(viewLifecycleOwner) {
-            adapter?.refreshUserInterestWidget()
-        }
-        homeZapSharedViewModel.setUserInterestResponseOnWidget.observe(viewLifecycleOwner) {
-            scrollToTop()
-            forceRefresh = true
-            fetchZapForFeed()
-            (requireActivity() as TurnipActivity).switchBottomNaviationTab(1)
+        if( getFeedType() == ZapFeedType.EXPLORE) {
+            homeZapSharedViewModel.setUserInterestResponse.observe(viewLifecycleOwner) {
+                when (it) {
+                    is Success<ResponseBody> -> {
+                        val userAlreadySelectedInterestCount =
+                            UserUtil.getUserSelectedInterestList(AuthPrefsUtil.getPrimaryClubId())?.size
+                                ?: 0
+                        if (userAlreadySelectedInterestCount > 0) {
+                            adapter?.refreshUserInterestWidget()
+                            scrollToTop()
+                            forceRefresh = true
+                            fetchZapForFeed()
+                            homeZapSharedViewModel._setUserInterestResponse.postValue(null)
+                        }
+
+                    }
+                }
+            }
+            homeZapSharedViewModel.setUserInterestResponseOnWidget.observe(viewLifecycleOwner) {
+                when (it) {
+                    is Loading -> {
+                        if (it.isLoading) {
+                            scrollToTop()
+                            forceRefresh = true
+                            fetchZapForFeed()
+                            homeZapSharedViewModel._setUserInterestResponseOnWidget.value =
+                                Loading(false)
+                        }
+                    }
+                }
+
+            }
         }
 
         homeZapSharedViewModel.uploadStatusData.observe(viewLifecycleOwner) { uploadStatus ->
@@ -738,6 +773,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     scope.launch {
                         zap_list_swipe_container.isEnabled = true
                         zap_list_swipe_container.isRefreshing = false
+//                        rvZaps.visibility = View.VISIBLE
                         forceRefresh = false
                         isLoadingMoreZaps = false
                         val getZapListData = it.data.getContentIfNotHandled()?.data
@@ -755,16 +791,26 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                                     it.nextToken,
                                     it.feedId,
                                 )
+
                                 homeZapSharedViewModel.getRecommendedProfilesForHomeFeed()
                                 val userInterestList =
                                     homeZapSharedViewModel.getAllInterestList()
+                                if (homeZapSharedViewModel.shouldShowPostAddInterestCard.value == true) {
+                                    homeZapSharedViewModel.shouldShowPostAddInterestCard.value =
+                                        null
+                                    adapter?.addPostInterestAddedCardOnExploreFeed(userInterestList?.data)
+                                    rvZaps.scrollToPosition(0)
+                                    scope.launch(Dispatchers.Main) {
+                                        delay(8000)
+                                        adapter?.removeUserInterestWidgetOnZapList(0)
+                                    }
+                                }
                                 if (allZapListViewMode.shouldAddUserInterestWidgetAsHeader(
                                         getFeedType()
                                     )
                                 ) {
                                     adapter?.addHeaderOnExploreFeed(userInterestList?.data)
                                     rvZaps.scrollToPosition(0)
-
                                 }
                                 if (allZapListViewMode.shouldAddUserInterestWidgetOnFeed(getFeedType())) {
                                     adapter?.adduserInterestWidgetOnZapList(
@@ -772,6 +818,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                                         allZapListViewMode.getUserInterestWidgetFeedIndex()
                                     )
                                 }
+
                                 stopLoadingEffectWithShimmer()
                             }
                         }
@@ -785,11 +832,15 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     zap_list_swipe_container.isRefreshing = false
                     manageZapFeedView()
                 }
+                is Loading -> {
+//                    rvZaps.visibility = View.GONE
+                    zap_list_swipe_container.isRefreshing = true
+                }
                 else -> {
                     zapInFocus?.let {
                         when (it.zap) {
                             is ExploreWidgetObject -> {
-                                logExploreWidgetViewEvent(it.yPosition)
+                                logExploreWidgetViewEvent(it.yPosition,  it.timestamp)
                             }
                             is ZapDetails -> {
                                 logZapViewEvent(
@@ -999,7 +1050,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         zapInFocus?.let {
             when (it.zap) {
                 is ExploreWidgetObject -> {
-                    logExploreWidgetViewEvent(it.yPosition)
+                    logExploreWidgetViewEvent(it.yPosition, it.timestamp)
                 }
                 is ZapDetails -> {
                     logZapViewEvent(
@@ -1087,11 +1138,12 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     private val onUserInterestItemClickListener = object : OnItemClickListener<UserInterestObject> {
         override fun onItemClick(view: View?, position: Int, data: UserInterestObject) {
-            logInterestWidgetClickEvent(position,false)
+            logInterestWidgetClickEvent(position, false)
             storeUserInterestWidgetClickCount()
             Log.d(TAG, "OnUserItenerITemClickListener $data")
             //add this data into userExisting interest list and send it to the dialog fragment
             // where it can show all of them as selected already.
+            val openTime = System.currentTimeMillis()
             val clickedItem = UserInterestObject(
                 data._id,
                 data.name,
@@ -1114,10 +1166,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                             adapter?.updateUserInterestList(it)
                         }
                         adapter?.updateUserInterestWidgetOnZapList(position)
-                        scope.launch(Dispatchers.Main) {
-                            delay(8000)
-                            adapter?.removeUserInterestWidgetOnZapList(position)
-                        }
                         ZapEventTrackerHelper(context).trackInterestDetails(
                             allInterestSelectedByUserList?.toMutableList(),
                             newSelectedInterest,
@@ -1125,13 +1173,21 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                             getFeedType().feedType,
                             ZapType.USER_INTEREST_WIDGET.type,
                         )
-                        logInterestWidgetDismissEvent(position,
-                            CLICK_DONE_BUTTON,allInterestSelectedByUserList?.toMutableList())
+                        logInterestWidgetDismissEvent(
+                            position,
+                            CLICK_DONE_BUTTON, allInterestSelectedByUserList?.toMutableList(),
+                            openTime
+                        )
 
                     }
 
-                    override fun onCancelSelectingInterest( allInterestSelectedByUserList: List<UserInterestObject>?) {
-                        logInterestWidgetDismissEvent(position,CLICK_CROSS_BUTTON,allInterestSelectedByUserList?.toMutableList())
+                    override fun onCancelSelectingInterest(newInterestSelectedByUser: List<UserInterestObject>?) {
+                        logInterestWidgetDismissEvent(
+                            position,
+                            CLICK_CROSS_BUTTON,
+                            newInterestSelectedByUser?.toMutableList(),
+                            openTime
+                        )
                     }
 
                 }
@@ -1144,8 +1200,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     private val seeAllInterestItemClickListener = object : OnItemClickListener<Any> {
         override fun onItemClick(view: View?, position: Int, data: Any) {
             Log.d(TAG, "OnAllInterestItemClickListener $data")
-            logInterestWidgetClickEvent(position,true)
+            logInterestWidgetClickEvent(position, true)
             storeUserInterestWidgetClickCount()
+            val openTime = System.currentTimeMillis()
+
             val allInterestDialog = AllInterestListDialogFragment.newInstance(
                 homeZapSharedViewModel.allInterestList?.data?.topics,
                 null,
@@ -1161,10 +1219,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                             adapter?.updateUserInterestList(it)
                         }
                         adapter?.updateUserInterestWidgetOnZapList(position)
-                        scope.launch(Dispatchers.Main) {
-                            delay(8000)
-                            adapter?.removeUserInterestWidgetOnZapList(position)
-                        }
+                        /*   scope.launch(Dispatchers.Main) {
+                               delay(8000)
+                               adapter?.removeUserInterestWidgetOnZapList(position)
+                           }*/
                         ZapEventTrackerHelper(context).trackInterestDetails(
                             allInterestSelectedByUserList?.toMutableList(),
                             newSelectedInterest,
@@ -1172,13 +1230,22 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                             getFeedType().feedType,
                             ZapType.USER_INTEREST_WIDGET.type,
                         )
-                        logInterestWidgetDismissEvent(position,
-                            CLICK_DONE_BUTTON,allInterestSelectedByUserList?.toMutableList())
+                        logInterestWidgetDismissEvent(
+                            position,
+                            CLICK_DONE_BUTTON, allInterestSelectedByUserList?.toMutableList(),
+                            openTime
+                        )
 
 
                     }
-                    override fun onCancelSelectingInterest( allInterestSelectedByUserList: List<UserInterestObject>?) {
-                        logInterestWidgetDismissEvent(position,CLICK_CROSS_BUTTON,allInterestSelectedByUserList?.toMutableList())
+
+                    override fun onCancelSelectingInterest(newInterestSelectedByUser: List<UserInterestObject>?) {
+                        logInterestWidgetDismissEvent(
+                            position,
+                            CLICK_CROSS_BUTTON,
+                            newInterestSelectedByUser?.toMutableList(),
+                            openTime
+                        )
                     }
 
                 }

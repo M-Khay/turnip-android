@@ -29,7 +29,7 @@ class AllInterestListDialogFragment : TurnipBaseDialogFragment() {
     var allInterestDialogInterface: AllInterestDialogInterface? = null
     var clickedInterestItem: UserInterestObject? = null
     var shouldShowDoneWithZeroInterest: Boolean? = null
-    var shouldShowSelectedInterest: Boolean? = null
+    var shouldShowAllSelectedInterest: Boolean? = null
     var originalStateOfAllInterest: MutableList<UserInterestObject> = ArrayList()
 
     private var gridLayoutManager: GridLayoutManager? = null
@@ -38,9 +38,7 @@ class AllInterestListDialogFragment : TurnipBaseDialogFragment() {
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
-        setWidthAndHeightPercent(95, 85)
-        setPosition(null, 120)
-
+        setWidthAndHeightPercent(95)
     }
 
     override fun onCreateView(
@@ -49,8 +47,7 @@ class AllInterestListDialogFragment : TurnipBaseDialogFragment() {
         savedInstanceState: Bundle?
     ): View {
         binding = AllInterestListDialogFragmentBinding.inflate(inflater)
-
-        dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT));
+        dialog?.window?.setBackgroundDrawable(ColorDrawable(resources.getColor(R.color.turnipBlackOpacity80)));
         return binding.root
     }
 
@@ -84,8 +81,8 @@ class AllInterestListDialogFragment : TurnipBaseDialogFragment() {
     private fun setupAdapter() {
         allUserInterestGridListAdapter = AllUserInterestGridListAdapter(
             requireContext(),
-            if (shouldShowSelectedInterest == true) allInterestList else unselectedInterestList,
-            if (shouldShowSelectedInterest == true) allInterestList.size else unselectedInterestList.size,
+            if (shouldShowAllSelectedInterest == true) allInterestList else unselectedInterestList,
+            if (shouldShowAllSelectedInterest == true) allInterestList.size else unselectedInterestList.size,
             null
         )
         allUserInterestGridListAdapter?.setOnInterestItemClickListener(onInterestItemClickListener)
@@ -109,7 +106,6 @@ class AllInterestListDialogFragment : TurnipBaseDialogFragment() {
     }
 
     fun updateUIOnInterestSelection() {
-
         if (shouldShowDoneWithZeroInterest == true) {
             userInterestSelectionDone.isSelected = true
             userInterestSelectionDone.isEnabled = true
@@ -117,27 +113,40 @@ class AllInterestListDialogFragment : TurnipBaseDialogFragment() {
             userInterestSelectionDone.isSelected = newInterestSelectedByUserList.size > 0
             userInterestSelectionDone.isEnabled = newInterestSelectedByUserList.size > 0
         }
-
-
-        if (allInterestSelectedByUserList.size > 0 && newInterestSelectedByUserList.size > 0) {
-            selectInterestCount.text = resources.getString(
-                R.string.interest_selected_count_text,
-                newInterestSelectedByUserList.size
-            )
+        if (shouldShowAllSelectedInterest == true) {
+            if (allInterestSelectedByUserList.size > 0 ) {
+                selectInterestCount.text = resources.getString(
+                    R.string.interest_selected_count_text,
+                    if (shouldShowAllSelectedInterest == true) allInterestSelectedByUserList.size else newInterestSelectedByUserList.size
+                )
+            } else {
+                selectInterestCount.text = resources.getString(R.string.pick_interest_text)
+            }
         } else {
-            selectInterestCount.text = resources.getString(R.string.pick_interest_text)
+            if (newInterestSelectedByUserList.size > 0) {
+                selectInterestCount.text = resources.getString(
+                    R.string.interest_selected_count_text,
+                    if (shouldShowAllSelectedInterest == true) allInterestSelectedByUserList.size else newInterestSelectedByUserList.size
+                )
+            } else {
+                selectInterestCount.text = resources.getString(R.string.pick_interest_text)
+            }
         }
+
     }
 
     private fun wireListener() {
         userInterestSelectionDone.setOnClickListener {
-            allInterestDialogInterface?.onCompletedSelectingInterest(allInterestSelectedByUserList,newInterestSelectedByUserList)
+            allInterestDialogInterface?.onCompletedSelectingInterest(
+                allInterestSelectedByUserList,
+                newInterestSelectedByUserList
+            )
 
             dismiss()
         }
         closeAddInteretWindow.setOnClickListener {
             undoSelectionOfInterest()
-            allInterestDialogInterface?.onCancelSelectingInterest(allInterestSelectedByUserList)
+            allInterestDialogInterface?.onCancelSelectingInterest(newInterestSelectedByUserList)
             dismiss()
         }
     }
@@ -149,7 +158,7 @@ class AllInterestListDialogFragment : TurnipBaseDialogFragment() {
     }
 
     override fun onCancel(dialog: DialogInterface) {
-        allInterestDialogInterface?.onCancelSelectingInterest(allInterestSelectedByUserList)
+        allInterestDialogInterface?.onCancelSelectingInterest(newInterestSelectedByUserList)
         super.onCancel(dialog)
     }
 
@@ -178,7 +187,7 @@ class AllInterestListDialogFragment : TurnipBaseDialogFragment() {
             allInterestList: List<UserInterestObject>?,
             clickedInterestItem: UserInterestObject?,
             shouldShowDoneWithZeroInterest: Boolean = false,
-            shouldShowSelectedInterest: Boolean = false,
+            shouldShowAllSelectedInterest: Boolean = false,
             allInterestDialogInterface: AllInterestDialogInterface,
         ): AllInterestListDialogFragment {
             return AllInterestListDialogFragment().apply {
@@ -190,14 +199,18 @@ class AllInterestListDialogFragment : TurnipBaseDialogFragment() {
                 this.allInterestList = allInterestList as MutableList<UserInterestObject>
                 this.clickedInterestItem = clickedInterestItem
                 this.shouldShowDoneWithZeroInterest = shouldShowDoneWithZeroInterest
-                this.shouldShowSelectedInterest = shouldShowSelectedInterest
+                this.shouldShowAllSelectedInterest = shouldShowAllSelectedInterest
                 this.allInterestDialogInterface = allInterestDialogInterface
             }
         }
     }
 
     interface AllInterestDialogInterface {
-        fun onCompletedSelectingInterest(allSelectedInterest: List<UserInterestObject>?, newSelectedInterest:List<UserInterestObject>)
+        fun onCompletedSelectingInterest(
+            allSelectedInterest: List<UserInterestObject>?,
+            newSelectedInterest: List<UserInterestObject>
+        )
+
         fun onCancelSelectingInterest(allInterestSelectedByUserList: List<UserInterestObject>?)
     }
 }

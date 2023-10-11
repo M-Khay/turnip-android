@@ -57,6 +57,7 @@ import com.rooms.util.*
 import com.rooms.util.Analytics.DRAW_ANNOUNCEMENT
 import com.rooms.util.Analytics.OPEN_ANNOUNCEMENT
 import com.rooms.util.Analytics.RUN_CLUBS_OPEN_ANNOUNCEMENT
+import com.rooms.util.AudioRoomCommonUtils.launchShareRoom
 import com.rooms.util.Coachmark
 import com.rooms.util.Coachmark.COACHMARK_1_ROOM_ONBOARDING
 import com.rooms.util.Constants.INVITE_LINK_CODE
@@ -1032,14 +1033,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
     override fun onShareButtonClicked(roomName: String, inviteDynamicLink: String) {
         if (!TextUtils.isEmpty(inviteDynamicLink)) {
-            val shareRoomInviteLink = Intent(Intent.ACTION_SEND)
-            shareRoomInviteLink.type = "text/*"
-            shareRoomInviteLink.putExtra(
-                Intent.EXTRA_TEXT,
-                "Join $roomName @ $inviteDynamicLink"
-            )
-            val intent = Intent.createChooser(shareRoomInviteLink, "Invite Friends to your room")
-            startActivity(intent)
+            launchShareRoom(roomName,inviteDynamicLink,requireContext())
         }
     }
 

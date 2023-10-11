@@ -432,6 +432,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         zap_list_swipe_container.setOnRefreshListener {
             forceRefresh = true
             fetchZapForFeed()
+            sendZapEventOnPullToRefresh()
         }
 
         cancel_button.setOnClickListener {
@@ -606,7 +607,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             xPosition,
             chainLength
         )
-        if (duration > (RoomRemoteConfigHelper.getLong(ZAP_SEEN_THRESHOLD) ?: 1500)) {
+        if (swipeFromZapId.isNotEmpty() || duration > (RoomRemoteConfigHelper.getLong(ZAP_SEEN_THRESHOLD) ?: 1500)) {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)
                 ?.publishZapSeenEvent(zap._id!!, zap.timestamp!!, feed,swipeFromZapId, chainId)
         }
@@ -848,32 +849,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     zap_list_swipe_container.isRefreshing = true
                 }
                 else -> {
-                    zapInFocus?.let {
-                        when (it.zap) {
-                            is ExploreWidgetObject -> {
-                                logExploreWidgetViewEvent(it.yPosition,  it.timestamp)
-                            }
-                            is ZapDetails -> {
-                                logZapViewEvent(
-                                    it.zap,
-                                    it.timestamp,
-                                    it.yPosition,
-                                    it.xPosition,
-                                    it.chainLength,
-                                    "",
-                                    ""
-                                )
-                            }
-                            else -> {
-
-                            }
-                        }
-
-                    }
-                    zapInFocus = null
-                    // zap_list_swipe_container.isRefreshing = true
-                    showLoadingEffectWithShimmer()
-
                 }
             }
         }
@@ -1012,6 +987,35 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 }
             }
         }
+    }
+
+    private fun sendZapEventOnPullToRefresh() {
+        zapInFocus?.let {
+            when (it.zap) {
+                is ExploreWidgetObject -> {
+                    logExploreWidgetViewEvent(it.yPosition, it.timestamp)
+                }
+
+                is ZapDetails -> {
+                    logZapViewEvent(
+                        it.zap,
+                        it.timestamp,
+                        it.yPosition,
+                        it.xPosition,
+                        it.chainLength,
+                        "",
+                        ""
+                    )
+                }
+
+                else -> {
+
+                }
+            }
+        }
+        zapInFocus = null
+        // zap_list_swipe_container.isRefreshing = true
+        showLoadingEffectWithShimmer()
     }
 
     private fun setProfileForPeople(

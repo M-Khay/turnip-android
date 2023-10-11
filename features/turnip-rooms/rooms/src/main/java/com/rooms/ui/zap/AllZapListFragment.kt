@@ -239,7 +239,7 @@ open class AllZapListFragment : BaseZapFragment() {
             xPosition,
             chainLength
         )
-        if (duration > (RoomRemoteConfigHelper.getLong(ZAP_SEEN_THRESHOLD) ?: 1500)) {
+        if (swipeFromZapId.isNotEmpty() || duration > (RoomRemoteConfigHelper.getLong(ZAP_SEEN_THRESHOLD) ?: 1500)) {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)
                 ?.publishZapSeenEvent(zap._id!!, zap.timestamp!!,feed, swipeFromZapId, chainId)
         }

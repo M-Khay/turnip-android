@@ -18,6 +18,7 @@ import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomList.Room
 import com.rooms.ui.main.*
 import com.rooms.util.AudioRoomCommonUtils
+import com.rooms.util.AudioRoomCommonUtils.launchShareRoom
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -171,15 +172,7 @@ class ClubRoomsListFragment : Fragment(),
 
     override fun onShareButtonClicked(roomName: String, inviteDynamicLink: String) {
         if (!TextUtils.isEmpty(inviteDynamicLink)) {
-            val shareRoomInviteLink = Intent(Intent.ACTION_SEND)
-            shareRoomInviteLink.type = "text/*"
-            shareRoomInviteLink.putExtra(
-                Intent.EXTRA_TEXT,
-                "Join $roomName @ $inviteDynamicLink"
-            )
-            val intent =
-                Intent.createChooser(shareRoomInviteLink, "Invite Friends to your room")
-            startActivity(intent)
+            launchShareRoom(roomName, inviteDynamicLink, requireContext())
         }
     }
 }

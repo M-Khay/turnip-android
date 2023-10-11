@@ -265,4 +265,15 @@ object AudioRoomCommonUtils {
         return permissions?.firstOrNull { it == "end_room" } != null
     }
 
+    fun launchShareRoom(roomName: String, inviteDynamicLink: String, context: Context) {
+        val shareRoomInviteLink = Intent(Intent.ACTION_SEND)
+        val text = "Join $roomName @ $inviteDynamicLink"
+        shareRoomInviteLink.type = "text/plain"
+        shareRoomInviteLink.putExtra(Intent.EXTRA_TEXT, text)
+        shareRoomInviteLink.putExtra(Intent.EXTRA_HTML_TEXT, text)
+        val intent =
+            Intent.createChooser(shareRoomInviteLink, "Invite Friends to your room")
+        context.startActivity(intent)
+    }
+
 }

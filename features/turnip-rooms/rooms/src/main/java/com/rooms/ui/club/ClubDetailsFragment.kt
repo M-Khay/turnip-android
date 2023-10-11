@@ -214,19 +214,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         back_icon.setOnClickListener {
             onBackPressed()
         }
-        share_room.setOnClickListener {
-            if (!TextUtils.isEmpty(clubDetails?.inviteDynamicLink)) {
-                val shareRoomInviteLink = Intent(Intent.ACTION_SEND)
-                shareRoomInviteLink.type = "text/*"
-                shareRoomInviteLink.putExtra(
-                    Intent.EXTRA_TEXT,
-                    "Join ${clubDetails?.name} @ ${clubDetails?.inviteDynamicLink}"
-                )
-                val intent =
-                    Intent.createChooser(shareRoomInviteLink, "Invite Friends to your club")
-                startActivity(intent)
-            }
-        }
 
         addNewRoomToClub.setOnClickListener {
             if (create_fab_option.visibility == View.VISIBLE) {
@@ -974,11 +961,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private fun shareClubLink() {
         if (!TextUtils.isEmpty(clubDetails?.inviteDynamicLink)) {
             val shareClubInviteLink = Intent(Intent.ACTION_SEND)
-            shareClubInviteLink.type = "text/*"
-            shareClubInviteLink.putExtra(
-                Intent.EXTRA_TEXT,
-                "Follow ${clubDetails?.name} @ ${clubDetails?.inviteDynamicLink}"
-            )
+            shareClubInviteLink.type = "text/plain"
+            val text = "Follow ${clubDetails?.name} @ ${clubDetails?.inviteDynamicLink}"
+            shareClubInviteLink.putExtra(Intent.EXTRA_TEXT, text)
+            shareClubInviteLink.putExtra(Intent.EXTRA_HTML_TEXT, text)
             val intent =
                 Intent.createChooser(shareClubInviteLink, "Invite friends to your club")
             startActivity(intent)

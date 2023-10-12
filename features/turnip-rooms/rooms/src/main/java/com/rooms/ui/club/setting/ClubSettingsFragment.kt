@@ -42,6 +42,7 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.network.data.UserInterestObject
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.Constants.FEATURE_ZAPS
+import gg.turnip.auth.util.UserUtil
 import gg.turnip.permission.util.PermissionsUtil.getStoragePermissionsNeededList
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -137,15 +138,21 @@ class ClubSettingsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Crea
         myInterestRV.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
         val userSelectedInterestList = homeZapSharedViewModel.getUserSelectedInterestList()
-        if (userSelectedInterestList.isNullOrEmpty().not()) {
-            adapter.setUserSelectedInterestList(userSelectedInterestList!!)
-            myInterestRV.visibility = View.VISIBLE
-            editMyInterest.visibility = View.VISIBLE
-            addInterestContainer.visibility = View.GONE
-        } else {
-            myInterestRV.visibility = View.GONE
-            editMyInterest.visibility = View.GONE
-            addInterestContainer.visibility = View.VISIBLE
+        if(UserUtil.hasZapFeatureFlagEnabled()) {
+            myInterestContainer.visibility = View.VISIBLE
+            if (userSelectedInterestList.isNullOrEmpty().not()) {
+                adapter.setUserSelectedInterestList(userSelectedInterestList!!)
+                myInterestRV.visibility = View.VISIBLE
+                editMyInterest.visibility = View.VISIBLE
+                addInterestContainer.visibility = View.GONE
+            } else {
+                myInterestRV.visibility = View.GONE
+                editMyInterest.visibility = View.GONE
+                addInterestContainer.visibility = View.VISIBLE
+            }
+        }else{
+            myInterestContainer.visibility = View.GONE
+
         }
     }
 

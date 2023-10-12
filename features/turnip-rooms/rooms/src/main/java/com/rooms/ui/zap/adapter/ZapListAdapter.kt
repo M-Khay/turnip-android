@@ -11,6 +11,7 @@ import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.zap.viewHolder.*
+import gg.turnip.auth.network.data.UserInterestObject
 import kotlin.math.abs
 
 class ZapListAdapter(
@@ -18,6 +19,7 @@ class ZapListAdapter(
     var reactionList: List<ZapReactionItem>,
     val feedType: String
 ) : RecyclerView.Adapter<BaseViewHolder>() {
+
 
     private var zapBackClickListener: OnZapClickListener<ZapDetails>? = null
     private var viewOriginalZapListener: OnItemClickListener<ZapDetails>? = null
@@ -36,8 +38,11 @@ class ZapListAdapter(
     private var onRecommendedUserProfileClickListener: OnItemClickListener<Profile>? = null
     private var onSeeAllRecommendedProfileClickListener: OnItemClickListener<Any>? = null
     private var onViewExploreClickListener: OnItemClickListener<Any>? = null
+    private var onAddInterestViewDoneClickListener: OnItemClickListener<Any>? = null
     private var recommendLessClickListener: OnItemClickListener<ZapDetails>? = null
     private var undoRecommendLessClickListener: OnItemClickListener<ZapDetails>? = null
+    private var onUserInterestItemClickListener: OnItemClickListener<UserInterestObject>? = null
+    private var seeAllInterestItemClickListener: OnItemClickListener<Any>? = null
 
 //  private val zapReactionsDataMap: MutableMap<String, ZapReactionsData> = mutableMapOf()
 
@@ -220,6 +225,15 @@ class ZapListAdapter(
                     val item = getItem(zapPosition)
                     onViewExploreClickListener?.onItemClick(view, zapPosition, item)
                 }
+                if (seeAllInterestItemClickListener != null && identifier == ZapViewClickableIdentifiers.VIEW_ALL_INTEREST_ITEM.name) {
+                    val item = getItem(zapPosition)
+                    seeAllInterestItemClickListener?.onItemClick(view, zapPosition, item)
+                }
+                if (onAddInterestViewDoneClickListener != null && identifier == ZapViewClickableIdentifiers.INTEREST_ADDING_DONE.name) {
+                    val item = getItem(zapPosition)
+                    onAddInterestViewDoneClickListener?.onItemClick(view, zapPosition, item)
+                }
+
             }
         }
     }
@@ -392,6 +406,9 @@ class ZapListAdapter(
                     onSeeAllRecommendedProfileClickListener
                 )
             }
+            if (holderOriginal is UserInterestWidgetViewHolder) {
+                holderOriginal.setOnInterestItemClickListener(onUserInterestItemClickListener)
+            }
 
             holderOriginal.bind(zapList.elementAt(position), position)
         }
@@ -419,7 +436,7 @@ class ZapListAdapter(
             val firstZap = zapList[0]
             if (firstZap is ZapFeedChainItem) {
                 firstZap.zaps.firstOrNull { it.keyZap == true }?.let { zapDetail ->
-                    onZapPageChangeListener?.onZapFocusChanged(0, 0, zapDetail, firstZap.zaps.size)
+                    onZapPageChangeListener?.onZapFocusChanged(0, 0, zapDetail, firstZap.zaps.size, "", "")
 
                 }
             }
@@ -487,6 +504,98 @@ class ZapListAdapter(
         }
 
         return false
+    }
+
+    fun addHeaderOnExploreFeed(topics: AllTopicsList?): Boolean {
+        val userInterestFeedObject = UserInterestFeedObject()
+        userInterestFeedObject.data = topics
+        val isPresent = this.zapList.findLast { it.type == ZapType.EXPLORE_FEED_HEADER.type }
+        // only add recommended profile list to the Zap list if,
+        // its not already present and feedType is friends
+        if (isPresent == null && this.zapList.size > 0) {
+            userInterestFeedObject?._id = System.currentTimeMillis().toString()
+            userInterestFeedObject?.type = ZapType.EXPLORE_FEED_HEADER.type
+            this.zapList.add(0, userInterestFeedObject!!)
+            notifyItemInserted(0)
+            return true
+        }
+        return false
+    }
+
+
+    fun addPostInterestAddedCardOnExploreFeed(topics: AllTopicsList?): Boolean {
+        val userInterestFeedObject = UserInterestFeedObject()
+        userInterestFeedObject.data = topics
+        userInterestFeedObject.hasCompletedSelectingInterest = true
+        val isPresent = this.zapList.findLast { it.type == ZapType.EXPLORE_FEED_HEADER.type }
+        // only add recommended profile list to the Zap list if,
+        // its not already present and feedType is friends
+        if (isPresent == null && this.zapList.size > 0) {
+            userInterestFeedObject?._id = System.currentTimeMillis().toString()
+            userInterestFeedObject?.type = ZapType.EXPLORE_FEED_HEADER.type
+            this.zapList.add(0, userInterestFeedObject!!)
+            notifyItemInserted(0)
+            return true
+        }
+        return false
+    }
+
+    fun adduserInterestWidgetOnZapList(topics: AllTopicsList?, index: Int?): Boolean {
+        val userInterestFeedObject = UserInterestFeedObject()
+        userInterestFeedObject.data = topics
+        index?.let {
+            val isPresent = this.zapList.findLast { it.type == ZapType.USER_INTEREST_WIDGET.type }
+            // only add recommended profile list to the Zap list if,
+            // its not already present and feedType is friends
+            if (isPresent == null && this.zapList.size > 0 && this.zapList.size > index  && feedType == ZapContainerFragment.Companion.ZapFeedType.EXPLORE.feedType) {
+                userInterestFeedObject._id = System.currentTimeMillis().toString()
+                userInterestFeedObject.type = ZapType.USER_INTEREST_WIDGET.type
+                this.zapList.add(index, userInterestFeedObject)
+                notifyItemInserted(index)
+                return true
+            }
+        }
+        return false
+    }
+
+    fun updateUserInterestWidgetOnZapList(index: Int) {
+        this.zapList.get(index).apply {
+            if (this.type == ZapType.USER_INTEREST_WIDGET.type || this.type == ZapType.EXPLORE_FEED_HEADER.type) {
+                (this as UserInterestFeedObject).hasCompletedSelectingInterest = true
+                notifyItemChanged(index)
+            }
+        }
+    }
+
+    fun refreshUserInterestWidget() {
+        this.zapList.forEachIndexed {index, item->
+            if(item.type == ZapType.USER_INTEREST_WIDGET.type || item.type == ZapType.EXPLORE_FEED_HEADER.type){
+                notifyItemChanged(index)
+            }
+        }
+    }
+
+    fun updateUserInterestList(list: List<UserInterestObject>?) {
+
+         this.zapList.forEach {
+            if(it.type == ZapType.USER_INTEREST_WIDGET.type || it.type == ZapType.EXPLORE_FEED_HEADER.type){
+                (it as UserInterestFeedObject).data.topics.forEach {userInterestObjectItem ->
+//                    if(list?.find { userInterestObjectItem._id== it._id}!=null){
+                        userInterestObjectItem.isSelected = list?.find { userInterestObjectItem._id== it._id}!=null
+//                    }
+                }
+            }
+        }
+    }
+
+    fun removeUserInterestWidgetOnZapList(index: Int) {
+        this.zapList.get(index).apply {
+            if (this.type == ZapType.USER_INTEREST_WIDGET.type || this.type == ZapType.EXPLORE_FEED_HEADER.type) {
+                (this as UserInterestFeedObject).hasCompletedSelectingInterest = true
+                zapList.removeAt(index)
+                notifyItemRemoved(index)
+            }
+        }
     }
 
     fun updateReactionList(reactions: List<ZapReactionItem>) {
@@ -667,6 +776,10 @@ class ZapListAdapter(
         this.onViewExploreClickListener = onViewExploreClickListener
     }
 
+    fun setOnAddInterestViewDoneClickListener(onAddInterestViewDoneClickListener: OnItemClickListener<Any>) {
+        this.onAddInterestViewDoneClickListener = onAddInterestViewDoneClickListener
+    }
+
     fun setOnZapReactionCountzClickListener(zapReactionCountClickListener: OnZapReactionClickListener<ZapDetails>) {
         this.zapReactionCountClickListener = zapReactionCountClickListener
     }
@@ -685,6 +798,14 @@ class ZapListAdapter(
 
     fun setCTAActionClickListener(actionClickListener: OnZapCTAActionClickListener) {
         ctaActionClickListener = actionClickListener
+    }
+
+    fun setOnUserInterestItemClickListener(onUserInterestItemClickListener: OnItemClickListener<UserInterestObject>) {
+        this.onUserInterestItemClickListener = onUserInterestItemClickListener
+    }
+
+    fun setSeeAllInterestItemClickListener(seeAllInterestItemClickListener: OnItemClickListener<Any>) {
+        this.seeAllInterestItemClickListener = seeAllInterestItemClickListener
     }
 
 
@@ -710,6 +831,8 @@ class ZapListAdapter(
         } else if (viewType == ZapType.ZAPBACK.value && viewHolder is TurnipZapBackViewHolder) {
             viewHolder.getCurrentlyFocusedZapOnCorousal()
         } else if (viewType == ZapType.EXPLORE_REDIRECT.value) {
+            zap
+        } else if (viewType == ZapType.USER_INTEREST_WIDGET.value || (viewType == ZapType.EXPLORE_FEED_HEADER.value)) {
             zap
         } else {
             null
@@ -819,7 +942,7 @@ interface OnZapReactionClickListener<T> {
 }
 
 interface OnZapScrollListener<T> {
-    fun onZapFocusChanged(yPosition: Int, xPosition: Int, data: T, chainLength: Int)
+    fun onZapFocusChanged(yPosition: Int, xPosition: Int, data: T, chainLength: Int, swipeFromZapId : String , chainId : String)
 }
 
 interface OnZapCTAActionClickListener {

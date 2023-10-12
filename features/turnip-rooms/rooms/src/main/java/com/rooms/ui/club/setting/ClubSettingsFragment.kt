@@ -1,20 +1,19 @@
 package com.rooms.ui.club.setting
 
-import android.Manifest
 import android.os.Build
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.Log
-import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CompoundButton
 import android.widget.ImageView
-import androidx.fragment.app.FragmentManager
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
@@ -24,17 +23,23 @@ import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
-import com.rooms.network.data.clubdetail.Details
 import com.rooms.network.data.clubsettings.ClubDescription
 import com.rooms.network.data.roomList.Room
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.Dialog.AllInterestListDialogFragment
 import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.club.ClubDetailsViewModel
 import com.rooms.ui.room.bottomsheet.SwitchToPublicBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.ui.widget.bannerView.TurnipBannerView
+import com.rooms.ui.zap.ZapEventTrackerHelper
+import com.rooms.ui.zap.adapter.UserSelectedInterestListAdapter
+import com.rooms.ui.zap.adapter.ZapType
+import com.rooms.ui.zap.home.HomeZapSharedViewModel
+import com.rooms.util.Analytics
 import com.rooms.util.RoomCommonUtil
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.auth.network.data.UserInterestObject
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.Constants.FEATURE_ZAPS
 import gg.turnip.permission.util.PermissionsUtil.getStoragePermissionsNeededList
@@ -48,16 +53,23 @@ import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_club_settings.*
+import kotlinx.android.synthetic.main.fragment_club_settings.addInterestContainer
+import kotlinx.android.synthetic.main.fragment_club_settings.back_icon
+import kotlinx.android.synthetic.main.fragment_club_settings.iv_club_cover
+import kotlinx.android.synthetic.main.fragment_club_settings.myInterestContainer
+import kotlinx.android.synthetic.main.fragment_club_settings.myInterestRV
 import java.io.File
 
 
-class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.CreateNewRoomListener {
+class ClubSettingsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.CreateNewRoomListener {
 
-    private val viewModel: ClubDetailsViewModel by viewModels(ownerProducer = {requireActivity()})
+    private val viewModel: ClubDetailsViewModel by viewModels(ownerProducer = { requireActivity() })
     private val clubSettingViewModel: ClubSettingsViewModel by viewModels()
-    private var clubDetails : ClubDetails? = null
+    val homeZapSharedViewModel: HomeZapSharedViewModel by activityViewModels()
+    private var clubDetails: ClubDetails? = null
     private var imagePickerLauncher: ImagePickerLauncher? = null
-    private var newClubImageUrl :String?= null
+    private var newClubImageUrl: String? = null
+    val adapter = UserSelectedInterestListAdapter(emptyList<UserInterestObject>().toMutableList())
 
     var selectedImage: Image? = null
 
@@ -66,24 +78,30 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         imagePickerLauncher = registerImagePicker {
             val firstImage = it.firstOrNull() ?: return@registerImagePicker
             selectedImage = firstImage
-            RoomCommonUtil.getRequestBodyForClubImageUpload(requireContext(), selectedImage?.uri,"clubThumbnail", clubDetails?._id)?.let {
+            RoomCommonUtil.getRequestBodyForClubImageUpload(
+                requireContext(),
+                selectedImage?.uri,
+                "clubThumbnail",
+                clubDetails?._id
+            )?.let {
                 clubSettingViewModel.getClubImageUploadUrl(it)
             }
 
         }
     }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.fragment_club_settings,container,false)
+        return inflater.inflate(R.layout.fragment_club_settings, container, false)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val data : StatefulResult<LiveEvent<ClubDetailsResponse>>? = viewModel.clubDetails.value
+        val data: StatefulResult<LiveEvent<ClubDetailsResponse>>? = viewModel.clubDetails.value
 
         if (data is Success) {
             clubDetails = data.data.peekContent().data
@@ -92,21 +110,42 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         initView(view)
         wireObservers()
         initListeners()
-        val turnipBannerView =  iv_club_cover
+        val turnipBannerView = iv_club_cover
         turnipBannerView.initialize(this)
         turnipBannerView.setDataAndListener(
             TurnipBannerView.BannerViewData(clubDetails?.details?.coverImageUrl),
-            TurnipBannerView.UploadBannerRequestData("image/jpeg",5000,"clubCover",null,clubDetails?._id),turnipBannerViewCallback)
+            TurnipBannerView.UploadBannerRequestData(
+                "image/jpeg",
+                5000,
+                "clubCover",
+                null,
+                clubDetails?._id
+            ), turnipBannerViewCallback
+        )
 
     }
 
     private fun initView(view: View) {
-        if(clubDetails?.details?.coverImageUrl.isNullOrEmpty()){
+        if (clubDetails?.details?.coverImageUrl.isNullOrEmpty()) {
             tvEditBanner.visibility = View.GONE
             remove_banner.visibility = View.GONE
         }
         if (Prefs.getBoolean(FEATURE_ZAPS)) {
             private_switch_container.visibility = View.VISIBLE
+        }
+        myInterestRV.adapter = adapter
+        myInterestRV.layoutManager =
+            LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+        val userSelectedInterestList = homeZapSharedViewModel.getUserSelectedInterestList()
+        if (userSelectedInterestList.isNullOrEmpty().not()) {
+            adapter.setUserSelectedInterestList(userSelectedInterestList!!)
+            myInterestRV.visibility = View.VISIBLE
+            editMyInterest.visibility = View.VISIBLE
+            addInterestContainer.visibility = View.GONE
+        } else {
+            myInterestRV.visibility = View.GONE
+            editMyInterest.visibility = View.GONE
+            addInterestContainer.visibility = View.VISIBLE
         }
     }
 
@@ -119,15 +158,100 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             onClubIconClicked()
         }
 
-        remove_banner.setOnClickListener{
+        remove_banner.setOnClickListener {
             iv_club_cover.removeBanner()
         }
 
         tvEditBanner.setOnClickListener {
             iv_club_cover.onBannerImageClicked()
         }
+        addInterestContainer.setOnClickListener {
+            showAllInterestDialog()
+
+        }
+
+        editMyInterest.setOnClickListener {
+            showAllInterestDialog()
+
+        }
+    }
+
+    private fun showAllInterestDialog() {
+        val openTime = System.currentTimeMillis()
+
+        val allInterestDialog = AllInterestListDialogFragment.newInstance(
+            homeZapSharedViewModel.allInterestList?.data?.topics,
+            null,
+            true,
+            true,
+
+            object : AllInterestListDialogFragment.AllInterestDialogInterface {
+                override fun onCompletedSelectingInterest(
+                    allInterestSelectedByUserList: List<UserInterestObject>?,
+                    newSelectedInterest: List<UserInterestObject>
+                ) {
+                    allInterestSelectedByUserList?.let {
+                        homeZapSharedViewModel.setUserInterest(it)
+                        if (allInterestSelectedByUserList.isNullOrEmpty().not()) {
+                            adapter.setUserSelectedInterestList(allInterestSelectedByUserList)
+                            myInterestRV.visibility = View.VISIBLE
+                            editMyInterest.visibility = View.VISIBLE
+                            addInterestContainer.visibility = View.GONE
+                        } else {
+                            myInterestRV.visibility = View.GONE
+                            editMyInterest.visibility = View.GONE
+                            addInterestContainer.visibility = View.VISIBLE
+                        }
+                    }
+                    ZapEventTrackerHelper(context).trackInterestDetails(
+                        allInterestSelectedByUserList?.toMutableList(),
+                        newSelectedInterest,
+                        0,
+                        "profile_setting",
+                        ZapType.USER_INTEREST_WIDGET.type,
+                    )
+                    logInterestWidgetDismissEvent(
+                        0,
+                        Analytics.CLICK_DONE_BUTTON,
+                        allInterestSelectedByUserList?.toMutableList(),
+                        openTime
+                    )
+
+                }
+
+                override fun onCancelSelectingInterest(allInterestSelectedByUserList: List<UserInterestObject>?) {
+                    logInterestWidgetDismissEvent(
+                        0,
+                        Analytics.CLICK_CROSS_BUTTON,
+                        allInterestSelectedByUserList?.toMutableList(),
+                        openTime
+                    )
+
+                }
+
+            }
+        ).apply {
+            this.isCancelable = false
+        }
+        allInterestDialog.show(childFragmentManager, tag)
 
     }
+
+    private fun logInterestWidgetDismissEvent(
+        currentPosition: Int,
+        dismissAction: String,
+        allInterestSelectedByUserList: MutableList<UserInterestObject>?,
+        time: Long?
+    ) {
+        ZapEventTrackerHelper(context).trackDismissWidget(
+            ZapType.USER_INTEREST_WIDGET.type,
+            currentPosition,
+            "profile_setting",
+            dismissAction,
+            allInterestSelectedByUserList, time
+        )
+    }
+
 
     private val checkedChangeListener = CompoundButton.OnCheckedChangeListener { _, isChecked ->
         if (isChecked.not()) {
@@ -148,15 +272,21 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun updatePrivateDesc(enabled: Boolean) {
-        private_club_desc.text = getString(if (enabled) R.string.private_club_desc else R.string.public_club_desc)
+        private_club_desc.text =
+            getString(if (enabled) R.string.private_club_desc else R.string.public_club_desc)
     }
 
     private fun updateClubDetails() {
-        val clubName =  club_name.text
+        val clubName = club_name.text
         clubName?.let { clubName ->
             clubDetails?.let {
-                clubSettingViewModel.updateClubDetails(it._id, requireContext(), clubName.toString(), newClubImageUrl?.split("?")?.get(0),
-                    private_club_switch.isChecked, ClubDescription(club_desc.text.toString())
+                clubSettingViewModel.updateClubDetails(
+                    it._id,
+                    requireContext(),
+                    clubName.toString(),
+                    newClubImageUrl?.split("?")?.get(0),
+                    private_club_switch.isChecked,
+                    ClubDescription(club_desc.text.toString())
                 )
             }
         }
@@ -206,13 +336,13 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private fun wireObservers() {
 
         clubSettingViewModel.uploadImageUrl.observe(viewLifecycleOwner) {
-            val selectedProfilePic =  File(selectedImage?.path)
+            val selectedProfilePic = File(selectedImage?.path)
             newClubImageUrl = it.data?.uploadUrl
-            clubSettingViewModel.uploadClubImage(newClubImageUrl,selectedProfilePic)
+            clubSettingViewModel.uploadClubImage(newClubImageUrl, selectedProfilePic)
         }
 
-        clubSettingViewModel.imageUploadResult.observe(viewLifecycleOwner){
-            if(it){
+        clubSettingViewModel.imageUploadResult.observe(viewLifecycleOwner) {
+            if (it) {
                 Glide.with(requireContext()).load(newClubImageUrl?.split("?")?.get(0))
                     .fitCenter()
                     .error(gg.turnip.streamer.R.drawable.ic_turnip_icon_rounded)
@@ -263,7 +393,7 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     }
 
-    private val turnipBannerViewCallback = object : TurnipBannerView.TurnipBannerViewCallback{
+    private val turnipBannerViewCallback = object : TurnipBannerView.TurnipBannerViewCallback {
         override fun onUploadSuccessful() {
             loading_view.visibility = View.GONE
             tvEditBanner.visibility = View.VISIBLE
@@ -344,7 +474,7 @@ class ClubSettingsFragment :BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         // Not required.
     }
 
-    private fun updateUserProfileOnMixPanel(userName:String) {
+    private fun updateUserProfileOnMixPanel(userName: String) {
         val userId = Prefs.getString(Constants.USER_ID)
         val userProperties = mutableMapOf<String, String?>()
         userProperties[Constants.NAME] = userName

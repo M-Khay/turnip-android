@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:bind="http://schemas.android.com/tools">
+
+    <com.rooms.ui.zap.widgets.UserInterestWidgetView
+        android:id="@+id/turnipZapView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        bind:interestWidgetDetails="@{interestWidgetDetails}"
+        bind:viewPositionInList="@{viewPositionInList}"/>
+
+
+    <data>
+        <variable
+            name="viewPositionInList"
+            type="Integer" />
+
+        <variable
+            name="interestWidgetDetails"
+            type="com.rooms.network.data.zap.UserInterestFeedObject" />
+    </data>
+
+</layout>

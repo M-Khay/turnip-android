@@ -97,7 +97,7 @@ class TurnipZapbackZapView @JvmOverloads constructor(
     var pagerAdapter: MyFragmentPagerAdapter? = null
     private var zapBackDetails: List<ZapDetails>? = null
 
-    private var keyZapIndex = 0
+    var keyZapIndex = 0
 
     private val binding: TurnipZapBackViewBinding = DataBindingUtil.inflate(
         LayoutInflater.from(getContext()),

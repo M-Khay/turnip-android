@@ -16,10 +16,12 @@ import android.widget.Toast
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.viewpager2.widget.ViewPager2
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
@@ -34,6 +36,7 @@ import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomdetails.RoomType
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.Dialog.AllInterestListDialogFragment
 import com.rooms.ui.bottomSheetDialog.DateTimeUtil
 import com.rooms.ui.bottomSheetDialog.LeaveClubDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
@@ -58,6 +61,9 @@ import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.ui.widget.bannerView.TurnipBannerView
 import com.rooms.ui.zap.AllZapListFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
+import com.rooms.ui.zap.adapter.UserSelectedInterestListAdapter
+import com.rooms.ui.zap.adapter.ZapType
+import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.util.Analytics
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.AudioRoomCommonUtils.getCurrentJoinedRoomInfo
@@ -70,6 +76,7 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.auth.network.data.MyClubInfo
+import gg.turnip.auth.network.data.UserInterestObject
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.Constants.FEATURE_ROOMS
 import gg.turnip.auth.util.Constants.FEATURE_ZAPS
@@ -85,12 +92,6 @@ import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.empty_club_view_with_button.*
 import kotlinx.android.synthetic.main.fragment_club_details.*
-import kotlinx.android.synthetic.main.fragment_club_details.shimmerLayout
-import kotlinx.android.synthetic.main.fragment_club_details.text_title
-import kotlinx.android.synthetic.main.fragment_zap.*
-import java.time.Instant
-import java.time.ZoneId
-import java.util.*
 
 val TAG = ClubDetailsFragment::class.java.name
 
@@ -99,6 +100,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private val args: ClubDetailsFragmentArgs by navArgs()
     private val viewModel: ClubDetailsViewModel by viewModels(ownerProducer = { requireActivity() })
     private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
+    val homeZapSharedViewModel: HomeZapSharedViewModel by activityViewModels()
+    val adapter = UserSelectedInterestListAdapter(emptyList<UserInterestObject>().toMutableList())
 
     private var clubDetails: ClubDetails? = null
     private var delayedFetch: Boolean = false
@@ -163,22 +166,53 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun initListeners() {
+        addInterestContainer.setOnClickListener {
+            val openTime = System.currentTimeMillis()
+            val allInterestDialog = AllInterestListDialogFragment.newInstance(
+                homeZapSharedViewModel.allInterestList?.data?.topics,
+                null,
+                false,
+                false,
+                object : AllInterestListDialogFragment.AllInterestDialogInterface {
+                    override fun onCompletedSelectingInterest(
+                        allInterestSelectedByUserList: List<UserInterestObject>?,
+                        newSelectedInterest: List<UserInterestObject>
+                    ) {
+                        allInterestSelectedByUserList?.let {
+                            homeZapSharedViewModel.setUserInterest(it)
+                            adapter.setUserSelectedInterestList(allInterestSelectedByUserList)
+                            myInterestContainer.visibility = View.VISIBLE
+                            addInterestContainer.visibility = View.GONE
+                            // locally show the result of selected interest items and wait if the response is successfule good,
+                            // else revert it back to add interest thing showing some toast message.
+                        }
+                        ZapEventTrackerHelper(context).trackInterestDetails(
+                            allInterestSelectedByUserList?.toMutableList(),
+                            newSelectedInterest,
+                            0,
+                            "profile_setting",
+                            ZapType.USER_INTEREST_WIDGET.type,
+                        )
+                        logInterestWidgetDismissEvent(0,
+                            Analytics.CLICK_DONE_BUTTON,allInterestSelectedByUserList?.toMutableList(),openTime)
 
+                    }
+
+                    override fun onCancelSelectingInterest(allInterestSelectedByUserList: List<UserInterestObject>?) {
+                        logInterestWidgetDismissEvent(0,
+                            Analytics.CLICK_CROSS_BUTTON,allInterestSelectedByUserList?.toMutableList(),openTime)
+
+                    }
+
+                }
+            ).apply {
+                this.isCancelable = false
+            }
+            allInterestDialog.show(childFragmentManager, tag)
+
+        }
         back_icon.setOnClickListener {
             onBackPressed()
-        }
-        share_room.setOnClickListener {
-            if (!TextUtils.isEmpty(clubDetails?.inviteDynamicLink)) {
-                val shareRoomInviteLink = Intent(Intent.ACTION_SEND)
-                shareRoomInviteLink.type = "text/*"
-                shareRoomInviteLink.putExtra(
-                    Intent.EXTRA_TEXT,
-                    "Join ${clubDetails?.name} @ ${clubDetails?.inviteDynamicLink}"
-                )
-                val intent =
-                    Intent.createChooser(shareRoomInviteLink, "Invite Friends to your club")
-                startActivity(intent)
-            }
         }
 
         addNewRoomToClub.setOnClickListener {
@@ -294,8 +328,12 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
             ZapEventTrackerHelper(context).trackClickFollow(
                 page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
-                referrer_page_type =  args.referrerPageType, referrer_zap_id = args.referrerZapId, viewing_profile_id = it._id,
-                viewing_profile_name = it.name, viewing_profile_follow_state = it.profileFollowState, my_profile_follow_state = it.myFollowState,
+                referrer_page_type = args.referrerPageType,
+                referrer_zap_id = args.referrerZapId,
+                viewing_profile_id = it._id,
+                viewing_profile_name = it.name,
+                viewing_profile_follow_state = it.profileFollowState,
+                my_profile_follow_state = it.myFollowState,
                 isFollow = it.myFollowState == FollowState.NOT_FOLLOWING.state
             )
 
@@ -336,6 +374,18 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 clubNotificationCM?.showAlignBottom(it)
             }
         }
+    }
+
+    private fun logInterestWidgetDismissEvent(currentPosition: Int, dismissAction:String,allInterestSelectedByUserList: MutableList<UserInterestObject>?,
+                                              time: Long? ) {
+        ZapEventTrackerHelper(context).trackDismissWidget(
+            ZapType.USER_INTEREST_WIDGET.type,
+            currentPosition,
+            "profile_setting",
+            dismissAction,
+            allInterestSelectedByUserList,
+            time
+        )
     }
 
 
@@ -492,8 +542,12 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                     it.data.getContentIfNotHandled()?.data?.let {
                         ZapEventTrackerHelper(context).trackFollowAPI(
                             page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
-                            referrer_page_type =  args.referrerPageType, referrer_zap_id = args.referrerZapId, viewing_profile_id = clubDetails?._id ?: "",
-                            viewing_profile_name = clubDetails?.name ?: "", viewing_profile_follow_state = clubDetails?.profileFollowState ?: "", my_profile_follow_state = it.state,
+                            referrer_page_type = args.referrerPageType,
+                            referrer_zap_id = args.referrerZapId,
+                            viewing_profile_id = clubDetails?._id ?: "",
+                            viewing_profile_name = clubDetails?.name ?: "",
+                            viewing_profile_follow_state = clubDetails?.profileFollowState ?: "",
+                            my_profile_follow_state = it.state,
                             isFollow = it.state == "following" || it.state == "requested",
                             analytics = it.analytics
                         )
@@ -523,14 +577,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     fun inviteUsingLink() {
         if (!TextUtils.isEmpty(clubDetails?.inviteDynamicLink)) {
-            val shareRoomInviteLink = Intent(Intent.ACTION_SEND)
-            shareRoomInviteLink.type = "text/*"
-            shareRoomInviteLink.putExtra(
-                Intent.EXTRA_TEXT,
-                "Join ${clubDetails?.name} @ ${clubDetails?.inviteDynamicLink}"
-            )
-            val intent = Intent.createChooser(shareRoomInviteLink, "Invite Friends to your club")
-            startActivity(intent)
+            launchShareClub()
         }
     }
 
@@ -691,8 +738,12 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
                     ZapEventTrackerHelper(context).trackClickFollowAction(
                         page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
-                        referrer_page_type =  args.referrerPageType, referrer_zap_id = args.referrerZapId, viewing_profile_id = it._id,
-                        viewing_profile_name = it.name, viewing_profile_follow_state = it.profileFollowState, my_profile_follow_state = it.myFollowState,
+                        referrer_page_type = args.referrerPageType,
+                        referrer_zap_id = args.referrerZapId,
+                        viewing_profile_id = it._id,
+                        viewing_profile_name = it.name,
+                        viewing_profile_follow_state = it.profileFollowState,
+                        my_profile_follow_state = it.myFollowState,
                         isConfirm = false
                     )
 
@@ -706,8 +757,12 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
                     ZapEventTrackerHelper(context).trackClickFollowAction(
                         page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
-                        referrer_page_type =  args.referrerPageType, referrer_zap_id = args.referrerZapId, viewing_profile_id = it._id,
-                        viewing_profile_name = it.name, viewing_profile_follow_state = it.profileFollowState, my_profile_follow_state = it.myFollowState,
+                        referrer_page_type = args.referrerPageType,
+                        referrer_zap_id = args.referrerZapId,
+                        viewing_profile_id = it._id,
+                        viewing_profile_name = it.name,
+                        viewing_profile_follow_state = it.profileFollowState,
+                        my_profile_follow_state = it.myFollowState,
                         isConfirm = true
                     )
 
@@ -715,6 +770,32 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                     clubDetails!!.profileFollowState = FollowState.FOLLOWING.state
                     follow_request_container.visibility = View.GONE
                     updateFollowButtonState()
+                }
+            }
+            myInterestRV.adapter = adapter
+            myInterestRV.layoutManager =
+                LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+
+            if (clubDetails?.userId == AuthPrefsUtil.getUserId()) {
+                val userSelectedInterestList = homeZapSharedViewModel.getUserSelectedInterestList()
+                if (userSelectedInterestList.isNullOrEmpty().not()) {
+                    adapter.setUserSelectedInterestList(userSelectedInterestList?: emptyList())
+                    myInterestContainer.visibility = View.VISIBLE
+                    addInterestContainer.visibility = View.GONE
+                } else {
+                    addInterestContainer.visibility = View.VISIBLE
+                    myInterestContainer.visibility = View.GONE
+                }
+            } else {
+                val userSelectedInterestList =
+                    homeZapSharedViewModel.getSelectedInterestList(it.topics ?: emptyList())
+                if (userSelectedInterestList.isNullOrEmpty()) {
+                    adapter.setUserSelectedInterestList(userSelectedInterestList)
+                    myInterestContainer.visibility = View.VISIBLE
+                    addInterestContainer.visibility = View.GONE
+                } else {
+                    myInterestContainer.visibility = View.GONE
+                    addInterestContainer.visibility = View.GONE
                 }
             }
             updateBestieView(it)
@@ -786,7 +867,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 //            sneakPeakTitle.text = clubDetails?.about?.title
 //            sneakPeakTitle.visibility = View.VISIBLE
 //        } else {
-            sneakPeakTitle.visibility = View.GONE
+        sneakPeakTitle.visibility = View.GONE
 //        }
 //
 //        if (clubDetails?.leaderBoard?.boards?.isNotEmpty() == true) {
@@ -794,7 +875,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 //            leaderboardTitle.visibility = View.VISIBLE
 //            leaderboardTitle.text = clubDetails?.leaderBoard?.title
 //        } else {
-            leaderboardTitle.visibility = View.GONE
+        leaderboardTitle.visibility = View.GONE
 //        }
         val adapter = ContainerFragmentPagerAdapter(this, clubDetailsFragmentList)
         clubViewPager.adapter = adapter
@@ -872,16 +953,19 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun shareClubLink() {
         if (!TextUtils.isEmpty(clubDetails?.inviteDynamicLink)) {
-            val shareClubInviteLink = Intent(Intent.ACTION_SEND)
-            shareClubInviteLink.type = "text/*"
-            shareClubInviteLink.putExtra(
-                Intent.EXTRA_TEXT,
-                "Follow ${clubDetails?.name} @ ${clubDetails?.inviteDynamicLink}"
-            )
-            val intent =
-                Intent.createChooser(shareClubInviteLink, "Invite friends to your club")
-            startActivity(intent)
+            launchShareClub()
         }
+    }
+
+    private fun launchShareClub() {
+        val shareClubInviteLink = Intent(Intent.ACTION_SEND)
+        shareClubInviteLink.type = "text/plain"
+        val text = "Follow ${clubDetails?.name} @ ${clubDetails?.inviteDynamicLink}"
+        shareClubInviteLink.putExtra(Intent.EXTRA_TEXT, text)
+        shareClubInviteLink.putExtra(Intent.EXTRA_HTML_TEXT, text)
+        val intent =
+            Intent.createChooser(shareClubInviteLink, "Invite friends to your club")
+        startActivity(intent)
     }
 
     override fun onResume() {
@@ -1104,11 +1188,11 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun stopLoadingEffectWithShimmer() {
 //        Handler().postDelayed({
-            shimmerLayout.stopShimmer()
-            shimmerLayout.visibility = View.GONE
-            back_icon.visibility = View.VISIBLE
-            share_room.visibility = View.VISIBLE
-            setting.visibility = View.VISIBLE
+        shimmerLayout.stopShimmer()
+        shimmerLayout.visibility = View.GONE
+        back_icon.visibility = View.VISIBLE
+        share_room.visibility = View.VISIBLE
+        setting.visibility = View.VISIBLE
 //        },200)
 
     }

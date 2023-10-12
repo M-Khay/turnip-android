@@ -142,7 +142,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                     }
 
                     adapter?.getZapInFocus(firstVisibleItemPosition, viewHolder)?.let {
-                        onZapInFocusUpdated(it, 0, firstVisibleItemPosition, chainLength)
+                        onZapInFocusUpdated(it, 0, firstVisibleItemPosition, chainLength, "","")
                     }
                 }
 
@@ -478,13 +478,15 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         zap: BaseFeedObject,
         xPosition: Int,
         yPosition: Int,
-        chainLength: Int
+        chainLength: Int,
+        swipeFromZapId: String,
+        chainId: String
     ) {
         if (zap._id != zapInFocus?.zap?._id) {
             zapInFocus?.let {
                 when (it.zap) {
                     is ExploreWidgetObject -> {
-                        logExploreWidgetViewEvent(it.yPosition)
+                        logExploreWidgetViewEvent(it.yPosition,it.timestamp)
                     }
                     is ZapDetails -> {
                         logZapViewEvent(
@@ -492,8 +494,9 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                             it.timestamp,
                             it.yPosition,
                             it.xPosition,
-                            it.chainLength
-                        )
+                            it.chainLength,
+                            swipeFromZapId,
+                            chainId)
                         if (rvZaps.isComputingLayout.not()) {
                             adapter?.removeDuplicateForId(zap._id, yPosition)
                         }
@@ -503,7 +506,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                     }
                 }
             }
-            zapInFocus = ZapStateData(zap,xPosition,yPosition,chainLength)
+            zapInFocus = ZapStateData(zap,xPosition,yPosition,chainLength, swipeFromZapId = swipeFromZapId, chainId = chainId)
             if (rvZaps.isComputingLayout.not()) {
                 adapter?.removeDuplicateForId(zap._id, yPosition)
             }
@@ -515,23 +518,30 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         time: Long,
         currentPosition: Int,
         xPosition: Int,
-        chainLength: Int
+        chainLength: Int,
+        swipeFromZapId: String,
+        chainId: String
     ) {
         val duration = System.currentTimeMillis() - time
-        if (duration < (RoomRemoteConfigHelper.getLong(ZAP_SEEN_THRESHOLD) ?: 1500)) {
-            return
-        }
+        Log.d(HomeAllZapListFragment.TAG, "publishZapSeen: ${zap.userUsername} ")
         val feed = getFeedType()
-        TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)
-            ?.publishZapSeenEvent(zap._id!!, zap.timestamp!!, feed)
         ZapEventTrackerHelper(context).trackViewZap(
-            zap, time,
-            feed, currentPosition, xPosition, chainLength
+            zap,
+            time,
+            feed,
+            currentPosition,
+            xPosition,
+            chainLength
         )
+        if (duration > (RoomRemoteConfigHelper.getLong(ZAP_SEEN_THRESHOLD) ?: 1500)) {
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)
+                ?.publishZapSeenEvent(zap._id!!, zap.timestamp!!, feed, swipeFromZapId, chainId)
+        }
+
     }
 
-    private fun logExploreWidgetViewEvent(currentPosition: Int) {
-        ZapEventTrackerHelper(context).trackViewWidget(ZapType.EXPLORE_REDIRECT.type,currentPosition,getFeedType())
+    private fun logExploreWidgetViewEvent(currentPosition: Int, time: Long) {
+        ZapEventTrackerHelper(context).trackViewWidget(ZapType.EXPLORE_REDIRECT.type,currentPosition,getFeedType(),time)
     }
     private fun logFeedViewEvent() {
         pageViewTimeStamp = System.currentTimeMillis()
@@ -564,7 +574,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         zapInFocus?.let {
             when (it.zap) {
                 is ExploreWidgetObject -> {
-                    logExploreWidgetViewEvent(it.yPosition)
+                    logExploreWidgetViewEvent(it.yPosition,it.timestamp)
                 }
                 is ZapDetails -> {
                     logZapViewEvent(
@@ -572,7 +582,9 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                         it.timestamp,
                         it.yPosition,
                         it.xPosition,
-                        it.chainLength
+                        it.chainLength,
+                        "",
+                        ""
                     )
                 }
                 else -> {

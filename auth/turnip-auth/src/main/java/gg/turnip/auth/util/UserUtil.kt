@@ -8,6 +8,8 @@ import android.telephony.TelephonyManager
 import android.util.Log
 import androidx.annotation.Keep
 import androidx.fragment.app.Fragment
+import gg.turnip.auth.network.data.UserInterestObject
+import gg.turnip.auth.util.Constants.USER_SELECTED_INTEREST_LIST
 import gg.turnip.auth.util.UserUtil.ContactListSharingPreference.*
 import gg.turnip.permission.handler.TurnipPermissionApi
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -208,6 +210,18 @@ object UserUtil {
             ?.isPermissionPermanentlyDenied(fragment, Manifest.permission.POST_NOTIFICATIONS)
             ?: false
 
+    }
+
+    fun saveUserInterestList(clubId: String, interestList: List<UserInterestObject>){
+        val userSelectedInterestList= mutableListOf<String>()
+        interestList.forEach {
+            userSelectedInterestList.add(it._id)
+        }
+        Prefs.putStringSet(USER_SELECTED_INTEREST_LIST+clubId,userSelectedInterestList.toSet())
+    }
+
+    fun getUserSelectedInterestList(clubId: String):Set<String>?{
+        return Prefs.getStringSet(USER_SELECTED_INTEREST_LIST+clubId, emptySet())
     }
 
 }

@@ -106,6 +106,9 @@ interface ApiService {
     @GET(ApiConstant.GET_RECOMMEND_PROFILE_FOR_FOLLOW)
     suspend fun getRecommendedProfileListForFollow(): Response<RecommendedProfileListResponse>
 
+    @GET(ApiConstant.GET_ALL_INTEREST_LIST)
+    suspend fun getAllInterestList(): Response<UserInterestFeedObject>
+
     @POST(ApiConstant.CREATE_NEW_CLUB)
     suspend fun createNewClub(
         @Body createNewClubRequest: CreateNewClubRequest
@@ -411,6 +414,11 @@ interface ApiService {
         @Query("limit") limit: Int,
         @Query("startToken") startToken: String,
     ): Response<ZapListForHome>
+
+  @POST(ApiConstant.SET_USER_INTEREST_LIST)
+    suspend fun setUserInterest(
+      @Body setUserInterestRequest: SetUserInterestRequest
+  ): Response<ResponseBody>
 
 
     @GET(ApiConstant.GET_ALL_ZAP_EXPLORE)

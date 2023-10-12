@@ -16,6 +16,7 @@ import androidx.work.workDataOf
 import com.example.rooms_ui.R
 import com.example.turnip_media_creator.view.AssetUtil
 import com.rooms.network.remote.ApiClient
+import gg.turnip.streamer.network.remote.DownloadResponseHandler
 import gg.turnip.streamer.network.remote.ResponseHandler
 import kotlinx.coroutines.*
 import okhttp3.ResponseBody
@@ -90,7 +91,7 @@ class ImageAssetDownloadWorker(
                 val extension = MimeTypeMap.getFileExtensionFromUrl(it)
                 Log.d("WorkerProgress", "Sent 50")
 
-                ResponseHandler(apiClient.downloadFile(it.split("?")[0])).handleResponse(
+                DownloadResponseHandler(apiClient.downloadFile(it.split("?")[0])).handleResponse(
                     appContext
                 )?.let {
                     saveImageToDevice(it, extension,tag)

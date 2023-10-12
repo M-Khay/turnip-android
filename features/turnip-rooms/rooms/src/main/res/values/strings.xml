@@ -475,6 +475,7 @@
     <string name="private_account">Private Account</string>
     <string name="edit_profile">Edit Profile</string>
     <string name="bio">Bio</string>
+    <string name="my_interest">My Interests</string>
     <string name="add_your_bio_here">Add your bio here...</string>
     <string name="profiles_you_may_know">People you may know</string>
     <string name="view_all">View All</string>
@@ -483,13 +484,16 @@
     <string name="clear_all">Clear All</string>
     <string name="zapped">&lt;b>%s&lt;/b> zapped</string>
     <string name="you_zapped_anonymously">&lt;b>You&lt;/b> zapped secretly</string>
-    <string name="zapped_anonymously">&lt;b>Someone&lt;/b> zapped</string>
-    <string name="x_zapped_you">&lt;b>Someone&lt;/b> zapped you</string>
+    <string name="zapped_anonymously">&lt;b> %s &lt;/b> zapped</string>
+    <string name="x_zapped_you">&lt;b> %s &lt;/b> zapped you</string>
     <string name="add_them_back">Add them back!</string>
     <string name="remove_as_bff">Remove %s as BFF</string>
     <string name="x_added_you_as_a_bff">%s added you as a BFF!</string>
     <string name="you_added_x_as_bff">you and %s added are BFF!</string>
     <string name="guess_who_zapped">Guess who zapped</string>
     <string name="see_new_zaps">See new zaps!</string>
+    <string name="add_interest_title">I like talking about...</string>
+    <string name="no_interest_text">No interest added yet</string>
+    <string name="add_interest_text">Add interests</string>
 
 </resources>

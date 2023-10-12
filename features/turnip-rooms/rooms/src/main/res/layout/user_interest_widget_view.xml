@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/eight_dp"
+        android:layout_marginEnd="@dimen/eight_dp"
+        android:layout_marginBottom="@dimen/twenty_four_dp"
+        android:background="@drawable/background_rounded_corners_gray_darkest_16dp"
+       >
+
+
+        <TextView
+            android:id="@+id/userInterestTitle"
+            style="@style/SansHeavy16spTurnipWhite"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/twelve_dp"
+            android:layout_marginStart="@dimen/twelve_dp"
+            android:lineHeight="24dp"
+            android:gravity="start"
+            android:text="@string/user_interest_title"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/userInterestSubTitle"
+            style="@style/Rubik14spGreyMediumNormal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/twelve_dp"
+            android:layout_marginTop="@dimen/four_dp"
+            android:gravity="start"
+            android:text="@string/user_interest_sub_title"
+            app:layout_constraintTop_toBottomOf="@id/userInterestTitle" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/userInterestRV"
+            android:layout_width="match_parent"
+            android:paddingEnd="@dimen/four_dp"
+            android:paddingStart="@dimen/fourteen_dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/eight_dp"
+            app:layout_constraintTop_toBottomOf="@id/userInterestSubTitle" />
+
+        <TextView
+            android:id="@+id/userInterestSeeAll"
+            style="@style/RubikMedium14spWhite"
+            android:layout_width="match_parent"
+            android:layout_marginTop="@dimen/eight_dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/eight_dp"
+            android:layout_marginEnd="@dimen/eight_dp"
+            android:background="@drawable/background_rounded_corners_gray_black_8dp"
+            android:gravity="center"
+            android:paddingTop="@dimen/ten_dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:layout_marginBottom="@dimen/eight_dp"
+            android:paddingBottom="@dimen/ten_dp"
+            android:text="@string/show_all"
+            app:layout_constraintTop_toBottomOf="@id/userInterestRV" />
+
+
+        <ImageView
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:scaleType="fitCenter"
+            android:background="@drawable/background_rounded_corners_gray_darkest_16dp"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="@id/userInterestRV"
+            android:id="@+id/tapToExplore"
+            android:elevation="@dimen/sb_size_10"
+            android:visibility="gone"
+            android:src="@drawable/background_user_interest_selection_completed"
+            />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</layout>

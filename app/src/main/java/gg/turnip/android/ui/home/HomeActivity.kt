@@ -503,6 +503,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
 
     private fun startAdditionalOnboarding() {
+        // if app has restarted atleast once then this additional onboarding is never required.
         if (hasAppRestartedAtleastOnce.not())
             syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
 

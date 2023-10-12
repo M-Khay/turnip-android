@@ -21,9 +21,9 @@ object ClubCommonUtil {
             if (myProfileId == zapDetails.profileId) {
                 context.getString(R.string.you_zapped_anonymously)
             } else if(zapDetails.taggedProfiles?.firstOrNull{it.profileId == myProfileId} != null)  {
-                context.getString(R.string.x_zapped_you)
+                context.getString(R.string.x_zapped_you,zapDetails.userUsername)
             }else {
-                context.getString(R.string.zapped_anonymously)
+                context.getString(R.string.zapped_anonymously,zapDetails.userUsername)
             }
         } else {
             context.getString(R.string.zapped,zapDetails.userUsername )
@@ -46,9 +46,9 @@ object ClubCommonUtil {
             if (myProfileId == zapDetails.profileId) {
                 context.getString(R.string.you_zapped_anonymously)
             } else if(zapDetails.taggedProfiles?.firstOrNull{it.profileId == myProfileId} != null)  {
-                context.getString(R.string.x_zapped_you)
+                context.getString(R.string.x_zapped_you,zapDetails.userUsername)
             }else {
-                context.getString(R.string.zapped_anonymously)
+                context.getString(R.string.zapped_anonymously,zapDetails.userUsername)
             }
         } else {
             context.getString(R.string.zapped,zapDetails.userUsername )
@@ -66,7 +66,7 @@ object ClubCommonUtil {
             if (myProfileId == zapDetails.profileId) {
                 "<b>You</b> ${zapDetails.pastVerb}"
             }else {
-                "<b>Someone</b> ${zapDetails.pastVerb}"
+                "<b>${zapDetails.userUsername}</b> ${zapDetails.pastVerb}"
             }
         } else {
             "${zapDetails.userUsername} ${zapDetails.pastVerb}"

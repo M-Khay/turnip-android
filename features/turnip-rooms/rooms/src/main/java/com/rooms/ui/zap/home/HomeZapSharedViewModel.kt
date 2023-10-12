@@ -3,7 +3,10 @@ package com.rooms.ui.zap.home
 import android.app.Application
 import android.content.Context
 import androidx.annotation.Keep
-import androidx.lifecycle.*
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.Observer
 import androidx.work.*
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
 import com.example.turnip_media_creator.data.ZapImageInfo
@@ -21,14 +24,17 @@ import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.CLUB_ID
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.FILE_URI
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.METADATA_FILE_PATH
+import com.rooms.util.USER_INTEREST_WIDGET_CLICK_COUNT
+import com.rooms.util.USER_INTEREST_WIDGET_IMPRESSION_COUNT
+import gg.turnip.auth.network.data.UserInterestObject
 import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.Constants
+import gg.turnip.auth.util.Prefs
+import gg.turnip.auth.util.UserUtil
+import gg.turnip.auth.util.UserUtil.getUserSelectedInterestList
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.streamer.network.remote.ApiConstant
-import gg.turnip.streamer.network.remote.ResponseHandler
-import gg.turnip.streamer.network.remote.StatefulResponseHandler
-import gg.turnip.streamer.network.remote.StatefulResponseHandlerWithLiveEvent
-import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.*
@@ -40,6 +46,7 @@ import kotlin.coroutines.CoroutineContext
 
 
 class HomeZapSharedViewModel(private val context: Application) : AndroidViewModel(context) {
+
 
     private val repository = ApiClient(context)
     private val parentJob = Job()
@@ -95,8 +102,18 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
     private val _followRecommendedProfileResponse: MutableLiveData<StatefulResult<LiveEvent<FollowProfileResponse>>> =
         MutableLiveData()
 
-     val followRecommendedProfileResponse: MutableLiveData<StatefulResult<LiveEvent<FollowProfileResponse>>> get() = _followRecommendedProfileResponse
+    val followRecommendedProfileResponse: MutableLiveData<StatefulResult<LiveEvent<FollowProfileResponse>>> get() = _followRecommendedProfileResponse
 
+    val _setUserInterestResponse = MutableLiveData<StatefulResult<ResponseBody>>()
+    val setUserInterestResponse: LiveData<StatefulResult<ResponseBody>>
+        get() = _setUserInterestResponse
+
+    val _setUserInterestResponseOnWidget = MutableLiveData<StatefulResult<ResponseBody>>()
+    val setUserInterestResponseOnWidget: LiveData<StatefulResult<ResponseBody>>
+        get() = _setUserInterestResponseOnWidget
+    val shouldShowPostAddInterestCard = MutableLiveData<Boolean?>()
+
+    var allInterestList: UserInterestFeedObject? = null
 
     var fetchedCustomAssets = false
 
@@ -107,7 +124,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
     var workManager: WorkManager? = null
 
     fun getRecommendedProfilesForHomeFeed() {
-        if (storedRecommendedProfileListForFollow.value?.profileList.isNullOrEmpty() ) {
+        if (storedRecommendedProfileListForFollow.value?.profileList.isNullOrEmpty()) {
             scope.launch {
                 val data = ResponseHandler(
                     repository.getRecommendedProfileListForFollow()
@@ -126,8 +143,93 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
         }
     }
 
+    suspend fun getAllInterestList(): UserInterestFeedObject? {
+        //check in DB if not already downloaded fetch and download them
+        val userAlreadySelectedInterest =
+            getUserSelectedInterestList(AuthPrefsUtil.getPrimaryClubId())
+        if (allInterestList == null) {
+            val userInterest = scope.async {
+                allInterestList = ResponseHandler(
+                    repository.getAllInterestList()
+                ).handleResponse(
+                    context
+                )
+                allInterestList
+            }
+            userInterest.await()
+            allInterestList?.data?.topics?.forEach {
+                it.isSelected = userAlreadySelectedInterest?.contains(it._id) == true
+
+            }
+            return allInterestList
+        } else {
+            allInterestList?.data?.topics?.forEach {
+                it.isSelected = userAlreadySelectedInterest?.contains(it._id) == true
+            }
+            return allInterestList
+        }
+    }
+
+    fun getUserSelectedInterestList(): List<UserInterestObject>? {
+        val userAlreadySelectedInterest =
+            getUserSelectedInterestList(AuthPrefsUtil.getPrimaryClubId())
+        val userSelectedInterestList = mutableListOf<UserInterestObject>()
+        allInterestList?.data?.topics?.forEach {
+            if (userAlreadySelectedInterest?.contains(it._id) == true) {
+                userSelectedInterestList.add(it)
+            }
+        }
+        return userSelectedInterestList
+    }
+
+    fun getSelectedInterestList(userInterestList : List<String>): List<UserInterestObject> {
+        val userSelectedInterestList = mutableListOf<UserInterestObject>()
+        allInterestList?.data?.topics?.forEach {
+            if (userInterestList.contains(it._id)) {
+                userSelectedInterestList.add(it)
+            }
+        }
+        return userSelectedInterestList
+    }
+
+    fun setUserInterest(topics: List<UserInterestObject>) {
+        UserUtil.saveUserInterestList(AuthPrefsUtil.getPrimaryClubId(), topics)
+        scope.launch {
+            val selectedInterestIdList = mutableListOf<String>()
+            topics.forEach {
+                selectedInterestIdList.add(it._id)
+            }
+            val userInterestRequest = SetUserInterestRequest(selectedInterestIdList)
+            StatefulResponseHandler(_setUserInterestResponse) {
+                repository.setUserInterest(userInterestRequest)
+            }.handleResponse(
+                context
+            )
+        }
+    }
+
+    fun setUserInterestFromWidget(topics: List<UserInterestObject>) {
+        UserUtil.saveUserInterestList(AuthPrefsUtil.getPrimaryClubId(), topics)
+        shouldShowPostAddInterestCard.value = true
+        scope.launch {
+            val selectedInterestIdList = mutableListOf<String>()
+            topics.forEach {
+                selectedInterestIdList.add(it._id)
+            }
+            val userInterestRequest = SetUserInterestRequest(selectedInterestIdList)
+            StatefulResponseHandler(_setUserInterestResponseOnWidget) {
+                repository.setUserInterest(userInterestRequest)
+            }.handleResponse(
+                context
+            )
+        }
+    }
+
+
+
+
     fun followRecommendedProfile(data: Profile, profileId: String, context: Context) {
-        val follow =  updateProfileInStoredRecommendedProfileList(data)
+        val follow = updateProfileInStoredRecommendedProfileList(data)
         scope.launch(ApiConstant.context) {
             try {
                 val data =
@@ -161,14 +263,15 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
             storedRecommendedProfileListForFollow.value?.profileList?.indexOf(data)
 
         selectedProfileIndex?.let {
-            val storedProfile = storedRecommendedProfileListForFollow.value?.profileList?.get(selectedProfileIndex)
+            val storedProfile =
+                storedRecommendedProfileListForFollow.value?.profileList?.get(selectedProfileIndex)
             storedProfile?.myFollowState = data.myFollowState
             storedRecommendedProfileListForFollow.postValue(storedRecommendedProfileListForFollow.value)
         }
         return follow
     }
 
-    fun removeProfileFromStoredRecommendedProfileList(data: Profile){
+    fun removeProfileFromStoredRecommendedProfileList(data: Profile) {
         val selectedProfileIndex =
             storedRecommendedProfileListForFollow.value?.profileList?.indexOf(data)
         selectedProfileIndex?.let {
@@ -177,7 +280,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
         }
     }
 
-    fun removeRecommendedProfile(data: Profile,profileId: String, context: Context) {
+    fun removeRecommendedProfile(data: Profile, profileId: String, context: Context) {
         removeProfileFromStoredRecommendedProfileList(data)
         scope.launch {
             StatefulResponseHandler(_removeRecommendedProfileResponse) {
@@ -188,7 +291,6 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
         }
 
     }
-
 
 
     fun postZapReaction(zapId: String, reactionId: String, reactionUrl: String) {

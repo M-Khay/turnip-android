@@ -35,6 +35,7 @@ class TurnipZapBackViewHolder(
     val binding: ViewDataBinding = viewDataBinding
     val rootView: TurnipZapbackZapView = binding.root as TurnipZapbackZapView
     private var zapBackDetails: List<ZapDetails>? = null
+    private var chainId: String? = null
 
     private var pageChangeClickListener: OnZapScrollListener<ZapDetails>? = null
 
@@ -57,11 +58,12 @@ class TurnipZapBackViewHolder(
 
     override fun bind(data: BaseFeedObject, position: Int) {
         if (data is ZapFeedChainItem) {
-
-        binding.setVariable(BR.zapDetails, data.zaps)
-        this.zapBackDetails = data.zaps
-        positionInView = position
-        rootView.updateActionCTA(data.zaps,rootView.context)
+            binding.setVariable(BR.zapDetails, data.zaps)
+            this.zapBackDetails = data.zaps
+            this.chainId = data.chainId
+            positionInView = position
+            rootView.updateActionCTA(data.zaps, rootView.context)
+            lastSelectedItem = rootView.keyZapIndex
         }
 
     }
@@ -129,12 +131,15 @@ class TurnipZapBackViewHolder(
             }
 
             override fun onPageSelected(position: Int) {
-                Log.d(TAG, "onPageSelected: $position")
+                Log.d(TAG, "onPageSelected: $position $lastSelectedItem")
 
                     zapBackDetails?.get(position)?.let {
-
-                        if (isVisible(rootView) && positionInView != null) {
-                            pageChangeClickListener?.onZapFocusChanged(positionInView,position,it,rootView.pagerAdapter?.count ?: 1)
+                        if (isVisible(rootView)) {
+                            val swipeFromId = if (lastSelectedItem < zapBackDetails!!.size -1) zapBackDetails!![lastSelectedItem]._id else ""
+                            pageChangeClickListener?.onZapFocusChanged(
+                                positionInView, position, it, rootView.pagerAdapter?.count ?: 1,
+                                swipeFromId, chainId!!
+                            )
                         }
                         rootView.updateActionCTA(zapBackDetails!!,rootView.context)
                     }
@@ -242,20 +247,16 @@ class TurnipZapBackViewHolder(
 
     override fun updateReactionList(zapDetails: List<ZapDetails>) {
         this.zapBackDetails = zapDetails;
-        var finalPosition = lastSelectedItem
-            emojiReactionListView?.setReactionList(
-                zapDetails[finalPosition]?.reactions,
-                ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL
-            )
+        emojiReactionListView?.setReactionList(
+            zapDetails[lastSelectedItem].reactions,
+            ZapEmojiReactionListView.REACTION_LIST_STYLE.HORIZONTAL
+        )
     }
 
     override fun showUndoRemovingRecommendedZapView(zapDetails: List<ZapDetails>) {
         this.zapBackDetails = zapDetails
-        var finalPosition = lastSelectedItem
-        rootView.showUndoRemovingRecommendZapView(zapDetails.get(finalPosition))
-
+        rootView.showUndoRemovingRecommendZapView(zapDetails[lastSelectedItem])
     }
-
 
     companion object {
         const val TAG = "TurnipZapBackViewHolder"

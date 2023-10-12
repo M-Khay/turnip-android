@@ -2,12 +2,12 @@ package gg.turnip.android.ui.onBoarding.followrecommendation
 
 import android.os.Bundle
 import android.util.Log
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.DatePicker
 import android.widget.DatePicker.OnDateChangedListener
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.turnipstyle.util.TextUtil
@@ -16,7 +16,6 @@ import gg.turnip.android.databinding.FragmentAddBirthdayBinding
 import gg.turnip.android.ui.onBoarding.UserOnboardingViewModel
 import gg.turnip.android.util.DateTimeUtil
 import gg.turnip.android.util.OnboardingUtils
-import gg.turnip.auth.util.UserUtil
 import java.util.*
 
 
@@ -47,7 +46,7 @@ class AddBirthdayFragment : Fragment() {
             userOnboardingViewModel.setBirthdate(it.time)
             try {
                 findNavController().navigate(R.id.addGraduationInfoFragment)
-            } catch (e :Exception) {
+            } catch (e: Exception) {
                 Log.e(TAG, "onViewCreated: ", e)
             }
         }
@@ -81,7 +80,8 @@ class AddBirthdayFragment : Fragment() {
 
         binding.continueButton.setOnClickListener {
             OnboardingUtils.saveUserAddedBirthdayInfo(userOnboardingViewModel.getBirthdateInEpochFormat())
-            findNavController().navigate(R.id.action_addBirthdayFragment_to_addGraduationInfoFragment)
+            if (findNavController().currentDestination?.id == R.id.addBirthdayFragment)
+                findNavController().navigate(R.id.action_addBirthdayFragment_to_addGraduationInfoFragment)
         }
 
         binding.loginFlow.setOnClickListener {
@@ -93,7 +93,7 @@ class AddBirthdayFragment : Fragment() {
         val calendar = Calendar.getInstance()
         calendar.time = userOnboardingViewModel.getBirthdateInDateFormat()
 
-        if(android.os.Build.VERSION.SDK_INT> android.os.Build.VERSION_CODES.O){
+        if (android.os.Build.VERSION.SDK_INT > android.os.Build.VERSION_CODES.O) {
             binding.addBirthdayBackground.setBackgroundResource(R.drawable.add_birthday_background)
         }
         val year = calendar.get(Calendar.YEAR)
@@ -108,7 +108,7 @@ class AddBirthdayFragment : Fragment() {
         )
         binding.dateTimePicker.minDate = userOnboardingViewModel.getMinimumYearDate().time
         binding.dateTimePicker.maxDate = userOnboardingViewModel.getMaximumYearDate().time
-        if(OnboardingUtils.getHasUserOnboarded()){
+        if (OnboardingUtils.getHasUserOnboarded()) {
             binding.backButton.visibility = View.GONE
             binding.loginFlow.visibility = View.GONE
         }

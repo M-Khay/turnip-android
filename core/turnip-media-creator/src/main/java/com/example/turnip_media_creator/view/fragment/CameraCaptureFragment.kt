@@ -97,7 +97,6 @@ class CameraCaptureFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         mBinding.textureView.surfaceTextureListener = textureListener
         initView()
-        setGalleryIcon()
     }
 
     private fun initView() {
@@ -231,8 +230,8 @@ class CameraCaptureFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        setGalleryIcon()
         MediaCreatorEventLogger(requireContext()).trackPageViewEvent(page_type)
-
         startBackgroundThread()
         if (mBinding.textureView.isAvailable) {
             openCamera(mBinding.textureView.width, mBinding.textureView.height)
@@ -522,6 +521,7 @@ class CameraCaptureFragment : Fragment() {
     fun updatePreview() {
         if (null == cameraDevice) {
             Log.e(MediaCreatorActivity.TAG, "updatePreview error, return")
+            return
         }
         captureRequestBuilder!!.set(
             CaptureRequest.CONTROL_MODE,
@@ -533,9 +533,12 @@ class CameraCaptureFragment : Fragment() {
                 null,
                 mBackgroundHandler
             )
-        } catch (e: CameraAccessException) {
+        } catch (e: Exception) {
+            e.printStackTrace()
+        } catch (e : IllegalStateException){
             e.printStackTrace()
         }
+
     }
 
     private fun openCamera(width: Int, height: Int) {

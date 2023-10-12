@@ -1,0 +1,31 @@
+package com.rooms.ui.zap.viewHolder
+
+import androidx.databinding.ViewDataBinding
+import androidx.databinding.library.baseAdapters.BR
+import com.rooms.network.data.zap.BaseFeedObject
+import gg.turnip.auth.network.data.UserInterestObject
+import com.rooms.ui.zap.adapter.OnItemClickListener
+import com.rooms.ui.zap.adapter.ZapViewClickableIdentifiers
+import com.rooms.ui.zap.widgets.UserInterestWidgetView
+import kotlinx.android.synthetic.main.user_interest_widget_view.view.*
+
+class UserInterestWidgetViewHolder (viewDataBinding: ViewDataBinding) : BaseViewHolder(viewDataBinding) {
+
+    val binding : ViewDataBinding  = viewDataBinding
+    val rootView : UserInterestWidgetView = binding.root as UserInterestWidgetView
+    init {
+        clickableViewMap[ZapViewClickableIdentifiers.VIEW_ALL_INTEREST_ITEM.name] = rootView
+        clickableViewMap[ZapViewClickableIdentifiers.INTEREST_ADDING_DONE.name] = rootView.tapToExplore
+    }
+    override fun bind(data: BaseFeedObject, position: Int) {
+        binding.setVariable(BR.interestWidgetDetails,data)
+        binding.setVariable(BR.viewPositionInList,position)
+    }
+
+    override fun closeAllOpenFloatingViews() {
+    }
+
+    fun setOnInterestItemClickListener(onUserInterestItemClickListener: OnItemClickListener<UserInterestObject>?) {
+            rootView.setOnUserInterestItemClickListener(onUserInterestItemClickListener)
+    }
+}

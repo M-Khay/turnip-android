@@ -150,13 +150,17 @@ class ApiClient(context: Context) {
 
 
     suspend fun getRecommendedProfileListForFollow() = apiService.getRecommendedProfileListForFollow()
+    suspend fun getAllInterestList() = apiService.getAllInterestList()
     suspend fun getAllZapsForProfile(profileId:String,startToken: String?) =
         apiService.getAllZapsForProfile(profileId,startToken)
 
     suspend fun getAllZapsForHome(limit:Int, startToken: String) =
         apiService.getAllZapsForHome(limit, startToken)
 
-  suspend fun getAllZapsForExplore(limit:Int ,feedId:String,startToken:String) =
+    suspend fun setUserInterest(setUserInterestRequest:SetUserInterestRequest) =
+        apiService.setUserInterest(setUserInterestRequest)
+
+    suspend fun getAllZapsForExplore(limit:Int ,feedId:String,startToken:String) =
         apiService.getAllZapsForExplore(limit,feedId,startToken)
 
     suspend fun getProfileListForSearchText(searchText:String) =

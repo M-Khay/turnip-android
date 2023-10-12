@@ -775,28 +775,33 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             myInterestRV.adapter = adapter
             myInterestRV.layoutManager =
                 LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
-
-            if (clubDetails?.userId == AuthPrefsUtil.getUserId()) {
-                val userSelectedInterestList = homeZapSharedViewModel.getUserSelectedInterestList()
-                if (userSelectedInterestList.isNullOrEmpty().not()) {
-                    adapter.setUserSelectedInterestList(userSelectedInterestList?: emptyList())
-                    myInterestContainer.visibility = View.VISIBLE
-                    addInterestContainer.visibility = View.GONE
+            if(UserUtil.hasZapFeatureFlagEnabled()) {
+                myInterestContainer.visibility =View.VISIBLE
+                if (clubDetails?.userId == AuthPrefsUtil.getUserId()) {
+                    val userSelectedInterestList =
+                        homeZapSharedViewModel.getUserSelectedInterestList()
+                    if (userSelectedInterestList.isNullOrEmpty().not()) {
+                        adapter.setUserSelectedInterestList(userSelectedInterestList ?: emptyList())
+                        myInterestContainer.visibility = View.VISIBLE
+                        addInterestContainer.visibility = View.GONE
+                    } else {
+                        addInterestContainer.visibility = View.VISIBLE
+                        myInterestContainer.visibility = View.GONE
+                    }
                 } else {
-                    addInterestContainer.visibility = View.VISIBLE
-                    myInterestContainer.visibility = View.GONE
+                    val userSelectedInterestList =
+                        homeZapSharedViewModel.getSelectedInterestList(it.topics ?: emptyList())
+                    if (userSelectedInterestList.isNullOrEmpty()) {
+                        adapter.setUserSelectedInterestList(userSelectedInterestList)
+                        myInterestContainer.visibility = View.VISIBLE
+                        addInterestContainer.visibility = View.GONE
+                    } else {
+                        myInterestContainer.visibility = View.GONE
+                        addInterestContainer.visibility = View.GONE
+                    }
                 }
-            } else {
-                val userSelectedInterestList =
-                    homeZapSharedViewModel.getSelectedInterestList(it.topics ?: emptyList())
-                if (userSelectedInterestList.isNullOrEmpty()) {
-                    adapter.setUserSelectedInterestList(userSelectedInterestList)
-                    myInterestContainer.visibility = View.VISIBLE
-                    addInterestContainer.visibility = View.GONE
-                } else {
-                    myInterestContainer.visibility = View.GONE
-                    addInterestContainer.visibility = View.GONE
-                }
+            }else{
+                myInterestContainer.visibility =View.GONE
             }
             updateBestieView(it)
         }

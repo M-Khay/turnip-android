@@ -196,7 +196,9 @@ class AllInterestListDialogFragment : TurnipBaseDialogFragment() {
                         UserInterestObject(it._id, it.name, it.bgColor, it.imageUrl, it.isSelected)
                     this.originalStateOfAllInterest.add(userInterestObjectNew)
                 }
-                this.allInterestList = allInterestList as MutableList<UserInterestObject>
+                allInterestList?.let {
+                    this.allInterestList = it as MutableList<UserInterestObject>
+                }
                 this.clickedInterestItem = clickedInterestItem
                 this.shouldShowDoneWithZeroInterest = shouldShowDoneWithZeroInterest
                 this.shouldShowAllSelectedInterest = shouldShowAllSelectedInterest

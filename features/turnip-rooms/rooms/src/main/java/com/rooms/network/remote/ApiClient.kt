@@ -1,7 +1,6 @@
 package com.rooms.network.remote
 
 import android.content.Context
-import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.google.gson.GsonBuilder
 import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
@@ -39,6 +38,7 @@ import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.network.remote.NullOrEmptyConverterFactory
 import gg.turnip.streamer.network.remote.RetrofitInternetCheckInterceptor
 import gg.turnip.streamer.utils.Config

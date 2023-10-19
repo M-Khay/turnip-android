@@ -21,7 +21,8 @@ data class PostNewZapRequestBody(
     val attributes: JsonObject?,
     val coverType : String?,
     val sourceZapId : String?,
-    val sourceCtaSubType : String?
+    val sourceCtaSubType : String?,
+    val texts : List<String>
 )
 
 @Keep

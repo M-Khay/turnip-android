@@ -524,6 +524,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     } else {
                         1
                     }
+
                     adapter?.getZapInFocus(firstVisibleItemPosition, viewHolder)?.let {
                         onZapInFocusUpdated(
                             it,
@@ -531,7 +532,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                             firstVisibleItemPosition,
                             chainLength,
                             "",
-                            ""
+                            if (it is ZapDetails) it.chainId else ""
                         )
                         //}
                     }
@@ -1003,8 +1004,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                         it.yPosition,
                         it.xPosition,
                         it.chainLength,
-                        "",
-                        ""
+                        it.swipeFromZapId,
+                        it.chainId
                     )
                 }
 
@@ -1076,8 +1077,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                         it.yPosition,
                         it.xPosition,
                         it.chainLength,
-                        "",
-                        ""
+                        it.swipeFromZapId,
+                        it.chainId
                     )
                 }
                 else -> {

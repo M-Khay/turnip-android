@@ -1,6 +1,7 @@
 package com.rooms.ui.zap
 
 import android.content.Context
+import android.text.TextUtils
 import com.google.gson.JsonObject
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomType
@@ -173,7 +174,7 @@ class ZapEventTrackerHelper(context: Context?) {
         addPropertyValues("widget_feed_rank", (feedRank + 1).toString())
         addPropertyValues("impression_count", currentImpressionCount.toString())
         addPropertyValues("click_count", currentClickCount.toString())
-        addPropertyValues("interest_selected", allSelectedInterestName.toString())
+        addPropertyValues("interest_selected", wrapWithQuotesAndJoin(allSelectedInterestName) )
         addPropertyValues("count_interests", allInterestSelectedByUserList?.size.toString())
         addPropertyValues("dismiss_action", dismissAction)
 
@@ -181,6 +182,24 @@ class ZapEventTrackerHelper(context: Context?) {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
         AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+    }
+
+    private fun wrapWithQuotesAndJoin(listOfStrings: List<String>): String {
+        if (listOfStrings.size <= 1) {
+            return listOfStrings.toString()
+        }
+        val sb = StringBuilder()
+        val it: Iterator<String> = listOfStrings.iterator()
+        sb.append("[\"").append(it.next()).append('"') // Not empty
+        while (it.hasNext()) {
+            sb.append(",\"").append(it.next())
+            if (it.hasNext()) {
+                sb.append('"')
+            } else {
+                sb.append("\"]")
+            }
+        }
+        return sb.toString()
     }
 
     fun trackInterestDetails(
@@ -213,7 +232,8 @@ class ZapEventTrackerHelper(context: Context?) {
 
     private fun addAnalyticsProperties(jsonObject: JsonObject) {
         jsonObject.keySet().forEach { key ->
-            addPropertyValues(key, jsonObject.get(key).toString().replace("\"", ""))
+            val value = jsonObject.get(key).toString()
+            addPropertyValues(key, if (value.contains("[") || value.contains("{") || value.length <3) value else value.substring(1, value.length-1))
         }
     }
 

@@ -1,6 +1,7 @@
 package com.example.turnip_media_creator.data
 
 import android.net.Uri
+import android.os.Parcel
 import android.os.Parcelable
 import androidx.annotation.Keep
 import com.google.gson.JsonObject
@@ -11,4 +12,5 @@ import org.json.JSONObject
 @Parcelize
 data class ZapImageInfo(val uri: Uri?, val coverId: String?,val metaDataPath: String,
                         val coverType : String?, val attributes: String?,
-                        val sourceZapId : String?, val sourceCtaSubType : String?) : Parcelable
+                        val sourceZapId : String?, val sourceCtaSubType : String?, val texts : String) : Parcelable {
+}

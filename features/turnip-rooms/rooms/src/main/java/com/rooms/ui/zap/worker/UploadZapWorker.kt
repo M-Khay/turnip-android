@@ -16,6 +16,7 @@ import com.example.turnip_media_creator.network.data.TaggedProfile
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import com.google.gson.reflect.TypeToken
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.Metadata
 import com.rooms.network.data.zap.upload.NewProgressRequestBody
@@ -53,6 +54,7 @@ class UploadZapWorker(
         const val COVER_TYPE = "coverType"
         const val SOURCE_ZAP = "source_zap"
         const val CTA_SUBTYPE = "cta_subtype"
+        const val TEXTS = "texts"
     }
 
     private var baseMetaDataFinal: BaseMetadataFinal? = null
@@ -71,6 +73,7 @@ class UploadZapWorker(
     var startTimestamp: Long? = null
     var sourceZapId : String? = null
     var sourceCtaSubType : String? = null
+    var texts : String? = null
 
     private lateinit var repository: ApiClient
     private val scope = CoroutineScope(coroutineContext)
@@ -109,6 +112,7 @@ class UploadZapWorker(
         attributes = inputData.getString(ATTRIBUTES)
         sourceZapId = inputData.getString(SOURCE_ZAP)
         sourceCtaSubType = inputData.getString(CTA_SUBTYPE)
+        texts = inputData.getString(TEXTS)
 
         metadataFilePath = inputData.getString(METADATA_FILE_PATH)
         notificationBuilder.setContentTitle("Uploading Zap")
@@ -354,6 +358,9 @@ class UploadZapWorker(
                 imageMetadata.clear()
                 imageMetadata.append( Gson().toJson(finalMetaData).toString())
 
+                val myType = object : TypeToken<List<String>>() {}.type
+                val textArray = Gson().fromJson<List<String>>(texts, myType)
+
                 val postResponse: Result = if (workType == POST_ZAP_BACK) {
                     postZapBack(
                         PostZapBackRequest(
@@ -369,7 +376,8 @@ class UploadZapWorker(
                                 attributes = if (attributes.isNullOrEmpty()) null else Gson().fromJson(attributes,JsonObject::class.java),
                                 coverType = coverType,
                                 sourceZapId = sourceZapId,
-                                sourceCtaSubType = sourceCtaSubType
+                                sourceCtaSubType = sourceCtaSubType,
+                                texts = textArray
                             )
                         ), appContext
                     )
@@ -387,7 +395,8 @@ class UploadZapWorker(
                                 attributes = if (attributes.isNullOrEmpty()) null else Gson().fromJson(attributes,JsonObject::class.java) ,
                                 coverType = coverType,
                                 sourceZapId = sourceZapId,
-                                sourceCtaSubType = sourceCtaSubType
+                                sourceCtaSubType = sourceCtaSubType,
+                                texts = textArray
                             )
                         ), appContext
                     )

@@ -20,7 +20,6 @@ class ZapListAdapter(
     val feedType: String
 ) : RecyclerView.Adapter<BaseViewHolder>() {
 
-
     private var zapBackClickListener: OnZapClickListener<ZapDetails>? = null
     private var viewOriginalZapListener: OnItemClickListener<ZapDetails>? = null
     private var viewZapBackClickListener: OnItemClickListener<ZapDetails>? = null
@@ -436,7 +435,7 @@ class ZapListAdapter(
             val firstZap = zapList[0]
             if (firstZap is ZapFeedChainItem) {
                 firstZap.zaps.firstOrNull { it.keyZap == true }?.let { zapDetail ->
-                    onZapPageChangeListener?.onZapFocusChanged(0, 0, zapDetail, firstZap.zaps.size, "", "")
+                    onZapPageChangeListener?.onZapFocusChanged(0, 0, zapDetail, firstZap.zaps.size, "", firstZap.chainId)
 
                 }
             }
@@ -823,11 +822,14 @@ class ZapListAdapter(
     }
 
 
+    //
     fun getZapInFocus(itemPosition: Int, viewHolder: RecyclerView.ViewHolder?): BaseFeedObject? {
         val viewType = getItemViewType(itemPosition)
         val zap = zapList.elementAt(itemPosition)
-        return if (viewType == ZapType.ORIGINAL.value) {
-            (zap as ZapFeedChainItem).zaps[0]
+        return if (viewType == ZapType.ORIGINAL.value && zap is ZapFeedChainItem) {
+            val zapItem = zap.zaps[0]
+            zapItem.chainId = zap.chainId
+            zapItem
         } else if (viewType == ZapType.ZAPBACK.value && viewHolder is TurnipZapBackViewHolder) {
             viewHolder.getCurrentlyFocusedZapOnCorousal()
         } else if (viewType == ZapType.EXPLORE_REDIRECT.value) {

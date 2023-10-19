@@ -154,7 +154,7 @@ open class AllZapListFragment : BaseZapFragment() {
                     }
 
                     zapListAdapter?.getZapInFocus(firstVisibleItemPosition, viewHolder)?.let {
-                        onZapInFocusUpdated(it, 0, firstVisibleItemPosition, chainLength, "","")
+                        onZapInFocusUpdated(it, 0, firstVisibleItemPosition, chainLength, "",if (it is ZapDetails) it.chainId else "")
                     }
                 }
 

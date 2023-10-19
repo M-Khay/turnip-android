@@ -135,7 +135,7 @@ class TurnipZapBackViewHolder(
 
                     zapBackDetails?.get(position)?.let {
                         if (isVisible(rootView)) {
-                            val swipeFromId = if (lastSelectedItem < zapBackDetails!!.size -1) zapBackDetails!![lastSelectedItem]._id else ""
+                            val swipeFromId = if (lastSelectedItem < zapBackDetails!!.size -1 && lastSelectedItem > -1 ) zapBackDetails!![lastSelectedItem]._id else ""
                             pageChangeClickListener?.onZapFocusChanged(
                                 positionInView, position, it, rootView.pagerAdapter?.count ?: 1,
                                 swipeFromId, chainId!!
@@ -235,7 +235,9 @@ class TurnipZapBackViewHolder(
     }
 
     fun getCurrentlyFocusedZapOnCorousal(): ZapDetails? {
-        return rootView.getCurrentlyFocusedZapOnCorousal()
+        val zapItem = rootView.getCurrentlyFocusedZapOnCorousal()
+        zapItem?.chainId = chainId
+        return zapItem
     }
 
     fun getZapChainLength(): Int = rootView.pagerAdapter?.count ?: 1

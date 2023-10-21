@@ -2,6 +2,7 @@ package gg.turnip.streamer.utils
 
 import android.os.Build
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.auth.util.Prefs
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 

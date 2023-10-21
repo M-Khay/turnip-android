@@ -3,6 +3,7 @@ package com.rooms.ui.zap.viewHolder
 import android.view.View
 import androidx.databinding.ViewDataBinding
 import androidx.databinding.library.baseAdapters.BR
+import com.example.rooms_ui.R
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.PlayerView
 import com.rooms.database.zapReaction.ZapReactionItem
@@ -122,6 +123,9 @@ class TurnipParentZapViewHolder(
 
     override fun showUndoRemovingRecommendedZapView(zapDetails: List<ZapDetails>) {
         rootView.showUndoRemovingRecommendZapView(zapDetails[0])
+        rootView.findViewById<View>(R.id.recommendLessZapContainer).setOnClickListener {
+            //do nothing on background click
+        }
     }
 
     override fun closeAllOpenFloatingViews() {

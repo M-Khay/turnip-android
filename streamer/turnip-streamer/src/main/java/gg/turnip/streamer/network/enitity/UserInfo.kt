@@ -3,9 +3,6 @@ package gg.turnip.streamer.network.enitity
 import gg.turnip.streamer.ui.streamSetup.gameSelect.FeatureFlags
 import gg.turnip.streamer.ui.streamSetup.gameSelect.KYCInfo
 import gg.turnip.streamer.ui.streamSetup.gameSelect.MeData
-import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthResponseXData
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Prefs
 
 data class UserInfo(
     val accessToken: String,

@@ -42,6 +42,7 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.network.data.UserInterestObject
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.Constants.FEATURE_ZAPS
+import gg.turnip.auth.util.Prefs
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.permission.util.PermissionsUtil.getStoragePermissionsNeededList
 import gg.turnip.streamer.network.remote.Failed
@@ -52,7 +53,7 @@ import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.PermissionHelper
-import gg.turnip.streamer.utils.Prefs
+
 import kotlinx.android.synthetic.main.fragment_club_settings.*
 import kotlinx.android.synthetic.main.fragment_club_settings.addInterestContainer
 import kotlinx.android.synthetic.main.fragment_club_settings.back_icon

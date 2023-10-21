@@ -1,6 +1,7 @@
 package com.rooms.ui.onboarding
 
-import gg.turnip.streamer.utils.Prefs
+import gg.turnip.auth.util.Prefs
+
 
 object ShowFeatureCoachmark {
 

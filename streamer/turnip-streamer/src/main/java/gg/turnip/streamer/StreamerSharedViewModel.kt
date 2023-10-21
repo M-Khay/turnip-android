@@ -27,6 +27,7 @@ import gg.turnip.auth.util.Constants.FEATURE_REGISTRATION
 import gg.turnip.auth.util.Constants.FEATURE_ROOMS
 import gg.turnip.auth.util.Constants.FEATURE_STREAMER
 import gg.turnip.auth.util.Constants.FEATURE_ZAPS
+import gg.turnip.auth.util.Prefs
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl

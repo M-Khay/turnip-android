@@ -20,6 +20,7 @@ class ZapListAdapter(
     val feedType: String
 ) : RecyclerView.Adapter<BaseViewHolder>() {
 
+
     private var zapBackClickListener: OnZapClickListener<ZapDetails>? = null
     private var viewOriginalZapListener: OnItemClickListener<ZapDetails>? = null
     private var viewZapBackClickListener: OnItemClickListener<ZapDetails>? = null
@@ -187,9 +188,12 @@ class ZapListAdapter(
                     )
                 }
                 if (undoRecommendLessClickListener != null && identifier == ZapViewClickableIdentifiers.UNDO_RECOMMEND_LESS.name) {
-                    undoRecommendLessClickListener?.onItemClick(
-                        view, zapPosition, (getItem(zapPosition) as ZapFeedChainItem).zaps.get(0)
-                    )
+                    (getItem(zapPosition) as ZapFeedChainItem).zaps.firstOrNull { it.showUndoRemovingRecommendedZapView == true }?.let {
+                        undoRecommendLessClickListener?.onItemClick(
+                            view, zapPosition, it
+                        )
+                    }
+
                 }
                 if (viewZapDepthClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapDepth.name) {
                     viewZapDepthClickListener?.onItemClick(
@@ -436,7 +440,6 @@ class ZapListAdapter(
             if (firstZap is ZapFeedChainItem) {
                 firstZap.zaps.firstOrNull { it.keyZap == true }?.let { zapDetail ->
                     onZapPageChangeListener?.onZapFocusChanged(0, 0, zapDetail, firstZap.zaps.size, "", firstZap.chainId)
-
                 }
             }
         }

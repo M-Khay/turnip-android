@@ -19,6 +19,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
 import gg.turnip.analytics.AnalyticsApi
+import gg.turnip.auth.util.Prefs
 import gg.turnip.permission.util.PermissionsUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.BaseNavFragment

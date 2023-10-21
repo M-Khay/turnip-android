@@ -38,11 +38,11 @@ import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.network.remote.NullOrEmptyConverterFactory
 import gg.turnip.streamer.network.remote.RetrofitInternetCheckInterceptor
 import gg.turnip.streamer.utils.Config
-import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.StreamerRemoteConfig
 import okhttp3.*
 import okhttp3.logging.HttpLoggingInterceptor

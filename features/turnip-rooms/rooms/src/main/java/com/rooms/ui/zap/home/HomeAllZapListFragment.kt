@@ -65,6 +65,7 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.network.data.UserInterestObject
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.auth.util.Prefs
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -76,7 +77,6 @@ import gg.turnip.streamer.utils.Constants.APP_HEADER_TEXT
 import gg.turnip.streamer.utils.Constants.APP_ICON_URL
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.PermissionHelper
-import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.empty_home_zap_feed_view.*
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
 import kotlinx.coroutines.*

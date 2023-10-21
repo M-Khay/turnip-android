@@ -22,6 +22,7 @@ import gg.turnip.auth.util.Constants.FEATURE_REGISTRATION
 import gg.turnip.auth.util.Constants.FEATURE_ROOMS
 import gg.turnip.auth.util.Constants.FEATURE_STREAMER
 import gg.turnip.auth.util.Constants.FEATURE_ZAPS
+import gg.turnip.auth.util.Prefs
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -31,7 +32,6 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.OPT_IN_ZAP
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.LogoutAgnosticPrefs
-import gg.turnip.streamer.utils.Prefs
 
 open class BaseLoginActivity : AppCompatActivity() {
     val viewModel: HomeViewModel by  viewModels()

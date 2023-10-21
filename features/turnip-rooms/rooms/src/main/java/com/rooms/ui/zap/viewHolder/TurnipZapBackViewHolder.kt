@@ -5,6 +5,7 @@ import android.view.View
 import androidx.databinding.ViewDataBinding
 import androidx.databinding.library.baseAdapters.BR
 import androidx.viewpager.widget.ViewPager
+import com.example.rooms_ui.R
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.PlayerView
 import com.rooms.database.zapReaction.ZapReactionItem
@@ -258,6 +259,9 @@ class TurnipZapBackViewHolder(
     override fun showUndoRemovingRecommendedZapView(zapDetails: List<ZapDetails>) {
         this.zapBackDetails = zapDetails
         rootView.showUndoRemovingRecommendZapView(zapDetails[lastSelectedItem])
+        rootView.findViewById<View>(R.id.recommendLessZapContainer)?.setOnClickListener {
+            //do nothing on background click
+        }
     }
 
     companion object {

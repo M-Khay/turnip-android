@@ -1,7 +1,7 @@
 package com.rooms.util
 
 import gg.turnip.auth.util.AuthUtils
-import gg.turnip.streamer.utils.Prefs
+import gg.turnip.auth.util.Prefs
 
 object Constants {
     const val ROOM_SUBSCRIBE_CHANNEL = "room_subscribe_channel"

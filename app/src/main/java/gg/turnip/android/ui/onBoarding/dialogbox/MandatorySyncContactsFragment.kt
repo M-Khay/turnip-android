@@ -9,7 +9,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.work.WorkManager
@@ -18,10 +17,10 @@ import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.util.Analytics
 import gg.turnip.android.AppApi
 import gg.turnip.android.ContactSyncWorker
-import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentMandatorySyncContactsBinding
 import gg.turnip.android.ui.onBoarding.SyncContactListFragment
 import gg.turnip.android.ui.onBoarding.UserOnboardingViewModel
+import gg.turnip.auth.util.Prefs
 import gg.turnip.platform.App
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.network.remote.Failed
@@ -29,7 +28,6 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.PermissionHelper
-import gg.turnip.streamer.utils.Prefs
 import okhttp3.ResponseBody
 
 class MandatorySyncContactsFragment : BaseZapFragment() {
@@ -90,7 +88,6 @@ class MandatorySyncContactsFragment : BaseZapFragment() {
                         binding?.onboardingProgressBar?.visibility = View.GONE
                         // clear everything from prefs except. IS_FIRST_TIME_USER
                         Prefs.clear()
-                        gg.turnip.auth.util.Prefs.clear()
                         Prefs.putBoolean(Constants.NEW_FEATURE_NUMBER, false)
                         // sharedViewModel.clearSelectedStreamAccount()
                         sharedViewModel.clearStreamerDatabase()

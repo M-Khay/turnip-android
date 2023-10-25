@@ -2,6 +2,7 @@ package com.rooms.ui.zap
 
 import android.content.Context
 import android.text.TextUtils
+import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomType
@@ -174,7 +175,7 @@ class ZapEventTrackerHelper(context: Context?) {
         addPropertyValues("widget_feed_rank", (feedRank + 1).toString())
         addPropertyValues("impression_count", currentImpressionCount.toString())
         addPropertyValues("click_count", currentClickCount.toString())
-        addPropertyValues("interest_selected", wrapWithQuotesAndJoin(allSelectedInterestName) )
+        wrapWithQuotesAndJoin("interest_selected",allSelectedInterestName)
         addPropertyValues("count_interests", allInterestSelectedByUserList?.size.toString())
         addPropertyValues("dismiss_action", dismissAction)
 
@@ -184,22 +185,12 @@ class ZapEventTrackerHelper(context: Context?) {
         AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
-    private fun wrapWithQuotesAndJoin(listOfStrings: List<String>): String {
-        if (listOfStrings.size <= 1) {
-            return listOfStrings.toString()
+    private fun wrapWithQuotesAndJoin(tag : String, listOfStrings: List<String>) {
+        val newList = JsonArray()
+        listOfStrings.forEach {
+            newList.add(it)
         }
-        val sb = StringBuilder()
-        val it: Iterator<String> = listOfStrings.iterator()
-        sb.append("[\"").append(it.next()).append('"') // Not empty
-        while (it.hasNext()) {
-            sb.append(",\"").append(it.next())
-            if (it.hasNext()) {
-                sb.append('"')
-            } else {
-                sb.append("\"]")
-            }
-        }
-        return sb.toString()
+        mixPanelTrackerProperties.put(tag,newList)
     }
 
     fun trackInterestDetails(

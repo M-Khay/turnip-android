@@ -123,7 +123,7 @@ class TurnipParentZapViewHolder(
 
     override fun showUndoRemovingRecommendedZapView(zapDetails: List<ZapDetails>) {
         rootView.showUndoRemovingRecommendZapView(zapDetails[0])
-        rootView.findViewById<View>(R.id.recommendLessZapContainer).setOnClickListener {
+        rootView.findViewById<View>(R.id.recommendLessZapContainer)?.setOnClickListener {
             //do nothing on background click
         }
     }

@@ -744,7 +744,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                         viewing_profile_name = it.name,
                         viewing_profile_follow_state = it.profileFollowState,
                         my_profile_follow_state = it.myFollowState,
-                        isConfirm = false
+                        isConfirm = false,
+                        analytics = clubDetails?.analytics
                     )
 
                     sharedViewModel.followAction(it._id, false)
@@ -763,7 +764,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                         viewing_profile_name = it.name,
                         viewing_profile_follow_state = it.profileFollowState,
                         my_profile_follow_state = it.myFollowState,
-                        isConfirm = true
+                        isConfirm = true,
+                        analytics = clubDetails?.analytics
                     )
 
                     sharedViewModel.followAction(it._id, true)

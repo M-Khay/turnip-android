@@ -12,6 +12,7 @@ import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.zap.Profile
 import com.rooms.network.data.zap.RecommendedProfileList
+import com.rooms.ui.main.BasePositionalViewHolder
 import com.rooms.ui.main.BaseViewHolder
 import kotlinx.android.synthetic.main.grid_style_aggregated_profile_in_feed_list_item.view.*
 import kotlinx.android.synthetic.main.grid_style_aggregated_profile_in_feed_list_item.view.ctaButton
@@ -22,14 +23,15 @@ import kotlinx.android.synthetic.main.list_style_recommended_profile_in_feed_lis
 class RecommendedProfileListInFeedAdapter(
     val showAggregatedView: Boolean = false,
     val aggregateAfterIndex: Int = 6,
-    var uiStyle: UIStyle
-) : RecyclerView.Adapter<BaseViewHolder>() {
+    var uiStyle: UIStyle,
+    var feedPosition : Int
+) : RecyclerView.Adapter<BasePositionalViewHolder>() {
     private var profileList: MutableList<Profile> = emptyList<Profile>().toMutableList()
-    private var ctaClickListener: OnItemClickListener<Profile>? = null
+    private var ctaClickListener: OnFeedItemClickListener<Profile>? = null
     private var removeProfileClickListener: OnItemClickListener<Profile>? = null
     private var onRecommendedUserProfileClickListener: OnItemClickListener<Profile>? = null
     private var onSeeAllRecommendationClickListener: OnItemClickListener<Any>? = null
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BasePositionalViewHolder {
         return when (viewType) {
             RecommendedProfileViewType.INDIVIDUAL_GRID_FIRST_CARD.value -> {
                 val itemView = LayoutInflater.from(parent.context)
@@ -43,7 +45,8 @@ class RecommendedProfileListInFeedAdapter(
                     parent.context,
                     ctaClickListener,
                     removeProfileClickListener,
-                    onRecommendedUserProfileClickListener
+                    onRecommendedUserProfileClickListener,
+                    feedPosition
                 )
             }
             RecommendedProfileViewType.INDIVIDUAL_GRID.value -> {
@@ -58,7 +61,8 @@ class RecommendedProfileListInFeedAdapter(
                     parent.context,
                     ctaClickListener,
                     removeProfileClickListener,
-                    onRecommendedUserProfileClickListener
+                    onRecommendedUserProfileClickListener,
+                    feedPosition
                 )
             }
             RecommendedProfileViewType.INDIVIDUAL_LIST.value -> {
@@ -73,7 +77,8 @@ class RecommendedProfileListInFeedAdapter(
                     parent.context,
                     ctaClickListener,
                     removeProfileClickListener,
-                    onRecommendedUserProfileClickListener
+                    onRecommendedUserProfileClickListener,
+                    feedPosition
                 )
             }
             RecommendedProfileViewType.AGGREGATED_GRID.value -> {
@@ -103,7 +108,8 @@ class RecommendedProfileListInFeedAdapter(
                     parent.context,
                     ctaClickListener,
                     removeProfileClickListener,
-                    onRecommendedUserProfileClickListener
+                    onRecommendedUserProfileClickListener,
+                    feedPosition
                 )
             }
         }
@@ -138,11 +144,11 @@ class RecommendedProfileListInFeedAdapter(
         }
     }
 
-    override fun onBindViewHolder(holder: BaseViewHolder, position: Int) {
-        holder.bind(profileList[position])
+    override fun onBindViewHolder(holder: BasePositionalViewHolder, position: Int) {
+        holder.bind(profileList[position], position)
     }
 
-    fun setRecommedationCTAClickListener(ctaClickListener: OnItemClickListener<Profile>?) {
+    fun setRecommedationCTAClickListener(ctaClickListener: OnFeedItemClickListener<Profile>?) {
         this.ctaClickListener = ctaClickListener
 
     }
@@ -160,9 +166,10 @@ class RecommendedProfileListInFeedAdapter(
         this.onRecommendedUserProfileClickListener = onRecommendedUserProfileClickListener
     }
 
-    fun setRecommendedProfileList(profileList: MutableList<Profile>) {
+    fun setRecommendedProfileList(profileList: MutableList<Profile>, position: Int) {
 //        if(this.profileList.isNullOrEmpty()) {
             this.profileList = profileList
+            feedPosition = position
             notifyDataSetChanged()
         }
 //    }
@@ -214,12 +221,13 @@ class RecommendedProfileListInFeedAdapter(
     class RecommendedProfileViewHolder(
         val view: View,
         val context: Context,
-        private val ctaClickListener: OnItemClickListener<Profile>?,
+        private val ctaClickListener: OnFeedItemClickListener<Profile>?,
         private val removeRecommendationClickListener: OnItemClickListener<Profile>?,
-        private val onRecommendedUserProfileClickListener: OnItemClickListener<Profile>?
-    ) : BaseViewHolder(view) {
+        private val onRecommendedUserProfileClickListener: OnItemClickListener<Profile>?,
+        val feedPosition: Int
+    ) : BasePositionalViewHolder(view) {
 
-        override fun bind(data: Any?) {
+        override fun bind(data: Any?, position: Int) {
             val profile = data as Profile
             view.userName.text = profile.name
             view.userUniversity.text = profile.institute.shortForm
@@ -227,7 +235,7 @@ class RecommendedProfileListInFeedAdapter(
                 .transform(CenterCrop(), RoundedCorners(96))
                 .into(view.userImage)
             view.ctaButton.setOnClickListener {
-                ctaClickListener?.onItemClick(it, 0, data)
+                ctaClickListener?.onItemClick(it, position, feedPosition = feedPosition, data)
             }
             view.removeRecommendation.setOnClickListener {
                 removeRecommendationClickListener?.onItemClick(it, 0, data)
@@ -262,9 +270,9 @@ class RecommendedProfileListInFeedAdapter(
         private val onSeeAllRecommendationClickListener: OnItemClickListener<Any>?,
         val profileList: List<Profile>,
         val aggregateAfterIndex: Int = 6
-    ) : BaseViewHolder(view) {
+    ) : BasePositionalViewHolder(view) {
 
-        override fun bind(data: Any?) {
+        override fun bind(data: Any?, position: Int) {
             val moreProfilesCount = profileList.size - aggregateAfterIndex - 1
             var userName = "See others you may know"
 
@@ -312,12 +320,13 @@ class RecommendedProfileListInFeedAdapter(
     class ListStyleIndividualProfileViewHolder(
         val view: View,
         val context: Context,
-        private val ctaClickListener: OnItemClickListener<Profile>?,
+        private val ctaClickListener: OnFeedItemClickListener<Profile>?,
         private val removeRecommendationClickListener: OnItemClickListener<Profile>?,
-        private val onRecommendedUserProfileClickListener: OnItemClickListener<Profile>?
-    ) : BaseViewHolder(view) {
+        private val onRecommendedUserProfileClickListener: OnItemClickListener<Profile>?,
+        val feedPosition: Int
+    ) : BasePositionalViewHolder(view) {
 
-        override fun bind(data: Any?) {
+        override fun bind(data: Any?, position: Int) {
             val profile = data as Profile
             view.tvUserName.text = profile.name
             view.tvUserUniversity.text = profile.institute.shortForm
@@ -325,7 +334,7 @@ class RecommendedProfileListInFeedAdapter(
                 .transform(CenterCrop(), RoundedCorners(72))
                 .into(view.display_pic)
             view.ctaButton.setOnClickListener {
-                ctaClickListener?.onItemClick(it, 0, data)
+                ctaClickListener?.onItemClick(it, position, feedPosition = feedPosition, data)
             }
 
             view.setOnClickListener {

@@ -1379,8 +1379,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
 
-    private val onRecommendationCTAClickListener = object : OnItemClickListener<Profile> {
-        override fun onItemClick(view: View?, position: Int, data: Profile) {
+    private val onRecommendationCTAClickListener = object : OnFeedItemClickListener<Profile> {
+        override fun onItemClick(view: View?, position: Int, feedPosition: Int, data: Profile) {
             ZapEventTrackerHelper(context).trackClickFollow(
                 page_type = getFeedType().feedType,
                 referrer_page_type = "",
@@ -1389,7 +1389,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 viewing_profile_name = data.name,
                 viewing_profile_follow_state = data.profileFollowState,
                 my_profile_follow_state = data.myFollowState,
-                isFollow = data.myFollowState == FollowState.NOT_FOLLOWING.state
+                isFollow = data.myFollowState == FollowState.NOT_FOLLOWING.state,
+                widget_feed_rank = feedPosition,
+                widget_position = position,
+                widget_type = "follow_widget"
             )
             homeZapSharedViewModel.followRecommendedProfile(data, data.profileId, requireContext())
         }

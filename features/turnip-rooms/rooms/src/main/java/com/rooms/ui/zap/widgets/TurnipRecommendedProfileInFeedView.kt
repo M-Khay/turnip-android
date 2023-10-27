@@ -11,6 +11,7 @@ import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.TurnipRecommendedProfileInFeedViewBinding
 import com.rooms.network.data.zap.Profile
 import com.rooms.network.data.zap.RecommendedProfileList
+import com.rooms.ui.zap.adapter.OnFeedItemClickListener
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.RecommendedProfileListInFeedAdapter
 import com.rooms.util.RECOMMENDED_PROFILE_AGGREGATE_AFTER_INDEX
@@ -28,6 +29,8 @@ class TurnipRecommendedProfileInFeedView @JvmOverloads constructor(
     private var adapter : RecommendedProfileListInFeedAdapter? = null
     val TAG = TurnipBaseRecommendedProfileView::class.java.toString()
 
+    var feedPosition = 0
+
     init {
         binding = DataBindingUtil.inflate(
             LayoutInflater.from(getContext()),
@@ -37,7 +40,7 @@ class TurnipRecommendedProfileInFeedView @JvmOverloads constructor(
         )
        val aggregateAfterIndex =  RoomRemoteConfigHelper.getLong(RECOMMENDED_PROFILE_AGGREGATE_AFTER_INDEX)?:6
 
-        adapter = RecommendedProfileListInFeedAdapter(true,aggregateAfterIndex.toInt(),RecommendedProfileListInFeedAdapter.UIStyle.GRID)
+        adapter = RecommendedProfileListInFeedAdapter(true,aggregateAfterIndex.toInt(),RecommendedProfileListInFeedAdapter.UIStyle.GRID, feedPosition = feedPosition)
         binding?.rvRecommendedProfile?.adapter = adapter
 
     }
@@ -47,7 +50,7 @@ class TurnipRecommendedProfileInFeedView @JvmOverloads constructor(
         Log.d(TAG, recommendedProfileList.toString())
         binding?.rvRecommendedProfile?.layoutManager =
             LinearLayoutManager(context,LinearLayoutManager.HORIZONTAL,false)
-        adapter?.setRecommendedProfileList(recommendedProfileList.profileList)
+        adapter?.setRecommendedProfileList(recommendedProfileList.profileList, feedPosition)
     }
 
     override fun updateRecommendedProfileFollowState(recommendedProfileList: RecommendedProfileList) {
@@ -60,7 +63,7 @@ class TurnipRecommendedProfileInFeedView @JvmOverloads constructor(
     }
 
     public fun setClickListenerOnRecommendedProfiles(
-        ctaClickListener: OnItemClickListener<Profile>?,
+        ctaClickListener: OnFeedItemClickListener<Profile>?,
         removeRecommendationClickListener: OnItemClickListener<Profile>?,
         onRecommendedUserProfileClickListener: OnItemClickListener<Profile>?,
         onSeeAllRecommendationClickListener: OnItemClickListener<Any>?

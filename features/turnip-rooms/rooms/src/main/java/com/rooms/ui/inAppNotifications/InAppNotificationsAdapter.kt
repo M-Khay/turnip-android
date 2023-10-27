@@ -300,8 +300,7 @@ class FollowNotificationViewHolder(
                         profile.profileId,
                         profile.profileName,
                         profile.myFollowState,
-                        "requested"
-                    )
+                        "requested")
                 } else if (profile.myFollowState == FollowState.FOLLOWING.state || profile.myFollowState == FollowState.REQUESTED.state) {
                     itemClickListener.unFollowUser(profile.profileId,profile.profilePic,profile.myFollowState == FollowState.FOLLOWING.state)
                 } else if (profile.myFollowState == FollowState.NOT_FOLLOWING.state) {

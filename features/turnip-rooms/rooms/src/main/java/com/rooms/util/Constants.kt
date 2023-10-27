@@ -101,7 +101,7 @@ object Analytics {
     const val TRACK_INTEREST_DETAILS = "interest_details"
     const val TRACK_VIEW_ZAP_DETAIL = "view_zap_details_page"
     const val TRACK_VIEW_SEARCH_PAGE = "view_search_page"
-    const val TRACK_VIEW_FOLLOW_RECOMMENDATION_PAGE = "view_follow_recommendation_page"
+    const val TRACK_VIEW_FOLLOW_RECOMMENDATION_PAGE = "view_follow_recommendations_page"
     const val TRACK_SEARCH_PAGE = "search_page"
     const val TRACK_VIEW_CLUBS_PAGE = "view_clubs_page"
     const val TRACK_CLUBS_PAGE = "clubs_page"

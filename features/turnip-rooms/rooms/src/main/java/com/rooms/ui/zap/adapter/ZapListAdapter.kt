@@ -33,7 +33,7 @@ class ZapListAdapter(
     private var onTagClickListener: OnItemClickListener<TaggingStickerSprites>? = null
     private var onLinkClickListener: OnItemClickListener<LinkStickerSprites>? = null
     private var ctaActionClickListener: OnZapCTAActionClickListener? = null
-    private var recommendationCtaClickListener: OnItemClickListener<Profile>? = null
+    private var recommendationCtaClickListener: OnFeedItemClickListener<Profile>? = null
     private var removeRecommendationClickListener: OnItemClickListener<Profile>? = null
     private var onRecommendedUserProfileClickListener: OnItemClickListener<Profile>? = null
     private var onSeeAllRecommendedProfileClickListener: OnItemClickListener<Any>? = null
@@ -406,7 +406,7 @@ class ZapListAdapter(
                     recommendationCtaClickListener,
                     removeRecommendationClickListener,
                     onRecommendedUserProfileClickListener,
-                    onSeeAllRecommendedProfileClickListener
+                    onSeeAllRecommendedProfileClickListener,
                 )
             }
             if (holderOriginal is UserInterestWidgetViewHolder) {
@@ -758,7 +758,7 @@ class ZapListAdapter(
         this.zapReactionClickListener = zapReactionClickListener
     }
 
-    fun setOnRecommendationCtaClickListener(recommendationCtaClickListener: OnItemClickListener<Profile>) {
+    fun setOnRecommendationCtaClickListener(recommendationCtaClickListener: OnFeedItemClickListener<Profile>) {
         this.recommendationCtaClickListener = recommendationCtaClickListener
     }
 
@@ -922,6 +922,17 @@ interface OnItemClickListener<T> {
      * @param data The data that was clicked.
      */
     fun onItemClick(view: View?, position: Int, data: T)
+}
+
+interface OnFeedItemClickListener<T> {
+    /**
+     * Called when a view has been clicked.
+     *
+     * @param view The view that was clicked.
+     * @param position The position that was clicked.
+     * @param data The data that was clicked.
+     */
+    fun onItemClick(view: View?, position: Int, feedPosition : Int, data: T)
 }
 
 interface OnZapClickListener<T> {

@@ -84,7 +84,7 @@ class FollowRequestFragment : BaseNavFragment() {
                         page_type = pageType,
                         referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = profileId,
                         viewing_profile_name = profileName, viewing_profile_follow_state = profileFollowState, my_profile_follow_state = myFollowState,
-                        isConfirm = true
+                        isConfirm = true, analytics = null
                     )
                     sharedViewModel.followAction(profileId, true)
 
@@ -95,7 +95,7 @@ class FollowRequestFragment : BaseNavFragment() {
                         page_type = pageType,
                         referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = profileId,
                         viewing_profile_name = profileName, viewing_profile_follow_state = profileFollowState, my_profile_follow_state = myFollowState,
-                        isConfirm = false
+                        isConfirm = false, analytics = null
                     )
 
                     sharedViewModel.followAction(profileId, false)

@@ -5,6 +5,7 @@ import androidx.databinding.library.baseAdapters.BR
 import com.rooms.network.data.zap.BaseFeedObject
 import com.rooms.network.data.zap.Profile
 import com.rooms.network.data.zap.RecommendedProfileList
+import com.rooms.ui.zap.adapter.OnFeedItemClickListener
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.ZapViewClickableIdentifiers
 import com.rooms.ui.zap.widgets.TurnipRecommendedProfileInFeedView
@@ -18,7 +19,7 @@ class RecommendedProfileViewHolder(viewDataBinding: ViewDataBinding) :
     init {
     }
     override fun setOnRecommendationClickListener(
-        followProfileClickListener: OnItemClickListener<Profile>?,
+        followProfileClickListener: OnFeedItemClickListener<Profile>?,
         removeRecommendationClickListener: OnItemClickListener<Profile>?,
         onRecommendedUserProfileClickListener: OnItemClickListener<Profile>?,
         onSeeAllRecommendationClickListener: OnItemClickListener<Any>?
@@ -40,6 +41,7 @@ class RecommendedProfileViewHolder(viewDataBinding: ViewDataBinding) :
     }
 
     override fun bind(data: BaseFeedObject, position: Int) {
+        rootView.feedPosition = position
         binding.setVariable(BR.recommendedProfileList, data)
     }
 

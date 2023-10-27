@@ -796,7 +796,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 } else {
                     val userSelectedInterestList =
                         homeZapSharedViewModel.getSelectedInterestList(it.topics ?: emptyList())
-                    if (userSelectedInterestList.isNullOrEmpty()) {
+                    if (userSelectedInterestList.isNullOrEmpty().not()) {
                         adapter.setUserSelectedInterestList(userSelectedInterestList)
                         myInterestContainer.visibility = View.VISIBLE
                         addInterestContainer.visibility = View.GONE

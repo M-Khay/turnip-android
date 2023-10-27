@@ -16,6 +16,7 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.rooms.network.data.clubdetail.FollowProfileActionResponse
 import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.notificaton.FollowRequestsResponse
 import com.rooms.network.data.notificaton.InAppNotificationItem
@@ -115,23 +116,10 @@ class InAppNotificationsFragment : BaseNavFragment() {
                     profileFollowState: String
                 ) {
                     sharedViewModel.followAction(profileId, true)
-                    ZapEventTrackerHelper(context).trackClickFollowAction(
-                        page_type = pageType,
-                        referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = profileId,
-                        viewing_profile_name = profileName, viewing_profile_follow_state = "following", my_profile_follow_state = myFollowState,
-                        isConfirm = true, analytics = null
-                    )
                 }
 
                 override fun deleteFollowRequest(profileId: String, profileName : String, myFollowState : String, profileFollowState: String) {
                     sharedViewModel.followAction(profileId, false)
-
-                    ZapEventTrackerHelper(context).trackClickFollowAction(
-                        page_type = pageType,
-                        referrer_page_type =  "", referrer_zap_id = "", viewing_profile_id = profileId,
-                        viewing_profile_name = profileName, viewing_profile_follow_state = profileFollowState, my_profile_follow_state = myFollowState,
-                        isConfirm = false, analytics = null
-                    )
                 }
 
                 override fun launchFollowRequestPage() {
@@ -248,8 +236,26 @@ class InAppNotificationsFragment : BaseNavFragment() {
 
         sharedViewModel.followActionResponse.observe(viewLifecycleOwner) {
             when (it) {
-                is Success<Any> -> {
-                    fetchNotifications()
+                is Success<LiveEvent<FollowProfileActionResponse>> -> {
+                    it.data.getContentIfNotHandled()?.data?.let {
+                        val profile = it.analytics?.asJsonObject?.entrySet()?.iterator()?.next();
+                        profile?. let { keyValue ->
+                            adapter?.getFollowProfilesForID(listOf(keyValue.key))?.forEach { profileInfo ->
+                                ZapEventTrackerHelper(context).trackClickFollowAction(
+                                    page_type = ZapContainerFragment.Companion.ZapFeedType.NOTIFICATIONS.feedType,
+                                    referrer_page_type = "",
+                                    referrer_zap_id = "",
+                                    viewing_profile_id = profileInfo.profileId,
+                                    viewing_profile_name = profileInfo.profileName,
+                                    viewing_profile_follow_state = "requested",
+                                    my_profile_follow_state = profileInfo.myFollowState,
+                                    isConfirm = profileInfo.accepted,
+                                    analytics = profile.value.asJsonObject
+                                )
+                            }
+                        }
+                        fetchNotifications()
+                    }
                 }
             }
         }

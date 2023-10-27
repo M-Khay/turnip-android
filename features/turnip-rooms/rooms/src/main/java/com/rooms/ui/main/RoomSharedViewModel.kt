@@ -8,6 +8,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.appState.PusherEventListener
 import com.rooms.network.data.clubdetail.AddBestiesRequestBody
+import com.rooms.network.data.clubdetail.FollowProfileActionResponse
 import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.notificaton.FollowActionRequest
 import com.rooms.network.data.pusher.RoomPusherEvent
@@ -76,9 +77,8 @@ class RoomSharedViewModel(val context: Application) : AndroidViewModel(context) 
     val followClubResponse: LiveData<StatefulResult<LiveEvent<FollowProfileResponse>>> get() = _followClubResponse
 
     //follow action
-    private val _followActionResponse: MutableLiveData<StatefulResult<Any>> =
-        MutableLiveData()
-    val followActionResponse: LiveData<StatefulResult<Any>> get() = _followActionResponse
+    private val _followActionResponse: MutableLiveData<StatefulResult<LiveEvent<FollowProfileActionResponse>>> = MutableLiveData()
+    val followActionResponse: LiveData<StatefulResult<LiveEvent<FollowProfileActionResponse>>> get() = _followActionResponse
 
     fun followClub(clubId: String,follow : Boolean, context: Context) {
         scope.launch(ApiConstant.context) {
@@ -102,7 +102,7 @@ class RoomSharedViewModel(val context: Application) : AndroidViewModel(context) 
         scope.launch(ApiConstant.context) {
             try {
                 val data =
-                    StatefulResponseHandler(_followActionResponse) {
+                    StatefulResponseHandlerWithLiveEvent(_followActionResponse) {
                         repository.followAction(FollowActionRequest(accept,profileId))
                     }.handleResponse(
                         context

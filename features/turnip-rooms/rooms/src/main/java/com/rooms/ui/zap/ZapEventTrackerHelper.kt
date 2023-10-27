@@ -34,8 +34,8 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext = context
         firebaseTrackerProperties.add(Property("profile", AuthPrefsUtil.getPrimaryClubId()))
         firebaseTrackerProperties.add(Property("user", AuthPrefsUtil.getUserId()))
-        mixPanelTrackerProperties.put("profile", AuthPrefsUtil.getPrimaryClubId())
-        mixPanelTrackerProperties.put("user", AuthPrefsUtil.getUserId())
+        mixPanelTrackerProperties.put("profile_id", AuthPrefsUtil.getPrimaryClubId())
+        mixPanelTrackerProperties.put("user_id", AuthPrefsUtil.getUserId())
     }
 
     private fun addPropertyValues(property: String, value: String) {

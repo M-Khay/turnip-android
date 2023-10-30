@@ -1,6 +1,8 @@
 package com.rooms.ui.zap
 
 import android.content.Context
+import com.google.gson.Gson
+import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomType
@@ -218,9 +220,14 @@ class ZapEventTrackerHelper(context: Context?) {
 
     private fun addAnalyticsProperties(jsonObject: JsonObject) {
         jsonObject.keySet().forEach { key ->
-            val value = jsonObject.get(key).toString()
-            addPropertyValues(key, if (value.contains("[") || value.contains("{") || value.length <3) value else value.substring(1, value.length-1))
+            val value = jsonObject.get(key)
+            addPropertyValuesJson(key, value)
         }
+    }
+
+    private fun addPropertyValuesJson(key: String, json: JsonElement) {
+        mixPanelTrackerProperties.put(key,json)
+        firebaseTrackerProperties.add(Property(key, json.toString()))
     }
 
     private fun addTimeElapsedProperty(time: Long?) {

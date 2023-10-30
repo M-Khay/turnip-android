@@ -18,6 +18,7 @@ import gg.turnip.auth.helper.activity.SignInActivity
 import gg.turnip.auth.helper.activity.SignInActivity.Companion.CREATE_ACCOUNT_IF_NOT_EXIST
 import gg.turnip.auth.network.data.MyClubInfo
 import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Constants.FEATURE_REGISTRATION
 import gg.turnip.auth.util.Constants.FEATURE_ROOMS
 import gg.turnip.auth.util.Constants.FEATURE_STREAMER
@@ -77,7 +78,7 @@ open class BaseLoginActivity : AppCompatActivity() {
 
     private fun storeUserDataToPreference(userData: MeData) {
         val userId = userData._id ?: ""
-        Prefs.putString(Constants.ACCESS_TOKEN, userData.accessToken)
+        AuthUtils.saveAccessToken(userData.accessToken)
         Prefs.putString(Constants.USER_ID, userId)
         Prefs.putString(Constants.FIRST_NAME, userData.firstName ?: "")
         Prefs.putString(Constants.LAST_NAME, userData.lastName ?: "")

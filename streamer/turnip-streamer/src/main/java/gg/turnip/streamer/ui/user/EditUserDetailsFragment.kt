@@ -19,6 +19,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
 import gg.turnip.analytics.AnalyticsApi
+import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Prefs
 import gg.turnip.permission.util.PermissionsUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -117,7 +118,7 @@ class EditUserDetailsFragment : BaseNavFragment() {
         userData.firstName?.let {
           val firstNameStored =  Prefs.putStringSynchronously(Constants.USER_NAME, userData.firstName + " " + userData.lastName)
         }
-        Prefs.putString(Constants.ACCESS_TOKEN, userData.accessToken)
+        AuthUtils.saveAccessToken(userData.accessToken)
         Prefs.putString(Constants.PROFILE_PIC, userData.profilePicUrl?:"")
 
     }

@@ -250,7 +250,7 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
             } else{
                 setResult(RESULT_OK, Intent().apply {
                 putExtra(META_INFO, ZapImageInfo(data.resultUri,selectedOverlay?._id,file.path,coverType = selectedOverlay?.type, selectedOverlay?.getAttributesString(),
-                    sourceZapId =sourceZapId, sourceCtaSubType = ctaSubType, texts = textArray.toString()))
+                    sourceZapId =sourceZapId, sourceCtaSubType = ctaSubType, texts = textArray.toTypedArray()))
             })
             finish()
             }

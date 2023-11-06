@@ -1,6 +1,7 @@
 package com.rooms.network.remote
 
 import android.content.Context
+import android.util.Log
 import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.google.gson.GsonBuilder
 import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
@@ -73,6 +74,8 @@ class ApiClient(context: Context) {
             level = HttpLoggingInterceptor.Level.BODY
 
         }
+        val token = AuthUtils.getAccessToken()
+        Log.d("Mukesh", "initRetrofit: $token")
         val client = OkHttpClient.Builder()
             .connectTimeout(60, TimeUnit.SECONDS) //10 sec - test
             .readTimeout(120, TimeUnit.SECONDS)
@@ -111,7 +114,7 @@ class ApiClient(context: Context) {
 
                         if (AuthUtils.isUserTokenPresent() && isAuthenticatedRequest(original.url().toString())) {
                             requestBuilder.addHeader(
-                                "Authorization", "Bearer ${AuthUtils.getAccessToken()}"
+                                "Authorization", "Bearer $token"
                             )
                         }
                         val request = requestBuilder.build()

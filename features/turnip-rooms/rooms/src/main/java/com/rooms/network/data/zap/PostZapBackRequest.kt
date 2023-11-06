@@ -23,5 +23,5 @@ data class PostZapBackRequestBody(
     val attributes: JsonObject?,
     val sourceZapId : String?,
     val sourceCtaSubType : String?,
-    val texts : List<String>
+    val texts : Array<String>?
 )

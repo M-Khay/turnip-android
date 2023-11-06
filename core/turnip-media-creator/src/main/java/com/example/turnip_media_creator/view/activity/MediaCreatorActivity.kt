@@ -422,7 +422,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                             coverAsset?.getAttributesString(),
                             null,
                             null,
-                            texts = textArray.toString()
+                            texts = textArray.toTypedArray()
                         )
                     )
                 })

@@ -1,12 +1,10 @@
 package com.rooms.util
 
-import android.app.Activity
-import android.content.Context
 import androidx.fragment.app.Fragment
+import gg.turnip.auth.util.Prefs
 import gg.turnip.payments.api.TurnipPaymentsApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Prefs
 
 object RoomPaymentsUtil {
 

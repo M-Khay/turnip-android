@@ -3,13 +3,11 @@ package gg.turnip.streamer.ui.overlay.expanded
 import android.content.Context
 import android.view.WindowManager
 import androidx.lifecycle.LifecycleOwner
-import gg.turnip.realtime.ChannelType
-import gg.turnip.realtime.EventType
+import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.encoder.video.Resolution
 import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Prefs
 
 abstract class BaseExpandedOverlay(
     val context: Context,

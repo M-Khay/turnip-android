@@ -10,13 +10,11 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomdetails.RoomInfo
-import com.rooms.network.remote.data.StreamingAccount
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.rooms.util.Constants.ROOM_INFO_FIRST_VISIT
 import com.turnip.rooms_api.RoomManager
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Prefs
+import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.utils.RandomUtils.getStreamingAccounts
 import java.lang.reflect.Type
 

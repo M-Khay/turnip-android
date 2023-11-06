@@ -5,13 +5,13 @@ import android.content.Intent
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.ui.screenRecorder.bottomsheet.recorderFrameRate.FrameRateModel
 import gg.turnip.streamer.ui.screenRecorder.bottomsheet.recorderFrameRate.RecorderFrameRateDialog
 import gg.turnip.streamer.ui.screenRecorder.bottomsheet.recorderQuality.RecorderQualityDialog
 import gg.turnip.streamer.ui.screenRecorder.bottomsheet.reocrderBitrate.BitrateModel
 import gg.turnip.streamer.ui.screenRecorder.bottomsheet.reocrderBitrate.RecorderBitrateDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityModel
-import gg.turnip.streamer.utils.Prefs
 
 class RecorderSharedViewModel(private val context: Application) : AndroidViewModel(context),
     RecorderQualityDialog.RecorderQualityViewModelContract,

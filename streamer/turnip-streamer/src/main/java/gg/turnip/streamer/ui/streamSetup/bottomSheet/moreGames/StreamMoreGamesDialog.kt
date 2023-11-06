@@ -18,7 +18,6 @@ import gg.turnip.streamer.ui.streamSetup.gameSelect.Games
 import gg.turnip.streamer.utils.Constants
 
 import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.Prefs
 
 import kotlinx.android.synthetic.main.bottomsheet_more_games.*
 

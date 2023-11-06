@@ -1,5 +1,7 @@
 package gg.turnip.streamer.utils
 
+import gg.turnip.auth.util.Prefs
+
 object OnboardingUtil  {
 
     const val CUSTOM_OVERLAY_ONBOARED = "CUSTOM_OVERLAY_ONBOARED"

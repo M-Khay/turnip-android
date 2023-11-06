@@ -13,9 +13,8 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.R
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.util.Constants
+import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.utils.Constants.NEW_FEATURE_NUMBER
-import gg.turnip.streamer.utils.Prefs
-import io.michaelrocks.libphonenumber.android.CountryCodeToRegionCodeMap
 import kotlinx.android.synthetic.main.activity_feature_onboarding.*
 
 

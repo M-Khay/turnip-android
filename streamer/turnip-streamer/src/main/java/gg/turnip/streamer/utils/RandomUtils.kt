@@ -9,6 +9,7 @@ import android.util.TypedValue
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.turnipstyle.UiUtil.dpToPx
+import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import java.lang.reflect.Type
 import kotlin.math.max

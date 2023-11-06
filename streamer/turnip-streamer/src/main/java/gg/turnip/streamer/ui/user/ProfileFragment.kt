@@ -39,6 +39,7 @@ import gg.turnip.auth.helper.YoutubeBrandSignInHelper
 import gg.turnip.auth.helper.bottomsheet.SignInDialogFragment
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.auth.util.Prefs
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App

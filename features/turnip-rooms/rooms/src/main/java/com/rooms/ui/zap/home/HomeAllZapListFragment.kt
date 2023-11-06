@@ -65,6 +65,7 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.network.data.UserInterestObject
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.auth.util.Prefs
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -76,7 +77,6 @@ import gg.turnip.streamer.utils.Constants.APP_HEADER_TEXT
 import gg.turnip.streamer.utils.Constants.APP_ICON_URL
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.PermissionHelper
-import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.empty_home_zap_feed_view.*
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
 import kotlinx.coroutines.*
@@ -524,6 +524,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     } else {
                         1
                     }
+
                     adapter?.getZapInFocus(firstVisibleItemPosition, viewHolder)?.let {
                         onZapInFocusUpdated(
                             it,
@@ -531,7 +532,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                             firstVisibleItemPosition,
                             chainLength,
                             "",
-                            ""
+                            if (it is ZapDetails) it.chainId else ""
                         )
                         //}
                     }
@@ -1003,8 +1004,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                         it.yPosition,
                         it.xPosition,
                         it.chainLength,
-                        "",
-                        ""
+                        it.swipeFromZapId,
+                        it.chainId
                     )
                 }
 
@@ -1076,8 +1077,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                         it.yPosition,
                         it.xPosition,
                         it.chainLength,
-                        "",
-                        ""
+                        it.swipeFromZapId,
+                        it.chainId
                     )
                 }
                 else -> {
@@ -1378,8 +1379,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
 
-    private val onRecommendationCTAClickListener = object : OnItemClickListener<Profile> {
-        override fun onItemClick(view: View?, position: Int, data: Profile) {
+    private val onRecommendationCTAClickListener = object : OnFeedItemClickListener<Profile> {
+        override fun onItemClick(view: View?, position: Int, feedPosition: Int, data: Profile) {
             ZapEventTrackerHelper(context).trackClickFollow(
                 page_type = getFeedType().feedType,
                 referrer_page_type = "",
@@ -1388,7 +1389,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 viewing_profile_name = data.name,
                 viewing_profile_follow_state = data.profileFollowState,
                 my_profile_follow_state = data.myFollowState,
-                isFollow = data.myFollowState == FollowState.NOT_FOLLOWING.state
+                isFollow = data.myFollowState == FollowState.NOT_FOLLOWING.state,
+                widget_feed_rank = feedPosition,
+                widget_position = position,
+                widget_type = "follow_widget"
             )
             homeZapSharedViewModel.followRecommendedProfile(data, data.profileId, requireContext())
         }

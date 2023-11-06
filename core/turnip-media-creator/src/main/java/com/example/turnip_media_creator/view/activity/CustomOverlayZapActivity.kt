@@ -135,7 +135,7 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
 
         configureStickers(settings)
         TextGlLayer.ALLOW_SYSTEM_EMOJI = true
-        //TextGlLayer.BOUNDING_BOX_WIDTH_AUTO_FIT = false
+        TextGlLayer.BOUNDING_BOX_WIDTH_AUTO_FIT = false
         return settings
     }
 
@@ -193,10 +193,13 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
             val minImages = selectedOverlay?.minimumImageCount ?: 0
             var minTagsDone = minTags == 0
             var minImagesDone = minImages == 0
+            val textArray : MutableList<String> = mutableListOf()
+            val metaDataObject = Gson().fromJson(imageMetadata.toString(), JsonObject::class.java)
+
             try {
                 var tagsAdded = 0
                 var imageAdded = 0
-                val array = Gson().fromJson(imageMetadata.toString(), JsonObject::class.java).get("assetLibrary").asJsonObject.get("assets").asJsonObject.get("stickers").asJsonArray
+                val array = metaDataObject.get("assetLibrary").asJsonObject.get("assets").asJsonObject.get("stickers").asJsonArray
                 array.forEach {
                     if (it.asJsonObject.get("raster").asJsonObject.get("type").toString().contains("image")) {
                         imageAdded++
@@ -209,6 +212,23 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
             } catch (e : java.lang.Exception) {
             }catch (e :java.lang.Exception) {
                 Log.e(TAG, "onActivityResult: ", e)
+            }
+
+            try {
+                metaDataObject.get("operations").asJsonArray.forEach {
+                    if (it.asJsonObject.get("type").asString == "sprite") {
+                        it.asJsonObject.get("options").asJsonObject.get("sprites").asJsonArray.forEach { element ->
+                            if (element.asJsonObject.get("type").asString == "text") {
+                                val text = element.asJsonObject.get("options").asJsonObject.get("text").asString
+                                textArray.add(text)
+                            }
+
+                        }
+                    }
+                }
+
+            } catch (e : Exception) {
+
             }
 
             if (minTagsDone.not()) {
@@ -230,7 +250,7 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
             } else{
                 setResult(RESULT_OK, Intent().apply {
                 putExtra(META_INFO, ZapImageInfo(data.resultUri,selectedOverlay?._id,file.path,coverType = selectedOverlay?.type, selectedOverlay?.getAttributesString(),
-                    sourceZapId =sourceZapId, sourceCtaSubType = ctaSubType))
+                    sourceZapId =sourceZapId, sourceCtaSubType = ctaSubType, texts = textArray.toTypedArray()))
             })
             finish()
             }

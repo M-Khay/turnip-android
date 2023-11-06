@@ -164,8 +164,8 @@
 
                 <ImageView
                     android:id="@+id/zap_recommend_less"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="@dimen/twenty_four_dp"
+                    android:layout_height="@dimen/twenty_four_dp"
                     android:src="@drawable/ic_zap_cross_grey_medium"
                     android:translationY="@dimen/two_dp"
                     android:layout_marginEnd="@dimen/eight_dp"

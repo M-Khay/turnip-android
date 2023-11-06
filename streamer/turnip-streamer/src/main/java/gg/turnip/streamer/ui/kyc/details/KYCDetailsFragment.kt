@@ -11,14 +11,12 @@ import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import com.google.gson.Gson
 import com.turnipstyle.UiUtil
+import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
-import gg.turnip.streamer.network.data.kyc.KYCData
-import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.ui.kyc.KYCViewModel
 import gg.turnip.streamer.ui.streamSetup.gameSelect.KYCInfo
 import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_kyc_details.*
 import kotlinx.android.synthetic.main.fragment_kyc_details.back_icon
 

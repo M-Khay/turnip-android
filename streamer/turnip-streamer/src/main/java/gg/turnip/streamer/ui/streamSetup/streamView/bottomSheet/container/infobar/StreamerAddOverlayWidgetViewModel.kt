@@ -15,11 +15,11 @@ import gg.turnip.streamer.infobar.InfoBarModel
 import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.ui.streamSetup.streamView.*
 import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Prefs
 import android.webkit.MimeTypeMap
 
 
 import android.content.ContentResolver
+import gg.turnip.auth.util.Prefs
 import java.io.File
 
 

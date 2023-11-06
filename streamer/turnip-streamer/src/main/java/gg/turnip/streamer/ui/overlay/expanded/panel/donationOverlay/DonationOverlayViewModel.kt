@@ -2,11 +2,8 @@ package gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay
 
 import android.content.Context
 import android.graphics.Color
-import android.graphics.ImageDecoder
 import android.net.Uri
-import android.os.Build
 import android.os.Environment
-import android.provider.MediaStore
 import androidx.annotation.VisibleForTesting
 import androidx.core.net.toUri
 import androidx.lifecycle.LiveData
@@ -14,19 +11,12 @@ import androidx.lifecycle.MutableLiveData
 import com.squareup.moshi.Moshi
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.streamer.R
 import gg.turnip.streamer.donation.DonationEffect
-import gg.turnip.streamer.infobar.InfoBarModel
 import gg.turnip.streamer.network.remote.ApiClient
-import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayViewModel
 import gg.turnip.streamer.ui.streamSetup.streamView.Font
 import gg.turnip.streamer.utils.Config
-import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.Prefs
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import okhttp3.ResponseBody
 import java.io.File
 import java.io.FileOutputStream

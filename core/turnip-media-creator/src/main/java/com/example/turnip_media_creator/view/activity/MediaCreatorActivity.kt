@@ -229,7 +229,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         }
         configureStickers(settings)
         TextGlLayer.ALLOW_SYSTEM_EMOJI = true
-        //TextGlLayer.BOUNDING_BOX_WIDTH_AUTO_FIT = false
+        TextGlLayer.BOUNDING_BOX_WIDTH_AUTO_FIT = false
         return settings
     }
 
@@ -341,11 +341,14 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             val minImages = coverAsset?.minimumImageCount ?: 0
             var minTagsDone = minTags == 0
             var minImagesDone = minImages == 0
+            val textArray : MutableList<String> = mutableListOf()
+            val metaDataObject = Gson().fromJson(imageMetadata.toString(), JsonObject::class.java)
+
             try {
                 var tagsAdded = 0
                 var imageAdded = 0
-                val array = Gson().fromJson(imageMetadata.toString(), JsonObject::class.java)
-                    .get("assetLibrary").asJsonObject.get("assets").asJsonObject.get("stickers").asJsonArray
+                val array = metaDataObject.get("assetLibrary").asJsonObject.get("assets").asJsonObject.get("stickers").asJsonArray
+
                 array.forEach {
                     if (it.asJsonObject.get("raster").asJsonObject.get("type").toString()
                             .contains("image")
@@ -357,9 +360,26 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 }
                 minTagsDone = minTags <= tagsAdded
                 minImagesDone = minImages <= imageAdded
-            } catch (e: java.lang.Exception) {
+
             } catch (e: java.lang.Exception) {
                 Log.e(CustomOverlayZapActivity.TAG, "onActivityResult: ", e)
+            }
+
+            try {
+                metaDataObject.get("operations").asJsonArray.forEach {
+                    if (it.asJsonObject.get("type").asString == "sprite") {
+                        it.asJsonObject.get("options").asJsonObject.get("sprites").asJsonArray.forEach { element ->
+                            if (element.asJsonObject.get("type").asString == "text") {
+                                val text = element.asJsonObject.get("options").asJsonObject.get("text").asString
+                                textArray.add(text)
+                            }
+
+                        }
+                    }
+                }
+
+            } catch (e : Exception) {
+
             }
 
             if (minTagsDone.not()) {
@@ -401,7 +421,8 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                             coverAsset?.type,
                             coverAsset?.getAttributesString(),
                             null,
-                            null
+                            null,
+                            texts = textArray.toTypedArray()
                         )
                     )
                 })

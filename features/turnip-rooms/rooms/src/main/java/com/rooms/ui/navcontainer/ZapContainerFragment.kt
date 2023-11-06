@@ -1,37 +1,22 @@
 package com.rooms.ui.navcontainer
 
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
-import androidx.fragment.app.viewModels
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
-import androidx.work.WorkInfo
-import androidx.work.WorkManager
 import com.example.rooms_ui.R
-import com.rooms.network.data.zap.ZapDetails
-import com.rooms.network.data.zap.upload.ZapUploadStateResponse
-import com.rooms.ui.zap.BaseZapFragment
-import com.rooms.ui.zap.BaseZapFragment.Companion.WORKER_TAG
 import com.rooms.ui.zap.home.HomeAllZapListFragment
-import com.rooms.ui.zap.home.HomeZapSharedViewModel
-import com.rooms.ui.zap.home.UploadStatus
 import com.turnipstyle.util.RandomUtils
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.data.InAppAction
-import gg.turnip.streamer.network.remote.Failed
-import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
-import kotlinx.android.synthetic.main.fragment_zap_container.*
 
 class ZapContainerFragment(val feedType: ZapFeedType?, val startDestination: StartDestination) : Fragment() {
 

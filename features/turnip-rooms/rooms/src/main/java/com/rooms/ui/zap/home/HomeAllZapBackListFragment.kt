@@ -142,7 +142,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                     }
 
                     adapter?.getZapInFocus(firstVisibleItemPosition, viewHolder)?.let {
-                        onZapInFocusUpdated(it, 0, firstVisibleItemPosition, chainLength, "","")
+                        onZapInFocusUpdated(it, 0, firstVisibleItemPosition, chainLength, "", if (it is ZapDetails) it.chainId else "")
                     }
                 }
 

@@ -5,6 +5,7 @@ import android.view.View
 import androidx.databinding.ViewDataBinding
 import androidx.databinding.library.baseAdapters.BR
 import androidx.viewpager.widget.ViewPager
+import com.example.rooms_ui.R
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.PlayerView
 import com.rooms.database.zapReaction.ZapReactionItem
@@ -135,7 +136,7 @@ class TurnipZapBackViewHolder(
 
                     zapBackDetails?.get(position)?.let {
                         if (isVisible(rootView)) {
-                            val swipeFromId = if (lastSelectedItem < zapBackDetails!!.size -1) zapBackDetails!![lastSelectedItem]._id else ""
+                            val swipeFromId = if (lastSelectedItem < zapBackDetails!!.size -1 && lastSelectedItem > -1 ) zapBackDetails!![lastSelectedItem]._id else ""
                             pageChangeClickListener?.onZapFocusChanged(
                                 positionInView, position, it, rootView.pagerAdapter?.count ?: 1,
                                 swipeFromId, chainId!!
@@ -235,7 +236,9 @@ class TurnipZapBackViewHolder(
     }
 
     fun getCurrentlyFocusedZapOnCorousal(): ZapDetails? {
-        return rootView.getCurrentlyFocusedZapOnCorousal()
+        val zapItem = rootView.getCurrentlyFocusedZapOnCorousal()
+        zapItem?.chainId = chainId
+        return zapItem
     }
 
     fun getZapChainLength(): Int = rootView.pagerAdapter?.count ?: 1
@@ -256,6 +259,9 @@ class TurnipZapBackViewHolder(
     override fun showUndoRemovingRecommendedZapView(zapDetails: List<ZapDetails>) {
         this.zapBackDetails = zapDetails
         rootView.showUndoRemovingRecommendZapView(zapDetails[lastSelectedItem])
+        rootView.findViewById<View>(R.id.recommendLessZapContainer)?.setOnClickListener {
+            //do nothing on background click
+        }
     }
 
     companion object {

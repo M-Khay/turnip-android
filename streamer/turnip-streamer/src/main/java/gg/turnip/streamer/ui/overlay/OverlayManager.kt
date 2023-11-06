@@ -41,6 +41,7 @@ import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.android.recorder_api.Status
+import gg.turnip.auth.util.Prefs
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.*
 import gg.turnip.streamer.R
@@ -65,7 +66,6 @@ import gg.turnip.streamer.utils.Constants.Analytics.BUBBLE_NOT_VISIBLE
 import gg.turnip.streamer.utils.Constants.Analytics.REMOVING_BUBBLE
 import gg.turnip.streamer.utils.Constants.Analytics.SHOWING_BUBBLE
 import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.ui.InfoTooltip
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope

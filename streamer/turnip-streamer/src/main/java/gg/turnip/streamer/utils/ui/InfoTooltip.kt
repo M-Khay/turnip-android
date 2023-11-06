@@ -3,13 +3,10 @@ package gg.turnip.streamer.utils.ui
 import android.widget.Toast
 
 import android.content.Context
-import android.graphics.Color
 import androidx.lifecycle.LifecycleOwner
 import com.skydoves.balloon.*
 import gg.turnip.streamer.R
 import gg.turnip.streamer.utils.BalloonUtils
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Prefs
 
 class InfoTooltip(private val messageToShow:String) : Balloon.Factory() {
 

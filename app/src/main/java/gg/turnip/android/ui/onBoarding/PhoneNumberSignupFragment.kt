@@ -30,6 +30,7 @@ import gg.turnip.android.R
 import gg.turnip.android.ui.onBoarding.bottomsheet.AllCountryListBottomSheet
 import gg.turnip.android.ui.onBoarding.bottomsheet.Country
 import gg.turnip.android.util.OnboardingUtils
+import gg.turnip.auth.util.Prefs
 import gg.turnip.platform.App
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.network.remote.Failed
@@ -37,7 +38,6 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.Prefs
 import gg.turnip.auth.util.UserUtil
 import io.michaelrocks.libphonenumber.android.PhoneNumberUtil
 import kotlinx.android.synthetic.main.fragment_phone_number_signup.*
@@ -239,7 +239,6 @@ class PhoneNumberSignupFragment : Fragment() {
                         loading_view.visibility = View.GONE
                         // clear everything from prefs except. IS_FIRST_TIME_USER
                         Prefs.clear()
-                        gg.turnip.auth.util.Prefs.clear()
                         Prefs.putBoolean(Constants.NEW_FEATURE_NUMBER, false)
                         // sharedViewModel.clearSelectedStreamAccount()
                         sharedViewModel.clearStreamerDatabase()

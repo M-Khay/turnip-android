@@ -8,10 +8,12 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.appState.PusherEventListener
 import com.rooms.network.data.clubdetail.AddBestiesRequestBody
+import com.rooms.network.data.clubdetail.FollowProfileActionResponse
 import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.notificaton.FollowActionRequest
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.remote.ApiClient
+import gg.turnip.auth.util.Prefs
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.ApiConstant
@@ -20,7 +22,6 @@ import gg.turnip.streamer.network.remote.StatefulResponseHandlerWithLiveEvent
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
-import gg.turnip.streamer.utils.Prefs
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
 import kotlinx.coroutines.CoroutineScope
@@ -76,9 +77,8 @@ class RoomSharedViewModel(val context: Application) : AndroidViewModel(context) 
     val followClubResponse: LiveData<StatefulResult<LiveEvent<FollowProfileResponse>>> get() = _followClubResponse
 
     //follow action
-    private val _followActionResponse: MutableLiveData<StatefulResult<Any>> =
-        MutableLiveData()
-    val followActionResponse: LiveData<StatefulResult<Any>> get() = _followActionResponse
+    private val _followActionResponse: MutableLiveData<StatefulResult<LiveEvent<FollowProfileActionResponse>>> = MutableLiveData()
+    val followActionResponse: LiveData<StatefulResult<LiveEvent<FollowProfileActionResponse>>> get() = _followActionResponse
 
     fun followClub(clubId: String,follow : Boolean, context: Context) {
         scope.launch(ApiConstant.context) {
@@ -102,7 +102,7 @@ class RoomSharedViewModel(val context: Application) : AndroidViewModel(context) 
         scope.launch(ApiConstant.context) {
             try {
                 val data =
-                    StatefulResponseHandler(_followActionResponse) {
+                    StatefulResponseHandlerWithLiveEvent(_followActionResponse) {
                         repository.followAction(FollowActionRequest(accept,profileId))
                     }.handleResponse(
                         context

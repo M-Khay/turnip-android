@@ -27,6 +27,7 @@ import gg.turnip.auth.util.Constants.FEATURE_REGISTRATION
 import gg.turnip.auth.util.Constants.FEATURE_ROOMS
 import gg.turnip.auth.util.Constants.FEATURE_STREAMER
 import gg.turnip.auth.util.Constants.FEATURE_ZAPS
+import gg.turnip.auth.util.Prefs
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -662,7 +663,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 googleAuthResponse.postValue(data)
                 if (data != null) {
                     setAnalyticsIdentifier(data)
-                    Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
+                    AuthUtils.saveAccessToken(data.data.accessToken)
                     storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
                     storeUserDataToPreference(UserInfo.getUserInfo(data.data))
                     Prefs.putString(Constants.STREAMING_ACCOUNTS,Gson().toJson(data.data.streamingAccounts))
@@ -690,7 +691,8 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
                 if (data != null) {
                     setAnalyticsIdentifier(data)
-                    Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
+                    AuthUtils.saveAccessToken(data.data.accessToken)
+
                     storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
                     storeUserDataToPreference(UserInfo.getUserInfo(data.data))
                     setUpOverlayInfo(data)
@@ -744,7 +746,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
                 if (data != null) {
                     setAnalyticsIdentifier(data)
-                    Prefs.putString(Constants.ACCESS_TOKEN, data.data.accessToken)
+                    AuthUtils.saveAccessToken(data.data.accessToken)
                     storeUserDataToPreference(UserInfo.getUserInfo(data.data))
                     storeInfoBarDataToDB(SocialInfo.getSocialInfo(data.data))
                     setUpOverlayInfo(data)
@@ -812,7 +814,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
     }
 
     private fun storeUserDataToPreference(userData: UserInfo) {
-        Prefs.putString(Constants.ACCESS_TOKEN, userData.accessToken)
+        AuthUtils.saveAccessToken(userData.accessToken)
         Prefs.putString(Constants.USER_ID, userData.id)
         Prefs.putString(Constants.FIRST_NAME, userData.name.firstName)
         Prefs.putString(

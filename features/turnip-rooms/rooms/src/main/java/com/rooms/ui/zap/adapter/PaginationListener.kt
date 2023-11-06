@@ -17,7 +17,7 @@ abstract class PaginationScrollListener(layoutManager: LinearLayoutManager) :
         super.onScrolled(recyclerView, dx, dy)
         val visibleItemCount: Int = layoutManager.childCount
         val totalItemCount: Int = layoutManager.itemCount
-        val firstVisibleItemPosition: Int = layoutManager.findFirstCompletelyVisibleItemPosition()
+        val firstVisibleItemPosition: Int = layoutManager.findFirstVisibleItemPosition()
         if (firstVisibleItemPosition != -1 && firstVisibleItemPosition != lastScrolledItem) {
             lastScrolledItem = firstVisibleItemPosition
             onListScrolled(firstVisibleItemPosition,visibleItemCount,totalItemCount)

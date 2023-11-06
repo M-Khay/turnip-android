@@ -74,10 +74,15 @@ class TurnipFCMService : FirebaseMessagingService() {
         )
         val syncFCMTokenRequest = SyncFCMTokenRequest(token, deviceID)
         scope.launch(ApiConstant.context) {
-            val data = ResponseHandler(
-                repository!!.syncFCMToken(syncFCMTokenRequest)
-            ).handleResponse(baseContext)
-            Log.d(TAG, "onNewToken Sent: $token")
+            try {
+                val data = ResponseHandler(
+                    repository!!.syncFCMToken(syncFCMTokenRequest)
+                ).handleResponse(baseContext)
+                Log.d(TAG, "onNewToken Sent: $token")
+            } catch (exception: Exception) {
+                Log.d(TAG, "onNewToken sending exception occur: ${exception.message}")
+            }
+
         }
     }
 
@@ -191,11 +196,11 @@ class TurnipFCMService : FirebaseMessagingService() {
         val intent = PendingIntent.getActivity(
             applicationContext,
             notificationId,
-            getIntentForAction(deeplink, action, title, message.messageId,description),
+            getIntentForAction(deeplink, action, title, message.messageId, description),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        logPNReceived(title ?: "", action, message.messageId ?: "",description, analytics)
+        logPNReceived(title ?: "", action, message.messageId ?: "", description, analytics)
         val person: Person =
             Person.Builder()
                 .setIcon(profileImageBitmap?.let { IconCompat.createWithAdaptiveBitmap(it) })
@@ -333,7 +338,14 @@ class TurnipFCMService : FirebaseMessagingService() {
         analytics: String?
     ) {
         val deviceId = RandomUtils.getUniqueDeviceId(this)
-        ZapEventTrackerHelper(applicationContext).trackPNReceive(action, title, messageId, deviceId,description, analytics)
+        ZapEventTrackerHelper(applicationContext).trackPNReceive(
+            action,
+            title,
+            messageId,
+            deviceId,
+            description,
+            analytics
+        )
     }
 
     companion object {

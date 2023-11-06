@@ -67,7 +67,6 @@ open class BaseLoginActivity : AppCompatActivity() {
 
     fun saveMeResponse(meResponse: MeResponse) {
         storeUserDataToPreference(meResponse.data)
-        saveUserOnboardingData(meResponse.data)
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.loginWithFirebaseApp(meResponse.data.firebaseToken)
         Prefs.putString(
@@ -114,8 +113,6 @@ open class BaseLoginActivity : AppCompatActivity() {
                 ?.setCustomKey(
                     Pair(Constants.EMAIL, userData.email ?: "")
                 )
-
-            viewModel.updateOnMeDataSaved(true)
         }
 
 
@@ -212,9 +209,6 @@ open class BaseLoginActivity : AppCompatActivity() {
         }
     }
 
-    private fun saveUserOnboardingData(userData: MeData) {
-//        OnboardingUtils.saveUserOnboardedState(userData.onboarded)
-    }
 
     fun startIntroVideoDownload() {
         val onboardingVideoUrl =

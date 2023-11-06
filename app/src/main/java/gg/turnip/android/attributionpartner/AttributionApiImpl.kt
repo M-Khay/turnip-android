@@ -19,7 +19,6 @@ import gg.turnip.auth.util.Prefs
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.platform.App
 import gg.turnip.streamer.utils.Log
-import io.branch.referral.Branch
 
 
 class AttributionApiImpl(private val appContext: Context) : AttributionApi {
@@ -77,34 +76,34 @@ class AttributionApiImpl(private val appContext: Context) : AttributionApi {
 
     }
 
-    override fun getBranchDeepLink(
-        activity: Activity,
-        branchReferralInitListener: Branch.BranchReferralInitListener,
-        intent: Intent
-    ) {
-//        Branch.enableLogging();
-        Branch.sessionBuilder(activity).withCallback { referringParams, error ->
-            if (error == null) {
-                if (referringParams?.isNull("roomId")?.not() == true) {
-                    App.getAPI(TurnipRoomAPI::class.java)
-                        ?.getBranchDynamicLickSuccessListener()
-                        ?.invoke(false, referringParams.getString("roomId"))
-                } else if (referringParams?.isNull("clubId")?.not() == true) {
-                    App.getAPI(TurnipRoomAPI::class.java)
-                        ?.getBranchDynamicLickSuccessListener()
-                        ?.invoke(true, referringParams.getString("clubId"))
-                }
-
-            } else {
-                Log.e("Branch Error", error.message)
-            }
-
-            branchReferralInitListener.onInitFinished(referringParams, error)
-
-        }.withData(intent?.data).init()
-
-
-    }
+//    override fun getBranchDeepLink(
+//        activity: Activity,
+//        branchReferralInitListener: Branch.BranchReferralInitListener,
+//        intent: Intent
+//    ) {
+////        Branch.enableLogging();
+//        Branch.sessionBuilder(activity).withCallback { referringParams, error ->
+//            if (error == null) {
+//                if (referringParams?.isNull("roomId")?.not() == true) {
+//                    App.getAPI(TurnipRoomAPI::class.java)
+//                        ?.getBranchDynamicLickSuccessListener()
+//                        ?.invoke(false, referringParams.getString("roomId"))
+//                } else if (referringParams?.isNull("clubId")?.not() == true) {
+//                    App.getAPI(TurnipRoomAPI::class.java)
+//                        ?.getBranchDynamicLickSuccessListener()
+//                        ?.invoke(true, referringParams.getString("clubId"))
+//                }
+//
+//            } else {
+//                Log.e("Branch Error", error.message)
+//            }
+//
+//            branchReferralInitListener.onInitFinished(referringParams, error)
+//
+//        }.withData(intent?.data).init()
+//
+//
+//    }
 
 
     private val attributionFirebaseDynamicLinkListener =

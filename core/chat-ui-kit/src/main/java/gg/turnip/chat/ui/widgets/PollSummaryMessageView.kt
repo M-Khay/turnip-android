@@ -13,6 +13,7 @@ import com.bumptech.glide.Glide
 import com.rooms.firebaseDatabase.data.PollInfoData
 import com.rooms.firebaseDatabase.data.UserOption
 import com.turnipstyle.UiUtil
+import gg.turnip.auth.util.Prefs
 import gg.turnip.chat.ui.R
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.ui.databinding.SbViewPollSummaryMessageComponentBinding
@@ -22,7 +23,6 @@ import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.ChatMessageType
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.Prefs
 
 class PollSummaryMessageView  @JvmOverloads constructor(
     context: Context,

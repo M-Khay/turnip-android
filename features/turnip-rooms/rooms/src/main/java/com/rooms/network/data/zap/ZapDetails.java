@@ -31,6 +31,7 @@ public class ZapDetails extends BaseZapDetails {
 
     @Nullable public Boolean keyZappable;
 
+    public String chainId = "";
 }
 
 

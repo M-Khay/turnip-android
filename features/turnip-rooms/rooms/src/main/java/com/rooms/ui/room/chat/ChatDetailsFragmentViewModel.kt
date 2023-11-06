@@ -32,7 +32,6 @@ import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.*
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.RandomUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

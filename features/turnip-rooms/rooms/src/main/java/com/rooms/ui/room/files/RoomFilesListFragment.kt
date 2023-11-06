@@ -26,6 +26,7 @@ import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.ui.BaseNavFragment
 import com.rooms.util.RoomPermissionUtil
 import com.rooms.worker.FileDownloadWorker
+import gg.turnip.auth.util.Prefs
 import gg.turnip.chat.ui.data.Download
 import gg.turnip.chat.ui.data.DownloadState
 import gg.turnip.chat.ui.data.FileChatMessageData
@@ -35,7 +36,6 @@ import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.RealtimeDatabaseManager
 import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Prefs
 import kotlinx.android.synthetic.main.fragment_room_files_list.*
 import kotlinx.coroutines.async
 import java.io.File

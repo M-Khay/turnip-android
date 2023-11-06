@@ -45,11 +45,11 @@ import gg.turnip.realtime.TurnipRealTimeApiImpl
 import gg.turnip.streamer.db.StreamerDatabaseClient
 import gg.turnip.streamer.impl.StreamerApiImpl
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.auth.util.Prefs
 import gg.turnip.permission.util.PermissionPrefs
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.Analytics.LOW_MEMORY
 import gg.turnip.streamer.utils.LogoutAgnosticPrefs
-import gg.turnip.streamer.utils.Prefs
 import gg.turnip.tunrip_rooms_api.RoomsApi
 import io.branch.referral.Branch
 

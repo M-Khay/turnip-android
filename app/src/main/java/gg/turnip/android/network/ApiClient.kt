@@ -19,11 +19,11 @@ import gg.turnip.android.network.data.onboarding.OnboardUserRequest
 import gg.turnip.android.network.data.onboarding.OtpRequest
 import gg.turnip.android.network.data.onboarding.VerifyOtpRequest
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.auth.util.Prefs
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.streamer.network.remote.RetrofitInternetCheckInterceptor
 import gg.turnip.streamer.utils.Config
-import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.StreamerRemoteConfig
 import okhttp3.*
 import okhttp3.logging.HttpLoggingInterceptor

@@ -1,5 +1,7 @@
 package gg.turnip.auth.util
 
+import android.util.Log
+
 object AuthUtils {
     fun isUserTokenPresent() =
         Prefs.contains(Constants.ACCESS_TOKEN) && Prefs.getString(Constants.ACCESS_TOKEN)
@@ -7,9 +9,15 @@ object AuthUtils {
 
     fun getAccessToken() = Prefs.getString(Constants.ACCESS_TOKEN)
 
-    fun clearAccessToken() = Prefs.remove(Constants.ACCESS_TOKEN)
+    fun clearAccessToken() {
+        Log.d(TAG, "clearAccessToken: ")
+        Prefs.remove(Constants.ACCESS_TOKEN)
+    }
 
-    fun saveAccessToken(accessToken: String) = Prefs.putString(Constants.ACCESS_TOKEN,accessToken)
+    fun saveAccessToken(accessToken: String) {
+        Log.d(TAG, "saveAccessToken: $accessToken")
+        Prefs.putString(Constants.ACCESS_TOKEN,accessToken)
+    }
 
 
     fun isUserLoggedIn() =

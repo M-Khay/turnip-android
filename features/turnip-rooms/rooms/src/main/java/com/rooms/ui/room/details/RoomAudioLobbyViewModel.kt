@@ -18,6 +18,7 @@ import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.bottomSheetDialog.AUDIO_SOURCE
 import com.rooms.ui.bottomSheetDialog.AudioSource
 import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.Prefs
 
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -25,7 +26,6 @@ import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.Prefs
 import kotlinx.coroutines.*
 import okhttp3.ResponseBody
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken

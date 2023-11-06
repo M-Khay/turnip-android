@@ -14,6 +14,7 @@ import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.zap.Profile
 import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
+import com.rooms.ui.zap.adapter.OnFeedItemClickListener
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.RecommendedProfileListInFeedAdapter
 import com.rooms.util.Analytics
@@ -44,7 +45,7 @@ class AllRecommendedProfileFragment : BaseZapFragment() {
             context, LinearLayoutManager.VERTICAL, false
         )
 
-        adapter = RecommendedProfileListInFeedAdapter(false,0,RecommendedProfileListInFeedAdapter.UIStyle.LIST)
+        adapter = RecommendedProfileListInFeedAdapter(false,0,RecommendedProfileListInFeedAdapter.UIStyle.LIST, (args.widgetFeedRank ).toInt() )
         adapter?.setRecommedationCTAClickListener(onRecommendationCTAClickListener)
         adapter?.setRemoveRecommendationClickListener(removeRecommendationClickListener)
         adapter?.setOnUserProfileClickListener(onRecommendedUserProfileClickListener)
@@ -63,7 +64,8 @@ class AllRecommendedProfileFragment : BaseZapFragment() {
     private fun wireObserver() {
         homeZapSharedViewModel.storedRecommendedProfileListForFollow.observe(viewLifecycleOwner) { recommendedProfileList ->
             adapter?.setRecommendedProfileList(
-                recommendedProfileList.profileList.toMutableList()
+                recommendedProfileList.profileList.toMutableList(),
+                0
             )
         }
 
@@ -92,8 +94,8 @@ class AllRecommendedProfileFragment : BaseZapFragment() {
         }
     }
 
-    private val onRecommendationCTAClickListener = object : OnItemClickListener<Profile> {
-        override fun onItemClick(view: View?, position: Int, data: Profile) {
+    private val onRecommendationCTAClickListener = object : OnFeedItemClickListener<Profile> {
+        override fun onItemClick(view: View?, position: Int, feedPosition: Int, data: Profile) {
 //            adapter?.updateRecommendedProfileOnProfileList(data)
             ZapEventTrackerHelper(context).trackClickFollow(
                 page_type = "follow_recommendations_page",
@@ -149,11 +151,4 @@ class AllRecommendedProfileFragment : BaseZapFragment() {
         }
     }
 
-    companion object {
-
-        @JvmStatic
-        fun newInstance(param1: String, param2: String) =
-            AllRecommendedProfileFragment().apply {
-            }
-    }
 }

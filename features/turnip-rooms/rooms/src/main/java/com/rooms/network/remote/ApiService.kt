@@ -551,7 +551,7 @@ interface ApiService {
     @POST(ApiConstant.POST_FOLLOW_ACTION)
     suspend fun followAction(
         @Body followActionRequest: FollowActionRequest
-    ): Response<Any>
+    ): Response<FollowProfileActionResponse>
 
     @GET(ApiConstant.GET_FRIENDS_RECOMMENDED)
     suspend fun getRecommendedFriends(): Response<FollowRecommendationResponse>

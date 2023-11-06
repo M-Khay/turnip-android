@@ -3,6 +3,7 @@ package gg.turnip.auth.util
 import android.util.Log
 import com.google.gson.Gson
 import gg.turnip.auth.network.data.MyClubInfo
+import gg.turnip.auth.util.AuthUtils.getAccessToken
 import gg.turnip.auth.util.Constants.OWNED_CLUB_LIST
 import gg.turnip.auth.util.Constants.PRIMARY_CLUB
 import gg.turnip.auth.util.Constants.PRIMARY_CLUB_HANDLE
@@ -67,12 +68,6 @@ object AuthPrefsUtil {
         Prefs.putInt(Constants.ROOM_AGORA_UID, info.agoraUid)
     }
 
-
-    fun updateClubNameProfile(name: String, thumbnailUrl: String) {
-        Prefs.putString(PRIMARY_CLUB_NAME, name)
-        Prefs.putString(PRIMARY_CLUB_THUMBNAIL, thumbnailUrl)
-    }
-
     fun updateClubInfo(name: String, thumbnailUrl: String, clubToken: String?) {
         Prefs.putString(PRIMARY_CLUB_NAME, name)
         Prefs.putString(PRIMARY_CLUB_THUMBNAIL, thumbnailUrl)
@@ -81,10 +76,7 @@ object AuthPrefsUtil {
         }
     }
 
-    fun getAccessToken() = Prefs.getString(Constants.ACCESS_TOKEN)
-
     fun isUserTokenPresent() =
-        Prefs.contains(Constants.ACCESS_TOKEN) && Prefs.getString(Constants.ACCESS_TOKEN)
-            .isNotEmpty()
+        getAccessToken().isNotEmpty()
 
 }

@@ -8,15 +8,8 @@ import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import com.rooms.firebaseDatabase.data.RoomChatMetaData
 import com.rooms.ui.main.BaseViewHolder
-import gg.turnip.chat.ui.data.DownloadState
-import gg.turnip.chat.ui.data.FileChatMessageData
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
-import gg.turnip.chat.ui.util.FileUtil
-import gg.turnip.chat.util.DateTimeUtil
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Prefs
-import kotlinx.android.synthetic.main.all_file_list_item.view.*
 import kotlinx.android.synthetic.main.all_image_list_item.view.*
 
 class AllImageListAdapter: RecyclerView.Adapter<BaseViewHolder>() {

@@ -207,7 +207,7 @@ object OnboardingUtils {
     }
 
     fun clearOnboardingUtils() {
-        Prefs.remove(Constants.ACCESS_TOKEN)
+        AuthUtils.clearAccessToken()
         Prefs.remove(Constants.ENTERED_NAME)
         Prefs.remove(Constants.ENTERED_HANDLE)
         Prefs.remove(Constants.ADDED_ONBOARDING_PROFILE_PIC)

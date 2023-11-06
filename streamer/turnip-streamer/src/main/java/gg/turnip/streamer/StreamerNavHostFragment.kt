@@ -29,6 +29,7 @@ import gg.turnip.app.update.DownloadState
 import gg.turnip.app.update.UpdateType
 import gg.turnip.auth.helper.TwitchBrandSignInHelper
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
+import gg.turnip.auth.util.Prefs
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl

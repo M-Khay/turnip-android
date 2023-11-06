@@ -1,6 +1,8 @@
 package com.rooms.ui.zap
 
 import android.content.Context
+import com.google.gson.Gson
+import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomType
@@ -17,6 +19,7 @@ import gg.turnip.auth.network.data.UserInterestObject
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.Constants.FEATURE_ZAPS
 import gg.turnip.auth.util.Prefs
+import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.roundToInt
 
@@ -33,8 +36,8 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext = context
         firebaseTrackerProperties.add(Property("profile", AuthPrefsUtil.getPrimaryClubId()))
         firebaseTrackerProperties.add(Property("user", AuthPrefsUtil.getUserId()))
-        mixPanelTrackerProperties.put("profile", AuthPrefsUtil.getPrimaryClubId())
-        mixPanelTrackerProperties.put("user", AuthPrefsUtil.getUserId())
+        mixPanelTrackerProperties.put("profile_id", AuthPrefsUtil.getPrimaryClubId())
+        mixPanelTrackerProperties.put("user_id", AuthPrefsUtil.getUserId())
     }
 
     private fun addPropertyValues(property: String, value: String) {
@@ -162,10 +165,10 @@ class ZapEventTrackerHelper(context: Context?) {
         val eventName = Analytics.TRACK_DISMISS_WIDGET
         val currentClickCount = Prefs.getInt(USER_INTEREST_WIDGET_CLICK_COUNT, 0)
         val currentImpressionCount = Prefs.getInt(USER_INTEREST_WIDGET_IMPRESSION_COUNT, 0)
-        val allSelectedInterestName = mutableListOf<String>()
+        val allSelectedInterestName = JSONArray()
         allInterestSelectedByUserList?.forEach {
             if (it.isSelected)
-                allSelectedInterestName.add(it.name)
+                allSelectedInterestName.put(it.name)
         }
         addTimeElapsedProperty(time)
         addPropertyValues("widget_type", widgetType)
@@ -173,7 +176,7 @@ class ZapEventTrackerHelper(context: Context?) {
         addPropertyValues("widget_feed_rank", (feedRank + 1).toString())
         addPropertyValues("impression_count", currentImpressionCount.toString())
         addPropertyValues("click_count", currentClickCount.toString())
-        addPropertyValues("interest_selected", allSelectedInterestName.toString())
+        putJsonArray("interest_selected",allSelectedInterestName)
         addPropertyValues("count_interests", allInterestSelectedByUserList?.size.toString())
         addPropertyValues("dismiss_action", dismissAction)
 
@@ -183,6 +186,10 @@ class ZapEventTrackerHelper(context: Context?) {
         AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
+    private fun putJsonArray(tag: String, listOfStrings: JSONArray) {
+        mixPanelTrackerProperties.put(tag,listOfStrings)
+    }
+
     fun trackInterestDetails(
         allInterestSelectedByUserList: MutableList<UserInterestObject>?,
         newInterestSelectedByUserList: List<UserInterestObject>?,
@@ -190,18 +197,18 @@ class ZapEventTrackerHelper(context: Context?) {
         pageType: String,
         widgetType: String,
     ) {
-        val allSelectedInterestName = mutableListOf<String>()
+        val allSelectedInterestName = JSONArray()
         allInterestSelectedByUserList?.forEach {
             if (it.isSelected)
-                allSelectedInterestName.add(it.name)
+                allSelectedInterestName.put(it.name)
         }
         val eventName = Analytics.TRACK_INTEREST_DETAILS
         allInterestSelectedByUserList?.removeAll(newInterestSelectedByUserList ?: emptyList())
         val beforeInterestCount = allInterestSelectedByUserList?.size
 
         addPropertyValues("before_interest_count", beforeInterestCount.toString())
-        addPropertyValues("after_interest_count", allSelectedInterestName?.size.toString())
-        addPropertyValues("interest_selected", allSelectedInterestName.toString())
+        addPropertyValues("after_interest_count", allSelectedInterestName.length().toString())
+        putJsonArray("interest_selected", allSelectedInterestName)
         addPropertyValues("widget_type", widgetType)
         addPropertyValues("page_type", pageType)
         addPropertyValues("widget_feed_rank", (feedRank + 1).toString())
@@ -213,8 +220,14 @@ class ZapEventTrackerHelper(context: Context?) {
 
     private fun addAnalyticsProperties(jsonObject: JsonObject) {
         jsonObject.keySet().forEach { key ->
-            addPropertyValues(key, jsonObject.get(key).toString().replace("\"", ""))
+            val value = jsonObject.get(key)
+            addPropertyValuesJson(key, value)
         }
+    }
+
+    private fun addPropertyValuesJson(key: String, json: JsonElement) {
+        mixPanelTrackerProperties.put(key,json)
+        firebaseTrackerProperties.add(Property(key, json.toString()))
     }
 
     private fun addTimeElapsedProperty(time: Long?) {
@@ -475,7 +488,8 @@ class ZapEventTrackerHelper(context: Context?) {
     fun trackClickFollow(
         page_type: String, referrer_page_type: String, referrer_zap_id: String,
         viewing_profile_name: String, viewing_profile_id: String,
-        viewing_profile_follow_state: String, my_profile_follow_state: String, isFollow: Boolean
+        viewing_profile_follow_state: String, my_profile_follow_state: String, isFollow: Boolean,
+        widget_type : String? = null, widget_position : Int? = null, widget_feed_rank : Int? = null
     ) {
 
         addPropertyValues("page_type", page_type)
@@ -485,6 +499,15 @@ class ZapEventTrackerHelper(context: Context?) {
         addPropertyValues("viewing_profile_id", viewing_profile_id)
         addPropertyValues("viewing_profile_follow_state", viewing_profile_follow_state)
         addPropertyValues("my_profile_follow_state", my_profile_follow_state)
+        widget_type?.let {
+            addPropertyValues("widget_type",it)
+        }
+        widget_position?.let {
+            addPropertyValues("widget_position",(it +1).toString())
+        }
+        widget_feed_rank?.let {
+            addPropertyValues("widget_feed_rank", (it+ 1).toString())
+        }
 
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(
@@ -544,8 +567,9 @@ class ZapEventTrackerHelper(context: Context?) {
     fun trackClickFollowAction(
         page_type: String, referrer_page_type: String, referrer_zap_id: String,
         viewing_profile_name: String, viewing_profile_id: String,
-        viewing_profile_follow_state: String, my_profile_follow_state: String, isConfirm: Boolean
-    ) {
+        viewing_profile_follow_state: String, my_profile_follow_state: String, isConfirm: Boolean,
+        analytics: JsonObject?
+        ) {
 
         addPropertyValues("page_type", page_type)
         addPropertyValues("referrer_page_type", referrer_page_type)
@@ -554,6 +578,10 @@ class ZapEventTrackerHelper(context: Context?) {
         addPropertyValues("viewing_profile_id", viewing_profile_id)
         addPropertyValues("viewing_profile_follow_state", viewing_profile_follow_state)
         addPropertyValues("my_profile_follow_state", my_profile_follow_state)
+
+        analytics?.let {
+            addAnalyticsProperties(it)
+        }
 
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(

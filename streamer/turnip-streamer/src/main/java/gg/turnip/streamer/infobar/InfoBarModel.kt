@@ -11,8 +11,6 @@ import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.ApiClient
 import gg.turnip.streamer.network.remote.ResponseHandler
-import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Prefs
 import okhttp3.ResponseBody
 import java.io.File
 import java.io.FileOutputStream

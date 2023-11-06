@@ -66,6 +66,7 @@ import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Constants.FEATURE_ROOMS
 import gg.turnip.auth.util.Constants.FEATURE_STREAMER
 import gg.turnip.auth.util.Constants.FEATURE_ZAPS
+import gg.turnip.auth.util.Prefs
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.auth.util.UserUtil.ContactListSharingPreference
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
@@ -391,7 +392,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                 val meData = it.data.getContentIfNotHandled()
                 meData?.let {
                     hideShowLoader(false)
-                    saveMeResponse(meData)
+                    //saveMeResponse(meData)
                     showEnterPhoneNumberScreenIfRequired(
                         meData.data.phoneNumberRequired,
                         meData.data.profilePicUrl,

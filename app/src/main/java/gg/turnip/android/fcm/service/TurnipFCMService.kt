@@ -36,13 +36,13 @@ import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.util.Constants
 import gg.turnip.android.util.Constants.INITIATED_AT
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.data.InAppAction
 import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.utils.Constants.ACTION
 import gg.turnip.streamer.utils.Constants.DESCRIPTION
 import gg.turnip.streamer.utils.Constants.MESSAGE_ID
 import gg.turnip.streamer.utils.Constants.TITLE
-import gg.turnip.streamer.utils.Prefs
 import kotlinx.coroutines.*
 import java.io.ByteArrayOutputStream
 import java.io.File

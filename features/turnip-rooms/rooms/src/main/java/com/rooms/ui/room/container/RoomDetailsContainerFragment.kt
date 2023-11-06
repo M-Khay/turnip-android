@@ -68,6 +68,7 @@ import com.turnipstyle.util.RandomUtils.isLandscapeMode
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.Prefs
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
 import gg.turnip.realtime.EventType
@@ -77,7 +78,6 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.ui.overlay.expanded.panel.donationOverlay.DonationEntity
 import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.Prefs
 import gg.turnip.streamer.utils.RandomUtils.getScreenHeight
 import gg.turnip.streamer.utils.RandomUtils.getScreenWidth
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers

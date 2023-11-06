@@ -108,6 +108,7 @@ class UserOnBoardingActivity : BaseLoginActivity() {
     private fun goToHome() {
         val newIntent = HomeActivity.getIntent(this)
         newIntent.data = intent.data
+        newIntent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
         startActivity(newIntent)
         finish()
     }

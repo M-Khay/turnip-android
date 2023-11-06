@@ -5,26 +5,20 @@ import android.os.Build
 import com.example.remote_configs.impl.TurnipRemoteConfigsApi
 import com.example.turnip_media_creator.BuildConfig
 
-import com.example.turnip_media_creator.network.data.ImageSearchResponse
 import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.turnipstyle.util.RandomUtils.getDeviceLocale
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Constants
+import gg.turnip.auth.util.Prefs
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.streamer.utils.Prefs
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.ResponseBody
 import okhttp3.logging.HttpLoggingInterceptor
-import retrofit2.Call
-import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
-import retrofit2.http.GET
-import retrofit2.http.Streaming
-import retrofit2.http.Url
 import java.util.concurrent.TimeUnit
 
 class ApiClient(val context: Context) {

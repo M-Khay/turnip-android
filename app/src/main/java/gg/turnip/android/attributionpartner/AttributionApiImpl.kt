@@ -15,10 +15,10 @@ import gg.turnip.analytics.Property
 import gg.turnip.android.AppApi
 import gg.turnip.android.ui.home.HomeActivityAdapter
 import gg.turnip.android.util.Constants
+import gg.turnip.auth.util.Prefs
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.platform.App
 import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.Prefs
 import io.branch.referral.Branch
 
 

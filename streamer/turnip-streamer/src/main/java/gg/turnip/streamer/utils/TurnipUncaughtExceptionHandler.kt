@@ -2,15 +2,12 @@ package gg.turnip.streamer.utils
 
 import android.app.*
 
-import android.content.Context
-import android.os.Process.killProcess
-import android.os.Process.myPid
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.auth.util.Prefs
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.service.StreamService
 import gg.turnip.streamer.utils.Constants.Analytics.STREAM_EXCEPTION_CAUGHT
-import kotlin.system.exitProcess
 
 
 class TurnipUncaughtExceptionHandler(val application: Application, val service: StreamService) :

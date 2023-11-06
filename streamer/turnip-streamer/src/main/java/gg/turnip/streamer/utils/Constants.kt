@@ -2,6 +2,7 @@ package gg.turnip.streamer.utils
 
 import android.os.Build
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.auth.util.Prefs
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 
@@ -174,7 +175,7 @@ object Constants {
 
     const val ACTION = "action"
     const val TITLE = "title"
-    const val DESCRIPTION = "title"
+    const val DESCRIPTION = "descs"
     const val MESSAGE_ID = "message_id"
     const val DEEPLINK = "deeplink"
     const val LOGOUT = "Logout"

@@ -13,6 +13,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.ValueEventListener
+import gg.turnip.auth.util.Prefs
 import gg.turnip.chat.ui.R
 import gg.turnip.chat.ui.data.DownloadState
 import gg.turnip.chat.ui.data.RoomChatMessage
@@ -24,7 +25,6 @@ import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.MessageStatus
 import gg.turnip.realtime.firebaseDatabase.data.VideoChatMessageData
 import gg.turnip.streamer.utils.Constants
-import gg.turnip.streamer.utils.Prefs
 
 class MyVideoFileMessageView @JvmOverloads constructor(
     context: Context,

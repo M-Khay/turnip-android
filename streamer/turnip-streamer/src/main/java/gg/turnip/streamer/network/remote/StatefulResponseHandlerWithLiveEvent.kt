@@ -15,7 +15,7 @@ import retrofit2.Response
 
 class StatefulResponseHandlerWithLiveEvent<out T >(private val taskStatefulResult : MutableLiveData<StatefulResult<LiveEvent<T>>>, private val task : suspend () -> Response<T>) {
 
-     suspend fun handleResponse(context: Context) {
+     suspend fun handleResponse(context: Context, hasCachedData: Boolean = false,cachedData: @UnsafeVariance T?=null) {
         taskStatefulResult.postValue(Loading(true))
          try {
              val response = task.invoke()
@@ -39,14 +39,14 @@ class StatefulResponseHandlerWithLiveEvent<out T >(private val taskStatefulResul
                              response.errorBody()?.string(),
                              object : TypeToken<ErrorResponse>() {}.type
                          )
-                         taskStatefulResult.postValue(Failed(null, errorResponse.toString(), false))
-
+                         setAppropriateFailedState(cachedData,null, errorResponse.toString(),false,hasCachedData)
                          Config.showToast(
                              errorResponse.errors[0].title + " - " + errorResponse.errors[0].detail,
                              context
                          )
                          Util.launchOnboarding(context)
                      } catch (e: Exception) {
+                         setAppropriateFailedState(cachedData,e, e.message,false,hasCachedData)
                          e.printStackTrace()
                      }
                  }
@@ -56,18 +56,17 @@ class StatefulResponseHandlerWithLiveEvent<out T >(private val taskStatefulResul
                              response.errorBody()?.string(),
                              object : TypeToken<ErrorResponse>() {}.type
                          )
-                         taskStatefulResult.postValue(Failed(null, errorResponse.toString(), false))
-
+                         setAppropriateFailedState(cachedData,null, errorResponse.toString(),false,hasCachedData)
                          Config.showToast(
                              errorResponse.errors[0].title + " - " + errorResponse.errors[0].detail,
                              context
                          )
                      } catch (e: Exception) {
                          e.printStackTrace()
-                         taskStatefulResult.postValue(Failed(e, null, false))
+                         setAppropriateFailedState(cachedData,e, e.message,false,hasCachedData)
                      }
                  }
-                 /* 500 -> {
+                 /*500 -> {
                         return null
                     }
                     404 -> {
@@ -75,36 +74,48 @@ class StatefulResponseHandlerWithLiveEvent<out T >(private val taskStatefulResul
                     }
                     502 -> {
                         return null
-                    }*/
+                 }*/
                  else -> {
                      try {
                          val errorResponse: ErrorResponse = Gson().fromJson(
                              response.errorBody()?.string(),
                              object : TypeToken<ErrorResponse>() {}.type
                          )
-                         taskStatefulResult.postValue(Failed(null, errorResponse.toString(), false))
+                         setAppropriateFailedState(cachedData,null, errorResponse.toString(),false,hasCachedData)
                          Config.showToast(
                              errorResponse.errors[0].title + " - " + errorResponse.errors[0].detail,
                              context
                          )
                      } catch (e: Exception) {
-                         taskStatefulResult.postValue(Failed(e, null, false))
+                         setAppropriateFailedState(cachedData,e, e.message.toString(),false,hasCachedData)
                          e.printStackTrace()
                      }
                  }
              }
          } catch (networkException: RetrofitInternetCheckInterceptor.NetworkException) {
-             // In case of any network failure, like no internet connection, Failed state result will posted back to the respective observer
-             taskStatefulResult.postValue(
-                 Failed(
-                     networkException,
-                     networkException.localizedMessage,
-                     false
-                 )
-             )
+             // In case of any network failure, like no internet connection,
+             // Failed state result will posted back to the respective observer
+             setAppropriateFailedState(cachedData,networkException, networkException.localizedMessage.toString(),false,hasCachedData)
+
+//             taskStatefulResult.postValue(
+//                 Failed(
+//                     networkException,
+//                     networkException.localizedMessage,
+//                     false
+//                 )
+//             )
          }
     }
 
+    private fun setAppropriateFailedState(cachedData:T?,exception:Exception?, message:String?, isLoading:Boolean, hasCachedData:Boolean){
+        if(hasCachedData){
+            cachedData?.let {
+                 taskStatefulResult.postValue(FailedWithCachedData(LiveEvent(it),null, message, isLoading))
+            }
+        }else{
+            taskStatefulResult.postValue(Failed(null, message, isLoading))
+        }
+    }
    suspend fun handleResponse(activity: FragmentActivity) {
         taskStatefulResult.postValue( Loading(true))
         val response = task.invoke()

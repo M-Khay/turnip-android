@@ -19,7 +19,6 @@ import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
-import io.branch.referral.Branch
 
 
 class SplashScreenActivity : AppCompatActivity() {
@@ -34,13 +33,20 @@ class SplashScreenActivity : AppCompatActivity() {
         setContentView(R.layout.activity_splash_screen)
 
         // After branch has retrieved its deeplink, we go to next activity.
-        TurnipPlatformApiImpl.getApp().getAPI(AttributionApi::class.java)?.getBranchDeepLink(
-            this,
-            branchDeepLinkListener,
-            intent
-        )
+//        TurnipPlatformApiImpl.getApp().getAPI(AttributionApi::class.java)?.getBranchDeepLink(
+//            this,
+//            branchDeepLinkListener,
+//            intent
+//        )
 
         wireObserver()
+
+        if(OnboardingUtils.getHasUserOnboarded()){
+            goToHome()
+        }else {
+            viewModel.getOnboardingVersionForUser(this)
+        }
+
     }
 
     private fun wireObserver() {
@@ -67,15 +73,15 @@ class SplashScreenActivity : AppCompatActivity() {
         }
     }
 
-    private val branchDeepLinkListener =
-        Branch.BranchReferralInitListener { _, _ ->
-            if(OnboardingUtils.getHasUserOnboarded()){
-                goToHome()
-            }else {
-                viewModel.getOnboardingVersionForUser(this)
-            }
-
-        }
+//    private val branchDeepLinkListener =
+//        Branch.BranchReferralInitListener { _, _ ->
+//            if(OnboardingUtils.getHasUserOnboarded()){
+//                goToHome()
+//            }else {
+//                viewModel.getOnboardingVersionForUser(this)
+//            }
+//
+//        }
 
 
     private fun goToHome() {

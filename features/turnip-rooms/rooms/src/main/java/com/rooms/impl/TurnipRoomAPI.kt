@@ -10,4 +10,6 @@ interface TurnipRoomAPI {
     fun getFirebaseDynamicLickSuccessListener(): OnSuccessListener<PendingDynamicLinkData>
     fun getBranchDynamicLickSuccessListener(): (Boolean, String)->Unit
     fun onLoginStateChanged()
+    fun onUserLogout()
+
 }

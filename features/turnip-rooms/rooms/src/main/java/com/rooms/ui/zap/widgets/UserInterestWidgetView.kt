@@ -49,18 +49,18 @@ class UserInterestWidgetView @JvmOverloads constructor(
     }
 
     private fun drawView(
-        userInterestsFeedObject: UserInterestFeedObject,
+        userInterestsFeedObject: UserInterestFeedObject?,
         viewPositionInList: Int?
     ) {
-        Log.d(TAG, "userInterestsFeedObject : ${userInterestsFeedObject.data.topics}")
-        setHeaderText(userInterestsFeedObject.type)
+//        Log.d(TAG, "userInterestsFeedObject : ${userInterestsFeedObject.data.topics}")
+        setHeaderText(userInterestsFeedObject?.type?:"")
         this.viewPositionInList = viewPositionInList
         gridLayoutManager = GridLayoutManager(context, MAX_SPAN_SIZE)
         userInterestRV.layoutManager = gridLayoutManager
         val sortedInterestList =
             getSortedInterestList(
-                userInterestsFeedObject.data.topics.toMutableList(),
-                userInterestsFeedObject.type
+                userInterestsFeedObject?.data?.topics?.toMutableList()?: emptyList<UserInterestObject>().toMutableList(),
+                userInterestsFeedObject?.type?:""
             )
         val maxVisibleItemCount = Math.min(sortedInterestList.size, MAX_VISIBLE_INTEREST_ITEM_COUNT)
         allUserInterestGridListAdapter =
@@ -74,7 +74,7 @@ class UserInterestWidgetView @JvmOverloads constructor(
         userInterestRV.adapter = allUserInterestGridListAdapter
         userInterestSeeAll.visibility = View.VISIBLE
 
-        if (userInterestsFeedObject.hasCompletedSelectingInterest) {
+        if (userInterestsFeedObject?.hasCompletedSelectingInterest == true) {
             tapToExplore.visibility = View.VISIBLE
             userInterestSeeAll.visibility = View.GONE
         }

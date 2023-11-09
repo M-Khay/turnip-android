@@ -1143,14 +1143,14 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             }
         }
     }
-    private val recommendLessClickListener = object : OnItemClickListener<ZapDetails> {
-        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+    private val recommendLessClickListener = object : OnItemClickListener<ZapFeedChainItem> {
+        override fun onItemClick(view: View?, position: Int, data: ZapFeedChainItem) {
             homeZapSharedViewModel.removeRecommendedZap(data)
         }
     }
 
-    private val undoRecommendLessClickListener = object : OnItemClickListener<ZapDetails> {
-        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+    private val undoRecommendLessClickListener = object : OnItemClickListener<ZapFeedChainItem> {
+        override fun onItemClick(view: View?, position: Int, data: ZapFeedChainItem) {
             homeZapSharedViewModel.undoRemovingRecommendedZap(data)
 
         }

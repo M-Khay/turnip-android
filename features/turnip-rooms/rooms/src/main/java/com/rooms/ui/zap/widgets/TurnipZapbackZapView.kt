@@ -56,7 +56,6 @@ import kotlinx.android.synthetic.main.fragment_overlap.view.subtext_container
 import kotlinx.android.synthetic.main.fragment_overlap.view.userImage
 import kotlinx.android.synthetic.main.fragment_overlap.view.zapBackCount
 import kotlinx.android.synthetic.main.fragment_overlap.view.zap_options
-import kotlinx.android.synthetic.main.fragment_overlap.view.zap_recommend_less
 import kotlinx.android.synthetic.main.recommend_less_zap_view.view.*
 import kotlinx.android.synthetic.main.turnip_zap_back_view.view.*
 import kotlinx.android.synthetic.main.turnip_zap_back_view.view.rvZapEmojiReactionList
@@ -78,9 +77,9 @@ class TurnipZapbackZapView @JvmOverloads constructor(
         null
     private var deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>? =
         null
-    private var recommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>? =
+    private var recommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapFeedChainItem>? =
         null
-    private var undoRecommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>? =
+    private var undoRecommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapFeedChainItem>? =
         null
 
 
@@ -117,7 +116,7 @@ class TurnipZapbackZapView @JvmOverloads constructor(
         return binding.root
     }
 
-    override fun drawZap(zapDetails: List<ZapDetails>, zapHeader: ChainHeader?) {
+    override fun drawZap(feedItem: ZapFeedChainItem) {
         try {
 //            val imglyPhotoMetadata = zapBackDetails.metadata
 //            if (imglyPhotoMetadata?.photoEditModel.isNullOrEmpty().not()) {
@@ -130,15 +129,16 @@ class TurnipZapbackZapView @JvmOverloads constructor(
         } catch (exception: Exception) {
             // do nothing. Won't show tags
         }
-        this.zapBackDetails = zapDetails
+        this.zapBackDetails = feedItem.zaps
+        val zapDetails = this.zapBackDetails!!
         keyZapIndex = zapDetails.indexOfFirst { it.keyZap == true }.coerceAtLeast(0)
-        showUndoRemovingRecommendZapView(zapDetails[keyZapIndex])
+        showUndoRemovingRecommendZapView(feedItem)
         setZapBackViewContinerDimension(zapDetails)
         drawZapBackCarouselView(zapDetails)
 
-        if (zapHeader != null && zapHeader.text?.isNotEmpty() == true) {
+        if (feedItem.chainHeader != null && feedItem.chainHeader.text?.isNotEmpty() == true) {
             binding.headerTitleView.visibility = View.VISIBLE
-            binding.headerTitleView.findViewById<TextView>(R.id.text_desc).text = zapHeader.text
+            binding.headerTitleView.findViewById<TextView>(R.id.text_desc).text = feedItem.chainHeader.text
         } else {
             binding.headerTitleView.visibility = View.GONE
         }
@@ -207,7 +207,6 @@ class TurnipZapbackZapView @JvmOverloads constructor(
                 viewZappingThisClickListener,
                 deleteZapClickListener,
                 recommendLessClickListener,
-                undoRecommendLessClickListener,
                 onTagClickListener,
                 onLinkClickListener,
                 currentItem = keyZapIndex,
@@ -325,8 +324,8 @@ class TurnipZapbackZapView @JvmOverloads constructor(
         viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
-        recommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
-        undoRecommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
+        recommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapFeedChainItem>?,
+        undoRecommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapFeedChainItem>?,
     ) {
         this.viewZapBackClickListener = viewZapBackClickListener
         this.viewProfileClickListener = viewProfileClickListener
@@ -526,9 +525,8 @@ class TurnipZapbackZapView @JvmOverloads constructor(
     }
 
 
-    fun showUndoRemovingRecommendZapView( zapDetails: ZapDetails) {
-
-            if (zapDetails.showUndoRemovingRecommendedZapView)  {
+    fun showUndoRemovingRecommendZapView(zapDetails: ZapFeedChainItem) {
+            if (zapDetails.showUndoRemovingRecommendedZapView == true)  {
                 binding.recommendLessZapContainer.visibility =View.VISIBLE
                 binding.postZapBack.visibility = View.GONE
             } else {
@@ -544,8 +542,7 @@ class TurnipZapbackZapView @JvmOverloads constructor(
         val viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         val viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         val deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
-        val recommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
-        val undoRecommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
+        val recommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapFeedChainItem>?,
         val onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>?,
         val onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>?,
         val currentItem: Int,
@@ -605,11 +602,11 @@ class TurnipZapbackZapView @JvmOverloads constructor(
                 else {
                     layout.zap_options.visibility = View.GONE
                 }
-                if (zapBackDetails.basis == BaseZapDetails.ZapBasis.RECOMMENDED.value) {
-                    layout.zap_recommend_less.visibility = View.VISIBLE
-                } else {
-                    layout.zap_recommend_less.visibility = View.GONE
-                }
+//                if (zapBackDetails.basis == BaseZapDetails.ZapBasis.RECOMMENDED.value) {
+//                    layout.zap_recommend_less.visibility = View.VISIBLE
+//                } else {
+//                    layout.zap_recommend_less.visibility = View.GONE
+//                }
 
                 if (zapBackDetails.zapBackCount!! > 0) {
                     layout.zapBackCount.visibility = View.VISIBLE
@@ -779,10 +776,10 @@ class TurnipZapbackZapView @JvmOverloads constructor(
         layout.zapBackCount.setOnClickListener {
             viewZappingThisClickListener?.onItemClick(it, viewPager.currentItem, zapBackDetails)
         }
-        layout.zap_recommend_less.setOnClickListener{
-                zapBackDetails.currentPosition = viewPager.currentItem
-                recommendLessClickListener?.onItemClick(it, viewPager.currentItem, zapBackDetails)
-        }
+//        layout.zap_recommend_less.setOnClickListener{
+//                zapBackDetails.currentPosition = viewPager.currentItem
+//                recommendLessClickListener?.onItemClick(it, viewPager.currentItem, zapBackDetails)
+//        }
 //            layout.recommendLessZapContainer.undoRecommendLessButton.setOnClickListener {
 //                undoRecommendLessClickListener?.onItemClick(
 //                    it,

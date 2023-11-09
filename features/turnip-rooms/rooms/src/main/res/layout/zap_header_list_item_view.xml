@@ -6,19 +6,14 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:id="@+id/turnipZapView"
-        bind:zapDetails="@{zapDetails}"
-        bind:zapHeader="@{zapHeader}"/>
+        bind:feedItem="@{feedItem}"/>
 
 
     <data>
-        <import type="java.util.List"/>
 
         <variable
-            name="zapDetails"
-            type="List&lt;com.rooms.network.data.zap.ZapDetails>" />
-        <variable
-            name="zapHeader"
-            type="com.rooms.network.data.zap.data.ChainHeader" />
+            name="feedItem"
+            type="com.rooms.network.data.zap.ZapFeedChainItem" />
     </data>
 
 </layout>

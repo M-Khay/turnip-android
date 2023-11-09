@@ -57,13 +57,13 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
     private val _zapReactionResponse: MutableLiveData<StatefulResult<ZapReactionResponse>> =
         MutableLiveData()
     val zapReactionResponse: LiveData<StatefulResult<ZapReactionResponse>> get() = _zapReactionResponse
-    private val _removeRecommendZap: MutableLiveData<ZapDetails> =
+    private val _removeRecommendZap: MutableLiveData<ZapFeedChainItem> =
         MutableLiveData()
-    val removeRecommendZap: LiveData<ZapDetails> get() = _removeRecommendZap
+    val removeRecommendZap: LiveData<ZapFeedChainItem> get() = _removeRecommendZap
 
-    private val _updateRecommendZap: MutableLiveData<ZapDetails> =
+    private val _updateRecommendZap: MutableLiveData<ZapFeedChainItem> =
         MutableLiveData()
-    val updateRecommendZap: LiveData<ZapDetails> get() = _updateRecommendZap
+    val updateRecommendZap: LiveData<ZapFeedChainItem> get() = _updateRecommendZap
 
     private val _unUsedResponse: MutableLiveData<StatefulResult<ResponseBody>> =
         MutableLiveData()
@@ -331,7 +331,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
 
     private val mutex = Mutex()
     var removeRecommendedZap: Job? = null
-    fun removeRecommendedZap(data: ZapDetails) {
+    fun removeRecommendedZap(data: ZapFeedChainItem) {
         data.showUndoRemovingRecommendedZapView = true
         _updateRecommendZap.postValue(data)
         scope.launch {
@@ -340,7 +340,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
                     delay(3000)
                     _removeRecommendZap.postValue(data)
                     StatefulResponseHandler(_unUsedResponse) {
-                        repository.removeRecommendedZap(data.profileId)
+                        repository.removeRecommendedZapChainId(data.chainId)
                     }.handleResponse(
                         context
                     )
@@ -349,7 +349,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
         }
     }
 
-    fun undoRemovingRecommendedZap(data: ZapDetails) {
+    fun undoRemovingRecommendedZap(data: ZapFeedChainItem) {
         removeRecommendedZap?.cancel()
         data.showUndoRemovingRecommendedZapView = false
         _updateRecommendZap.postValue(data)

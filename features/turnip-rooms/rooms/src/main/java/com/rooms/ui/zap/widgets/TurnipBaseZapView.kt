@@ -7,6 +7,7 @@ import android.view.View
 import androidx.annotation.ColorInt
 import androidx.databinding.BindingAdapter
 import com.rooms.network.data.zap.ZapDetails
+import com.rooms.network.data.zap.ZapFeedChainItem
 import com.rooms.network.data.zap.data.ChainHeader
 import kotlinx.android.synthetic.main.turnip_parent_zap_view.view.*
 
@@ -16,14 +17,14 @@ abstract class TurnipBaseZapView(context: Context,
                                  defStyle: Int
 ) : TurnipBaseFeedView(context, attrs, defStyle) {
 
-    abstract fun drawZap(zapDetails: List<ZapDetails>, zapHeader : ChainHeader?)
+    abstract fun drawZap(feedItem: ZapFeedChainItem)
 
 
     companion object {
         @JvmStatic
-        @BindingAdapter(value =["bind:zapDetails", "bind:zapHeader"])
-        fun draw(turnipBaseZapView: TurnipBaseZapView, zapDetails: List<ZapDetails>, zapHeader: ChainHeader?) {
-            turnipBaseZapView.drawZap(zapDetails, zapHeader)
+        @BindingAdapter(value =["bind:feedItem"])
+        fun draw(turnipBaseZapView: TurnipBaseZapView, feedItem: ZapFeedChainItem) {
+            turnipBaseZapView.drawZap(feedItem)
         }
 
         const val ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT = 40f

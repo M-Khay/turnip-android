@@ -43,7 +43,7 @@ class TurnipParentZapViewHolder(
         clickableViewMap[ZapViewClickableIdentifiers.UNDO_RECOMMEND_LESS.name] =
             rootView.recommendLessZapContainer.rootView.undoRecommendLessButton
         clickableViewMap[ZapViewClickableIdentifiers.RECOMMEND_LESS.name] =
-            rootView.zap_recommend_less
+            rootView.findViewById(R.id.hide_button)
         emojiReactionListView = rootView.rvZapEmojiReactionList
     }
 
@@ -53,8 +53,8 @@ class TurnipParentZapViewHolder(
 
         (data as? ZapFeedChainItem)?.let {
             positionInView = position
-            binding.setVariable(BR.zapDetails, it.zaps)
-            binding.setVariable(BR.zapHeader, data.chainHeader)
+            binding.setVariable(BR.feedItem, it)
+            rootView.tvZapRecommendLessSubTitle.text = data.chainHeader?.undoText
         }
     }
 
@@ -122,8 +122,8 @@ class TurnipParentZapViewHolder(
         )
     }
 
-    override fun showUndoRemovingRecommendedZapView(zapDetails: List<ZapDetails>) {
-        rootView.showUndoRemovingRecommendZapView(zapDetails[0])
+    override fun showUndoRemovingRecommendedZapView(zapDetails: ZapFeedChainItem) {
+        rootView.showUndoRemovingRecommendZapView(zapDetails)
         rootView.findViewById<View>(R.id.recommendLessZapContainer)?.setOnClickListener {
             //do nothing on background click
         }

@@ -21,6 +21,7 @@ import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
 import kotlinx.android.synthetic.main.recommend_less_zap_view.view.*
+import kotlinx.android.synthetic.main.turnip_parent_zap_view.view.recommendLessZapContainer
 import kotlinx.android.synthetic.main.turnip_zap_back_view.view.*
 
 
@@ -43,7 +44,11 @@ class TurnipZapBackViewHolder(
     init {
         clickableViewMap[ZapViewClickableIdentifiers.PostZapBack.name] = rootView.postZapBack
         clickableViewMap[ZapViewClickableIdentifiers.ViewZapBack.name] = rootView.zapBackViewPager
-        clickableViewMap[ZapViewClickableIdentifiers.UNDO_RECOMMEND_LESS.name] = rootView.recommendLessZapContainer.rootView.undoRecommendLessButton
+
+        clickableViewMap[ZapViewClickableIdentifiers.UNDO_RECOMMEND_LESS.name] =
+            rootView.recommendLessZapContainer.rootView.undoRecommendLessButton
+        clickableViewMap[ZapViewClickableIdentifiers.RECOMMEND_LESS.name] =
+            rootView.findViewById(R.id.hide_button)
         emojiReactionListView = rootView.rvZapEmojiReactionList
 
 //        clickableViewMap[ZapViewClickableIdentifiers.ViewOriginal.name] =
@@ -59,8 +64,8 @@ class TurnipZapBackViewHolder(
 
     override fun bind(data: BaseFeedObject, position: Int) {
         if (data is ZapFeedChainItem) {
-            binding.setVariable(BR.zapDetails, data.zaps)
-            binding.setVariable(BR.zapHeader, data.chainHeader)
+            binding.setVariable(BR.feedItem, data)
+            rootView.tvZapRecommendLessSubTitle.text = data.chainHeader?.undoText
             this.zapBackDetails = data.zaps
             this.chainId = data.chainId
             positionInView = position
@@ -224,8 +229,8 @@ class TurnipZapBackViewHolder(
         viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
-        recommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
-        undoRecommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
+        recommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapFeedChainItem>?,
+        undoRecommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapFeedChainItem>?,
         onZapPageChangeListener: OnZapScrollListener<ZapDetails>?
     ) {
         rootView.setZapBackClickListenerOnViewPager(
@@ -257,9 +262,8 @@ class TurnipZapBackViewHolder(
         )
     }
 
-    override fun showUndoRemovingRecommendedZapView(zapDetails: List<ZapDetails>) {
-        this.zapBackDetails = zapDetails
-        rootView.showUndoRemovingRecommendZapView(zapDetails[lastSelectedItem])
+    override fun showUndoRemovingRecommendedZapView(zapDetails: ZapFeedChainItem) {
+        rootView.showUndoRemovingRecommendZapView(zapDetails)
         rootView.findViewById<View>(R.id.recommendLessZapContainer)?.setOnClickListener {
             //do nothing on background click
         }

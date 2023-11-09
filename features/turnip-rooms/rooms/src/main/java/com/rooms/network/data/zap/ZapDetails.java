@@ -26,7 +26,6 @@ public class ZapDetails extends BaseZapDetails {
     @Nullable public ZapDetails parentZapDetails;
     @Nullable public List<TaggedProfile> taggedProfiles;
 
-    public Boolean showUndoRemovingRecommendedZapView = false;
     public int currentPosition = 0;
 
     @Nullable public Boolean keyZap;

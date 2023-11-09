@@ -392,7 +392,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                 val meData = it.data.getContentIfNotHandled()
                 meData?.let {
                     hideShowLoader(false)
-                    //saveMeResponse(meData)
+                    saveMeResponse(meData)
                     showEnterPhoneNumberScreenIfRequired(
                         meData.data.phoneNumberRequired,
                         meData.data.profilePicUrl,

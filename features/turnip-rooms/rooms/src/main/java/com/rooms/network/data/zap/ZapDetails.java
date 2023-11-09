@@ -5,6 +5,8 @@ import androidx.annotation.Nullable;
 
 import com.example.turnip_media_creator.network.data.TaggedProfile;
 
+import org.json.JSONObject;
+
 import java.util.List;
 
 @Keep

@@ -54,6 +54,7 @@ class TurnipParentZapViewHolder(
         (data as? ZapFeedChainItem)?.let {
             positionInView = position
             binding.setVariable(BR.zapDetails, it.zaps)
+            binding.setVariable(BR.zapHeader, data.chainHeader)
         }
     }
 

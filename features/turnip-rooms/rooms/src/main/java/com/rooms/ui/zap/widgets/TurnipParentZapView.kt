@@ -10,6 +10,7 @@ import android.os.Build
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.TextView
 import androidx.databinding.DataBindingUtil
 import com.bumptech.glide.Glide
 import com.bumptech.glide.Priority
@@ -28,6 +29,7 @@ import com.google.gson.Gson
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.BaseZapDetails.ZapBasis
+import com.rooms.network.data.zap.data.ChainHeader
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.ZapContentType
@@ -89,7 +91,7 @@ class TurnipParentZapView @JvmOverloads constructor(
     }
 
 
-    override fun drawZap(zapDetails: List<ZapDetails>) {
+    override fun drawZap(zapDetails: List<ZapDetails>, zapHeader: ChainHeader?) {
         if (zapDetails.isEmpty()) {
             return
         }
@@ -101,12 +103,12 @@ class TurnipParentZapView @JvmOverloads constructor(
             .into(binding.userImage)
 
         binding.zapHeader.zapHeaderbackgroundGradientDrawable(
-            parseColorNonEmpty(zapDetails[0].dominantDarkColor),
-            parseColorNonEmpty(zapDetails[0].baseGradientColor)
+            parseColorNonEmpty(parentZapDetails.dominantDarkColor),
+            parseColorNonEmpty(parentZapDetails.baseGradientColor)
         )
         binding.zapContainer.zapContainerbackgroundGradientDrawable(
-            parseColorNonEmpty(zapDetails[0].dominantColor),
-            parseColorNonEmpty(zapDetails[0].baseGradientColor)
+            parseColorNonEmpty(parentZapDetails.dominantColor),
+            parseColorNonEmpty(parentZapDetails.baseGradientColor)
         )
         drawOriginalZap(parentZapDetails)
         wireListeners()
@@ -114,12 +116,18 @@ class TurnipParentZapView @JvmOverloads constructor(
         binding.zapContainer.addView(binding.imageOriginalZap)
         binding.zapContainer.addView(binding.privateZapView)
 
-        if (zapDetails[0].subText.isNullOrEmpty().not()) {
+        if (parentZapDetails.subText.isNullOrEmpty().not()) {
             binding.subtextContainer.visibility = VISIBLE
-            binding.subText.text = zapDetails[0].subText
+            binding.subText.text = parentZapDetails.subText
         } else {
             binding.subtextContainer.visibility = GONE
             binding.subText.text = null
+        }
+        if (zapHeader != null && zapHeader.text?.isNotEmpty() == true) {
+            binding.headerTitleView.visibility = View.VISIBLE
+            binding.headerTitleView.findViewById<TextView>(R.id.text_desc).text = zapHeader.text
+        } else {
+            binding.headerTitleView.visibility = View.GONE
         }
 
         try {

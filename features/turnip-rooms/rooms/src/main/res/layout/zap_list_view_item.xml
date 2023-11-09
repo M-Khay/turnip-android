@@ -8,13 +8,18 @@
         android:id="@+id/turnipZapView"
         android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
-        bind:zapDetails="@{zapDetails}"/>
+        bind:zapDetails="@{zapDetails}"
+        bind:zapHeader="@{zapHeader}"/>
 
     <data>
         <import type="java.util.List"/>
         <variable
             name="zapDetails"
             type="List&lt;com.rooms.network.data.zap.ZapDetails>" />
+
+        <variable
+            name="zapHeader"
+            type="com.rooms.network.data.zap.data.ChainHeader" />
     </data>
 
 </layout>

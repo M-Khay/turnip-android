@@ -60,6 +60,7 @@ class TurnipZapBackViewHolder(
     override fun bind(data: BaseFeedObject, position: Int) {
         if (data is ZapFeedChainItem) {
             binding.setVariable(BR.zapDetails, data.zaps)
+            binding.setVariable(BR.zapHeader, data.chainHeader)
             this.zapBackDetails = data.zaps
             this.chainId = data.chainId
             positionInView = position

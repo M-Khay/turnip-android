@@ -13,6 +13,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.ImageView
+import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.core.view.children
 import androidx.databinding.DataBindingUtil
@@ -32,6 +33,7 @@ import com.google.android.exoplayer2.ui.PlayerView
 import com.google.gson.Gson
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.data.ChainHeader
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.views.carousel.CoverFlow
 import com.rooms.ui.zap.ZapEventTrackerHelper
@@ -115,7 +117,7 @@ class TurnipZapbackZapView @JvmOverloads constructor(
         return binding.root
     }
 
-    override fun drawZap(zapDetails: List<ZapDetails>) {
+    override fun drawZap(zapDetails: List<ZapDetails>, zapHeader: ChainHeader?) {
         try {
 //            val imglyPhotoMetadata = zapBackDetails.metadata
 //            if (imglyPhotoMetadata?.photoEditModel.isNullOrEmpty().not()) {
@@ -133,6 +135,13 @@ class TurnipZapbackZapView @JvmOverloads constructor(
         showUndoRemovingRecommendZapView(zapDetails[keyZapIndex])
         setZapBackViewContinerDimension(zapDetails)
         drawZapBackCarouselView(zapDetails)
+
+        if (zapHeader != null && zapHeader.text?.isNotEmpty() == true) {
+            binding.headerTitleView.visibility = View.VISIBLE
+            binding.headerTitleView.findViewById<TextView>(R.id.text_desc).text = zapHeader.text
+        } else {
+            binding.headerTitleView.visibility = View.GONE
+        }
     }
 
 
@@ -518,6 +527,7 @@ class TurnipZapbackZapView @JvmOverloads constructor(
 
 
     fun showUndoRemovingRecommendZapView( zapDetails: ZapDetails) {
+
             if (zapDetails.showUndoRemovingRecommendedZapView)  {
                 binding.recommendLessZapContainer.visibility =View.VISIBLE
                 binding.postZapBack.visibility = View.GONE

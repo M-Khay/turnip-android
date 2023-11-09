@@ -8,6 +8,10 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/twenty_four_dp">
 
+        <include layout="@layout/zap_dismissible_header_view"
+            android:id="@+id/header_title_view"/>
+
+
         <androidx.viewpager.widget.ViewPager
             android:id="@+id/zapBackViewPager"
             android:layout_width="match_parent"
@@ -16,7 +20,7 @@
             android:layout_marginTop="@dimen/four_dp"
             app:layout_constraintDimensionRatio="4:5"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/header_title_view"
             tools:ignore="SpeakableTextPresentCheck" />
 
         <com.airbnb.lottie.LottieAnimationView
@@ -26,7 +30,7 @@
             android:elevation="10dp"
             android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintTop_toTopOf="@id/zapBackViewPager"
             app:lottie_autoPlay="true"
             app:lottie_loop="false" />
 

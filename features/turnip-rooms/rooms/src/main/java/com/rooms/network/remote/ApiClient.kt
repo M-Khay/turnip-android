@@ -194,8 +194,8 @@ class ApiClient(context: Context) {
     suspend fun removeRecommendedZap(zapId: String) =
         apiService.removeRecommendedZap(zapId)
 
-    suspend fun removeRecommendedZapChainId(chainId: String) =
-        apiService.removeRecommendedZapChain(chainId)
+    suspend fun removeRecommendedZapChainId(request: RecommendLessRequest) =
+        apiService.removeRecommendedZapChain(RecommendLessRequestBody(request))
 
     suspend fun getClubDetails(clubId: String) = apiService.getClubDetails(clubId)
 

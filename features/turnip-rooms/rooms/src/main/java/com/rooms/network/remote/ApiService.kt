@@ -477,10 +477,9 @@ interface ApiService {
         @Query("block") block: Boolean= true,
     ): Response<ResponseBody>
 
-    @GET(ApiConstant.REMOVE_RECOMMEND_ZAP_CHAIN)
+    @POST(ApiConstant.REMOVE_RECOMMEND_ZAP_CHAIN)
     suspend fun removeRecommendedZapChain(
-        @Path("chainId") chainId: String,
-        @Query("block") block: Boolean= true,
+        @Body request: RecommendLessRequestBody
     ): Response<ResponseBody>
 
     @POST(ApiConstant.UPDATE_CLUB_NOTIFICATION)

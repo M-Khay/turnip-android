@@ -340,7 +340,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
                     delay(3000)
                     _removeRecommendZap.postValue(data)
                     StatefulResponseHandler(_unUsedResponse) {
-                        repository.removeRecommendedZapChainId(data.chainId)
+                        repository.removeRecommendedZapChainId(RecommendLessRequest(data.chainId))
                     }.handleResponse(
                         context
                     )

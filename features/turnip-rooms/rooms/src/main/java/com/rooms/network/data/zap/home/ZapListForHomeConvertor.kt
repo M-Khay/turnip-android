@@ -9,13 +9,16 @@ import com.rooms.network.remote.data.MeData
 
 class ZapListForHomeConvertor {
     @TypeConverter
-    fun toZapListForHomeObject(value: String): ZapListForHomeBody {
+    fun toZapListForHomeObject(value: String?): ZapListForHomeBody? {
+        if(value?.contains("null") == true || value.isNullOrEmpty() ){
+            return ZapListForHomeBody(null,null,null)
+        }
         val type = object : TypeToken<ZapListForHomeBody>() {}.type
-        return Gson().fromJson(value, type)
+        return Gson().fromJson<ZapListForHomeBody>(value, type)
     }
 
     @TypeConverter
-    fun toZapListForHomeJson(value: ZapListForHomeBody): String {
+    fun toZapListForHomeJson(value: ZapListForHomeBody?): String {
         val type = object : TypeToken<ZapListForHomeBody>() {}.type
         return Gson().toJson(value, type)
     }

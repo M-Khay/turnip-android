@@ -9,7 +9,7 @@ import com.rooms.network.data.zap.ZapListForExplore
 @Dao
 interface ZapListFroExploreResponseDao {
     @Query("Select * FROM explore_zap_list_table")
-    suspend fun getZapListForExplore(): List<ZapListForExplore>?
+    suspend fun getZapListForExplore(): List<ZapListForExplore?>?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveZapListForExplore(zapListForHome: ZapListForExplore)

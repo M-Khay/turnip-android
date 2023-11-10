@@ -47,9 +47,6 @@ import kotlinx.coroutines.launch
 import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.network.remote.NullOrEmptyConverterFactory
 import gg.turnip.streamer.network.remote.RetrofitInternetCheckInterceptor
-import gg.turnip.streamer.utils.Config
-import gg.turnip.streamer.utils.Log.Companion
-import gg.turnip.streamer.utils.StreamerRemoteConfig
 import okhttp3.*
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Call
@@ -182,27 +179,28 @@ class ApiClient(context: Context) {
         scope: CoroutineScope,
         context: Context
     ) {
-        Log.d("TESTINGG", "calling getAllZapsForHome()")
         var result: Response<ZapListForHome>? = null
         val savedZapList = TurnipRoomDatabaseClient.instance.zapListForHomeResponseDao()
             .getZapListForHome()
         scope.launch {
-            Log.d("TESTINGG", "called API HOME")
+            Log.d(TAG, "called Friends Feed API")
             val allSavedZapChains :  MutableList<ZapFeedChainItem> = emptyList<ZapFeedChainItem>().toMutableList()
             var lastSavedToken :String? =  null
             var lastSavedFeedId :String? =  null
             savedZapList?.forEachIndexed { index, item ->
-                allSavedZapChains.addAll(item.data.zapChains!!)
-                lastSavedToken = item.data.nextToken
-                lastSavedFeedId = item.data.feedId
+                item?.data?.zapChains?.let { allSavedZapChains.addAll(it) }
+                lastSavedToken = item?.data?.nextToken
+                lastSavedFeedId = item?.data?.feedId
             }
             StatefulResponseHandlerWithLiveEvent(_allZapList) {
                 result = apiService.getAllZapsForHome(limit, startToken)
-                Log.d(TAG, "saving new fetched ZapList Data to DB ${result?.body()}")
+                Log.d(TAG, "saving new fetched friends feed zapList Data to DB ${result?.body()}")
                 TurnipRoomDatabaseClient.instance.zapListForHomeResponseDao()
                     .deleteAllSavedZapListForHome()
-                TurnipRoomDatabaseClient.instance.zapListForHomeResponseDao()
-                    .saveZapListForHome(result?.body()!!)
+                result?.body()?.let {
+                    TurnipRoomDatabaseClient.instance.zapListForHomeResponseDao()
+                        .saveZapListForHome(it)
+                }
                 result!!
             }.handleResponse(
                 context, savedZapList != null,(ZapListForHome(0,ZapListForHomeBody(allSavedZapChains,lastSavedToken,lastSavedFeedId,null)))
@@ -211,19 +209,19 @@ class ApiClient(context: Context) {
         }
         scope.launch {
             delay(2000)
-            gg.turnip.streamer.utils.Log.d("TESTINGG", "returning last saved ZapList")
+            Log.d(TAG, "checking if no data is returned from friends feed API after 2 seconds also")
             if (_allZapList.value is Loading) {
                 val savedZapList = TurnipRoomDatabaseClient.instance.zapListForHomeResponseDao()
                     .getZapListForHome()
                 if (savedZapList.isNullOrEmpty().not()) {
-                    gg.turnip.streamer.utils.Log.d(TAG, "returning last saved ZapList ${savedZapList}")
+                    Log.d(TAG, "returning last saved friends feed ZapList ${savedZapList}")
                     val allSavedZapChains :  MutableList<ZapFeedChainItem> = emptyList<ZapFeedChainItem>().toMutableList()
                     var lastSavedToken :String? =  null
                     var lastSavedFeedId :String? =  null
                     savedZapList?.forEachIndexed { index, item ->
-                        allSavedZapChains.addAll(item.data.zapChains!!)
-                        lastSavedToken = item.data.nextToken
-                        lastSavedFeedId = item.data.feedId
+                        item?.data?.zapChains?.let { allSavedZapChains.addAll(it) }
+                        lastSavedToken = item?.data?.nextToken
+                        lastSavedFeedId = item?.data?.feedId
                     }
                     _allZapList.postValue(Cached(LiveEvent(ZapListForHome(0,ZapListForHomeBody(allSavedZapChains,lastSavedToken,lastSavedFeedId,null))), false))
                 }
@@ -242,9 +240,11 @@ class ApiClient(context: Context) {
         scope.launch {
             StatefulResponseHandlerWithLiveEvent(_nextPageZapList) {
                 result = apiService.getAllZapsForHome(limit, startToken)
-                Log.d("TESTINGG", "saving next page fetched ZapList Data to DB ${result?.body()}")
-                TurnipRoomDatabaseClient.instance.zapListForHomeResponseDao()
-                    .saveZapListForHome(result?.body()!!)
+                Log.d(TAG, "saving next friends feed fetched ZapList data to DB ${result?.body()}")
+                result?.body()?.let {
+                    TurnipRoomDatabaseClient.instance.zapListForHomeResponseDao()
+                        .saveZapListForHome(it)
+                }
                 result!!
             }.handleResponse(
                 context
@@ -263,39 +263,49 @@ class ApiClient(context: Context) {
         var result: Response<ZapListForHome>? = null
         val savedZapList = TurnipRoomDatabaseClient.instance.zapListForExploreResponseDao()
             .getZapListForExplore()
-
         scope.launch {
+            Log.d(TAG, "called Explore Feed API")
+            val allSavedZapChains :  MutableList<ZapFeedChainItem> = emptyList<ZapFeedChainItem>().toMutableList()
+            var lastSavedToken :String? =  null
+            var lastSavedFeedId :String? =  null
+            savedZapList?.forEachIndexed { index, item ->
+                item?.data?.zapChains?.let { allSavedZapChains.addAll(it) }
+                lastSavedToken = item?.data?.nextToken
+                lastSavedFeedId = item?.data?.feedId
+            }
             StatefulResponseHandlerWithLiveEvent(_allZapList) {
                 result = apiService.getAllZapsForExplore(limit, feedId, startToken)
-                Log.d(TAG, "saving new fetched explore ZapList Data to DB ${result?.body()}")
+                Log.d(TAG, "saving new fetched explore feed zapList Data to DB ${result?.body()}")
                 TurnipRoomDatabaseClient.instance.zapListForExploreResponseDao()
                     .deleteAllSavedZapListForExplore()
                 val convertedToExploreResult = convertZapListForHomeToExplore(result)
-                TurnipRoomDatabaseClient.instance.zapListForExploreResponseDao()
-                    .saveZapListForExplore(convertedToExploreResult)
+                if (convertedToExploreResult != null) {
+                    TurnipRoomDatabaseClient.instance.zapListForExploreResponseDao()
+                        .saveZapListForExplore(convertedToExploreResult)
+                }
                 result!!
             }.handleResponse(
-                context, savedZapList != null
+                context, savedZapList != null,(ZapListForHome(0,ZapListForHomeBody(allSavedZapChains,lastSavedToken,lastSavedFeedId,null)))
             )
         }
 
         scope.launch {
             delay(2000)
-            Log.d(TAG, "returning last saved ZapList")
-            if (result == null) {
+            Log.d(TAG, "checking if no data is returned from explore feed API after 2 seconds also")
+            if (_allZapList.value is Loading) {
                 val savedZapList = TurnipRoomDatabaseClient.instance.zapListForExploreResponseDao()
                     .getZapListForExplore()
                 if (savedZapList.isNullOrEmpty().not()) {
-                    Log.d(TAG, "returning last saved ZapList for Explore feed ${savedZapList}")
-                    val allSAvedZapChains :  MutableList<ZapFeedChainItem> = emptyList<ZapFeedChainItem>().toMutableList()
+                    Log.d(TAG, "returning last saved explore feed ZapList ${savedZapList}")
+                    val allSavedZapChains :  MutableList<ZapFeedChainItem> = emptyList<ZapFeedChainItem>().toMutableList()
                     var lastSavedToken :String? =  null
                     var lastSavedFeedId :String? =  null
                     savedZapList?.forEachIndexed { index, item ->
-                        allSAvedZapChains.addAll(item.data.zapChains!!)
-                        lastSavedToken = item.data.nextToken
-                        lastSavedFeedId = item.data.feedId
+                        item?.data?.zapChains?.let { allSavedZapChains.addAll(it) }
+                        lastSavedToken = item?.data?.nextToken
+                        lastSavedFeedId = item?.data?.feedId
                     }
-                    _allZapList.postValue(Cached(LiveEvent(ZapListForHome(0,ZapListForHomeBody(allSAvedZapChains,lastSavedToken,lastSavedFeedId,null))), false))
+                    _allZapList.postValue(Cached(LiveEvent(ZapListForHome(0,ZapListForHomeBody(allSavedZapChains,lastSavedToken,lastSavedFeedId,null))), false))
                 }
             }
         }
@@ -315,10 +325,12 @@ class ApiClient(context: Context) {
         scope.launch {
             StatefulResponseHandlerWithLiveEvent(_nextPageZapList) {
                 result = apiService.getAllZapsForExplore(limit,feedId, startToken)
-                Log.d(TAG, "saving next page fetched ZapList Data to DB ${result?.body()}")
+                Log.d(TAG, "saving next friends feed fetched ZapList data to DB ${result?.body()}")
                 val convertedToExploreResult = convertZapListForHomeToExplore(result)
-                TurnipRoomDatabaseClient.instance.zapListForExploreResponseDao()
-                    .saveNextPageZapListForExplore(convertedToExploreResult)
+                if (convertedToExploreResult != null) {
+                    TurnipRoomDatabaseClient.instance.zapListForExploreResponseDao()
+                        .saveNextPageZapListForExplore(convertedToExploreResult)
+                }
                 result!!
             }.handleResponse(
                 context
@@ -331,8 +343,15 @@ class ApiClient(context: Context) {
         return zapListForHome
     }
 
-    private fun convertZapListForHomeToExplore(result: Response<ZapListForHome>?): ZapListForExplore {
-        val zapListForExplore = ZapListForExplore(result?.body()?.id!!, result?.body()?.data!!)
+    private fun convertZapListForHomeToExplore(result: Response<ZapListForHome>?): ZapListForExplore? {
+        val zapListForExplore = result?.body()?.data?.let {
+            result?.body()?.id?.let { it1 ->
+                ZapListForExplore(
+                    it1,
+                    it
+                )
+            }
+        }
         return zapListForExplore
     }
 

@@ -8,5 +8,6 @@ interface StreamerApi {
     fun isStreamRunning() : Boolean
     fun isStreamerFlow(intent: Intent) : Boolean
     fun onLoginStateChanged()
+    fun onUserLogout()
 
 }

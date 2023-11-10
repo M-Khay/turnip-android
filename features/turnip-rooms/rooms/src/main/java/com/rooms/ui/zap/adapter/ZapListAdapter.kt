@@ -439,6 +439,7 @@ class ZapListAdapter(
             val firstZap = zapList[0]
             if (firstZap is ZapFeedChainItem) {
                 firstZap.zaps.firstOrNull { it.keyZap == true }?.let { zapDetail ->
+
                     onZapPageChangeListener?.onZapFocusChanged(0, 0, zapDetail, firstZap.zaps.size, "", firstZap.chainId)
                 }
             }
@@ -531,7 +532,7 @@ class ZapListAdapter(
         userInterestFeedObject.hasCompletedSelectingInterest = true
         val isPresent = this.zapList.findLast { it.type == ZapType.EXPLORE_FEED_HEADER.type }
         // only add recommended profile list to the Zap list if,
-        // its not already present and feedType is friends
+        // its not already present
         if (isPresent == null && this.zapList.size > 0) {
             userInterestFeedObject?._id = System.currentTimeMillis().toString()
             userInterestFeedObject?.type = ZapType.EXPLORE_FEED_HEADER.type
@@ -549,7 +550,7 @@ class ZapListAdapter(
             val isPresent = this.zapList.findLast { it.type == ZapType.USER_INTEREST_WIDGET.type }
             // only add recommended profile list to the Zap list if,
             // its not already present and feedType is friends
-            if (isPresent == null && this.zapList.size > 0 && this.zapList.size > index  && feedType == ZapContainerFragment.Companion.ZapFeedType.EXPLORE.feedType) {
+            if (isPresent == null && this.zapList.size > 0 && this.zapList.size > index && feedType == ZapContainerFragment.Companion.ZapFeedType.EXPLORE.feedType) {
                 userInterestFeedObject._id = System.currentTimeMillis().toString()
                 userInterestFeedObject.type = ZapType.USER_INTEREST_WIDGET.type
                 this.zapList.add(index, userInterestFeedObject)
@@ -570,8 +571,8 @@ class ZapListAdapter(
     }
 
     fun refreshUserInterestWidget() {
-        this.zapList.forEachIndexed {index, item->
-            if(item.type == ZapType.USER_INTEREST_WIDGET.type || item.type == ZapType.EXPLORE_FEED_HEADER.type){
+        this.zapList.forEachIndexed { index, item ->
+            if (item.type == ZapType.USER_INTEREST_WIDGET.type || item.type == ZapType.EXPLORE_FEED_HEADER.type) {
                 notifyItemChanged(index)
             }
         }
@@ -579,11 +580,12 @@ class ZapListAdapter(
 
     fun updateUserInterestList(list: List<UserInterestObject>?) {
 
-         this.zapList.forEach {
-            if(it.type == ZapType.USER_INTEREST_WIDGET.type || it.type == ZapType.EXPLORE_FEED_HEADER.type){
-                (it as UserInterestFeedObject).data.topics.forEach {userInterestObjectItem ->
+        this.zapList.forEach {
+            if (it.type == ZapType.USER_INTEREST_WIDGET.type || it.type == ZapType.EXPLORE_FEED_HEADER.type) {
+                (it as UserInterestFeedObject).data.topics.forEach { userInterestObjectItem ->
 //                    if(list?.find { userInterestObjectItem._id== it._id}!=null){
-                        userInterestObjectItem.isSelected = list?.find { userInterestObjectItem._id== it._id}!=null
+                    userInterestObjectItem.isSelected =
+                        list?.find { userInterestObjectItem._id == it._id } != null
 //                    }
                 }
             }
@@ -606,6 +608,29 @@ class ZapListAdapter(
         notifyDataSetChanged()
     }
 
+
+    fun addLoadingIndicator() {
+        val loadingMoreZapFeedObject = LoadingMoreZapFeedObject()
+        loadingMoreZapFeedObject.type = ZapType.LOADING_MORE_ZAPS.type
+        loadingMoreZapFeedObject._id = System.currentTimeMillis().toString()
+        val loadingMoreZapObject =
+            this.zapList.findLast { it.type == ZapType.LOADING_MORE_ZAPS.type }
+        val index = this.zapList.indexOf(loadingMoreZapObject)
+        if (index == -1) {
+            this.zapList.add(loadingMoreZapFeedObject)
+            notifyItemInserted(this.zapList.size - 1)
+        }
+    }
+
+    fun removeLoadingIndicator() {
+        val loadingMoreZapObject =
+            this.zapList.findLast { it.type == ZapType.LOADING_MORE_ZAPS.type }
+        val index = this.zapList.indexOf(loadingMoreZapObject)
+        if (index != -1) {
+            this.zapList.removeAt(index)
+            notifyItemRemoved(index)
+        }
+    }
 
     fun addNextPageZapList(zapList: List<BaseFeedObject>) {
         Log.d(TAG, "addNextPageZapList: ")
@@ -630,8 +655,6 @@ class ZapListAdapter(
     }
 
     fun updateRecommendedProfileOnProfileList(profileList: List<Profile>) {
-//        val recommendedProfileList =
-//            this.zapList.find { it.type == ZapType.SUGGESTED_PROFILE.type }
         this.zapList.forEachIndexed { index, baseFeedObject ->
             if (baseFeedObject.type == ZapType.SUGGESTED_PROFILE.type) {
                 (baseFeedObject as RecommendedProfileList).profileList = profileList
@@ -641,17 +664,6 @@ class ZapListAdapter(
                 )
             }
         }
-//        val recommendedProfileListIndex = this.zapList.indexOf(recommendedProfileList)
-//        (recommendedProfileList as RecommendedProfileList).profileList = profileList
-//        val currentState = (recommendedProfileList as RecommendedProfileList).profileList.get(
-//            recommendedProfileIndex
-//        )
-//        currentState.myFollowState = profile.myFollowState
-//        notifyItemChanged(
-//            recommendedProfileListIndex,
-//            VIEW_UPDATE_TPYE.RECOMMENDED_PROFILE_FOLLOW_STATE
-//        )
-
     }
 
     fun removeZapFromList(zapDetails: ZapDetails) {
@@ -846,7 +858,6 @@ class ZapListAdapter(
 
     fun removeDuplicateForId(id: String, yPosition: Int) {
         try {
-
             for (i in yPosition..(zapList.size - 2)) {
                 (zapList[i] as? ZapFeedChainItem)?.let {
                     if (i == yPosition) {
@@ -958,7 +969,14 @@ interface OnZapReactionClickListener<T> {
 }
 
 interface OnZapScrollListener<T> {
-    fun onZapFocusChanged(yPosition: Int, xPosition: Int, data: T, chainLength: Int, swipeFromZapId : String , chainId : String)
+    fun onZapFocusChanged(
+        yPosition: Int,
+        xPosition: Int,
+        data: T,
+        chainLength: Int,
+        swipeFromZapId: String,
+        chainId: String
+    )
 }
 
 interface OnZapCTAActionClickListener {

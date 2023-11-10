@@ -989,6 +989,10 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
     }
 
+    override fun onUserLogout() {
+
+    }
+
     private fun showRoomClaimedFloatingNotification() {
         val loginSuccessFloatingNotificationView =
             LoginSuccessFloatingNotificationView(requireContext())

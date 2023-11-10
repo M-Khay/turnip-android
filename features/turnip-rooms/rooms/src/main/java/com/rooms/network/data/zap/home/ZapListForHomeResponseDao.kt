@@ -10,7 +10,7 @@ import com.rooms.network.data.zap.ZapListForHome
 @Dao
 interface ZapListForHomeResponseDao {
     @Query("Select * FROM friends_zap_list_table")
-    suspend fun getZapListForHome(): List<ZapListForHome>?
+    suspend fun getZapListForHome(): List<ZapListForHome?>?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveZapListForHome(zapListForHome: ZapListForHome)

@@ -28,6 +28,7 @@ import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.ValueEventListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.google.firebase.messaging.FirebaseMessaging
+import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.impl.TurnipRoomAPI
 import com.rooms.network.remote.data.MeResponse
 import com.rooms.ui.navcontainer.RoomContainerFragment
@@ -89,6 +90,8 @@ import gg.turnip.streamer.utils.Constants.MESSAGE_ID
 import gg.turnip.streamer.utils.Constants.TITLE
 import kotlinx.android.synthetic.main.activity_main.*
 import kotlinx.android.synthetic.main.login_zap_feed_view.*
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 import java.util.*
 import kotlin.collections.set
@@ -170,16 +173,9 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                 ?.logExceptionWithMessage(ise, "HomeActivity OnCreate()")
         }
         syncFirebaseToken()
-        setupView()
         startIntroVideoDownload()
     }
 
-
-    private fun setupView() {
-        if (!AuthUtils.isUserTokenPresent()) {
-//            loginZapsFeedView.visibility = View.VISIBLE
-        }
-    }
 
     override fun onStart() {
         super.onStart()
@@ -193,7 +189,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
 
     private fun setupDefaultTabsView() {
-        // For Zap's alpha release just make two zap tab's visible in logout state.
         setupViewPager()
         bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = false
         bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = false
@@ -338,11 +333,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
             onMeDataReceived(it)
         })
 
-        // To update firebase token whe you login to the app from Rooms home Page
-        viewModel.meDataSaved.observe(this, Observer {
-            syncFirebaseToken()
-        })
-
         // To update firebase token when you login to the app from ProfileFragment
         // or StreamerSetupFragment,
         streamerSharedViewModel.meDataSaved.observe(this, Observer {
@@ -386,13 +376,14 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
     }
 
+
     private fun onMeDataReceived(it: StatefulResult<LiveEvent<MeResponse>>) {
         when (it) {
             is Success<LiveEvent<MeResponse>> -> {
                 val meData = it.data.getContentIfNotHandled()
                 meData?.let {
                     hideShowLoader(false)
-                    //saveMeResponse(meData)
+                    saveMeResponse(meData)
                     showEnterPhoneNumberScreenIfRequired(
                         meData.data.phoneNumberRequired,
                         meData.data.profilePicUrl,
@@ -411,6 +402,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                     updateViewsAfterMeDataReceived()
                 }
             }
+
             is Failed -> {
                 hideShowLoader(false)
             }
@@ -664,24 +656,21 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
 
     private val dynamicLinkSuccessCallback = OnSuccessListener<PendingDynamicLinkData?> {
-        startApp(true, it)
+        startApp( it)
     }
 
     private val dynamicLinkFailureCallback = OnFailureListener {
-        startApp(false, null)
+        startApp( null)
     }
 
     private fun startApp(
-        showBottomSheet: Boolean, pendingDynamicLinkData: PendingDynamicLinkData?
+       pendingDynamicLinkData: PendingDynamicLinkData?
     ) {
-        if (showBottomSheet && Prefs.getBoolean(Constants.IS_FIRST_TIME_USER) && resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
-            // TODO uncomment this in development.
-            // showWelcomeBottomSheet()
-        }
         Prefs.putBoolean(Constants.IS_FIRST_TIME_USER, false)
         wireObserver()
         wireListener()
-        if (AuthUtils.isUserTokenPresent() && isInternetAvailable(this)) {
+
+        if (AuthUtils.isUserTokenPresent() ) {
             viewModel.getMeData(AuthUtils.getAccessToken(), this)
         } else {
             setupDefaultTabsView()
@@ -690,7 +679,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
     private fun restartApp() {
         hasAppRestartedAtleastOnce = true
-        startApp(false, null)
+        startApp( null)
     }
 
     private fun wireListener() {
@@ -709,9 +698,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
     }
 
-    private fun showWelcomeBottomSheet() {
-        WelcomeDialogFragment().show(supportFragmentManager, WelcomeDialogFragment().tag)
-    }
 
     private fun initiateLogin(isLoggingIn: Boolean) {
         val loginDialog = SignInDialogFragment.newInstance(isLoggingIn)

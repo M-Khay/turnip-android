@@ -6,10 +6,14 @@ import android.os.Build
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.rooms.appState.UserStateManager
+import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.service.RoomService
 import com.rooms.ui.main.RoomsListFragment
 import com.rooms.util.AudioRoomCommonUtils
 import gg.turnip.tunrip_rooms_api.RoomsApi
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
 
 class TurnipRoomAPIImpl : TurnipRoomAPI, RoomsApi {
@@ -40,6 +44,16 @@ class TurnipRoomAPIImpl : TurnipRoomAPI, RoomsApi {
 
     override fun onLoginStateChanged() {
         UserStateManager.onLoginStateChanged()
+    }
+
+    override fun onUserLogout() {
+        deleteDatabase()
+    }
+
+     fun deleteDatabase() {
+        GlobalScope.launch {
+            TurnipRoomDatabaseClient.instance.clearDatabase()
+        }
     }
 
     override fun isCurrentlyInAnyRooms(): Boolean {

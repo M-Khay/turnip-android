@@ -583,7 +583,7 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
                 if (data != null) {
                     processMeResponse(data)
                 }
-            } catch (e: Exception) {
+            } catch (e: RetrofitInternetCheckInterceptor.NetworkException) {
                 TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                     ?.logExceptionWithMessage(e, "API : api/v1/users/me")
 

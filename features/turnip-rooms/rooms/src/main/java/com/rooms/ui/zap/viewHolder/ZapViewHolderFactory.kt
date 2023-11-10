@@ -28,6 +28,7 @@ object ZapViewHolderFactory {
                 ZapType.USER_INTEREST_WIDGET -> UserInterestWidgetViewHolder(DataBindingUtil.inflate(inflater, R.layout.user_interest_widget_list_item_view,parent,false))
                 ZapType.FRIENDS_FEED_FOOTER -> FriendsFeedFooterViewHolder(DataBindingUtil.inflate(inflater, R.layout.friends_feed_footer_list_item,parent,false))
                 ZapType.EXPLORE_FEED_HEADER -> UserInterestWidgetViewHolder(DataBindingUtil.inflate(inflater, R.layout.user_interest_widget_list_item_view,parent,false))
+                ZapType.LOADING_MORE_ZAPS -> LoadingMoreZapsViewHolder(DataBindingUtil.inflate(inflater, R.layout.loading_more_zaps_list_view_item,parent,false))
 
                 else -> TurnipParentZapViewHolder(
                     DataBindingUtil.inflate(inflater, R.layout.zap_list_view_item,parent,false),
@@ -48,19 +49,8 @@ object ZapViewHolderFactory {
         if (zap is ZapFeedChainItem) {
             return if (zap.zaps.size > 1) ZapType.ZAPBACK else ZapType.ORIGINAL
         }
-        val type: ZapType = when (ZapType.from(zap.type)) {
-            ZapType.ORIGINAL-> ZapType.ORIGINAL
-            ZapType.ZAPBACK-> ZapType.ZAPBACK
-            ZapType.GRAND_PARENT-> ZapType.GRAND_PARENT
-            ZapType.HEADER-> ZapType.HEADER
-            ZapType.SUGGESTED_PROFILE-> ZapType.SUGGESTED_PROFILE
-            ZapType.EXPLORE_REDIRECT-> ZapType.EXPLORE_REDIRECT
-            ZapType.USER_INTEREST_WIDGET-> ZapType.USER_INTEREST_WIDGET
-            ZapType.FRIENDS_FEED_FOOTER-> ZapType.FRIENDS_FEED_FOOTER
-            ZapType.EXPLORE_FEED_HEADER-> ZapType.EXPLORE_FEED_HEADER
+        val type: ZapType =  (ZapType.from(zap.type))
 
-            else -> ZapType.UNKNOWN
-        }
         return type
     }
 }

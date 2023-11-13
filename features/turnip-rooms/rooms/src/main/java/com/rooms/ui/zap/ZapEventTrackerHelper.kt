@@ -10,6 +10,8 @@ import com.rooms.network.data.zap.CTADetails
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.util.Analytics
+import com.rooms.util.Analytics.VIEW_CACHED_EXPLORE_FEED
+import com.rooms.util.Analytics.VIEW_CACHED_FRIENDS_FEED
 import com.rooms.util.USER_INTEREST_WIDGET_CLICK_COUNT
 import com.rooms.util.USER_INTEREST_WIDGET_IMPRESSION_COUNT
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
@@ -95,7 +97,8 @@ class ZapEventTrackerHelper(context: Context?) {
         feedType: String,
         currentPosition: Int,
         xPosition: Int,
-        chainLength: Int
+        chainLength: Int ,
+        cachedFeed:Boolean= false,
     ) {
         val eventName = Analytics.TRACK_ZAP_VIEW
         addZapDetailsToProperties(feedType, currentPosition, zap)
@@ -104,6 +107,7 @@ class ZapEventTrackerHelper(context: Context?) {
             addCTADetails(ctaDetails)
         }
         addPropertyValues("anonymous", zap.anonymous.toString())
+        addPropertyValues("cached_feed", cachedFeed.toString())
         addTimeElapsedProperty(time)
         zap.analytics?.let {
             addAnalyticsProperties(it)
@@ -405,6 +409,32 @@ class ZapEventTrackerHelper(context: Context?) {
             }
             AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
         }
+    }
+
+    fun trackFeedViewInStateEvent(second: Long?, feedType: String){
+        var eventName  = ""
+        when(feedType){
+            ZapContainerFragment.Companion.ZapFeedType.HOME.feedType->{
+                eventName =VIEW_CACHED_FRIENDS_FEED
+            }
+            ZapContainerFragment.Companion.ZapFeedType.EXPLORE.feedType->{
+                eventName = VIEW_CACHED_EXPLORE_FEED
+            }
+        }
+        addTimeElapsedProperty(second)
+        mContext?.let {
+            AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
+        }
+        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+
+    }
+    fun trackEvent(eventName: String){
+        var eventName  = eventName
+        mContext?.let {
+            AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
+        }
+        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+
     }
 
     fun trackPNClick(

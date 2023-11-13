@@ -679,7 +679,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
 
     private fun initClubDetailsView() {
-
         clubDetails?.let {
             showClubHeaders()
             showSelectedFragmentView(0)

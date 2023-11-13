@@ -126,14 +126,18 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
     fun getRecommendedProfilesForHomeFeed() {
         if (storedRecommendedProfileListForFollow.value?.profileList.isNullOrEmpty()) {
             scope.launch {
-                val data = ResponseHandler(
-                    repository.getRecommendedProfileListForFollow()
-                ).handleResponse(
-                    context
-                )
-                data?.let {
-                    _recommendedProfileListForFollow.postValue(it)
-                    storedRecommendedProfileListForFollow.postValue(it)
+                try {
+                    val data = ResponseHandler(
+                        repository.getRecommendedProfileListForFollow()
+                    ).handleResponse(
+                        context
+                    )
+                    data?.let {
+                        _recommendedProfileListForFollow.postValue(it)
+                        storedRecommendedProfileListForFollow.postValue(it)
+                    }
+                }catch (exception:Exception){
+
                 }
             }
         } else {
@@ -145,6 +149,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
 
     suspend fun getAllInterestList(): UserInterestFeedObject? {
         //check in DB if not already downloaded fetch and download them
+        try {
         val userAlreadySelectedInterest =
             getUserSelectedInterestList(AuthPrefsUtil.getPrimaryClubId())
         if (allInterestList == null) {
@@ -168,6 +173,11 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
             }
             return allInterestList
         }
+        }catch (exception:Exception){
+            return null
+
+        }
+
     }
 
     fun getUserSelectedInterestList(): List<UserInterestObject>? {
@@ -337,7 +347,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
         scope.launch {
             mutex.withLock {
                 removeRecommendedZap = scope.launch {
-                    delay(3000)
+                    delay(5000)
                     _removeRecommendZap.postValue(data)
                     StatefulResponseHandler(_unUsedResponse) {
                         repository.removeRecommendedZapChainId(RecommendLessRequest(data.chainId))

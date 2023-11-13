@@ -11,8 +11,13 @@ import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.auth.util.AuthUtils
 import retrofit2.Response
 
+@Deprecated("API calls done using this class methods can crash the application " +
+        "when there is no internet unless you wrap your API call withing try n catch block ," +
+        "as the retorfit throws 'NetworkException'" +
+        " User new class 'StatefulResponseHandler'")
 open class ResponseHandler<out T>(private val response: Response<T>) {
 
+    @Throws(RetrofitInternetCheckInterceptor.NetworkException::class)
     fun handleResponse(context: Context): T? {
         try {
             when (response.code()) {
@@ -79,7 +84,7 @@ open class ResponseHandler<out T>(private val response: Response<T>) {
                     return null
                 }
             }
-        } catch (e : java.lang.Exception) {
+        } catch (e : RetrofitInternetCheckInterceptor.NetworkException) {
             Log.e("ResponseHandler", "handleResponse: ", e)
             return null
         }
@@ -170,7 +175,7 @@ open class ResponseHandler<out T>(private val response: Response<T>) {
                 }
             }
 
-        } catch (e : Exception) {
+        } catch (e : RetrofitInternetCheckInterceptor.NetworkException) {
             Log.e("ResponseHandler", "handleResponse: ",e )
             return null
         }

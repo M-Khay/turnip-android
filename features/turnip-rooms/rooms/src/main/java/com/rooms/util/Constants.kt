@@ -111,6 +111,8 @@ object Analytics {
     const val TRACK_VIEW_EXPLORE_FEED = "view_explore_feed"
     const val EXPLORE_WIDGET = "explore_redirect"
     const val TRACK_CLICK_POST_ZAP = "click_post_zap"
+    const val VIEW_CACHED_FRIENDS_FEED = "view_cached_friends_feed"
+    const val VIEW_CACHED_EXPLORE_FEED = "view_cached_explore_feed"
     const val TRACK_CLICK_RETRY_POST_ZAP = "click_retry_post_zap"
     const val TRACK_PAGE_VIEW = "page_view"
     const val TRACK_CLICK_PN = "click_pn"
@@ -127,6 +129,7 @@ object Analytics {
     const val TRACK_VIEW_CONTACT_PERMISSION_DENIED_PAGE = "view_onboarding_contact_permission_denied_page"
     const val TRACK_VIEW_CONTACT_SYNC_PAGE = "view_onboarding_contact_sync_page"
     const val TRACK_VIEW_ALL_FOLLOW_REQ = "view_all_follow_requests_page"
+    const val TRACK_SHOW_NO_INTERNET_TOAST = "show_no_internet_toast"
 
 
 }

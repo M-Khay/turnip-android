@@ -245,7 +245,7 @@ class PhoneNumberSignupFragment : Fragment() {
                         sharedViewModel.clearStreamingAccounts()
                         sharedViewModel.fbAuthResponse.postValue(null)
                         sharedViewModel.googleAuthResponse.postValue(null)
-                        App.getAPI(AppApi::class.java)?.onLoginStateChanged(requireActivity())
+                        App.getAPI(AppApi::class.java)?.onUserLogoutSuccess(requireActivity())
 //                    findNavController().popBackStack()
                     }
                     is Loading -> {

@@ -1,12 +1,18 @@
 package com.rooms.network.remote.data
 
 import androidx.annotation.Keep
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+import androidx.room.TypeConverter
 import gg.turnip.auth.network.data.Institute
 import gg.turnip.auth.network.data.MyClubInfo
 import gg.turnip.streamer.ui.streamSetup.gameSelect.FeatureFlags
 
 @Keep
+@Entity(tableName = "me_response_table")
 data class MeResponse(
+    @PrimaryKey()
+    val id : Int =1,
     val data: MeData
 )
 

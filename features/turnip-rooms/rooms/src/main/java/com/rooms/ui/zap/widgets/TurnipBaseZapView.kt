@@ -6,10 +6,7 @@ import android.util.AttributeSet
 import android.view.View
 import androidx.annotation.ColorInt
 import androidx.databinding.BindingAdapter
-import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapFeedChainItem
-import com.rooms.network.data.zap.data.ChainHeader
-import kotlinx.android.synthetic.main.turnip_parent_zap_view.view.*
 
 
 abstract class TurnipBaseZapView(context: Context,

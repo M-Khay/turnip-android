@@ -8,20 +8,20 @@ import com.example.tunrip_mqtt.TurnipMqttAPI
 import com.example.tunrip_mqtt.data.NewZapInfo
 import com.google.gson.Gson
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
-import com.rooms.network.data.zap.SetUserInterestRequest
 import com.rooms.network.data.zap.ZapListForHome
 import com.rooms.network.data.zap.feed.RecommendedProfileIndexes
 import com.rooms.network.remote.ApiClient
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
+import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.util.*
-import gg.turnip.auth.network.data.UserInterestObject
+import com.turnipstyle.util.RandomUtils
 import gg.turnip.auth.util.AuthPrefsUtil
-import gg.turnip.auth.util.Constants
 import gg.turnip.auth.util.Constants.EXPLORE_FEED_VISIT_COUNT
 import gg.turnip.auth.util.Prefs
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.*
+import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.CoroutineScope
@@ -38,6 +38,8 @@ private const val ZAP_FEED_PAGE_SIZE = 10
 
 class HomeAllZapListViewModel(private val context: Application) : AndroidViewModel(context) {
 
+    private var startTimeOfFeedView: Long?= 0L
+    private var hasTrackedFeedViewInStateEvent: Boolean? = null
     private val repository = ApiClient(context)
     private val parentJob = Job()
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
@@ -50,7 +52,6 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
     val _nextPageZapList: MutableLiveData<StatefulResult<LiveEvent<ZapListForHome>>> =
         MutableLiveData()
     val nextPageZapList: LiveData<StatefulResult<LiveEvent<ZapListForHome>>> get() = _nextPageZapList
-
 
     val _deleteZapResponse: MutableLiveData<StatefulResult<ResponseBody>> =
         MutableLiveData()
@@ -69,61 +70,87 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
 
     val newZapsInfo: MutableLiveData<MutableList<NewZapInfo>> = MutableLiveData()
 
-
-    fun getFreshZapList(feedType: ZapFeedType) {
+    fun getFreshZapList(feedType: ZapFeedType){
+        // if already showing cached feed and not internet available
+        // then do nothing, and return
+        if(isShowingCachedFeed() && RandomUtils.isInternetAvailable(context).not()){
+            Config.showToast(
+                "Hold up! Waiting for internet",
+                context
+            )
+            return
+        }
+        Log.d("TESTINGG", "calling getFreshZapList()")
         when (feedType) {
             ZapFeedType.HOME -> {
                 scope.launch {
-                    StatefulResponseHandlerWithLiveEvent(_allZapList) {
-                        repository.getAllZapsForHome(ZAP_FEED_PAGE_SIZE, "")
-                    }.handleResponse(
+                    repository.getAllZapsForHome(
+                        ZAP_FEED_PAGE_SIZE,
+                        "",
+                        _allZapList,
+                        _nextPageZapList,
+                        scope,
                         context
                     )
                 }
             }
             ZapFeedType.EXPLORE -> {
                 scope.launch {
-                    StatefulResponseHandlerWithLiveEvent(_allZapList) {
-                        repository.getAllZapsForExplore(ZAP_FEED_PAGE_SIZE, "", "")
-                    }.handleResponse(
+                    repository.getAllZapsForExplore(
+                        ZAP_FEED_PAGE_SIZE,
+                        "",
+                        "",
+                        _allZapList,
+                        scope,
                         context
                     )
                 }
             }
         }
-
+        return
 
     }
-
 
     fun getMoreZapsForExistingZapList(feedType: ZapFeedType) {
+        Log.d("TESTINGG", "isShowingCachedFeed : ${isShowingCachedFeed()}")
+        if(isShowingCachedFeed()){
+           return getFreshZapList(feedType)
+        }
         when (feedType) {
             ZapFeedType.HOME -> {
                 scope.launch {
-                    StatefulResponseHandlerWithLiveEvent(_nextPageZapList) {
-                        repository.getAllZapsForHome(ZAP_FEED_PAGE_SIZE, fetchedZapToken ?: "")
-                    }.handleResponse(
-                        context
+                    repository.getNextPageZapsForHome(
+                        ZAP_FEED_PAGE_SIZE,
+                        fetchedZapToken ?: "",
+                        _nextPageZapList, scope, context
                     )
+
                 }
             }
             ZapFeedType.EXPLORE -> {
                 scope.launch {
-                    StatefulResponseHandlerWithLiveEvent(_nextPageZapList) {
-                        repository.getAllZapsForExplore(
-                            ZAP_FEED_PAGE_SIZE,
-                            fetchedZapFeedId ?: "",
-                            fetchedZapToken ?: ""
-                        )
-                    }.handleResponse(
-                        context
+                    repository.getNextPageZapsForExplore(
+                        ZAP_FEED_PAGE_SIZE,
+                        fetchedZapFeedId ?: "",
+                        fetchedZapToken ?: "",
+                        _nextPageZapList, scope, context
                     )
                 }
             }
         }
+        return
     }
 
 
+    fun shouldAddFooterItemOnFriendsFeed(feedType: ZapFeedType): Boolean {
+        return !(allZapList.value is Cached ||
+                allZapList.value is FailedWithCachedData ||
+                feedType != ZapFeedType.HOME)
+    }
+
+    fun isShowingCachedFeed():Boolean{
+        return allZapList.value is Cached || allZapList.value is FailedWithCachedData
+    }
 
     fun setFetchedZapListMeta(
         fetchedZapListSize: Int,
@@ -146,7 +173,6 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
         return true
     }
 
-
     fun addUserInterestWidgetImpressionCount() {
         val currentCount = Prefs.getInt(USER_INTEREST_WIDGET_IMPRESSION_COUNT, 0)
         Prefs.putInt(USER_INTEREST_WIDGET_IMPRESSION_COUNT, currentCount + 1)
@@ -157,11 +183,11 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
         Prefs.putInt(USER_INTEREST_WIDGET_CLICK_COUNT, currentCount + 1)
     }
 
-    fun getUserInterestWidgetImpressionCount():Int {
+    fun getUserInterestWidgetImpressionCount(): Int {
         return Prefs.getInt(USER_INTEREST_WIDGET_IMPRESSION_COUNT, 0)
     }
 
-    fun getUserInterestWidgetClickCount():Int {
+    fun getUserInterestWidgetClickCount(): Int {
         return Prefs.getInt(USER_INTEREST_WIDGET_CLICK_COUNT, 0)
     }
 
@@ -206,7 +232,8 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
             Prefs.getInt(USER_INTEREST_WIDGET_CLICK_COUNT, 0)
         val userAlreadySelectedInterestCount =
             UserUtil.getUserSelectedInterestList(AuthPrefsUtil.getPrimaryClubId())?.size ?: 0
-        val userSelectedInterestCountCap = RoomRemoteConfigHelper.getLong(USER_SELECTED_INTEREST_COUNT_CAP)?.toInt() ?: 0
+        val userSelectedInterestCountCap =
+            RoomRemoteConfigHelper.getLong(USER_SELECTED_INTEREST_COUNT_CAP)?.toInt() ?: 0
 
         return when (feedType) {
             ZapFeedType.EXPLORE -> {
@@ -227,6 +254,22 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
 
     }
 
+    fun trackStartTimeOfFeedView(){
+        this.startTimeOfFeedView = System.currentTimeMillis()
+        hasTrackedFeedViewInStateEvent = false
+
+    }
+
+    fun trackFeedViewInStateEvent( feedType: String){
+        if(hasTrackedFeedViewInStateEvent?.not()==true) {
+            // in case when no cached feed was visible
+            if(this.startTimeOfFeedView==0L){
+                this.startTimeOfFeedView = System.currentTimeMillis()
+            }
+            hasTrackedFeedViewInStateEvent = true
+            ZapEventTrackerHelper(context).trackFeedViewInStateEvent(startTimeOfFeedView, feedType)
+        }
+    }
     fun addExploreFeedVisitCount() {
         val currentCount = Prefs.getInt(EXPLORE_FEED_VISIT_COUNT, 0)
         val newCount = currentCount + 1
@@ -299,7 +342,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
         }
 
         override fun deliveryComplete(token: IMqttDeliveryToken?) {
-            Log.d(TAG, "deliveryComplete: $token")
+            Log.d("TESTINGG", "deliveryComplete: $token")
         }
 
     }

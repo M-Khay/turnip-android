@@ -12,9 +12,7 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.TurnipGrandParentZapViewBinding
-import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapFeedChainItem
-import com.rooms.network.data.zap.data.ChainHeader
 import com.rooms.util.ClubCommonUtil
 import com.rooms.util.DateTimeUtil
 import gg.turnip.chat.ui.interfaces.OnItemClickListener

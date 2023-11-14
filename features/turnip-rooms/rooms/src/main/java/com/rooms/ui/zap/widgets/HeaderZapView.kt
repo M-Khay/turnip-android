@@ -7,10 +7,7 @@ import android.view.View
 import androidx.databinding.DataBindingUtil
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.ZapHeaderViewBinding
-import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapFeedChainItem
-import com.rooms.network.data.zap.ZapHeaderDetails
-import com.rooms.network.data.zap.data.ChainHeader
 
 class HeaderZapView @JvmOverloads constructor(
     context: Context,

@@ -55,6 +55,7 @@ class TurnipParentZapViewHolder(
             positionInView = position
             binding.setVariable(BR.feedItem, it)
             rootView.tvZapRecommendLessSubTitle.text = data.chainHeader?.undoText
+
         }
     }
 

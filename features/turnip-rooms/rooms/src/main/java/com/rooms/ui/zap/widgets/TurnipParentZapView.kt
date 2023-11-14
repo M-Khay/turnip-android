@@ -10,6 +10,7 @@ import android.os.Build
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.databinding.DataBindingUtil
 import com.bumptech.glide.Glide
@@ -28,7 +29,6 @@ import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
 import com.google.gson.Gson
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
-import com.rooms.network.data.zap.data.ChainHeader
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.ZapContentType
@@ -132,6 +132,12 @@ class TurnipParentZapView @JvmOverloads constructor(
         if (feedItem.chainHeader != null && feedItem.chainHeader.text?.isNotEmpty() == true) {
             binding.headerTitleView.visibility = View.VISIBLE
             binding.headerTitleView.findViewById<TextView>(R.id.text_desc).text = feedItem.chainHeader.text
+            if (feedItem.chainHeader.iconUrl.isNullOrEmpty()) {
+                binding.headerTitleView.findViewById<ImageView>(R.id.icon).visibility = View.GONE
+            } else {
+                Glide.with(context).load(feedItem.chainHeader.iconUrl).into(
+                    binding.headerTitleView.findViewById(R.id.icon))
+            }
         } else {
             binding.headerTitleView.visibility = View.GONE
         }

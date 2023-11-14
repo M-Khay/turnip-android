@@ -12,14 +12,24 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         android:src="@drawable/ic_cross_white_with_grey_background"/>
+
+    <ImageView
+        android:id="@+id/icon"
+        android:layout_width="@dimen/twenty_four_dp"
+        android:layout_height="@dimen/twenty_four_dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        android:src="@drawable/ic_cross_white_with_grey_background"/>
     
     <TextView
         android:id="@+id/text_desc"
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintStart_toEndOf="@id/icon"
         app:layout_constraintEnd_toStartOf="@id/hide_button"
         android:layout_marginEnd="@dimen/four_dp"
+        android:layout_marginStart="@dimen/four_dp"
         android:ellipsize="end"
         android:maxLines="1"
         style="@style/RubikMedium12spTurnipWhite"

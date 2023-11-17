@@ -713,9 +713,11 @@ class ZapListAdapter(
 
     fun updateViewOnZap(zap: ZapFeedChainItem) {
         val index = zapList.indexOfFirst { it == zap }
-        (zapList.elementAt(index) as ZapFeedChainItem).showUndoRemovingRecommendedZapView =
-            zap.showUndoRemovingRecommendedZapView
-        notifyItemChanged(index, VIEW_UPDATE_TPYE.UNDO_REMOVE_RECOMMENDED_ZAP)
+        if (index > -1) {
+            (zapList.elementAt(index) as ZapFeedChainItem).showUndoRemovingRecommendedZapView =
+                zap.showUndoRemovingRecommendedZapView
+            notifyItemChanged(index, VIEW_UPDATE_TPYE.UNDO_REMOVE_RECOMMENDED_ZAP)
+        }
     }
 
 
@@ -909,8 +911,10 @@ class ZapListAdapter(
 
     fun removeChain(chainId: String) {
         val index = zapList.indexOfFirst { it is ZapFeedChainItem && it.chainId == chainId }
-        zapList.removeAt(index)
-        notifyItemRemoved(index)
+        if (index > -1) {
+            zapList.removeAt(index)
+            notifyItemRemoved(index)
+        }
     }
 
 

@@ -235,9 +235,6 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
         }
     }
 
-
-
-
     fun followRecommendedProfile(data: Profile, profileId: String, context: Context) {
         val follow = updateProfileInStoredRecommendedProfileList(data)
         scope.launch(ApiConstant.context) {

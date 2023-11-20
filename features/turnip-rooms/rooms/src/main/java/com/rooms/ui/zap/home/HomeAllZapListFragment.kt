@@ -406,10 +406,14 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     private fun wireListener() {
+        ivInviteContact.setOnClickListener {
+            findNavController().navigate(R.id.action_homeAllZapListFragment_to_inviteContactsFragment)
+        }
 
         explore.setOnClickListener {
             (requireActivity() as TurnipActivity).switchBottomNaviationTab(1)
         }
+
         addFriends.setOnClickListener {
             findNavController().navigate(R.id.action_homeAllZapListFragment_to_profileSearchFragment)
         }

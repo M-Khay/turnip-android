@@ -34,6 +34,7 @@ import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.search.FollowRecommendationResponse
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.invite.InviteContactListResponse
 import com.rooms.network.data.zap.reaction.CustomZapReactionsResponse
 import com.rooms.network.data.zap.reaction.PostZapReactionRequest
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
@@ -557,6 +558,9 @@ interface ApiService {
     suspend fun getRecommendedFriends(): Response<FollowRecommendationResponse>
 
     @POST(ApiConstant.ADD_BESTIES)
-    fun addBesties(@Body request: AddBestiesRequestBody): Response<ResponseBody>
+    suspend fun addBesties(@Body request: AddBestiesRequestBody): Response<ResponseBody>
+
+    @GET(ApiConstant.INVITE_CONTACT_LIST)
+    suspend fun getInviteContactList(): Response<InviteContactListResponse>
 }
 

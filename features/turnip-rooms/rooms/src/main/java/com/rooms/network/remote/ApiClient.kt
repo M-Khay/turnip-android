@@ -634,6 +634,8 @@ class ApiClient(context: Context) {
         )
     }
 
+    suspend fun getInviteContactList() = apiService.getInviteContactList()
+
     suspend fun getStickers() = apiService.getStickers()
 
     suspend fun getOverlays() = apiService.getOverlays()

@@ -95,7 +95,7 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
                     val allZapBackList = mutableListOf<BaseFeedObject>()
                     if (it.data.data.zaps.zap != null) {
                     val zapBackDetails = it.data.data.zaps.zap
-                        allZapBackList.add(ZapFeedChainItem(listOf( zapBackDetails!!),0,zapBackDetails._id).apply { type = ZapType.ORIGINAL.type })
+                        allZapBackList.add(ZapFeedChainItem(listOf( zapBackDetails!!),0,zapBackDetails._id,null).apply { type = ZapType.ORIGINAL.type })
                     }
 
                     val zapHeaderDetails = ZapHeaderDetails()
@@ -105,7 +105,7 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
 
                     if (it.data.data.zaps.parents.isNullOrEmpty().not()) {
                         it.data.data.zaps.parents?.forEach {
-                            allZapBackList.add(ZapFeedChainItem(listOf(it),0, it._id).apply { type = ZapType.ORIGINAL.type })
+                            allZapBackList.add(ZapFeedChainItem(listOf(it),0, it._id,null).apply { type = ZapType.ORIGINAL.type })
                         }
                     }
                     //TODO

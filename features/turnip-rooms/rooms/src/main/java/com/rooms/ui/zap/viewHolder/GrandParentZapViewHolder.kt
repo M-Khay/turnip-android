@@ -30,7 +30,7 @@ class GrandParentZapViewHolder(
 
 
     override fun bind(data: BaseFeedObject, position: Int) {
-        binding.setVariable(BR.zapDetails, data)
+        binding.setVariable(BR.feedItem, data)
     }
 
     override fun showAllReactionsList(
@@ -63,7 +63,7 @@ class GrandParentZapViewHolder(
         TODO("Not yet implemented")
     }
 
-    override fun showUndoRemovingRecommendedZapView(zapDetails: List<ZapDetails>) {
+    override fun showUndoRemovingRecommendedZapView(zapDetails: ZapFeedChainItem) {
         TODO("Not yet implemented")
     }
 

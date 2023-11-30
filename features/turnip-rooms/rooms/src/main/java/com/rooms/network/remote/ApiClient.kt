@@ -26,6 +26,7 @@ import com.rooms.network.data.roomsettings.RoomImageUploadUrlRequest
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.invite.MarkInvitedRequest
 import com.rooms.network.data.zap.reaction.PostZapReactionRequest
 import com.rooms.network.data.zap.upload.NewProgressRequestBody
 import com.rooms.network.remote.data.*
@@ -635,6 +636,8 @@ class ApiClient(context: Context) {
     }
 
     suspend fun getInviteContactList() = apiService.getInviteContactList()
+    suspend fun markInvitedForContact(markInvitedRequest: MarkInvitedRequest) = apiService.markInvitedForContact(markInvitedRequest)
+    suspend fun inviteAllContacts() = apiService.inviteAll()
 
     suspend fun getStickers() = apiService.getStickers()
 

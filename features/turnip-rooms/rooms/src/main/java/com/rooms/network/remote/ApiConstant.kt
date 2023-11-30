@@ -101,6 +101,8 @@ object ApiConstant {
     const val GET_FRIENDS_RECOMMENDED = "/api/v1/clubs/friends/recommended"
     const val ADD_BESTIES = "/api/v1/clubs/friends/besties"
     const val INVITE_CONTACT_LIST = "/api/v1/contact/invite"
+    const val INVITE_ALL = "/api/v1/contact/invite/all"
+    const val MARK_INVITED = "/api/v1/contact/invite"
 
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->

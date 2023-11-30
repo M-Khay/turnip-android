@@ -17,5 +17,10 @@ data class InviteContactList(
     val favourite: Boolean,
     val name: String,
     val priority: Int,
-    val platform:String
+    val followed:Boolean,
+    var profileFollowState:String,
+    var myFollowState:String,
+    val private:Boolean,
+    val onboarded:Boolean,
+    val profileId:String
 )

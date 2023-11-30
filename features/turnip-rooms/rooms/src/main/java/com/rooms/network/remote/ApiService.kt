@@ -35,6 +35,7 @@ import com.rooms.network.data.search.FollowRecommendationResponse
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.invite.InviteContactListResponse
+import com.rooms.network.data.zap.invite.MarkInvitedRequest
 import com.rooms.network.data.zap.reaction.CustomZapReactionsResponse
 import com.rooms.network.data.zap.reaction.PostZapReactionRequest
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
@@ -562,5 +563,13 @@ interface ApiService {
 
     @GET(ApiConstant.INVITE_CONTACT_LIST)
     suspend fun getInviteContactList(): Response<InviteContactListResponse>
+
+    @POST(ApiConstant.MARK_INVITED)
+    suspend fun markInvitedForContact(
+        @Body markInvitedRequest: MarkInvitedRequest
+    ): Response<ResponseBody>
+    @POST(ApiConstant.INVITE_ALL)
+    suspend fun inviteAll(
+    ): Response<ResponseBody>
 }
 

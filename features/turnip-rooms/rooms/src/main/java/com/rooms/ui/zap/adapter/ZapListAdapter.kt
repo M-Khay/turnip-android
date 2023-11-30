@@ -39,8 +39,8 @@ class ZapListAdapter(
     private var onSeeAllRecommendedProfileClickListener: OnItemClickListener<Any>? = null
     private var onViewExploreClickListener: OnItemClickListener<Any>? = null
     private var onAddInterestViewDoneClickListener: OnItemClickListener<Any>? = null
-    private var recommendLessClickListener: OnItemClickListener<ZapDetails>? = null
-    private var undoRecommendLessClickListener: OnItemClickListener<ZapDetails>? = null
+    private var recommendLessClickListener: OnItemClickListener<ZapFeedChainItem>? = null
+    private var undoRecommendLessClickListener: OnItemClickListener<ZapFeedChainItem>? = null
     private var onUserInterestItemClickListener: OnItemClickListener<UserInterestObject>? = null
     private var seeAllInterestItemClickListener: OnItemClickListener<Any>? = null
 
@@ -184,11 +184,11 @@ class ZapListAdapter(
                 }
                 if (recommendLessClickListener != null && identifier == ZapViewClickableIdentifiers.RECOMMEND_LESS.name) {
                     recommendLessClickListener?.onItemClick(
-                        view, zapPosition, (getItem(zapPosition) as ZapFeedChainItem).zaps.get(0)
+                        view, zapPosition, (getItem(zapPosition) as ZapFeedChainItem)
                     )
                 }
                 if (undoRecommendLessClickListener != null && identifier == ZapViewClickableIdentifiers.UNDO_RECOMMEND_LESS.name) {
-                    (getItem(zapPosition) as ZapFeedChainItem).zaps.firstOrNull { it.showUndoRemovingRecommendedZapView == true }?.let {
+                    (getItem(zapPosition) as ZapFeedChainItem).let {
                         undoRecommendLessClickListener?.onItemClick(
                             view, zapPosition, it
                         )
@@ -260,7 +260,7 @@ class ZapListAdapter(
                 }
                 VIEW_UPDATE_TPYE.UNDO_REMOVE_RECOMMENDED_ZAP -> {
                     (holderOriginal as ZapBaseViewHolder).showUndoRemovingRecommendedZapView(
-                        (zapList.elementAt(position) as ZapFeedChainItem).zaps
+                        (zapList.elementAt(position) as ZapFeedChainItem)
                     )
                 }
                 VIEW_UPDATE_TPYE.RECOMMENDED_PROFILE_FOLLOW_STATE -> {
@@ -711,17 +711,12 @@ class ZapListAdapter(
         }
     }
 
-    fun updateViewOnZap(zap: ZapDetails) {
-        Log.d(TAG, "updateViewOnZap: ")
-        zapList.forEachIndexed { index, item ->
-            if (item is ZapFeedChainItem) {
-                val i = item.zaps.indexOfFirst { it._id == zap._id }
-                if (i > -1) {
-                    item.zaps.elementAt(i).showUndoRemovingRecommendedZapView =
-                        zap.showUndoRemovingRecommendedZapView
-                    notifyItemChanged(index, VIEW_UPDATE_TPYE.UNDO_REMOVE_RECOMMENDED_ZAP)
-                }
-            }
+    fun updateViewOnZap(zap: ZapFeedChainItem) {
+        val index = zapList.indexOfFirst { it == zap }
+        if (index > -1) {
+            (zapList.elementAt(index) as ZapFeedChainItem).showUndoRemovingRecommendedZapView =
+                zap.showUndoRemovingRecommendedZapView
+            notifyItemChanged(index, VIEW_UPDATE_TPYE.UNDO_REMOVE_RECOMMENDED_ZAP)
         }
     }
 
@@ -754,11 +749,11 @@ class ZapListAdapter(
         this.viewZapOptionsClickListener = viewZapOptionsClickListener
     }
 
-    fun setOnRecommendLessClickListener(recommendLessClickListener: OnItemClickListener<ZapDetails>) {
+    fun setOnRecommendLessClickListener(recommendLessClickListener: OnItemClickListener<ZapFeedChainItem>) {
         this.recommendLessClickListener = recommendLessClickListener
     }
 
-    fun setOnUndoRecommendLessClickListener(undoRecommendLessClickListener: OnItemClickListener<ZapDetails>) {
+    fun setOnUndoRecommendLessClickListener(undoRecommendLessClickListener: OnItemClickListener<ZapFeedChainItem>) {
         this.undoRecommendLessClickListener = undoRecommendLessClickListener
     }
 
@@ -912,6 +907,14 @@ class ZapListAdapter(
             }
         }
         return profiles
+    }
+
+    fun removeChain(chainId: String) {
+        val index = zapList.indexOfFirst { it is ZapFeedChainItem && it.chainId == chainId }
+        if (index > -1) {
+            zapList.removeAt(index)
+            notifyItemRemoved(index)
+        }
     }
 
 

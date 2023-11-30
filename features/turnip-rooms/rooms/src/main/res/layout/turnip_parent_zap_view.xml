@@ -8,6 +8,9 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/twenty_four_dp">
 
+        <include layout="@layout/zap_dismissible_header_view"
+            android:id="@+id/header_title_view"/>
+
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/zapHeader"
@@ -16,7 +19,7 @@
             android:paddingTop="@dimen/six_dp"
             android:paddingEnd="@dimen/eight_dp"
             android:layout_height="wrap_content"
-            app:layout_constraintTop_toTopOf="parent">
+            app:layout_constraintTop_toBottomOf="@id/header_title_view">
 
             <ImageView
                 android:id="@+id/deletedZapView"
@@ -135,16 +138,6 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
-            <ImageView
-                android:id="@+id/zap_recommend_less"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:src="@drawable/ic_zap_cross_grey_medium"
-                android:translationY="@dimen/two_dp"
-                android:layout_marginEnd="@dimen/eight_dp"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
             </RelativeLayout>
 
         </androidx.constraintlayout.widget.ConstraintLayout>

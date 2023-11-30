@@ -5,6 +5,8 @@ import androidx.annotation.Nullable;
 
 import com.example.turnip_media_creator.network.data.TaggedProfile;
 
+import org.json.JSONObject;
+
 import java.util.List;
 
 @Keep
@@ -24,7 +26,6 @@ public class ZapDetails extends BaseZapDetails {
     @Nullable public ZapDetails parentZapDetails;
     @Nullable public List<TaggedProfile> taggedProfiles;
 
-    public Boolean showUndoRemovingRecommendedZapView = false;
     public int currentPosition = 0;
 
     @Nullable public Boolean keyZap;

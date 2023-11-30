@@ -10,6 +10,8 @@ import android.os.Build
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.databinding.DataBindingUtil
 import com.bumptech.glide.Glide
 import com.bumptech.glide.Priority
@@ -27,7 +29,6 @@ import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
 import com.google.gson.Gson
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
-import com.rooms.network.data.zap.BaseZapDetails.ZapBasis
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.ZapContentType
@@ -89,11 +90,11 @@ class TurnipParentZapView @JvmOverloads constructor(
     }
 
 
-    override fun drawZap(zapDetails: List<ZapDetails>) {
-        if (zapDetails.isEmpty()) {
+    override fun drawZap(feedItem: ZapFeedChainItem) {
+        if (feedItem.zaps.isEmpty()) {
             return
         }
-        val parentZapDetails = zapDetails.get(0)
+        val parentZapDetails = feedItem.zaps.get(0)
         this.parentZapDetails = parentZapDetails
         setZapDisplayNameWithZappedText(parentZapDetails,context,binding.name,binding.zappedtv)
         binding.date.text = DateTimeUtil.formattedTimeToTimeAgo(parentZapDetails.timestamp)
@@ -101,25 +102,44 @@ class TurnipParentZapView @JvmOverloads constructor(
             .into(binding.userImage)
 
         binding.zapHeader.zapHeaderbackgroundGradientDrawable(
-            parseColorNonEmpty(zapDetails[0].dominantDarkColor),
-            parseColorNonEmpty(zapDetails[0].baseGradientColor)
+            parseColorNonEmpty(parentZapDetails.dominantDarkColor),
+            parseColorNonEmpty(parentZapDetails.baseGradientColor)
         )
         binding.zapContainer.zapContainerbackgroundGradientDrawable(
-            parseColorNonEmpty(zapDetails[0].dominantColor),
-            parseColorNonEmpty(zapDetails[0].baseGradientColor)
+            parseColorNonEmpty(parentZapDetails.dominantColor),
+            parseColorNonEmpty(parentZapDetails.baseGradientColor)
         )
         drawOriginalZap(parentZapDetails)
+
+        if (feedItem.showUndoRemovingRecommendedZapView == true) {
+            binding.recommendLessZapContainer.visibility = View.VISIBLE
+        } else {
+            binding.recommendLessZapContainer.visibility = View.GONE
+        }
+
         wireListeners()
         binding.zapContainer.removeAllViews()
         binding.zapContainer.addView(binding.imageOriginalZap)
         binding.zapContainer.addView(binding.privateZapView)
 
-        if (zapDetails[0].subText.isNullOrEmpty().not()) {
+        if (parentZapDetails.subText.isNullOrEmpty().not()) {
             binding.subtextContainer.visibility = VISIBLE
-            binding.subText.text = zapDetails[0].subText
+            binding.subText.text = parentZapDetails.subText
         } else {
             binding.subtextContainer.visibility = GONE
             binding.subText.text = null
+        }
+        if (feedItem.chainHeader != null && feedItem.chainHeader.text?.isNotEmpty() == true) {
+            binding.headerTitleView.visibility = View.VISIBLE
+            binding.headerTitleView.findViewById<TextView>(R.id.text_desc).text = feedItem.chainHeader.text
+            if (feedItem.chainHeader.iconUrl.isNullOrEmpty()) {
+                binding.headerTitleView.findViewById<ImageView>(R.id.icon).visibility = View.GONE
+            } else {
+                Glide.with(context).load(feedItem.chainHeader.iconUrl).into(
+                    binding.headerTitleView.findViewById(R.id.icon))
+            }
+        } else {
+            binding.headerTitleView.visibility = View.GONE
         }
 
         try {
@@ -262,17 +282,6 @@ class TurnipParentZapView @JvmOverloads constructor(
             } else {
                 binding.zapOptions.visibility = View.GONE
             }
-            if (zapDetails.basis == ZapBasis.RECOMMENDED.value) {
-                binding.zapRecommendLess.visibility = View.VISIBLE
-            } else {
-                binding.zapRecommendLess.visibility = View.GONE
-            }
-
-            if (zapDetails.showUndoRemovingRecommendedZapView) {
-                binding.recommendLessZapContainer.visibility = View.VISIBLE
-            } else {
-                binding.recommendLessZapContainer.visibility = View.GONE
-            }
 
             if ((zapDetails.zapBackCount ?: 0) > 0) {
                 binding.zapBackCount.visibility = View.VISIBLE
@@ -321,9 +330,9 @@ class TurnipParentZapView @JvmOverloads constructor(
 
     }
 
-    fun showUndoRemovingRecommendZapView( zapDetails: ZapDetails) {
+    fun showUndoRemovingRecommendZapView(feedItem: ZapFeedChainItem) {
 //        if(rootView is TurnipParentZapView) {
-            if (zapDetails.showUndoRemovingRecommendedZapView) {
+            if (feedItem.showUndoRemovingRecommendedZapView == true) {
                 binding.recommendLessZapContainer.visibility = View.VISIBLE
             } else {
                 binding.recommendLessZapContainer.visibility = View.GONE

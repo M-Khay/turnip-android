@@ -1,5 +1,6 @@
 package com.rooms.ui.zap.adapter
 
+import android.util.Log
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 
@@ -17,7 +18,10 @@ abstract class PaginationScrollListener(layoutManager: LinearLayoutManager) :
         super.onScrolled(recyclerView, dx, dy)
         val visibleItemCount: Int = layoutManager.childCount
         val totalItemCount: Int = layoutManager.itemCount
-        val firstVisibleItemPosition: Int = layoutManager.findFirstVisibleItemPosition()
+        var firstVisibleItemPosition: Int = layoutManager.findFirstCompletelyVisibleItemPosition()
+        if (firstVisibleItemPosition == -1 ) {
+            firstVisibleItemPosition = layoutManager.findFirstVisibleItemPosition()
+        }
         if (firstVisibleItemPosition != -1 && firstVisibleItemPosition != lastScrolledItem) {
             lastScrolledItem = firstVisibleItemPosition
             onListScrolled(firstVisibleItemPosition,visibleItemCount,totalItemCount)

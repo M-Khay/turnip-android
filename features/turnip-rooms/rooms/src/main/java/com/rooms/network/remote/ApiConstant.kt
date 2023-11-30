@@ -70,6 +70,7 @@ object ApiConstant {
     const val GET_ALL_REACTIONS_ON_ZAP = "/api/v1/zaps/{zapId}/reaction"
     const val POST_ZAP_REACTION = "/api/v1/zaps/{zapId}/reaction"
     const val REMOVE_RECOMMEND_ZAP= "/api/v1/recommendations/block/{profileId}"
+    const val REMOVE_RECOMMEND_ZAP_CHAIN= "/api/v1/zaps/chain/cross"
     const val GET_RECOMMEND_PROFILE_FOR_FOLLOW= "/api/v1/recommendations/suggested"
     const val GET_ALL_INTEREST_LIST= "/api/v1/topics"
     const val SET_USER_INTEREST_LIST= "/api/v1/clubs/topics"

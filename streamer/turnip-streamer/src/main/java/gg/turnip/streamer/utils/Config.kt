@@ -1,20 +1,19 @@
 package gg.turnip.streamer.utils
 
+import android.R.layout
+import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
-import android.content.res.Resources.Theme
 import android.graphics.*
 import android.graphics.drawable.Drawable
-import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.VibrationEffect
 import android.os.Vibrator
-import android.provider.Settings
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -47,6 +46,14 @@ object Config {
         TypedValue.COMPLEX_UNIT_DIP, dp, context.resources.displayMetrics
     ).toInt()
 
+    fun showCustomToastWithView(view: View, context: Context){
+        val toast = Toast(context)
+        toast.duration = Toast.LENGTH_SHORT
+        toast.setGravity(Gravity.BOTTOM, 0, 200)
+        toast.view = view //setting the view of custom toast layout
+
+        toast.show()
+    }
     fun showCustomToastWhileStreaming(message: String, context: Context) {
         val isPortrait =
             context.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
@@ -96,7 +103,6 @@ object Config {
                             dialog.show(activity.supportFragmentManager, dialog.tag)
                         }, 500
                 )
-
             }
         }
     }

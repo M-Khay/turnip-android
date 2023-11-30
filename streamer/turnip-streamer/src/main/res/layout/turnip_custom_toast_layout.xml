@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/background_rounded_corners_gray_darkest_16dp"
+    android:paddingStart="@dimen/sixteen_dp"
+    android:paddingTop="@dimen/eight_dp"
+    android:paddingEnd="@dimen/sixteen_dp"
+    android:paddingBottom="@dimen/eight_dp">
+
+    <ImageView
+        android:id="@+id/toastIV"
+        android:layout_width="@dimen/twenty_four_dp"
+        android:layout_height="@dimen/twenty_four_dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:src="@drawable/ic_check_sign_green" />
+
+    <TextView
+        android:id="@+id/toastTV"
+        style="@style/Rubik16spWhiteNormal"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/eight_dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@id/toastIV"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="This is a demo text for toast" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/empty_results_view"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:elevation="@dimen/two_dp"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:background="@color/turnipDarthVaderDark">
+
+    <ImageView
+        android:id="@+id/image"
+        android:layout_marginTop="@dimen/ninety_six_dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:src="@drawable/invite_contacts_api_error" />
+
+    <TextView
+        style="@style/RubikBold20spTurnipWhite"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/eight_dp"
+        android:gravity="center"
+        android:paddingStart="@dimen/twenty_four_dp"
+        android:paddingEnd="@dimen/twenty_four_dp"
+        android:text="@string/aoi_error_invite_result" />
+    <TextView
+        style="@style/Rubik16spGreyMediumNormal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/eight_dp"
+        android:gravity="center"
+        android:paddingStart="@dimen/twenty_four_dp"
+        android:paddingEnd="@dimen/twenty_four_dp"
+        android:text="@string/aoi_error_invite_result_subtext" />
+</LinearLayout>

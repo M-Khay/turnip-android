@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/sixteen_dp"
+        android:background="@color/turnipDarthVaderDark"
+        android:paddingStart="@dimen/sixteen_dp"
+        android:paddingEnd="@dimen/sixteen_dp">
+
+        <ImageView
+            android:id="@+id/bg_stroke"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:src="@drawable/ic_circle_background700"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageView
+            android:id="@+id/user_profile_pic"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:elevation="@dimen/one_dp"
+            app:layout_constraintBottom_toBottomOf="@id/bg_stroke"
+            app:layout_constraintEnd_toEndOf="@id/bg_stroke"
+            app:layout_constraintStart_toStartOf="@id/bg_stroke"
+            app:layout_constraintTop_toTopOf="@id/bg_stroke" />
+
+        <TextView
+            android:id="@+id/user_name"
+            style="@style/RubikMedium16spWhite"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/eight_dp"
+            android:layout_marginEnd="@dimen/sixteen_dp"
+            android:maxLines="1"
+            android:singleLine="true"
+            app:layout_constraintBottom_toTopOf="@+id/user_subtext"
+            app:layout_constraintEnd_toStartOf="@+id/sendInvite"
+            app:layout_constraintStart_toEndOf="@id/bg_stroke"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.5"
+            app:layout_constraintVertical_chainStyle="packed"
+            tools:text="Gaytri " />
+
+
+        <TextView
+            android:id="@+id/user_subtext"
+            style="@style/Rubik12spGreyMediumNormal"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/eight_dp"
+            android:layout_marginTop="@dimen/four_dp"
+            android:layout_marginEnd="@dimen/sixteen_dp"
+            android:maxLines="2"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/sendInvite"
+            app:layout_constraintStart_toEndOf="@id/bg_stroke"
+            app:layout_constraintTop_toBottomOf="@+id/user_name"
+            app:layout_constraintVertical_bias="0.5"
+            tools:text="8319990332" />
+
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/sendInvite"
+            android:layout_width="82dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/eight_dp"
+            android:background="@drawable/background_rounded_corner_white_20dp"
+            android:paddingStart="8dp"
+            android:paddingTop="@dimen/four_dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="@dimen/four_dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <TextView
+                android:id="@+id/give_tv"
+                style="@style/RubikMedium14spTurnipGreyDarkestNew"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:text="Invite"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <TextView
+            android:id="@+id/followProfile"
+            style="@style/RubikMedium14spTurnipGreyDarkestNew"
+            android:layout_width="82dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/eight_dp"
+            android:background="@drawable/selector_bg_white_and_gray_darkest_rounded_corners_16dp"
+            android:gravity="center"
+            android:maxLines="1"
+            android:paddingStart="8dp"
+            android:paddingTop="@dimen/four_dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="@dimen/four_dp"
+            android:text="Requested"
+            android:textColor="@drawable/selector_text_color_turnip_black_and_white"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/sendInviteToAll"
+            android:layout_width="82dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/eight_dp"
+            android:background="@drawable/background_rounded_corner_white_20dp"
+            android:paddingStart="10.5dp"
+            android:paddingTop="@dimen/four_dp"
+            android:paddingEnd="10.5dp"
+            android:paddingBottom="@dimen/four_dp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <TextView
+                android:id="@+id/give_all_tv"
+                style="@style/RubikMedium14spTurnipGreyDarkestNew"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Invite All"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+</layout>

@@ -1197,8 +1197,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun stopLoadingEffectWithShimmer() {
 //        Handler().postDelayed({
-        shimmerLayout.stopShimmer()
-        shimmerLayout.visibility = View.GONE
+        shimmerLayout?.stopShimmer()
+        shimmerLayout?.visibility = View.GONE
         back_icon.visibility = View.VISIBLE
         share_room.visibility = View.VISIBLE
         setting.visibility = View.VISIBLE

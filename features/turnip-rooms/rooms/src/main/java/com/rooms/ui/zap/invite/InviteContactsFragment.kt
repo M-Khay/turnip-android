@@ -298,13 +298,14 @@ class InviteContactsFragment : BaseNavFragment() {
     }
 
     private fun copyLink() {
+        copyContainer.isEnabled = false
         copyIV.setImageResource(R.drawable.ic_link_copied)
         copyTV.text = "Copied"
         val clipBoard = context?.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         val clipData = ClipData.newPlainText("label", inviteContactsViewModel.getInviteText())
         clipBoard.setPrimaryClip(clipData)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
-            openShareSheet()
+//            openShareSheet()
         }
     }
 

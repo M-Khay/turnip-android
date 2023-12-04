@@ -24,11 +24,11 @@
             android:id="@+id/user_profile_pic"
             android:layout_width="50dp"
             android:layout_height="50dp"
+            android:layout_marginStart="@dimen/one_dp"
             android:elevation="@dimen/one_dp"
-            app:layout_constraintBottom_toBottomOf="@id/bg_stroke"
-            app:layout_constraintEnd_toEndOf="@id/bg_stroke"
-            app:layout_constraintStart_toStartOf="@id/bg_stroke"
-            app:layout_constraintTop_toTopOf="@id/bg_stroke" />
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
             android:id="@+id/user_name"
@@ -41,11 +41,11 @@
             android:singleLine="true"
             app:layout_constraintBottom_toTopOf="@+id/user_subtext"
             app:layout_constraintEnd_toStartOf="@+id/sendInvite"
-            app:layout_constraintStart_toEndOf="@id/bg_stroke"
+            app:layout_constraintStart_toEndOf="@id/user_profile_pic"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintVertical_bias="0.5"
             app:layout_constraintVertical_chainStyle="packed"
-            tools:text="Gaytri " />
+            tools:text="KK Blowing" />
 
 
         <TextView
@@ -59,7 +59,7 @@
             android:maxLines="2"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/sendInvite"
-            app:layout_constraintStart_toEndOf="@id/bg_stroke"
+            app:layout_constraintStart_toEndOf="@id/user_profile_pic"
             app:layout_constraintTop_toBottomOf="@+id/user_name"
             app:layout_constraintVertical_bias="0.5"
             tools:text="8319990332" />
@@ -97,19 +97,20 @@
         <TextView
             android:id="@+id/followProfile"
             style="@style/RubikMedium14spTurnipGreyDarkestNew"
-            android:layout_width="82dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/eight_dp"
             android:background="@drawable/selector_bg_white_and_gray_darkest_rounded_corners_16dp"
             android:gravity="center"
             android:maxLines="1"
-            android:paddingStart="8dp"
+            android:paddingStart="16dp"
+            android:minWidth="82dp"
             android:paddingTop="@dimen/four_dp"
-            android:paddingEnd="8dp"
+            android:paddingEnd="16dp"
             android:paddingBottom="@dimen/four_dp"
             android:text="Requested"
-            android:textColor="@drawable/selector_text_color_turnip_black_and_white"
             android:visibility="gone"
+            android:textColor="@drawable/selector_text_color_turnip_black_and_white"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent" />

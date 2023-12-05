@@ -23,11 +23,19 @@ data class ZapListForHomeBody(
 )
 
 @Keep
-data class ZapFeedChainItem(val zaps: List<ZapDetails>, val score: Int, val chainId: String, val chainHeader: ChainHeader?,
+data class ZapFeedChainItem(val zaps: List<ZapDetails>?, val score: Int, val chainId: String, val chainHeader: ChainHeader?,
                             var showUndoRemovingRecommendedZapView: Boolean? = false, val name : String?,
-                            val maxClickCount : Int = 0, val maxImpressionCount : Int = 0, val cards : List<Any> = emptyList(), val widgetType : String?
-) :
-    BaseFeedObject()
+                            val maxClickCount : Int = 0, val maxImpressionCount : Int = 0, val cards : List<BannerCard> = emptyList(),
+                            val widgetType : String?, var metaData : Any?
+
+) : BaseFeedObject()
+
+@Keep
+data class BannerCard(val cardHeader : CardMeta, val deepLink : String, val imageUrl : String)
+
+@Keep
+data class CardMeta(val iconUrl : String, val text : String)
+
 
 @Keep
 @Entity(tableName = "explore_zap_list_table")
@@ -43,7 +51,6 @@ enum class WidgetType(val type : String) {
     FOLLOW_RECOMMENDATION("followRecommendation"),
     BANNER("banner"),
     USER_TOPIC("userTopicSecond"),
-    CAROUSEL("carousel"),
 
 }
 

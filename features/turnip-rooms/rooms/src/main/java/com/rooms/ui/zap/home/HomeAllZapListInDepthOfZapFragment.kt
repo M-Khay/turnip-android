@@ -22,6 +22,7 @@ import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.OnZapClickListener
 import com.rooms.ui.zap.adapter.PreCachingLayoutManager
 import com.rooms.ui.zap.adapter.ZapListAdapter
+import com.rooms.ui.zap.adapter.ZapListAdapter.Companion.getDummyFeedItem
 import com.rooms.ui.zap.adapter.ZapType
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.Success
@@ -95,7 +96,7 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
                     val allZapBackList = mutableListOf<BaseFeedObject>();
                     if (it.data.data.zaps.zap != null) {
                     val zapBackDetails = it.data.data.zaps.zap
-                        allZapBackList.add(ZapFeedChainItem(listOf( zapBackDetails!!),0,zapBackDetails._id,null,name = "", widgetType = null).apply { type = ZapType.ORIGINAL.type })
+                        allZapBackList.add(getDummyFeedItem().apply { type = ZapType.ORIGINAL.type })
                     }
 
                     val zapHeaderDetails = ZapHeaderDetails()
@@ -105,7 +106,7 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
 
                     if (it.data.data.zaps.parents.isNullOrEmpty().not()) {
                         it.data.data.zaps.parents?.forEach {
-                            allZapBackList.add(ZapFeedChainItem(listOf(it),0, it._id,null, name = "", widgetType = null).apply { type = ZapType.ORIGINAL.type })
+                            allZapBackList.add(getDummyFeedItem().apply { type = ZapType.ORIGINAL.type })
                         }
                     }
                     //TODO

@@ -62,17 +62,14 @@ class TurnipZapBackViewHolder(
 
     var positionInView = 0
 
-    override fun bind(data: BaseFeedObject, position: Int) {
-        if (data is ZapFeedChainItem) {
+    override fun bind(data: ZapFeedChainItem, position: Int) {
             binding.setVariable(BR.feedItem, data)
             rootView.tvZapRecommendLessSubTitle.text = data.chainHeader?.undoText
             this.zapBackDetails = data.zaps
             this.chainId = data.chainId
             positionInView = position
-            rootView.updateActionCTA(data.zaps, rootView.context)
+            rootView.updateActionCTA(data.zaps!!, rootView.context)
             lastSelectedItem = rootView.keyZapIndex
-        }
-
     }
 
     override fun showAllReactionsList(

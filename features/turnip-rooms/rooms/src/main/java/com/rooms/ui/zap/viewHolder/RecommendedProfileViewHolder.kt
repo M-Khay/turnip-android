@@ -5,6 +5,7 @@ import androidx.databinding.library.baseAdapters.BR
 import com.rooms.network.data.zap.BaseFeedObject
 import com.rooms.network.data.zap.Profile
 import com.rooms.network.data.zap.RecommendedProfileList
+import com.rooms.network.data.zap.ZapFeedChainItem
 import com.rooms.ui.zap.adapter.OnFeedItemClickListener
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.ZapViewClickableIdentifiers
@@ -40,10 +41,10 @@ class RecommendedProfileViewHolder(viewDataBinding: ViewDataBinding) :
 
     }
 
-    override fun bind(data: BaseFeedObject, position: Int) {
+    override fun bind(data: ZapFeedChainItem, position: Int) {
         rootView.feedPosition = position
-        if (data is RecommendedProfileList) {
-            binding.setVariable(BR.recommendedProfileList, data)
+        if (data.metaData is RecommendedProfileList) {
+            binding.setVariable(BR.recommendedProfileList, data.metaData)
         } else {
             binding.setVariable(BR.recommendedProfileList, RecommendedProfileList())
         }

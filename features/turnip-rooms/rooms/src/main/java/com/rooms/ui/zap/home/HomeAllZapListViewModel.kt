@@ -277,13 +277,6 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
 
     }
 
-    fun setRecommendationProfileListIndexes() {
-        val indexes = RoomRemoteConfigHelper.getString(RECOMMENDED_PROFILE_FEED_INDEXES)
-        val recommendedProfileIndexes =
-            Gson().fromJson(indexes, RecommendedProfileIndexes::class.java)
-        this.recommendationProfileListIndex = recommendedProfileIndexes.positions
-    }
-
     fun setExploreWidgetFeedIndex() {
         val index = RoomRemoteConfigHelper.getLong(EXPLORE_WIDGET_FEED_INDEX)
         this.exploreWidgetFeedIndex = index?.toInt()

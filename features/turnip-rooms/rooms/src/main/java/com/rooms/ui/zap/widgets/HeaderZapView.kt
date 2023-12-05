@@ -8,6 +8,7 @@ import androidx.databinding.DataBindingUtil
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.ZapHeaderViewBinding
 import com.rooms.network.data.zap.ZapFeedChainItem
+import com.rooms.network.data.zap.ZapHeaderDetails
 
 class HeaderZapView @JvmOverloads constructor(
     context: Context,
@@ -36,8 +37,8 @@ class HeaderZapView @JvmOverloads constructor(
 
 
     override fun drawZap(feedItem: ZapFeedChainItem) {
-        val zapHeaderDetails = feedItem.zaps[0];
-        binding.title.text= zapHeaderDetails.subText
+        val zapHeaderDetails = feedItem.metaData as ZapHeaderDetails
+        binding.title.text= zapHeaderDetails.headerTitle
     }
 
 

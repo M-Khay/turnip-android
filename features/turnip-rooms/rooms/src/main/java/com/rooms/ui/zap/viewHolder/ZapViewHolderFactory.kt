@@ -30,6 +30,7 @@ object ZapViewHolderFactory {
                 ZapType.FRIENDS_FEED_FOOTER -> FriendsFeedFooterViewHolder(DataBindingUtil.inflate(inflater, R.layout.friends_feed_footer_list_item,parent,false))
                 ZapType.EXPLORE_FEED_HEADER -> UserInterestWidgetViewHolder(DataBindingUtil.inflate(inflater, R.layout.user_interest_widget_list_item_view,parent,false))
                 ZapType.LOADING_MORE_ZAPS -> LoadingMoreZapsViewHolder(DataBindingUtil.inflate(inflater, R.layout.loading_more_zaps_list_view_item,parent,false))
+                ZapType.BANNER -> BannersViewHolder(DataBindingUtil.inflate(inflater, R.layout.feed_banners_list_item,parent,false))
 
                 else -> TurnipParentZapViewHolder(
                     DataBindingUtil.inflate(inflater, R.layout.zap_list_view_item,parent,false),
@@ -39,28 +40,26 @@ object ZapViewHolderFactory {
             }
         return holderOriginal
     }
-    fun getViewType(zap: BaseFeedObject): Int {
+    fun getViewType(zap: ZapFeedChainItem): Int {
         return getZapType(zap).value
     }
 
     /**
      * Return the type of zap as [ZapType].
      */
-    fun getZapType(zap: BaseFeedObject): ZapType {
-        if (zap is ZapFeedChainItem) {
+    fun getZapType(zap: ZapFeedChainItem): ZapType {
             return if (zap.type == "widget") {
                 when (zap.widgetType) {
                     WidgetType.FOLLOW_RECOMMENDATION.type -> ZapType.SUGGESTED_PROFILE
                     WidgetType.USER_INTEREST_TOPIC.type -> ZapType.EXPLORE_FEED_HEADER
                     WidgetType.USER_TOPIC.type -> ZapType.USER_INTEREST_WIDGET
                     WidgetType.BANNER.type -> ZapType.BANNER
-                    WidgetType.CAROUSEL.type -> ZapType.CAROUSEL
                     else -> ZapType.UNKNOWN
                 }
-            } else if (zap.zaps.size > 1) ZapType.ZAPBACK else ZapType.ORIGINAL
-        }
-        val type: ZapType =  (ZapType.from(zap.type))
-
-        return type
+            } else if (zap.zaps != null) {
+                return if (zap.zaps.size > 1)ZapType.ZAPBACK else ZapType.ORIGINAL
+            } else {
+                return (ZapType.from(zap.type))
+            }
     }
 }

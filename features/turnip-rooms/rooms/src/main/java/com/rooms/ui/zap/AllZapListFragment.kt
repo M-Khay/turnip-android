@@ -27,7 +27,6 @@ import com.rooms.ui.club.ClubDetailsViewModel
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType.PROFILE
 import com.rooms.ui.zap.adapter.*
-import com.rooms.ui.zap.home.HomeAllZapListFragment
 import com.rooms.ui.zap.home.ZapStateData
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
@@ -154,7 +153,7 @@ open class AllZapListFragment : BaseZapFragment() {
                     }
 
                     zapListAdapter?.getZapInFocus(firstVisibleItemPosition, viewHolder)?.let {
-                        onZapInFocusUpdated(it, 0, firstVisibleItemPosition, chainLength, "",if (it is ZapDetails) it.chainId else "")
+                        onZapInFocusUpdated(it, 0, firstVisibleItemPosition, chainLength, "", it.chainId)
                     }
                 }
 
@@ -412,13 +411,9 @@ open class AllZapListFragment : BaseZapFragment() {
                     val data = it.data.getContentIfNotHandled()?.data
                     val zaps = data?.zapChains
                     val lastFetchedZapsToken = data?.nextToken
-                    zaps?.let {
-                        val zapsList = mutableListOf<BaseFeedObject>()
-                        zaps.forEach { z ->
-                            zapsList.add(z)
-                        }
-                        zapListAdapter?.setFreshZapList(zapsList)
-                        rvZaps.setZapList(zapsList)
+                    zaps?.toMutableList()?.let {
+                        zapListAdapter?.setFreshZapList(it)
+                        rvZaps.setZapList(it)
                         allZapListViewMode.setLastFetchedZapToken(lastFetchedZapsToken)
                         if (zapListAdapter?.itemCount == 0) {
                             if (clubDetails?.owner == false) {
@@ -444,12 +439,12 @@ open class AllZapListFragment : BaseZapFragment() {
                 is Success<LiveEvent<ZapListForProfileResponse>> -> {
                     it.data.getContentIfNotHandled()?.let {
                         isLoadingMoreZaps = false
-                        val list = mutableListOf<BaseFeedObject>()
-                        if (it.data.zapChains.isNullOrEmpty().not()) {
+                        val list = mutableListOf<ZapFeedChainItem>()
+                        if (it.data.zapChains.isEmpty().not()) {
                             it.data.zapChains.forEach { item ->
                                 list.add(item)
                             }
-                            zapListAdapter?.addNextPageZapList(list)
+                            zapListAdapter?.addNextPageZapList(it.data.zapChains)
                         }
                         allZapListViewMode.setLastFetchedZapToken(it.data.nextToken)
                     }

@@ -176,7 +176,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     private fun initAdapter() {
         lifecycleScope.launch {
             if (adapter == null) {
-                allZapListViewMode.setRecommendationProfileListIndexes()
                 allZapListViewMode.setExploreWidgetFeedIndex()
                 allZapListViewMode.setUserInterestWidgetFeedIndex()
                 val list = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
@@ -192,7 +191,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 rvZaps.enforceSingleScrollDirection()
 
                 adapter =
-                    ZapListAdapter(getZapsList().toMutableList(), list, getFeedType().feedType)
+                    ZapListAdapter(getZapsList(), list, getFeedType().feedType)
 //                adapter?.stateRestorationPolicy =
 //                    RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
                 adapter?.setOnZapBackClickListener(zapBackClickListener)
@@ -240,15 +239,15 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     override fun onZapUploaded(postedZap: ZapDetails) {
 
-        if (getFeedType() == ZapFeedType.HOME) {
-
-            val zapPresent = zapList?.firstOrNull { it.zaps[0]._id == postedZap._id }
-            if (zapPresent == null) {
+//        if (getFeedType() == ZapFeedType.HOME) {
+//
+//            val zapPresent = zapList?.firstOrNull { it.zaps[0]._id == postedZap._id }
+//            if (zapPresent == null) {
 //                zapList?.add(0, listOf(postedZap) )
 //                //rvZaps.scrollToPosition(0)
 //                adapter?.onZapUploaded(postedZap)
-            }
-        }
+//            }
+//        }
 
     }
 
@@ -534,7 +533,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                             firstVisibleItemPosition,
                             chainLength,
                             "",
-                            if (it is ZapDetails) it.chainId else ""
+                            it.chainId
                         )
                         //}
                     }
@@ -552,7 +551,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     var zapInFocus: ZapStateData? = null
 
     private fun onZapInFocusUpdated(
-        zap: BaseFeedObject,
+        zap: ZapDetails,
         xPosition: Int,
         yPosition: Int,
         chainLength: Int,
@@ -705,12 +704,16 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
 
-    private fun getZapsList(): MutableList<BaseFeedObject> {
-        val newList = mutableListOf<BaseFeedObject>()
-        zapList?.forEach {
-            newList.add(it)
+    private fun getZapsList(): MutableList<ZapFeedChainItem> {
+        if (homeZapSharedViewModel.recommendedProfileListForFollow.value is RecommendedProfileListResponse) {
+            val recommendationList =  RecommendedProfileList().apply {  profileList = (homeZapSharedViewModel.recommendedProfileListForFollow.value as RecommendedProfileListResponse).profileList}
+            zapList?.forEach {
+                if (it.widgetType == WidgetType.FOLLOW_RECOMMENDATION.type) {
+                    it.metaData = recommendationList }
+            }
         }
-        return newList
+
+        return zapList ?: mutableListOf()
     }
 
     fun showZapSuccessToast() {
@@ -784,8 +787,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
         homeZapSharedViewModel.recommendedProfileListForFollow.observe(viewLifecycleOwner) { recommendedProfileList ->
             adapter?.addRecommendedProfilesToZapList(
-                recommendedProfileList.profileList,
-                allZapListViewMode.getRecommendationProfileListIndex()
+                recommendedProfileList.profileList
             )
         }
 
@@ -836,18 +838,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                                         delay(8000)
                                         adapter?.removeUserInterestWidgetOnZapList(0)
                                     }
-                                }
-                                if (allZapListViewMode.shouldAddUserInterestWidgetAsHeader(
-                                        getFeedType()
-                                    )
-                                ) {
-                                    adapter?.addHeaderOnExploreFeed(userInterestList?.data)
-                                    rvZaps.scrollToPosition(0)
-                                }
-                                if (allZapListViewMode.shouldAddUserInterestWidgetOnFeed(getFeedType())) {
                                     adapter?.adduserInterestWidgetOnZapList(
-                                        userInterestList?.data,
-                                        allZapListViewMode.getUserInterestWidgetFeedIndex()
+                                        userInterestList?.data
                                     )
                                 }
                             }
@@ -906,11 +898,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                         adapter?.removeLoadingIndicator()
 
                         if (it.data.rows != null) {
-                            val list = mutableListOf<BaseFeedObject>()
-                            it.data.rows.forEach { z ->
-                                list.add(z)
-                            }
-                            adapter?.addNextPageZapList(list)
+                            adapter?.addNextPageZapList(it.data.rows)
                             allZapListViewMode.setFetchedZapListMeta(
                                 it.data.rows.size,
                                 it.data.nextToken,

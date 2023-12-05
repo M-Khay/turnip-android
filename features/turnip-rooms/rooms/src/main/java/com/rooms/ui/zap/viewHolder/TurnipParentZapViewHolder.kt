@@ -49,14 +49,11 @@ class TurnipParentZapViewHolder(
 
     var positionInView = 0
 
-    override fun bind(data: BaseFeedObject, position: Int) {
+    override fun bind(data: ZapFeedChainItem, position: Int) {
 
-        (data as? ZapFeedChainItem)?.let {
             positionInView = position
-            binding.setVariable(BR.feedItem, it)
+            binding.setVariable(BR.feedItem, data)
             rootView.tvZapRecommendLessSubTitle.text = data.chainHeader?.undoText
-
-        }
     }
 
     override fun showAllReactionsList(

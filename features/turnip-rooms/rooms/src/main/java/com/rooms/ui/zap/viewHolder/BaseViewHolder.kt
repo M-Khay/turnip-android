@@ -1,9 +1,7 @@
 package com.rooms.ui.zap.viewHolder
-
 import androidx.databinding.ViewDataBinding
 import androidx.recyclerview.widget.RecyclerView
-import com.rooms.network.data.zap.BaseFeedObject
-import com.rooms.network.data.zap.ZapDetails
+import com.rooms.network.data.zap.ZapFeedChainItem
 import java.util.concurrent.ConcurrentHashMap
 
 abstract class BaseViewHolder(viewDataBinding: ViewDataBinding) :
@@ -12,7 +10,7 @@ abstract class BaseViewHolder(viewDataBinding: ViewDataBinding) :
     //list for multiple views to have same listener/action
     var clickableViewMap: MutableMap<String, Any> = ConcurrentHashMap()
 
-    abstract fun bind(data: BaseFeedObject, position : Int)
+    abstract fun bind(data: ZapFeedChainItem, position : Int)
 
     abstract fun closeAllOpenFloatingViews()
 

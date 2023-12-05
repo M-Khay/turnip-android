@@ -29,7 +29,7 @@ class GrandParentZapViewHolder(
     }
 
 
-    override fun bind(data: BaseFeedObject, position: Int) {
+    override fun bind(data: ZapFeedChainItem, position: Int) {
         binding.setVariable(BR.feedItem, data)
     }
 

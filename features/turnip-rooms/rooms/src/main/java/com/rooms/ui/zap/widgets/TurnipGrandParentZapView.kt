@@ -45,7 +45,7 @@ class TurnipGrandParentZapView @JvmOverloads constructor(
 
 
     override fun drawZap(feedItem: ZapFeedChainItem) {
-        val originalZapDetails = feedItem.zaps.get(0)
+        val originalZapDetails = feedItem.zaps!!.get(0)
         ClubCommonUtil.setZapDisplayName(originalZapDetails, context,binding.name);
         binding.date.text = DateTimeUtil.formattedTimeToTimeAgo(originalZapDetails.timestamp)
 //        binding.date.text= DateTimeUtil.getFormattedDateAndTimeAsHoursAgo(originalZapDetails.updatedAt)

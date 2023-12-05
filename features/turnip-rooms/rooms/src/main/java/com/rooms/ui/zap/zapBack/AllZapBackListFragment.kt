@@ -22,6 +22,7 @@ import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.*
+import com.rooms.ui.zap.adapter.ZapListAdapter.Companion.getDummyFeedItem
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 import com.rooms.util.Analytics
@@ -161,17 +162,17 @@ class AllZapBackListFragment : BaseZapFragment() {
 //                        allZapBackList.add(originalZapDetails)
 //                    }
 
-                    val allZapBackList = mutableListOf<BaseFeedObject>()
+                    val allZapBackList = mutableListOf<ZapFeedChainItem>()
 
                     allZapBackList.addAll(it.data.data.rootZapChain)
                     if (it.data.data.subChains.isNotEmpty()) {
                         val zapHeaderDetails = ZapHeaderDetails().apply {
-                            it.data.data.rootZapChain[0].zaps.firstOrNull { it.keyZap == true }?.let {
+                            it.data.data.rootZapChain[0].zaps!!.firstOrNull { it.keyZap == true }?.let {
                                 headerTitle = "Showing All ${it.zapBackCount ?: ""} Zaps"
                             }
                             type = ZapType.HEADER.type
                         }
-                        allZapBackList.add(zapHeaderDetails)
+                        allZapBackList.add(getDummyFeedItem().apply{metaData =zapHeaderDetails })
                         it.data.data.subChains.forEach {
                             allZapBackList.add(it)
                         }

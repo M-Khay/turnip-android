@@ -166,13 +166,13 @@ class RecommendedProfileListInFeedAdapter(
         this.onRecommendedUserProfileClickListener = onRecommendedUserProfileClickListener
     }
 
-    fun setRecommendedProfileList(profileList: MutableList<Profile>, position: Int) {
-//        if(this.profileList.isNullOrEmpty()) {
-            this.profileList = profileList
+    fun setRecommendedProfileList(profileList: MutableList<Profile>?, position: Int) {
+        if(profileList.isNullOrEmpty().not()) {
+            this.profileList = profileList!!
             feedPosition = position
             notifyDataSetChanged()
         }
-//    }
+    }
 
     fun updateRecommendedProfileCompleteList(profileList: MutableList<Profile>) {
             this.profileList = profileList

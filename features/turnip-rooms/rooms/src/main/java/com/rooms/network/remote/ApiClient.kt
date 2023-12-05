@@ -188,7 +188,7 @@ class ApiClient(context: Context) {
             var lastSavedToken :String? =  null
             var lastSavedFeedId :String? =  null
             savedZapList?.forEachIndexed { index, item ->
-                item?.data?.zapChains?.let { allSavedZapChains.addAll(it) }
+                item?.data?.rows?.let { allSavedZapChains.addAll(it) }
                 lastSavedToken = item?.data?.nextToken
                 lastSavedFeedId = item?.data?.feedId
             }
@@ -198,6 +198,11 @@ class ApiClient(context: Context) {
                 TurnipRoomDatabaseClient.instance.zapListForHomeResponseDao()
                     .deleteAllSavedZapListForHome()
                 result?.body()?.let {
+//                    it.data.rows?.forEachIndexed { index, zapFeedChainItem ->
+//                        if (zapFeedChainItem.widgetType == "UserTopicFirst") {
+//                            it.data.rows.removeAt(index)
+//                        }
+//                    }
                     TurnipRoomDatabaseClient.instance.zapListForHomeResponseDao()
                         .saveZapListForHome(it)
                 }
@@ -219,7 +224,7 @@ class ApiClient(context: Context) {
                     var lastSavedToken :String? =  null
                     var lastSavedFeedId :String? =  null
                     savedZapList?.forEachIndexed { index, item ->
-                        item?.data?.zapChains?.let { allSavedZapChains.addAll(it) }
+                        item?.data?.rows?.let { allSavedZapChains.addAll(it) }
                         lastSavedToken = item?.data?.nextToken
                         lastSavedFeedId = item?.data?.feedId
                     }
@@ -269,7 +274,7 @@ class ApiClient(context: Context) {
             var lastSavedToken :String? =  null
             var lastSavedFeedId :String? =  null
             savedZapList?.forEachIndexed { index, item ->
-                item?.data?.zapChains?.let { allSavedZapChains.addAll(it) }
+                item?.data?.rows?.let { allSavedZapChains.addAll(it) }
                 lastSavedToken = item?.data?.nextToken
                 lastSavedFeedId = item?.data?.feedId
             }
@@ -301,7 +306,7 @@ class ApiClient(context: Context) {
                     var lastSavedToken :String? =  null
                     var lastSavedFeedId :String? =  null
                     savedZapList?.forEachIndexed { index, item ->
-                        item?.data?.zapChains?.let { allSavedZapChains.addAll(it) }
+                        item?.data?.rows?.let { allSavedZapChains.addAll(it) }
                         lastSavedToken = item?.data?.nextToken
                         lastSavedFeedId = item?.data?.feedId
                     }

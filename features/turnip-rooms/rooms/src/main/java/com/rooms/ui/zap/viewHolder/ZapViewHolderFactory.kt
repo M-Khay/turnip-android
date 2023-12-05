@@ -6,6 +6,7 @@ import androidx.databinding.DataBindingUtil
 import com.example.rooms_ui.R
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.BaseFeedObject
+import com.rooms.network.data.zap.WidgetType
 import com.rooms.network.data.zap.ZapFeedChainItem
 import com.rooms.ui.zap.adapter.ZapType
 
@@ -47,7 +48,16 @@ object ZapViewHolderFactory {
      */
     fun getZapType(zap: BaseFeedObject): ZapType {
         if (zap is ZapFeedChainItem) {
-            return if (zap.zaps.size > 1) ZapType.ZAPBACK else ZapType.ORIGINAL
+            return if (zap.type == "widget") {
+                when (zap.widgetType) {
+                    WidgetType.FOLLOW_RECOMMENDATION.type -> ZapType.SUGGESTED_PROFILE
+                    WidgetType.USER_INTEREST_TOPIC.type -> ZapType.EXPLORE_FEED_HEADER
+                    WidgetType.USER_TOPIC.type -> ZapType.USER_INTEREST_WIDGET
+                    WidgetType.BANNER.type -> ZapType.BANNER
+                    WidgetType.CAROUSEL.type -> ZapType.CAROUSEL
+                    else -> ZapType.UNKNOWN
+                }
+            } else if (zap.zaps.size > 1) ZapType.ZAPBACK else ZapType.ORIGINAL
         }
         val type: ZapType =  (ZapType.from(zap.type))
 

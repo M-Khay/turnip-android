@@ -194,6 +194,10 @@
 
 -keep class com.razorpay.** {*;}
 
+-keep class com.appsflyer.** { *; }
+-keep public class com.miui.referrer.** {*;}
+
+
 -optimizations !method/inlining/*
 
 -keepclasseswithmembers class * {

@@ -91,7 +91,7 @@ class TurnipParentZapView @JvmOverloads constructor(
 
 
     override fun drawZap(feedItem: ZapFeedChainItem) {
-        if (feedItem.zaps.isEmpty()) {
+        if (feedItem.zaps.isNullOrEmpty()) {
             return
         }
         val parentZapDetails = feedItem.zaps.get(0)

@@ -4,7 +4,6 @@ import android.content.Context
 import android.util.AttributeSet
 import androidx.databinding.BindingAdapter
 import com.rooms.network.data.zap.RecommendedProfileList
-import com.rooms.network.data.zap.ZapDetails
 
 abstract class TurnipBaseRecommendedProfileView(
     context: Context,

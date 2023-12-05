@@ -14,7 +14,7 @@ class ZapHeaderViewHolder (viewDataBinding: ViewDataBinding) :
     val binding: ViewDataBinding = viewDataBinding
 
     override fun bind(data: BaseFeedObject, position: Int) {
-            binding.setVariable(BR.feedItem, ZapFeedChainItem(listOf(ZapDetails().also { it.subText = (data as ZapHeaderDetails).headerTitle }),0,"",null,false))
+            binding.setVariable(BR.feedItem, ZapFeedChainItem(listOf(ZapDetails().also { it.subText = (data as ZapHeaderDetails).headerTitle }),0,"",null,false, name = null, widgetType = "header"))
     }
 
     override fun showAllReactionsList(zapReactionClickListener: OnItemClickListener<String>,

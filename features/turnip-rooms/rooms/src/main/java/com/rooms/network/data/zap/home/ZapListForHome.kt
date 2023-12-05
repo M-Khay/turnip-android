@@ -16,14 +16,17 @@ data class ZapListForHome(
 
 @Keep
 data class ZapListForHomeBody(
-    val zapChains: MutableList<ZapFeedChainItem>?,
+    val rows: MutableList<ZapFeedChainItem>?,
     val nextToken: String?,
     val feedId: String?,
     val recommendationProfileListIndex: Int? = null
 )
 
 @Keep
-data class ZapFeedChainItem(val zaps: List<ZapDetails>, val score: Int, val chainId: String, val chainHeader: ChainHeader?, var showUndoRemovingRecommendedZapView: Boolean? = false) :
+data class ZapFeedChainItem(val zaps: List<ZapDetails>, val score: Int, val chainId: String, val chainHeader: ChainHeader?,
+                            var showUndoRemovingRecommendedZapView: Boolean? = false, val name : String?,
+                            val maxClickCount : Int = 0, val maxImpressionCount : Int = 0, val cards : List<Any> = emptyList(), val widgetType : String?
+) :
     BaseFeedObject()
 
 @Keep
@@ -33,4 +36,14 @@ data class ZapListForExplore(
     val id: Int,
     val data: ZapListForHomeBody
 )
+
+@Keep
+enum class WidgetType(val type : String) {
+    USER_INTEREST_TOPIC("userTopicFirst"),
+    FOLLOW_RECOMMENDATION("followRecommendation"),
+    BANNER("banner"),
+    USER_TOPIC("userTopicSecond"),
+    CAROUSEL("carousel"),
+
+}
 

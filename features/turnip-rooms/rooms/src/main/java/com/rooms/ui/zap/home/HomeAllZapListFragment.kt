@@ -810,16 +810,16 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                         getZapListData?.let {
                             gg.turnip.streamer.utils.Log.d("TESTINGG", "showing newData")
 
-                            zapList = it.zapChains
+                            zapList = it.rows
                             rvZaps.adapter = adapter
                             val zapListViewUpdated = adapter?.setFreshZapList(getZapsList())
                             if (allZapListViewMode.shouldAddGotoExploreWidgetOnFriendsFeed()) {
                                 adapter?.addExploreWidgetOnZapList(allZapListViewMode.getExploreWidgetFeedIndex())
                             }
                             //only do this if newly fetched zap list shown to user
-                            if (zapListViewUpdated == true && it.zapChains != null) {
+                            if (zapListViewUpdated == true && it.rows != null) {
                                 allZapListViewMode.setFetchedZapListMeta(
-                                    it.zapChains.size,
+                                    it.rows.size,
                                     it.nextToken,
                                     it.feedId,
                                 )
@@ -905,14 +905,14 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     it.data.getContentIfNotHandled()?.let {
                         adapter?.removeLoadingIndicator()
 
-                        if (it.data.zapChains != null) {
+                        if (it.data.rows != null) {
                             val list = mutableListOf<BaseFeedObject>()
-                            it.data.zapChains.forEach { z ->
+                            it.data.rows.forEach { z ->
                                 list.add(z)
                             }
                             adapter?.addNextPageZapList(list)
                             allZapListViewMode.setFetchedZapListMeta(
-                                it.data.zapChains.size,
+                                it.data.rows.size,
                                 it.data.nextToken,
                                 it.data.feedId,
                             )
@@ -1059,16 +1059,16 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     private fun showCachedData(getZapListData: ZapListForHomeBody?) {
         getZapListData?.let {
-            zapList = it.zapChains
+            zapList = it.rows
             rvZaps.adapter = adapter
             val zapListViewUpdated = adapter?.setFreshZapList(getZapsList())
             if (allZapListViewMode.shouldAddGotoExploreWidgetOnFriendsFeed()) {
                 adapter?.addExploreWidgetOnZapList(allZapListViewMode.getExploreWidgetFeedIndex())
             }
             //only do this if newly fetched zap list shown to user
-            if (zapListViewUpdated == true && it.zapChains != null) {
+            if (zapListViewUpdated == true && it.rows != null) {
                 allZapListViewMode.setFetchedZapListMeta(
-                    it.zapChains.size,
+                    it.rows.size,
                     it.nextToken,
                     it.feedId,
                 )

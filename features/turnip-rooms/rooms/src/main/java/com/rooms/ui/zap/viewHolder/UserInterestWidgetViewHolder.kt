@@ -3,6 +3,7 @@ package com.rooms.ui.zap.viewHolder
 import androidx.databinding.ViewDataBinding
 import androidx.databinding.library.baseAdapters.BR
 import com.rooms.network.data.zap.BaseFeedObject
+import com.rooms.network.data.zap.UserInterestFeedObject
 import gg.turnip.auth.network.data.UserInterestObject
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.ZapViewClickableIdentifiers
@@ -18,8 +19,13 @@ class UserInterestWidgetViewHolder (viewDataBinding: ViewDataBinding) : BaseView
         clickableViewMap[ZapViewClickableIdentifiers.INTEREST_ADDING_DONE.name] = rootView.tapToExplore
     }
     override fun bind(data: BaseFeedObject, position: Int) {
-        binding.setVariable(BR.interestWidgetDetails,data)
-        binding.setVariable(BR.viewPositionInList,position)
+        if (data is UserInterestFeedObject) {
+            binding.setVariable(BR.interestWidgetDetails,data)
+            binding.setVariable(BR.viewPositionInList,position)
+        } else {
+            binding.setVariable(BR.interestWidgetDetails,UserInterestFeedObject())
+            binding.setVariable(BR.viewPositionInList,position)
+        }
     }
 
     override fun closeAllOpenFloatingViews() {

@@ -2,6 +2,11 @@ package gg.turnip.android.application
 
 import android.app.Application
 import android.content.ContextWrapper
+import android.util.Log
+import androidx.annotation.NonNull
+import androidx.core.content.PackageManagerCompat.LOG_TAG
+import com.appsflyer.AppsFlyerLib
+import com.appsflyer.attribution.AppsFlyerRequestListener
 import com.example.remote_configs.impl.TurnipRemoteConfigsApi
 import com.example.remote_configs.impl.TurnipRemoteConfigsImpl
 import com.example.tunrip_mqtt.TurnipMQTTApiImpl
@@ -126,6 +131,26 @@ class TurnipApplication : Application() {
         loggedInSessionCount()
         InternetService.initializeWithApplicationContext(applicationContext)
 
+        Log.d(TAG, "onCreate: STARTINGGGG")
+
+        AppsFlyerLib.getInstance().setDebugLog(true)
+
+        AppsFlyerLib.getInstance().init("yr7cMFsyJwo8eLMKe6KjAd", null, this)
+
+        AppsFlyerLib.getInstance().start(this, "yr7cMFsyJwo8eLMKe6KjAd", object : AppsFlyerRequestListener {
+
+            override fun onSuccess() {
+                Log.d(TAG, "Launch sent successfully, got 200 response code from server");
+            }
+
+            override fun onError(p0: Int, p1: String) {
+                Log.d(TAG, "Launch failed to be sent:\n" +
+                        "Error code: " + p0 + "\n"
+                        + "Error description: " + p1);            }
+        })
+
+
+
         //if (BuildConfig.DEBUG)
         //    Branch.enableTestMode()
         // Branch object initialization
@@ -151,5 +176,9 @@ class TurnipApplication : Application() {
     override fun onLowMemory() {
         super.onLowMemory()
         TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(this, LOW_MEMORY)
+    }
+
+    companion object {
+        const val TAG = "TurnipApplication"
     }
 }

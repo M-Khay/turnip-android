@@ -11,7 +11,9 @@ enum class ZapType(var type: String, var value: Int) {
     USER_INTEREST_WIDGET("interest_widget",7),
     FRIENDS_FEED_FOOTER("friends_feed_footer",8),
     EXPLORE_FEED_HEADER("explore_feed_header",9),
-    LOADING_MORE_ZAPS("loading_more_zaps",10);
+    LOADING_MORE_ZAPS("loading_more_zaps",10),
+    BANNER("banner",11),
+    CAROUSEL("carousel",12);
 
 
 

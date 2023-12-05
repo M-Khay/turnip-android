@@ -42,7 +42,11 @@ class RecommendedProfileViewHolder(viewDataBinding: ViewDataBinding) :
 
     override fun bind(data: BaseFeedObject, position: Int) {
         rootView.feedPosition = position
-        binding.setVariable(BR.recommendedProfileList, data)
+        if (data is RecommendedProfileList) {
+            binding.setVariable(BR.recommendedProfileList, data)
+        } else {
+            binding.setVariable(BR.recommendedProfileList, RecommendedProfileList())
+        }
     }
 
     override fun closeAllOpenFloatingViews() {

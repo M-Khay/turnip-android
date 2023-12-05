@@ -126,7 +126,7 @@ class ZapListAdapter(
                                 viewZapBackClickListener?.onItemClick(
                                     view,
                                     zapPosition,
-                                    ((getItem(zapPosition) as ZapFeedChainItem).zaps.get(0))
+                                    ((getItem(zapPosition) as ZapFeedChainItem).zaps?.get(0))
                                 )
                             }
                             true
@@ -289,7 +289,7 @@ class ZapListAdapter(
                     0
                 )?.viewable?.not()
                     ?: false,
-                    (zapList.elementAt(position) as ZapFeedChainItem).zaps.get(0).reactions
+                    (zapList.elementAt(position) as ZapFeedChainItem).zaps?.get(0)?.reactions
                         ?: emptyZapReactions,
 
                     { view, reactionPosition, reactionKey ->
@@ -412,7 +412,6 @@ class ZapListAdapter(
             if (holderOriginal is UserInterestWidgetViewHolder) {
                 holderOriginal.setOnInterestItemClickListener(onUserInterestItemClickListener)
             }
-
             holderOriginal.bind(zapList.elementAt(position), position)
         }
     }
@@ -438,8 +437,7 @@ class ZapListAdapter(
         if (zapList.size > 0) {
             val firstZap = zapList[0]
             if (firstZap is ZapFeedChainItem) {
-                firstZap.zaps.firstOrNull { it.keyZap == true }?.let { zapDetail ->
-
+                firstZap.zaps?.firstOrNull { it.keyZap == true }?.let { zapDetail ->
                     onZapPageChangeListener?.onZapFocusChanged(0, 0, zapDetail, firstZap.zaps.size, "", firstZap.chainId)
                 }
             }
@@ -456,12 +454,19 @@ class ZapListAdapter(
             recommendedProfileList.profileList = profileList
             recommendedProfileList._id = System.currentTimeMillis().toString()
             recommendedProfileList.type = ZapType.SUGGESTED_PROFILE.type
-            indexes?.forEach { index ->
-                // just a check if in case total size of list is 4 but RemoteConfig
-                // tells to add recommended profile at position 6 then we should not do it otherwise app will crash.
-                if (this.zapList.size > index - 1) {
-                    this.zapList.add(index - 1, recommendedProfileList)
-                    notifyItemInserted(index)
+            //TODO done, removed indexes , jusst do find all
+//            indexes?.forEach { index ->
+//                // just a check if in case total size of list is 4 but RemoteConfig
+//                // tells to add recommended profile at position 6 then we should not do it otherwise app will crash.
+//                if (this.zapList.size > index - 1) {
+//                    this.zapList.add(index - 1, recommendedProfileList)
+//                    notifyItemInserted(index)
+//                }
+//            }
+            zapList.forEachIndexed { index, it ->
+                if (it.type == "widget" && it is ZapFeedChainItem && it.name == "FollowRecommendation") {
+                    zapList[index] = recommendedProfileList
+                    notifyItemChanged(index)
                 }
             }
             return true
@@ -512,13 +517,13 @@ class ZapListAdapter(
     fun addHeaderOnExploreFeed(topics: AllTopicsList?): Boolean {
         val userInterestFeedObject = UserInterestFeedObject()
         userInterestFeedObject.data = topics
-        val isPresent = this.zapList.findLast { it.type == ZapType.EXPLORE_FEED_HEADER.type }
+        val isPresent = this.zapList.findLast { it.type == ZapType.EXPLORE_FEED_HEADER.type || (it is ZapFeedChainItem &&  it.widgetType == "UserTopicFirst")}
         // only add recommended profile list to the Zap list if,
         // its not already present and feedType is friends
         if (isPresent == null && this.zapList.size > 0) {
             userInterestFeedObject?._id = System.currentTimeMillis().toString()
             userInterestFeedObject?.type = ZapType.EXPLORE_FEED_HEADER.type
-            this.zapList.add(0, userInterestFeedObject!!)
+            this.zapList.add(0, userInterestFeedObject)
             notifyItemInserted(0)
             return true
         }
@@ -563,9 +568,11 @@ class ZapListAdapter(
 
     fun updateUserInterestWidgetOnZapList(index: Int) {
         this.zapList.get(index).apply {
-            if (this.type == ZapType.USER_INTEREST_WIDGET.type || this.type == ZapType.EXPLORE_FEED_HEADER.type) {
-                (this as UserInterestFeedObject).hasCompletedSelectingInterest = true
-                notifyItemChanged(index)
+            if (this.type == ZapType.USER_INTEREST_WIDGET.type || this.type == ZapType.EXPLORE_FEED_HEADER.type || this is ZapFeedChainItem && this.widgetType == "UserTopicFirst") {
+                (this as? UserInterestFeedObject)?.let {
+                    hasCompletedSelectingInterest = true
+                    notifyItemChanged(index)
+                }
             }
         }
     }
@@ -862,7 +869,7 @@ class ZapListAdapter(
                         //logKeyZapChanged(yPosition,(zapList[yPosition] as ZapFeedChainItem).zaps.indexOfFirst { it._id == id })
                     } else {
                         val index =
-                            it.zaps.indexOfFirst { zapDetails -> zapDetails._id == id && zapDetails.keyZap == true }
+                            it.zaps?.indexOfFirst { zapDetails -> zapDetails._id == id && zapDetails.keyZap == true } ?: -1
                         if (index > -1) {
                             it.zaps[index].keyZap = false
                             var isKeyZapFound = false

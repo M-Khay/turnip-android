@@ -29,6 +29,7 @@ import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.Dialog.AllInterestListDialogFragment
 import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.club.ClubDetailsViewModel
+import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.room.bottomsheet.SwitchToPublicBottomSheet
 import com.rooms.ui.settings.RoomSettingsFragment
 import com.rooms.ui.widget.bannerView.TurnipBannerView
@@ -108,10 +109,18 @@ class ClubSettingsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Crea
         if (data is Success) {
             clubDetails = data.data.peekContent().data
         }
-
-        initView(view)
         wireObservers()
         initListeners()
+        if (clubDetails != null && (parentFragment?.parentFragment is ZapContainerFragment).not()) {
+            initView()
+            onClubDetailsFetched()
+        } else {
+            viewModel.getClubDetails(AuthPrefsUtil.getPrimaryClubId())
+        }
+
+    }
+
+    private fun onClubDetailsFetched() {
         val turnipBannerView = iv_club_cover
         turnipBannerView.initialize(this)
         turnipBannerView.setDataAndListener(
@@ -124,10 +133,9 @@ class ClubSettingsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Crea
                 clubDetails?._id
             ), turnipBannerViewCallback
         )
-
     }
 
-    private fun initView(view: View) {
+    private fun initView() {
         if (clubDetails?.details?.coverImageUrl.isNullOrEmpty()) {
             tvEditBanner.visibility = View.GONE
             remove_banner.visibility = View.GONE

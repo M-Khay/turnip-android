@@ -80,7 +80,6 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
             )
             return
         }
-        Log.d("TESTINGG", "calling getFreshZapList()")
         when (feedType) {
             ZapFeedType.HOME -> {
                 scope.launch {
@@ -203,7 +202,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
         val userAlreadySelectedInterestCount =
             UserUtil.getUserSelectedInterestList(AuthPrefsUtil.getPrimaryClubId())?.size ?: 0
         return when (feedType) {
-            ZapFeedType.EXPLORE -> {
+            ZapFeedType.EXPLORE, ZapFeedType.HOME -> {
                 if (userAlreadySelectedInterestCount > 0) {
                     return false
                 } else if (userInterestWidgetClickCount >= clickCountThreshold

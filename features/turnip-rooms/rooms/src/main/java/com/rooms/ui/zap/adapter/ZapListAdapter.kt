@@ -47,7 +47,6 @@ class ZapListAdapter(
 //  private val zapReactionsDataMap: MutableMap<String, ZapReactionsData> = mutableMapOf()
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
-        Log.d(TAG, "onCreateViewHolder: ")
         val inflater = LayoutInflater.from(parent.context)
         val viewHolderOriginal: BaseViewHolder = ZapViewHolderFactory.createViewHolder(
             inflater, parent, ZapType.from(viewType), reactionList, feedType
@@ -55,7 +54,6 @@ class ZapListAdapter(
         val views = viewHolderOriginal.clickableViewMap
 
         if (viewHolderOriginal is TurnipZapBackViewHolder) {
-
             // apply zapBackClick listener on ViewPager items
             viewHolderOriginal.setZapBackClickListenerOnViewPager(
                 viewZapBackClickListener,
@@ -79,6 +77,10 @@ class ZapListAdapter(
             ctaActionClickListener?.let {
                 viewHolderOriginal.setOnZapActionClickListener(it)
             }
+        }
+
+        if ( viewHolderOriginal is BannersViewHolder) {
+            viewHolderOriginal.setCtaClickListener(ctaActionClickListener)
         }
 
         for ((identifier, value) in views) {
@@ -243,7 +245,6 @@ class ZapListAdapter(
     override fun onBindViewHolder(
         holderOriginal: BaseViewHolder, position: Int, payloads: MutableList<Any>
     ) {
-        Log.d(TAG, "onBindViewHolder: $position")
         if (payloads.isNotEmpty()) {
             when (payloads[0]) {
                 VIEW_UPDATE_TPYE.REACTIONS_ON_ZAP_BACK -> {
@@ -491,7 +492,8 @@ class ZapListAdapter(
     }
 
     fun addFooterItemOnZapList(): Boolean {
-        val isPresent = this.zapList.findLast { it.type == ZapType.FRIENDS_FEED_FOOTER.type }
+
+        val isPresent = this.zapList.findLast { it.metaData is ExploreWidgetObject }
         // only add recommended profile list to the Zap list if,
         // it's not already present and feedType is friends
         if (isPresent == null && this.zapList.size > 0 && feedType == ZapContainerFragment.Companion.ZapFeedType.HOME.feedType) {
@@ -509,14 +511,14 @@ class ZapListAdapter(
     fun addHeaderOnExploreFeed(topics: AllTopicsList?): Boolean {
         val userInterestFeedObject = UserInterestFeedObject()
         userInterestFeedObject.data = topics
-        val isPresent = this.zapList.findLast { it.type == ZapType.EXPLORE_FEED_HEADER.type }
+        val index = this.zapList.indexOfFirst { it.widgetType == WidgetType.USER_INTEREST_TOPIC.type}
         // only add recommended profile list to the Zap list if,
         // its not already present and feedType is friends
-        if (isPresent == null && this.zapList.size > 0) {
+        if (index > -1) {
             userInterestFeedObject._id = System.currentTimeMillis().toString()
             userInterestFeedObject.type = ZapType.EXPLORE_FEED_HEADER.type
-            this.zapList.add(0, getDummyFeedItem().apply { metaData = userInterestFeedObject} )
-            notifyItemInserted(0)
+            this.zapList[index].metaData = userInterestFeedObject
+            notifyItemChanged(index)
             return true
         }
         return false
@@ -527,7 +529,7 @@ class ZapListAdapter(
         val userInterestFeedObject = UserInterestFeedObject()
         userInterestFeedObject.data = topics
         userInterestFeedObject.hasCompletedSelectingInterest = true
-        val isPresent = this.zapList.findLast { it.type == ZapType.EXPLORE_FEED_HEADER.type }
+        val isPresent = this.zapList.findLast { it.metaData is UserInterestFeedObject }
         // only add recommended profile list to the Zap list if,
         // its not already present
         if (isPresent == null && this.zapList.size > 0) {
@@ -617,12 +619,12 @@ class ZapListAdapter(
 
 
     fun addLoadingIndicator() {
+        Log.d(TAG, "addLoadingIndicator: ")
         val loadingMoreZapFeedObject = LoadingMoreZapFeedObject()
         loadingMoreZapFeedObject.type = ZapType.LOADING_MORE_ZAPS.type
         loadingMoreZapFeedObject._id = System.currentTimeMillis().toString()
-        val loadingMoreZapObject =
-            this.zapList.findLast { it.type == ZapType.LOADING_MORE_ZAPS.type }
-        val index = this.zapList.indexOf(loadingMoreZapObject)
+        val index =
+            this.zapList.indexOfLast { it.metaData is LoadingMoreZapFeedObject }
         if (index == -1) {
             this.zapList.add(getDummyFeedItem().apply { metaData = loadingMoreZapFeedObject })
             notifyItemInserted(this.zapList.size - 1)
@@ -630,24 +632,23 @@ class ZapListAdapter(
     }
 
     fun removeLoadingIndicator() {
-        val loadingMoreZapObject =
-            this.zapList.findLast { it.type == ZapType.LOADING_MORE_ZAPS.type }
-        val index = this.zapList.indexOf(loadingMoreZapObject)
-        if (index != -1) {
-            this.zapList.removeAt(index)
-            notifyItemRemoved(index)
+        Log.d(TAG, "removeLoadingIndicator: ")
+        val loadingMoreIndex =
+            this.zapList.indexOfLast { it.metaData is LoadingMoreZapFeedObject }
+        if (loadingMoreIndex != -1) {
+            this.zapList.removeAt(loadingMoreIndex)
+            notifyItemRemoved(loadingMoreIndex)
         }
     }
 
     fun addNextPageZapList(zapList: List<ZapFeedChainItem>) {
-        Log.d(TAG, "addNextPageZapList: ")
         this.zapList.addAll(zapList)
         notifyItemInserted(this.zapList.size - zapList.size)
     }
 
     fun removeRecommendedProfileFromList(profile: Profile) {
         val recommendedProfileList =
-            this.zapList.findLast { it.type == ZapType.SUGGESTED_PROFILE.type }
+            this.zapList.findLast { it.metaData is RecommendedProfileList }
         val index = this.zapList.indexOf(recommendedProfileList)
         val currentProfileList = (recommendedProfileList?.metaData as RecommendedProfileList).profileList
 
@@ -873,7 +874,7 @@ class ZapListAdapter(
 
     fun findProfilesForId(followedProfileIds: List<String>): MutableList<Profile> {
         val profiles = mutableListOf<Profile>()
-        this.zapList.findLast { it.type == ZapType.SUGGESTED_PROFILE.type }?.let {
+        this.zapList.findLast { it.metaData is RecommendedProfileList }?.let {
             (it.metaData as? RecommendedProfileList)?.let { meta ->
                 followedProfileIds.forEach { id ->
                     meta.profileList.firstOrNull { it.profileId == id }?.let { profile: Profile ->
@@ -959,6 +960,8 @@ interface OnZapCTAActionClickListener {
     fun openZapCreation(data: ZapDetails, pageType: String)
 
     fun openDeeplink(data: ZapDetails, pageType: String)
+
+    fun openOpenStaticLinks(deeplink : String)
 }
 
 enum class VIEW_UPDATE_TPYE {

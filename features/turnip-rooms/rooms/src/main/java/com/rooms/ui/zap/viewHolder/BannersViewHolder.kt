@@ -2,6 +2,7 @@ package com.rooms.ui.zap.viewHolder
 
 import android.content.Context
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -12,24 +13,51 @@ import com.example.rooms_ui.databinding.FeedBannersListItemBinding
 import com.example.rooms_ui.databinding.ItemSimpleImageBinding
 import com.rooms.network.data.zap.BannerCard
 import com.rooms.network.data.zap.ZapFeedChainItem
+import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
+import com.turnipstyle.UiUtil.dpToPx
+import com.turnipstyle.UiUtil.getScreenWidth
 
 class BannersViewHolder (val viewDataBinding: FeedBannersListItemBinding) : BaseViewHolder(viewDataBinding) {
+
+    private var actionClickListener: OnZapCTAActionClickListener? = null
+
+    val gutterSize = getScreenWidth() - 2* dpToPx(16f, viewDataBinding.root.context)
 
     override fun bind(data: ZapFeedChainItem, position: Int) {
         val context = viewDataBinding.root.context
         val layoutManger = LinearLayoutManager(context, RecyclerView.HORIZONTAL,false)
+        val itemWidth : Int = if (data.width > 0) (gutterSize * data.width).toInt() else gutterSize
         viewDataBinding.carouselRv.layoutManager = layoutManger
-        viewDataBinding.carouselRv.adapter = BannersAdapter(context,data.cards)
+        viewDataBinding.carouselRv.adapter = BannersAdapter(context,data.cards, itemWidth, actionClickListener)
+
+        data.cards[0].cardHeader.let {
+            if (it.iconUrl.isNotEmpty()) {
+                Glide.with(context).load(it.iconUrl).into(viewDataBinding.icon)
+                viewDataBinding.icon.visibility = View.VISIBLE
+            } else {
+                viewDataBinding.icon.visibility = View.GONE
+            }
+            viewDataBinding.title.text = it.text
+        }
+
     }
 
     override fun closeAllOpenFloatingViews() {
+    }
 
+    fun setCtaClickListener(ctaActionClickListener: OnZapCTAActionClickListener?) {
+        actionClickListener = ctaActionClickListener
     }
 }
 
-class BannersAdapter(val context : Context, val cards : List<BannerCard>) : RecyclerView.Adapter<CustomWidthViewHolder>() {
+class BannersAdapter(
+    val context: Context,
+    val cards: List<BannerCard>,
+    val itemWidth: Int,
+    val actionClickListener: OnZapCTAActionClickListener?
+) : RecyclerView.Adapter<CustomWidthViewHolder>() {
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CustomWidthViewHolder {
-        return CustomWidthViewHolder(DataBindingUtil.inflate(LayoutInflater.from(context), R.layout.item_simple_image,parent,false), context)
+        return CustomWidthViewHolder(DataBindingUtil.inflate(LayoutInflater.from(context), R.layout.item_simple_image,parent,false), context, itemWidth)
     }
 
     override fun getItemCount(): Int {
@@ -37,14 +65,29 @@ class BannersAdapter(val context : Context, val cards : List<BannerCard>) : Recy
     }
 
     override fun onBindViewHolder(holder: CustomWidthViewHolder, position: Int) {
-        holder.bind(cards[position])
+        holder.bind(cards[position], actionClickListener)
     }
 
 }
 
-class CustomWidthViewHolder(val view: ItemSimpleImageBinding,val context: Context) : RecyclerView.ViewHolder(view.root) {
-    fun bind(data: BannerCard) {
-        //Glide.with(context).load(data.imageUrl).into(view.carouselImage)
+class CustomWidthViewHolder(val view: ItemSimpleImageBinding, val context: Context, val itemWidth: Int) : RecyclerView.ViewHolder(view.root) {
+
+    init {
+        adjustHeight()
+    }
+
+    private fun adjustHeight() {
+            val layoutParams = view.carouselImage.layoutParams
+            layoutParams.width = itemWidth
+            view.carouselImage.layoutParams = layoutParams
+    }
+
+    fun bind(data: BannerCard, actionClickListener: OnZapCTAActionClickListener?) {
+        Glide.with(context).load(data.imageUrl).into(view.carouselImage)
+        view.carouselImage.setOnClickListener {
+            actionClickListener?.openOpenStaticLinks(data.deepLink)
+        }
+
     }
 
 }

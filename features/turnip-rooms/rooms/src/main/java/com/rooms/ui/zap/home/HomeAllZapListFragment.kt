@@ -497,8 +497,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     totalItemCount: Int
                 ) {
 
-                    gg.turnip.streamer.utils.Log.d("TESTINGG", "onListSCrolled ${isLoading()} ,   ${isLastPage()}")
-
                     //fetch items
                     //TODO
                     // we can add a new condition here if the current feed type is cached
@@ -712,8 +710,29 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     it.metaData = recommendationList }
             }
         }
+        val newZaps: MutableList<ZapFeedChainItem> = mutableListOf()
+        zapList?.forEach {
+            if (homeZapSharedViewModel.recommendedProfileListForFollow.value is RecommendedProfileListResponse) {
+                val recommendationList = RecommendedProfileList().apply {
+                    profileList =
+                        (homeZapSharedViewModel.recommendedProfileListForFollow.value as RecommendedProfileListResponse).profileList
+                }
+                if (it.widgetType == WidgetType.FOLLOW_RECOMMENDATION.type) {
+                    it.metaData = recommendationList
+                }
+            }
+            if (it.type == "widget") {
+                if (isSupportedWidget(it.widgetType) && (it.widgetType != WidgetType.USER_INTEREST_TOPIC.type || allZapListViewMode.shouldAddUserInterestWidgetAsHeader(getFeedType()))) {
+                    newZaps.add(it)
+                } else {
+                    Log.d(TAG, "getZapsList: widgetNotSupported ${it.widgetType}")
+                }
+            } else {
+                newZaps.add(it)
+            }
+        }
 
-        return zapList ?: mutableListOf()
+        return newZaps
     }
 
     fun showZapSuccessToast() {
@@ -814,10 +833,11 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
                             zapList = it.rows
                             rvZaps.adapter = adapter
+                            rvZaps.setHasFixedSize(true)
                             val zapListViewUpdated = adapter?.setFreshZapList(getZapsList())
-                            if (allZapListViewMode.shouldAddGotoExploreWidgetOnFriendsFeed()) {
-                                adapter?.addExploreWidgetOnZapList(allZapListViewMode.getExploreWidgetFeedIndex())
-                            }
+//                            if (allZapListViewMode.shouldAddGotoExploreWidgetOnFriendsFeed()) {
+//                                adapter?.addExploreWidgetOnZapList(allZapListViewMode.getExploreWidgetFeedIndex())
+//                            }
                             //only do this if newly fetched zap list shown to user
                             if (zapListViewUpdated == true && it.rows != null) {
                                 allZapListViewMode.setFetchedZapListMeta(
@@ -827,21 +847,16 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                                 )
 
                                 homeZapSharedViewModel.getRecommendedProfilesForHomeFeed()
-                                val userInterestList =
-                                    homeZapSharedViewModel.getAllInterestList()
-                                if (homeZapSharedViewModel.shouldShowPostAddInterestCard.value == true) {
-                                    homeZapSharedViewModel.shouldShowPostAddInterestCard.value =
-                                        null
-                                    adapter?.addPostInterestAddedCardOnExploreFeed(userInterestList?.data)
-                                    rvZaps.scrollToPosition(0)
-                                    scope.launch(Dispatchers.Main) {
-                                        delay(8000)
-                                        adapter?.removeUserInterestWidgetOnZapList(0)
-                                    }
-                                    adapter?.adduserInterestWidgetOnZapList(
-                                        userInterestList?.data
-                                    )
-                                }
+                                val userInterestList = homeZapSharedViewModel.getAllInterestList();
+
+                                    //adapter?.addPostInterestAddedCardOnExploreFeed(userInterestList?.data)
+                                    //rvZaps.scrollToPosition(0)
+//                                    scope.launch(Dispatchers.Main) {
+//                                        delay(8000)
+//                                        adapter?.removeUserInterestWidgetOnZapList(0)
+//                                    }
+                                adapter?.adduserInterestWidgetOnZapList(userInterestList?.data)
+                                adapter?.addHeaderOnExploreFeed(userInterestList?.data)
                             }
                         }
                         manageZapFeedView()
@@ -1050,9 +1065,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             zapList = it.rows
             rvZaps.adapter = adapter
             val zapListViewUpdated = adapter?.setFreshZapList(getZapsList())
-            if (allZapListViewMode.shouldAddGotoExploreWidgetOnFriendsFeed()) {
-                adapter?.addExploreWidgetOnZapList(allZapListViewMode.getExploreWidgetFeedIndex())
-            }
+//            if (allZapListViewMode.shouldAddGotoExploreWidgetOnFriendsFeed()) {
+//                adapter?.addExploreWidgetOnZapList(allZapListViewMode.getExploreWidgetFeedIndex())
+//            }
             //only do this if newly fetched zap list shown to user
             if (zapListViewUpdated == true && it.rows != null) {
                 allZapListViewMode.setFetchedZapListMeta(
@@ -1061,7 +1076,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     it.feedId,
                 )
             }
-            if (RandomUtils.isInternetAvailable(requireContext()))
+            if (isInternetAvailable(requireContext()))
                 adapter?.addLoadingIndicator()
             else
                 adapter?.removeLoadingIndicator()

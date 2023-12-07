@@ -35,6 +35,7 @@ import com.rooms.ui.navcontainer.RoomContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
+import com.rooms.ui.zap.data.AppDeepLinks
 import com.turnipstyle.UiUtil.dpToPx
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import com.turnipstyle.util.RandomUtils.isInternetAvailable
@@ -542,8 +543,11 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     @SuppressLint("MissingSuperCall")
     override fun onNewIntent(intent: Intent?) {
         val action: String? = intent?.getStringExtra(ACTION)
-        action.let {
-            if (intent?.getStringExtra(INITIATED_AT) == "PN") {
+        action?.let {
+            if (openAppLinks(action)) {
+                return
+            }
+            if (intent.getStringExtra(INITIATED_AT) == "PN") {
                 logPNReceived(action, intent)
             }
             when (it) {
@@ -599,6 +603,21 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
             }
         }
         super.onNewIntent(intent)
+    }
+
+    private fun openAppLinks(action: String): Boolean {
+        return if (action == AppDeepLinks.OPEN_IN_APP.basePath) {
+            bottomNavigationMenu.selectedItemId = R.id.notification
+             true
+        } else if (action == AppDeepLinks.OPEN_FRIENDS_FEED.basePath) {
+            bottomNavigationMenu.selectedItemId = R.id.navigation_zap
+            true
+        } else if (action == AppDeepLinks.OPEN_EXPLORE_FEED.basePath) {
+            bottomNavigationMenu.selectedItemId = R.id.explore_zap
+            true
+        } else {
+            false
+        }
     }
 
     private fun logPNReceived(action: String?, intent: Intent) {

@@ -26,7 +26,7 @@ data class ZapListForHomeBody(
 data class ZapFeedChainItem(val zaps: List<ZapDetails>?, val score: Int, val chainId: String, val chainHeader: ChainHeader?,
                             var showUndoRemovingRecommendedZapView: Boolean? = false, val name : String?,
                             val maxClickCount : Int = 0, val maxImpressionCount : Int = 0, val cards : List<BannerCard> = emptyList(),
-                            val widgetType : String?, var metaData : Any?
+                            val widgetType : String?, var metaData : Any?, val width : Double =  0.0
 
 ) : BaseFeedObject()
 
@@ -51,6 +51,9 @@ enum class WidgetType(val type : String) {
     FOLLOW_RECOMMENDATION("followRecommendation"),
     BANNER("banner"),
     USER_TOPIC("userTopicSecond"),
+}
 
+fun isSupportedWidget(widgetType: String?): Boolean {
+     return WidgetType.values().firstOrNull { it.type == widgetType } != null
 }
 

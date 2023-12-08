@@ -375,6 +375,8 @@ class ClubSettingsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Crea
             when (state) {
                 is Success<LiveEvent<ClubDetailsResponse>> -> {
                     clubDetails = state.data.peekContent().data
+                    initView()
+                    onClubDetailsFetched()
                     onClubDataUpdated()
                 }
                 is Loading -> {

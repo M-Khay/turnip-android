@@ -30,6 +30,8 @@ class BannersViewHolder (val viewDataBinding: FeedBannersListItemBinding) : Base
         viewDataBinding.carouselRv.layoutManager = layoutManger
         viewDataBinding.carouselRv.adapter = BannersAdapter(context,data.cards, itemWidth, actionClickListener)
 
+        viewDataBinding.title.text = data.headerText
+
         data.cards[0].cardHeader.let {
             if (it.iconUrl.isNotEmpty()) {
                 Glide.with(context).load(it.iconUrl).into(viewDataBinding.icon)
@@ -37,7 +39,6 @@ class BannersViewHolder (val viewDataBinding: FeedBannersListItemBinding) : Base
             } else {
                 viewDataBinding.icon.visibility = View.GONE
             }
-            viewDataBinding.title.text = it.text
         }
 
     }

@@ -58,7 +58,8 @@ import gg.turnip.streamer.utils.LogoutAgnosticPrefs
 import gg.turnip.tunrip_rooms_api.RoomsApi
 
 
-class TurnipApplication : Application() {
+class
+TurnipApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
@@ -131,13 +132,11 @@ class TurnipApplication : Application() {
         loggedInSessionCount()
         InternetService.initializeWithApplicationContext(applicationContext)
 
-        Log.d(TAG, "onCreate: STARTINGGGG")
-
         AppsFlyerLib.getInstance().setDebugLog(true)
 
-        AppsFlyerLib.getInstance().init("yr7cMFsyJwo8eLMKe6KjAd", null, this)
+        AppsFlyerLib.getInstance().init(APPS_FLYER_API, null, this)
 
-        AppsFlyerLib.getInstance().start(this, "yr7cMFsyJwo8eLMKe6KjAd", object : AppsFlyerRequestListener {
+        AppsFlyerLib.getInstance().start(this, APPS_FLYER_API, object : AppsFlyerRequestListener {
 
             override fun onSuccess() {
                 Log.d(TAG, "Launch sent successfully, got 200 response code from server");
@@ -180,5 +179,6 @@ class TurnipApplication : Application() {
 
     companion object {
         const val TAG = "TurnipApplication"
+        const val APPS_FLYER_API = "sZVF57RuvPVuSyjhpY5TmE"
     }
 }

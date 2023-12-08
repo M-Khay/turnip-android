@@ -20,6 +20,7 @@ interface MediaCreatorAPI {
         sourceZapId: String?,
         allowedModules: Array<String>?,
         overlayCategories: List<OverlayCategory>?,
-        defaultTab : String
+        defaultTab: String,
+        additionalParams: String?
     )
 }

@@ -2,7 +2,6 @@ package com.rooms.ui.zap
 
 import android.Manifest
 import android.app.Activity
-import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -27,7 +26,6 @@ import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.reaction.CustomZapReactionsResponse
-import com.rooms.service.RoomService
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
@@ -204,7 +202,9 @@ open class BaseZapFragment : BaseNavFragment() {
         allowedZapBackCoverTypes: Array<String>? = null,
         subType: String? = null,
         sourceZapId: String? = null,
-        allowedModules: Array<String>? = null
+        allowedModules: Array<String>? = null,
+        defaultTab : String? = null,
+        additionalParams : String? = null
     ) {
         val zapBackUSerInfo = ZappingBackUserInfo(userZapping,zappingUserImage)
         launchMediaParams = Pair(zapBackUSerInfo,allowedZapBackCoverTypes)
@@ -225,7 +225,8 @@ open class BaseZapFragment : BaseNavFragment() {
                         sourceZapId,
                         allowedModules,
                         overlayCategories,
-                        defaultTab = RoomRemoteConfigHelper.getString(ZAP_CREATION_DEFAULT_FLOW) ?: "covers"
+                        defaultTab = defaultTab ?: RoomRemoteConfigHelper.getString(ZAP_CREATION_DEFAULT_FLOW) ?: "covers",
+                        additionalParams = additionalParams
                     )
             }
         }
@@ -333,7 +334,11 @@ open class BaseZapFragment : BaseNavFragment() {
         }
 
         override fun openOpenStaticLinks(deeplink: String) {
-            if (deeplink.contains(AppDeepLinks.OPEN_ZAP.basePath)) {
+            if (deeplink == AppDeepLinks.OPEN_CREATE_ZAP.basePath) {
+                launchZapMediaCreator(AuthPrefsUtil.getPrimaryClubName(),AuthPrefsUtil.getPrimaryClubIcon(),null,null,null,null)
+            } else if (deeplink.contains(AppDeepLinks.OPEN_CREATE_ZAP.basePath)) {
+                launchZapMediaCreator(AuthPrefsUtil.getPrimaryClubName(),AuthPrefsUtil.getPrimaryClubIcon(),null,null,null,null, additionalParams = deeplink.split("?").last())
+            } else if (deeplink.contains(AppDeepLinks.OPEN_ZAP.basePath)) {
                 val zapId = deeplink.split("/")
                 findNavController().navigate(HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapBackListFragment(zapId.last()))
                 return
@@ -355,9 +360,6 @@ open class BaseZapFragment : BaseNavFragment() {
             }
 
             when (deeplink) {
-                 AppDeepLinks.OPEN_CREATE_ZAP.basePath -> {
-                     launchZapMediaCreator(AuthPrefsUtil.getPrimaryClubName(),AuthPrefsUtil.getPrimaryClubIcon(),null,null,null,null)
-                 }
                 AppDeepLinks.OPEN_IN_APP.basePath -> {
                     fireIntentForDeeplink(AppDeepLinks.OPEN_IN_APP.basePath)
                 }

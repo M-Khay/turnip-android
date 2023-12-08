@@ -34,7 +34,7 @@ import org.eclipse.paho.client.mqttv3.MqttCallback
 import org.eclipse.paho.client.mqttv3.MqttMessage
 import kotlin.coroutines.CoroutineContext
 
-private const val ZAP_FEED_PAGE_SIZE = 10
+private const val ZAP_FEED_PAGE_SIZE = 20
 
 class HomeAllZapListViewModel(private val context: Application) : AndroidViewModel(context) {
 

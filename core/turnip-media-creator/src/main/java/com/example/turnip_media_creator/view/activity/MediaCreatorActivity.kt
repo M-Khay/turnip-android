@@ -58,8 +58,8 @@ const val ZAPPING_USER_NAME = "zapping_user_name"
 const val ZAPPING_USER_IMAGE = "zapping_user_image"
 const val IS_ZAPPING_ANONYMOUSLY = "is_zapping_anonymously"
 const val OVERLAY_FILTERS = "overlay_filers"
-const val OVERLAY_CATEGORIES = "overlay_categories"
 const val DEFAULT_TAB = "default_tab"
+const val ADDITIONAL_PARAMS = "additionalParams"
 
 class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
@@ -81,6 +81,20 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
 
     private fun initView() {
+        intent.getStringExtra(ADDITIONAL_PARAMS)?.let {
+            it.split("&").forEach { config ->
+                if (config.contains("tab")) {
+
+                } else if (config.contains("cameraTab")) {
+
+                } else if (config.contains("coverId")) {
+
+                } else if (config.contains("parentId")) {
+
+                }
+            }
+
+        }
         val tabOptions = getTabOptions()
         mAdapter = MediaSelectTabAdapter(this, tabOptions.second)
         mBinding.fragmentViewPager.adapter = mAdapter

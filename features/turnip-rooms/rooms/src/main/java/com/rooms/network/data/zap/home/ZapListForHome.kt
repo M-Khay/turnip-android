@@ -26,7 +26,7 @@ data class ZapListForHomeBody(
 data class ZapFeedChainItem(val zaps: List<ZapDetails>?, val score: Int, val chainId: String, val chainHeader: ChainHeader?,
                             var showUndoRemovingRecommendedZapView: Boolean? = false, val name : String?,
                             val maxClickCount : Int = 0, val maxImpressionCount : Int = 0, val cards : List<BannerCard> = emptyList(),
-                            val widgetType : String?, var metaData : Any?, val width : Double =  0.0
+                            val widgetType : String?, var metaData : Any?, val width : Double =  0.0, val headerText : String? = null
 
 ) : BaseFeedObject()
 
@@ -35,7 +35,6 @@ data class BannerCard(val cardHeader : CardMeta, val deepLink : String, val imag
 
 @Keep
 data class CardMeta(val iconUrl : String, val text : String)
-
 
 @Keep
 @Entity(tableName = "explore_zap_list_table")

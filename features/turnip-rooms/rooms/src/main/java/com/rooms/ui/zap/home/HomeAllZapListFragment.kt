@@ -1555,7 +1555,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     private val onLinkClickListener = object : OnItemClickListener<LinkStickerSprites> {
         override fun onItemClick(view: View?, position: Int, data: LinkStickerSprites) {
-            gg.turnip.streamer.utils.Log.d("SPRITEEE", data.options.metadata.toString())
 //            if (data.options.metadata is Profile) {
 //            openProfile(data.options.metadata.profileId)
 //            }else if (data.options.metadata is CustomLinkStickerMetaData){

@@ -22,7 +22,8 @@ class MediaCreatorAPIImpl : MediaCreatorAPI {
         sourceZapId: String?,
         allowedModules: Array<String>?,
         overlayCategories: List<OverlayCategory>?,
-        defaultTab : String
+        defaultTab: String,
+        additionalParams: String?
     ) {
         val intent = if (allowedZapCovers.isNullOrEmpty()) Intent(context,MediaCreatorActivity::class.java) else Intent(context,CustomOverlayZapActivity::class.java)
         zappingUserName?.let {
@@ -42,6 +43,9 @@ class MediaCreatorAPIImpl : MediaCreatorAPI {
         }
         allowedModules?.let {
             intent.putExtra(ALLOWED_MODULE,it)
+        }
+        additionalParams?.let {
+            intent.putExtra(ADDITIONAL_PARAMS,it)
         }
         intent.putExtra(DEFAULT_TAB,defaultTab)
         // to be changed with csdk

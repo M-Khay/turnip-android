@@ -359,6 +359,11 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             addFriends.visibility = View.GONE
             explore.visibility = View.VISIBLE
         }
+      val canInvitePeople=   UserUtil.shouldShowInvitePeopleIcon()
+        if(canInvitePeople){
+            ivInviteContact.visibility = View.VISIBLE
+        }
+
 
 //        manageLoginFlowOnZapsFeed()
     }

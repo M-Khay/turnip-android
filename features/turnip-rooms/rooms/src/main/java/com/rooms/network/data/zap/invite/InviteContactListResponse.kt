@@ -6,7 +6,10 @@ import androidx.annotation.Keep
 data class InviteContactListResponse(val data: InviteContactListResponseBody)
 
 @Keep
-data class InviteContactListResponseBody(val contacts: List<InviteContactList>)
+data class InviteContactListResponseBody(val contacts: List<InviteContactList>,  val inviteText:String,
+                                         val inviteLink:String,
+                                         val inviteImageUrl:String,
+                                         val inviteRedeemedCount:Int?)
 
 @Keep
 data class InviteContactList(
@@ -22,5 +25,7 @@ data class InviteContactList(
     var myFollowState:String,
     val private:Boolean,
     val onboarded:Boolean,
-    val profileId:String
+    val profileId:String,
+
+
 )

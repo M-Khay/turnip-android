@@ -109,6 +109,18 @@ object UserUtil {
         Prefs.putBoolean(Constants.HAVE_MARKED_BESTIE + clubId, value)
     }
 
+    fun setCanInvitePeople(value: Boolean,clubId: String ) {
+        Log.d("canInvitePeople", "${value.toString()} clubId: $clubId")
+        Prefs.putBoolean(Constants.CAN_INVITE_PEOPLE + clubId, value)
+    }
+
+    fun shouldShowInvitePeopleIcon(): Boolean {
+        val clubId = AuthPrefsUtil.getPrimaryClubId()
+        return Prefs.getBoolean(
+            Constants.CAN_INVITE_PEOPLE + clubId , false
+        )
+    }
+
     fun shouldShowEnterBirthdayPage(clubId: String): Boolean {
         return Prefs.getBoolean(
             Constants.SHOULD_SHOW_BIRTHDATE_PAGE + clubId, false

@@ -30,7 +30,6 @@ class InviteContactsViewModel(context: Application) : AndroidViewModel(context) 
     private val parentJob = Job()
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
-    var inviteSentCounter = 0
 
     private var _inviteContactList: MutableLiveData<StatefulResult<LiveEvent<InviteContactListResponse>>> =
         MutableLiveData()
@@ -120,9 +119,6 @@ class InviteContactsViewModel(context: Application) : AndroidViewModel(context) 
         return inviteText+"?c=${shareSourceType.turnipId}"
     }
 
-    fun myGetInviteSentCounter():Int{
-        inviteSentCounter += 1
-        return inviteSentCounter
-    }
+
 
 }

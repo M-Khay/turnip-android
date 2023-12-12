@@ -14,6 +14,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.fragment.app.clearFragmentResult
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -59,8 +60,11 @@ class InviteContactsFragment : BaseNavFragment() {
         inviteContactsViewModel.getInviteContactList(requireContext())
         wireListener()
         wireObserver()
-        logPageViewEvent()
+    }
 
+    override fun onResume() {
+        super.onResume()
+        logPageViewEvent()
     }
 
     private fun setupView(inviteContactListResponseBody: InviteContactListResponseBody) {
@@ -128,6 +132,8 @@ class InviteContactsFragment : BaseNavFragment() {
                     invite_footer.visibility = View.GONE
                     searchResultHeader.visibility = View.VISIBLE
                     clearSearch.visibility = View.VISIBLE
+                    inviteAll?.visibility = View.GONE
+
                     val inviteContacts = inviteContactsViewModel.receivedInviteContactList
                     val searchedInviteContacts: MutableList<InviteContactList> =
                         emptyList<InviteContactList>().toMutableList()
@@ -137,12 +143,12 @@ class InviteContactsFragment : BaseNavFragment() {
                         }
                     }
                     if (searchedInviteContacts.isEmpty()) {
+                        inviteContactsRV.visibility = View.GONE
                         empty_results_view?.visibility = View.VISIBLE
-                        inviteAll?.visibility = View.GONE
                         internetError.visibility = View.GONE
                     } else {
                         empty_results_view?.visibility = View.GONE
-                        inviteAll?.visibility = View.GONE
+                        inviteContactsRV.visibility = View.VISIBLE
                     }
 
                     inviteContactListAdapter?.setSearchedInviteContactList(searchedInviteContacts)
@@ -185,9 +191,13 @@ class InviteContactsFragment : BaseNavFragment() {
             sendSMSInvite(null)
         }
 
+        clearSearch.setOnClickListener {
+            removeSearchedResultView()
+        }
     }
 
     private fun removeSearchedResultView() {
+        inviteContactsRV.visibility = View.VISIBLE
         inviteContactsViewModel.receivedInviteContactList?.toMutableList()
             ?.let { inviteContactListAdapter?.setSearchedInviteContactList(it) }
         empty_results_view?.visibility = View.GONE
@@ -196,6 +206,8 @@ class InviteContactsFragment : BaseNavFragment() {
         inviteAll?.visibility = View.VISIBLE
         seperator.visibility = View.VISIBLE
         invite_footer.visibility = View.VISIBLE
+        searchTextView.text.clear()
+
     }
 
     private fun wireObserver() {
@@ -225,7 +237,7 @@ class InviteContactsFragment : BaseNavFragment() {
                                         )
                                     )
                                     sendWhatsAppInvite(data)
-                                    ZapEventTrackerHelper(requireContext()).trackClickInvite(data.name,inviteContactsViewModel.myGetInviteSentCounter(),"invite")
+                                    ZapEventTrackerHelper(requireContext()).trackClickInvite(data.name,data.phoneNumber,"invite")
                                 }
 
                             },
@@ -236,7 +248,7 @@ class InviteContactsFragment : BaseNavFragment() {
                                     data: InviteContactList
                                 ) {
                                     inviteContactsViewModel.followRecommendedProfile(data.myFollowState,data.private,data.profileId, requireContext())
-                                    ZapEventTrackerHelper(requireContext()).trackClickInvite(data.name,inviteContactsViewModel.myGetInviteSentCounter(),"following")
+                                    ZapEventTrackerHelper(requireContext()).trackClickInvite(data.name,data.phoneNumber,"following")
 
                                 }
 

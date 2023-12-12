@@ -359,10 +359,12 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             addFriends.visibility = View.GONE
             explore.visibility = View.VISIBLE
         }
-      val canInvitePeople=   UserUtil.shouldShowInvitePeopleIcon()
-        if(canInvitePeople){
+        val canInvitePeople = UserUtil.shouldShowInvitePeopleIcon()
+        if (canInvitePeople) {
             ivInviteContact.visibility = View.VISIBLE
         }
+        ivInviteContact.visibility = View.VISIBLE
+
 
 
 //        manageLoginFlowOnZapsFeed()
@@ -507,7 +509,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     totalItemCount: Int
                 ) {
 
-                    gg.turnip.streamer.utils.Log.d("TESTINGG", "onListSCrolled ${isLoading()} ,   ${isLastPage()}")
+                    gg.turnip.streamer.utils.Log.d(
+                        "TESTINGG",
+                        "onListSCrolled ${isLoading()} ,   ${isLastPage()}"
+                    )
 
                     //fetch items
                     //TODO
@@ -939,7 +944,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     adapter?.removeLoadingIndicator()
                     isLoadingMoreZaps = false
                 }
-                else ->{
+                else -> {
                     ZapEventTrackerHelper(requireContext()).trackEvent(Analytics.TRACK_SHOW_NO_INTERNET_TOAST)
 
                 }
@@ -1708,6 +1713,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         super.onStop()
         allZapListViewMode.trackFeedViewInStateEvent(getFeedType().feedType)
     }
+
     override fun onDestroy() {
         super.onDestroy()
         Log.d(TAG, "onDestroy: ")

@@ -715,10 +715,10 @@ class ZapEventTrackerHelper(context: Context?) {
         }
     }
 
-    fun trackClickInvite(referrerName:String,referrerNumber:Int,state:String){
+    fun trackClickInvite(referrerName:String,referrerNumber:String,state:String){
         val eventName = "click_invite"
-        addPropertyValues("referrer_name", referrerName)
-        addPropertyValues("referrer_number", referrerNumber.toString())
+        addPropertyValues("referee_name", referrerName)
+        addPropertyValues("referee_number", "$referrerNumber")
         addPropertyValues("button_state", state)
         addTimeStampProperty()
         mContext?.let {

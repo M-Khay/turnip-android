@@ -86,6 +86,7 @@
             android:layout_marginStart="@dimen/eight_dp"
             android:layout_marginEnd="@dimen/eight_dp"
             android:background="@null"
+            android:imeOptions="actionDone"
             android:gravity="bottom"
             android:hint="@string/search_invite_text"
             android:inputType="textCapSentences"
@@ -98,8 +99,8 @@
 
         <ImageView
             android:id="@+id/clearSearch"
-            android:layout_width="@dimen/sixteen_dp"
-            android:layout_height="@dimen/sixteen_dp"
+            android:layout_width="@dimen/twenty_dp"
+            android:layout_height="@dimen/twenty_dp"
             android:src="@drawable/ic_cancel"
             android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent"

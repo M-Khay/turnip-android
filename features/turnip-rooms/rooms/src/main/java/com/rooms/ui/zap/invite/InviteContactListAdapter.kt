@@ -126,7 +126,7 @@ class InviteContactListAdapter(
 
                 if (data.onboarded) {
                     view.user_subtext.text = "Already on Zaps"
-                    view.sendInvite.visibility = View.GONE
+                    view.sendInvite.visibility = View.INVISIBLE
                     view.followProfile.visibility = View.VISIBLE
                     view.followProfile.text =
                         when (data.myFollowState) {
@@ -147,7 +147,9 @@ class InviteContactListAdapter(
                         }
                 } else {
                     view.sendInvite.visibility = View.VISIBLE
-                    view.followProfile.visibility = View.GONE
+                    view.followProfile.text = "Follow"
+                    view.followProfile.visibility = View.INVISIBLE
+
                 }
 
             }

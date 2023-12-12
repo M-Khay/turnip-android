@@ -31,6 +31,9 @@ class BannersViewHolder (val viewDataBinding: FeedBannersListItemBinding) : Base
         viewDataBinding.carouselRv.adapter = BannersAdapter(context,data.cards, itemWidth, actionClickListener)
 
         viewDataBinding.title.text = data.headerText
+        if (data.cards.isEmpty()) {
+            return
+        }
 
         data.cards[0].cardHeader.let {
             if (it.iconUrl.isNotEmpty()) {
@@ -85,7 +88,7 @@ class CustomWidthViewHolder(val view: ItemSimpleImageBinding, val context: Conte
 
     fun bind(data: BannerCard, actionClickListener: OnZapCTAActionClickListener?) {
         Glide.with(context).load(data.imageUrl).into(view.carouselImage)
-        view.carouselImage.setOnClickListener {
+        view.root.setOnClickListener {
             actionClickListener?.openOpenStaticLinks(data.deepLink)
         }
 

@@ -26,16 +26,6 @@ import java.io.File
 
 object AssetUtil {
 
-    fun getTurnipCustomStickers(
-        settings: PhotoEditorSettingsList, stickers: List<CustomZapAsset>
-    ): List<ImageStickerItem> {
-        val customStickersList = mutableListOf<ImageStickerItem>()
-        stickers.forEach {
-            customStickersList.add(getStickerItemFromURL(settings, it))
-        }
-        return customStickersList
-    }
-
     fun getAllOverlaysDownloaded(context: Context): Array<File>? {
         val path: String = getZapOverlayDirectory(context)!!.path
         val directory = File(path)

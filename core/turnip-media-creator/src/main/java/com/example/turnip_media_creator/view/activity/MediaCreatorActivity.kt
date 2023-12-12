@@ -81,20 +81,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
 
     private fun initView() {
-        intent.getStringExtra(ADDITIONAL_PARAMS)?.let {
-            it.split("&").forEach { config ->
-                if (config.contains("tab")) {
 
-                } else if (config.contains("cameraTab")) {
-
-                } else if (config.contains("coverId")) {
-
-                } else if (config.contains("parentId")) {
-
-                }
-            }
-
-        }
         val tabOptions = getTabOptions()
         mAdapter = MediaSelectTabAdapter(this, tabOptions.second)
         mBinding.fragmentViewPager.adapter = mAdapter
@@ -103,21 +90,67 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             tab.text = tabOptions.first[position]
         }.attach()
 
+        val cameraFragment : CameraCaptureFragment? = mAdapter!!.getFragmentAt(mAdapter!!.getCameraFragmentIndex()) as? CameraCaptureFragment
+
         mBinding.cancelImagePreview.setOnClickListener {
             imageInputOverlay = null
             mBinding.tabsContainerLayout.visibility = View.VISIBLE
             mBinding.cancelImagePreview.visibility = View.GONE
-            val cameraFragmentIndex : Int = mAdapter!!.getCameraFragmentIndex()
-            (mAdapter!!.getFragmentAt(cameraFragmentIndex) as? CameraCaptureFragment)?.onCoverSelected(null)
+            cameraFragment?.onCoverSelected(null)
+        }
+
+        var tab : String? = null
+        var coverCategory : String? = null
+        var coverId : String? = null
+        intent.getStringExtra(ADDITIONAL_PARAMS)?.let { it ->
+            it.split("&").forEach { config ->
+                val keyParms = config.split("=")
+                if (keyParms.size == 2) {
+                    when (keyParms.first()) {
+                        "tab" -> {
+                            tab = keyParms.last()
+                        }
+                        "cameraTab" -> {
+                            if (keyParms.last() == "front") {
+                                cameraFragment?.startAsFrontCamera()
+                            }
+                        }
+                        "coverId" ->  {
+                            coverId = keyParms.last()
+                        }
+                        "coverCategory" -> {
+                            coverCategory = keyParms.last()
+                        }
+                    }
+                }
+            }
         }
 
         mBinding.fragmentViewPager.post {
-            mBinding.fragmentViewPager.setCurrentItem(getDefaultTabIndex(), false)
+            mBinding.fragmentViewPager.setCurrentItem( getTabIndex(tab ?: intent.getStringExtra(DEFAULT_TAB)), false)
         }
+
+        coverId?.trim().let {id ->
+            ImglyConfigManager.overlays?.firstOrNull {
+                it._id == id
+            }?.let { asset ->
+                AssetUtil.getAllOverlaysDownloaded(this)?.firstOrNull { it.path.contains(asset.tag) }?.let { file ->
+                    cameraFragment?.onCoverSelected(Pair(asset,file))
+                }
+
+            }
+        }
+        coverCategory?.let {
+            tabOptions.second.firstOrNull {it is CoverBackgroundFragment }?.let {fragment ->
+                (fragment as CoverBackgroundFragment).setCategorySelected(it)
+            }
+        }
+
+
     }
 
-    private fun getDefaultTabIndex(): Int {
-        return when (intent.getStringExtra(DEFAULT_TAB)) {
+    private fun getTabIndex(tab: String?): Int {
+        return when (tab) {
             "covers" -> 0
             "text" -> 2
             "camera" -> 1
@@ -128,6 +161,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     private fun getTabOptions(): Pair<List<String>, List<Fragment>> {
         val tabNames = mutableListOf<String>()
         val tabFragments = mutableListOf<Fragment>()
+
         tabNames.add("Covers")
         tabFragments.add(CoverBackgroundFragment())
 
@@ -137,39 +171,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         tabNames.add("Text")
         tabFragments.add(TextBackgroundFragment())
 
-//        when(intent.getStringExtra(DEFAULT_TAB)) {
-//            "covers" -> {
-//                tabNames.add("Covers")
-//                tabFragments.add(CoverBackgroundFragment())
-//
-//                tabNames.add("Camera")
-//                tabFragments.add(CameraCaptureFragment())
-//
-//                tabNames.add("Text")
-//                tabFragments.add(TextBackgroundFragment())
-//            }
-//            "text" -> {
-//                tabNames.add("Text")
-//                tabFragments.add(TextBackgroundFragment())
-//
-//                tabNames.add("Covers")
-//                tabFragments.add(CoverBackgroundFragment())
-//
-//                tabNames.add("Camera")
-//                tabFragments.add(CameraCaptureFragment())
-//            }
-//
-//            "camera" -> {
-//                tabNames.add("Camera")
-//                tabFragments.add(CameraCaptureFragment())
-//
-//                tabNames.add("Covers")
-//                tabFragments.add(CoverBackgroundFragment())
-//
-//                tabNames.add("Text")
-//                tabFragments.add(TextBackgroundFragment())
-//            }
-//        }
         return Pair(tabNames,tabFragments)
     }
 

@@ -3,7 +3,6 @@ package com.example.turnip_media_creator.view.fragment
 import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
@@ -100,6 +99,7 @@ class CoverBackgroundFragment : Fragment() {
                 }
             }
         }
+        categoryPreSelected?.let { setCategorySelected(it) }
         if (validOverlays.isEmpty()) {
             Toast.makeText(requireContext(), "Not Available", Toast.LENGTH_SHORT).show()
         } else {
@@ -144,6 +144,16 @@ class CoverBackgroundFragment : Fragment() {
         )
     }
 
+    private var categoryPreSelected : String? = null
+    fun setCategorySelected(categroy: String) {
+        if (this::mBinding.isInitialized) {
+            ImglyConfigManager.overlayCategories?.indexOfFirst { it.name == categroy }?.let {
+                mBinding.categoryTabs.selectTab(mBinding.categoryTabs.getTabAt(it+1))
+            }
+            categoryPreSelected = null
+        } else
+            categoryPreSelected = categroy
+    }
 
 }
 

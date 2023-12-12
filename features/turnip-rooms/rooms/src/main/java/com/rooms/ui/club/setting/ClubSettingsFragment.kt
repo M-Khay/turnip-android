@@ -89,7 +89,6 @@ class ClubSettingsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Crea
             )?.let {
                 clubSettingViewModel.getClubImageUploadUrl(it)
             }
-
         }
     }
 
@@ -106,6 +105,7 @@ class ClubSettingsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Crea
 
         val data: StatefulResult<LiveEvent<ClubDetailsResponse>>? = viewModel.clubDetails.value
 
+        iv_club_cover.initialize(this)
         if (data is Success) {
             clubDetails = data.data.peekContent().data
         }
@@ -121,9 +121,7 @@ class ClubSettingsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Crea
     }
 
     private fun onClubDetailsFetched() {
-        val turnipBannerView = iv_club_cover
-        turnipBannerView.initialize(this)
-        turnipBannerView.setDataAndListener(
+        iv_club_cover.setDataAndListener(
             TurnipBannerView.BannerViewData(clubDetails?.details?.coverImageUrl),
             TurnipBannerView.UploadBannerRequestData(
                 "image/jpeg",

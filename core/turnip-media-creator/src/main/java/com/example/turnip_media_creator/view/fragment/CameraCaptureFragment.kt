@@ -730,6 +730,10 @@ class CameraCaptureFragment : Fragment() {
         updateSelectedCoverView()
     }
 
+    fun startAsFrontCamera() {
+        mCameraLensFacingDirection = CameraCharacteristics.LENS_FACING_FRONT;
+    }
+
     class CompareSizesByArea : Comparator<Size> {
 
         override fun compare(lhs: Size, rhs: Size) =

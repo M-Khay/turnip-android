@@ -337,7 +337,17 @@ open class BaseZapFragment : BaseNavFragment() {
             if (deeplink == AppDeepLinks.OPEN_CREATE_ZAP.basePath) {
                 launchZapMediaCreator(AuthPrefsUtil.getPrimaryClubName(),AuthPrefsUtil.getPrimaryClubIcon(),null,null,null,null)
             } else if (deeplink.contains(AppDeepLinks.OPEN_CREATE_ZAP.basePath)) {
-                launchZapMediaCreator(AuthPrefsUtil.getPrimaryClubName(),AuthPrefsUtil.getPrimaryClubIcon(),null,null,null,null, additionalParams = deeplink.split("?").last())
+                val additionalParam = deeplink.split("?").last()
+                if (additionalParam.contains("parentId")) {
+                    additionalParam.split("&").forEach {
+                        it.split("=").forEach {keyParam ->
+                            if (keyParam.first().toString() == "parentId") {
+                                selectedZapId = keyParam.last().toString()
+                            }
+                        }
+                    }
+                }
+                launchZapMediaCreator(AuthPrefsUtil.getPrimaryClubName(),AuthPrefsUtil.getPrimaryClubIcon(),null,null,null,null, additionalParams = additionalParam)
             } else if (deeplink.contains(AppDeepLinks.OPEN_ZAP.basePath)) {
                 val zapId = deeplink.split("/")
                 findNavController().navigate(HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapBackListFragment(zapId.last()))

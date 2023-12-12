@@ -18,17 +18,39 @@
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/inviteContactsTitle"
-        style="@style/RubikBold16spWhiteNormal"
+        style="@style/RubikBold20spTurnipWhite"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/twenty_four_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
-        android:layout_marginStart="@dimen/sixteen_dp"
         android:gravity="start"
         android:text="@string/invite_contacts_title"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+
+      <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/inviteContactsSubTitle"
+        style="@style/RubikMedium14spWhite"
+        android:layout_width="wrap_content"
+          android:visibility="gone"
+          tools:visibility="visible"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/sixteen_dp"
+          android:paddingStart="@dimen/ten_dp"
+          android:paddingEnd="@dimen/ten_dp"
+          android:paddingBottom="@dimen/four_dp"
+          android:paddingTop="@dimen/four_dp"
+        android:layout_marginTop="@dimen/eight_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+          android:background="@drawable/background_rounded_corner_16dp_white_opacity_10"
+        android:gravity="center"
+        android:text="@string/invite_accepted_counter_text"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/inviteContactsTitle" />
+
 
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -38,37 +60,37 @@
         android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginTop="@dimen/twenty_four_dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
-        android:background="@drawable/background__rounded_corners_white_fill_20dp"
+        android:background="@drawable/background_rounded_corners_gray_darkest_20dp"
         android:paddingStart="@dimen/twelve_dp"
         android:paddingTop="@dimen/eight_dp"
         android:paddingEnd="@dimen/twelve_dp"
         android:paddingBottom="@dimen/eight_dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/inviteContactsTitle">
+        app:layout_constraintTop_toBottomOf="@id/inviteContactsSubTitle">
 
         <ImageView
             android:id="@+id/searchIcon"
-            android:layout_width="@dimen/sixteen_dp"
-            android:layout_height="@dimen/sixteen_dp"
-            android:src="@drawable/icon_search"
+            android:layout_width="@dimen/twenty_dp"
+            android:layout_height="@dimen/twenty_dp"
+            android:src="@drawable/ic_search_white"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
         <EditText
             android:id="@+id/searchTextView"
-            style="@style/Rubik16spGreyDarkest"
+            style="@style/Rubik16spWhiteNormal"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/eight_dp"
             android:layout_marginEnd="@dimen/eight_dp"
             android:background="@null"
+            android:imeOptions="actionDone"
             android:gravity="bottom"
             android:hint="@string/search_invite_text"
             android:inputType="textCapSentences"
             android:singleLine="true"
-            android:textColor="@color/colorPrimaryDark"
             android:textColorHint="@color/grey_med"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/clearSearch"
@@ -77,63 +99,68 @@
 
         <ImageView
             android:id="@+id/clearSearch"
-            android:layout_width="@dimen/sixteen_dp"
-            android:layout_height="@dimen/sixteen_dp"
+            android:layout_width="@dimen/twenty_dp"
+            android:layout_height="@dimen/twenty_dp"
             android:src="@drawable/ic_cancel"
+            android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
         android:id="@+id/headerContainer"
-        app:layout_constraintTop_toBottomOf="@id/searchView" >
-
-
-    <include android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:id="@+id/inviteAll"
-        layout="@layout/invite_contact_list_row_item"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="@dimen/sixteen_dp"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-         />
-
-    <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:id="@+id/searchResultHeader"
-        android:layout_marginTop="@dimen/sixteen_dp"
-        android:text="@string/all_results"
-        style="@style/RubikSemiBold16spGreyMediumNormal"
-        android:visibility="gone"
-        app:layout_constraintTop_toTopOf="parent"
-        tools:visibility="visible"
-        android:layout_marginStart="@dimen/sixteen_dp"/>
+        app:layout_constraintTop_toBottomOf="@id/searchView">
+
+
+        <include
+            android:id="@+id/inviteAll"
+            layout="@layout/invite_contact_list_row_item"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/searchResultHeader"
+            style="@style/RubikSemiBold16spGreyMediumNormal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/sixteen_dp"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:text="@string/all_results"
+            android:visibility="gone"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:visibility="visible" />
     </androidx.constraintlayout.widget.ConstraintLayout>
-    <include android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:visibility="gone"
+
+    <include
         android:id="@+id/internetError"
         layout="@layout/invite_contact_error_state_view"
-        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
         android:layout_marginTop="@dimen/sixteen_dp"
-        app:layout_constraintStart_toStartOf="parent"
+        android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@id/invite_footer"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/searchView" />
 
     <ImageView
+        android:id="@+id/seperator"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:id="@+id/seperator"
-        android:src="@drawable/ic_seperator"
         android:layout_marginTop="@dimen/sixteen_dp"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:background="@drawable/ic_seperator"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/headerContainer"/>
+        app:layout_constraintTop_toBottomOf="@id/headerContainer" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/inviteContactsRV"
@@ -145,323 +172,372 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/seperator" />
 
-
-    <HorizontalScrollView
-        android:id="@+id/invite_footer"
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
+        android:id="@+id/invite_footer"
         android:layout_height="wrap_content"
         android:background="@color/turnipGreyNewDarkest"
-        android:paddingTop="@dimen/eight_dp"
-        android:scrollbars="none"
         android:paddingBottom="@dimen/twenty_four_dp"
         app:layout_constraintBottom_toBottomOf="parent">
 
-        <androidx.constraintlayout.widget.ConstraintLayout
+        <ImageView
+            android:id="@+id/invitaViaSeperator"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/eight_dp"
+            android:layout_marginStart="@dimen/sixteen_dp"
+            android:layout_marginEnd="@dimen/sixteen_dp"
+            android:background="@drawable/ic_seperator"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/footer_title"
+            style="@style/RubikSemiBold14spWhiteNormal"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:gravity="start"
+            android:text="@string/invite_via"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
-            <LinearLayout
-                android:id="@+id/copyContainer"
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/footer_title">
+
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:layout_marginStart="@dimen/sixteen_dp"
-                android:paddingEnd="@dimen/four_dp"
-                android:paddingStart="@dimen/four_dp"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
+                android:layout_height="wrap_content">
 
-                <ImageView
-                    android:id="@+id/copyIV"
-                    android:layout_width="@dimen/forty_eight_dp"
-                    android:layout_height="@dimen/forty_eight_dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_copy"
+
+                <LinearLayout
+                    android:id="@+id/copyContainer"
+                    android:layout_width="64dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/sixteen_dp"
+                    android:layout_marginTop="@dimen/twelve_dp"
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/four_dp"
+                    android:paddingEnd="@dimen/four_dp"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintEnd_toEndOf="@id/copyIV"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    app:layout_constraintTop_toTopOf="parent">
 
-                <TextView
-                    android:id="@+id/copyTV"
-                    style="@style/Rubik12spWhiteNormal"
+                    <ImageView
+                        android:id="@+id/copyIV"
+                        android:layout_width="@dimen/forty_eight_dp"
+                        android:layout_height="@dimen/forty_eight_dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_copy"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="@id/copyIV"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <TextView
+                        android:id="@+id/copyTV"
+                        style="@style/Rubik12spWhiteNormal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_marginTop="@dimen/four_dp"
+                        android:gravity="center"
+                        android:text="Copy link"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/shareToContainer"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/four_dp"
-                    android:gravity="center"
-                    android:layout_gravity="center"
-                    android:text="Copy link"
+                    android:layout_marginStart="@dimen/eight_dp"
+                    android:layout_marginTop="@dimen/twelve_dp"
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/four_dp"
+                    android:paddingEnd="@dimen/four_dp"
+
                     app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-            </LinearLayout>
+                    app:layout_constraintStart_toEndOf="@id/copyContainer"
+                    app:layout_constraintTop_toTopOf="parent">
 
-            <LinearLayout
-                android:id="@+id/shareToContainer"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingEnd="@dimen/four_dp"
-                android:layout_marginStart="@dimen/eight_dp"
-                android:paddingStart="@dimen/four_dp"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toEndOf="@id/copyContainer"
-                app:layout_constraintTop_toTopOf="parent">
+                    <ImageView
+                        android:id="@+id/shareToIV"
+                        android:layout_width="@dimen/forty_eight_dp"
+                        android:layout_height="@dimen/forty_eight_dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_link_share"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
 
-                <ImageView
-                    android:id="@+id/shareToIV"
-                    android:layout_width="@dimen/forty_eight_dp"
-                    android:layout_height="@dimen/forty_eight_dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_link_share"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    <TextView
+                        android:id="@+id/shareToTV"
+                        style="@style/Rubik12spWhiteNormal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/four_dp"
+                        android:gravity="center"
+                        android:text="Share to"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="@id/copyIV"
+                        app:layout_constraintTop_toTopOf="parent" />
+                </LinearLayout>
 
-                <TextView
-                    android:id="@+id/shareToTV"
-                    style="@style/Rubik12spWhiteNormal"
+                <LinearLayout
+                    android:id="@+id/instagramContainer"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/four_dp"
-                    android:gravity="center"
-                    android:text="Share to"
+                    android:layout_marginStart="@dimen/eight_dp"
+
+                    android:layout_marginTop="@dimen/twelve_dp"
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/four_dp"
+                    android:paddingEnd="@dimen/four_dp"
                     app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="@id/copyIV"
-                    app:layout_constraintTop_toTopOf="parent" />
-            </LinearLayout>
+                    app:layout_constraintStart_toEndOf="@id/shareToContainer"
+                    app:layout_constraintTop_toTopOf="parent">
 
-            <LinearLayout
-                android:id="@+id/instagramContainer"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingEnd="@dimen/four_dp"
-                android:layout_marginStart="@dimen/eight_dp"
-                android:paddingStart="@dimen/four_dp"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toEndOf="@id/shareToContainer"
-                app:layout_constraintTop_toTopOf="parent">
+                    <ImageView
+                        android:id="@+id/instagramIV"
+                        android:layout_width="@dimen/forty_eight_dp"
+                        android:layout_height="@dimen/forty_eight_dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_instagram"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
 
-                <ImageView
-                    android:id="@+id/instagramIV"
-                    android:layout_width="@dimen/forty_eight_dp"
-                    android:layout_height="@dimen/forty_eight_dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_instagram"
+                    <TextView
+                        android:id="@+id/instagramTV"
+                        style="@style/Rubik12spWhiteNormal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/four_dp"
+                        android:gravity="center"
+                        android:text="Instagram"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="@id/copyIV"
+                        app:layout_constraintTop_toTopOf="parent" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/whatsappContainer"
+                    android:layout_width="65dp"
+                    android:layout_height="63dp"
+                    android:layout_marginStart="@dimen/eight_dp"
+                    android:layout_marginTop="@dimen/twelve_dp"
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/four_dp"
+
+                    android:paddingEnd="@dimen/four_dp"
                     app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    app:layout_constraintStart_toEndOf="@id/instagramContainer"
+                    app:layout_constraintTop_toTopOf="parent">
 
-                <TextView
-                    android:id="@+id/instagramTV"
-                    style="@style/Rubik12spWhiteNormal"
+                    <ImageView
+                        android:id="@+id/whatsappIV"
+                        android:layout_width="@dimen/forty_eight_dp"
+                        android:layout_height="@dimen/forty_eight_dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_whatsapp"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <TextView
+                        android:id="@+id/whatsappTV"
+                        style="@style/Rubik12spWhiteNormal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/four_dp"
+                        android:gravity="center"
+                        android:text="WhatsApp"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="@id/copyIV"
+                        app:layout_constraintTop_toTopOf="parent" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/messengerContainer"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/four_dp"
-                    android:gravity="center"
-                    android:text="Instagram"
+                    android:layout_marginStart="@dimen/eight_dp"
+                    android:layout_marginTop="@dimen/twelve_dp"
+                    android:orientation="vertical"
+
+                    android:paddingStart="@dimen/four_dp"
+                    android:paddingEnd="@dimen/four_dp"
                     app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="@id/copyIV"
-                    app:layout_constraintTop_toTopOf="parent" />
-            </LinearLayout>
+                    app:layout_constraintStart_toEndOf="@id/whatsappContainer"
+                    app:layout_constraintTop_toTopOf="parent">
 
-            <LinearLayout
-                android:id="@+id/whatsappContainer"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingEnd="@dimen/four_dp"
-                android:layout_marginStart="@dimen/eight_dp"
-                android:paddingStart="@dimen/four_dp"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toEndOf="@id/instagramContainer"
-                app:layout_constraintTop_toTopOf="parent">
+                    <ImageView
+                        android:id="@+id/messengerIV"
+                        android:layout_width="@dimen/forty_eight_dp"
+                        android:layout_height="@dimen/forty_eight_dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_messenger"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
 
-                <ImageView
-                    android:id="@+id/whatsappIV"
-                    android:layout_width="@dimen/forty_eight_dp"
-                    android:layout_height="@dimen/forty_eight_dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_whatsapp"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    <TextView
+                        android:id="@+id/messengerTV"
+                        style="@style/Rubik12spWhiteNormal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/four_dp"
+                        android:gravity="center"
+                        android:text="Messenger"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="@id/copyIV"
+                        app:layout_constraintTop_toTopOf="parent" />
+                </LinearLayout>
 
-                <TextView
-                    android:id="@+id/whatsappTV"
-                    style="@style/Rubik12spWhiteNormal"
+                <LinearLayout
+                    android:id="@+id/snapchatContainer"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/four_dp"
-                    android:gravity="center"
-                    android:text="WhatsApp"
+                    android:layout_marginStart="@dimen/eight_dp"
+                    android:layout_marginTop="@dimen/twelve_dp"
+                    android:orientation="vertical"
+
+                    android:paddingStart="@dimen/four_dp"
+                    android:paddingEnd="@dimen/four_dp"
                     app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="@id/copyIV"
-                    app:layout_constraintTop_toTopOf="parent" />
-            </LinearLayout>
+                    app:layout_constraintStart_toEndOf="@id/messengerContainer"
+                    app:layout_constraintTop_toTopOf="parent">
 
-            <LinearLayout
-                android:id="@+id/messengerContainer"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingEnd="@dimen/four_dp"
-                android:layout_marginStart="@dimen/eight_dp"
-                android:paddingStart="@dimen/four_dp"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toEndOf="@id/whatsappContainer"
-                app:layout_constraintTop_toTopOf="parent">
+                    <ImageView
+                        android:id="@+id/snapchatIV"
+                        android:layout_width="@dimen/forty_eight_dp"
+                        android:layout_height="@dimen/forty_eight_dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_snapchat"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
 
-                <ImageView
-                    android:id="@+id/messengerIV"
-                    android:layout_width="@dimen/forty_eight_dp"
-                    android:layout_height="@dimen/forty_eight_dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_messenger"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    <TextView
+                        android:id="@+id/snapchatTV"
+                        style="@style/Rubik12spWhiteNormal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/four_dp"
+                        android:gravity="center"
+                        android:text="Snapchat"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="@id/copyIV"
+                        app:layout_constraintTop_toTopOf="parent" />
+                </LinearLayout>
 
-                <TextView
-                    android:id="@+id/messengerTV"
-                    style="@style/Rubik12spWhiteNormal"
+                <LinearLayout
+                    android:id="@+id/instaStorieContainer"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/four_dp"
-                    android:gravity="center"
-                    android:text="Messenger"
+                    android:layout_marginStart="@dimen/eight_dp"
+                    android:layout_marginTop="@dimen/twelve_dp"
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/four_dp"
+
+                    android:paddingEnd="@dimen/four_dp"
+                    android:visibility="gone"
                     app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="@id/copyIV"
-                    app:layout_constraintTop_toTopOf="parent" />
-            </LinearLayout>
+                    app:layout_constraintStart_toEndOf="@id/snapchatContainer"
+                    app:layout_constraintTop_toTopOf="parent">
 
-            <LinearLayout
-                android:id="@+id/snapchatContainer"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingEnd="@dimen/four_dp"
-                android:layout_marginStart="@dimen/eight_dp"
-                android:paddingStart="@dimen/four_dp"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toEndOf="@id/messengerContainer"
-                app:layout_constraintTop_toTopOf="parent">
+                    <ImageView
+                        android:id="@+id/instaStorieIV"
+                        android:layout_width="@dimen/forty_eight_dp"
+                        android:layout_height="@dimen/forty_eight_dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_stories"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
 
-                <ImageView
-                    android:id="@+id/snapchatIV"
-                    android:layout_width="@dimen/forty_eight_dp"
-                    android:layout_height="@dimen/forty_eight_dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_snapchat"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    <TextView
+                        android:id="@+id/instaStorieTV"
+                        style="@style/Rubik12spWhiteNormal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/four_dp"
+                        android:gravity="center"
+                        android:text="Stories"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="@id/copyIV"
+                        app:layout_constraintTop_toTopOf="parent" />
+                </LinearLayout>
 
-                <TextView
-                    android:id="@+id/snapchatTV"
-                    style="@style/Rubik12spWhiteNormal"
+                <LinearLayout
+                    android:id="@+id/messageContainer"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/four_dp"
-                    android:gravity="center"
-                    android:text="Snapchat"
+                    android:layout_marginStart="@dimen/eight_dp"
+                    android:layout_marginTop="@dimen/twelve_dp"
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/four_dp"
+                    android:paddingEnd="@dimen/four_dp"
+
                     app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="@id/copyIV"
-                    app:layout_constraintTop_toTopOf="parent" />
-            </LinearLayout>
+                    app:layout_constraintStart_toEndOf="@id/instaStorieContainer"
+                    app:layout_constraintTop_toTopOf="parent">
 
-            <LinearLayout
-                android:id="@+id/instaStorieContainer"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone"
-                android:paddingEnd="@dimen/four_dp"
-                android:layout_marginStart="@dimen/eight_dp"
-                android:paddingStart="@dimen/four_dp"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toEndOf="@id/snapchatContainer"
-                app:layout_constraintTop_toTopOf="parent">
+                    <ImageView
+                        android:id="@+id/messageIV"
+                        android:layout_width="@dimen/forty_eight_dp"
+                        android:layout_height="@dimen/forty_eight_dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_messages"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
 
-                <ImageView
-                    android:id="@+id/instaStorieIV"
-                    android:layout_width="@dimen/forty_eight_dp"
-                    android:layout_height="@dimen/forty_eight_dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_stories"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-
-                <TextView
-                    android:id="@+id/instaStorieTV"
-                    style="@style/Rubik12spWhiteNormal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/four_dp"
-                    android:gravity="center"
-                    android:text="Stories"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="@id/copyIV"
-                    app:layout_constraintTop_toTopOf="parent" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/messageContainer"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingEnd="@dimen/four_dp"
-                android:layout_marginStart="@dimen/eight_dp"
-                android:paddingStart="@dimen/four_dp"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toEndOf="@id/instaStorieContainer"
-                app:layout_constraintTop_toTopOf="parent">
-
-                <ImageView
-                    android:id="@+id/messageIV"
-                    android:layout_width="@dimen/forty_eight_dp"
-                    android:layout_height="@dimen/forty_eight_dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_messages"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-
-                <TextView
-                    android:id="@+id/messageTV"
-                    style="@style/Rubik12spWhiteNormal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/four_dp"
-                    android:gravity="center"
-                    android:text="Message"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="@id/copyIV"
-                    app:layout_constraintTop_toTopOf="parent" />
-            </LinearLayout>
-        </androidx.constraintlayout.widget.ConstraintLayout>
+                    <TextView
+                        android:id="@+id/messageTV"
+                        style="@style/Rubik12spWhiteNormal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/four_dp"
+                        android:gravity="center"
+                        android:text="Message"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="@id/copyIV"
+                        app:layout_constraintTop_toTopOf="parent" />
+                </LinearLayout>
 
 
-    </HorizontalScrollView>
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+        </HorizontalScrollView>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
 
     <LinearLayout
         android:id="@+id/empty_results_view"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/thirty_six_dp"
         android:layout_marginTop="@dimen/ninety_six_dp"
+        android:layout_marginEnd="@dimen/thirty_six_dp"
         android:elevation="@dimen/two_dp"
         android:gravity="center_horizontal"
         android:orientation="vertical"
         android:visibility="gone"
-        tools:visibility="visible"
-        android:layout_marginStart="@dimen/thirty_six_dp"
-        android:layout_marginEnd="@dimen/thirty_six_dp"
         app:layout_constraintEnd_toEndOf="@id/inviteContactsRV"
         app:layout_constraintStart_toStartOf="@id/inviteContactsRV"
-        app:layout_constraintTop_toBottomOf="@id/searchView">
+        app:layout_constraintTop_toBottomOf="@id/searchView"
+        tools:visibility="visible">
 
         <ImageView
             android:id="@+id/image"
@@ -485,10 +561,12 @@
         layout="@layout/progress_bar_with_background"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:visibility="gone"
         android:elevation="@dimen/sixteen_dp"
+        android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@id/invite_footer"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/searchView" />
+
+
 </androidx.constraintlayout.widget.ConstraintLayout>

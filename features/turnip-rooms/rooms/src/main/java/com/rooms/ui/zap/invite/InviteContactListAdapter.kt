@@ -115,15 +115,18 @@ class InviteContactListAdapter(
                     followContactListener.onItemClick(it, absoluteAdapterPosition, data)
                 }
                 val savedContactPhotoUri = getContactPhotoUri(data.phoneNumber)
+
+                view.bg_stroke.visibility = View.VISIBLE
                 savedContactPhotoUri?.let {
                     Glide.with(context).load(Uri.parse(it))
                         .transform(CenterCrop(), RoundedCorners(72))
                         .into(view.user_profile_pic)
+                    view.bg_stroke.visibility = View.GONE
                 }
+
                 if (data.onboarded) {
                     view.user_subtext.text = "Already on Zaps"
-                    view.sendInvite.visibility = View.GONE
-                    view.bg_stroke.visibility = View.GONE
+                    view.sendInvite.visibility = View.INVISIBLE
                     view.followProfile.visibility = View.VISIBLE
                     view.followProfile.text =
                         when (data.myFollowState) {
@@ -144,7 +147,9 @@ class InviteContactListAdapter(
                         }
                 } else {
                     view.sendInvite.visibility = View.VISIBLE
-                    view.followProfile.visibility = View.GONE
+                    view.followProfile.text = "Follow"
+                    view.followProfile.visibility = View.INVISIBLE
+
                 }
 
             }

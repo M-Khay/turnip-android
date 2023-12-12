@@ -243,6 +243,13 @@ class ZapEventTrackerHelper(context: Context?) {
         }
     }
 
+    private fun addTimeStampProperty(){
+        addPropertyValues(
+            "timestamp",
+            (System.currentTimeMillis().toDouble() / 1000).roundToInt().toString()
+        )
+    }
+
     fun trackClickAddZapReaction(
         zapDetails: ZapDetails,
         feedType: String,
@@ -404,6 +411,7 @@ class ZapEventTrackerHelper(context: Context?) {
         if (isZapsEnabled()) {
             val eventName = Analytics.TRACK_PAGE_VIEW
             addPropertyValues("page_type", pageType)
+            addTimeStampProperty()
             mContext?.let {
                 AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
             }
@@ -705,6 +713,37 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(it, eventName, firebaseTrackerProperties)
         }
+    }
+
+    fun trackClickInvite(referrerName:String,referrerNumber:String,state:String){
+        val eventName = "click_invite"
+        addPropertyValues("referee_name", referrerName)
+        addPropertyValues("referee_number", "$referrerNumber")
+        addPropertyValues("button_state", state)
+        addTimeStampProperty()
+        mContext?.let {
+            AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
+        }
+        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+    }
+
+    fun trackInviteAll(eventName: String){
+        addTimeStampProperty()
+        mContext?.let {
+            AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
+        }
+        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+    }
+
+    fun trackInviteViaPlatform(platformName: String){
+        val eventName= "click_social_sharing_invite"
+        addTimeStampProperty()
+        addPropertyValues("platform", platformName)
+
+        mContext?.let {
+            AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
+        }
+        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
     var isZapsEnabled: Boolean? = null

@@ -7,21 +7,15 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.clubdetail.FollowState
-import com.rooms.network.data.zap.Profile
 import com.rooms.network.data.zap.invite.InviteContactList
 import com.rooms.network.data.zap.invite.InviteContactListResponse
 import com.rooms.network.data.zap.invite.MarkInvitedRequest
 import com.rooms.network.remote.ApiClient
-import com.rooms.util.MY_PROFILE_LINK_PLACEHOLDER
-import com.rooms.util.RoomRemoteConfigHelper
-import com.rooms.util.SHARE_INVITE_MESSAGE
-import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.ApiConstant
 import gg.turnip.streamer.network.remote.StatefulResponseHandlerWithLiveEvent
 import gg.turnip.streamer.network.remote.StatefulResult
-import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.CoroutineScope
@@ -77,10 +71,8 @@ class InviteContactsViewModel(context: Application) : AndroidViewModel(context) 
     }
 
 
-    fun setInviteText() {
-        val inviteMessage = RoomRemoteConfigHelper.getString(SHARE_INVITE_MESSAGE)
-        val myClubInviteLink = AuthPrefsUtil.getPrimaryClubInviteLink()
-        inviteText = inviteMessage?.replace(MY_PROFILE_LINK_PLACEHOLDER, myClubInviteLink ?: "")
+    fun setInviteText(inviteTextValue: String, inviteLinkValue:String) {
+        inviteText = "$inviteTextValue $inviteLinkValue"
     }
 
     fun followRecommendedProfile(currentFollowState: String?, isProfilePrivate : Boolean? ,profileId: String, context: Context) {
@@ -123,7 +115,10 @@ class InviteContactsViewModel(context: Application) : AndroidViewModel(context) 
         return follow
     }
 
-    fun getInviteText(): String? {
-        return inviteText
+    fun getInviteText(shareSourceType: InviteContactsFragment.ShareSourceType): String? {
+        return inviteText+"?c=${shareSourceType.turnipId}"
     }
+
+
+
 }

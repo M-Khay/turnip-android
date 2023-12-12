@@ -5,7 +5,6 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
-import android.content.res.Configuration
 import android.net.ConnectivityManager
 import android.os.Build
 import android.os.Bundle
@@ -20,6 +19,9 @@ import androidx.fragment.app.commitNow
 import androidx.lifecycle.Observer
 import androidx.viewpager2.widget.ViewPager2
 import androidx.work.WorkManager
+import com.appsflyer.AppsFlyerLib
+import com.appsflyer.deeplink.DeepLinkListener
+import com.appsflyer.deeplink.DeepLinkResult
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
@@ -28,7 +30,6 @@ import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.ValueEventListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.google.firebase.messaging.FirebaseMessaging
-import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.impl.TurnipRoomAPI
 import com.rooms.network.remote.data.MeResponse
 import com.rooms.ui.navcontainer.RoomContainerFragment
@@ -37,15 +38,14 @@ import com.rooms.ui.signInDialog.SignInDialogFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.turnipstyle.UiUtil.dpToPx
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
-import com.turnipstyle.util.RandomUtils.isInternetAvailable
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.ContactSyncWorker
 import gg.turnip.android.R
+import gg.turnip.android.application.TurnipApplication
 import gg.turnip.android.attributionpartner.AttributionApi
 import gg.turnip.android.network.data.EditFeatureResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.ui.BaseLoginActivity
-import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
 import gg.turnip.android.ui.onBoarding.PNPermissionFragment
 import gg.turnip.android.ui.onBoarding.SyncContactListFragment
 import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
@@ -90,8 +90,6 @@ import gg.turnip.streamer.utils.Constants.MESSAGE_ID
 import gg.turnip.streamer.utils.Constants.TITLE
 import kotlinx.android.synthetic.main.activity_main.*
 import kotlinx.android.synthetic.main.login_zap_feed_view.*
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 import java.util.*
 import kotlin.collections.set
@@ -111,6 +109,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        initAppsFlyer()
         TurnipPlatformApiImpl.getApp().getAPI(AttributionApi::class.java)?.getFirebaseDynamicLink(
             this, dynamicLinkSuccessCallback, dynamicLinkFailureCallback
         )
@@ -174,6 +173,89 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         }
         syncFirebaseToken()
         startIntroVideoDownload()
+
+        AppsFlyerLib.getInstance().subscribeForDeepLink(DeepLinkListener { deepLinkResult ->
+            val dlStatus = deepLinkResult.status
+            if (dlStatus == DeepLinkResult.Status.FOUND) {
+                android.util.Log.d(TurnipApplication.TAG, "Deep link found")
+            } else if (dlStatus == DeepLinkResult.Status.NOT_FOUND) {
+                android.util.Log.d(TurnipApplication.TAG, "Deep link not found")
+                return@DeepLinkListener
+            } else {
+                // dlStatus == DeepLinkResult.Status.ERROR
+                val dlError = deepLinkResult.error
+                android.util.Log.d(
+                    TurnipApplication.TAG,
+                    "There was an error getting Deep Link data: $dlError"
+                )
+                return@DeepLinkListener
+            }
+            val deepLinkObj = deepLinkResult.deepLink
+            try {
+                android.util.Log.d(TurnipApplication.TAG, "The DeepLink data is: $deepLinkObj")
+            } catch (e: Exception) {
+                android.util.Log.d(TurnipApplication.TAG, "DeepLink data came back null")
+                return@DeepLinkListener
+            }
+            // An example for using is_deferred
+            if (deepLinkObj.isDeferred!!) {
+                android.util.Log.d(TurnipApplication.TAG, "This is a deferred deep link")
+            } else {
+                android.util.Log.d(TurnipApplication.TAG, "This is a direct deep link")
+            }
+            // An example for getting deep_link_value
+            var fruitName: String? = ""
+            try {
+                fruitName = deepLinkObj.deepLinkValue
+                var referrerId: String? = ""
+                val dlData = deepLinkObj.clickEvent
+
+                // ** Next if statement is optional **
+                // Our sample app's user-invite carries the referrerID in deep_link_sub2
+                // See the user-invite section in FruitActivity.java
+                if (dlData.has("deep_link_sub2")) {
+                    referrerId = deepLinkObj.getStringValue("deep_link_sub2")
+                    android.util.Log.d(TurnipApplication.TAG, "The referrerID is: $referrerId")
+                } else {
+                    android.util.Log.d(TurnipApplication.TAG, "deep_link_sub2/Referrer ID not found")
+                }
+                if (fruitName == null || fruitName == "") {
+                    android.util.Log.d(TurnipApplication.TAG, "deep_link_value returned null")
+                    fruitName = deepLinkObj.getStringValue("fruit_name")
+                    if (fruitName == null || fruitName == "") {
+                        android.util.Log.d(TurnipApplication.TAG, "could not find fruit name")
+                        return@DeepLinkListener
+                    }
+                    android.util.Log.d(
+                        TurnipApplication.TAG,
+                        "fruit_name is $fruitName. This is an old link"
+                    )
+                }
+                android.util.Log.d(
+                    TurnipApplication.TAG,
+                    "The DeepLink will route to: $fruitName"
+                )
+            } catch (e: Exception) {
+                android.util.Log.d(TurnipApplication.TAG, "There's been an error: $e")
+                return@DeepLinkListener
+            }
+        })
+
+    }
+
+    private fun initAppsFlyer() {
+        val appsflyer = AppsFlyerLib.getInstance()
+        // Make sure you remove the following line when building to production
+        // Make sure you remove the following line when building to production
+        appsflyer.setDebugLog(true)
+        appsflyer.setMinTimeBetweenSessions(0)
+        //set the OneLink template id for share invite links
+        //set the OneLink template id for share invite links
+
+        appsflyer.subscribeForDeepLink {
+            Log.d(TAG, "initAppsFlyer: ${it.status} ${it.deepLink}")
+        }
+
     }
 
 
@@ -541,6 +623,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
     @SuppressLint("MissingSuperCall")
     override fun onNewIntent(intent: Intent?) {
+        setIntent(intent)
         val action: String? = intent?.getStringExtra(ACTION)
         action.let {
             if (intent?.getStringExtra(INITIATED_AT) == "PN") {

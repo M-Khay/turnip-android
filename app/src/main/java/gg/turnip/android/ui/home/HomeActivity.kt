@@ -109,7 +109,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-        initAppsFlyer()
         TurnipPlatformApiImpl.getApp().getAPI(AttributionApi::class.java)?.getFirebaseDynamicLink(
             this, dynamicLinkSuccessCallback, dynamicLinkFailureCallback
         )
@@ -242,22 +241,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         })
 
     }
-
-    private fun initAppsFlyer() {
-        val appsflyer = AppsFlyerLib.getInstance()
-        // Make sure you remove the following line when building to production
-        // Make sure you remove the following line when building to production
-        appsflyer.setDebugLog(true)
-        appsflyer.setMinTimeBetweenSessions(0)
-        //set the OneLink template id for share invite links
-        //set the OneLink template id for share invite links
-
-        appsflyer.subscribeForDeepLink {
-            Log.d(TAG, "initAppsFlyer: ${it.status} ${it.deepLink}")
-        }
-
-    }
-
 
     override fun onStart() {
         super.onStart()

@@ -2,6 +2,9 @@ package gg.turnip.android.application
 
 import android.app.Application
 import android.content.ContextWrapper
+import android.content.Intent
+import android.os.Looper
+import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
 import com.appsflyer.AppsFlyerConversionListener
@@ -31,6 +34,7 @@ import gg.turnip.android.attributionpartner.AttributionApiImpl
 import gg.turnip.android.impl.AppApiImpl
 import gg.turnip.android.recorder.ScreenRecorderApiImpl
 import gg.turnip.android.recorder_api.ScreenRecorderApi
+import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.api.StreamerApi
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.AppUpdateApiImpl
@@ -58,7 +62,9 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.Analytics.LOW_MEMORY
 import gg.turnip.streamer.utils.LogoutAgnosticPrefs
 import gg.turnip.tunrip_rooms_api.RoomsApi
+import kotlinx.coroutines.delay
 import java.util.Objects
+import java.util.logging.Handler
 
 
 class TurnipApplication : Application() {
@@ -68,7 +74,7 @@ class TurnipApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        configureAppsFlyer()
+        //configureAppsFlyer()
         TurnipPlatformApiImpl.getApp().apply {
             setUpModuleAPI<StreamerApi>(StreamerApi::class.java, StreamerApiImpl())
             setUpModuleAPI<TurnipCrashReportingApi>(
@@ -143,13 +149,26 @@ class TurnipApplication : Application() {
         AppsFlyerLib.getInstance().setDebugLog(true)
         AppsFlyerLib.getInstance().setOneLinkCustomDomain("p.turnip.gg","invite.turnip.gg")
         AppsFlyerLib.getInstance().setMinTimeBetweenSessions(0)
+        AppsFlyerLib.getInstance().setAndroidIdData(
+            Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID))
 
-        AppsFlyerLib.getInstance().subscribeForDeepLink(DeepLinkListener { deepLinkResult ->
-            Log.d(TAG, "configureAppsFlyer: $deepLinkResult")
-        })
+//        AppsFlyerLib.getInstance().subscribeForDeepLink { deepLinkResult ->
+//            onDeepLinkReceived(deepLinkResult)
+//        }
         AppsFlyerLib.getInstance().init(APPS_FLYER_API, null, this)
         AppsFlyerLib.getInstance().start(this, APPS_FLYER_API)
     }
+
+//    private fun onDeepLinkReceived(deepLinkResult: DeepLinkResult) {
+//        android.os.Handler(Looper.getMainLooper()).postDelayed({
+//            Log.d(TAG, "configureAppsFlyer: ${deepLinkResult.deepLink}")
+//            val launchIntent = Intent(this, HomeActivity::class.java)
+//            launchIntent.putExtra(
+//                Constants.ACTION,
+//                deepLinkResult.deepLink.getStringValue("deepLink")
+//            )
+//        }, 8000)
+//    }
 
     private fun loggedInSessionCount() {
         // check if user is signedIn

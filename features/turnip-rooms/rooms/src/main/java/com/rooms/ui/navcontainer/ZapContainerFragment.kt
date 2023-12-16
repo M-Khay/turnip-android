@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import com.example.rooms_ui.R
+import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.home.HomeAllZapListFragment
 import com.turnipstyle.util.RandomUtils
 import gg.turnip.platform.TurnipActivity
@@ -64,6 +65,7 @@ class ZapContainerFragment(val feedType: ZapFeedType?, val startDestination: Sta
     fun onNewIntent(intent: Intent?) {
         // only consume push notification newIntent() call from HomeActivity when its the first tab here when FeedType == Home.
         // since both explore and home use the same ZapContainerFragment, push notification newIntent is consumed at two places otherwise.
+
         if (feedType == ZapFeedType.HOME) {
             val action = intent?.getStringExtra(Constants.ACTION)
             if (action == InAppAction.OPEN_PROFILE.action || action == InAppAction.FOLLOW_REQUEST.action) {
@@ -80,6 +82,7 @@ class ZapContainerFragment(val feedType: ZapFeedType?, val startDestination: Sta
                         500
                     )
                 }
+                return
             } else if (action == InAppAction.OPEN_ZAP.action) {
                 intent.dataString?.let {
                     Handler(Looper.getMainLooper()).postDelayed(
@@ -91,7 +94,15 @@ class ZapContainerFragment(val feedType: ZapFeedType?, val startDestination: Sta
                         }, 500
                     )
                 }
+                return
             }
+        }
+    }
+
+    private fun launchDeepLink(action: String?) {
+        val topFragment: Fragment? = (navHostFragment?.childFragmentManager?.fragments?.get(0))
+        if (action.isNullOrEmpty().not() && topFragment is BaseZapFragment) {
+            topFragment.openAnyDeepLink(action!!)
         }
     }
 
@@ -121,6 +132,10 @@ class ZapContainerFragment(val feedType: ZapFeedType?, val startDestination: Sta
                 (navHostFragment?.childFragmentManager?.fragments?.get(0) as? HomeAllZapListFragment)?.scrollToTop()
             }
         }
+    }
+
+    fun openAppDeepLink(deeplink : String) {
+        launchDeepLink(deeplink)
     }
 
     companion object {

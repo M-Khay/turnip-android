@@ -1,4 +1,21 @@
 package com.rooms.ui.zap.data
 
-class AppDeepLinks {
+import androidx.annotation.Keep
+
+@Keep
+enum class AppDeepLinks(val basePath : String) {
+    OPEN_ZAP("turnipgg://zaps/"),
+    OPEN_PROFILE("turnipgg://profiles/"),
+    OPEN_ROOM("turnipgg://rooms/"),
+    OPEN_REQUEST_PAGE("turnipgg://pages/requests"),
+    OPEN_CREATE_ZAP("turnipgg://zaps/create"),
+    OPEN_IN_APP("turnipgg://pages/inapp"),
+    OPEN_SEARCH("turnipgg://pages/search"),
+    OPEN_FRIENDS_FEED("turnipgg://pages/feed/friends"),
+    OPEN_EXPLORE_FEED("turnipgg://pages/feed/explore"),
+    OPEN_FOLLOW_RECOMMENDATIONS("turnipgg://pages/recommendations"),
+    OPEN_EDIT_PROFILE_SCREEN("turnipgg://profiles/edit"),
+    OPEN_FOLLOWING("turnipgg://profiles/following"),
+    OPEN_FOLLOWERS_LIST("turnipgg://profiles/followers"),
+    OPEN_INVITE_PAGE("turnipgg://pages/invite"),
 }

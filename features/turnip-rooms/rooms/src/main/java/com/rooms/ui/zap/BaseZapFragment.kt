@@ -3,6 +3,7 @@ package com.rooms.ui.zap
 import android.Manifest
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -28,6 +29,7 @@ import com.rooms.network.data.zap.reaction.CustomZapReactionsResponse
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
+import com.rooms.ui.zap.data.AppDeepLinks
 import com.rooms.ui.zap.home.HomeAllZapListFragmentDirections
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.util.RoomRemoteConfigHelper
@@ -39,6 +41,7 @@ import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
+import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.coroutines.launch
@@ -326,7 +329,113 @@ open class BaseZapFragment : BaseNavFragment() {
             }
             logZapCtaClick(data,pageType)
         }
+
     }
+
+    fun openAnyDeepLink(deeplink: String) {
+        if (deeplink == AppDeepLinks.OPEN_CREATE_ZAP.basePath) {
+            launchZapMediaCreator(
+                AuthPrefsUtil.getPrimaryClubName(),
+                AuthPrefsUtil.getPrimaryClubIcon(),
+                null,
+                null,
+                null,
+                null
+            )
+        } else if (deeplink.contains(AppDeepLinks.OPEN_CREATE_ZAP.basePath)) {
+            val additionalParam = deeplink.split("?").last()
+            if (additionalParam.contains("parentId")) {
+                additionalParam.split("&").forEach {
+                    it.split("=").forEach { keyParam ->
+                        if (keyParam.first().toString() == "parentId") {
+                            selectedZapId = keyParam.last().toString()
+                        }
+                    }
+                }
+            }
+            launchZapMediaCreator(
+                AuthPrefsUtil.getPrimaryClubName(),
+                AuthPrefsUtil.getPrimaryClubIcon(),
+                null,
+                null,
+                null,
+                null
+            )
+        } else if (deeplink.contains(AppDeepLinks.OPEN_ZAP.basePath)) {
+            val zapId = deeplink.split("/")
+            findNavController().navigate(
+                HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapBackListFragment(
+                    zapId.last()
+                )
+            )
+            return
+        } else if (deeplink.contains(AppDeepLinks.OPEN_PROFILE.basePath) && deeplink != AppDeepLinks.OPEN_EDIT_PROFILE_SCREEN.basePath) {
+            val profile = deeplink.split("/")
+            findNavController().navigate(
+                R.id.clubDetailsFragment,
+                bundleOf(
+                    "clubId" to profile.last(),
+                    "referrerPageType" to "null",
+                    "referrerZapId" to "null"
+                )
+            )
+            return
+        } else if (deeplink.contains(AppDeepLinks.OPEN_ROOM.basePath)) {
+            return
+        } else if (deeplink.contains(AppDeepLinks.OPEN_SEARCH.basePath)) {
+            val searchTerm = deeplink.split("=")
+            if (searchTerm.isEmpty()) {
+                findNavController().navigate(R.id.profileSearchFragment)
+            } else {
+                //todo add args for search term
+                findNavController().navigate(R.id.profileSearchFragment)
+            }
+            return
+        }
+
+        when (deeplink) {
+            AppDeepLinks.OPEN_IN_APP.basePath -> {
+                fireIntentForDeeplink(AppDeepLinks.OPEN_IN_APP.basePath)
+            }
+
+            AppDeepLinks.OPEN_FOLLOWING.basePath, AppDeepLinks.OPEN_FOLLOWERS_LIST.basePath -> {
+
+            }
+
+            AppDeepLinks.OPEN_EDIT_PROFILE_SCREEN.basePath -> {
+                findNavController().navigate(R.id.clubSettingsFragment)
+            }
+
+            AppDeepLinks.OPEN_EXPLORE_FEED.basePath -> {
+                fireIntentForDeeplink(AppDeepLinks.OPEN_EXPLORE_FEED.basePath)
+            }
+
+            AppDeepLinks.OPEN_FOLLOW_RECOMMENDATIONS.basePath -> {
+                findNavController().navigate(
+                    R.id.allRecommendedProfileFragment,
+                    bundleOf("widget_feed_rank" to "0")
+                )
+            }
+
+            AppDeepLinks.OPEN_FRIENDS_FEED.basePath -> {
+                fireIntentForDeeplink(AppDeepLinks.OPEN_FRIENDS_FEED.basePath)
+            }
+
+            AppDeepLinks.OPEN_INVITE_PAGE.basePath -> {
+            }
+
+            AppDeepLinks.OPEN_REQUEST_PAGE.basePath -> {
+                findNavController().navigate(R.id.followRequestFragment)
+            }
+        }
+    }
+
+    private fun fireIntentForDeeplink(deepLink : String) {
+        val intent = Intent(requireContext(), Class.forName("gg.turnip.android.ui.home.HomeActivity"))
+        intent.putExtra(Constants.ACTION, deepLink)
+        startActivity(intent)
+    }
+
 
     private fun logZapCtaClick(details: ZapDetails, pageType : String) {
         ZapEventTrackerHelper(requireContext()).trackZapCTAClick(details,pageType)

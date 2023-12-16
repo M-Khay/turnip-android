@@ -8,6 +8,8 @@ import android.content.Intent
 import android.net.ConnectivityManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.view.View
 import androidx.activity.viewModels
@@ -36,6 +38,7 @@ import com.rooms.ui.navcontainer.RoomContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
+import com.rooms.ui.zap.data.AppDeepLinks
 import com.turnipstyle.UiUtil.dpToPx
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -173,10 +176,20 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         syncFirebaseToken()
         startIntroVideoDownload()
 
+        initAppsFlyerListener()
+
+    }
+
+    private fun initAppsFlyerListener() {
         AppsFlyerLib.getInstance().subscribeForDeepLink(DeepLinkListener { deepLinkResult ->
             val dlStatus = deepLinkResult.status
             if (dlStatus == DeepLinkResult.Status.FOUND) {
-                android.util.Log.d(TurnipApplication.TAG, "Deep link found")
+                deepLinkResult.deepLink.getStringValue("deepLink")?.let { link ->
+                    Handler(Looper.getMainLooper()).postDelayed({
+                        openAppLinks(link)
+                    },2000)
+
+                }
             } else if (dlStatus == DeepLinkResult.Status.NOT_FOUND) {
                 android.util.Log.d(TurnipApplication.TAG, "Deep link not found")
                 return@DeepLinkListener
@@ -189,57 +202,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                 )
                 return@DeepLinkListener
             }
-            val deepLinkObj = deepLinkResult.deepLink
-            try {
-                android.util.Log.d(TurnipApplication.TAG, "The DeepLink data is: $deepLinkObj")
-            } catch (e: Exception) {
-                android.util.Log.d(TurnipApplication.TAG, "DeepLink data came back null")
-                return@DeepLinkListener
-            }
-            // An example for using is_deferred
-            if (deepLinkObj.isDeferred!!) {
-                android.util.Log.d(TurnipApplication.TAG, "This is a deferred deep link")
-            } else {
-                android.util.Log.d(TurnipApplication.TAG, "This is a direct deep link")
-            }
-            // An example for getting deep_link_value
-            var fruitName: String? = ""
-            try {
-                fruitName = deepLinkObj.deepLinkValue
-                var referrerId: String? = ""
-                val dlData = deepLinkObj.clickEvent
-
-                // ** Next if statement is optional **
-                // Our sample app's user-invite carries the referrerID in deep_link_sub2
-                // See the user-invite section in FruitActivity.java
-                if (dlData.has("deep_link_sub2")) {
-                    referrerId = deepLinkObj.getStringValue("deep_link_sub2")
-                    android.util.Log.d(TurnipApplication.TAG, "The referrerID is: $referrerId")
-                } else {
-                    android.util.Log.d(TurnipApplication.TAG, "deep_link_sub2/Referrer ID not found")
-                }
-                if (fruitName == null || fruitName == "") {
-                    android.util.Log.d(TurnipApplication.TAG, "deep_link_value returned null")
-                    fruitName = deepLinkObj.getStringValue("fruit_name")
-                    if (fruitName == null || fruitName == "") {
-                        android.util.Log.d(TurnipApplication.TAG, "could not find fruit name")
-                        return@DeepLinkListener
-                    }
-                    android.util.Log.d(
-                        TurnipApplication.TAG,
-                        "fruit_name is $fruitName. This is an old link"
-                    )
-                }
-                android.util.Log.d(
-                    TurnipApplication.TAG,
-                    "The DeepLink will route to: $fruitName"
-                )
-            } catch (e: Exception) {
-                android.util.Log.d(TurnipApplication.TAG, "There's been an error: $e")
-                return@DeepLinkListener
-            }
         })
-
     }
 
     override fun onStart() {
@@ -606,10 +569,12 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
     @SuppressLint("MissingSuperCall")
     override fun onNewIntent(intent: Intent?) {
-        setIntent(intent)
         val action: String? = intent?.getStringExtra(ACTION)
-        action.let {
-            if (intent?.getStringExtra(INITIATED_AT) == "PN") {
+        action?.let {
+            if (openAppLinks(action)) {
+                return
+            }
+            if (intent.getStringExtra(INITIATED_AT) == "PN") {
                 logPNReceived(action, intent)
             }
             when (it) {
@@ -667,6 +632,22 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         super.onNewIntent(intent)
     }
 
+    private fun openAppLinks(deeplink: String): Boolean {
+        return if (deeplink == AppDeepLinks.OPEN_IN_APP.basePath) {
+            bottomNavigationMenu.selectedItemId = R.id.notification
+             true
+        } else if (deeplink == AppDeepLinks.OPEN_FRIENDS_FEED.basePath) {
+            bottomNavigationMenu.selectedItemId = R.id.navigation_zap
+            true
+        } else if (deeplink == AppDeepLinks.OPEN_EXPLORE_FEED.basePath) {
+            bottomNavigationMenu.selectedItemId = R.id.explore_zap
+            true
+        } else {
+            fragmentsAdapter?.zapContainerFragment?.value?.openAppDeepLink(deeplink)
+            false
+        }
+    }
+
     private fun logPNReceived(action: String?, intent: Intent) {
         val title = intent.getStringExtra(TITLE) ?: ""
         val desc = intent.getStringExtra(DESCRIPTION) ?: ""
@@ -717,7 +698,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
     private fun onGoogleAccessToken(token: String) {
         hideShowLoader(true)
-//        viewModel.syncGoogleAccessToken(token, this)
+        viewModel.syncGoogleAccessToken(token, activity = this)
     }
 
 

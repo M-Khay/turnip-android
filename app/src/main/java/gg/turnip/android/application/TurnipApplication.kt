@@ -74,7 +74,7 @@ class TurnipApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        //configureAppsFlyer()
+        configureAppsFlyer()
         TurnipPlatformApiImpl.getApp().apply {
             setUpModuleAPI<StreamerApi>(StreamerApi::class.java, StreamerApiImpl())
             setUpModuleAPI<TurnipCrashReportingApi>(

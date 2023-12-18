@@ -89,7 +89,7 @@ class SignInActivity : Activity(), FbConnectHelper.OnFbSignInListener {
         Log.d(TAG, "google sign in success $account")
         AnalyticsApiImpl.trackOnFirebase(baseContext,"Login",null)
         AnalyticsApiImpl.trackOnFacebook(baseContext, AppEventsConstants.EVENT_NAME_COMPLETED_REGISTRATION)
-        mGoogleSignInClient.signOut()
+        //mGoogleSignInClient.signOut()
         setResult(RESULT_OK,getIntentData(account.serverAuthCode, GOOGLE_SIGN_IN,createAccountIfNotExist()))
         finish()
     }

@@ -184,10 +184,10 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         AppsFlyerLib.getInstance().subscribeForDeepLink(DeepLinkListener { deepLinkResult ->
             val dlStatus = deepLinkResult.status
             if (dlStatus == DeepLinkResult.Status.FOUND) {
-                deepLinkResult.deepLink.getStringValue("deepLink")?.let { link ->
+                getDeepLinkValue(deepLinkResult)?.let { link ->
                     Handler(Looper.getMainLooper()).postDelayed({
                         openAppLinks(link)
-                    },2000)
+                    },500)
 
                 }
             } else if (dlStatus == DeepLinkResult.Status.NOT_FOUND) {
@@ -204,6 +204,9 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
             }
         })
     }
+
+    private fun getDeepLinkValue(deepLinkResult: DeepLinkResult) : String?=
+        deepLinkResult.deepLink.getStringValue("deep_link_sub1") ?: deepLinkResult.deepLink.getStringValue("deep_link_value")
 
     override fun onStart() {
         super.onStart()

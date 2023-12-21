@@ -152,9 +152,24 @@ class TurnipApplication : Application() {
         AppsFlyerLib.getInstance().setAndroidIdData(
             Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID))
 
-//        AppsFlyerLib.getInstance().subscribeForDeepLink { deepLinkResult ->
-//            onDeepLinkReceived(deepLinkResult)
-//        }
+        AppsFlyerLib.getInstance().registerConversionListener(this, object : AppsFlyerConversionListener {
+            override fun onConversionDataSuccess(p0: MutableMap<String, Any>?) {
+                Log.d(TAG, "onConversionDataSuccess: $p0")
+            }
+
+            override fun onConversionDataFail(p0: String?) {
+                Log.d(TAG, "onConversionDataFail: $p0")
+            }
+
+            override fun onAppOpenAttribution(p0: MutableMap<String, String>?) {
+                Log.d(TAG, "onAppOpenAttribution: $p0")
+            }
+
+            override fun onAttributionFailure(p0: String?) {
+                Log.d(TAG, "onAttributionFailure: $p0")
+            }
+
+        })
         AppsFlyerLib.getInstance().init(APPS_FLYER_API, null, this)
         AppsFlyerLib.getInstance().start(this, APPS_FLYER_API)
     }

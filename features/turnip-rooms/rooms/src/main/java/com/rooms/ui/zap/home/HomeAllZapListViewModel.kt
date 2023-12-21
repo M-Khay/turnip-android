@@ -84,7 +84,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
         when (feedType) {
             ZapFeedType.HOME -> {
                 scope.launch {
-                    repository.getAllZapsForHome(
+                    ApiClient(context).getAllZapsForHome(
                         ZAP_FEED_PAGE_SIZE,
                         "",
                         _allZapList,
@@ -96,7 +96,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
             }
             ZapFeedType.EXPLORE -> {
                 scope.launch {
-                    repository.getAllZapsForExplore(
+                    ApiClient(context).getAllZapsForExplore(
                         ZAP_FEED_PAGE_SIZE,
                         "",
                         "",
@@ -119,7 +119,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
         when (feedType) {
             ZapFeedType.HOME -> {
                 scope.launch {
-                    repository.getNextPageZapsForHome(
+                    ApiClient(context).getNextPageZapsForHome(
                         ZAP_FEED_PAGE_SIZE,
                         fetchedZapToken ?: "",
                         _nextPageZapList, scope, context
@@ -129,7 +129,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
             }
             ZapFeedType.EXPLORE -> {
                 scope.launch {
-                    repository.getNextPageZapsForExplore(
+                    ApiClient(context).getNextPageZapsForExplore(
                         ZAP_FEED_PAGE_SIZE,
                         fetchedZapFeedId ?: "",
                         fetchedZapToken ?: "",
@@ -315,7 +315,7 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
     fun deleteZap(zapId: String) {
         scope.launch {
             StatefulResponseHandler(_deleteZapResponse) {
-                repository.deleteZap(zapId)
+                ApiClient(context).deleteZap(zapId)
             }.handleResponse(
                 context
             )

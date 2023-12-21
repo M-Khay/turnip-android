@@ -82,6 +82,7 @@ class ZapIntroductionFragment : Fragment() {
                  Player.STATE_ENDED -> {
                      OnboardingUtils.setHasShownZapIntroductionFragment(true)
                      (activity as HomeActivity).finishAdditionalOnboardingAndRestartApp()
+                     (activity as HomeActivity).reloadFeed()
                  }
              }
          }

@@ -17,13 +17,12 @@ import gg.turnip.android.ui.onBoarding.bottomsheet.AllInstituteListAdapter.Insti
 
 class AllInstituteListAdapter(
     val context: Context,
-    private var instituteList: List<InstituteInfo>,
-    private val currentlySelectedInstituteInfo: Institute?,
+    private var instituteList: MutableList<InstituteInfo>,
+    private var currentlySelectedInstituteInfo: Institute?,
     private val instituteSelectedListener: OnItemClickListener<InstituteInfo>,
-    private val addNewInstituteSelectedLister: OnItemClickListener<Any?>
-) : RecyclerView.Adapter<BaseViewHolder>() {
+) : RecyclerView.Adapter<AllInstituteListAdapter.InstituteViewHolder>() {
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): InstituteViewHolder {
         return when (viewType) {
             EXISTING_INSTITUTE.value -> {
                 val itemView = LayoutInflater.from(parent.context)
@@ -32,13 +31,7 @@ class AllInstituteListAdapter(
                     itemView,
                     context,
                     instituteSelectedListener,
-                    currentlySelectedInstituteInfo
                 )
-            }
-            ADD_NEW_INSTITUTE1.value -> {
-                val itemView = LayoutInflater.from(parent.context)
-                    .inflate(R.layout.add_your_institue_list_item, parent, false)
-                AddYourInstituteViewHolder(itemView, context, addNewInstituteSelectedLister)
             }
             else -> {
                 val itemView = LayoutInflater.from(parent.context)
@@ -47,30 +40,41 @@ class AllInstituteListAdapter(
                     itemView,
                     context,
                     instituteSelectedListener,
-                    currentlySelectedInstituteInfo
                 )
             }
+        }
+    }
+
+    fun updateSelectedInstitute(institute: InstituteInfo?) {
+        val lastSelectedInstitute =
+            instituteList.indexOfFirst { currentlySelectedInstituteInfo?.instituteId == it._id }
+        notifyItemChanged(lastSelectedInstitute)
+        if(institute!=null) {
+            currentlySelectedInstituteInfo = Institute(institute._id, institute.name, null)
+            val newSelectedInstitute =
+                instituteList.indexOfFirst { currentlySelectedInstituteInfo?.instituteId == it._id }
+            notifyItemChanged(newSelectedInstitute)
+        }else{
+            currentlySelectedInstituteInfo = null
         }
 
     }
 
-    override fun onBindViewHolder(holder: BaseViewHolder, position: Int) {
-        if (position == 0) holder.bind(null)
-        else if((position-1 < instituteList.size))
-        holder.bind(instituteList[position-1])
+    fun addNewInstituteToList(institute: InstituteInfo){
+        instituteList.add(0, institute)
+    }
+
+    override fun onBindViewHolder(holder: InstituteViewHolder, position: Int) {
+        holder.bind(instituteList[position],instituteList[position]._id==currentlySelectedInstituteInfo?.instituteId)
 
     }
 
     override fun getItemCount(): Int {
-        return instituteList.size + 1
+        return instituteList.size
     }
 
     override fun getItemViewType(position: Int): Int {
-        return if (position == 0) {
-            ADD_NEW_INSTITUTE1.value
-        } else {
-            EXISTING_INSTITUTE.value
-        }
+        return EXISTING_INSTITUTE.value
     }
 
 
@@ -78,19 +82,12 @@ class AllInstituteListAdapter(
         fun onItemClick(view: View?, position: Int, data: T)
     }
 
-    @SuppressLint("NotifyDataSetChanged")
-    fun setRefreshedInstituteList(instituteList: List<InstituteInfo>) {
-        this.instituteList = instituteList
-        notifyDataSetChanged()
-    }
-
     class InstituteViewHolder(
         val view: View,
         val context: Context,
         private val instituteSelectedListener: OnItemClickListener<InstituteInfo>,
-        private val currentlySelectedInstituteInfo: Institute?
-    ) : BaseViewHolder(view) {
-        override fun bind(data: Any?) {
+    ) : RecyclerView.ViewHolder(view)  {
+         fun bind(data: Any?,isSelected:Boolean) {
             if (data is InstituteInfo) {
                 view.instituteName.text = data.name
                 view.instituteLocation.text = data.location
@@ -106,25 +103,17 @@ class AllInstituteListAdapter(
                 view.setOnClickListener {
                     instituteSelectedListener.onItemClick(it, absoluteAdapterPosition, data)
                 }
-                view.insitituteSelected.visibility =
-                    if (data._id == currentlySelectedInstituteInfo?.instituteId) View.VISIBLE else View.GONE
-
-                if (view.insitituteSelected.isVisible)
-                    view.background = context.resources.getDrawable(R.color.turnipGreyDarkest)
-                view.insitituteSelected.visibility =
-                    if (data.name == currentlySelectedInstituteInfo?.name) View.VISIBLE else View.GONE
-            }
-        }
-    }
-
-    class AddYourInstituteViewHolder(
-        val view: View,
-        val context: Context,
-        private val addNewinstituteSelectedListener: OnItemClickListener<Any?>,
-    ) : BaseViewHolder(view) {
-        override fun bind(data: Any?) {
-            view.setOnClickListener {
-                addNewinstituteSelectedListener.onItemClick(it, 0, data)
+                if (isSelected) {
+                    view.instituteName.setTextColor(context.resources.getColor(R.color.turnipYellow2))
+                    view.instituteLocation.setTextColor(context.resources.getColor(R.color.turnipYellow2))
+                    view.instituteMemberCount.setTextColor(context.resources.getColor(R.color.turnipYellow2))
+                    view.instituteMemberCountText.setTextColor(context.resources.getColor(R.color.turnipYellow2))
+                }else{
+                    view.instituteName.setTextColor(context.resources.getColor(R.color.white))
+                    view.instituteLocation.setTextColor(context.resources.getColor(R.color.white))
+                    view.instituteMemberCount.setTextColor(context.resources.getColor(R.color.white))
+                    view.instituteMemberCountText.setTextColor(context.resources.getColor(R.color.white))
+                }
             }
         }
     }

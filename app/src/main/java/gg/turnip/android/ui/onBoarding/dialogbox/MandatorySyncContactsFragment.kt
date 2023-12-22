@@ -18,7 +18,7 @@ import com.rooms.util.Analytics
 import gg.turnip.android.AppApi
 import gg.turnip.android.ContactSyncWorker
 import gg.turnip.android.databinding.FragmentMandatorySyncContactsBinding
-import gg.turnip.android.ui.onBoarding.SyncContactListFragment
+import gg.turnip.android.ui.onBoarding.contact_sync.SyncContactListFragment
 import gg.turnip.android.ui.onBoarding.UserOnboardingViewModel
 import gg.turnip.auth.util.Prefs
 import gg.turnip.platform.App

@@ -1,4 +1,4 @@
-package gg.turnip.android.ui.onBoarding
+package gg.turnip.android.ui.onBoarding.contact_sync
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -7,20 +7,26 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.fragment.app.Fragment
+import android.widget.ImageView
+import androidx.fragment.app.viewModels
 import androidx.work.WorkManager
+import com.bumptech.glide.Glide
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.util.Analytics
 import gg.turnip.android.ContactSyncWorker
 import gg.turnip.android.ContactSyncWorker.Companion.CONTACT_SYNC_FOR_RECOMMENDATION
 import gg.turnip.android.databinding.FragmentSyncContactListBinding
+import gg.turnip.android.network.data.GetOnboardedUsersForUniversityResponse
+import gg.turnip.android.network.data.GetOnboardedUsersForUniversityResponseBody
 import gg.turnip.android.ui.dialogbox.ContactsPermissionDeniedDialogBox
 import gg.turnip.android.ui.dialogbox.ContactsPermissionDeniedDialogBox.ContactPermissionDialogBoxListener
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.android.util.OnboardingUtils.OnboardingStage.SYNC_CONTACTS
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.auth.util.UserUtil.ContactListSharingPreference.*
+import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION_READ_CONTACTS
@@ -28,6 +34,7 @@ import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION_READ_CO
 class SyncContactListFragment : BaseNavFragment() {
 
     var contactList: UserUtil.ContactListSharingPreference? = null
+    val syncContactListViewModel: SyncContactListViewModel by viewModels({ requireActivity() })
 
 
     private var binding: FragmentSyncContactListBinding? = null
@@ -47,8 +54,38 @@ class SyncContactListFragment : BaseNavFragment() {
         super.onViewCreated(view, savedInstanceState)
         setupVieW()
         wireListener()
+        wireObserver()
         OnboardingUtils.saveUserOnboardingStage(SYNC_CONTACTS)
+        syncContactListViewModel.getOnboardedUsersForInstitute(requireContext())
 
+    }
+
+    private fun wireObserver() {
+        syncContactListViewModel.onboardedUsersForUniversity.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<GetOnboardedUsersForUniversityResponse> -> {
+                    showOnboardedUsersForUniversityView(it.data.data)
+                }
+                is Failed -> {
+
+                }
+            }
+        }
+
+    }
+
+    private fun showOnboardedUsersForUniversityView(data: GetOnboardedUsersForUniversityResponseBody) {
+        binding?.instituteMembersContainer?.visibility = View.VISIBLE
+        val profileIvList = listOf<ImageView?>(binding?.firstProfileIvMain, binding?.secondProfileIvMain, binding?.thirdProfileIvMain, binding?.fourthProfileIvMain,binding?.fifthProfileIvMain)
+
+        data.profiles.forEachIndexed { index, onboardedUserProfiles ->
+            profileIvList[index]?.let {
+                Glide.with(requireContext()).load(onboardedUserProfiles.thumbnailUrl).into(it)
+            }
+        }
+
+        binding?.collegeContactsTitle?.text = data.profileText
+        binding?.collegeContactsSubTitle?.text = data.instituteText
     }
 
     private fun setupVieW() {
@@ -105,21 +142,21 @@ class SyncContactListFragment : BaseNavFragment() {
 
     private fun syncContactsAndShowRecommendation() {
         startContactSyncWorker()
-        if(activity is SyncContactFragmentListListener){
+        if (activity is SyncContactFragmentListListener) {
             (activity as SyncContactFragmentListListener).showRecommendationsPage()
         }
     }
 
     private fun dontSyncContactAndShowRecommendation() {
         // since we don't show "Maybe later" option for mandatory user.
-            if(contactList != MANDATORY && activity is SyncContactFragmentListListener){
-                (activity as SyncContactFragmentListListener).showRecommendationsPage ()
-            }
+        if (contactList != MANDATORY && activity is SyncContactFragmentListListener) {
+            (activity as SyncContactFragmentListListener).showRecommendationsPage()
+        }
 
     }
 
     private fun showSyncContactBlockerPage() {
-        if(activity is SyncContactFragmentListListener) {
+        if (activity is SyncContactFragmentListListener) {
             (activity as SyncContactFragmentListListener).showSyncContactBlockerPage()
         }
 
@@ -182,6 +219,7 @@ class SyncContactListFragment : BaseNavFragment() {
         }
 
     }
+
     fun startContactSyncWorker() {
         val workManager = WorkManager.getInstance(requireContext())
         val workRequest = ContactSyncWorker.buildRequest(CONTACT_SYNC_FOR_RECOMMENDATION)
@@ -204,7 +242,8 @@ class SyncContactListFragment : BaseNavFragment() {
             ZapEventTrackerHelper(requireContext()).trackPageViewDurationWithCount(
                 eventName = Analytics.TRACK_VIEW_CONTACT_SYNC_PAGE,
                 startTime = pageViewTimeStamp,
-            null)
+                null
+            )
         }
     }
 
@@ -216,6 +255,7 @@ class SyncContactListFragment : BaseNavFragment() {
 
     companion object {
         val TAG = SyncContactListFragment::class.java.name
+
         @JvmStatic
         fun newInstance(
             contactList: UserUtil.ContactListSharingPreference

@@ -5,17 +5,13 @@ import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.zap.EditFeatureRequest
 import gg.turnip.android.network.data.*
 import gg.turnip.android.network.data.onboarding.*
+import gg.turnip.android.ui.onBoarding.contact_sync.SyncContactListViewModel
 import gg.turnip.android.util.ApiConstant
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.*
-import retrofit2.http.Body
-import retrofit2.http.GET
-import retrofit2.http.POST
-import retrofit2.http.Query
-import retrofit2.http.Url
 
 interface ApiService {
 
@@ -69,11 +65,14 @@ interface ApiService {
     ): Response<InstitutionListResponse>
 
 
- @POST(ApiConstant.ADD_BESTIES)
+    @POST(ApiConstant.ADD_BESTIES)
     suspend fun addBesties(
-     @Body request: AddBestiesRequest
- ): Response<ResponseBody>
+        @Body request: AddBestiesRequest
+    ): Response<ResponseBody>
 
+    @GET(ApiConstant.GET_ONBOARDED_USERS)
+    suspend fun getOnboardedUsersForInstitute(
+    ): Response<GetOnboardedUsersForUniversityResponse>
 
 
     @PUT

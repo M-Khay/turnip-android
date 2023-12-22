@@ -16,7 +16,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        style="@style/RubikSemiBold16spWhite"
+        style="@style/SansHeavy16spTurnipWhite"
         android:text="@string/add_your_university_text" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -58,9 +58,11 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         style="@style/Rubik14spGreyMediumNormal"
-        android:layout_marginTop="@dimen/four_dp"
+        android:layout_marginTop="@dimen/eight_dp"
+        android:gravity="center"
         app:layout_constraintTop_toBottomOf="@id/add_institute_box"
         android:text="Type the complete name of your institute" />
 
@@ -71,15 +73,15 @@
         android:layout_width="wrap_content"
         android:layout_height="40dp"
         android:layout_marginTop="@dimen/sixty_four_dp"
-        android:background="@drawable/selector_continue_button_background_black_border"
+        android:background="@drawable/selector_bg_white_gray_black_rounded_corners_16dp"
         android:enabled="true"
         android:gravity="center"
-        android:paddingStart="@dimen/sixty_dp"
+        android:paddingStart="@dimen/thirty_two_dp"
         android:paddingTop="@dimen/eight_dp"
-        android:paddingEnd="@dimen/sixty_dp"
+        android:paddingEnd="@dimen/thirty_two_dp"
         android:paddingBottom="@dimen/eight_dp"
-        android:text="Add"
-        android:textColor="@drawable/selector_continue_button_text_color_black"
+        android:text="Add &amp; Continue"
+        android:textColor="@drawable/selector_text_color_turnip_grey_darkest_and_grey_medium"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

@@ -72,7 +72,7 @@
     <string name="type_link_text">Type or copy link here</string>
     <string name="enter_link_text">Enter Link</string>
     <string name="add_custom_text">Add Custom text</string>
-    <string name="sync_contact_text">Sync Contacts</string>
+    <string name="sync_contact_text">Tap to Connect</string>
     <string name="goto_settings">Go to Settings</string>
     <string name="get_otp_text">Get OTP</string>
     <string name="stream_time_text">Stream Time</string>

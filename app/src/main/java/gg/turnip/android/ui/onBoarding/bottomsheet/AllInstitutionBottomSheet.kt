@@ -36,7 +36,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.*
 
 
-class AllInstitutionBottomSheet(val institutionSelectListener: InstitutionSelectListener) :
+class AllInstitutionBottomSheet(val institutionSelectListener: AddNewInstituteBottomsheet.NewInstituteAddedListener) :
     BottomSheetDialogFragment() {
     var adapter: AllInstituteListAdapter? = null
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
@@ -63,9 +63,6 @@ class AllInstitutionBottomSheet(val institutionSelectListener: InstitutionSelect
         val TAG = AllInstitutionBottomSheet::javaClass.name
     }
 
-    interface InstitutionSelectListener {
-        fun onInstitutionSelected(instituteName: InstituteInfo)
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -147,7 +144,7 @@ class AllInstitutionBottomSheet(val institutionSelectListener: InstitutionSelect
                                         institue.instituteId,
                                         institue.name,
                                         null,
-                                        "1 member",
+                                        "1",
                                         null,
                                         null
                                     )
@@ -163,18 +160,7 @@ class AllInstitutionBottomSheet(val institutionSelectListener: InstitutionSelect
                                     position: Int,
                                     data: InstituteInfo
                                 ) {
-                                    institutionSelectListener.onInstitutionSelected(data)
-                                    dismiss()
-                                }
-
-                            },
-                            object : AllInstituteListAdapter.OnItemClickListener<Any?> {
-                                override fun onItemClick(
-                                    view: View?,
-                                    position: Int,
-                                    data: Any?
-                                ) {
-                                    AddNewInstitueDialogBox()
+                                    institutionSelectListener.onNewInstituteAdded(data)
                                     dismiss()
                                 }
 

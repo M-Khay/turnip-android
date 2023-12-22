@@ -86,8 +86,8 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     private var _selectedProfileImage: String = ""
     val selectedProfileImage: String get() = _selectedProfileImage
 
-    private var _graduationStatus: GraduationStatus? = null
-    val graduationStatus: GraduationStatus? get() = _graduationStatus
+    private var _graduationStatus: GraduationStatus = GraduationStatus.GRADUATED
+    val graduationStatus: GraduationStatus get() = _graduationStatus
 
     private var _selectedInstitute: Institute? = null
     val selectedInstitute: Institute? get() = _selectedInstitute
@@ -299,7 +299,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
         return graduationStatus
     }
 
-    fun setSelectedInstituteName(instituteName: Institute) {
+    fun setSelectedInstituteName(instituteName: Institute?) {
         _selectedInstitute = instituteName
     }
 

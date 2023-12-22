@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
@@ -21,14 +20,12 @@ import gg.turnip.android.ContactSyncWorker
 import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentFollowUserRecommendationBinding
 import gg.turnip.android.network.data.onboarding.RecommendedProfileResponse
-import gg.turnip.android.ui.onBoarding.SyncContactListFragment
 import gg.turnip.android.ui.onBoarding.followrecommendation.adapter.FollowUserRecommendationAdapter
 import gg.turnip.android.ui.onBoarding.followrecommendation.adapter.data.FollowUserData
 import gg.turnip.android.ui.onBoarding.followrecommendation.adapter.data.RecommendedUserBaseData
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 import kotlin.math.min

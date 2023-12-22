@@ -12,6 +12,7 @@ object Constants {
     const val IS_CLUB_INVITE = "is_club_invite"
     const val ROOM_INFO_FIRST_VISIT = "room_info_first_Visit"
     const val PRIMARY_CLUB_TOKEN = "primary_club_token"
+    const val REFERRER_USER = "ref_user"
 }
 
 object Analytics {

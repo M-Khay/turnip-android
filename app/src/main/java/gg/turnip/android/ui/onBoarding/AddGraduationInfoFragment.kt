@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.util.Constants.REFERRER_USER
 import com.turnipstyle.util.TextUtil
 import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentAddGraduationInfoBinding
@@ -21,6 +22,7 @@ import gg.turnip.android.ui.onBoarding.bottomsheet.AllInstitutionBottomSheet
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success

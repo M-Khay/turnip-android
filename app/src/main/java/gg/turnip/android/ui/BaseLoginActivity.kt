@@ -12,7 +12,6 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.home.HomeViewModel
 import gg.turnip.android.util.AppRemoteConfigHelper
-import gg.turnip.android.util.KEY_DEFAULT_PROFILE_IMAGE_LIST
 import gg.turnip.android.util.KEY_TURNIP_INTRO_VIDEO
 import gg.turnip.auth.helper.activity.SignInActivity
 import gg.turnip.auth.helper.activity.SignInActivity.Companion.CREATE_ACCOUNT_IF_NOT_EXIST

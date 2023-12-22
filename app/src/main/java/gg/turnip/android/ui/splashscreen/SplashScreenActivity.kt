@@ -1,5 +1,7 @@
 package gg.turnip.android.ui.splashscreen
 
+import android.app.Activity
+import android.app.Application.ActivityLifecycleCallbacks
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
@@ -8,37 +10,40 @@ import android.view.MenuItem
 import android.view.WindowManager
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import com.appsflyer.AppsFlyerLib
+import com.appsflyer.deeplink.DeepLinkListener
+import com.appsflyer.deeplink.DeepLinkResult
+import com.rooms.util.Constants.REFERRER_USER
 import gg.turnip.android.R
-import gg.turnip.android.attributionpartner.AttributionApi
+import gg.turnip.android.application.TurnipApplication
 import gg.turnip.android.network.data.onboarding.OnboardingVersionResponse
 import gg.turnip.android.network.data.onboarding.OnboardingVersions
 import gg.turnip.android.ui.home.HomeActivity
-import gg.turnip.android.ui.onBoarding.FeatureOnBoardingActivity
+import gg.turnip.android.ui.home.HomeViewModel
 import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
 import gg.turnip.android.util.OnboardingUtils
-import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.android.util.Util
+import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Constants.ACTION
 
 
 class SplashScreenActivity : AppCompatActivity() {
+
     val viewModel: SplashScreenViewModel by viewModels()
+    val homeViewModel: HomeViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
+        Log.d("Mukesh", "onCreate: SplashScreenActivity")
         window.setFlags(
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
         )
         setContentView(R.layout.activity_splash_screen)
 
-        // After branch has retrieved its deeplink, we go to next activity.
-//        TurnipPlatformApiImpl.getApp().getAPI(AttributionApi::class.java)?.getBranchDeepLink(
-//            this,
-//            branchDeepLinkListener,
-//            intent
-//        )
-
+        initAppsFlyerListener()
         wireObserver()
 
         if(OnboardingUtils.getHasUserOnboarded()){
@@ -73,22 +78,42 @@ class SplashScreenActivity : AppCompatActivity() {
         }
     }
 
-//    private val branchDeepLinkListener =
-//        Branch.BranchReferralInitListener { _, _ ->
-//            if(OnboardingUtils.getHasUserOnboarded()){
-//                goToHome()
-//            }else {
-//                viewModel.getOnboardingVersionForUser(this)
-//            }
-//
-//        }
 
+    private fun initAppsFlyerListener() {
+        AppsFlyerLib.getInstance().subscribeForDeepLink(DeepLinkListener { deepLinkResult ->
+            val dlStatus = deepLinkResult.status
+            if (dlStatus == DeepLinkResult.Status.FOUND) {
+                onNewDeeplinkFound(deepLinkResult)
+            } else if (dlStatus == DeepLinkResult.Status.NOT_FOUND) {
+                Log.d(TurnipApplication.TAG, "Deep link not found")
+                return@DeepLinkListener
+            } else {
+                // dlStatus == DeepLinkResult.Status.ERROR
+                val dlError = deepLinkResult.error
+                Log.d(
+                    TurnipApplication.TAG,
+                    "There was an error getting Deep Link data: $dlError"
+                )
+                return@DeepLinkListener
+            }
+        })
+    }
+
+    private fun onNewDeeplinkFound(deepLinkResult: DeepLinkResult) {
+        Util.getDeepLinkValue(deepLinkResult)?.let { link ->
+            if (deepLinkResult.deepLink.getStringValue("is_deferred") == "true") {
+                Prefs.putString(REFERRER_USER, link)
+            } else {
+                Util.openLink = link
+            }
+        }
+    }
 
     private fun goToHome() {
-        val newIntent = HomeActivity.getIntent(this)
-        newIntent.data = intent.data
-        startActivity(newIntent)
-        finish()
+            val newIntent = HomeActivity.getIntent(this)
+            newIntent.data = intent.data
+            startActivity(newIntent)
+            finish()
     }
 
     private fun goToUserOnBoarding() {

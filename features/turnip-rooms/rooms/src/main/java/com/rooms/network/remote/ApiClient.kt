@@ -79,7 +79,6 @@ class ApiClient(context: Context) {
 
         }
         val token = AuthUtils.getAccessToken()
-        Log.d("Mukesh", "initRetrofit: $token")
         val client = OkHttpClient.Builder()
             .connectTimeout(60, TimeUnit.SECONDS) //10 sec - test
             .readTimeout(120, TimeUnit.SECONDS)

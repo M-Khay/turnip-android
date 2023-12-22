@@ -7,16 +7,19 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.app.ActivityCompat
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.fragment.findNavController
 import com.example.rooms_ui.R
 import com.rooms.appState.RoomLifecycleObserver
 import com.rooms.service.RoomService
 import com.rooms.ui.main.RoomsListFragment
 import com.rooms.ui.main.RoomsListFragmentDirections
+import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.util.AudioRoomCommonUtils
 import gg.turnip.auth.helper.TwitchBrandSignInHelper
@@ -97,6 +100,14 @@ class RoomContainerFragment : Fragment(), ActivityCompat.OnRequestPermissionsRes
             }
         }
     }
+
+    fun launchDeepLink(deepLink: String?) {
+        deepLink?.let {
+            val profile = deepLink.split("/")
+            mNavController?.navigate(R.id.clubDetailsFragment, bundleOf("clubId" to profile.last(), "referrerPageType" to "deeplink","referrerZapId" to ""))
+        }
+    }
+
 
     fun onNewIntent(intent: Intent?) {
         if (isFromRoomNotification(intent)) {

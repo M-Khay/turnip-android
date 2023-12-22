@@ -39,6 +39,7 @@ import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.data.AppDeepLinks
+import com.rooms.util.Constants.REFERRER_USER
 import com.turnipstyle.UiUtil.dpToPx
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -60,6 +61,7 @@ import gg.turnip.android.util.Constants.FCM_TOKEN
 import gg.turnip.android.util.Constants.INITIATED_AT
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.android.util.Util
+import gg.turnip.android.util.Util.getDeepLinkValue
 import gg.turnip.api.StreamerApi
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.DownloadState
@@ -109,8 +111,10 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     private var firebaseToken: String? = null
     private var fragmentsAdapter: HomeActivityAdapter? = null
     private var hasAppRestartedAtleastOnce: Boolean = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Log.d("Mukesh", "onCreate: HomeActivity")
         setContentView(R.layout.activity_main)
         TurnipPlatformApiImpl.getApp().getAPI(AttributionApi::class.java)?.getFirebaseDynamicLink(
             this, dynamicLinkSuccessCallback, dynamicLinkFailureCallback
@@ -177,7 +181,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         startIntroVideoDownload()
 
         initAppsFlyerListener()
-
     }
 
     private fun initAppsFlyerListener() {
@@ -185,10 +188,10 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
             val dlStatus = deepLinkResult.status
             if (dlStatus == DeepLinkResult.Status.FOUND) {
                 getDeepLinkValue(deepLinkResult)?.let { link ->
-                    Handler(Looper.getMainLooper()).postDelayed({
-                        openAppLinks(link)
-                    },500)
-
+                    if (deepLinkResult.deepLink.getStringValue("is_deferred") == "false") {
+                        Handler(Looper.getMainLooper()).postDelayed({
+                            openAppLinks(link)
+                        },500)                    }
                 }
             } else if (dlStatus == DeepLinkResult.Status.NOT_FOUND) {
                 android.util.Log.d(TurnipApplication.TAG, "Deep link not found")
@@ -204,9 +207,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
             }
         })
     }
-
-    private fun getDeepLinkValue(deepLinkResult: DeepLinkResult) : String?=
-        deepLinkResult.deepLink.getStringValue("deep_link_sub1") ?: deepLinkResult.deepLink.getStringValue("deep_link_value")
 
     override fun onStart() {
         super.onStart()
@@ -404,7 +404,16 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         }
         updateTabsVisibility()
         // if contact list is not synced yet.
+        checkForPendingDeepLinks()
+    }
 
+    private fun checkForPendingDeepLinks() {
+        Handler(Looper.getMainLooper()).postDelayed({
+        if (isFinishing.not() && supportFragmentManager.findFragmentByTag(ZapIntroductionFragment.TAG)?.isVisible != true)
+            Util.openLink?.let {
+                openAppLinks(it)
+                Util.openLink = null
+            }},500)
     }
 
 
@@ -646,7 +655,11 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
             bottomNavigationMenu.selectedItemId = R.id.explore_zap
             true
         } else {
-            fragmentsAdapter?.zapContainerFragment?.value?.openAppDeepLink(deeplink)
+            if (fragmentsAdapter?.zapContainerFragment?.isInitialized() == true) {
+                fragmentsAdapter?.zapContainerFragment?.value?.openAppDeepLink(deeplink)
+            } else {
+                fragmentsAdapter?.roomContainerFragment?.value?.launchDeepLink(deeplink)
+            }
             false
         }
     }
@@ -981,6 +994,5 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
             ContactSyncWorker.buildRequest(ContactSyncWorker.CONTACT_SYNC_FOR_RECOMMENDATION)
         workManager.enqueue(workRequest)
     }
-
 
 }

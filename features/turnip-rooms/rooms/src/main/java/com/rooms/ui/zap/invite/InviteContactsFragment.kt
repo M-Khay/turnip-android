@@ -14,6 +14,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.fragment.app.clearFragmentResult
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -22,9 +23,12 @@ import com.example.rooms_ui.R
 import com.example.rooms_ui.R.*
 import com.rooms.network.data.zap.invite.InviteContactList
 import com.rooms.network.data.zap.invite.InviteContactListResponse
+import com.rooms.network.data.zap.invite.InviteContactListResponseBody
 import com.rooms.network.data.zap.invite.MarkInvitedRequest
 import com.rooms.ui.BaseNavFragment
+import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.OnItemClickListener
+import com.rooms.util.Analytics
 import com.turnipstyle.util.TextUtil.textChanges
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -53,14 +57,17 @@ class InviteContactsFragment : BaseNavFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        setupView()
+        inviteContactsViewModel.getInviteContactList(requireContext())
         wireListener()
         wireObserver()
     }
 
-    private fun setupView() {
-        inviteContactsViewModel.getInviteContactList(requireContext())
-        inviteContactsViewModel.setInviteText()
+    override fun onResume() {
+        super.onResume()
+        logPageViewEvent()
+    }
+
+    private fun setupView(inviteContactListResponseBody: InviteContactListResponseBody) {
         inviteContactsRV.layoutManager = LinearLayoutManager(
             requireContext(),
             RecyclerView.VERTICAL, false
@@ -71,6 +78,8 @@ class InviteContactsFragment : BaseNavFragment() {
         view?.sendInviteToAll?.visibility = View.VISIBLE
         view?.sendInvite?.visibility = View.INVISIBLE
         view?.sendInviteToAll?.setOnClickListener {
+            ZapEventTrackerHelper(requireContext()).trackInviteAll("click_invite_all")
+
             InviteAllConfirmationDialog(requireContext()).showDialog(object :
                 InviteAllConfirmationDialog.InviteAllConfirmationDialogListener {
                 override fun onInviteAllButtonClicked() {
@@ -83,6 +92,7 @@ class InviteContactsFragment : BaseNavFragment() {
                     view.findViewById<ImageView>(R.id.toastIV).setImageResource(R.drawable.ic_check_sign_green)
                     view.findViewById<TextView>(R.id.toastTV).text = "Invite sent to all your contacts"
                     Config.showCustomToastWithView(view,context!!)
+                    ZapEventTrackerHelper(requireContext()).trackInviteAll("click_invite_all_confirm")
 
                 }
 
@@ -90,6 +100,24 @@ class InviteContactsFragment : BaseNavFragment() {
 
                 }
             })
+        }
+
+        if((inviteContactListResponseBody.inviteRedeemedCount ?: 0) > 0){
+            inviteContactsSubTitle.visibility = View.VISIBLE
+            inviteContactsSubTitle.text= resources.getString(R.string.invite_accepted_counter_text,inviteContactListResponseBody.inviteRedeemedCount)
+        }
+
+
+    }
+
+    override fun onPause() {
+        super.onPause()
+        pageViewTimeStamp?.let {
+            ZapEventTrackerHelper(requireContext()).trackPageViewDurationWithCount(
+                eventName = Analytics.TRACK_VIEW_INVITE_PAGE,
+                startTime = pageViewTimeStamp,
+                null
+            )
         }
     }
 
@@ -100,6 +128,12 @@ class InviteContactsFragment : BaseNavFragment() {
         searchTextView?.textChanges()?.debounce(400)
             ?.onEach { searchedText ->
                 if (searchedText.isNullOrBlank().not()) {
+                    seperator.visibility = View.GONE
+                    invite_footer.visibility = View.GONE
+                    searchResultHeader.visibility = View.VISIBLE
+                    clearSearch.visibility = View.VISIBLE
+                    inviteAll?.visibility = View.GONE
+
                     val inviteContacts = inviteContactsViewModel.receivedInviteContactList
                     val searchedInviteContacts: MutableList<InviteContactList> =
                         emptyList<InviteContactList>().toMutableList()
@@ -108,17 +142,13 @@ class InviteContactsFragment : BaseNavFragment() {
                             searchedInviteContacts.add(contact)
                         }
                     }
-                    seperator.visibility = View.GONE
-                    invite_footer.visibility = View.GONE
-                    searchResultHeader.visibility = View.VISIBLE
-
                     if (searchedInviteContacts.isEmpty()) {
+                        inviteContactsRV.visibility = View.GONE
                         empty_results_view?.visibility = View.VISIBLE
-                        inviteAll?.visibility = View.GONE
                         internetError.visibility = View.GONE
                     } else {
                         empty_results_view?.visibility = View.GONE
-                        inviteAll?.visibility = View.GONE
+                        inviteContactsRV.visibility = View.VISIBLE
                     }
 
                     inviteContactListAdapter?.setSearchedInviteContactList(searchedInviteContacts)
@@ -138,19 +168,19 @@ class InviteContactsFragment : BaseNavFragment() {
         }
 
         instagramContainer.setOnClickListener {
-            openSocialApp(SharableAppName.INSTAGRAM)
+            openSocialApp(ShareSourceType.INSTAGRAM)
         }
 
         whatsappContainer.setOnClickListener {
-            openSocialApp(SharableAppName.WHATSAPP)
+            openSocialApp(ShareSourceType.WHATSAPP)
         }
 
         messengerContainer.setOnClickListener {
-            openSocialApp(SharableAppName.MESSENGER)
+            openSocialApp(ShareSourceType.MESSENGER)
         }
 
         snapchatContainer.setOnClickListener {
-            openSocialApp(SharableAppName.SNAPCHAT)
+            openSocialApp(ShareSourceType.SNAPCHAT)
         }
 
         /*instaStorieContainer.setOnClickListener {
@@ -161,16 +191,23 @@ class InviteContactsFragment : BaseNavFragment() {
             sendSMSInvite(null)
         }
 
+        clearSearch.setOnClickListener {
+            removeSearchedResultView()
+        }
     }
 
     private fun removeSearchedResultView() {
+        inviteContactsRV.visibility = View.VISIBLE
         inviteContactsViewModel.receivedInviteContactList?.toMutableList()
             ?.let { inviteContactListAdapter?.setSearchedInviteContactList(it) }
         empty_results_view?.visibility = View.GONE
         searchResultHeader.visibility = View.GONE
+        clearSearch.visibility = View.GONE
         inviteAll?.visibility = View.VISIBLE
         seperator.visibility = View.VISIBLE
         invite_footer.visibility = View.VISIBLE
+        searchTextView.text.clear()
+
     }
 
     private fun wireObserver() {
@@ -181,6 +218,8 @@ class InviteContactsFragment : BaseNavFragment() {
                     internetError.visibility = View.GONE
                     val data = it.data.getContentIfNotHandled()
                     data?.data?.let {
+                        setupView(it)
+                        inviteContactsViewModel.setInviteText(it.inviteText,it.inviteLink)
                         inviteContactsViewModel.receivedInviteContactList = it.contacts
                         // set invite contact list to adapter.
                         inviteContactListAdapter = InviteContactListAdapter(
@@ -198,7 +237,7 @@ class InviteContactsFragment : BaseNavFragment() {
                                         )
                                     )
                                     sendWhatsAppInvite(data)
-
+                                    ZapEventTrackerHelper(requireContext()).trackClickInvite(data.name,data.phoneNumber,"invite")
                                 }
 
                             },
@@ -209,6 +248,7 @@ class InviteContactsFragment : BaseNavFragment() {
                                     data: InviteContactList
                                 ) {
                                     inviteContactsViewModel.followRecommendedProfile(data.myFollowState,data.private,data.profileId, requireContext())
+                                    ZapEventTrackerHelper(requireContext()).trackClickInvite(data.name,data.phoneNumber,"following")
 
                                 }
 
@@ -245,7 +285,7 @@ class InviteContactsFragment : BaseNavFragment() {
             val sendIntent = Intent("android.intent.action.MAIN")
             sendIntent.action = Intent.ACTION_SEND
             sendIntent.type = "text/plain"
-            sendIntent.putExtra(Intent.EXTRA_TEXT, inviteContactsViewModel.getInviteText())
+            sendIntent.putExtra(Intent.EXTRA_TEXT, inviteContactsViewModel.getInviteText(ShareSourceType.WHATSAPP))
             sendIntent.putExtra("jid", "$smsNumber@s.whatsapp.net")
             sendIntent.setPackage("com.whatsapp")
             startActivity(sendIntent)
@@ -255,19 +295,21 @@ class InviteContactsFragment : BaseNavFragment() {
     }
 
 
-    private fun openSocialApp(sharableAppName: SharableAppName) {
+    private fun openSocialApp(shareSourceType: ShareSourceType) {
+        ZapEventTrackerHelper(requireContext()).trackInviteViaPlatform(shareSourceType.appName)
+
         try {
             val shareIntent = Intent(Intent.ACTION_SEND)
             shareIntent.setType("text/plain");
             shareIntent.putExtra(
                 Intent.EXTRA_TEXT,
-                inviteContactsViewModel.getInviteText()
+                inviteContactsViewModel.getInviteText(shareSourceType)
             )
-            shareIntent.setPackage(sharableAppName.value)
+            shareIntent.setPackage(shareSourceType.value)
             startActivity(shareIntent)
         } catch (e: Exception) {
 
-            val appPackageName: String = sharableAppName.value
+            val appPackageName: String = shareSourceType.value
 
             try {
                 startActivity(
@@ -280,7 +322,7 @@ class InviteContactsFragment : BaseNavFragment() {
                 startActivity(
                     Intent(
                         Intent.ACTION_VIEW,
-                        Uri.parse("https://play.google.com/store/apps/details?id=${sharableAppName.value}")
+                        Uri.parse("https://play.google.com/store/apps/details?id=${shareSourceType.value}")
                     )
                 )
             }
@@ -292,20 +334,25 @@ class InviteContactsFragment : BaseNavFragment() {
         val it = Intent(Intent.ACTION_SENDTO, uri)
         it.putExtra(
             "sms_body",
-            inviteContactsViewModel.getInviteText()
+            inviteContactsViewModel.getInviteText(ShareSourceType.SMS)
         )
         requireContext().startActivity(it)
+        ZapEventTrackerHelper(requireContext()).trackInviteViaPlatform("sms")
+
     }
 
     private fun copyLink() {
+        copyContainer.isEnabled = false
         copyIV.setImageResource(R.drawable.ic_link_copied)
         copyTV.text = "Copied"
         val clipBoard = context?.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        val clipData = ClipData.newPlainText("label", inviteContactsViewModel.getInviteText())
+        val clipData = ClipData.newPlainText("label", inviteContactsViewModel.getInviteText(ShareSourceType.COPY_LINK))
         clipBoard.setPrimaryClip(clipData)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
-            openShareSheet()
+//            openShareSheet()
         }
+        ZapEventTrackerHelper(requireContext()).trackInviteViaPlatform("copy_link")
+
     }
 
     private fun shareToInstaStory() {
@@ -365,11 +412,14 @@ class InviteContactsFragment : BaseNavFragment() {
 
 
     private fun openShareSheet() {
+        ZapEventTrackerHelper(requireContext()).trackInviteViaPlatform("native_share_platform")
+
         val sendIntent: Intent = Intent().apply {
             action = Intent.ACTION_SEND
-            putExtra(Intent.EXTRA_TEXT, inviteContactsViewModel.getInviteText())
+            putExtra(Intent.EXTRA_TEXT, inviteContactsViewModel.getInviteText(ShareSourceType.SHARE_TO))
             type = "text/plain"
         }
+
         val pi = PendingIntent.getBroadcast(
             requireContext(), 666,
             Intent(requireContext(), MyBroadCastReveicer::class.java),
@@ -382,18 +432,29 @@ class InviteContactsFragment : BaseNavFragment() {
             Intent.createChooser(sendIntent, null)
         }
         startActivity(shareIntent)
-
     }
+
+    private fun logPageViewEvent() {
+        pageViewTimeStamp = System.currentTimeMillis()
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = "invite_page")
+    }
+
 
     companion object {
         @JvmStatic
         fun newInstance() = InviteContactsFragment()
     }
 
-    enum class SharableAppName(val value: String) {
-        INSTAGRAM("com.instagram.android"),
-        WHATSAPP("com.whatsapp"),
-        SNAPCHAT("com.snapchat.android"),
-        MESSENGER("com.facebook.orca"),
+    enum class ShareSourceType(val appName:String,val value: String,val turnipId:Int) {
+        SHARE_TO("share_sheet","share_sheet",0),
+        COPY_LINK("copy link","copy_link",1),
+        WHATSAPP("whatsapp","com.whatsapp",2),
+        INSTAGRAM("instagram","com.instagram.android",3),
+        SNAPCHAT("snapchat","com.snapchat.android",4),
+        MESSENGER("messenger","com.facebook.orca",5),
+        SMS("sms","Mobile SMS",6),
+        INSTAGRAM_STORY("instagram","com.instagram.android",7),
+        WHATSAPP_STORY("whatsapp","com.whatsapp",8),
+
     }
 }

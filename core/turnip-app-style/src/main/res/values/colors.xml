@@ -20,6 +20,7 @@
     <color name="colorTextSubTitle">#8b98a4</color>
     <color name="turnipGreyMedium">#8b98a4</color>
     <color name="turnipGreyMediumOpacity70">#b38b98a4</color>
+    <color name="turnipWhiteOpacity10">#1affffff</color>
     <color name="turnipBlackOpacity30">#4d000000</color>
     <color name="turnipBlackOpacity70">#b3000000</color>
     <color name="turnipBlackBackground">#11151A</color>

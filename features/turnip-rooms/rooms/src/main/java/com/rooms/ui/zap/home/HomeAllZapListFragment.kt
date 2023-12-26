@@ -363,10 +363,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         if (canInvitePeople) {
             ivInviteContact.visibility = View.VISIBLE
         }
-        ivInviteContact.visibility = View.VISIBLE
-
-
-
 //        manageLoginFlowOnZapsFeed()
     }
 

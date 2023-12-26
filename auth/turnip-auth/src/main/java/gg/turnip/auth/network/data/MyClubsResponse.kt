@@ -18,7 +18,8 @@ data class MyClubInfo(
     val name: String,
     val username: String, // this is user handle
     val inviteLink: String,
-    val inviteDynamicLink: String,
+    val profileShareLink: String,
+    val inviteDynamicLink:String,
     val inviteCode: String,
     val clubToken: String,
     val agoraUid: Int,

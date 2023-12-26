@@ -103,8 +103,10 @@ class RoomContainerFragment : Fragment(), ActivityCompat.OnRequestPermissionsRes
 
     fun launchDeepLink(deepLink: String?) {
         deepLink?.let {
-            val profile = deepLink.split("/")
-            mNavController?.navigate(R.id.clubDetailsFragment, bundleOf("clubId" to profile.last(), "referrerPageType" to "deeplink","referrerZapId" to ""))
+            if (it.contains("turnipgg://profiles/")) {
+                val profile = deepLink.split("/")
+                mNavController?.navigate(R.id.clubDetailsFragment, bundleOf("clubId" to profile.last(), "referrerPageType" to "deeplink","referrerZapId" to ""))
+            }
         }
     }
 

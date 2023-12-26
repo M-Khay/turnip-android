@@ -645,13 +645,14 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     }
 
     private fun openAppLinks(deeplink: String): Boolean {
-        return if (deeplink == AppDeepLinks.OPEN_IN_APP.basePath) {
+        val isZapEnabled :Boolean = Prefs.getBoolean(FEATURE_ZAPS) == true
+        return if (deeplink == AppDeepLinks.OPEN_IN_APP.basePath && isZapEnabled) {
             bottomNavigationMenu.selectedItemId = R.id.notification
              true
-        } else if (deeplink == AppDeepLinks.OPEN_FRIENDS_FEED.basePath) {
+        } else if (deeplink == AppDeepLinks.OPEN_FRIENDS_FEED.basePath && isZapEnabled) {
             bottomNavigationMenu.selectedItemId = R.id.navigation_zap
             true
-        } else if (deeplink == AppDeepLinks.OPEN_EXPLORE_FEED.basePath) {
+        } else if (deeplink == AppDeepLinks.OPEN_EXPLORE_FEED.basePath && isZapEnabled) {
             bottomNavigationMenu.selectedItemId = R.id.explore_zap
             true
         } else {

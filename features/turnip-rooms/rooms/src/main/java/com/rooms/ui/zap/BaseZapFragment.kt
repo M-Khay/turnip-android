@@ -333,6 +333,21 @@ open class BaseZapFragment : BaseNavFragment() {
     }
 
     fun openAnyDeepLink(deeplink: String) {
+        if (deeplink.contains(AppDeepLinks.OPEN_PROFILE.basePath) && deeplink != AppDeepLinks.OPEN_EDIT_PROFILE_SCREEN.basePath) {
+            val profile = deeplink.split("/")
+            findNavController().navigate(
+                R.id.clubDetailsFragment,
+                bundleOf(
+                    "clubId" to profile.last(),
+                    "referrerPageType" to "null",
+                    "referrerZapId" to "null"
+                )
+            )
+            return
+        }
+        return
+
+        //TODO remove above
         if (deeplink == AppDeepLinks.OPEN_CREATE_ZAP.basePath) {
             launchZapMediaCreator(
                 AuthPrefsUtil.getPrimaryClubName(),

@@ -58,7 +58,7 @@ object AuthPrefsUtil {
 
     fun getPrimaryClubInviteLink():String?{
         val myClubInfo = getPrimaryClubInfo()
-        return  myClubInfo?.inviteDynamicLink
+        return  myClubInfo?.profileShareLink+"?c=10"
     }
     fun removePrimaryClub() {
         Prefs.remove(PRIMARY_CLUB)

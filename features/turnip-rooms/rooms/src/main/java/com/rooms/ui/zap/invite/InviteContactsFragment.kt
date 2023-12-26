@@ -128,11 +128,11 @@ class InviteContactsFragment : BaseNavFragment() {
         searchTextView?.textChanges()?.debounce(400)
             ?.onEach { searchedText ->
                 if (searchedText.isNullOrBlank().not()) {
-                    seperator.visibility = View.GONE
+//                    seperator.visibility = View.GONE
                     invite_footer.visibility = View.GONE
                     searchResultHeader.visibility = View.VISIBLE
                     clearSearch.visibility = View.VISIBLE
-                    inviteAll?.visibility = View.GONE
+//                    inviteAll?.visibility = View.GONE
 
                     val inviteContacts = inviteContactsViewModel.receivedInviteContactList
                     val searchedInviteContacts: MutableList<InviteContactList> =
@@ -203,8 +203,8 @@ class InviteContactsFragment : BaseNavFragment() {
         empty_results_view?.visibility = View.GONE
         searchResultHeader.visibility = View.GONE
         clearSearch.visibility = View.GONE
-        inviteAll?.visibility = View.VISIBLE
-        seperator.visibility = View.VISIBLE
+//        inviteAll?.visibility = View.VISIBLE
+//        seperator.visibility = View.VISIBLE
         invite_footer.visibility = View.VISIBLE
         searchTextView.text.clear()
 
@@ -455,6 +455,6 @@ class InviteContactsFragment : BaseNavFragment() {
         SMS("sms","Mobile SMS",6),
         INSTAGRAM_STORY("instagram","com.instagram.android",7),
         WHATSAPP_STORY("whatsapp","com.whatsapp",8),
-
+        PROFILE_PAGE("turnip profile page","gg.turnip.android",10),
     }
 }

@@ -605,7 +605,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     fun inviteUsingLink() {
-        if (!TextUtils.isEmpty(clubDetails?.inviteDynamicLink)) {
+        if (!TextUtils.isEmpty(AuthPrefsUtil.getPrimaryClubInviteLink())) {
             launchShareClub()
         }
     }
@@ -961,15 +961,16 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun shareClubLink() {
-        if (!TextUtils.isEmpty(clubDetails?.inviteDynamicLink)) {
+        if (!TextUtils.isEmpty(AuthPrefsUtil.getPrimaryClubInviteLink())) {
             launchShareClub()
         }
     }
 
     private fun launchShareClub() {
+        val clubLink = if(clubDetails?.userId ==  AuthPrefsUtil.getUserId()) AuthPrefsUtil.getPrimaryClubInviteLink() else clubDetails?.profileShareLink
         val shareClubInviteLink = Intent(Intent.ACTION_SEND)
         shareClubInviteLink.type = "text/plain"
-        val text = "Follow ${clubDetails?.name} @ ${clubDetails?.inviteDynamicLink}"
+        val text = "Follow ${clubDetails?.name} @ $clubLink"
         shareClubInviteLink.putExtra(Intent.EXTRA_TEXT, text)
         shareClubInviteLink.putExtra(Intent.EXTRA_HTML_TEXT, text)
         val intent =

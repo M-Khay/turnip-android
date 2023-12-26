@@ -6,10 +6,8 @@ import com.google.gson.JsonObject
 import com.rooms.network.data.clubsettings.NotificationType
 import com.rooms.network.data.roomList.Room
 import gg.turnip.auth.network.data.Institute
-import gg.turnip.auth.network.data.UserInterestObject
 import kotlinx.android.parcel.Parcelize
 import kotlinx.android.parcel.RawValue
-import org.json.JSONObject
 import java.io.Serializable
 
 @Keep
@@ -28,7 +26,8 @@ data class ClubDetails(
     val userId: String?,
     val inviteCode: String,
     val inviteLink: String,
-    val inviteDynamicLink: String,
+    val profileShareLink: String,
+    val inviteDynamicLink:String,
     val createdAt: String?,
     val updatedAt: String?,
     val rooms: List<Room>,

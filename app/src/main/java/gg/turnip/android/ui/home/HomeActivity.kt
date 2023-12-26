@@ -927,6 +927,12 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         } else {
             showPnPermissionPage()
         }
+
+    }
+
+    fun reloadFeed() {
+        fragmentsAdapter = null
+        setupViewPager()
     }
 
 

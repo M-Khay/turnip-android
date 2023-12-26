@@ -971,9 +971,9 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         if (Prefs.getBoolean(Constants.NEW_USER)) {
             showRoomClaimedFloatingNotification()
         }
+        fetchRoomsList()
         if (Prefs.contains(Constants.ACCESS_TOKEN)) {
             subscribeToPusherChannels()
-            fetchRoomsList()
             viewModel.getMyClubs()
         }
 

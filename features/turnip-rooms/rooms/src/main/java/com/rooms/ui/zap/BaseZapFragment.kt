@@ -81,7 +81,6 @@ open class BaseZapFragment : BaseNavFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         wireObservers()
-        Log.d(TAG, "onViewCreated: ")
     }
 
     override fun onStart() {
@@ -90,9 +89,7 @@ open class BaseZapFragment : BaseNavFragment() {
     }
 
      fun fetchStickersOverlays() {
-         Log.d(TAG, "fetchStickersOverlays: 1 ")
         if (homeZapSharedViewModel.fetchedCustomAssets.not() && AuthPrefsUtil.isUserTokenPresent()) {
-            Log.d(TAG, "fetchStickersOverlays: 2 ")
             homeZapSharedViewModel.getCustomStickers()
             homeZapSharedViewModel.getCustomOverlays()
             homeZapSharedViewModel.getCustomReactions()
@@ -334,40 +331,72 @@ open class BaseZapFragment : BaseNavFragment() {
         }
 
         override fun openOpenStaticLinks(deeplink: String) {
-            if (deeplink == AppDeepLinks.OPEN_CREATE_ZAP.basePath) {
-                launchZapMediaCreator(AuthPrefsUtil.getPrimaryClubName(),AuthPrefsUtil.getPrimaryClubIcon(),null,null,null,null)
-            } else if (deeplink.contains(AppDeepLinks.OPEN_CREATE_ZAP.basePath)) {
-                val additionalParam = deeplink.split("?").last()
-                if (additionalParam.contains("parentId")) {
-                    additionalParam.split("&").forEach {
-                        it.split("=").forEach {keyParam ->
-                            if (keyParam.first().toString() == "parentId") {
-                                selectedZapId = keyParam.last().toString()
-                            }
+            openAnyDeepLink(deeplink)
+        }
+
+    }
+
+    fun openAnyDeepLink(deeplink: String) {
+        if (deeplink == AppDeepLinks.OPEN_CREATE_ZAP.basePath) {
+            launchZapMediaCreator(
+                AuthPrefsUtil.getPrimaryClubName(),
+                AuthPrefsUtil.getPrimaryClubIcon(),
+                null,
+                null,
+                null,
+                null
+            )
+        } else if (deeplink.contains(AppDeepLinks.OPEN_CREATE_ZAP.basePath)) {
+            val additionalParam = deeplink.split("?").last()
+            if (additionalParam.contains("parentId")) {
+                additionalParam.split("&").forEach {
+                    it.split("=").forEach { keyParam ->
+                        if (keyParam.first().toString() == "parentId") {
+                            selectedZapId = keyParam.last().toString()
                         }
                     }
                 }
-                launchZapMediaCreator(AuthPrefsUtil.getPrimaryClubName(),AuthPrefsUtil.getPrimaryClubIcon(),null,null,null,null, additionalParams = additionalParam)
-            } else if (deeplink.contains(AppDeepLinks.OPEN_ZAP.basePath)) {
-                val zapId = deeplink.split("/")
-                findNavController().navigate(HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapBackListFragment(zapId.last()))
-                return
-            } else if (deeplink.contains(AppDeepLinks.OPEN_PROFILE.basePath) && deeplink != AppDeepLinks.OPEN_EDIT_PROFILE_SCREEN.basePath) {
-                    val profile = deeplink.split("/")
-                    findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to profile.last(), "referrerPageType" to "null","referrerZapId" to "null"))
-                    return
-            } else if (deeplink.contains(AppDeepLinks.OPEN_ROOM.basePath)) {
-                return
-            } else if (deeplink.contains(AppDeepLinks.OPEN_SEARCH.basePath)) {
-                val searchTerm = deeplink.split("=")
-                if (searchTerm.isEmpty()) {
-                    findNavController().navigate(R.id.profileSearchFragment)
-                } else {
-                    //todo add args for search term
-                    findNavController().navigate(R.id.profileSearchFragment)
-                }
-                return
             }
+            launchZapMediaCreator(
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                additionalParams = additionalParam
+            )
+        } else if (deeplink.contains(AppDeepLinks.OPEN_ZAP.basePath)) {
+            val zapId = deeplink.split("/")
+            findNavController().navigate(
+                HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapBackListFragment(
+                    zapId.last()
+                )
+            )
+            return
+        } else if (deeplink.contains(AppDeepLinks.OPEN_PROFILE.basePath) && deeplink != AppDeepLinks.OPEN_EDIT_PROFILE_SCREEN.basePath) {
+            val profile = deeplink.split("/")
+            findNavController().navigate(
+                R.id.clubDetailsFragment,
+                bundleOf(
+                    "clubId" to profile.last(),
+                    "referrerPageType" to "null",
+                    "referrerZapId" to "null"
+                )
+            )
+            return
+        } else if (deeplink.contains(AppDeepLinks.OPEN_ROOM.basePath)) {
+            return
+        } else if (deeplink.contains(AppDeepLinks.OPEN_SEARCH.basePath)) {
+            val searchTerm = deeplink.split("=")
+            if (searchTerm.isEmpty()) {
+                findNavController().navigate(R.id.profileSearchFragment)
+            } else {
+                //todo add args for search term
+                findNavController().navigate(R.id.profileSearchFragment)
+            }
+            return
+        }
 
             when (deeplink) {
                 AppDeepLinks.OPEN_IN_APP.basePath -> {
@@ -389,12 +418,12 @@ open class BaseZapFragment : BaseNavFragment() {
                     fireIntentForDeeplink(AppDeepLinks.OPEN_FRIENDS_FEED.basePath)
                 }
                 AppDeepLinks.OPEN_INVITE_PAGE.basePath -> {
+                    findNavController().navigate(R.id.inviteContactsFragment)
                 }
                 AppDeepLinks.OPEN_REQUEST_PAGE.basePath -> {
                     findNavController().navigate(R.id.followRequestFragment)
                 }
             }
-        }
 
     }
 
@@ -413,5 +442,5 @@ open class BaseZapFragment : BaseNavFragment() {
         const val TAG = "BaseZapFragment"
         const val WORKER_TAG = "UPLOAD_ZAP"
     }
-
 }
+

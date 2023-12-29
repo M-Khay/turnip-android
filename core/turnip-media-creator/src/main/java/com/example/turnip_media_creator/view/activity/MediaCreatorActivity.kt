@@ -102,7 +102,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         var tab : String? = null
         var coverCategory : String? = null
         var coverId : String? = null
-        intent.getStringExtra(ADDITIONAL_PARAMS)?.let { it ->
+        intent.getStringExtra(ADDITIONAL_PARAMS)?.let {
             it.split("&").forEach { config ->
                 val keyParms = config.split("=")
                 if (keyParms.size == 2) {
@@ -137,7 +137,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 AssetUtil.getAllOverlaysDownloaded(this)?.firstOrNull { it.path.contains(asset.tag) }?.let { file ->
                     cameraFragment?.onCoverSelected(Pair(asset,file))
                 }
-
             }
         }
         coverCategory?.let {

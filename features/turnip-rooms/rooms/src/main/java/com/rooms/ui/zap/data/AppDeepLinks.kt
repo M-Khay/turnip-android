@@ -1,11 +1,11 @@
 package com.rooms.ui.zap.data
 
-import com.google.errorprone.annotations.Keep
+import androidx.annotation.Keep
 
 @Keep
 enum class AppDeepLinks(val basePath : String) {
     OPEN_ZAP("turnipgg://zaps/"),
-    OPEN_PROFILE("turnipgg://profiles/edit"),
+    OPEN_PROFILE("turnipgg://profiles/"),
     OPEN_ROOM("turnipgg://rooms/"),
     OPEN_REQUEST_PAGE("turnipgg://pages/requests"),
     OPEN_CREATE_ZAP("turnipgg://zaps/create"),

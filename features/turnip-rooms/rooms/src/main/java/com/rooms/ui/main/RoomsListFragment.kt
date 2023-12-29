@@ -967,12 +967,13 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
     override fun onLoginStateChanged() {
         //refresh logic
+        viewModel.reInitializeApiClient()
         if (Prefs.getBoolean(Constants.NEW_USER)) {
             showRoomClaimedFloatingNotification()
         }
+        fetchRoomsList()
         if (Prefs.contains(Constants.ACCESS_TOKEN)) {
             subscribeToPusherChannels()
-            fetchRoomsList()
             viewModel.getMyClubs()
         }
 

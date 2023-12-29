@@ -2,11 +2,10 @@ package gg.turnip.android.application
 
 import android.app.Application
 import android.content.ContextWrapper
+import android.provider.Settings
 import android.util.Log
-import androidx.annotation.NonNull
-import androidx.core.content.PackageManagerCompat.LOG_TAG
+import com.appsflyer.AppsFlyerConversionListener
 import com.appsflyer.AppsFlyerLib
-import com.appsflyer.attribution.AppsFlyerRequestListener
 import com.example.remote_configs.impl.TurnipRemoteConfigsApi
 import com.example.remote_configs.impl.TurnipRemoteConfigsImpl
 import com.example.tunrip_mqtt.TurnipMQTTApiImpl
@@ -21,7 +20,6 @@ import com.rooms.impl.TurnipRoomAPI
 import com.rooms.impl.TurnipRoomAPIImpl
 import com.rooms.zapApi.TurnipZapApi
 import com.rooms.zapApi.TurnipZapApiImpl
-import gg.turnip.streamer.network.remote.InternetService
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.AppApi
@@ -31,9 +29,13 @@ import gg.turnip.android.attributionpartner.AttributionApiImpl
 import gg.turnip.android.impl.AppApiImpl
 import gg.turnip.android.recorder.ScreenRecorderApiImpl
 import gg.turnip.android.recorder_api.ScreenRecorderApi
+import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.api.StreamerApi
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.AppUpdateApiImpl
+import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.AuthUtils
+import gg.turnip.auth.util.Prefs
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.crash_reporting.TurnipCrashReportingApiImpl
 import gg.turnip.in_app_notification.InAppNotificationApi
@@ -44,25 +46,30 @@ import gg.turnip.performance.monitoring.TurnipPerformanceMonitoringApi
 import gg.turnip.performance.monitoring.TurnipPerformanceMonitoringApiImpl
 import gg.turnip.permission.handler.TurnipPermissionApi
 import gg.turnip.permission.handler.TurnipPermissionApiImpl
+import gg.turnip.permission.util.PermissionPrefs
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.TurnipRealTimeApiImpl
 import gg.turnip.streamer.db.StreamerDatabaseClient
 import gg.turnip.streamer.impl.StreamerApiImpl
-import gg.turnip.auth.util.AuthUtils
-import gg.turnip.auth.util.Prefs
-import gg.turnip.permission.util.PermissionPrefs
+import gg.turnip.streamer.network.remote.InternetService
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.Analytics.LOW_MEMORY
 import gg.turnip.streamer.utils.LogoutAgnosticPrefs
 import gg.turnip.tunrip_rooms_api.RoomsApi
+import kotlinx.coroutines.delay
+import java.util.Objects
+import java.util.logging.Handler
 
 
-class
-TurnipApplication : Application() {
+class TurnipApplication : Application() {
+
+    var deferred_deep_link_processed_flag = false
+
 
     override fun onCreate() {
         super.onCreate()
+        configureAppsFlyer()
         TurnipPlatformApiImpl.getApp().apply {
             setUpModuleAPI<StreamerApi>(StreamerApi::class.java, StreamerApiImpl())
             setUpModuleAPI<TurnipCrashReportingApi>(
@@ -131,31 +138,48 @@ TurnipApplication : Application() {
         setUpAnalytics()
         loggedInSessionCount()
         InternetService.initializeWithApplicationContext(applicationContext)
+    }
 
+    private fun configureAppsFlyer() {
         AppsFlyerLib.getInstance().setDebugLog(true)
+        AppsFlyerLib.getInstance().setOneLinkCustomDomain("p.turnip.gg","invite.turnip.gg")
+        AppsFlyerLib.getInstance().setMinTimeBetweenSessions(0)
+        AppsFlyerLib.getInstance().setAndroidIdData(
+            Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID))
 
-        AppsFlyerLib.getInstance().init(APPS_FLYER_API, null, this)
-
-        AppsFlyerLib.getInstance().start(this, APPS_FLYER_API, object : AppsFlyerRequestListener {
-
-            override fun onSuccess() {
-                Log.d(TAG, "Launch sent successfully, got 200 response code from server");
+        AppsFlyerLib.getInstance().registerConversionListener(this, object :
+            AppsFlyerConversionListener {
+            override fun onConversionDataSuccess(p0: MutableMap<String, Any>?) {
+                Log.d(TAG, "onConversionDataSuccess: $p0")
             }
 
-            override fun onError(p0: Int, p1: String) {
-                Log.d(TAG, "Launch failed to be sent:\n" +
-                        "Error code: " + p0 + "\n"
-                        + "Error description: " + p1);            }
+            override fun onConversionDataFail(p0: String?) {
+                Log.d(TAG, "onConversionDataFail: $p0")
+            }
+
+            override fun onAppOpenAttribution(p0: MutableMap<String, String>?) {
+                Log.d(TAG, "onAppOpenAttribution: $p0")
+            }
+
+            override fun onAttributionFailure(p0: String?) {
+                Log.d(TAG, "onAttributionFailure: $p0")
+            }
+
         })
-
-
-
-        //if (BuildConfig.DEBUG)
-        //    Branch.enableTestMode()
-        // Branch object initialization
-//        Branch.getAutoInstance(this).enableFacebookAppLinkCheck();
-
+        AppsFlyerLib.getInstance().init(APPS_FLYER_API, null, this)
+        AppsFlyerLib.getInstance().start(this, APPS_FLYER_API)
     }
+
+//    private fun onDeepLinkReceived(deepLinkResult: DeepLinkResult) {
+//        android.os.Handler(Looper.getMainLooper()).postDelayed({
+//            Log.d(TAG, "configureAppsFlyer: ${deepLinkResult.deepLink}")
+//            val launchIntent = Intent(this, HomeActivity::class.java)
+//            launchIntent.putExtra(
+//                Constants.ACTION,
+//                deepLinkResult.deepLink.getStringValue("deepLink")
+//            )
+//        }, 8000)
+//    }
 
     private fun loggedInSessionCount() {
         // check if user is signedIn
@@ -176,6 +200,7 @@ TurnipApplication : Application() {
         super.onLowMemory()
         TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(this, LOW_MEMORY)
     }
+
 
     companion object {
         const val TAG = "TurnipApplication"

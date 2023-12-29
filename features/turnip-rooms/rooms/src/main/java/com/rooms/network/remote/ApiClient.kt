@@ -26,6 +26,7 @@ import com.rooms.network.data.roomsettings.RoomImageUploadUrlRequest
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.invite.MarkInvitedRequest
 import com.rooms.network.data.zap.reaction.PostZapReactionRequest
 import com.rooms.network.data.zap.upload.NewProgressRequestBody
 import com.rooms.network.remote.data.*
@@ -78,7 +79,6 @@ class ApiClient(context: Context) {
 
         }
         val token = AuthUtils.getAccessToken()
-        Log.d("Mukesh", "initRetrofit: $token")
         val client = OkHttpClient.Builder()
             .connectTimeout(60, TimeUnit.SECONDS) //10 sec - test
             .readTimeout(120, TimeUnit.SECONDS)
@@ -640,6 +640,10 @@ class ApiClient(context: Context) {
                 .build()
         )
     }
+
+    suspend fun getInviteContactList() = apiService.getInviteContactList()
+    suspend fun markInvitedForContact(markInvitedRequest: MarkInvitedRequest) = apiService.markInvitedForContact(markInvitedRequest)
+    suspend fun inviteAllContacts() = apiService.inviteAll()
 
     suspend fun getStickers() = apiService.getStickers()
 

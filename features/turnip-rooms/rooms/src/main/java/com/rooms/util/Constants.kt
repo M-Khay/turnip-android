@@ -12,6 +12,7 @@ object Constants {
     const val IS_CLUB_INVITE = "is_club_invite"
     const val ROOM_INFO_FIRST_VISIT = "room_info_first_Visit"
     const val PRIMARY_CLUB_TOKEN = "primary_club_token"
+    const val REFERRER_USER = "ref_user"
 }
 
 object Analytics {
@@ -125,6 +126,7 @@ object Analytics {
     const val TRACK_CLICK_FOLLOW_CONFIRM = "confirm_follow_request"
     const val TRACK_CLICK_FOLLOW_REJECT = "reject_follow_request"
     const val TRACK_VIEW_ONBOARDING_BESTIE_PAGE = "view_onboarding_bestie_page"
+    const val TRACK_VIEW_INVITE_PAGE = "view_invite_page"
     const val TRACK_VIEW_ONBOARDING_FOLLOW_PAGE = "view_onboarding_follow_profiles_page"
     const val TRACK_VIEW_CONTACT_PERMISSION_DENIED_PAGE = "view_onboarding_contact_permission_denied_page"
     const val TRACK_VIEW_CONTACT_SYNC_PAGE = "view_onboarding_contact_sync_page"

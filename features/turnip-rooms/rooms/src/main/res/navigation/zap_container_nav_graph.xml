@@ -32,6 +32,9 @@
         <action
             android:id="@+id/action_homeAllZapListFragment_to_allRecommendedProfileFragment"
             app:destination="@id/allRecommendedProfileFragment" />
+        <action
+            android:id="@+id/action_homeAllZapListFragment_to_inviteContactsFragment"
+            app:destination="@id/inviteContactsFragment" />
     </fragment>
 
     <fragment
@@ -229,6 +232,11 @@
             android:defaultValue=""/>
 
     </fragment>
+    <fragment
+        android:id="@+id/inviteContactsFragment"
+        android:name="com.rooms.ui.zap.invite.InviteContactsFragment"
+        android:label="fragment_invite_contacts"
+        tools:layout="@layout/fragment_invite_contacts" />
 
 
 </navigation>

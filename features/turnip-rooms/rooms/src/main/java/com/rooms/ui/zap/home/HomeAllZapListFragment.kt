@@ -358,7 +358,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             addFriends.visibility = View.GONE
             explore.visibility = View.VISIBLE
         }
-
+        val canInvitePeople = UserUtil.shouldShowInvitePeopleIcon()
+        if (canInvitePeople) {
+            ivInviteContact.visibility = View.VISIBLE
+        }
 //        manageLoginFlowOnZapsFeed()
     }
 
@@ -405,10 +408,14 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     private fun wireListener() {
+        ivInviteContact.setOnClickListener {
+            findNavController().navigate(R.id.action_homeAllZapListFragment_to_inviteContactsFragment)
+        }
 
         explore.setOnClickListener {
             (requireActivity() as TurnipActivity).switchBottomNaviationTab(1)
         }
+
         addFriends.setOnClickListener {
             findNavController().navigate(R.id.action_homeAllZapListFragment_to_profileSearchFragment)
         }
@@ -933,7 +940,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     adapter?.removeLoadingIndicator()
                     isLoadingMoreZaps = false
                 }
-                else ->{
+                else -> {
                     ZapEventTrackerHelper(requireContext()).trackEvent(Analytics.TRACK_SHOW_NO_INTERNET_TOAST)
 
                 }
@@ -1608,8 +1615,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     private fun stopLoadingEffectWithShimmer() {
-        shimmerLayout.stopShimmer()
-        shimmerLayout.visibility = View.GONE
+        shimmerLayout?.stopShimmer()
+        shimmerLayout?.visibility = View.GONE
     }
 
 
@@ -1701,6 +1708,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         super.onStop()
         allZapListViewMode.trackFeedViewInStateEvent(getFeedType().feedType)
     }
+
     override fun onDestroy() {
         super.onDestroy()
         Log.d(TAG, "onDestroy: ")

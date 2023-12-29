@@ -28,7 +28,7 @@ import kotlin.coroutines.CoroutineContext
 
 class RoomsListViewModel(private val context: Application) : AndroidViewModel(context) {
 
-    private val repository = ApiClient(context)
+    private var repository = ApiClient(context)
     private val roomDatabase = TurnipRoomDatabaseClient.instance
     private val parentJob = Job()
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
@@ -174,5 +174,9 @@ class RoomsListViewModel(private val context: Application) : AndroidViewModel(co
 
     fun getOwnedClubList(): List<Club> {
         return userOwnedClubList
+    }
+
+    fun reInitializeApiClient() {
+        repository = ApiClient(context)
     }
 }

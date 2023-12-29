@@ -40,3 +40,5 @@ const val USER_INTEREST_WIDGET_IMPRESSION_COUNT = "user_interest_widget_impressi
 const val USER_SELECTED_INTEREST_COUNT_CAP = "user_selected_interest_count_cap"
 const val USER_INTEREST_WIDGET_CLICK_COUNT = "user_interest_widget_click_count"
 const val ZAP_SEEN_THRESHOLD = "zap_seen_marker_time_threshold"
+const val SHARE_INVITE_MESSAGE = "share_invite_message_template"
+const val MY_PROFILE_LINK_PLACEHOLDER = "<my-profile-link>"

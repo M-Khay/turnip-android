@@ -16,11 +16,11 @@ class HomeActivityAdapter(fragmentActivity: FragmentActivity) : FragmentStateAda
 
     private  val CARD_ITEM_SIZE = 5
 
-    private val zapContainerFragment = lazy { ZapContainerFragment.getInstance(HOME, DEFAULT) }
-    private val zapExploreContainerFragment = lazy { ZapContainerFragment.getInstance(EXPLORE,DEFAULT) }
-    private val zapNotificationContainerFragment = lazy { ZapContainerFragment.getInstance(null, NOTIFICATION) }
-    private val roomContainerFragment  =  lazy { RoomContainerFragment() }
-    private val streamerNavHostFragment = lazy { StreamerNavHostFragment() }
+    val zapContainerFragment = lazy { ZapContainerFragment.getInstance(HOME, DEFAULT) }
+    val zapExploreContainerFragment = lazy { ZapContainerFragment.getInstance(EXPLORE,DEFAULT) }
+    val zapNotificationContainerFragment = lazy { ZapContainerFragment.getInstance(null, NOTIFICATION) }
+    val roomContainerFragment  =  lazy { RoomContainerFragment() }
+    val streamerNavHostFragment = lazy { StreamerNavHostFragment() }
 
     override fun getItemCount(): Int {
         return CARD_ITEM_SIZE

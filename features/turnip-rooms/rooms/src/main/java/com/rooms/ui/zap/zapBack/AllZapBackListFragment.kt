@@ -368,8 +368,8 @@ class AllZapBackListFragment : BaseZapFragment() {
     }
 
     private fun stopLoadingEffectWithShimmer() {
-        shimmerLayout.stopShimmer()
-        shimmerLayout.visibility=View.GONE
+        shimmerLayout?.stopShimmer()
+        shimmerLayout?.visibility=View.GONE
         exit.visibility=View.VISIBLE
 
     }

@@ -5,7 +5,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:padding="@dimen/sixteen_dp">
-
         <ImageView
             android:id="@+id/icon"
             android:layout_width="@dimen/sixteen_dp"

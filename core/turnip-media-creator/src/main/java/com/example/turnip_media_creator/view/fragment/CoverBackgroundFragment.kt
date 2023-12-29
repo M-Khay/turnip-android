@@ -58,7 +58,6 @@ class CoverBackgroundFragment : Fragment() {
 
     companion object {
         const val page_type = "covers_creation_page"
-
     }
 
     private fun initOverlaySelection() {
@@ -99,12 +98,13 @@ class CoverBackgroundFragment : Fragment() {
                 }
             }
         }
-        categoryPreSelected?.let { setCategorySelected(it) }
         if (validOverlays.isEmpty()) {
             Toast.makeText(requireContext(), "Not Available", Toast.LENGTH_SHORT).show()
         } else {
             populateOverlays(validOverlays)
         }
+        categoryPreSelected?.let { setCategorySelected(it) }
+
     }
 
     private fun getCustomTab(text: String): TabLayout.Tab {

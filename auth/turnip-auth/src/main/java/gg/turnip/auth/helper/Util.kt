@@ -6,6 +6,8 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.widget.Toast
 import androidx.browser.customtabs.CustomTabsService
+import gg.turnip.auth.util.Constants
+import gg.turnip.auth.util.Prefs
 
 
 object Util {
@@ -47,7 +49,9 @@ object Util {
     }
 
     public fun launchOnboarding(context: Context) {
-        context.startActivity(getIntentForOnboarding(context))
+        if (Prefs.getBoolean(Constants.FEATURE_ZAPS) == true) {
+            context.startActivity(getIntentForOnboarding(context))
+        }
     }
 
 

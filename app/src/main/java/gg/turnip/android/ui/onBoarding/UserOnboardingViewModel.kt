@@ -9,11 +9,13 @@ import androidx.lifecycle.MutableLiveData
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.clubsettings.UpdateClubRequestBody
+import com.rooms.util.Constants
 import gg.turnip.auth.network.data.GraduationStatus
 import gg.turnip.auth.network.data.Institute
 import gg.turnip.android.network.ApiClient
 import gg.turnip.android.network.data.onboarding.*
 import gg.turnip.android.util.ApiConstant
+import gg.turnip.auth.util.Prefs
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
@@ -135,7 +137,8 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
             selectedProfileImage,
             graduationStatus?.value,
             selectedInstitute,
-            birthdate
+            birthdate,
+            Prefs.getString(Constants.REFERRER_USER)
         )
         scope.launch(ApiConstant.context) {
             StatefulResponseHandler(_onboardUserResponse) {

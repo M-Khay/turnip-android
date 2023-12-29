@@ -5,10 +5,11 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
-import android.content.res.Configuration
 import android.net.ConnectivityManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.view.View
 import androidx.activity.viewModels
@@ -20,6 +21,9 @@ import androidx.fragment.app.commitNow
 import androidx.lifecycle.Observer
 import androidx.viewpager2.widget.ViewPager2
 import androidx.work.WorkManager
+import com.appsflyer.AppsFlyerLib
+import com.appsflyer.deeplink.DeepLinkListener
+import com.appsflyer.deeplink.DeepLinkResult
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
@@ -28,7 +32,6 @@ import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.ValueEventListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.google.firebase.messaging.FirebaseMessaging
-import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.impl.TurnipRoomAPI
 import com.rooms.network.remote.data.MeResponse
 import com.rooms.ui.navcontainer.RoomContainerFragment
@@ -38,15 +41,14 @@ import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.data.AppDeepLinks
 import com.turnipstyle.UiUtil.dpToPx
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
-import com.turnipstyle.util.RandomUtils.isInternetAvailable
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.ContactSyncWorker
 import gg.turnip.android.R
+import gg.turnip.android.application.TurnipApplication
 import gg.turnip.android.attributionpartner.AttributionApi
 import gg.turnip.android.network.data.EditFeatureResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.ui.BaseLoginActivity
-import gg.turnip.android.ui.bottomsheet.WelcomeDialogFragment
 import gg.turnip.android.ui.onBoarding.PNPermissionFragment
 import gg.turnip.android.ui.onBoarding.SyncContactListFragment
 import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
@@ -58,6 +60,7 @@ import gg.turnip.android.util.Constants.FCM_TOKEN
 import gg.turnip.android.util.Constants.INITIATED_AT
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.android.util.Util
+import gg.turnip.android.util.Util.getDeepLinkValue
 import gg.turnip.api.StreamerApi
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.DownloadState
@@ -91,8 +94,6 @@ import gg.turnip.streamer.utils.Constants.MESSAGE_ID
 import gg.turnip.streamer.utils.Constants.TITLE
 import kotlinx.android.synthetic.main.activity_main.*
 import kotlinx.android.synthetic.main.login_zap_feed_view.*
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 import java.util.*
 import kotlin.collections.set
@@ -109,8 +110,10 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     private var firebaseToken: String? = null
     private var fragmentsAdapter: HomeActivityAdapter? = null
     private var hasAppRestartedAtleastOnce: Boolean = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Log.d("Mukesh", "onCreate: HomeActivity")
         setContentView(R.layout.activity_main)
         TurnipPlatformApiImpl.getApp().getAPI(AttributionApi::class.java)?.getFirebaseDynamicLink(
             this, dynamicLinkSuccessCallback, dynamicLinkFailureCallback
@@ -175,8 +178,34 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         }
         syncFirebaseToken()
         startIntroVideoDownload()
+
+        initAppsFlyerListener()
     }
 
+    private fun initAppsFlyerListener() {
+        AppsFlyerLib.getInstance().subscribeForDeepLink(DeepLinkListener { deepLinkResult ->
+            val dlStatus = deepLinkResult.status
+            if (dlStatus == DeepLinkResult.Status.FOUND) {
+                getDeepLinkValue(deepLinkResult)?.let { link ->
+                    if (deepLinkResult.deepLink.getStringValue("is_deferred") == "false") {
+                        Handler(Looper.getMainLooper()).postDelayed({
+                            openAppLinks(link)
+                        },500)                    }
+                }
+            } else if (dlStatus == DeepLinkResult.Status.NOT_FOUND) {
+                android.util.Log.d(TurnipApplication.TAG, "Deep link not found")
+                return@DeepLinkListener
+            } else {
+                // dlStatus == DeepLinkResult.Status.ERROR
+                val dlError = deepLinkResult.error
+                android.util.Log.d(
+                    TurnipApplication.TAG,
+                    "There was an error getting Deep Link data: $dlError"
+                )
+                return@DeepLinkListener
+            }
+        })
+    }
 
     override fun onStart() {
         super.onStart()
@@ -374,7 +403,16 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         }
         updateTabsVisibility()
         // if contact list is not synced yet.
+        checkForPendingDeepLinks()
+    }
 
+    private fun checkForPendingDeepLinks() {
+        Handler(Looper.getMainLooper()).postDelayed({
+        if (isFinishing.not() && supportFragmentManager.findFragmentByTag(ZapIntroductionFragment.TAG)?.isVisible != true)
+            Util.openLink?.let {
+                openAppLinks(it)
+                Util.openLink = null
+            }},500)
     }
 
 
@@ -605,17 +643,23 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         super.onNewIntent(intent)
     }
 
-    private fun openAppLinks(action: String): Boolean {
-        return if (action == AppDeepLinks.OPEN_IN_APP.basePath) {
+    private fun openAppLinks(deeplink: String): Boolean {
+        val isZapEnabled :Boolean = Prefs.getBoolean(FEATURE_ZAPS) == true
+        return if (deeplink == AppDeepLinks.OPEN_IN_APP.basePath && isZapEnabled) {
             bottomNavigationMenu.selectedItemId = R.id.notification
              true
-        } else if (action == AppDeepLinks.OPEN_FRIENDS_FEED.basePath) {
+        } else if (deeplink == AppDeepLinks.OPEN_FRIENDS_FEED.basePath && isZapEnabled) {
             bottomNavigationMenu.selectedItemId = R.id.navigation_zap
             true
-        } else if (action == AppDeepLinks.OPEN_EXPLORE_FEED.basePath) {
+        } else if (deeplink == AppDeepLinks.OPEN_EXPLORE_FEED.basePath && isZapEnabled) {
             bottomNavigationMenu.selectedItemId = R.id.explore_zap
             true
         } else {
+            if (fragmentsAdapter?.zapContainerFragment?.isInitialized() == true) {
+                fragmentsAdapter?.zapContainerFragment?.value?.openAppDeepLink(deeplink)
+            } else {
+                fragmentsAdapter?.roomContainerFragment?.value?.launchDeepLink(deeplink)
+            }
             false
         }
     }
@@ -670,7 +714,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
     private fun onGoogleAccessToken(token: String) {
         hideShowLoader(true)
-//        viewModel.syncGoogleAccessToken(token, this)
+        viewModel.syncGoogleAccessToken(token, activity = this)
     }
 
 
@@ -882,6 +926,12 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         } else {
             showPnPermissionPage()
         }
+
+    }
+
+    fun reloadFeed() {
+        fragmentsAdapter = null
+        setupViewPager()
     }
 
 
@@ -950,6 +1000,5 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
             ContactSyncWorker.buildRequest(ContactSyncWorker.CONTACT_SYNC_FOR_RECOMMENDATION)
         workManager.enqueue(workRequest)
     }
-
 
 }

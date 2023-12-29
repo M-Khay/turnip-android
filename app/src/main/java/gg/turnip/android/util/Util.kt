@@ -5,11 +5,15 @@ import android.net.ConnectivityManager
 import android.net.LinkProperties
 import android.os.Build
 import androidx.annotation.RequiresApi
+import com.appsflyer.deeplink.DeepLinkResult
 import gg.turnip.android.R
 import java.net.Inet4Address
 import java.net.InetAddress
 
 object Util {
+
+    var openLink : String? = null
+
     @RequiresApi(Build.VERSION_CODES.M)
     fun getDeviceIpAddress(connectivityManager: ConnectivityManager): String? {
         val linkProperties: LinkProperties? =
@@ -38,4 +42,8 @@ object Util {
 
         return context.resources.getColor(array[(name?.length ?: 0) % array.size])
     }
+
+    fun getDeepLinkValue(deepLinkResult: DeepLinkResult) : String?=
+        deepLinkResult.deepLink.getStringValue("deep_link_sub1") ?: deepLinkResult.deepLink.getStringValue("deep_link_value")
+
 }

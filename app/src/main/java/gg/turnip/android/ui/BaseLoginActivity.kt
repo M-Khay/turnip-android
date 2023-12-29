@@ -12,7 +12,6 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.home.HomeViewModel
 import gg.turnip.android.util.AppRemoteConfigHelper
-import gg.turnip.android.util.KEY_DEFAULT_PROFILE_IMAGE_LIST
 import gg.turnip.android.util.KEY_TURNIP_INTRO_VIDEO
 import gg.turnip.auth.helper.activity.SignInActivity
 import gg.turnip.auth.helper.activity.SignInActivity.Companion.CREATE_ACCOUNT_IF_NOT_EXIST
@@ -88,10 +87,12 @@ open class BaseLoginActivity : AppCompatActivity() {
         Prefs.putString(Constants.FIREBASE_AUTH, userData.firebaseToken)
         Prefs.putString(Constants.APP_HEADER_TEXT, userData.appHeaderText ?: "")
         Prefs.putString(Constants.APP_ICON_URL, userData.appIconUrl ?: "")
+
         storeKYCData(userData)
         saveFeatureFlags(userData.featureFlags)
         saveContactListSyncInfo(userData.contactList)
         setHaveMarkedBestie(userData.clubs)
+        setCanInvitePeople(userData.clubs)
         AuthPrefsUtil.saveClubsList(userData.clubs)
         saveShouldShowRecommendation(userData.clubs)
         saveShouldShowAddBirthday(userData.clubs)
@@ -121,6 +122,12 @@ open class BaseLoginActivity : AppCompatActivity() {
     private fun setHaveMarkedBestie(userData: List<MyClubInfo>) {
         userData.forEach {
             UserUtil.setHaveMarkedBestie(it.markedBesties ?: false, it._id)
+        }
+    }
+
+   private fun setCanInvitePeople(userData: List<MyClubInfo>) {
+        userData.forEach {
+            UserUtil.setCanInvitePeople(it.canInvitePeople ?: false, it._id)
         }
     }
 

@@ -19,6 +19,7 @@ import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.activity_user_onboarding.*
@@ -28,6 +29,8 @@ class UserOnBoardingActivity : BaseLoginActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Log.d("Mukesh", "onCreate: UserOnBoardingActivity")
+
         setContentView(R.layout.activity_user_onboarding)
         val navHost =
             supportFragmentManager.findFragmentById(R.id.onboarding_nav_host_container) as NavHostFragment
@@ -108,6 +111,7 @@ class UserOnBoardingActivity : BaseLoginActivity() {
     private fun goToHome() {
         val newIntent = HomeActivity.getIntent(this)
         newIntent.data = intent.data
+        newIntent.putExtra(Constants.ACTION, intent.getStringExtra(Constants.ACTION))
         newIntent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
         startActivity(newIntent)
         finish()

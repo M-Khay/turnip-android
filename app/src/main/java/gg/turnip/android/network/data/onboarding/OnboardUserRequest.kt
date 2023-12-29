@@ -10,5 +10,6 @@ data class OnboardUserRequest(
     val profilePicUrl: String,
     val graduationStatus:String?,
     val institute: Institute?,
-    val birthDate:Long
+    val birthDate:Long,
+    val referrer : String?
 )

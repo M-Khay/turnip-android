@@ -148,6 +148,9 @@
     <string name="user_interest_sub_title">We will curate feed based on your interests</string>
     <string name="user_interest_2nd_widget_sub_title_">Add more trending interests and talk to people</string>
     <string name="show_all">Show all</string>
+    <string name="empty_invite_search_result">We don’t see anyone. Are you sure you have the right name...</string>
+    <string name="aoi_error_invite_result">Can’t see anything here</string>
+    <string name="aoi_error_invite_result_subtext">Please check your internet connection to start inviting friends</string>
     <string name="pick_interest_text">Pick as many as you like</string>
     <string name="interest_selected_count_text">%d interest added</string>
     <string name="explore_now">Explore now</string>
@@ -254,6 +257,7 @@
     <string name="find_friend">Find Friends</string>
     <string name="search_sticker_text">Search for a sticker</string>
     <string name="search_text">Search</string>
+    <string name="search_invite_text">Search in contacts</string>
     <string name="pick_from_contacts">Pick from contacts</string>
     <string name="all_results">All Results</string>
     <string name="no_results">No Results Found!</string>

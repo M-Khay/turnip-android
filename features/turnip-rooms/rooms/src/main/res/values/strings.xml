@@ -495,5 +495,9 @@
     <string name="add_interest_title">I like talking about...</string>
     <string name="no_interest_text">No interest added yet</string>
     <string name="add_interest_text">Add interests</string>
+    <string name="invite_contacts_title">Invite Friends!</string>
+    <string name="invite_via">INVITE VIA</string>
+    <string name="invite_accepted_counter_text">%d friends joined via your link 🔥</string>
+    <string name="more_the_merrier">More the merrier! \n\n Are you sure you want to <b>invite all your contacts</b> to Zaps?</string>
 
 </resources>

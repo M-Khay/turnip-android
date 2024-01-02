@@ -257,6 +257,7 @@
     <string name="find_friend">Find Friends</string>
     <string name="search_sticker_text">Search for a sticker</string>
     <string name="search_text">Search</string>
+    <string name="type_to_search_text">Type to Search...</string>
     <string name="search_invite_text">Search in contacts</string>
     <string name="pick_from_contacts">Pick from contacts</string>
     <string name="all_results">All Results</string>

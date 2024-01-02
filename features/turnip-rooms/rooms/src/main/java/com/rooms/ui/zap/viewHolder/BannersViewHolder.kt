@@ -31,9 +31,13 @@ class BannersViewHolder(val viewDataBinding: FeedBannersListItemBinding, val fee
         layoutManager = LinearLayoutManager(context, RecyclerView.HORIZONTAL,false)
         val itemWidth : Int = if (data.width > 0) (gutterSize * data.width).toInt() else gutterSize
         viewDataBinding.carouselRv.layoutManager = layoutManager
-        viewDataBinding.carouselRv.adapter = BannersAdapter(context,data.cards, itemWidth, actionClickListener, feedType, position)
+        viewDataBinding.carouselRv.adapter = BannersAdapter(context,data.cards, itemWidth, actionClickListener, feedType, position, data.name ?: "")
 
-        viewDataBinding.title.text = data.headerText
+        if (data.headerText.isNullOrEmpty()) {
+            viewDataBinding.title.visibility = View.GONE
+        } else {
+            viewDataBinding.title.text = data.headerText
+        }
         if (data.cards.isEmpty()) {
             return
         }
@@ -67,7 +71,8 @@ class BannersAdapter(
     val itemWidth: Int,
     val actionClickListener: OnZapCTAActionClickListener?,
     val feedType: String,
-    val position: Int
+    val position: Int,
+    val widgetName: String
 ) : RecyclerView.Adapter<CustomWidthViewHolder>() {
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CustomWidthViewHolder {
         return CustomWidthViewHolder(DataBindingUtil.inflate(LayoutInflater.from(context), R.layout.item_simple_image,parent,false),
@@ -79,7 +84,7 @@ class BannersAdapter(
     }
 
     override fun onBindViewHolder(holder: CustomWidthViewHolder, position: Int) {
-        holder.bind(cards[position], actionClickListener, position)
+        holder.bind(cards[position], actionClickListener, position, widgetName)
     }
 
 }
@@ -103,10 +108,10 @@ class CustomWidthViewHolder(
             view.carouselImage.layoutParams = layoutParams
     }
 
-    fun bind(data: BannerCard, actionClickListener: OnZapCTAActionClickListener?, widgetPosition: Int) {
+    fun bind(data: BannerCard, actionClickListener: OnZapCTAActionClickListener?, widgetPosition: Int, widgetName : String) {
         Glide.with(context).load(data.imageUrl).into(view.carouselImage)
         view.root.setOnClickListener {
-            actionClickListener?.openOpenStaticLinks(data,feedType, feedPosition, widgetPosition, size )
+            actionClickListener?.openOpenStaticLinks(data,feedType, feedPosition, widgetPosition, size , widgetName)
         }
 
     }

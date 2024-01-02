@@ -336,9 +336,10 @@ open class BaseZapFragment : BaseNavFragment() {
             feedType: String,
             feedPosition: Int,
             widgetPosition: Int,
-            size: Int
+            size: Int,
+            widgetName : String
         ) {
-            ZapEventTrackerHelper(requireContext()).trackZapFeedWidgetClick("banner",feedType,feedPosition,widgetPosition,size)
+            ZapEventTrackerHelper(requireContext()).trackZapFeedWidgetClick("banner",feedType,feedPosition,widgetPosition,size, widgetName)
             openAnyDeepLink(data.deepLink)
         }
 

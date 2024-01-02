@@ -2,7 +2,6 @@ package gg.turnip.android.network
 
 import android.content.Context
 import android.os.Build
-import com.example.remote_configs.impl.TurnipRemoteConfigsApi
 import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
@@ -20,10 +19,8 @@ import gg.turnip.android.network.data.onboarding.OtpRequest
 import gg.turnip.android.network.data.onboarding.VerifyOtpRequest
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Prefs
-import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.streamer.network.remote.RetrofitInternetCheckInterceptor
-import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.StreamerRemoteConfig
 import okhttp3.*
 import okhttp3.logging.HttpLoggingInterceptor
@@ -142,6 +139,6 @@ class ApiClient(context: Context) {
 
     suspend fun getInstituteList(searchText:String) = apiService.getInstituteList(searchText)
     suspend fun addBesties(addBestieRequest: AddBestiesRequest) = apiService.addBesties(addBestieRequest)
-
+    suspend fun getOnboardedUsersForInstitute() = apiService.getOnboardedUsersForInstitute()
 
 }

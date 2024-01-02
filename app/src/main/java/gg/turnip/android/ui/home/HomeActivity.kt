@@ -50,7 +50,7 @@ import gg.turnip.android.network.data.EditFeatureResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.ui.BaseLoginActivity
 import gg.turnip.android.ui.onBoarding.PNPermissionFragment
-import gg.turnip.android.ui.onBoarding.SyncContactListFragment
+import gg.turnip.android.ui.onBoarding.contact_sync.SyncContactListFragment
 import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
 import gg.turnip.android.ui.onBoarding.ZapIntroductionFragment
 import gg.turnip.android.ui.onBoarding.add_bestie.AddBestiesFragment

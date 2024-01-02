@@ -973,7 +973,8 @@ interface OnZapCTAActionClickListener {
         feedType: String,
         feedPosition: Int,
         widgetPosition: Int,
-        size: Int
+        size: Int,
+        widgetName: String
     )
 }
 

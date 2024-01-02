@@ -114,7 +114,7 @@
         android:layout_height="wrap_content"
         app:layout_constraintTop_toBottomOf="@id/searchView">
 
-<!--
+
         <include
             android:id="@+id/inviteAll"
             layout="@layout/invite_contact_list_row_item"
@@ -123,7 +123,7 @@
             android:layout_marginTop="@dimen/sixteen_dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />-->
+            app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
             android:id="@+id/searchResultHeader"
@@ -150,7 +150,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/searchView" />
 
-  <!--  <ImageView
+    <ImageView
         android:id="@+id/seperator"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -161,7 +161,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/headerContainer" />
--->
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/inviteContactsRV"
         android:layout_width="0dp"

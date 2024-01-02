@@ -212,7 +212,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                     allZapBackList.addAll(it.data.data.rootZapChain)
                     if (it.data.data.subChains.isNotEmpty()) {
                         val zapHeaderDetails = ZapHeaderDetails().apply {
-                            it.data.data.rootZapChain[0].zaps?.firstOrNull { it.keyZap == true }
+                            it.data.data.rootZapChain[0].zaps?.firstOrNull { it._id == arguments.zapId }
                                 ?.let {
                                     headerTitle = "Showing All ${it.zapBackCount ?: ""} Zaps"
                                 }
@@ -542,7 +542,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
     }
 
     private fun logExploreWidgetViewEvent(currentPosition: Int, time: Long) {
-        ZapEventTrackerHelper(context).trackViewWidget(ZapType.EXPLORE_REDIRECT.type,currentPosition,getFeedType(),time)
+        ZapEventTrackerHelper(context).trackViewWidget(ZapType.EXPLORE_REDIRECT.type,currentPosition,getFeedType(),time, "explore_widget")
     }
     private fun logFeedViewEvent() {
         pageViewTimeStamp = System.currentTimeMillis()

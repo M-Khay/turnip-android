@@ -7,6 +7,173 @@
     android:background="@color/turnip_pink_background"
     tools:context=".ui.onBoarding.PhoneNumberSignupFragment">
 
+    <ImageView
+        android:id="@+id/ic_sync_contact"
+        android:layout_width="240dp"
+        android:layout_height="240dp"
+        android:layout_marginTop="@dimen/one_hundred_dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_sync_contact"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/instituteMembersContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/eighty_eight_dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/first_profile_iv"
+            android:layout_width="58dp"
+            android:layout_height="72dp"
+            android:layout_marginTop="-24dp"
+            android:layout_marginEnd="-32dp"
+            android:background="@drawable/institute_member_frame"
+            android:paddingTop="@dimen/four_dp"
+            android:rotation="-5"
+
+            app:layout_constraintEnd_toStartOf="@id/second_profile_iv"
+            app:layout_constraintTop_toBottomOf="@id/second_profile_iv">
+
+            <ImageView
+                android:id="@+id/first_profile_iv_main"
+                android:layout_width="54dp"
+                android:layout_height="62dp"
+                android:scaleType="centerCrop"
+
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/second_profile_iv"
+            android:layout_width="96dp"
+            android:layout_height="126dp"
+            android:layout_marginEnd="-24dp"
+            android:background="@drawable/institute_member_frame"
+            android:paddingTop="6dp"
+            android:rotation="-6"
+
+            app:layout_constraintEnd_toStartOf="@id/third_profile_iv"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/second_profile_iv_main"
+                android:layout_width="90dp"
+                android:layout_height="108dp"
+                android:scaleType="centerCrop"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/third_profile_iv"
+            android:layout_width="98dp"
+            android:layout_height="126dp"
+            android:background="@drawable/institute_member_frame"
+            android:paddingTop="6dp"
+
+            app:layout_constraintBottom_toBottomOf="@id/first_profile_iv"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <ImageView
+                android:id="@+id/third_profile_iv_main"
+                android:layout_width="90dp"
+                android:layout_height="108dp"
+                android:layout_gravity="center"
+                android:scaleType="centerCrop"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/fifth_profile_iv"
+            android:layout_width="58dp"
+            android:layout_height="72dp"
+            android:layout_marginStart="-32dp"
+            android:background="@drawable/institute_member_frame"
+            android:paddingTop="4dp"
+            android:rotation="6"
+            app:layout_constraintBottom_toBottomOf="@id/first_profile_iv"
+            app:layout_constraintStart_toEndOf="@id/fourth_profile_iv">
+
+            <ImageView
+                android:id="@+id/fifth_profile_iv_main"
+                android:layout_width="54dp"
+                android:layout_height="62dp"
+                android:scaleType="centerCrop"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/fourth_profile_iv"
+            android:layout_width="98dp"
+            android:layout_height="126dp"
+            android:layout_marginStart="-24dp"
+            android:background="@drawable/institute_member_frame"
+            android:paddingTop="@dimen/four_dp"
+            android:rotation="5"
+            app:layout_constraintStart_toEndOf="@id/third_profile_iv"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/fourth_profile_iv_main"
+                android:layout_width="92dp"
+                android:layout_height="108dp"
+                android:scaleType="centerCrop"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/college_contacts_title"
+            style="@style/RubikBold16spPrimaryDark"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/twenty_four_dp"
+            android:gravity="center"
+            android:lineHeight="32dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/first_profile_iv"
+            app:layout_constraintVertical_bias=".5"
+            tools:text="@string/phone_sync_title" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/college_contacts_sub_title"
+            style="@style/RubikMedium16spGreyDarkest"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/four_dp"
+            android:gravity="center"
+            android:lineHeight="32dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/college_contacts_title"
+            app:layout_constraintVertical_bias=".5"
+            tools:text="@string/phone_sync_title" />
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/sync_contacts_title"
@@ -19,54 +186,36 @@
         android:gravity="center"
         android:lineHeight="32dp"
         android:text="@string/phone_sync_title"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias=".5" />
 
 
-    <ImageView
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/eight_dp"
-        android:src="@drawable/vector_556"
-        app:layout_constraintEnd_toEndOf="@id/sync_contacts_title"
-        app:layout_constraintStart_toStartOf="@id/sync_contacts_title"
-        app:layout_constraintTop_toBottomOf="@id/sync_contacts_title" />
+    <!--  <androidx.appcompat.widget.AppCompatTextView
+          android:id="@+id/sync_contacts_sub_title"
+          style="@style/RubikRegular16spTurnipGreyDarkest"
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_marginStart="@dimen/fifty_five_dp"
+          android:layout_marginTop="@dimen/thirty_six_dp"
+          android:layout_marginEnd="@dimen/fifty_five_dp"
+          android:gravity="center"
+          android:lineSpacingExtra="5sp"
+          android:text="@string/sync_contact_sub_title"
+          app:layout_constraintEnd_toEndOf="parent"
+          app:layout_constraintStart_toStartOf="parent"
+          app:layout_constraintTop_toBottomOf="@id/sync_contacts_title" />
+  -->
 
-    <androidx.appcompat.widget.AppCompatTextView
-        android:id="@+id/sync_contacts_sub_title"
-        style="@style/RubikRegular16spTurnipGreyDarkest"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/fifty_five_dp"
-        android:layout_marginTop="@dimen/thirty_six_dp"
-        android:layout_marginEnd="@dimen/fifty_five_dp"
-        android:gravity="center"
-        android:lineSpacingExtra="5sp"
-        android:text="@string/sync_contact_sub_title"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/sync_contacts_title" />
-
-
-    <ImageView
-        android:id="@+id/ic_sync_contact"
-        android:layout_width="240dp"
-        android:layout_height="240dp"
-        app:layout_constraintTop_toBottomOf="@id/sync_contacts_sub_title"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="@dimen/thirty_six_dp"
-        android:src="@drawable/ic_sync_contact"
-        android:scaleType="fitCenter"
-        />
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/sync_contact_button"
         style="@style/SpaceBold16spGrayDarkest"
         android:layout_width="200dp"
         android:layout_height="40dp"
-        android:layout_marginTop="@dimen/fifty_two_dp"
+        android:layout_marginTop="@dimen/thirty_two_dp"
         android:layout_marginBottom="@dimen/sixteen_dp"
         android:background="@drawable/selector_continue_button_background_black_border"
         android:enabled="true"
@@ -77,7 +226,7 @@
         android:textColor="@drawable/selector_continue_button_text_color_black"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/ic_sync_contact"
+        app:layout_constraintTop_toBottomOf="@id/sync_contacts_title"
         app:layout_constraintVertical_bias="1" />
 
     <androidx.appcompat.widget.AppCompatTextView
@@ -99,29 +248,27 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_margin="@dimen/twenty_four_dp"
-        android:lineSpacingExtra="2sp"
-        app:layout_constraintTop_toBottomOf="@id/maybe_later_tv"
         android:gravity="center"
+        android:lineSpacingExtra="2sp"
         android:paddingBottom="@dimen/eight_dp"
         android:text="@string/turnip_sync_contact_terms_n_condition_text"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/maybe_later_tv"
         app:layout_constraintVertical_bias="1" />
 
     <include
         android:id="@+id/onboardingProgressBar"
-        android:layout_gravity="center"
+        layout="@layout/progress_bar_with_transprent_background"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:layout_gravity="center"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        android:visibility="gone"
-        layout="@layout/progress_bar_with_transprent_background"
-        />
-
+        app:layout_constraintTop_toTopOf="parent" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

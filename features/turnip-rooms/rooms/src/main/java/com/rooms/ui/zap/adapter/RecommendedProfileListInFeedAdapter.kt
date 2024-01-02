@@ -310,10 +310,8 @@ class RecommendedProfileListInFeedAdapter(
                     profileList[aggregateAfterIndex]
                 )
             }
-            view?.let {
-                it.ctaButton.text = "See All"
-                it.ctaButton.isSelected = true
-            }
+            view?.ctaButton?.text = "See All"
+            view?.ctaButton?.isSelected = true
         }
 
     }

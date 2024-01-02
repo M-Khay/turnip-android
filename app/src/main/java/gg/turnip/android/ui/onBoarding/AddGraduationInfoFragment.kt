@@ -1,36 +1,55 @@
 package gg.turnip.android.ui.onBoarding
 
+import android.content.Context
 import android.os.Bundle
-import androidx.fragment.app.Fragment
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
+import androidx.annotation.CheckResult
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.util.Constants.REFERRER_USER
 import com.turnipstyle.util.TextUtil
 import gg.turnip.android.R
+import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.android.databinding.FragmentAddGraduationInfoBinding
-import gg.turnip.auth.network.data.GraduationInfo
-import gg.turnip.auth.network.data.GraduationStatus
-import gg.turnip.auth.network.data.Institute
 import gg.turnip.android.network.data.onboarding.InstituteInfo
+import gg.turnip.android.network.data.onboarding.InstitutionListResponse
 import gg.turnip.android.network.data.onboarding.OnboardUserResponse
 import gg.turnip.android.ui.home.HomeActivity
-import gg.turnip.android.ui.onBoarding.bottomsheet.AllInstitutionBottomSheet
+import gg.turnip.android.ui.onBoarding.bottomsheet.AddNewInstituteBottomsheet
+import gg.turnip.android.ui.onBoarding.bottomsheet.AllInstituteListAdapter
 import gg.turnip.android.util.OnboardingUtils
+import gg.turnip.auth.network.data.GraduationInfo
+import gg.turnip.auth.network.data.Institute
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Prefs
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.LiveEvent
+import kotlinx.android.synthetic.main.fragment_add_graduation_info.*
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.*
 
 class AddGraduationInfoFragment : Fragment() {
 
     private lateinit var binding: FragmentAddGraduationInfoBinding
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
+    var adapter: AllInstituteListAdapter? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,138 +77,88 @@ class AddGraduationInfoFragment : Fragment() {
     }
 
     private fun setupView() {
-        // pre select "i m studying at"
-        binding.graduatingContainer.callOnClick()
-        enableContinueButtonIfApt()
+        binding.searchTextView.showKeyboard()
+        showEmptySearchView()
         userOnboardingViewModel.getSelectedInstituteName()?.name?.let {
-            setUniversitySelectedView(it)
-        }
-        when (userOnboardingViewModel.getSelectedGraduationStatus()) {
-            GraduationStatus.STUDYING -> {
-                binding.graduatingContainer.callOnClick()
-            }
-            GraduationStatus.GRADUATED -> {
-                binding.universityContainer.callOnClick()
-
-            }
-        }
-        if (OnboardingUtils.getHasUserOnboarded()) {
-            binding.loginFlow.visibility = View.GONE
-        }
-        if(android.os.Build.VERSION.SDK_INT> android.os.Build.VERSION_CODES.O){
-            binding.graduatingBackground.setBackgroundResource(R.drawable.i_m_graduating_background)
         }
 
-        binding.loginFlow.text = TextUtil.getUnderLinedText(
-            requireContext(),
-            R.string.existing_user_text,
-            R.string.existing_user_underline_text
-        )
-
+        rv_institution_list.layoutManager = LinearLayoutManager(requireContext())
 
     }
 
     private fun wireListener() {
-        binding.graduatingContainer.setOnClickListener {
-            binding.graduatingBackground.background = null
-            if(android.os.Build.VERSION.SDK_INT> android.os.Build.VERSION_CODES.O) {
-                binding.graduatingBackground.background =
-                    resources.getDrawable(R.drawable.i_m_graduating_background)
-            }
-            it.background =
-                resources.getDrawable(R.drawable.square_box_background_white_border_grey)
-            binding.universityContainer.background =
-                resources.getDrawable(R.drawable.square_box_background_transparent_border_grey)
-            userOnboardingViewModel.setSelectedGraduationStatus(GraduationStatus.STUDYING)
-            enableContinueButtonIfApt()
+        binding.clearSearch.setOnClickListener {
+            searchTextView.text.clear()
         }
-
-        binding.universityContainer.setOnClickListener {
-            binding.graduatingBackground.background = null
-            if(android.os.Build.VERSION.SDK_INT> android.os.Build.VERSION_CODES.O) {
-                binding.graduatingBackground.background =
-                    resources.getDrawable(R.drawable.i_graduated_background)
-            }
-            it.background =
-                resources.getDrawable(R.drawable.square_box_background_white_border_grey)
-            binding.graduatingContainer.background =
-                resources.getDrawable(R.drawable.square_box_background_transparent_border_grey)
-            userOnboardingViewModel.setSelectedGraduationStatus(GraduationStatus.GRADUATED)
-            enableContinueButtonIfApt()
-
-        }
-
-        binding.institutionSelector.setOnClickListener {
-            AllInstitutionBottomSheet(object : AllInstitutionBottomSheet.InstitutionSelectListener {
-                override fun onInstitutionSelected(institute: InstituteInfo) {
-                    userOnboardingViewModel.setSelectedInstituteName(
-                        Institute(
-                            institute._id,
-                            institute.name,
-                            null
-                        )
-                    )
-                    userOnboardingViewModel.setSelectedInstituteName(
-                        Institute(
-                            institute._id,
-                            institute.name,
-                            null
-                        )
-                    )
-                    OnboardingUtils.saveUserAddedGraduationInfo(
-                        GraduationInfo(
-                            userOnboardingViewModel.selectedInstitute!!,
-                            userOnboardingViewModel.graduationStatus!!
-                        )
-                    )
-                    setUniversitySelectedView(institute.name)
-                    enableContinueButtonIfApt()
-                }
-
-            }).show(parentFragmentManager, AllInstitutionBottomSheet.TAG)
+        binding.addSchoolContainer.setOnClickListener {
+            AddNewInstitueDialogBox()
         }
 
         binding.continueButton.setOnClickListener {
-            // If user has already onboarded call the PATCH API for existing user.
-            if (OnboardingUtils.getHasUserOnboarded()) {
-                userOnboardingViewModel.updateClubDetails(
-                    requireContext(),
-                    AuthPrefsUtil.getPrimaryClubId()
-                )
-            } else// onboard a new user
-            {
-                userOnboardingViewModel.onboardUser(requireActivity())
-            }
-
-            OnboardingUtils.saveUserAddedGraduationInfo(
-                GraduationInfo(
-                    userOnboardingViewModel.selectedInstitute!!,
-                    userOnboardingViewModel.graduationStatus!!
-                )
-            )
+            onboardUser()
         }
 
         binding.backButton.setOnClickListener {
+            resetSelectedInstitute()
+
             findNavController().popBackStack()
-        }
-        binding.loginFlow.setOnClickListener {
-            initiateLogin(true)
         }
     }
 
-    private fun setUniversitySelectedView(name: String) {
-        binding.instituteName.text = name
-        binding.institutionSelector.setBackgroundResource(R.drawable.university_selected_background)
+    private fun onboardUser() {
+        // If user has already onboarded call the PATCH API for existing user.
+        if (OnboardingUtils.getHasUserOnboarded()) {
+            userOnboardingViewModel.updateClubDetails(
+                requireContext(),
+                AuthPrefsUtil.getPrimaryClubId()
+            )
+        } else// onboard a new user
+        {
+            userOnboardingViewModel.onboardUser(requireActivity())
+        }
 
+        OnboardingUtils.saveUserAddedGraduationInfo(
+            GraduationInfo(
+                userOnboardingViewModel.selectedInstitute!!,
+                userOnboardingViewModel.graduationStatus!!
+            )
+        )
     }
 
     private fun enableContinueButtonIfApt() {
-        binding.continueButton.isEnabled =
-            userOnboardingViewModel.getSelectedGraduationStatus()?.value?.isEmpty()?.not() ?: false
-                    && userOnboardingViewModel.getSelectedInstituteName() != null
+        binding.continueButtonContainer.visibility =
+            if (userOnboardingViewModel.getSelectedGraduationStatus()?.value?.isEmpty()
+                    ?.not() == true
+                && userOnboardingViewModel.getSelectedInstituteName() != null
+            ) View.VISIBLE else View.GONE
     }
 
     private fun wireObserver() {
+
+        searchTextView.textChanges().debounce(400)
+            .onEach { searchText ->
+                if (searchText.isNullOrBlank().not()) {
+                    userOnboardingViewModel.getInstituteList(
+                        requireActivity(),
+                        searchText.toString()
+                    )
+                } else {
+                    showEmptySearchView()
+                }
+            }
+            .launchIn(lifecycleScope)
+
+        searchTextView.setOnEditorActionListener { v, actionId, event ->
+            var handled = false
+            if (actionId == EditorInfo.IME_ACTION_SEND ||
+                actionId == EditorInfo.IME_ACTION_NEXT ||
+                actionId == EditorInfo.IME_ACTION_DONE
+            ) {
+                searchTextView.hideKeyboard()
+                handled = true
+            }
+            handled
+        }
 
         userOnboardingViewModel.clubDetailsUpdateResponse.observe(viewLifecycleOwner) {
             when (it) {
@@ -207,21 +176,180 @@ class AddGraduationInfoFragment : Fragment() {
         userOnboardingViewModel.onboardUserResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<OnboardUserResponse> -> {
+                    binding.progressBar.visibility= View.GONE
+
                     AuthUtils.saveAccessToken(it.data.data.accessToken)
                     OnboardingUtils.saveUserOnboardedState(it.data.data.onboarded)
                     startActivity(HomeActivity.getIntent(requireActivity()))
                     requireActivity().finish()
                 }
                 is Loading -> {
+                    binding.progressBar.visibility= View.VISIBLE
+
                 }
                 is Failed -> {
                 }
             }
         }
 
+        userOnboardingViewModel.instituteListResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<LiveEvent<InstitutionListResponse>> -> {
+                    binding.progressBar.visibility= View.GONE
+
+                    val instituteList = it.data.getContentIfNotHandled()?.institute?.toMutableList()
+                    instituteList?.let {
+                        hidEmptySearchView()
+                        OnboardingUtils.getUserAddedGraduationInfo()?.institute?.let { institue ->
+                            if (institue.instituteId.isNullOrEmpty())
+                                instituteList.add(
+                                    0,
+                                    InstituteInfo(
+                                        institue.instituteId,
+                                        institue.name,
+                                        null,
+                                        "1",
+                                        null,
+                                        null
+                                    )
+                                )
+                        }
+                        adapter = AllInstituteListAdapter(
+                            requireContext(),
+                            instituteList,
+                            OnboardingUtils.getUserAddedGraduationInfo()?.institute,
+                            object : AllInstituteListAdapter.OnItemClickListener<InstituteInfo> {
+                                override fun onItemClick(
+                                    view: View?,
+                                    position: Int,
+                                    data: InstituteInfo
+                                ) {
+                                    onInstituteSelected(data)
+                                }
+                            })
+                        rv_institution_list.adapter = adapter
+                    }
+
+                }
+                is Loading -> {
+                    binding.progressBar.visibility= View.VISIBLE
+                }
+
+                is Failed -> {
+
+                }
+
+            }
+        }
+
     }
+
+    val newInstituteAddedListener = object : AddNewInstituteBottomsheet.NewInstituteAddedListener {
+        override fun onNewInstituteAdded(institute: InstituteInfo) {
+            onInstituteSelected(institute)
+            onboardUser()
+        }
+
+    }
+
+
+    fun onInstituteSelected(institute: InstituteInfo) {
+        userOnboardingViewModel.setSelectedInstituteName(
+            Institute(
+                institute._id,
+                institute.name,
+                null
+            )
+        )
+        OnboardingUtils.saveUserAddedGraduationInfo(
+            GraduationInfo(
+                userOnboardingViewModel.selectedInstitute,
+                userOnboardingViewModel.graduationStatus
+            )
+        )
+        adapter?.updateSelectedInstitute(institute)
+        enableContinueButtonIfApt()
+    }
+
+    fun resetSelectedInstitute(){
+        userOnboardingViewModel.setSelectedInstituteName(null)
+        adapter?.updateSelectedInstitute(null)
+        OnboardingUtils.clearUserAddedGraduationInfo()
+        enableContinueButtonIfApt()
+    }
+
+
+    private fun showEmptySearchView() {
+        empty_college_search_result_iv.visibility = View.VISIBLE
+        rv_institution_list.visibility = View.GONE
+        continue_button_container.visibility = View.GONE
+        addSchoolContainer.visibility = View.GONE
+        searchResultHeader.visibility = View.GONE
+        clearSearch.visibility = View.GONE
+    }
+
+    private fun hidEmptySearchView() {
+        enableContinueButtonIfApt()
+        addSchoolContainer.visibility = View.VISIBLE
+        searchResultHeader.visibility = View.VISIBLE
+        rv_institution_list.visibility = View.VISIBLE
+        clearSearch.visibility = View.VISIBLE
+        empty_college_search_result_iv.visibility = View.GONE
+    }
+
     private fun initiateLogin(isLoggingIn: Boolean) {
         gg.turnip.android.ui.bottomsheet.SignInDialogFragment(requireActivity()).showDialog(false)
+    }
+
+    @ExperimentalCoroutinesApi
+    @CheckResult
+    fun EditText.textChanges(): Flow<CharSequence?> {
+        return callbackFlow<CharSequence?> {
+            val listener = object : TextWatcher {
+                override fun afterTextChanged(s: Editable?) = Unit
+                override fun beforeTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    count: Int,
+                    after: Int
+                ) = Unit
+
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                    resetSelectedInstitute()
+                    trySend(s)
+                }
+            }
+            addTextChangedListener(listener)
+            awaitClose { removeTextChangedListener(listener) }
+        }.onStart { }
+    }
+
+    private fun EditText.hideKeyboard(
+    ) {
+        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(
+            context,
+            Constants.Analytics.REPLY_TO_CHAT
+        )
+        val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as
+                InputMethodManager
+        imm.hideSoftInputFromWindow(this.windowToken, 0)
+    }
+
+    fun AddNewInstitueDialogBox() {
+        fragmentManager?.let {
+            AddNewInstituteBottomsheet(
+                searchTextView.text.toString(),
+                newInstituteAddedListener
+            ).show(
+                it, AddNewInstituteBottomsheet::class.simpleName
+            )
+        }
+    }
+
+    fun View.showKeyboard() {
+        this.requestFocus()
+        val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        imm.showSoftInput(this, InputMethodManager.SHOW_IMPLICIT)
     }
 
 

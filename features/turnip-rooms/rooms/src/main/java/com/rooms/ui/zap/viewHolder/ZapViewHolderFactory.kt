@@ -9,7 +9,9 @@ import com.rooms.network.data.zap.ExploreWidgetObject
 import com.rooms.network.data.zap.LoadingMoreZapFeedObject
 import com.rooms.network.data.zap.WidgetType
 import com.rooms.network.data.zap.ZapFeedChainItem
+import com.rooms.network.data.zap.ZapHeaderDetails
 import com.rooms.ui.zap.adapter.ZapType
+import com.rooms.ui.zap.widgets.HeaderZapView
 
 object ZapViewHolderFactory {
     fun createViewHolder(
@@ -62,6 +64,8 @@ object ZapViewHolderFactory {
                 ZapType.FRIENDS_FEED_FOOTER
             } else if (zap.zaps != null) {
                 return if (zap.zaps.size > 1)ZapType.ZAPBACK else ZapType.ORIGINAL
+            } else if (zap.metaData is ZapHeaderDetails){
+                return ZapType.HEADER
             } else {
                 return (ZapType.from(zap.type))
             }

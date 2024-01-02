@@ -927,6 +927,15 @@
         <item name="android:lineHeight">@dimen/twenty_dp</item>
     </style>
 
+    <style name="RubikBold16spPrimaryDark" parent="@android:style/TextAppearance">
+        <item name="android:textColor">@color/colorPrimaryDark</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/sixteen_sp</item>
+        <item name="android:fontFamily">@font/rubik_bold</item>
+        <item name="android:lineHeight">@dimen/twenty_dp</item>
+    </style>
+
     <style name="RubikSemiBold16spMonoPurple" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnip_mono_darkest</item>
         <item name="android:layout_height">wrap_content</item>

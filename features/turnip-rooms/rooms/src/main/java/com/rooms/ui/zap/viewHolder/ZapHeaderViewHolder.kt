@@ -69,8 +69,6 @@ class ZapHeaderViewHolder (viewDataBinding: ViewDataBinding) :
         return binding.root
     }
 
-
-
     override fun pauseVideo() {
     }
 

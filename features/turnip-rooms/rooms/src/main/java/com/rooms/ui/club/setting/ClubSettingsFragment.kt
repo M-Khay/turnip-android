@@ -66,7 +66,7 @@ import java.io.File
 
 class ClubSettingsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.CreateNewRoomListener {
 
-    private val viewModel: ClubDetailsViewModel by viewModels(ownerProducer = { requireActivity() })
+    private val viewModel: ClubDetailsViewModel by viewModels()
     private val clubSettingViewModel: ClubSettingsViewModel by viewModels()
     val homeZapSharedViewModel: HomeZapSharedViewModel by activityViewModels()
     private var clubDetails: ClubDetails? = null

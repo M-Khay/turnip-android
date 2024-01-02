@@ -250,7 +250,8 @@ open class AllZapListFragment : BaseZapFragment() {
             ZapType.EXPLORE_REDIRECT.type,
             currentPosition,
             getFeedType().feedType,
-            time
+            time,
+            "explore_widget"
         )
     }
 
@@ -440,7 +441,7 @@ open class AllZapListFragment : BaseZapFragment() {
                     it.data.getContentIfNotHandled()?.let {
                         isLoadingMoreZaps = false
                         val list = mutableListOf<ZapFeedChainItem>()
-                        if (it.data.zapChains.isEmpty().not()) {
+                        if ( it.data.zapChains.isNullOrEmpty().not()) {
                             it.data.zapChains.forEach { item ->
                                 list.add(item)
                             }

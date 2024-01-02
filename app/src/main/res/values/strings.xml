@@ -30,7 +30,7 @@
     <string name="facebook_client_token">4e7dabb4811ccbbb6e6e7c7b0f1559c4</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="phone_number_signup_title">Can we have your number?</string>
-    <string name="phone_sync_title">Connect with friends</string>
+    <string name="phone_sync_title">Connect with your friends</string>
     <string name="phone_sync_failed_title">Sync Contacts Failed!</string>
     <string name="phone_sync_failed_sub_title">We can’t create a feed or recommend friends without your contact list :/</string>
     <string name="phone_number_login_title">Verify Your Phone Number</string>
@@ -38,7 +38,8 @@
     <string name="phone_number_signup_heading">Let’s get started</string>
     <string name="hey_text">Hey,</string>
     <string name="enteR_user_name_heading">It seems like you’re new here</string>
-    <string name="enter_graduation_info_heading">Tell us more about yourself</string>
+    <string name="enter_graduation_info_heading">Add your School/College</string>
+    <string name="enter_graduation_info_sub_heading">Connect with your classmates on Turnip </string>
     <string name="studying_at_text">I am studying at</string>
     <string name="gruadted_from_text">I graduated from</string>
     <string name="select_from_list">Select from list</string>

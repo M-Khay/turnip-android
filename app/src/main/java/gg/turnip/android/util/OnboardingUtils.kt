@@ -1,22 +1,17 @@
 package gg.turnip.android.util
 
-import android.app.Activity
-import android.os.Build
 import androidx.fragment.app.FragmentManager
 import com.google.gson.Gson
 import gg.turnip.auth.network.data.GraduationInfo
-import gg.turnip.android.ui.onBoarding.SyncContactListFragment
+import gg.turnip.android.ui.onBoarding.contact_sync.SyncContactListFragment
 import gg.turnip.android.ui.onBoarding.dialogbox.MandatorySyncContactsFragment
 import gg.turnip.android.ui.onBoarding.followrecommendation.AddBirthdayFragment
 import gg.turnip.android.util.OnboardingUtils.OnboardingStage.ADD_PROFILE_PICTURE
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Constants
 import gg.turnip.auth.util.Constants.HAS_SHOWN_CONTACT_SYNC_PAGE
-import gg.turnip.auth.util.Constants.HAS_SHOWN_PN_PERMISSION_PAGE
 import gg.turnip.auth.util.Prefs
 import gg.turnip.auth.util.UserUtil
-import gg.turnip.streamer.utils.PermissionHelper
-import java.security.Permission
 import java.util.Date
 
 object OnboardingUtils {
@@ -99,6 +94,11 @@ object OnboardingUtils {
         val json = gson.toJson(graduationInfo)
         Prefs.putString(Constants.ADDED_GRADUATION_INFO, json)
     }
+
+    fun clearUserAddedGraduationInfo() {
+        Prefs.edit().remove(Constants.ADDED_GRADUATION_INFO).apply()
+    }
+
 
     fun getUserAddedGraduationInfoOnlyOnce(): GraduationInfo? {
         if (hasRetrievedGraduationInfo.not()) {

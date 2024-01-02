@@ -363,6 +363,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         if (canInvitePeople) {
             ivInviteContact.visibility = View.VISIBLE
         }
+        ivInviteContact.visibility = View.VISIBLE
+
+
+
 //        manageLoginFlowOnZapsFeed()
     }
 
@@ -559,8 +563,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         }
     }
 
-
-
     private fun onShowNewZapsClicked() {
         allZapListViewMode.newZapsInfo.postValue(null)
         allZapListViewMode.getFreshZapList(ZapFeedType.HOME)
@@ -632,7 +634,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     ) {
         val duration = System.currentTimeMillis() - timestamp
         val feed = getFeedType().feedType
-        ZapEventTrackerHelper(context).trackViewWidget("banner",yPosition,feed,duration)
+        ZapEventTrackerHelper(context).trackViewWidget("banner",yPosition,feed,duration, widgetName = zapFeedChainItem.name)
     }
 
     private fun logZapViewEvent(
@@ -672,7 +674,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             ZapType.EXPLORE_REDIRECT.type,
             currentPosition,
             getFeedType().feedType,
-            time
+            time,
+            "explore_widget"
         )
     }
 
@@ -684,7 +687,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             ZapType.USER_INTEREST_WIDGET.type,
             currentPosition,
             getFeedType().feedType,
-            time
+            time,
+            "interest_widget"
         )
     }
 

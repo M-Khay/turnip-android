@@ -118,7 +118,7 @@ class ZapEventTrackerHelper(context: Context?) {
         AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
-    fun trackViewWidget(widgetType: String, feedRank: Int, pageType: String,time: Long?) {
+    fun trackViewWidget(widgetType: String, feedRank: Int, pageType: String,time: Long?, widgetName: String?) {
         val eventName = Analytics.TRACK_VIEW_WIDGET
         val currentClickCount = Prefs.getInt(USER_INTEREST_WIDGET_CLICK_COUNT, 0)
         val currentImpressionCount = Prefs.getInt(USER_INTEREST_WIDGET_IMPRESSION_COUNT, 0)
@@ -128,6 +128,7 @@ class ZapEventTrackerHelper(context: Context?) {
         addPropertyValues("widget_feed_rank", (feedRank + 1).toString())
         addPropertyValues("impression_count", currentImpressionCount.toString())
         addPropertyValues("click_count", currentClickCount.toString())
+        addPropertyValues("widget_name", widgetName.toString())
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
@@ -764,10 +765,12 @@ class ZapEventTrackerHelper(context: Context?) {
         feedType: String,
         feedPosition: Int,
         widgetPosition: Int,
-        totalWidgetCards : Int
+        totalWidgetCards : Int,
+        widgetName : String
     ) {
         addPropertyValues("widget_position", widgetPosition.toString())
         addPropertyValues("total_widget_cards", totalWidgetCards.toString())
+        addPropertyValues("widget_name", widgetName)
         trackClickWidget(widgetType,feedPosition,feedType,false)
     }
 

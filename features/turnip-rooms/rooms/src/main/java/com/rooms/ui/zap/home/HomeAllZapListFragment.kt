@@ -50,6 +50,7 @@ import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.*
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
+import com.rooms.ui.zap.viewHolder.BannersViewHolder
 import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
 import com.rooms.util.Analytics
 import com.rooms.util.Analytics.CLICK_CROSS_BUTTON
@@ -531,7 +532,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                         1
                     }
 
-                    adapter?.getZapInFocus(firstVisibleItemPosition, viewHolder)?.let {
+                    adapter?.getZapInFocus(firstVisibleItemPosition,viewHolder)?.let {
                         onZapInFocusUpdated(
                             it,
                             0,
@@ -540,12 +541,25 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                             "",
                             it.chainId
                         )
-                        //}
+                        return
+                    }
+                    val widgetInFocus = adapter?.getWidgetInFocus(firstVisibleItemPosition)
+                    widgetInFocus?.let {
+                        onZapInFocusUpdated(
+                            it,
+                            0,
+                            firstVisibleItemPosition,
+                            1,"",
+                            widgetInFocus._id,
+                            (viewHolder as? BannersViewHolder)?.getLastVisibleIndex()
+                        )
                     }
                 }
             })
         }
     }
+
+
 
     private fun onShowNewZapsClicked() {
         allZapListViewMode.newZapsInfo.postValue(null)
@@ -556,12 +570,13 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     var zapInFocus: ZapStateData? = null
 
     private fun onZapInFocusUpdated(
-        zap: ZapDetails,
+        zap: BaseFeedObject,
         xPosition: Int,
         yPosition: Int,
         chainLength: Int,
         swipeFromZapId: String,
-        chainId: String
+        chainId: String,
+        scrolledTill : Int? = null
     ) {
         if (zap._id != zapInFocus?.zap?._id) {
             zapInFocus?.let {
@@ -574,17 +589,25 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                         storeUserInterestWidgetViewCount()
                     }
                     is ZapDetails -> {
-                        logZapViewEvent(
-                            it.zap,
-                            it.timestamp,
-                            it.yPosition,
-                            it.xPosition,
-                            it.chainLength,
-                            it.swipeFromZapId,
-                            it.chainId
-                        )
+                        if (it.zap.type == "widget") {
+                            Log.d(TAG, "onZapInFocusUpdated: ${it.zap.type}")
+                        } else {
+                            logZapViewEvent(
+                                it.zap,
+                                it.timestamp,
+                                it.yPosition,
+                                it.xPosition,
+                                it.chainLength,
+                                it.swipeFromZapId,
+                                it.chainId
+                            )
+                        }
                     }
                     else -> {
+                        if (it.zap is ZapFeedChainItem && it.zap.cards.isNotEmpty()) {
+                            logWidgetViewEvent(it.zap, it.timestamp,it.yPosition)
+                        }
+                        Log.d(TAG, "onZapInFocusUpdated: ${it.zap}")
                     }
                 }
             }
@@ -600,6 +623,16 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 adapter?.removeDuplicateForId(zap._id, yPosition)
             }
         }
+    }
+
+    private fun logWidgetViewEvent(
+        zapFeedChainItem: ZapFeedChainItem,
+        timestamp: Long,
+        yPosition: Int,
+    ) {
+        val duration = System.currentTimeMillis() - timestamp
+        val feed = getFeedType().feedType
+        ZapEventTrackerHelper(context).trackViewWidget("banner",yPosition,feed,duration)
     }
 
     private fun logZapViewEvent(

@@ -759,4 +759,16 @@ class ZapEventTrackerHelper(context: Context?) {
         }
     }
 
+    fun trackZapFeedWidgetClick(
+        widgetType: String,
+        feedType: String,
+        feedPosition: Int,
+        widgetPosition: Int,
+        totalWidgetCards : Int
+    ) {
+        addPropertyValues("widget_position", widgetPosition.toString())
+        addPropertyValues("total_widget_cards", totalWidgetCards.toString())
+        trackClickWidget(widgetType,feedPosition,feedType,false)
+    }
+
 }

@@ -822,7 +822,14 @@ class ZapListAdapter(
                 null
             }
         }
+    }
 
+    fun getWidgetInFocus(itemPosition: Int): BaseFeedObject? {
+        val zap = zapList.elementAt(itemPosition)
+        if (zap.type == "widget") {
+                return zap
+        }
+        return null
     }
 
     fun removeDuplicateForId(id: String, yPosition: Int) {
@@ -961,7 +968,13 @@ interface OnZapCTAActionClickListener {
 
     fun openDeeplink(data: ZapDetails, pageType: String)
 
-    fun openOpenStaticLinks(deeplink : String)
+    fun openOpenStaticLinks(
+        data: BannerCard,
+        feedType: String,
+        feedPosition: Int,
+        widgetPosition: Int,
+        size: Int
+    )
 }
 
 enum class VIEW_UPDATE_TPYE {

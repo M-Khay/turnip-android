@@ -5,7 +5,6 @@ import android.view.ViewGroup
 import androidx.databinding.DataBindingUtil
 import com.example.rooms_ui.R
 import com.rooms.database.zapReaction.ZapReactionItem
-import com.rooms.network.data.zap.BaseFeedObject
 import com.rooms.network.data.zap.ExploreWidgetObject
 import com.rooms.network.data.zap.LoadingMoreZapFeedObject
 import com.rooms.network.data.zap.WidgetType
@@ -32,9 +31,12 @@ object ZapViewHolderFactory {
                 ZapType.FRIENDS_FEED_FOOTER -> FriendsFeedFooterViewHolder(DataBindingUtil.inflate(inflater, R.layout.friends_feed_footer_list_item,parent,false))
                 ZapType.EXPLORE_FEED_HEADER -> UserInterestWidgetViewHolder(DataBindingUtil.inflate(inflater, R.layout.user_interest_widget_list_item_view,parent,false))
                 ZapType.LOADING_MORE_ZAPS -> LoadingMoreZapsViewHolder(DataBindingUtil.inflate(inflater, R.layout.loading_more_zaps_list_view_item,parent,false))
-                ZapType.BANNER -> BannersViewHolder(DataBindingUtil.inflate(inflater, R.layout.feed_banners_list_item,parent,false))
+                ZapType.BANNER -> BannersViewHolder(DataBindingUtil.inflate(inflater, R.layout.feed_banners_list_item,parent,false),feedType)
 
-                else -> BannersViewHolder(DataBindingUtil.inflate(inflater, R.layout.feed_banners_list_item,parent,false))
+                else -> BannersViewHolder(
+                    DataBindingUtil.inflate(inflater, R.layout.feed_banners_list_item,parent,false),
+                    feedType
+                )
             }
         return holderOriginal
     }

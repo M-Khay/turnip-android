@@ -24,6 +24,7 @@ import com.example.turnip_media_creator.view.AssetUtil.getAllOverlaysDownloaded
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity.Companion.META_INFO
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
+import com.rooms.network.data.zap.BannerCard
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.reaction.CustomZapReactionsResponse
 import com.rooms.ui.BaseNavFragment
@@ -330,8 +331,15 @@ open class BaseZapFragment : BaseNavFragment() {
             logZapCtaClick(data,pageType)
         }
 
-        override fun openOpenStaticLinks(deeplink: String) {
-            openAnyDeepLink(deeplink)
+        override fun openOpenStaticLinks(
+            data: BannerCard,
+            feedType: String,
+            feedPosition: Int,
+            widgetPosition: Int,
+            size: Int
+        ) {
+            ZapEventTrackerHelper(requireContext()).trackZapFeedWidgetClick("banner",feedType,feedPosition,widgetPosition,size)
+            openAnyDeepLink(data.deepLink)
         }
 
     }

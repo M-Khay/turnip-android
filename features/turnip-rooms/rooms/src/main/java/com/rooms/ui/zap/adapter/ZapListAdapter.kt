@@ -676,20 +676,14 @@ class ZapListAdapter(
 
     fun updateReactionOnZap(zap: ZapDetails) {
         zapList.forEachIndexed { index, item ->
-            if (item.zaps.isNullOrEmpty()) { return }
-                if (item.zaps.size > 1) {
-                    item.zaps.forEachIndexed { innerIndex, innerItem ->
-                        if (innerItem._id == zap._id) {
-                            innerItem.reactions = zap.reactions
-                            notifyItemChanged(index, VIEW_UPDATE_TPYE.REACTIONS_ON_ZAP_BACK)
-                        }
-                    }
-                } else {
-                    if (item.zaps[0]._id == zap._id) {
-                        item.zaps.get(0).reactions = zap.reactions
-                        notifyItemChanged(index, VIEW_UPDATE_TPYE.REACTIONS_ON_ORIGINAL_ZAP)
+            if ((item.zaps?.size ?: 0) > 0) {
+                item.zaps!!.forEachIndexed { innerIndex, innerItem ->
+                    if (innerItem._id == zap._id) {
+                        innerItem.reactions = zap.reactions
+                        notifyItemChanged(index, VIEW_UPDATE_TPYE.REACTIONS_ON_ZAP_BACK)
                     }
                 }
+            }
         }
     }
 

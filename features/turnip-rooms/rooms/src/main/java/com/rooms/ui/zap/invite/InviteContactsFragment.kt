@@ -132,7 +132,7 @@ class InviteContactsFragment : BaseNavFragment() {
                     invite_footer.visibility = View.GONE
                     searchResultHeader.visibility = View.VISIBLE
                     clearSearch.visibility = View.VISIBLE
-                    inviteAll?.visibility = View.GONE
+                    //inviteAll?.visibility = View.GONE
 
                     val inviteContacts = inviteContactsViewModel.receivedInviteContactList
                     val searchedInviteContacts: MutableList<InviteContactList> =
@@ -203,7 +203,7 @@ class InviteContactsFragment : BaseNavFragment() {
         empty_results_view?.visibility = View.GONE
         searchResultHeader.visibility = View.GONE
         clearSearch.visibility = View.GONE
-        inviteAll?.visibility = View.VISIBLE
+        //inviteAll?.visibility = View.VISIBLE
         seperator.visibility = View.VISIBLE
         invite_footer.visibility = View.VISIBLE
         searchTextView.text.clear()

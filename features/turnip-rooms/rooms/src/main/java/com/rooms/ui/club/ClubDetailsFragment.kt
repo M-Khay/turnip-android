@@ -687,7 +687,6 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 .into(clubImage as ImageView)
             clubName.text = it.name
             clubHandle.text = "@${it.username}"
-            val clubInfo = AuthPrefsUtil.getPrimaryClubInfo()
             val birthdate = DateTimeUtil.getDateAndMonth(it?.birthDate)
 
             it.following?.let { following ->

@@ -110,7 +110,7 @@ object UserUtil {
     }
 
     fun setCanInvitePeople(value: Boolean,clubId: String ) {
-        Log.d("canInvitePeople", "${value.toString()} clubId: $clubId")
+        Log.d("canInvitePeople", "$value clubId: $clubId")
         Prefs.putBoolean(Constants.CAN_INVITE_PEOPLE + clubId, value)
     }
 

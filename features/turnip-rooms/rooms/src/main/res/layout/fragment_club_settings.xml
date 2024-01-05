@@ -105,6 +105,7 @@
             android:inputType="textMultiLine"
             android:maxLines="3"
             android:paddingStart="@dimen/twelve_dp"
+            android:maxEms="125"
             android:paddingTop="@dimen/eight_dp"
             android:paddingEnd="@dimen/twelve_dp"
             android:paddingBottom="@dimen/eight_dp"

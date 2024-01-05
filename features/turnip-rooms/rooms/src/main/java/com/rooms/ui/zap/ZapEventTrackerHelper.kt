@@ -1,7 +1,6 @@
 package com.rooms.ui.zap
 
 import android.content.Context
-import com.google.gson.Gson
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.rooms.network.data.roomdetails.RoomInfo
@@ -151,7 +150,6 @@ class ZapEventTrackerHelper(context: Context?) {
         addPropertyValues("click_count", currentClickCount.toString())
         clickShowAll?.let {
             addPropertyValues("click_show_all", clickShowAll.toString())
-
         }
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
@@ -772,6 +770,21 @@ class ZapEventTrackerHelper(context: Context?) {
         addPropertyValues("total_widget_cards", totalWidgetCards.toString())
         addPropertyValues("widget_name", widgetName)
         trackClickWidget(widgetType,feedPosition,feedType,false)
+    }
+
+    fun trackBannerViewWidget(
+        yPosition: Int,
+        feed: String,
+        duration: Long,
+        widgetName: String?,
+        maxScroll: Int?,
+        size: Int
+    ) {
+        maxScroll?.let {
+            addPropertyValues("max_widget_scroll_position", it.toString())
+        }
+        addPropertyValues("total_widget_cards", size.toString())
+        trackViewWidget("banner",yPosition,feed,duration,widgetName)
     }
 
 }

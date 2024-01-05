@@ -47,17 +47,20 @@ import okhttp3.ResponseBody
 
 open class AllZapListFragment : BaseZapFragment() {
 
-    val allZapListViewMode: AllZapListFragmentViewModel by viewModels({ requireParentFragment() })
+    val allZapListViewMode: AllZapListFragmentViewModel by viewModels({ requireActivity() })
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
 
     private val clubDetailsViewModel: ClubDetailsViewModel by viewModels(ownerProducer = { requireActivity() })
 
     private var rvZapLayoutManager: PreCachingLayoutManager? = null
 
-
     private var clubDetails: ClubDetails? = null
     var zapListAdapter: ZapListAdapter? = null
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        allZapListViewMode._allZapList.postValue(null)
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -215,7 +218,7 @@ open class AllZapListFragment : BaseZapFragment() {
                     }
                 }
             }
-            zapInFocus = ZapStateData(zap as ZapDetails, xPosition, yPosition, chainLength, swipeFromZapId = swipeFromZapId, chainId = chainId)
+            zapInFocus = ZapStateData(zap as ZapDetails, xPosition, yPosition, chainLength, swipeFromZapId = swipeFromZapId, chainId = chainId, maxScroll = null)
         }
     }
 
@@ -518,13 +521,15 @@ open class AllZapListFragment : BaseZapFragment() {
                     if (clubDetails?.myFollowState == FollowState.FOLLOWING.state || clubDetails?.private == false) {
                         allZapListViewMode.getAllZapList(
                             clubDetails?._id ?: "",
-                            allZapListViewMode.getLastFetchedZapToken()
+                            null
                         )
+                        rvZaps.visibility = View.VISIBLE
                     } else {
                         icon_image.setImageResource(R.drawable.knocking_door)
                         text_title.text = getString(R.string.this_is_private_profile)
                         text_desc.text = getString(R.string.follow_to_see_zapping)
                         empty_zaps.visibility = View.VISIBLE
+                        rvZaps.visibility = View.GONE
                     }
                     setupUI()
                     stopLoadingEffectWithShimmer()

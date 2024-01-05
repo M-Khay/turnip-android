@@ -12,4 +12,5 @@ data class ZapStateData(val zap: BaseFeedObject,
                         val chainLength: Int,
                         val timestamp: Long = System.currentTimeMillis(),
                         val swipeFromZapId: String,
-                        val chainId: String)
+                        val chainId: String,
+                        val maxScroll : Int?)

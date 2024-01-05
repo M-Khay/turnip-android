@@ -51,9 +51,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
     val callback: OnBackPressedCallback =
         object : OnBackPressedCallback(true /* enabled by default */) {
             override fun handleOnBackPressed() {
-                (requireActivity() as TurnipActivity).switchBottomNaviationTab(
-                    0
-                )
+                (requireActivity() as TurnipActivity).switchToPreviousTab()
             }
         }
 

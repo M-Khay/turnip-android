@@ -507,7 +507,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                     }
                 }
             }
-            zapInFocus = ZapStateData(zap,xPosition,yPosition,chainLength, swipeFromZapId = swipeFromZapId, chainId = chainId)
+            zapInFocus = ZapStateData(zap,xPosition,yPosition,chainLength, swipeFromZapId = swipeFromZapId, chainId = chainId, maxScroll = null)
             if (rvZaps.isComputingLayout.not()) {
                 adapter?.removeDuplicateForId(zap._id, yPosition)
             }

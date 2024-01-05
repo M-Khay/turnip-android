@@ -61,7 +61,6 @@ import com.rooms.util.RoomRemoteConfigHelper
 import com.rooms.util.ZAP_SEEN_THRESHOLD
 import com.rooms.util.enforceSingleScrollDirection
 import com.turnipstyle.UiUtil
-import com.turnipstyle.util.RandomUtils
 import com.turnipstyle.util.RandomUtils.clickWithDebounce
 import com.turnipstyle.util.RandomUtils.isInternetAvailable
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -363,10 +362,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         if (canInvitePeople) {
             ivInviteContact.visibility = View.VISIBLE
         }
-        ivInviteContact.visibility = View.VISIBLE
-
-
-
 //        manageLoginFlowOnZapsFeed()
     }
 
@@ -578,7 +573,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         chainLength: Int,
         swipeFromZapId: String,
         chainId: String,
-        scrolledTill : Int? = null
+        maxScroll : Int? = null
     ) {
         if (zap._id != zapInFocus?.zap?._id) {
             zapInFocus?.let {
@@ -607,7 +602,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     }
                     else -> {
                         if (it.zap is ZapFeedChainItem && it.zap.cards.isNotEmpty()) {
-                            logWidgetViewEvent(it.zap, it.timestamp,it.yPosition)
+                            logWidgetViewEvent(it.zap, it.timestamp,it.yPosition, it.maxScroll)
                         }
                         Log.d(TAG, "onZapInFocusUpdated: ${it.zap}")
                     }
@@ -619,7 +614,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 yPosition,
                 chainLength,
                 swipeFromZapId = swipeFromZapId,
-                chainId = chainId
+                chainId = chainId,
+                maxScroll = maxScroll
             )
             if (rvZaps.isComputingLayout.not()) {
                 adapter?.removeDuplicateForId(zap._id, yPosition)
@@ -631,10 +627,11 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         zapFeedChainItem: ZapFeedChainItem,
         timestamp: Long,
         yPosition: Int,
+        maxScroll: Int?,
     ) {
         val duration = System.currentTimeMillis() - timestamp
         val feed = getFeedType().feedType
-        ZapEventTrackerHelper(context).trackViewWidget("banner",yPosition,feed,duration, widgetName = zapFeedChainItem.name)
+        ZapEventTrackerHelper(context).trackBannerViewWidget(yPosition,feed,duration, widgetName = zapFeedChainItem.name,maxScroll,zapFeedChainItem.cards.size)
     }
 
     private fun logZapViewEvent(

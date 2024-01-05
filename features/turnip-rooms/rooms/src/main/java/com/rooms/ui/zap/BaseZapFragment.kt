@@ -348,8 +348,8 @@ open class BaseZapFragment : BaseNavFragment() {
     fun openAnyDeepLink(deeplink: String) {
         if (deeplink == AppDeepLinks.OPEN_CREATE_ZAP.basePath) {
             launchZapMediaCreator(
-                AuthPrefsUtil.getPrimaryClubName(),
-                AuthPrefsUtil.getPrimaryClubIcon(),
+                null,
+                null,
                 null,
                 null,
                 null,

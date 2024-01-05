@@ -111,6 +111,8 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     private var fragmentsAdapter: HomeActivityAdapter? = null
     private var hasAppRestartedAtleastOnce: Boolean = false
 
+    var previousTab : Int = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Log.d("Mukesh", "onCreate: HomeActivity")
@@ -134,6 +136,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         bottomNavigationMenu.setOnNavigationItemSelectedListener {
             when (it.itemId) {
                 R.id.navigation_zap -> {
+                    previousTab = it.itemId
                     if (viewPager.currentItem == 0) {
                         fragmentsAdapter?.refreshPageOnSameTabClick(HomeActivityAdapter.TabName.ZAP_FRIEND_FEED)
                     }
@@ -141,6 +144,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                     return@setOnNavigationItemSelectedListener true
                 }
                 R.id.explore_zap -> {
+                    previousTab = it.itemId
                     if (viewPager.currentItem == 1) {
                         fragmentsAdapter?.refreshPageOnSameTabClick(HomeActivityAdapter.TabName.ZAP_EXPLORE_FEED)
                     }
@@ -230,6 +234,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
             bottomNavigationMenu.background =
                 resources.getDrawable(R.drawable.background_bottomnav_menu_logedout_state)
         }
+
     }
 
     private fun setupViewPager() {
@@ -356,6 +361,10 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
     override fun switchBottomNaviationTab(tabNumber: Int) {
         viewPager.setCurrentItem(tabNumber, false)
+    }
+
+    override fun switchToPreviousTab() {
+        bottomNavigationMenu.selectedItemId = previousTab
     }
 
     private fun wireObserver() {

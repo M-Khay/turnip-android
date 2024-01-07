@@ -1,24 +1,42 @@
 package com.example.turnip_media_creator.view.fragment
 
+import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.ImageDecoder
+import android.graphics.Rect
 import android.graphics.drawable.ColorDrawable
+import android.media.ExifInterface
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.MediaStore
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import androidx.annotation.RequiresApi
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.esafirm.imagepicker.features.ImagePickerConfig
+import com.esafirm.imagepicker.features.ImagePickerLauncher
+import com.esafirm.imagepicker.features.ImagePickerMode
+import com.esafirm.imagepicker.features.ReturnMode
+import com.esafirm.imagepicker.features.registerImagePicker
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.FaceItem
 import com.example.turnip_media_creator.databinding.FragmentAddPickFriendBinding
 import com.example.turnip_media_creator.network.data.ContactList
 import com.example.turnip_media_creator.network.data.ContactListResponseBody
 import com.example.turnip_media_creator.network.data.SelectFriendContactList
+import com.example.turnip_media_creator.view.activity.AICoverCreatorActivity
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.face.FaceDetection
+import com.google.mlkit.vision.face.FaceDetectorOptions
 import com.turnipstyle.util.TextUtil.textChanges
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -27,14 +45,15 @@ import gg.turnip.streamer.utils.LiveEvent
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import java.io.IOException
 
 
-class AddOrPickFriendFragment(item: FaceItem) : DialogFragment() {
+class AddOrPickFriendFragment(val item: FaceItem) : DialogFragment() {
 
     private val selectContactsViewModel: AddPickFriendViewModel by viewModels()
     private lateinit var mBinding : FragmentAddPickFriendBinding
     private var selectContactListAdapter: SelectFriendAdapter? = null
-
+    private var imagePickerLauncher: ImagePickerLauncher? = null
 
 
     override fun onCreateView(
@@ -52,10 +71,127 @@ class AddOrPickFriendFragment(item: FaceItem) : DialogFragment() {
         dialog?.window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
 
+        initImagePicker()
         selectContactsViewModel.getSelectContactList(requireContext())
         wireListener()
         wireObserver()
     }
+
+    private fun initImagePicker() {
+        imagePickerLauncher = registerImagePicker {
+            if (it.isNotEmpty()) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    onCameraImageSelected(
+                        it[0].uri
+                    )
+                }
+            }
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.N)
+    private fun onCameraImageSelected(uri: Uri) {
+        Log.d(TAG, "onCameraImageSelected: $uri")
+        val bitmap = getBitmapFromUri(uri)
+
+
+        val inputStream = requireActivity().contentResolver.openInputStream(uri)
+        val exif = ExifInterface(inputStream!!)
+        val rotation = exif.getAttributeInt(
+            ExifInterface.TAG_ORIENTATION,
+            ExifInterface.ORIENTATION_NORMAL
+        )
+        val rotationInDegrees: Int = exifToDegrees(rotation)
+        inputStream.close()
+        Log.d(TAG, "onActivityResult: rotation: $rotation")
+
+        if (bitmap != null) selectedImageAnalyser(bitmap, rotationInDegrees)
+    }
+
+    private fun exifToDegrees(exifOrientation: Int): Int {
+        return when (exifOrientation) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> {
+                90
+            }
+            ExifInterface.ORIENTATION_ROTATE_180 -> {
+                180
+            }
+            ExifInterface.ORIENTATION_ROTATE_270 -> {
+                270
+            }
+            else -> 0
+        }
+    }
+
+
+    private fun getBitmapFromUri(uri: Uri): Bitmap? {
+        var bitmap: Bitmap? = null
+        try {
+            bitmap = if (Build.VERSION.SDK_INT > Build.VERSION_CODES.O_MR1) {
+                val source = ImageDecoder.createSource(
+                    requireActivity().contentResolver, uri
+                )
+                ImageDecoder.decodeBitmap(source)
+            } else {
+                MediaStore.Images.Media.getBitmap(requireActivity().contentResolver, uri)
+            }
+        } catch (e: IOException) {
+            e.printStackTrace()
+        }
+        return bitmap
+    }
+
+    private fun selectedImageAnalyser(bitmap: Bitmap, rotationDegree: Int) {
+        val mBitmap = bitmap.copy(Bitmap.Config.ARGB_8888, true)
+        val inputImage = InputImage.fromBitmap(mBitmap, rotationDegree)
+        val rotation = inputImage.rotationDegrees
+        Log.d(TAG, "onActivityResult: rotation: $rotation")
+
+//        binding!!.ivFace.apply {
+//            visibility = View.VISIBLE
+//            setImageBitmap(inputImage.bitmapInternal)
+//        }
+
+        val highAccuracyOpts = FaceDetectorOptions.Builder()
+            .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE)
+            .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_ALL)
+            .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_ALL)
+            .build()
+
+        val faceDetector = FaceDetection.getClient(highAccuracyOpts)
+
+        faceDetector.process(inputImage)
+            .addOnSuccessListener { faces ->
+                val allFaceBitmaps : MutableList<Bitmap> = mutableListOf()
+                if (faces.isNotEmpty()){
+                    faces.forEach {face ->
+                        allFaceBitmaps.add(cropToBox(bitmap,face.boundingBox,rotation))
+                    }
+                    showScannedFace(allFaceBitmaps)
+                } else{
+                    Log.d(TAG, "selectedImageAnalyser: face can not identified")
+                }
+            }
+            .addOnFailureListener { Log.d(TAG, "selectedImageAnalyser: \n\t Cause: ${it.cause} \n\t Message: ${it.message}") }
+            .addOnCompleteListener {  }
+    }
+
+    private fun cropToBox(bitmap: Bitmap, boundingBox: Rect, rotation: Int): Bitmap {
+        val croppedBmp: Bitmap = Bitmap.createBitmap(
+            bitmap,
+            boundingBox.left,
+            boundingBox.top,
+            boundingBox.width(),
+            boundingBox.height()
+        )
+        return croppedBmp
+    }
+
+    private fun showScannedFace(croppedFace: MutableList<Bitmap>) {
+        (requireActivity() as AICoverCreatorActivity).onPersonSelected(selectedUser!!,croppedFace,item)
+        dismiss()
+    }
+
 
     override fun onStart() {
         super.onStart()
@@ -66,7 +202,7 @@ class AddOrPickFriendFragment(item: FaceItem) : DialogFragment() {
             dialog.window!!.setLayout(width, height)
         }
     }
-    
+
     private fun setupView(contactListResponseBody: ContactListResponseBody) {
         mBinding.inviteContactsRV.layoutManager = LinearLayoutManager(
             requireContext(),
@@ -148,7 +284,7 @@ class AddOrPickFriendFragment(item: FaceItem) : DialogFragment() {
                                     position: Int,
                                     data: ContactList
                                 ) {
-                                    //TODO click listener
+                                    onUserSelected(data)
                                 }
 
                             })
@@ -167,5 +303,31 @@ class AddOrPickFriendFragment(item: FaceItem) : DialogFragment() {
                 }
             }
         }
+    }
+
+    private var selectedUser : ContactList? = null
+
+    private fun onUserSelected(data: ContactList) {
+        selectedUser = data
+        //dismiss()
+        imagePickerLauncher?.launch(
+            ImagePickerConfig {
+                theme = R.style.ImageSelectorTheme
+                mode = ImagePickerMode.SINGLE
+                returnMode =
+                    ReturnMode.NONE // set whether pick action or camera action should return immediate result or not. Only works in single mode for image picker
+                isFolderMode = true // set folder mode (false by default)
+                folderTitle = "Folder" // folder selection title
+                imageTitle = "Tap to select" // image selection title
+                doneButtonText = "DONE"
+                isShowCamera = false
+                isIncludeVideo = false
+                // done button text
+            }
+        )
+    }
+
+    companion object {
+        const val TAG = "AddOrPickFriend"
     }
 }

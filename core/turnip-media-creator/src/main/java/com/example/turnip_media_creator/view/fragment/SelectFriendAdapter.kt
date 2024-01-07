@@ -20,6 +20,7 @@ import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.databinding.SelectContactListRowItemBinding
 import com.example.turnip_media_creator.network.data.ContactList
 import com.turnipstyle.adapter.BaseViewHolder
+import com.turnipstyle.util.RandomUtils.clickWithDebounce
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
 
@@ -98,8 +99,8 @@ class SelectFriendAdapter (
                     view.bgStroke.visibility = View.GONE
                 }
 
-                view.selectUser.setOnClickListener {
-                    onContactSelected.onItemClick(it,0,data)
+                view.selectUser.clickWithDebounce {
+                    onContactSelected.onItemClick(view.selectUser,0,data)
                 }
             }
         }

@@ -1,19 +1,15 @@
 package gg.turnip.android.ui.onBoarding.bottomsheet
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
-import com.rooms.ui.main.BaseViewHolder
 import gg.turnip.android.R
 import gg.turnip.android.network.data.onboarding.InstituteInfo
 import gg.turnip.android.ui.onBoarding.bottomsheet.AllInstituteListAdapter.InstituteItemViewType.EXISTING_INSTITUTE
 import gg.turnip.auth.network.data.Institute
 import kotlinx.android.synthetic.main.all_institute_list_item.view.*
-import gg.turnip.android.ui.onBoarding.bottomsheet.AllInstituteListAdapter.InstituteItemViewType.ADD_NEW_INSTITUTE as ADD_NEW_INSTITUTE1
 
 class AllInstituteListAdapter(
     val context: Context,

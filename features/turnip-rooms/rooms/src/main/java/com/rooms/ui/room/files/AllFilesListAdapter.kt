@@ -5,7 +5,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
-import com.rooms.ui.main.BaseViewHolder
+import com.turnipstyle.adapter.BaseViewHolder
 import gg.turnip.auth.util.Prefs
 import gg.turnip.chat.ui.data.DownloadState
 import gg.turnip.chat.ui.data.FileChatMessageData

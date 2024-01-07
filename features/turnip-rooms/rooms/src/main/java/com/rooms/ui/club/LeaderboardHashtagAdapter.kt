@@ -5,13 +5,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.Boards
 import com.rooms.network.data.clubdetail.LeaderBoard
-import com.rooms.ui.main.BaseViewHolder
 import kotlinx.android.synthetic.main.leaderboard_hashtag_list_item_view.view.*
-import kotlinx.android.synthetic.main.leaderboard_list_item_view.view.*
 
 class LeaderboardHashtagAdapter(
     val context: Context,

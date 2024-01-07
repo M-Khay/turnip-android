@@ -1,20 +1,15 @@
 package com.rooms.ui.club
 
 import android.content.Context
-import android.graphics.drawable.Drawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
-import com.bumptech.glide.load.DataSource
-import com.bumptech.glide.load.engine.GlideException
-import com.bumptech.glide.request.RequestListener
-import com.bumptech.glide.request.target.Target
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.Boards
 import com.rooms.network.data.clubdetail.LeaderBoard
-import com.rooms.ui.main.BaseViewHolder
+import com.turnipstyle.adapter.BaseViewHolder
 import kotlinx.android.synthetic.main.leaderboard_list_item_view.view.*
 
 class LeaderboardAdapter(

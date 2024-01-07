@@ -114,4 +114,7 @@ class ApiClient(val context: Context) {
 
 
     suspend fun getStickerListForKeyword(searchText:String) = apiService.getStickerListForKeyword(searchText)
+
+    suspend fun getInviteContactList() = apiService.getFriendContactList()
+
 }

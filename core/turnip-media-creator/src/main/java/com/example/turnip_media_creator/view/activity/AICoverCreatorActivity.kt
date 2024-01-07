@@ -1,10 +1,6 @@
 package com.example.turnip_media_creator.view.activity
 
-import android.content.Context
 import android.os.Bundle
-import android.util.AttributeSet
-import android.view.View
-import android.widget.ImageView
 import android.widget.TextView
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.FragmentActivity
@@ -14,9 +10,9 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.bumptech.glide.request.RequestOptions.bitmapTransform
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.AiProperties
-import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.FaceItem
 import com.example.turnip_media_creator.databinding.ActivityAiCoverBinding
+import com.example.turnip_media_creator.view.fragment.AddOrPickFriendFragment
 import jp.wasabeef.glide.transformations.BlurTransformation
 
 class AICoverCreatorActivity : FragmentActivity(){
@@ -45,6 +41,9 @@ class AICoverCreatorActivity : FragmentActivity(){
             view.findViewById<TextView>(R.id.reference_name).text = it.name
             Glide.with(this).load(it.faceIconUrl).transform(CircleCrop()).into(view.findViewById(R.id.reference_icon))
             mBinding.faceSelectionContainer.addView(view)
+            view.setOnClickListener {_ ->
+                AddOrPickFriendFragment(it).show(supportFragmentManager,"AddPickFriend")
+            }
         }
 
     }

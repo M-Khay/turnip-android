@@ -1,4 +1,4 @@
-package com.rooms.ui.main
+package com.turnipstyle.adapter
 
 import android.view.View
 import androidx.recyclerview.widget.RecyclerView

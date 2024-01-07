@@ -18,7 +18,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.zap.invite.InviteContactList
-import com.rooms.ui.main.BaseViewHolder
+import com.turnipstyle.adapter.BaseViewHolder
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper

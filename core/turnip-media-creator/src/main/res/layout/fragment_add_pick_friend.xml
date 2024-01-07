@@ -131,10 +131,55 @@
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:layout_marginTop="@dimen/sixteen_dp"
-            app:layout_constraintBottom_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/headerContainer" />
+
+        <LinearLayout
+            android:id="@+id/empty_results_view"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/thirty_six_dp"
+            android:layout_marginTop="@dimen/ninety_six_dp"
+            android:layout_marginEnd="@dimen/thirty_six_dp"
+            android:elevation="@dimen/two_dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="@id/inviteContactsRV"
+            app:layout_constraintStart_toStartOf="@id/inviteContactsRV"
+            app:layout_constraintTop_toBottomOf="@id/searchView"
+            tools:visibility="visible">
+
+            <ImageView
+                android:id="@+id/image"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:src="@drawable/empty_invite_search_results" />
+
+            <TextView
+                style="@style/RubikSemiBold16spWhite"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/eight_dp"
+                android:gravity="center"
+                android:paddingStart="@dimen/twenty_four_dp"
+                android:paddingEnd="@dimen/twenty_four_dp"
+                android:text="@string/empty_invite_search_result" />
+        </LinearLayout>
+
+        <include
+            android:id="@+id/loading_view"
+            layout="@layout/progress_bar_with_background"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:elevation="@dimen/sixteen_dp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toTopOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/searchView" />
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

@@ -14,7 +14,7 @@ import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.notificaton.FollowRequestItem
 import com.rooms.network.data.notificaton.FollowRequests
-import com.rooms.ui.main.BaseViewHolder
+import com.turnipstyle.adapter.BaseViewHolder
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.turnipstyle.UiUtil
 import kotlinx.android.synthetic.main.item_follow_request_notification.view.*

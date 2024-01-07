@@ -112,10 +112,6 @@ dependencies {
     implementation 'com.squareup.okhttp3:logging-interceptor:3.12.0'
     implementation 'com.facebook.stetho:stetho-okhttp3:1.5.1'
     implementation 'jp.wasabeef:glide-transformations:4.0.0'
-
-
-
-
-
+    implementation 'com.amulyakhare:com.amulyakhare.textdrawable:1.0.1'
 
 }

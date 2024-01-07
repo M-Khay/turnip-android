@@ -26,4 +26,9 @@
     <string name="add_multiple_image">Add min %s Images</string>
     <string name="add_multiple_image_desc">Add %s image from gallery to continue</string>
     <string name="choose_a_cover">Choose a Cover</string>
+    <string name="create_your_fantasy">Create your Fantasy</string>
+    <string name="add_photos_of_you_and_your_friend">Add photos of you and your friend</string>
+    <string name="tip_you_can_even_upload_group_photos">Tip: You can even upload group photos</string>
+    <string name="add_pick_a_friend">Add Yours / Pick a Friend</string>
+    <string name="search_in_your_contacts">Search in your contacts</string>
 </resources>

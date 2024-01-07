@@ -60,7 +60,7 @@
             android:layout_width="@dimen/forty_dp"
             android:layout_height="@dimen/forty_dp"
             android:layout_marginEnd="@dimen/eight_dp"
-            android:visibility="gone"
+            android:visibility="visible"
             android:scaleType="fitXY"
             app:layout_constraintEnd_toStartOf="@id/ivSearchProfile"
             app:layout_constraintTop_toTopOf="@id/ivProfile"

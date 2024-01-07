@@ -27,6 +27,8 @@ import com.google.android.material.tabs.TabLayout.OnTabSelectedListener
 import com.turnipstyle.util.RandomUtils.clickWithDebounce
 import java.io.File
 
+private const val CATEGORY_ALL = "All"
+
 class CoverBackgroundFragment : Fragment() {
 
     lateinit var mBinding: FragmentCoverBackgroundBinding
@@ -65,7 +67,7 @@ class CoverBackgroundFragment : Fragment() {
         if (ImglyConfigManager.overlayCategories.isNullOrEmpty()) {
             mBinding.categoryTabs.visibility = View.GONE
         } else {
-            mBinding.categoryTabs.addTab(getCustomTab("All"));
+            mBinding.categoryTabs.addTab(getCustomTab(CATEGORY_ALL));
             ImglyConfigManager.overlayCategories?.forEach {
                 mBinding.categoryTabs.addTab(getCustomTab(it.name))
             }
@@ -195,8 +197,10 @@ class CoverSelectionAdapter(
             }
         }
 
-        overlaysToShow = if (newOverlays.isEmpty()) {
-            validOverlays
+        overlaysToShow = if (newOverlays.isEmpty() && category == CATEGORY_ALL) {
+           validOverlays
+        } else if (newOverlays.isEmpty()) {
+            mutableListOf()
         } else {
             newOverlays
         }

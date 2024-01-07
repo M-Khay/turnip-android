@@ -24,7 +24,7 @@ data class OverlayCategory(
 @Keep
 data class CustomZapAsset(val _id : String, val url : String, val tag : String, val attributes: JsonObject?, val type : String, val minimumTagCount : Int, val textCover : Boolean?,
                           val imageRequired : Boolean?, val minimumImageCount : Int?, val categories : List<String>?, val pastVerb : String?, val presentVerb:String?,
-                          val thumbnailUrl: String?) : Serializable {
+                          val thumbnailUrl: String?, val aiCover : Boolean?, val aiProperties : AiProperties) : Serializable {
 
     fun getAttributesString() :String {
         try {
@@ -36,6 +36,12 @@ data class CustomZapAsset(val _id : String, val url : String, val tag : String, 
         return ""
     }
 }
+
+@Keep
+data class AiProperties(val faceList : List<FaceItem>, val baseImageUrl : String, val minimumCount : Int) : Serializable
+
+@Keep
+data class FaceItem(val index : Int, val name : String, val faceIconUrl : String) : Serializable
 
 
 @Keep

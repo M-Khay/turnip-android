@@ -618,7 +618,9 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     ) {
         imageInputOverlay = null
         asset?.let {
-            if (asset.first.imageRequired == true) {
+            if (asset.first.aiCover == true) {
+                startActivity(Intent(this,AICoverCreatorActivity::class.java).apply { putExtra("data",asset.first.aiProperties) })
+            } else if (asset.first.imageRequired == true) {
                 mBinding.fragmentViewPager.currentItem = 1
                 imageInputOverlay = asset
                 (mAdapter!!.getFragmentAt(1) as CameraCaptureFragment).onCoverSelected(asset)

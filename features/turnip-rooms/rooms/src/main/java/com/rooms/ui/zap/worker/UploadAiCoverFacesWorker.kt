@@ -1,0 +1,234 @@
+package com.rooms.ui.zap.worker
+
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import android.graphics.Bitmap
+import android.os.Build
+import android.util.Log
+import androidx.core.app.NotificationCompat
+import androidx.core.graphics.BitmapCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.work.CoroutineWorker
+import androidx.work.Data
+import androidx.work.ForegroundInfo
+import androidx.work.WorkerParameters
+import androidx.work.workDataOf
+import com.example.rooms_ui.R
+import com.example.turnip_media_creator.data.AICoverZapInfo
+import com.google.gson.Gson
+import com.rooms.network.data.zap.FaceUploadData
+import com.rooms.network.data.zap.PostAiZapRequest
+import com.rooms.network.data.zap.PostAiZapRequestBody
+import com.rooms.network.data.zap.ZapBackUploadUrlRequest
+import com.rooms.network.data.zap.ZapImageUploadUrlResponse
+import com.rooms.network.data.zap.upload.NewProgressRequestBody
+import com.rooms.network.remote.ApiClient
+import com.rooms.ui.zap.ZapEventTrackerHelper
+import com.rooms.util.RoomMediaUtil.bitmapToFile
+import com.rooms.worker.FileDownloadWorker
+import gg.turnip.streamer.network.remote.ResponseHandler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import retrofit2.await
+import retrofit2.awaitResponse
+import java.io.File
+import kotlin.math.log
+
+class UploadAiCoverFacesWorker(
+    val appContext: Context,
+    params: WorkerParameters
+) : CoroutineWorker(appContext, params), LifecycleOwner {
+
+    companion object {
+        const val TAG = "UploadAiCoverWorker"
+        const val ARG_PROGRESS = "zap_upload_progress"
+        const val POSTED_ZAP_ID = "posted_zap_id"
+        const val CLUB_ID = "club_id"
+    }
+
+    var startTimestamp: Long? = null
+
+    private var finalWorkUpdate: Data? = null
+
+    private lateinit var repository: ApiClient
+    private val scope = CoroutineScope(coroutineContext)
+    private val notificationManager = appContext.getSystemService(NotificationManager::class.java)
+    private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
+
+    var retryAttempts = 2
+    private lateinit var lifecycleRegistry: LifecycleRegistry
+
+    private var aiCoverInfo : AICoverZapInfo? = null
+    private var clubId : String? = null
+    var coverId : String? = null
+
+    override fun getLifecycle(): Lifecycle {
+        return lifecycleRegistry
+    }
+
+    private val notificationBuilder =
+        NotificationCompat.Builder(applicationContext, FileDownloadWorker.CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_image_upload_icon)
+            .setContentTitle("Uploading Zap")
+
+    override suspend fun doWork(): Result {
+
+        createNotificationChannel()
+        repository = ApiClient(appContext.applicationContext)
+        zapEventTrackerHelper = ZapEventTrackerHelper(appContext)
+        notificationBuilder.setContentTitle("Uploading AI Cover")
+        aiCoverInfo = Gson().fromJson(inputData.getString(UploadZapWorker.ATTRIBUTES), AICoverZapInfo::class.java)
+        clubId = inputData.getString(CLUB_ID)
+        val notification = notificationBuilder.build()
+        val foregroundInfo = ForegroundInfo(FileDownloadWorker.NOTIFICATION_ID, notification)
+        setForeground(foregroundInfo)
+
+        return uploadAllFaces(
+            appContext
+        )
+    }
+
+    val images : MutableMap<Int,Pair<Int,String>> = mutableMapOf()
+
+
+    private suspend fun uploadAllFaces(
+        context: Context
+    ): Result {
+        aiCoverInfo?.selectedFacePairs?.forEach { pair ->
+            val response = repository.getUploadUrlForZapBack(getRequestBodyForFaceUpload(pair.second)!!).body()
+           if (response is ZapImageUploadUrlResponse) {
+               val file = bitmapToFile(pair.second,"face_${pair.first.name}", context)
+               uploadImage(response.data?.uploadUrl!!,file!!,pair.first.index)
+           }
+            Log.d(TAG, "uploadAllFaces: response")
+        }
+        Log.d(TAG, "uploadAllFaces: delayPre")
+        onImageUploadFinished()
+        return Result.success()
+    }
+
+    private suspend fun postAIZap(
+        postAiZap: PostAiZapRequestBody,
+        context: Context
+    ): Result {
+        Log.d(TAG, "postAIZap: ")
+        val response = ResponseHandler(
+            repository.postAIZap(
+                postAiZap
+            )
+        ).handleResponse(context)
+        if (response != null ) {
+            //TODO read response
+            return Result.success()
+        } else {
+            return if (retryAttempts > 0) {
+                retryAttempts--
+                uploadAllFaces(context)
+            } else {
+                getFailureResultData()
+            }
+        }
+    }
+
+    private fun getFailureResultData() =
+        Result.failure(workDataOf(ARG_PROGRESS to 0))
+
+    suspend fun postUploadStatus(completion: Int) {
+        finalWorkUpdate = workDataOf(ARG_PROGRESS to completion)
+        finalWorkUpdate?.let {
+            setProgress(it)
+        }
+    }
+
+    suspend fun uploadImage(
+        uploadUrl: String,
+        file: File,
+        index: Int
+    ): Result {
+        Log.d(TAG, "uploadImage: ")
+        var success = true
+        repository.uploadImage(
+            uploadUrl,
+            NewProgressRequestBody(
+                file,
+                "image/jpeg",
+                object : NewProgressRequestBody.UploadCallbacks {
+                    override fun onProgressUpdate(percentage: Int) {
+                        Log.d(TAG, "onProgressUpdate: $percentage")
+                        if (percentage > 50 && images.get(index) == null) {
+                            images.put(index,Pair(index, uploadUrl.split("?").get(0)))
+                        }
+                        //TODO uncomment
+//                        scope.launch {
+//                            withContext(Dispatchers.Main) {
+//                                postUploadStatus(percentage)
+//                            }
+//                        }
+                    }
+
+                    override fun onError() {
+                        success = false
+                    }
+
+                    override fun onFinish() {
+                    }
+
+                }, true)
+        )
+
+        return if (success) Result.success(workDataOf(POSTED_ZAP_ID to "aiCover")) else getFailureResultData()
+    }
+
+    private suspend fun onImageUploadFinished() {
+        Log.d(TAG, "onImageUploadFinished: ")
+        if (images.size == aiCoverInfo?.selectedFacePairs?.size) {
+            val faceList : MutableList<FaceUploadData> = mutableListOf()
+            images.values.forEach {
+                faceList.add(FaceUploadData(it.first,it.second))
+            }
+            postAIZap(PostAiZapRequestBody(PostAiZapRequest(coverId = aiCoverInfo!!.coverId, faceList = faceList)),appContext)
+        }
+    }
+
+    private fun getRequestBodyForFaceUpload(
+        bitmap : Bitmap
+    ): ZapBackUploadUrlRequest? {
+        try {
+            return ZapBackUploadUrlRequest(
+                "image/jpeg", BitmapCompat.getAllocationByteCount(bitmap).toLong(), "profileFace", clubId ?: ""
+            )
+        } catch (e: Exception) {
+            gg.turnip.streamer.utils.Log.e(
+                "ImageUtil",
+                "getRequestBodyForUpload: ${e.localizedMessage}",
+                e
+            )
+        }
+        return null
+    }
+
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val notificationChannel = notificationManager?.getNotificationChannel(
+                FileDownloadWorker.CHANNEL_ID
+            )
+            if (notificationChannel == null) {
+                notificationManager?.createNotificationChannel(
+                    NotificationChannel(
+                        FileDownloadWorker.CHANNEL_ID,
+                        FileDownloadWorker.TAG,
+                        NotificationManager.IMPORTANCE_LOW
+                    )
+                )
+            }
+        }
+    }
+
+}

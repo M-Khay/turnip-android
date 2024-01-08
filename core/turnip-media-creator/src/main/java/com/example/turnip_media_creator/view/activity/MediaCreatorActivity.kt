@@ -448,6 +448,9 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
         } else if (resultCode == RESULT_CANCELED && ((requestCode == PESDK_RESULT_IMAGE_PROCESSED_RESULT) || (requestCode == PESDK_RESULT_IMAGE_CAPTURE_RESULT))) {
             Log.d(TAG, "onActivityResult: ")
+        } else if (resultCode == RESULT_OK && requestCode == CREATE_AI_COVER_RESULT) {
+            setResult(RESULT_OK,intent)
+            finish()
         }
     }
 
@@ -528,7 +531,9 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         const val TAG = "MediaCreatorActivity"
         const val PESDK_RESULT_IMAGE_CAPTURE_RESULT = 1
         const val PESDK_RESULT_IMAGE_PROCESSED_RESULT = 2
+        const val CREATE_AI_COVER_RESULT = 77
         const val META_INFO = "meta_info"
+        const val AI_COVER_INFO = "ai_cover_info"
     }
 
     override fun onBackPressed() {
@@ -619,7 +624,10 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         imageInputOverlay = null
         asset?.let {
             if (asset.first.aiCover == true) {
-                startActivity(Intent(this,AICoverCreatorActivity::class.java).apply { putExtra("data",asset.first.aiProperties) })
+                startActivityForResult(Intent(this,AICoverCreatorActivity::class.java).apply {
+                    putExtra("data",asset.first.aiProperties)
+                    putExtra("coverId", asset.first._id)
+                }, CREATE_AI_COVER_RESULT)
             } else if (asset.first.imageRequired == true) {
                 mBinding.fragmentViewPager.currentItem = 1
                 imageInputOverlay = asset

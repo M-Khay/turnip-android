@@ -21,6 +21,7 @@ import com.example.turnip_media_creator.data.CustomZapAssetsResponse
 import com.example.turnip_media_creator.data.OverlayCategory
 import com.example.turnip_media_creator.data.ZapImageInfo
 import com.example.turnip_media_creator.view.AssetUtil.getAllOverlaysDownloaded
+import com.example.turnip_media_creator.view.activity.MediaCreatorActivity.Companion.AI_COVER_INFO
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity.Companion.META_INFO
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
@@ -71,8 +72,13 @@ open class BaseZapFragment : BaseNavFragment() {
                        homeZapSharedViewModel.startZapUploadJob(selectedZapId,imageMetaInfo)
                        logZapCreationCompleted(selectedZapId,it.coverId,it.coverType,it.attributes,imageMetaInfo.sourceCtaSubType)
                        selectedZapId = null
+                       return@registerForActivityResult
                    }
-                }
+                   val imageAIInfo = result?.data?.getSerializableExtra(AI_COVER_INFO) as String?
+                   imageAIInfo?.let {
+                       homeZapSharedViewModel.startAiCoverUpload(it)
+                   }
+               }
                 Activity.RESULT_CANCELED->{
                     selectedZapId = null
                 }
@@ -450,6 +456,7 @@ open class BaseZapFragment : BaseNavFragment() {
     companion object {
         const val TAG = "BaseZapFragment"
         const val WORKER_TAG = "UPLOAD_ZAP"
+        const val WORKER_TAG_AI_COVER = "UPLOAD_AI_COVER"
     }
 }
 

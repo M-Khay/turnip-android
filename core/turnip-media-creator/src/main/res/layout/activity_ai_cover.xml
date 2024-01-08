@@ -74,6 +74,7 @@
             android:background="@drawable/separator"/>
 
         <HorizontalScrollView
+            android:id="@+id/face_selection"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:layout_constraintTop_toBottomOf="@id/separator"
@@ -95,6 +96,21 @@
             android:layout_height="match_parent"
             android:elevation="-1dp"
             android:scaleType="fitXY"/>
+
+        <TextView
+            android:id="@+id/create_cta"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/forty_dp"
+            android:text="@string/create_fantasy_now"
+            style="@style/ButtonStateWhiteGreyTextDarkestBGBG16"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/face_selection"
+            android:layout_marginTop="@dimen/fifty_six_dp"
+            android:gravity="center"
+            android:paddingStart="@dimen/sixteen_dp"
+            android:paddingEnd="@dimen/sixteen_dp"
+            android:visibility="gone"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

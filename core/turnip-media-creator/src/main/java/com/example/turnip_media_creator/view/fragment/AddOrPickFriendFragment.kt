@@ -167,7 +167,7 @@ class AddOrPickFriendFragment(val item: FaceItem) : DialogFragment() {
                     faces.forEach {face ->
                         allFaceBitmaps.add(cropToBox(bitmap,face.boundingBox,rotation))
                     }
-                    showScannedFace(allFaceBitmaps)
+                    showScannedFace(allFaceBitmaps, bitmap)
                 } else{
                     Log.d(TAG, "selectedImageAnalyser: face can not identified")
                 }
@@ -187,8 +187,8 @@ class AddOrPickFriendFragment(val item: FaceItem) : DialogFragment() {
         return croppedBmp
     }
 
-    private fun showScannedFace(croppedFace: MutableList<Bitmap>) {
-        (requireActivity() as AICoverCreatorActivity).onPersonSelected(selectedUser!!,croppedFace,item)
+    private fun showScannedFace(croppedFace: MutableList<Bitmap>, bitmap: Bitmap) {
+        (requireActivity() as AICoverCreatorActivity).onPersonSelected(selectedUser!!,croppedFace,item, bitmap)
         dismiss()
     }
 

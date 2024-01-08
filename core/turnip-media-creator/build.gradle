@@ -5,7 +5,6 @@ plugins {
     id 'ly.img.android.sdk'
     id 'kotlin-android-extensions'
     id 'kotlin-kapt'
-
 }
 
 // Configure the PESDKPlugin

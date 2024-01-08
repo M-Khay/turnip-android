@@ -1,8 +1,10 @@
 package com.example.turnip_media_creator.data
 
+import android.os.Parcelable
 import androidx.annotation.Keep
 import com.google.gson.Gson
 import com.google.gson.JsonObject
+import kotlinx.android.parcel.Parcelize
 import org.json.JSONObject
 import java.io.Serializable
 
@@ -38,10 +40,12 @@ data class CustomZapAsset(val _id : String, val url : String, val tag : String, 
 }
 
 @Keep
-data class AiProperties(val faceList : List<FaceItem>, val baseImageUrl : String, val minimumCount : Int) : Serializable
+@Parcelize
+data class AiProperties(val faceList : List<FaceItem>, val baseImageUrl : String, val minimumCount : Int) : Parcelable
 
 @Keep
-data class FaceItem(val index : Int, val name : String, val faceIconUrl : String) : Serializable
+@Parcelize
+data class FaceItem(val index : Int, val name : String, val faceIconUrl : String) : Parcelable
 
 
 @Keep

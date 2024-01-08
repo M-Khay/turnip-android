@@ -1,8 +1,9 @@
 package com.example.turnip_media_creator.view.activity
 
+import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Bundle
-import android.widget.ImageView
+import android.view.View
 import android.widget.TextView
 import androidx.core.view.children
 import androidx.databinding.DataBindingUtil
@@ -12,32 +13,47 @@ import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.bumptech.glide.request.RequestOptions.bitmapTransform
 import com.example.turnip_media_creator.R
+import com.example.turnip_media_creator.data.AICoverZapInfo
 import com.example.turnip_media_creator.data.AiProperties
 import com.example.turnip_media_creator.data.FaceItem
 import com.example.turnip_media_creator.databinding.ActivityAiCoverBinding
 import com.example.turnip_media_creator.network.data.ContactList
 import com.example.turnip_media_creator.view.fragment.AddOrPickFriendFragment
+import com.example.turnip_media_creator.view.fragment.CreatingFantasyDialogFragment
+import com.example.turnip_media_creator.view.fragment.IdentifyUserFragment
+import com.google.gson.Gson
 import com.turnipstyle.UiUtil.bitmapToByte
 import jp.wasabeef.glide.transformations.BlurTransformation
 
 class AICoverCreatorActivity : FragmentActivity(){
 
     lateinit var mBinding : ActivityAiCoverBinding
+    lateinit var properties : AiProperties
+    lateinit var coverId : String
+    val selectedFacePairs : MutableList<Pair<FaceItem,Bitmap>> = mutableListOf()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         mBinding = DataBindingUtil.setContentView(this,R.layout.activity_ai_cover)
         setContentView(mBinding.root)
-        setUpView(intent.extras?.getSerializable("data") as? AiProperties)
+        properties = intent.extras?.getParcelable("data")!!
+        coverId = intent.extras?.getString("coverId") ?: ""
+        setUpView(properties)
     }
 
     private fun setUpView(properties: AiProperties?) {
         properties?.let {
             Glide.with(baseContext).load(it.baseImageUrl).transform(RoundedCorners(32)).into(mBinding.coverImage)
             Glide.with(baseContext).load(it.baseImageUrl).apply(bitmapTransform( BlurTransformation(95))).into(mBinding.backgroundImage)
-
             addViewForCharacterSelection(it.faceList)
+            mBinding.createCta.setOnClickListener {
+                onCreateFantasyClicked()
+            }
         }
+    }
+
+    private fun onCreateFantasyClicked() {
+        CreatingFantasyDialogFragment(properties,selectedFacePairs).show(supportFragmentManager,"CreatingFantasyDialogFragment")
     }
 
     private fun addViewForCharacterSelection(faceList: List<FaceItem>) {
@@ -54,12 +70,45 @@ class AICoverCreatorActivity : FragmentActivity(){
 
     }
 
-    fun onPersonSelected(data: ContactList, croppedBmp: MutableList<Bitmap>, item: FaceItem) {
+    fun onPersonSelected(
+        data: ContactList,
+        croppedBmp: MutableList<Bitmap>,
+        item: FaceItem,
+        source: Bitmap
+    ) {
+        if (croppedBmp.size == 1) {
+            onSingleFaceSelected(item, croppedBmp.get(0))
+        } else {
+            IdentifyUserFragment(data,croppedBmp,item, source).show(supportFragmentManager,"IdentifyUserFragment")
+        }
+    }
+
+    fun onSingleFaceSelected(
+        item: FaceItem,
+        croppedBmp: Bitmap
+    ) {
+        selectedFacePairs.add(Pair(item,croppedBmp))
         mBinding.faceSelectionContainer.children.forEach {
             if (it.tag == item.name) {
-                Glide.with(this).asBitmap().load(bitmapToByte(croppedBmp[0])).transform(RoundedCorners(32)).into(it.findViewById(R.id.icon_button))
+                Glide.with(this).asBitmap().load(bitmapToByte(croppedBmp))
+                    .transform(RoundedCorners(32)).into(it.findViewById(R.id.icon_button))
             }
         }
+        validateRequirements()
+    }
+
+    private fun validateRequirements() {
+        mBinding.createCta.visibility = if (selectedFacePairs.size >= properties.minimumCount) View.VISIBLE else View.GONE
+    }
+
+    fun startFantasyCreation() {
+        setResult(RESULT_OK, Intent().apply {
+            putExtra(
+                MediaCreatorActivity.AI_COVER_INFO,
+                Gson().toJson(AICoverZapInfo(properties,selectedFacePairs,coverId))
+            )
+        })
+        finish()
     }
 
 }

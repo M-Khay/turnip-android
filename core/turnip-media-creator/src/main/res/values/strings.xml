@@ -31,4 +31,9 @@
     <string name="tip_you_can_even_upload_group_photos">Tip: You can even upload group photos</string>
     <string name="add_pick_a_friend">Add Yours / Pick a Friend</string>
     <string name="search_in_your_contacts">Search in your contacts</string>
+    <string name="who_is_x">Who is %s?</string>
+    <string name="create_fantasy_now">🪄 Create your Fantasy</string>
+    <string name="fantasy_is_getting_ai_ready">Your fantasy is getting AI ready...</string>
+    <string name="good_things_take_time">Good things take time but great things take even more time 😀. We will notify you when your zap is ready.</string>
+    <string name="got_it">Got it</string>
 </resources>

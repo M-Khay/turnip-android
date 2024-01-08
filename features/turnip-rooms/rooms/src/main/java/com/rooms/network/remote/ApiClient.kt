@@ -663,6 +663,9 @@ class ApiClient(context: Context) {
     suspend fun addBesties(addBestieRequest: AddBestiesRequestBody) =
         apiService.addBesties(addBestieRequest)
 
+    suspend fun postAIZap(data: PostAiZapRequestBody) =
+        apiService.posAiZap(postAIZapRequest = data)
+
 }
 
 

@@ -104,6 +104,7 @@ object ApiConstant {
     const val INVITE_CONTACT_LIST = "/api/v1/contact/invite"
     const val INVITE_ALL = "/api/v1/contact/invite/all"
     const val MARK_INVITED = "/api/v1/contact/invite"
+    const val POST_AI_ZAP = "/api/v1/zaps/ai"
 
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->

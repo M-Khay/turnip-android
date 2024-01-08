@@ -507,7 +507,8 @@ class UploadZapWorker(
                         success = false
                     }
 
-                })
+                },
+                false)
         )
         return if (success) Result.success(workDataOf(POSTED_ZAP_ID to zapId)) else getFailureResultData()
     }

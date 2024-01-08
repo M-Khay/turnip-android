@@ -1413,6 +1413,11 @@
         <item name="android:fontFamily">@font/sans_regular</item>
     </style>
 
+    <style name="Sans18spWhite" parent="Sans12spWhite">
+        <item name="android:textSize">@dimen/eighteen_sp</item>
+        <item name="lineHeight">@dimen/twenty_four_dp</item>
+    </style>
+
 
     <style name="Sans12spErrorRed2" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/errorTextRed_2</item>

@@ -8,8 +8,10 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
 import androidx.work.*
+import com.example.turnip_media_creator.data.AICoverZapInfo
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
 import com.example.turnip_media_creator.data.ZapImageInfo
+import com.google.gson.Gson
 import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.zap.*
@@ -20,16 +22,13 @@ import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.network.data.zap.upload.ZapUploadStateResponse
 import com.rooms.network.remote.ApiClient
 import com.rooms.ui.zap.BaseZapFragment
+import com.rooms.ui.zap.worker.UploadAiCoverFacesWorker
 import com.rooms.ui.zap.worker.UploadZapWorker
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.CLUB_ID
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.FILE_URI
 import com.rooms.ui.zap.worker.UploadZapWorker.Companion.METADATA_FILE_PATH
-import com.rooms.util.USER_INTEREST_WIDGET_CLICK_COUNT
-import com.rooms.util.USER_INTEREST_WIDGET_IMPRESSION_COUNT
 import gg.turnip.auth.network.data.UserInterestObject
 import gg.turnip.auth.util.AuthPrefsUtil
-import gg.turnip.auth.util.Constants
-import gg.turnip.auth.util.Prefs
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.auth.util.UserUtil.getUserSelectedInterestList
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
@@ -120,6 +119,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
     val uploadStatusData: MutableLiveData<UploadStatus?> = MutableLiveData(null)
     var uploadParentZapId: String? = null
     var zapImageInfo: ZapImageInfo? = null
+    var aiZapInfo: String? = null
     var workRequest: WorkRequest? = null
     var workManager: WorkManager? = null
 
@@ -419,6 +419,27 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
         }
     }
 
+    fun startAiCoverUpload(imageAIInfo: String) {
+        workManager = WorkManager.getInstance(context)
+
+        val workManagerData: Data.Builder = Data.Builder()
+        workManagerData.putString(
+            UploadZapWorker.ATTRIBUTES,imageAIInfo
+        )
+        workManagerData.putString(CLUB_ID, AuthPrefsUtil.getPrimaryClubId())
+
+        this.aiZapInfo = imageAIInfo
+        val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+
+        workRequest = OneTimeWorkRequest.Builder(UploadAiCoverFacesWorker::class.java)
+            .setInputData(workManagerData.build())
+            .setConstraints(constraints)
+            .addTag(BaseZapFragment.WORKER_TAG_AI_COVER)
+            .build()
+        workManager?.getWorkInfoByIdLiveData(workRequest!!.id)?.observeForever(aiZapWorkerObserver)
+        workManager?.enqueue(workRequest!!)
+    }
+
     fun startZapUploadJob(
         selectedZapId: String?,
         imageInfo: ZapImageInfo?
@@ -461,7 +482,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
     }
 
     private val zapWorkerObserver: Observer<WorkInfo> = Observer<WorkInfo> { workInfo ->
-        gg.turnip.streamer.utils.Log.d(BaseZapFragment.TAG, "uploadZap $workInfo ")
+        Log.d(BaseZapFragment.TAG, "uploadZap $workInfo ")
         if (workInfo?.state == WorkInfo.State.SUCCEEDED) {
             val progress = workInfo.outputData
             val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
@@ -472,10 +493,25 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
             val progress = workInfo.progress
             val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
             val postedZapID = progress.getString(UploadZapWorker.POSTED_ZAP_ID)
-            val uri = progress.getString(UploadZapWorker.FILE_URI) ?: workInfo.outputData.getString(
-                UploadZapWorker.FILE_URI
+            val uri = progress.getString(FILE_URI) ?: workInfo.outputData.getString(
+                FILE_URI
             )
             updateUploadState(UploadStatus(workInfo.state, value, postedZapID, fileUri = uri))
+        }
+    }
+
+    private val aiZapWorkerObserver: Observer<WorkInfo> = Observer<WorkInfo> { workInfo ->
+        Log.d(BaseZapFragment.TAG, "uploadZap $workInfo ")
+        if (workInfo?.state == WorkInfo.State.SUCCEEDED) {
+            val progress = workInfo.outputData
+            val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
+            val postedZapID = progress.getString(UploadZapWorker.POSTED_ZAP_ID)
+            //updateUploadState(UploadStatus(workInfo.state, value, postedZapID))
+        } else if (workInfo != null) {
+            val progress = workInfo.progress
+            val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
+            val postedZapID = progress.getString(UploadZapWorker.POSTED_ZAP_ID)
+            //updateUploadState(UploadStatus(workInfo.state, value, postedZapID, fileUri = null))
         }
     }
 
@@ -491,7 +527,6 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
         }
         return json
     }
-
 
 }
 

@@ -413,7 +413,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
 
     fun getZapStatusForId(zapId: String, context: Context) {
         scope.launch {
-            val response = StatefulResponseHandler(_uploadStateResponse) {
+            StatefulResponseHandler(_uploadStateResponse) {
                 repository.getZapStatus(zapId)
             }.handleResponse(context)
         }
@@ -506,12 +506,12 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
             val progress = workInfo.outputData
             val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
             val postedZapID = progress.getString(UploadZapWorker.POSTED_ZAP_ID)
-            //updateUploadState(UploadStatus(workInfo.state, value, postedZapID))
+            updateUploadState(UploadStatus(workInfo.state, value, postedZapID, isAiZap = true))
         } else if (workInfo != null) {
             val progress = workInfo.progress
             val value = progress.getInt(UploadZapWorker.ARG_PROGRESS, 0)
             val postedZapID = progress.getString(UploadZapWorker.POSTED_ZAP_ID)
-            //updateUploadState(UploadStatus(workInfo.state, value, postedZapID, fileUri = null))
+            updateUploadState(UploadStatus(workInfo.state, value, postedZapID, fileUri = null,  isAiZap = true))
         }
     }
 
@@ -535,5 +535,6 @@ data class UploadStatus(
     val state: WorkInfo.State,
     val progressPercentage: Int = 0,
     val zapId: String?,
-    val fileUri: String? = null
+    val fileUri: String? = null,
+    val isAiZap : Boolean = false
 )

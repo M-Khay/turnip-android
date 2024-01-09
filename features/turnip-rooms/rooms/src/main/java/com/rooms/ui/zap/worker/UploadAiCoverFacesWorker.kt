@@ -22,7 +22,9 @@ import com.google.gson.Gson
 import com.rooms.network.data.zap.FaceUploadData
 import com.rooms.network.data.zap.PostAiZapRequest
 import com.rooms.network.data.zap.PostAiZapRequestBody
+import com.rooms.network.data.zap.PostNewZapResponse
 import com.rooms.network.data.zap.ZapBackUploadUrlRequest
+import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.ZapImageUploadUrlResponse
 import com.rooms.network.data.zap.upload.NewProgressRequestBody
 import com.rooms.network.remote.ApiClient
@@ -68,6 +70,7 @@ class UploadAiCoverFacesWorker(
     private var aiCoverInfo : AICoverZapInfo? = null
     private var clubId : String? = null
     var coverId : String? = null
+    var zapId: String? = null
 
     override fun getLifecycle(): Lifecycle {
         return lifecycleRegistry
@@ -102,6 +105,7 @@ class UploadAiCoverFacesWorker(
         context: Context
     ): Result {
         aiCoverInfo?.selectedFacePairs?.forEach { pair ->
+            postUploadStatus(20)
             val response = repository.getUploadUrlForZapBack(getRequestBodyForFaceUpload(pair.second)!!).body()
            if (response is ZapImageUploadUrlResponse) {
                val file = bitmapToFile(pair.second,"face_${pair.first.name}", context)
@@ -111,7 +115,7 @@ class UploadAiCoverFacesWorker(
         }
         Log.d(TAG, "uploadAllFaces: delayPre")
         onImageUploadFinished()
-        return Result.success()
+        return Result.success(workDataOf(ARG_PROGRESS to 80, UploadZapWorker.POSTED_ZAP_ID to zapId))
     }
 
     private suspend fun postAIZap(
@@ -124,13 +128,18 @@ class UploadAiCoverFacesWorker(
                 postAiZap
             )
         ).handleResponse(context)
-        if (response != null ) {
-            //TODO read response
+        return onResponseReceived(response)
+    }
+
+    private suspend fun onResponseReceived(response: PostNewZapResponse?): Result {
+        val responseData = response?.data
+        if (responseData  is ZapDetails) {
+            zapId = responseData._id
             return Result.success()
         } else {
             return if (retryAttempts > 0) {
                 retryAttempts--
-                uploadAllFaces(context)
+                uploadAllFaces(appContext)
             } else {
                 getFailureResultData()
             }
@@ -140,8 +149,8 @@ class UploadAiCoverFacesWorker(
     private fun getFailureResultData() =
         Result.failure(workDataOf(ARG_PROGRESS to 0))
 
-    suspend fun postUploadStatus(completion: Int) {
-        finalWorkUpdate = workDataOf(ARG_PROGRESS to completion)
+    suspend fun postUploadStatus(value : Int) {
+        finalWorkUpdate = workDataOf(ARG_PROGRESS to value, UploadZapWorker.POSTED_ZAP_ID to zapId)
         finalWorkUpdate?.let {
             setProgress(it)
         }
@@ -164,13 +173,13 @@ class UploadAiCoverFacesWorker(
                         Log.d(TAG, "onProgressUpdate: $percentage")
                         if (percentage > 50 && images.get(index) == null) {
                             images.put(index,Pair(index, uploadUrl.split("?").get(0)))
+                            scope.launch {
+                                withContext(Dispatchers.Main) {
+                                    postUploadStatus((60 * images.size/aiCoverInfo!!.selectedFacePairs.size))
+                                }
+                            }
                         }
-                        //TODO uncomment
-//                        scope.launch {
-//                            withContext(Dispatchers.Main) {
-//                                postUploadStatus(percentage)
-//                            }
-//                        }
+
                     }
 
                     override fun onError() {

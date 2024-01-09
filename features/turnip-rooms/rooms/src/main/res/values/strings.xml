@@ -499,5 +499,7 @@
     <string name="invite_via">INVITE VIA</string>
     <string name="invite_accepted_counter_text">%d friends joined via your link 🔥</string>
     <string name="more_the_merrier">More the merrier! \n\n Are you sure you want to <b>invite all your contacts</b> to Zaps?</string>
+    <string name="fantasy_getting_ai_ready">Your fantasy is getting AI ready...</string>
+    <string name="ai_upload_success"><![CDATA[Your AI fantasy is ready. <b>Tap to view</b>]]></string>
 
 </resources>

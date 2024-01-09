@@ -87,6 +87,10 @@ class AICoverCreatorActivity : FragmentActivity(){
         item: FaceItem,
         croppedBmp: Bitmap
     ) {
+        val index = selectedFacePairs.indexOfFirst { it.first.index == item.index }
+        if (index > -1) {
+            selectedFacePairs.removeAt(index)
+        }
         selectedFacePairs.add(Pair(item,croppedBmp))
         mBinding.faceSelectionContainer.children.forEach {
             if (it.tag == item.name) {

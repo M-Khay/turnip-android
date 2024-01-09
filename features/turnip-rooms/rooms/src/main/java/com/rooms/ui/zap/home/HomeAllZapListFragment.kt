@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.Html
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -257,13 +258,25 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     private fun updateUploadStatusView(uploadStatus: UploadStatus?) {
-        Log.d(ZapContainerFragment.TAG, "updateUploadStatusView: $uploadStatus ")
         upload_success_view.visibility = View.GONE
         upload_progress_view.visibility = View.GONE
         upload_failed_view.visibility = View.GONE
+        ai_upload_success_view.visibility = View.GONE
+        ai_upload_progress.visibility = View.GONE
+        ai_upload_failed_view.visibility = View.GONE
         if (uploadStatus == null || uploadStatus.state == WorkInfo.State.CANCELLED) {
             zap_container_view.visibility = View.GONE
-        } else if (uploadStatus.state == WorkInfo.State.RUNNING || uploadStatus.state == WorkInfo.State.ENQUEUED) {
+            ai_zap_container_view.visibility = View.GONE
+        } else if (uploadStatus.isAiZap){
+            updateAIZapUploadStatus(uploadStatus)
+        } else {
+            updateZapUploadStatus(uploadStatus)
+        }
+
+    }
+
+    private fun updateZapUploadStatus(uploadStatus: UploadStatus) {
+        if (uploadStatus.state == WorkInfo.State.RUNNING || uploadStatus.state == WorkInfo.State.ENQUEUED) {
             zap_container_view.visibility = View.VISIBLE
             upload_progress_view.visibility = View.VISIBLE
             upload_seekbar.isEnabled = false
@@ -282,7 +295,30 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         } else if (uploadStatus.state == WorkInfo.State.SUCCEEDED) {
             upload_progress_view.visibility = View.VISIBLE
             scheduleStatusUpdate(uploadStatus.zapId!!)
-            //do nothing
+        }
+    }
+
+
+    private fun updateAIZapUploadStatus(uploadStatus: UploadStatus) {
+        if (uploadStatus.state == WorkInfo.State.RUNNING || uploadStatus.state == WorkInfo.State.ENQUEUED) {
+            ai_zap_container_view.visibility = View.VISIBLE
+            ai_upload_progress.visibility = View.VISIBLE
+            ai_upload_seekbar.isEnabled = false
+            if (uploadStatus.state == WorkInfo.State.ENQUEUED) {
+                if (isInternetAvailable(requireContext()).not()) {
+                    Toast.makeText(context, "Hold up! Waiting for internet ⏳", Toast.LENGTH_LONG)
+                        .show()
+                }
+                ai_upload_seekbar.progress = 0
+            } else {
+                ai_upload_seekbar.progress = uploadStatus.progressPercentage
+            }
+        } else if (uploadStatus.state == WorkInfo.State.FAILED) {
+            ai_upload_failed_view.visibility = View.VISIBLE
+            ai_upload_seekbar.progress = 0
+        } else if (uploadStatus.state == WorkInfo.State.SUCCEEDED) {
+            ai_upload_progress.visibility = View.VISIBLE
+            scheduleStatusUpdate(uploadStatus.zapId!!)
         }
     }
 
@@ -778,9 +814,21 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     fun showZapSuccessToast() {
         Log.d(ZapContainerFragment.TAG, "showZapSuccessToast: ")
-        zap_container_view.visibility = View.VISIBLE
-        upload_success_view.visibility = View.VISIBLE
+        if (homeZapSharedViewModel.uploadStatusData.value?.isAiZap == true) {
+            ai_zap_container_view.visibility = View.VISIBLE
+            ai_upload_success_view.visibility = View.VISIBLE
+
+            success_text.text = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                Html.fromHtml(getString(R.string.ai_upload_success), Html.FROM_HTML_MODE_COMPACT)
+            } else {
+                Html.fromHtml(getString(R.string.ai_upload_success))
+            }
+        } else {
+            zap_container_view.visibility = View.VISIBLE
+            upload_success_view.visibility = View.VISIBLE
+        }
         upload_progress_view.visibility = View.GONE
+        ai_upload_progress.visibility = View.GONE
 
         upload_success_view.setOnClickListener {
             onShowNewZapsClicked()
@@ -789,7 +837,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         Handler(Looper.getMainLooper()).postDelayed({
             if (isAdded) {
                 zap_container_view.visibility = View.GONE
+                ai_zap_container_view.visibility = View.GONE
                 upload_success_view.visibility = View.GONE
+                ai_upload_success_view.visibility = View.GONE
             }
         }, 3000)
     }

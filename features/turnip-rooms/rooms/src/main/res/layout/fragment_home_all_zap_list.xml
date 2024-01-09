@@ -60,7 +60,7 @@
             android:layout_width="@dimen/forty_dp"
             android:layout_height="@dimen/forty_dp"
             android:layout_marginEnd="@dimen/eight_dp"
-            android:visibility="visible"
+            android:visibility="gone"
             android:scaleType="fitXY"
             app:layout_constraintEnd_toStartOf="@id/ivSearchProfile"
             app:layout_constraintTop_toTopOf="@id/ivProfile"
@@ -76,7 +76,7 @@
             app:layout_behavior="@string/appbar_scrolling_view_behavior"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/logo_header" />
+            app:layout_constraintTop_toBottomOf="@id/ai_zap_container_view" />
 
         <com.facebook.shimmer.ShimmerFrameLayout
             android:id="@+id/shimmerLayout"
@@ -159,14 +159,14 @@
             android:elevation="2dp"
             android:paddingTop="@dimen/six_dp"
             android:paddingBottom="@dimen/six_dp"
-            android:visibility="invisible"
+            android:visibility="visible"
             app:layout_constraintTop_toTopOf="parent">
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/upload_progress_view"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:visibility="gone"
+                android:visibility="visible"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent">
 
@@ -292,6 +292,144 @@
 
 
         </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/ai_zap_container_view"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/sixty_dp"
+            android:layout_marginStart="@dimen/sixteen_dp"
+            android:layout_marginEnd="@dimen/sixteen_dp"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:background="@drawable/ai_upload_progress_bg"
+            android:elevation="2dp"
+            android:paddingTop="@dimen/six_dp"
+            android:paddingBottom="@dimen/six_dp"
+            android:visibility="gone"
+            app:layout_constraintTop_toBottomOf="@id/logo_header">
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/ai_upload_progress"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent">
+
+                <ImageView
+                    android:id="@+id/ai_image_view"
+                    android:layout_width="@dimen/thirty_two_dp"
+                    android:layout_height="@dimen/thirty_two_dp"
+                    android:layout_marginStart="@dimen/twelve_dp"
+                    android:src="@drawable/fantasy_icon_small"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"/>
+
+                <TextView
+                    style="@style/Rubik14spWhiteNormal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/six_dp"
+                    android:text="@string/fantasy_getting_ai_ready"
+                    app:layout_constraintStart_toEndOf="@+id/ai_image_view"
+                    app:layout_constraintTop_toTopOf="@+id/ai_image_view" />
+
+                <SeekBar
+                    android:id="@+id/ai_upload_seekbar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:elevation="@dimen/two_dp"
+                    android:max="100"
+                    android:progress="20"
+                    android:progressTint="@color/white"
+                    android:backgroundTint="@color/black"
+                    android:maxHeight="@dimen/two_dp"
+                    android:padding="@dimen/zero_dp"
+                    android:thumb="@null"
+                    app:layout_constraintTop_toTopOf="@id/ai_image_view"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    android:layout_marginStart="@dimen/thirty_six_dp"
+                    android:layout_marginTop="@dimen/eighteen_dp"/>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/ai_upload_success_view"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent">
+
+                <ImageView
+                    android:id="@+id/image_view4"
+                    android:layout_width="@dimen/thirty_two_dp"
+                    android:layout_height="@dimen/thirty_two_dp"
+                    android:layout_marginStart="@dimen/twelve_dp"
+                    android:src="@drawable/fantasy_icon_small"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <TextView
+                    android:id="@+id/success_text"
+                    style="@style/Rubik14spWhiteNormal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/six_dp"
+                    app:layout_constraintBottom_toBottomOf="@+id/image_view4"
+                    app:layout_constraintStart_toEndOf="@+id/image_view4"
+                    app:layout_constraintTop_toTopOf="@+id/image_view4" />
+
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/ai_upload_failed_view"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent">
+
+                <ImageView
+                    android:id="@+id/image_view3"
+                    android:layout_width="@dimen/thirty_two_dp"
+                    android:layout_height="@dimen/thirty_two_dp"
+                    android:layout_marginStart="@dimen/twelve_dp"
+                    android:src="@drawable/ic_zap_failed_icon"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <TextView
+                    style="@style/Rubik14spWhiteNormal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/six_dp"
+                    android:text="@string/zap_upload_failed_desc"
+                    app:layout_constraintBottom_toBottomOf="@+id/image_view3"
+                    app:layout_constraintStart_toEndOf="@+id/image_view3"
+                    app:layout_constraintTop_toTopOf="@+id/image_view3" />
+
+
+                <TextView
+                    android:id="@+id/retry_button_2"
+                    style="@style/Rubik14spWhiteNormal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/twelve_dp"
+                    android:fontWeight="500"
+                    android:text="@string/retry"
+                    app:layout_constraintBottom_toBottomOf="@id/image_view3"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="@id/image_view3" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
 
         <include
             android:id="@+id/emptyHomeZapsFeedView"

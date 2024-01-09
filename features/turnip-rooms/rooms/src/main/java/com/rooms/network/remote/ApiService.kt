@@ -577,6 +577,5 @@ interface ApiService {
     ): Response<ResponseBody>
 
     @POST(ApiConstant.POST_AI_ZAP)
-    suspend fun posAiZap(@Body postAIZapRequest: PostAiZapRequestBody): Response<ResponseBody>
+    suspend fun posAiZap(@Body postAIZapRequest: PostAiZapRequestBody): Response<PostNewZapResponse>
 }
-

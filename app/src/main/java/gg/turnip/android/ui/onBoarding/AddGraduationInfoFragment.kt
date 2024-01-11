@@ -258,6 +258,7 @@ class AddGraduationInfoFragment : Fragment() {
             Institute(
                 institute._id,
                 institute.name,
+                null,
                 null
             )
         )

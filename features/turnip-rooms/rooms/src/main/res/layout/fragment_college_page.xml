@@ -1,208 +1,286 @@
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    tools:context="com.rooms.ui.zap.college.CollegePageFragment">
+    xmlns:tools="http://schemas.android.com/tools">
 
-    <com.google.android.material.appbar.AppBarLayout
-        android:id="@+id/appbar_layout"
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="match_parent"
+        android:background="@color/turnipMainBlack"
+        tools:context="com.rooms.ui.zap.college.CollegePageFragment">
 
-        <com.google.android.material.appbar.CollapsingToolbarLayout
+        <com.google.android.material.appbar.AppBarLayout
+            android:id="@+id/appbar_layout"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:layout_scrollFlags="scroll|snap|exitUntilCollapsed">
+            android:layout_height="wrap_content">
 
-            <ImageView
-                android:id="@+id/toolbarBackground"
+            <com.google.android.material.appbar.CollapsingToolbarLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:src="@drawable/border_rounded_corner_gradient_yellow_blue_12dp" />
+                android:layout_height="wrap_content"
+                app:layout_scrollFlags="scroll|snap|exitUntilCollapsed">
 
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:layout_width="match_parent"
-                android:id="@+id/expandedStateContainer"
-                android:layout_height="wrap_content">
-
+                <!--                <androidx.constraintlayout.widget.ConstraintLayout-->
+                <!--                    android:layout_width="match_parent"-->
+                <!--                    android:layout_height="match_parent">-->
 
                 <ImageView
-                    android:id="@+id/collegeImage"
-                    android:layout_width="72dp"
-                    android:layout_height="72dp"
-                    android:layout_marginStart="@dimen/sixteen_dp"
-                    android:layout_marginTop="@dimen/sixty_four_dp"
-                    android:src="@color/turnipMainBlack"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-
-                <TextView
-                    android:id="@+id/collegeName"
-                    style="@style/SansHeavy24spTurnipWhite"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/sixteen_dp"
-                    android:layout_marginTop="@dimen/fifty_two_dp"
-                    android:text="college name large"
-                    app:layout_constraintBottom_toBottomOf="@id/collegeImage"
-                    app:layout_constraintStart_toEndOf="@id/collegeImage"
-                    app:layout_constraintTop_toTopOf="@id/collegeImage" />
-
-                <TextView
-                    android:id="@+id/zapPostedCount"
-                    style="@style/RubikMedium20spTurnipWhite"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/sixteen_dp"
-                    android:text="2324"
-                    android:layout_marginTop="@dimen/twenty_four_dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/collegeImage" />
-
-                <TextView
-                    android:id="@+id/zapPostedText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/sixteen_dp"
-                    android:text="Zap Posted"
-                    style="@style/Rubik14spWhiteNormal"
-
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/zapPostedCount" />
-
-                <TextView
-                    android:id="@+id/membersCount"
-                    style="@style/RubikMedium20spTurnipWhite"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/thirty_two_dp"
-                    android:layout_marginTop="@dimen/twenty_four_dp"
-                    android:text="234"
-                    app:layout_constraintStart_toEndOf="@id/zapPostedText"
-                    app:layout_constraintTop_toBottomOf="@id/collegeImage" />
-
-                <TextView
-                    android:id="@+id/membersText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Members"
-                    style="@style/Rubik14spWhiteNormal"
-                    android:layout_marginStart="@dimen/sixteen_dp"
-                    app:layout_constraintStart_toStartOf="@id/membersCount"
-                    app:layout_constraintTop_toBottomOf="@id/zapPostedCount" />
-                <ImageView
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="@drawable/background_rounded_corner_white_16dp"
-                    app:layout_constraintTop_toBottomOf="@id/membersText"
-                    app:layout_constraintStart_toEndOf="@id/member2"
-                    android:id="@+id/member3"
-                    android:rotation="-3"
-                    android:translationX="-5dp"
-                    android:layout_marginTop="@dimen/sixteen_dp"/>
-
+                    android:id="@+id/toolbarBackground"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY" />
 
                 <ImageView
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="@drawable/background_rounded_corner_white_16dp"
-                    app:layout_constraintTop_toBottomOf="@id/membersText"
-                    app:layout_constraintStart_toEndOf="@id/member1"
-                    android:id="@+id/member2"
-                    android:padding="2dp"
-                    android:translationX="-5dp"
-                    android:rotation="5"
-                    android:src="@drawable/back_grey"
-                    android:layout_marginTop="@dimen/sixteen_dp"/>
-                <ImageView
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="@drawable/background_rounded_corner_white_16dp"
-                    app:layout_constraintTop_toBottomOf="@id/membersText"
-                    app:layout_constraintStart_toStartOf="parent"
-                    android:id="@+id/member1"
-                    android:rotation="-5"
-                    android:layout_marginStart="@dimen/sixteen_dp"
-                    android:src="@drawable/back_grey"
-                    android:layout_marginTop="@dimen/sixteen_dp"/>
+                    android:id="@+id/toolbarBackgroundBackground"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:src="@drawable/background_gradient_start_main_black_bottom_to_top"
+                    app:layout_constraintBottom_toBottomOf="@id/toolbarBackground"
+                    app:layout_constraintTop_toTopOf="@id/toolbarBackground" />
+
+                <!--                </androidx.constraintlayout.widget.ConstraintLayout>-->
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/expandedStateContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
 
 
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    app:layout_constraintStart_toEndOf="@id/member3"
-                    android:layout_marginStart="@dimen/six_dp"
-                    style="@style/Rubik14spWhiteNormal"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    android:text="Sushi, Baka and 12 friends are already zapping"
-                    app:layout_constraintTop_toTopOf="@id/member1"
-                    app:layout_constraintBottom_toBottomOf="@id/member1"/>
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    app:layout_constraintStart_toEndOf="@id/member3"
-                    style="@style/Rubik14spWhiteNormal"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/member1"
-                    android:layout_marginTop="@dimen/sixteen_dp"/>
-            </androidx.constraintlayout.widget.ConstraintLayout>
-
-            <androidx.appcompat.widget.Toolbar
-                android:layout_width="match_parent"
-                android:layout_height="72dp"
-                android:background="@color/transparent"
-                app:layout_collapseMode="pin">
-
-                <ImageView
-                    android:id="@+id/backButton"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:layout_marginStart="@dimen/sixteen_dp"
-                    android:src="@drawable/ic_back_silver"
-                    app:layout_collapseMode="pin"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-
-                <!--    <ImageView
-                        android:id="@+id/collegeImageThumbnail"
-                        android:layout_width="60dp"
-                        android:layout_height="60dp"
-                        android:src="@color/textRed"
-                        app:layout_constraintBottom_toBottomOf="parent"
+                    <ImageView
+                        android:id="@+id/collegeImage"
+                        android:layout_width="72dp"
+                        android:layout_height="72dp"
+                        android:layout_marginStart="@dimen/sixteen_dp"
+                        android:layout_marginTop="@dimen/sixty_four_dp"
+                        android:src="@drawable/ic_default_college_icon"
+                        android:scaleType="fitCenter"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
 
                     <TextView
+                        android:id="@+id/collegeName"
+                        style="@style/SansHeavy24spTurnipWhite"
+                        android:layout_width="0dp"
+                        android:layout_marginStart="@dimen/sixteen_dp"
+                        android:layout_marginEnd="@dimen/sixteen_dp"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintBottom_toBottomOf="@id/collegeImage"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toEndOf="@id/collegeImage"
+                        app:layout_constraintTop_toTopOf="@id/collegeImage"
+                        tools:text="college name large" />
+
+                    <TextView
+                        android:id="@+id/zapPostedCount"
+                        style="@style/RubikMedium18spWhiteNormal"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="college name smal"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintStart_toEndOf="@id/collegeImage"
+                        android:layout_marginStart="@dimen/thirty_two_dp"
+                        android:layout_marginTop="@dimen/sixteen_dp"
+                        app:layout_constraintStart_toEndOf="@id/membersText"
+                        app:layout_constraintTop_toBottomOf="@id/collegeImage"
+                        tools:text="2324" />
+
+                    <TextView
+                        android:id="@+id/zapPostedText"
+                        style="@style/Rubik14spWhiteNormal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/thirty_two_dp"
+                        app:layout_constraintStart_toEndOf="@id/membersText"
+                        app:layout_constraintTop_toBottomOf="@id/zapPostedCount"
+                        tools:text="Zap Posted" />
+
+                    <TextView
+                        android:id="@+id/membersCount"
+                        style="@style/RubikMedium18spWhiteNormal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/sixteen_dp"
+                        android:layout_marginEnd="@dimen/sixteen_dp"
+                        android:layout_marginTop="@dimen/sixteen_dp"
+                        android:gravity="start"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/collegeImage"
+
+                        tools:text="234" />
+
+                    <TextView
+                        android:id="@+id/membersText"
+                        style="@style/Rubik14spWhiteNormal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/sixteen_dp"
+                        android:layout_marginEnd="@dimen/sixteen_dp"
+                        android:gravity="start"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/membersCount"
+                        tools:text="Members" />
+
+                    <ImageView
+                        android:id="@+id/member3"
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_marginTop="@dimen/twenty_four_dp"
+                        android:background="@drawable/background_rounded_corner_turnip__darth_vander_8dp"
+                        android:paddingRight="4dp"
+                        android:paddingBottom="2dp"
+                        android:rotation="-3"
+                        android:scaleType="fitXY"
+                        android:translationX="-12dp"
+                        android:visibility="gone"
+                        app:layout_constraintStart_toEndOf="@id/member2"
+                        app:layout_constraintTop_toBottomOf="@id/membersText" />
+
+
+                    <ImageView
+                        android:id="@+id/member2"
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_marginTop="@dimen/twenty_four_dp"
+                        android:background="@drawable/background_rounded_corner_turnip__darth_vander_8dp"
+                        android:paddingRight="4dp"
+                        android:paddingBottom="2dp"
+                        android:rotation="5"
+                        android:scaleType="fitXY"
+                        android:translationX="-5dp"
+                        android:visibility="gone"
+                        app:layout_constraintStart_toEndOf="@id/member1"
+                        app:layout_constraintTop_toBottomOf="@id/membersText" />
+
+                    <ImageView
+                        android:id="@+id/member1"
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_marginStart="@dimen/sixteen_dp"
+                        android:layout_marginTop="@dimen/twenty_four_dp"
+                        android:background="@drawable/background_rounded_corner_turnip__darth_vander_8dp"
+                        android:rotation="-5"
+                        android:scaleType="fitXY"
+                        android:visibility="gone"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/membersText" />
+
+
+                    <TextView
+                        android:id="@+id/memberZappingText"
+                        style="@style/Rubik14spWhiteNormal"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/six_dp"
+                        android:layout_marginEnd="@dimen/sixteen_dp"
+                        tools:text="Sushi, Baka and 12 friends are already zapping"
+                        android:visibility="gone"
+                        app:layout_constraintBottom_toBottomOf="@id/member1"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toEndOf="@id/member3"
+                        app:layout_constraintTop_toTopOf="@id/member1" />
+
+                    <TextView
+                        style="@style/Rubik14spWhiteNormal"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/eight_dp"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toEndOf="@id/member3"
+                        app:layout_constraintTop_toBottomOf="@id/member1" />
+
+                    <ImageView
+                        android:id="@+id/ic_tag_feed_header"
+                        android:layout_width="114dp"
+                        android:layout_height="64dp"
+                        android:layout_marginTop="@dimen/sixteen_dp"
+                        android:layout_marginEnd="@dimen/sixteen_dp"
+                        android:src="@drawable/ic_feed_header_page"
+                        app:layout_collapseMode="pin"
+                        app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
-    -->
-            </androidx.appcompat.widget.Toolbar>
+                </androidx.constraintlayout.widget.ConstraintLayout>
 
-        </com.google.android.material.appbar.CollapsingToolbarLayout>
-    </com.google.android.material.appbar.AppBarLayout>
+                <androidx.appcompat.widget.Toolbar
+                    android:layout_width="match_parent"
+                    android:layout_height="64dp"
+                    android:background="@color/transparent"
+                    app:layout_collapseMode="pin">
 
-    <com.rooms.ui.views.recyclerView.TPRecyclerView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:id="@+id/rvZaps"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior"/>
 
-   <!-- <androidx.core.widget.NestedScrollView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+                    <ImageView
+                        android:id="@+id/backButton"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="@dimen/sixteen_dp"
+                        android:src="@drawable/ic_back_silver"
+                        app:layout_collapseMode="pin"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
 
-        <TextView
+
+                    <!--    <ImageView
+                            android:id="@+id/collegeImageThumbnail"
+                            android:layout_width="60dp"
+                            android:layout_height="60dp"
+                            android:src="@color/textRed"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="college name smal"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintStart_toEndOf="@id/collegeImage"
+                            app:layout_constraintTop_toTopOf="parent" />
+        -->
+                </androidx.appcompat.widget.Toolbar>
+
+            </com.google.android.material.appbar.CollapsingToolbarLayout>
+        </com.google.android.material.appbar.AppBarLayout>
+
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/dummytext"
-            android:textSize="@dimen/twenty_four_dp" />
-    </androidx.core.widget.NestedScrollView>
+            android:layout_height="match_parent"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+            <TextView
+                android:id="@+id/trendingZaps"
+                style="@style/RubikMedium16spWhite"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Trending Zaps 💥"
+                android:layout_marginStart="@dimen/sixteen_dp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+        <!--    <ImageView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/four_dp"
+                android:src="@drawable/ic_underline"
+                app:layout_constraintEnd_toEndOf="@id/trendingZaps"
+                app:layout_constraintStart_toStartOf="@id/trendingZaps"
+                app:layout_constraintTop_toBottomOf="@id/trendingZaps" />
 -->
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+
+            <com.rooms.ui.views.recyclerView.TPRecyclerView
+                android:id="@+id/rvZaps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/twenty_four_dp"
+                app:layout_behavior="@string/appbar_scrolling_view_behavior"
+                app:layout_constraintTop_toBottomOf="@id/trendingZaps" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <!-- <androidx.core.widget.NestedScrollView
+             android:layout_width="match_parent"
+             android:layout_height="match_parent"
+             app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+             <TextView
+                 android:layout_width="match_parent"
+                 android:layout_height="wrap_content"
+                 android:text="@string/dummytext"
+                 android:textSize="@dimen/twenty_four_dp" />
+         </androidx.core.widget.NestedScrollView>
+     -->
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
+</layout>

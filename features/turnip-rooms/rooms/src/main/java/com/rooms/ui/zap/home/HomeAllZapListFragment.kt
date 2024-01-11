@@ -417,7 +417,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         }
 
         addFriends.setOnClickListener {
-            findNavController().navigate(R.id.action_homeAllZapListFragment_to_collegePageFragment)
+            findNavController().navigate(R.id.action_homeAllZapListFragment_to_profileSearchFragment)
         }
 
         ivProfile.setOnClickListener {
@@ -458,7 +458,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
 
         ivSearchProfile?.setOnClickListener {
-            findNavController().navigate(R.id.action_homeAllZapListFragment_to_collegePageFragment)
+            findNavController().navigate(R.id.action_homeAllZapListFragment_to_profileSearchFragment)
         }
 
         new_zaps_notification.setOnClickListener {

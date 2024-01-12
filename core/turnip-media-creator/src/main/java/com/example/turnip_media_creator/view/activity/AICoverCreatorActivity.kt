@@ -19,11 +19,11 @@ import com.example.turnip_media_creator.data.FaceItem
 import com.example.turnip_media_creator.data.FaceUploadData
 import com.example.turnip_media_creator.databinding.ActivityAiCoverBinding
 import com.example.turnip_media_creator.network.data.ContactList
+import com.example.turnip_media_creator.view.bitmapToFileLocal
 import com.example.turnip_media_creator.view.fragment.AddOrPickFriendFragment
 import com.example.turnip_media_creator.view.fragment.CreatingFantasyDialogFragment
 import com.example.turnip_media_creator.view.fragment.IdentifyUserFragment
 import com.google.gson.Gson
-import com.turnipstyle.UiUtil.bitmapToByte
 import jp.wasabeef.glide.transformations.BlurTransformation
 
 class AICoverCreatorActivity : FragmentActivity(){
@@ -31,7 +31,7 @@ class AICoverCreatorActivity : FragmentActivity(){
     lateinit var mBinding : ActivityAiCoverBinding
     lateinit var properties : AiProperties
     lateinit var coverId : String
-    val selectedFacePairs : MutableList<Pair<FaceUploadData,Bitmap>> = mutableListOf()
+    val selectedFacePairs : MutableList<Pair<FaceUploadData,String>> = mutableListOf()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -97,11 +97,12 @@ class AICoverCreatorActivity : FragmentActivity(){
         if (index > -1) {
             selectedFacePairs.removeAt(index)
         }
-        selectedFacePairs.add(Pair(FaceUploadData(item.index,"",data.profileId,data.name,data.phoneNumber),croppedBmp))
+
+        val file = bitmapToFileLocal(this,croppedBmp,"ai_${data.name}")!!
+        selectedFacePairs.add(Pair(FaceUploadData(item.index,"",data.profileId,data.name,data.phoneNumber),file.toURI().path))
         mBinding.faceSelectionContainer.children.forEach {
             if (it.tag == item.name) {
-                Glide.with(this).asBitmap().load(bitmapToByte(croppedBmp))
-                    .transform(RoundedCorners(32)).into(it.findViewById(R.id.icon_button))
+                Glide.with(this).load(file).transform(RoundedCorners(32)).into(it.findViewById(R.id.icon_button))
             }
         }
         validateRequirements()

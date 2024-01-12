@@ -1,6 +1,5 @@
 package com.example.turnip_media_creator.view.fragment
 
-import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
@@ -18,12 +17,13 @@ import com.example.turnip_media_creator.data.AiProperties
 import com.example.turnip_media_creator.data.FaceUploadData
 import com.example.turnip_media_creator.databinding.FragmnetCreatingFantasyBinding
 import com.example.turnip_media_creator.view.activity.AICoverCreatorActivity
-import com.turnipstyle.UiUtil
 import jp.wasabeef.glide.transformations.BlurTransformation
+import java.io.File
+import java.net.URI
 
 class CreatingFantasyDialogFragment(
     val properties: AiProperties,
-    val selectedFacePairs: MutableList<Pair<FaceUploadData, Bitmap>>
+    val selectedFacePairs: MutableList<Pair<FaceUploadData, String>>
 ) : DialogFragment() {
 
     lateinit var mBinding : FragmnetCreatingFantasyBinding
@@ -63,7 +63,7 @@ class CreatingFantasyDialogFragment(
     private fun addViewForCharacters() {
         selectedFacePairs.forEach {
             val view = layoutInflater.inflate( R.layout.item_single_face_done_fantasy,mBinding.faceSelectionContainer, false)
-            Glide.with(this).asBitmap().load(UiUtil.bitmapToByte(it.second)).transform(RoundedCorners(32)).into(view.findViewById(R.id.reference_icon))
+            Glide.with(this).load(File(it.second)).transform(RoundedCorners(32)).into(view.findViewById(R.id.reference_icon))
             mBinding.faceSelectionContainer.addView(view)
         }
     }

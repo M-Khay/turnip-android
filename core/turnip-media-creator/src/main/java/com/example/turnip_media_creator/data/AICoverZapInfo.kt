@@ -9,6 +9,6 @@ import kotlinx.android.parcel.Parcelize
 @Parcelize
 data class AICoverZapInfo(
     val properties: AiProperties,
-    val selectedFacePairs: MutableList<Pair<FaceItem, Bitmap>>,
+    val selectedFacePairs: MutableList<Pair<FaceUploadData, Bitmap>>,
     val coverId : String
 ) : Parcelable

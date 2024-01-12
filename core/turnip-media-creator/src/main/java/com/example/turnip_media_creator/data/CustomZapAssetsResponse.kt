@@ -50,3 +50,8 @@ data class FaceItem(val index : Int, val name : String, val faceIconUrl : String
 
 @Keep
 data class AttributesData(val anonymous : Boolean, val guessable : Boolean)
+
+
+@Keep
+@Parcelize
+data class FaceUploadData(val index : Int, var url : String, val profileId : String?, val profileName : String?, val phoneNumber : String?) : Parcelable

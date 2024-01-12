@@ -318,7 +318,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             ai_upload_seekbar.progress = 0
         } else if (uploadStatus.state == WorkInfo.State.SUCCEEDED) {
             ai_upload_progress.visibility = View.VISIBLE
-            scheduleStatusUpdate(uploadStatus.zapId!!)
+            uploadStatus.zapId?.let {
+                scheduleStatusUpdate(it)
+            }
         }
     }
 
@@ -491,7 +493,11 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             }
         }
 
-
+        retry_button_2.clickWithDebounce {
+            homeZapSharedViewModel.aiZapInfo?.let {
+                homeZapSharedViewModel.startAiCoverUpload(it)
+            }
+        }
 
         ivSearchProfile?.setOnClickListener {
             findNavController().navigate(R.id.action_homeAllZapListFragment_to_profileSearchFragment)
@@ -596,7 +602,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     private fun onShowNewZapsClicked() {
         allZapListViewMode.newZapsInfo.postValue(null)
-        allZapListViewMode.getFreshZapList(ZapFeedType.HOME)
+        allZapListViewMode.getFreshZapList(getFeedType())
         rvZaps.scrollToPosition(0)
     }
 
@@ -831,6 +837,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         ai_upload_progress.visibility = View.GONE
 
         upload_success_view.setOnClickListener {
+            onShowNewZapsClicked()
+        }
+        ai_upload_success_view.setOnClickListener {
             onShowNewZapsClicked()
         }
 

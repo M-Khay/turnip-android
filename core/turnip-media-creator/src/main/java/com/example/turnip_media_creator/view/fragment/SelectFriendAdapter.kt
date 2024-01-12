@@ -99,7 +99,7 @@ class SelectFriendAdapter (
                     view.bgStroke.visibility = View.GONE
                 }
 
-                view.selectUser.clickWithDebounce {
+                view.root.clickWithDebounce {
                     onContactSelected.onItemClick(view.selectUser,0,data)
                 }
             }

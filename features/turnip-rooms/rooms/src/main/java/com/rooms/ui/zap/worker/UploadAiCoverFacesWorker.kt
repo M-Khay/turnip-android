@@ -3,7 +3,6 @@ package com.rooms.ui.zap.worker
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
-import android.graphics.Bitmap
 import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
@@ -16,10 +15,11 @@ import androidx.work.Data
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import com.anggrayudi.storage.file.mimeType
 import com.example.rooms_ui.R
 import com.example.turnip_media_creator.data.AICoverZapInfo
+import com.example.turnip_media_creator.data.FaceUploadData
 import com.google.gson.Gson
-import com.rooms.network.data.zap.FaceUploadData
 import com.rooms.network.data.zap.PostAiZapRequest
 import com.rooms.network.data.zap.PostAiZapRequestBody
 import com.rooms.network.data.zap.PostNewZapResponse
@@ -30,18 +30,14 @@ import com.rooms.network.data.zap.upload.NewProgressRequestBody
 import com.rooms.network.remote.ApiClient
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.util.RoomMediaUtil.bitmapToFile
+import com.rooms.util.RoomMediaUtil.bitmapToFileLocal
 import com.rooms.worker.FileDownloadWorker
 import gg.turnip.streamer.network.remote.ResponseHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import retrofit2.await
-import retrofit2.awaitResponse
 import java.io.File
-import kotlin.math.log
 
 class UploadAiCoverFacesWorker(
     val appContext: Context,
@@ -106,9 +102,9 @@ class UploadAiCoverFacesWorker(
     ): Result {
         aiCoverInfo?.selectedFacePairs?.forEach { pair ->
             postUploadStatus(20)
-            val response = repository.getUploadUrlForZapBack(getRequestBodyForFaceUpload(pair.second)!!).body()
+            val file = bitmapToFileLocal(pair.second,"face_${pair.first.profileId}_ai_${System.currentTimeMillis()}", context)
+            val response = repository.getUploadUrlForZapBack(getRequestBodyForFaceUpload(file)!!).body()
            if (response is ZapImageUploadUrlResponse) {
-               val file = bitmapToFile(pair.second,"face_${pair.first.name}", context)
                uploadImage(response.data?.uploadUrl!!,file!!,pair.first.index)
            }
             Log.d(TAG, "uploadAllFaces: response")
@@ -171,7 +167,7 @@ class UploadAiCoverFacesWorker(
                 object : NewProgressRequestBody.UploadCallbacks {
                     override fun onProgressUpdate(percentage: Int) {
                         Log.d(TAG, "onProgressUpdate: $percentage")
-                        if (percentage > 50 && images.get(index) == null) {
+                        if (images.get(index) == null) {
                             images.put(index,Pair(index, uploadUrl.split("?").get(0)))
                             scope.launch {
                                 withContext(Dispatchers.Main) {
@@ -191,30 +187,30 @@ class UploadAiCoverFacesWorker(
 
                 }, true)
         )
-
-        return if (success) Result.success(workDataOf(POSTED_ZAP_ID to "aiCover")) else getFailureResultData()
+        return if (success) Result.success(workDataOf(POSTED_ZAP_ID to zapId)) else getFailureResultData()
     }
 
     private suspend fun onImageUploadFinished() {
         Log.d(TAG, "onImageUploadFinished: ")
         if (images.size == aiCoverInfo?.selectedFacePairs?.size) {
             val faceList : MutableList<FaceUploadData> = mutableListOf()
-            images.values.forEach {
-                faceList.add(FaceUploadData(it.first,it.second))
+            aiCoverInfo?.selectedFacePairs?.forEach {
+                it.first.url = images[it.first.index]!!.second
+                faceList.add(it.first)
             }
             postAIZap(PostAiZapRequestBody(PostAiZapRequest(coverId = aiCoverInfo!!.coverId, faceList = faceList)),appContext)
         }
     }
 
     private fun getRequestBodyForFaceUpload(
-        bitmap : Bitmap
+        file: File?
     ): ZapBackUploadUrlRequest? {
         try {
             return ZapBackUploadUrlRequest(
-                "image/jpeg", BitmapCompat.getAllocationByteCount(bitmap).toLong(), "profileFace", clubId ?: ""
+                file!!.mimeType ?: "image/jpeg", file.length(), "profileFace", clubId ?: ""
             )
         } catch (e: Exception) {
-            gg.turnip.streamer.utils.Log.e(
+            Log.e(
                 "ImageUtil",
                 "getRequestBodyForUpload: ${e.localizedMessage}",
                 e

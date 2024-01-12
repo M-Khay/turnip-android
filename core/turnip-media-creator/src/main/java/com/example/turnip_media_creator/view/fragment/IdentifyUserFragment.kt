@@ -8,7 +8,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.widget.ImageView
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.DialogFragment
 import com.bumptech.glide.Glide
@@ -56,10 +55,14 @@ class IdentifyUserFragment(
             val view = layoutInflater.inflate(R.layout.item_single_face,mBinding.allFaces,false)
             Glide.with(requireActivity()).asBitmap().load(UiUtil.bitmapToByte(it)).transform(RoundedCorners(32)).into(view.findViewById(R.id.face_view))
             view.setOnClickListener{_ ->
-                (requireActivity() as AICoverCreatorActivity).onSingleFaceSelected(item,it)
+                (requireActivity() as AICoverCreatorActivity).onSingleFaceSelected(item, it, data)
                 dismiss()
             }
             mBinding.allFaces.addView(view)
+        }
+
+        mBinding.backIcon.setOnClickListener {
+            activity?.onBackPressed()
         }
     }
 

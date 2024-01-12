@@ -16,6 +16,7 @@ import android.webkit.MimeTypeMap
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import com.anggrayudi.storage.file.mimeType
+import com.example.turnip_media_creator.view.AssetUtil
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
 import com.rooms.network.data.roomChat.ChatImageUploadRequest
 import gg.turnip.streamer.utils.Log
@@ -157,6 +158,33 @@ object RoomMediaUtil {
 //            file.createNewFile()
 
 
+            //Convert bitmap to byte array
+            val bos = ByteArrayOutputStream()
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 100, bos) // YOU can also save it in JPEG
+            val bitmapdata = bos.toByteArray()
+
+            //write the bytes in file
+            val fos = FileOutputStream(file)
+            fos.write(bitmapdata)
+            fos.flush()
+            fos.close()
+            file
+        } catch (e: Exception) {
+            e.printStackTrace()
+            file // it will return null
+        }
+    }
+
+    fun bitmapToFileLocal(
+        bitmap: Bitmap,
+        fileNameToSave: String,
+        context: Context
+    ): File? { // File name like "image.png"
+
+        //create a file to write bitmap data
+        val file =
+            File(AssetUtil.getZapFacesDirectory(context), "$fileNameToSave.jpeg")
+        return try {
             //Convert bitmap to byte array
             val bos = ByteArrayOutputStream()
             bitmap.compress(Bitmap.CompressFormat.JPEG, 100, bos) // YOU can also save it in JPEG

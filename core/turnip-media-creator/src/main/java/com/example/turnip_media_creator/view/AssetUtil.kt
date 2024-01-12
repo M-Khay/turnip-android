@@ -41,6 +41,8 @@ object AssetUtil {
 
     private fun getZapReactionDirectory(context: Context): File? = context.filesDir
 
+    fun getZapFacesDirectory(context: Context) : File? = context.getExternalFilesDir("profile_face")
+
     fun getZapOverlayDirectory(context: Context) =
         context.getExternalFilesDir(Environment.DIRECTORY_DCIM)
 

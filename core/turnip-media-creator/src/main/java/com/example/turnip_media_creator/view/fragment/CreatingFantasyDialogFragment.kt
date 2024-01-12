@@ -15,7 +15,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.bumptech.glide.request.RequestOptions
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.AiProperties
-import com.example.turnip_media_creator.data.FaceItem
+import com.example.turnip_media_creator.data.FaceUploadData
 import com.example.turnip_media_creator.databinding.FragmnetCreatingFantasyBinding
 import com.example.turnip_media_creator.view.activity.AICoverCreatorActivity
 import com.turnipstyle.UiUtil
@@ -23,7 +23,7 @@ import jp.wasabeef.glide.transformations.BlurTransformation
 
 class CreatingFantasyDialogFragment(
     val properties: AiProperties,
-    val selectedFacePairs: MutableList<Pair<FaceItem, Bitmap>>
+    val selectedFacePairs: MutableList<Pair<FaceUploadData, Bitmap>>
 ) : DialogFragment() {
 
     lateinit var mBinding : FragmnetCreatingFantasyBinding
@@ -64,7 +64,6 @@ class CreatingFantasyDialogFragment(
         selectedFacePairs.forEach {
             val view = layoutInflater.inflate( R.layout.item_single_face_done_fantasy,mBinding.faceSelectionContainer, false)
             Glide.with(this).asBitmap().load(UiUtil.bitmapToByte(it.second)).transform(RoundedCorners(32)).into(view.findViewById(R.id.reference_icon))
-            view.tag = it.first.name
             mBinding.faceSelectionContainer.addView(view)
         }
     }

@@ -16,6 +16,7 @@ import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.AICoverZapInfo
 import com.example.turnip_media_creator.data.AiProperties
 import com.example.turnip_media_creator.data.FaceItem
+import com.example.turnip_media_creator.data.FaceUploadData
 import com.example.turnip_media_creator.databinding.ActivityAiCoverBinding
 import com.example.turnip_media_creator.network.data.ContactList
 import com.example.turnip_media_creator.view.fragment.AddOrPickFriendFragment
@@ -30,7 +31,7 @@ class AICoverCreatorActivity : FragmentActivity(){
     lateinit var mBinding : ActivityAiCoverBinding
     lateinit var properties : AiProperties
     lateinit var coverId : String
-    val selectedFacePairs : MutableList<Pair<FaceItem,Bitmap>> = mutableListOf()
+    val selectedFacePairs : MutableList<Pair<FaceUploadData,Bitmap>> = mutableListOf()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,6 +50,10 @@ class AICoverCreatorActivity : FragmentActivity(){
             mBinding.createCta.setOnClickListener {
                 onCreateFantasyClicked()
             }
+        }
+        mBinding.backButton.setOnClickListener {
+            setResult(RESULT_CANCELED)
+            finish()
         }
     }
 
@@ -77,7 +82,7 @@ class AICoverCreatorActivity : FragmentActivity(){
         source: Bitmap
     ) {
         if (croppedBmp.size == 1) {
-            onSingleFaceSelected(item, croppedBmp.get(0))
+            onSingleFaceSelected(item, croppedBmp.get(0), data)
         } else {
             IdentifyUserFragment(data,croppedBmp,item, source).show(supportFragmentManager,"IdentifyUserFragment")
         }
@@ -85,13 +90,14 @@ class AICoverCreatorActivity : FragmentActivity(){
 
     fun onSingleFaceSelected(
         item: FaceItem,
-        croppedBmp: Bitmap
+        croppedBmp: Bitmap,
+        data: ContactList
     ) {
         val index = selectedFacePairs.indexOfFirst { it.first.index == item.index }
         if (index > -1) {
             selectedFacePairs.removeAt(index)
         }
-        selectedFacePairs.add(Pair(item,croppedBmp))
+        selectedFacePairs.add(Pair(FaceUploadData(item.index,"",data.profileId,data.name,data.phoneNumber),croppedBmp))
         mBinding.faceSelectionContainer.children.forEach {
             if (it.tag == item.name) {
                 Glide.with(this).asBitmap().load(bitmapToByte(croppedBmp))

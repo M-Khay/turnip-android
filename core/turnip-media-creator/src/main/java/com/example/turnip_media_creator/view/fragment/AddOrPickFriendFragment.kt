@@ -15,6 +15,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.DialogFragment
@@ -142,8 +143,8 @@ class AddOrPickFriendFragment(val item: FaceItem) : DialogFragment() {
     }
 
     private fun selectedImageAnalyser(bitmap: Bitmap, rotationDegree: Int) {
-        val mBitmap = bitmap.copy(Bitmap.Config.ARGB_8888, true)
-        val inputImage = InputImage.fromBitmap(mBitmap, rotationDegree)
+        val mBitmap = bitmap.copy(Bitmap.Config.ARGB_8888, false)
+        val inputImage = InputImage.fromBitmap(mBitmap, 0)
         val rotation = inputImage.rotationDegrees
         Log.d(TAG, "onActivityResult: rotation: $rotation")
 
@@ -153,9 +154,9 @@ class AddOrPickFriendFragment(val item: FaceItem) : DialogFragment() {
 //        }
 
         val highAccuracyOpts = FaceDetectorOptions.Builder()
-            .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE)
-            .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_ALL)
-            .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_ALL)
+            .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
+            .setLandmarkMode(FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE)
+            .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_NONE)
             .build()
 
         val faceDetector = FaceDetection.getClient(highAccuracyOpts)
@@ -169,6 +170,7 @@ class AddOrPickFriendFragment(val item: FaceItem) : DialogFragment() {
                     }
                     showScannedFace(allFaceBitmaps, bitmap)
                 } else{
+                    Toast.makeText(context, "No face detected :(", Toast.LENGTH_SHORT).show()
                     Log.d(TAG, "selectedImageAnalyser: face can not identified")
                 }
             }

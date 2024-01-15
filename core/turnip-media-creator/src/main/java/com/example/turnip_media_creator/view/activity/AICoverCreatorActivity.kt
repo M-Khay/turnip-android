@@ -98,7 +98,7 @@ class AICoverCreatorActivity : FragmentActivity(){
             selectedFacePairs.removeAt(index)
         }
 
-        val file = bitmapToFileLocal(this,croppedBmp,"ai_${data.name}")!!
+        val file = bitmapToFileLocal(this,croppedBmp,"ai_${data.name}_${System.currentTimeMillis()}")!!
         selectedFacePairs.add(Pair(FaceUploadData(item.index,"",data.profileId,data.name,data.phoneNumber),file.toURI().path))
         mBinding.faceSelectionContainer.children.forEach {
             if (it.tag == item.name) {

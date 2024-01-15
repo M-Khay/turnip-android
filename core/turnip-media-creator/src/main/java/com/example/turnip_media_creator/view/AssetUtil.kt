@@ -32,6 +32,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.io.OutputStream
+import java.nio.file.Files
 
 
 object AssetUtil {
@@ -437,7 +438,9 @@ fun bitmapToFileLocal(
     //create a file to write bitmap data
     val file =
         File(AssetUtil.getZapFacesDirectory(context), "$fileNameToSave.jpeg")
-    if (file.exists()) file.delete()
+    if (file.exists()) {
+        file.delete()
+    }
     return try {
         //Convert bitmap to byte array
         val bos = ByteArrayOutputStream()

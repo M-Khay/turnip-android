@@ -133,6 +133,12 @@ class UploadAiCoverFacesWorker(
         val responseData = response?.data
         if (responseData  is ZapDetails) {
             zapId = responseData._id
+            aiCoverInfo?.selectedFacePairs?.forEach {
+                val file = File(it.second)
+                if (file.exists()) {
+                    file.delete()
+                }
+            }
             return Result.success()
         } else {
             return if (retryAttempts > 0) {

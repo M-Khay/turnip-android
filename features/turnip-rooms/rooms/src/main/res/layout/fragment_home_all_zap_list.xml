@@ -315,15 +315,17 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent">
 
-                <ImageView
-                    android:id="@+id/ai_image_view"
+
+                <com.airbnb.lottie.LottieAnimationView
+                    android:id="@+id/upload_loader"
                     android:layout_width="@dimen/thirty_two_dp"
                     android:layout_height="@dimen/thirty_two_dp"
                     android:layout_marginStart="@dimen/twelve_dp"
-                    android:src="@drawable/fantasy_icon_small"
+                    app:lottie_autoPlay="true"
+                    app:lottie_loop="true"
+                    app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintBottom_toBottomOf="parent"/>
+                    app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView
                     style="@style/Rubik14spWhiteNormal"
@@ -331,8 +333,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/six_dp"
                     android:text="@string/fantasy_getting_ai_ready"
-                    app:layout_constraintStart_toEndOf="@+id/ai_image_view"
-                    app:layout_constraintTop_toTopOf="@+id/ai_image_view" />
+                    app:layout_constraintStart_toEndOf="@+id/upload_loader"
+                    app:layout_constraintTop_toTopOf="@+id/upload_loader" />
 
                 <SeekBar
                     android:id="@+id/ai_upload_seekbar"
@@ -344,7 +346,7 @@
                     android:progressDrawable="@drawable/seekbar_progress_white"
                     android:progressTint="@color/white"
                     android:thumb="@null"
-                    app:layout_constraintTop_toTopOf="@id/ai_image_view"
+                    app:layout_constraintTop_toTopOf="@id/upload_loader"
                     app:layout_constraintBottom_toBottomOf="parent"
                     android:layout_marginTop="@dimen/fourteen_dp"
                     android:layout_marginStart="@dimen/thirty_six_dp" />
@@ -359,12 +361,13 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent">
 
-                <ImageView
-                    android:id="@+id/image_view4"
+                <com.airbnb.lottie.LottieAnimationView
+                    android:id="@+id/upload_loader_success"
                     android:layout_width="@dimen/thirty_two_dp"
                     android:layout_height="@dimen/thirty_two_dp"
                     android:layout_marginStart="@dimen/twelve_dp"
-                    android:src="@drawable/fantasy_icon_small"
+                    app:lottie_autoPlay="true"
+                    app:lottie_loop="true"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
@@ -375,9 +378,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/six_dp"
-                    app:layout_constraintBottom_toBottomOf="@+id/image_view4"
-                    app:layout_constraintStart_toEndOf="@+id/image_view4"
-                    app:layout_constraintTop_toTopOf="@+id/image_view4" />
+                    app:layout_constraintBottom_toBottomOf="@+id/upload_loader_success"
+                    app:layout_constraintStart_toEndOf="@+id/upload_loader_success"
+                    app:layout_constraintTop_toTopOf="@+id/upload_loader_success" />
 
 
             </androidx.constraintlayout.widget.ConstraintLayout>

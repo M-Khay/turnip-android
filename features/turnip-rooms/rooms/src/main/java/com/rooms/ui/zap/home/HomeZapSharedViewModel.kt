@@ -403,8 +403,6 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
         lastPostedZapId = id
     }
 
-    fun getLastPostedZapId() = lastPostedZapId
-
     fun updateUploadState(status: UploadStatus?) {
         uploadStatusData.postValue(status)
     }

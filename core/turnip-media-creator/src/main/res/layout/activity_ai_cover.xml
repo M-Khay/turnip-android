@@ -102,7 +102,7 @@
             android:layout_width="wrap_content"
             android:layout_height="@dimen/forty_dp"
             android:text="@string/create_fantasy_now"
-            style="@style/ButtonStateWhiteGreyTextDarkestBGBG16"
+            style="@style/ButtonStateWhiteBlack20BG16"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/face_selection"
@@ -110,7 +110,7 @@
             android:gravity="center"
             android:paddingStart="@dimen/sixteen_dp"
             android:paddingEnd="@dimen/sixteen_dp"
-            android:visibility="gone"/>
+            android:enabled="false"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

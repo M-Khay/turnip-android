@@ -109,7 +109,7 @@ class AICoverCreatorActivity : FragmentActivity(){
     }
 
     private fun validateRequirements() {
-        mBinding.createCta.visibility = if (selectedFacePairs.size >= properties.minimumCount) View.VISIBLE else View.GONE
+        mBinding.createCta.isEnabled = if (selectedFacePairs.size >= properties.minimumCount) true else false
     }
 
     fun startFantasyCreation() {

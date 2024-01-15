@@ -15,7 +15,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.DialogFragment
@@ -106,7 +105,7 @@ class AddOrPickFriendFragment(val item: FaceItem) : DialogFragment() {
         inputStream.close()
         Log.d(TAG, "onActivityResult: rotation: $rotation")
 
-        if (bitmap != null) selectedImageAnalyser(bitmap, rotationInDegrees)
+        if (bitmap != null) selectedImageAnalyser(bitmap, 0)
     }
 
     private fun exifToDegrees(exifOrientation: Int): Int {
@@ -144,14 +143,10 @@ class AddOrPickFriendFragment(val item: FaceItem) : DialogFragment() {
 
     private fun selectedImageAnalyser(bitmap: Bitmap, rotationDegree: Int) {
         val mBitmap = bitmap.copy(Bitmap.Config.ARGB_8888, false)
-        val inputImage = InputImage.fromBitmap(mBitmap, 0)
+        val inputImage = InputImage.fromBitmap(mBitmap, rotationDegree)
         val rotation = inputImage.rotationDegrees
         Log.d(TAG, "onActivityResult: rotation: $rotation")
 
-//        binding!!.ivFace.apply {
-//            visibility = View.VISIBLE
-//            setImageBitmap(inputImage.bitmapInternal)
-//        }
 
         val highAccuracyOpts = FaceDetectorOptions.Builder()
             .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
@@ -170,12 +165,16 @@ class AddOrPickFriendFragment(val item: FaceItem) : DialogFragment() {
                     }
                     showScannedFace(allFaceBitmaps, bitmap)
                 } else{
-                    Toast.makeText(context, "No face detected :(", Toast.LENGTH_SHORT).show()
+                    showNoFaceDetected(bitmap)
                     Log.d(TAG, "selectedImageAnalyser: face can not identified")
                 }
             }
             .addOnFailureListener { Log.d(TAG, "selectedImageAnalyser: \n\t Cause: ${it.cause} \n\t Message: ${it.message}") }
             .addOnCompleteListener {  }
+    }
+
+    private fun showNoFaceDetected(bitmap: Bitmap) {
+        NoFaceDetectedDialogFragment(bitmap).show(childFragmentManager,"NoFaceDetectedDialog")
     }
 
     private fun cropToBox(bitmap: Bitmap, boundingBox: Rect, rotation: Int): Bitmap {

@@ -1418,6 +1418,11 @@
         <item name="lineHeight">@dimen/twenty_four_dp</item>
     </style>
 
+    <style name="Sans16spWhite" parent="Sans12spWhite">
+        <item name="android:textSize">@dimen/sixteen_sp</item>
+        <item name="lineHeight">@dimen/twenty_four_dp</item>
+    </style>
+
 
     <style name="Sans12spErrorRed2" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/errorTextRed_2</item>
@@ -1601,6 +1606,7 @@
         <item name="android:textSize">@dimen/twenty_four_sp</item>
         <item name="android:fontFamily">@font/sans_heavy</item>
     </style>
+
     <style name="SansHeavy16spTurnipWhite" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipWhite</item>
         <item name="android:layout_height">wrap_content</item>
@@ -1760,6 +1766,11 @@
 
     <style name="ButtonStateWhiteGreyTextDarkestBGBG16" parent="ButtonWithStateWhiteTextGreyBG16">
         <item name="android:background">@drawable/selector_button_bg_white_grey_darkest</item>
+    </style>
+
+    <style name="ButtonStateWhiteBlack20BG16" parent="ButtonWithStateWhiteTextGreyBG16">
+        <item name="android:background">@drawable/selector_button_bg_white_black20</item>
+        <item name="android:textColor">@drawable/selector_button_text_black_black20</item>
     </style>
 
     <style name="ButtonStateWhiteTextBGBG16" parent="ButtonWithStateWhiteTextGreyBG16">

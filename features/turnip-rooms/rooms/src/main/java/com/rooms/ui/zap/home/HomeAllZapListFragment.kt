@@ -313,9 +313,13 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             } else {
                 ai_upload_seekbar.progress = uploadStatus.progressPercentage
             }
+            if (upload_loader.isAnimating.not()) {
+                upload_loader.setAnimation(R.raw.gradient_loop)
+            }
         } else if (uploadStatus.state == WorkInfo.State.FAILED) {
             ai_upload_failed_view.visibility = View.VISIBLE
             ai_upload_seekbar.progress = 0
+            upload_loader.clearAnimation()
         } else if (uploadStatus.state == WorkInfo.State.SUCCEEDED) {
             ai_upload_progress.visibility = View.VISIBLE
             uploadStatus.zapId?.let {
@@ -365,6 +369,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             adapter!!.setFreshZapList(getZapsList())
         }
         logFeedViewEvent()
+        //updateUploadStatusView(UploadStatus(WorkInfo.State.RUNNING,50,"","",true))
     }
 
     private fun setupViews() {
@@ -824,6 +829,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             ai_zap_container_view.visibility = View.VISIBLE
             ai_upload_success_view.visibility = View.VISIBLE
 
+            upload_loader.clearAnimation()
+            upload_loader_success.setAnimation(R.raw.gradient_loop)
+
             success_text.text = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 Html.fromHtml(getString(R.string.ai_upload_success), Html.FROM_HTML_MODE_COMPACT)
             } else {
@@ -849,6 +857,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 ai_zap_container_view.visibility = View.GONE
                 upload_success_view.visibility = View.GONE
                 ai_upload_success_view.visibility = View.GONE
+                upload_loader_success.clearAnimation()
             }
         }, 3000)
     }

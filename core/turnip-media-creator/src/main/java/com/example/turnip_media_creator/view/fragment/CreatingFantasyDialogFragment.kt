@@ -58,6 +58,11 @@ class CreatingFantasyDialogFragment(
             mBinding.doneCta.setOnClickListener {
                 (requireActivity() as AICoverCreatorActivity).startFantasyCreation()
             }
+        animateAiView()
+    }
+
+    private fun animateAiView() {
+        mBinding.fantasyIcon.setAnimation(R.raw.loader_ai)
     }
 
     private fun addViewForCharacters() {

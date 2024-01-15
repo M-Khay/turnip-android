@@ -6,7 +6,6 @@ import android.content.Context
 import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
-import androidx.core.graphics.BitmapCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -66,8 +65,9 @@ class UploadAiCoverFacesWorker(
 
     private var aiCoverInfo : AICoverZapInfo? = null
     private var clubId : String? = null
-    var coverId : String? = null
     var zapId: String? = null
+    var parentZapId: String? = null
+
 
     override fun getLifecycle(): Lifecycle {
         return lifecycleRegistry
@@ -86,6 +86,7 @@ class UploadAiCoverFacesWorker(
         notificationBuilder.setContentTitle("Uploading AI Cover")
         aiCoverInfo = Gson().fromJson(inputData.getString(UploadZapWorker.ATTRIBUTES), AICoverZapInfo::class.java)
         clubId = inputData.getString(CLUB_ID)
+        parentZapId = inputData.getString(UploadZapWorker.PARENT_ZAP_ID)
         val notification = notificationBuilder.build()
         val foregroundInfo = ForegroundInfo(FileDownloadWorker.NOTIFICATION_ID, notification)
         setForeground(foregroundInfo)
@@ -199,14 +200,14 @@ class UploadAiCoverFacesWorker(
     }
 
     private suspend fun onImageUploadFinished() {
-        Log.d(TAG, "onImageUploadFinished: ")
         if (images.size == aiCoverInfo?.selectedFacePairs?.size) {
             val faceList : MutableList<FaceUploadData> = mutableListOf()
             aiCoverInfo?.selectedFacePairs?.forEach {
                 it.first.url = images[it.first.index]!!.second
                 faceList.add(it.first)
             }
-            postAIZap(PostAiZapRequestBody(PostAiZapRequest(coverId = aiCoverInfo!!.coverId, faceList = faceList)),appContext)
+            postAIZap(PostAiZapRequestBody(PostAiZapRequest(coverId = aiCoverInfo!!.coverId, faceList = faceList,
+                parentZapId = parentZapId, type = if (parentZapId.isNullOrEmpty()) "zap" else "zapBack", coverType = aiCoverInfo!!.coverType)),appContext)
         }
     }
 

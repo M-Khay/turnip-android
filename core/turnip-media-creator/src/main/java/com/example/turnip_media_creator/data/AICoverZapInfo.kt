@@ -11,5 +11,6 @@ import java.io.File
 data class AICoverZapInfo(
     val properties: AiProperties,
     val selectedFacePairs: MutableList<Pair<FaceUploadData, String>>,
-    val coverId : String
+    val coverId : String,
+    val coverType : String
 ) : Parcelable

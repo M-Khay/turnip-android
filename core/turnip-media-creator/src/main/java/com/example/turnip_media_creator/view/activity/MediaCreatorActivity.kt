@@ -534,6 +534,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         const val CREATE_AI_COVER_RESULT = 77
         const val META_INFO = "meta_info"
         const val AI_COVER_INFO = "ai_cover_info"
+        const val COVER_TYPE = "cover_type"
     }
 
     override fun onBackPressed() {
@@ -627,6 +628,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 startActivityForResult(Intent(this,AICoverCreatorActivity::class.java).apply {
                     putExtra("data",asset.first.aiProperties)
                     putExtra("coverId", asset.first._id)
+                    putExtra(COVER_TYPE, asset.first.type)
                 }, CREATE_AI_COVER_RESULT)
             } else if (asset.first.imageRequired == true) {
                 mBinding.fragmentViewPager.currentItem = 1

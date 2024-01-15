@@ -31,6 +31,7 @@ class AICoverCreatorActivity : FragmentActivity(){
     lateinit var mBinding : ActivityAiCoverBinding
     lateinit var properties : AiProperties
     lateinit var coverId : String
+    lateinit var coverType : String
     val selectedFacePairs : MutableList<Pair<FaceUploadData,String>> = mutableListOf()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,6 +40,7 @@ class AICoverCreatorActivity : FragmentActivity(){
         setContentView(mBinding.root)
         properties = intent.extras?.getParcelable("data")!!
         coverId = intent.extras?.getString("coverId") ?: ""
+        coverType = intent.extras?.getString(MediaCreatorActivity.COVER_TYPE) ?: ""
         setUpView(properties)
     }
 
@@ -116,7 +118,7 @@ class AICoverCreatorActivity : FragmentActivity(){
         setResult(RESULT_OK, Intent().apply {
             putExtra(
                 MediaCreatorActivity.AI_COVER_INFO,
-                Gson().toJson(AICoverZapInfo(properties,selectedFacePairs,coverId))
+                Gson().toJson(AICoverZapInfo(properties,selectedFacePairs,coverId, coverType))
             )
         })
         finish()

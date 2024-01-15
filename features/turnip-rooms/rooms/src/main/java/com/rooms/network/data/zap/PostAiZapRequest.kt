@@ -7,4 +7,9 @@ import com.example.turnip_media_creator.data.FaceUploadData
 data class PostAiZapRequestBody(val data: PostAiZapRequest)
 
 @Keep
-data class PostAiZapRequest(val coverId : String, val contentType : String = "image", val faceList : List<FaceUploadData>)
+data class PostAiZapRequest(val coverId : String,
+                            val contentType : String = "image",
+                            val faceList : List<FaceUploadData>,
+                            val type: String = "",
+                            val parentZapId: String?,
+                            val coverType : String)

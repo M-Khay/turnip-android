@@ -91,9 +91,9 @@ class AddOrPickFriendFragment(val item: FaceItem) : DialogFragment() {
 
     @RequiresApi(Build.VERSION_CODES.N)
     private fun onCameraImageSelected(uri: Uri) {
+        mBinding.loadingView.visibility = View.VISIBLE
         Log.d(TAG, "onCameraImageSelected: $uri")
         val bitmap = getBitmapFromUri(uri)
-
 
         val inputStream = requireActivity().contentResolver.openInputStream(uri)
         val exif = ExifInterface(inputStream!!)
@@ -170,7 +170,9 @@ class AddOrPickFriendFragment(val item: FaceItem) : DialogFragment() {
                 }
             }
             .addOnFailureListener { Log.d(TAG, "selectedImageAnalyser: \n\t Cause: ${it.cause} \n\t Message: ${it.message}") }
-            .addOnCompleteListener {  }
+            .addOnCompleteListener {
+                mBinding.loadingView.visibility = View.GONE
+            }
     }
 
     private fun showNoFaceDetected(bitmap: Bitmap) {

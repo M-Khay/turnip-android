@@ -76,7 +76,7 @@ open class BaseZapFragment : BaseNavFragment() {
                    }
                    val imageAIInfo = result?.data?.getSerializableExtra(AI_COVER_INFO) as String?
                    imageAIInfo?.let {
-                       homeZapSharedViewModel.startAiCoverUpload(it)
+                       homeZapSharedViewModel.startAiCoverUpload(it, selectedZapId)
                    }
                }
                 Activity.RESULT_CANCELED->{

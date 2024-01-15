@@ -500,7 +500,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
         retry_button_2.clickWithDebounce {
             homeZapSharedViewModel.aiZapInfo?.let {
-                homeZapSharedViewModel.startAiCoverUpload(it)
+                homeZapSharedViewModel.startAiCoverUpload(it, selectedZapId)
             }
         }
 
@@ -858,6 +858,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 upload_success_view.visibility = View.GONE
                 ai_upload_success_view.visibility = View.GONE
                 upload_loader_success.clearAnimation()
+                homeZapSharedViewModel.aiZapInfo = null
+                homeZapSharedViewModel.uploadStatusData.postValue(null)
             }
         }, 3000)
     }

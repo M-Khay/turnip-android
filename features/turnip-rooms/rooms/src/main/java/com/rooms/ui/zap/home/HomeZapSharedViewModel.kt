@@ -415,7 +415,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
         }
     }
 
-    fun startAiCoverUpload(imageAIInfo: String) {
+    fun startAiCoverUpload(imageAIInfo: String, selectedZapId: String?) {
         workManager = WorkManager.getInstance(context)
 
         val workManagerData: Data.Builder = Data.Builder()
@@ -423,6 +423,8 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
             UploadZapWorker.ATTRIBUTES,imageAIInfo
         )
         workManagerData.putString(CLUB_ID, AuthPrefsUtil.getPrimaryClubId())
+        workManagerData.putString(UploadZapWorker.PARENT_ZAP_ID, selectedZapId)
+
 
         this.aiZapInfo = imageAIInfo
         val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()

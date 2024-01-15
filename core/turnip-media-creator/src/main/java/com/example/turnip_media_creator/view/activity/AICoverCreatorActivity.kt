@@ -47,10 +47,14 @@ class AICoverCreatorActivity : FragmentActivity(){
     private fun setUpView(properties: AiProperties?) {
         properties?.let {
             Glide.with(baseContext).load(it.baseImageUrl).transform(RoundedCorners(32)).into(mBinding.coverImage)
-            Glide.with(baseContext).load(it.baseImageUrl).apply(bitmapTransform( BlurTransformation(95))).into(mBinding.backgroundImage)
+            Glide.with(baseContext).load(it.baseImageUrl).apply(bitmapTransform( BlurTransformation(150))).into(mBinding.backgroundImage)
             addViewForCharacterSelection(it.faceList)
             mBinding.createCta.setOnClickListener {
                 onCreateFantasyClicked()
+            }
+
+            if (properties.faceList.size == 1) {
+                mBinding.descText.text = getString(R.string.desc_single_face)
             }
         }
         mBinding.backButton.setOnClickListener {

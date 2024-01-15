@@ -15,7 +15,8 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             android:layout_marginTop="@dimen/sixteen_dp"
-            android:layout_marginStart="@dimen/sixteen_dp"/>
+            android:layout_marginStart="@dimen/sixteen_dp"
+            app:tint="@color/turnipGreyBlackOpacity20" />
 
 
         <ImageView
@@ -34,7 +35,7 @@
 
         <TextView
             android:id="@+id/title"
-            style="@style/Sans16spWhite"
+            style="@style/SansHeavy16spTurnipWhite"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/forty_eight_dp"
@@ -52,11 +53,12 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/title"
+            style="@style/Rubik14spWhiteNormal"
             android:gravity="center"/>
 
         <TextView
             android:id="@+id/upload_another"
-            style="@style/ButtonStateWhiteGreyTextDarkestBGBG16"
+            style="@style/ButtonStateWhiteBlack20BG16"
             android:layout_width="wrap_content"
             android:layout_height="@dimen/forty_dp"
             android:layout_marginTop="@dimen/twenty_four_dp"
@@ -67,6 +69,23 @@
             android:paddingStart="@dimen/sixteen_dp"
             android:paddingEnd="@dimen/sixteen_dp"
             android:gravity="center"/>
+
+
+        <ImageView
+            android:id="@+id/background_image"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:elevation="-1dp"
+            android:scaleType="fitXY"/>
+
+        <ImageView
+            android:id="@+id/background_image_shadow"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:elevation="-1dp"
+            android:scaleType="fitXY"
+            android:src="#000000"
+            android:alpha="0.5"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

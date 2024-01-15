@@ -11,9 +11,11 @@ import android.view.WindowManager
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.DialogFragment
 import com.bumptech.glide.Glide
+import com.bumptech.glide.request.RequestOptions
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.databinding.FragmentDialogNoFaceDetectedBinding
 import com.turnipstyle.UiUtil
+import jp.wasabeef.glide.transformations.BlurTransformation
 
 class NoFaceDetectedDialogFragment(val imageUrl: Bitmap) : DialogFragment() {
 
@@ -39,11 +41,17 @@ class NoFaceDetectedDialogFragment(val imageUrl: Bitmap) : DialogFragment() {
     }
 
     private fun initView() {
-        Glide.with(requireContext()).asBitmap().load(UiUtil.bitmapToByte(imageUrl)).into(mBinding.originalPic)
+        val imageStream = UiUtil.bitmapToByte(imageUrl)
+        Glide.with(requireContext()).asBitmap().load(imageStream).into(mBinding.originalPic)
         mBinding.uploadAnother.setOnClickListener {
             dismiss()
         }
         mBinding.backIcon.setOnClickListener { dismiss() }
+        Glide.with(requireContext()).asBitmap().load(imageStream).apply(
+            RequestOptions.bitmapTransform(
+                BlurTransformation(150)
+            )
+        ).into(mBinding.backgroundImage)
     }
 
     override fun onStart() {

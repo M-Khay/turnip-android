@@ -38,9 +38,12 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.face.FaceDetection
 import com.google.mlkit.vision.face.FaceDetectorOptions
 import com.turnipstyle.util.TextUtil.textChanges
+import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.launchIn
@@ -277,10 +280,11 @@ class AddOrPickFriendFragment(val item: FaceItem) : DialogFragment() {
                     val data = it.data.getContentIfNotHandled()
                     data?.data?.let {
                         setupView(it)
-                        selectContactsViewModel.receivedInviteContactList = it.contacts
+                        val newContactList = addSelfToContacts(it)
+                        selectContactsViewModel.receivedInviteContactList = newContactList
                         // set invite contact list to adapter.
                         selectContactListAdapter = SelectFriendAdapter(
-                            it.contacts.toMutableList(),
+                            newContactList,
                             object : OnItemClickListener<ContactList> {
                                 override fun onItemClick(
                                     view: View?,
@@ -306,6 +310,14 @@ class AddOrPickFriendFragment(val item: FaceItem) : DialogFragment() {
                 }
             }
         }
+    }
+
+    private fun addSelfToContacts(it: ContactListResponseBody): MutableList<ContactList> {
+        val newList : MutableList<ContactList> = mutableListOf()
+        newList.add(ContactList(AuthPrefsUtil.getPrimaryClubId(),"It’s me",AuthPrefsUtil.getUserId(),System.currentTimeMillis().toString(),true,AuthPrefsUtil.getPrimaryClubName(),0,true,"following","following",false,true,AuthPrefsUtil.getPrimaryClubId()))
+        newList.addAll(it.contacts)
+
+        return newList
     }
 
     private var selectedUser : ContactList? = null

@@ -72,6 +72,15 @@
             android:elevation="-1dp"
             android:scaleType="fitXY"/>
 
+        <ImageView
+            android:id="@+id/background_image_shadow"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:elevation="-1dp"
+            android:scaleType="fitXY"
+            android:src="#000000"
+            android:alpha="0.5"/>
+
         <TextView
             android:id="@+id/done_cta"
             android:layout_width="wrap_content"

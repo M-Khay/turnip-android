@@ -43,7 +43,8 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             app:layout_constraintTop_toBottomOf="@id/hint"
-            android:layout_marginTop="@dimen/twenty_dp"/>
+            android:layout_marginTop="@dimen/twenty_dp"
+            android:gravity="center"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

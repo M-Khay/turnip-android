@@ -6,8 +6,7 @@
         android:layout_height="match_parent"
         android:background="@color/turnipDarthVaderDark"
         xmlns:app="http://schemas.android.com/apk/res-auto"
-        xmlns:tools="http://schemas.android.com/tools"
-        android:padding="@dimen/sixteen_dp">
+        xmlns:tools="http://schemas.android.com/tools">
 
         <ImageView
             android:id="@+id/back_icon"
@@ -15,7 +14,9 @@
             android:layout_height="@dimen/forty_dp"
             android:src="@drawable/ic_back_grey_darkest"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:layout_marginStart="@dimen/sixteen_dp"/>
 
         <TextView
             style="@style/RubikSemiBold16spWhite"

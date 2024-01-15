@@ -6,7 +6,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/sixteen_dp"
-        android:background="@color/turnipDarthVaderDark"
+        android:background="@color/turnipMainBlack"
         android:paddingStart="@dimen/sixteen_dp"
         android:paddingEnd="@dimen/sixteen_dp">
 
@@ -69,6 +69,7 @@
             android:src="@drawable/ef_ic_arrow_forward"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
+            android:backgroundTint="@color/turnipGreyDarkest"
             app:layout_constraintBottom_toBottomOf="parent"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>

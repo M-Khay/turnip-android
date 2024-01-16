@@ -10,7 +10,6 @@ import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import androidx.annotation.CheckResult
-import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.turnip_media_creator.R
@@ -41,7 +40,7 @@ class SearchProfileForTagBottomSheet(val profileForTagClickListener: ProfileForT
     private lateinit var profileSearchViewModel : SearchProfileForTagViewModel
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setStyle(STYLE_NORMAL, R.style.MyBottomSheetDialogTheme)
+        setStyle(STYLE_NORMAL, R.style.TurnipTransparentBottomSheetDialogTheme)
     }
 
     override fun onCreateView(

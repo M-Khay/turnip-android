@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
+import android.media.Image
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -47,6 +48,7 @@ import com.rooms.ui.zap.home.ZapStateData
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
+import com.rooms.util.ImageUtil
 import com.rooms.util.RoomRemoteConfigHelper
 import com.rooms.util.ZAP_SEEN_THRESHOLD
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -228,7 +230,7 @@ class CollegePageFragment : BaseZapFragment() {
         binding?.membersText?.text = data.memberText
         if (data.imageUrl.isNullOrEmpty()) {
             val resource =   resources.getDrawable(R.drawable.ic_default_college_icon).toBitmap()
-            val blurBitmap = BlurBuilder.blur(requireContext(), resource)
+            val blurBitmap = ImageUtil.blur(requireContext(), resource)
             Glide.with(requireContext()).load(blurBitmap)
                 .into(binding!!.toolbarBackground)
         } else {
@@ -248,7 +250,7 @@ class CollegePageFragment : BaseZapFragment() {
                         resource: Bitmap,
                         transition: Transition<in Bitmap>?
                     ) {
-                        val blurBitmap = BlurBuilder.blur(requireContext(), resource)
+                        val blurBitmap = ImageUtil.blur(requireContext(), resource)
                         Glide.with(requireContext()).load(blurBitmap)
                             .into(binding!!.toolbarBackground)
                     }
@@ -277,25 +279,6 @@ class CollegePageFragment : BaseZapFragment() {
 
     }
 
-    object BlurBuilder {
-        private const val BITMAP_SCALE = .1f
-        private const val BLUR_RADIUS = 25.0f
-        fun blur(context: Context?, image: Bitmap): Bitmap {
-            val mWidth = Math.round(image.width * BITMAP_SCALE)
-            val mHeight = Math.round(image.height * BITMAP_SCALE)
-            val givenBitmap = Bitmap.createScaledBitmap(image, mWidth, mHeight, false)
-            val takenBitmap = Bitmap.createBitmap(givenBitmap)
-            val rs: RenderScript = RenderScript.create(context)
-            val theIntrinsic: ScriptIntrinsicBlur = ScriptIntrinsicBlur.create(rs, Element.U8_4(rs))
-            val tmpIn: Allocation = Allocation.createFromBitmap(rs, givenBitmap)
-            val tmpOut: Allocation = Allocation.createFromBitmap(rs, takenBitmap)
-            theIntrinsic.setRadius(BLUR_RADIUS)
-            theIntrinsic.setInput(tmpIn)
-            theIntrinsic.forEach(tmpOut)
-            tmpOut.copyTo(takenBitmap)
-            return takenBitmap
-        }
-    }
 
     private fun setUpAdapter() {
         lifecycleScope.launch {

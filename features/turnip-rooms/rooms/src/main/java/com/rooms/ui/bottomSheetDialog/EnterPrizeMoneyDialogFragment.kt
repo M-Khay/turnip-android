@@ -1,6 +1,5 @@
 package com.rooms.ui.bottomSheetDialog
 
-import android.app.Dialog
 import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -8,8 +7,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import com.example.rooms_ui.R
-import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.textfield.TextInputEditText
 import kotlinx.android.synthetic.main.bottomsheet_enter_prize_amount.*
@@ -29,7 +26,7 @@ class EnterPrizeMoneyDialogFragment : BottomSheetDialogFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setStyle(STYLE_NORMAL, R.style.MyBottomSheetDialogTheme)
+        setStyle(STYLE_NORMAL, R.style.TurnipTransparentBottomSheetDialogTheme)
     }
 
     override fun onCreateView(

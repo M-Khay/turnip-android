@@ -37,9 +37,16 @@ public class BaseZapDetails extends BaseFeedObject{
 
     @Nullable
     public String pastVerb;
+    @Nullable
+    public String shareHeader;
+    @Nullable
+    public String shareSubHeader;
+    @Nullable
+    public String shareText;
+    @Nullable
+    public String shareUrl;
 
     @Nullable public JsonObject analytics;
-
 
     public enum ZapBasis {
         RECOMMENDED("recommended");

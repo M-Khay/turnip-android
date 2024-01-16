@@ -1331,7 +1331,7 @@
     </style>
 
 
-    <style name="MyBottomSheetDialogTheme" parent="Theme.Design.Light.BottomSheetDialog">
+    <style name="TurnipTransparentBottomSheetDialogTheme" parent="Theme.Design.Light.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/SignupToJoinRoomBottomSheetStyle</item>
         <item name="android:windowSoftInputMode">adjustResize</item>
         <item name="colorAccent">@color/colorAccent</item>
@@ -1339,7 +1339,7 @@
         <item name="colorControlActivated">@color/colorAccent</item>
     </style>
 
-    <style name="BottomSheetAboveKeyboard" parent="MyBottomSheetDialogTheme">
+    <style name="BottomSheetAboveKeyboard" parent="TurnipTransparentBottomSheetDialogTheme">
         <item name="android:windowIsFloating">false</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
     </style>

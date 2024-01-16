@@ -17,7 +17,6 @@ import com.rooms.ui.room.info.AddRoomPaymentFragment
 import com.rooms.ui.room.info.ContainerFragmentListener
 import gg.turnip.auth.util.Constants.FEATURE_REGISTRATION
 import gg.turnip.auth.util.Prefs
-import gg.turnip.streamer.utils.Constants
 import kotlinx.android.synthetic.main.bottomsheet_room_info_container.*
 
 class RoomInfoContainerDialogFragment() : BottomSheetDialogFragment(),
@@ -31,7 +30,7 @@ class RoomInfoContainerDialogFragment() : BottomSheetDialogFragment(),
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setStyle(STYLE_NORMAL, R.style.MyBottomSheetDialogTheme)
+        setStyle(STYLE_NORMAL, R.style.TurnipTransparentBottomSheetDialogTheme)
     }
 
     override fun onCreateView(

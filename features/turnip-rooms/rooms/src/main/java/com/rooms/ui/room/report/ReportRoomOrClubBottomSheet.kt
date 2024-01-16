@@ -8,8 +8,6 @@ import android.view.View
 import android.view.ViewGroup
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.rooms.ui.club.ClubDetailsFragment
-import com.rooms.ui.room.details.RoomAudioLobbyFragment
 import kotlinx.android.synthetic.main.bottomsheet_report_user.*
 
 const val CLUB_ID = "club_id"
@@ -27,7 +25,7 @@ class ReportRoomOrClubBottomSheet : BottomSheetDialogFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setStyle(STYLE_NORMAL, R.style.MyBottomSheetDialogTheme)
+        setStyle(STYLE_NORMAL, R.style.TurnipTransparentBottomSheetDialogTheme)
     }
 
     override fun onCreateView(

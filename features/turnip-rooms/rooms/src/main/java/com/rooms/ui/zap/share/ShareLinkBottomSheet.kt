@@ -1,0 +1,326 @@
+package com.rooms.ui.zap.share
+
+import android.app.Activity
+import android.app.Dialog
+import android.app.PendingIntent
+import android.content.*
+import android.graphics.Bitmap
+import android.graphics.drawable.Drawable
+import android.media.MediaScannerConnection
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Environment
+import android.provider.MediaStore
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Toast
+import com.bumptech.glide.Glide
+import com.bumptech.glide.request.target.CustomTarget
+import com.bumptech.glide.request.transition.Transition
+import com.example.rooms_ui.R
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.rooms.ui.zap.invite.MyBroadCastReveicer
+import com.rooms.util.ImageUtil
+import gg.turnip.auth.util.AuthPrefsUtil
+import kotlinx.android.synthetic.main.bottomsheet_share_link.*
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.io.OutputStream
+import java.lang.Long
+import kotlin.Array
+import kotlin.ByteArray
+import kotlin.Exception
+import kotlin.Int
+import kotlin.String
+import kotlin.also
+import kotlin.apply
+import kotlin.arrayOf
+import kotlin.let
+import kotlin.run
+
+
+class ShareLinkBottomSheet : BottomSheetDialogFragment() {
+
+    var selectedZapAsBitmap : Bitmap? = null
+
+    val overlayFile =
+        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + "Turnip Images")
+            .toString()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setStyle(STYLE_NORMAL, R.style.TurnipTransparentBottomSheetDialogTheme)
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        return inflater.inflate(R.layout.bottomsheet_share_link, container, false)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        wireListener()
+        setupUI()
+    }
+
+    private fun setupUI() {
+
+        val sharedZapImage = arguments?.getString(SHARED_ZAP_IMAGE_URL)
+
+        Glide.with(this)
+            .asBitmap()
+            .load(sharedZapImage)
+            .into(object : CustomTarget<Bitmap>() {
+                override fun onResourceReady(
+                    resource: Bitmap,
+                    transition: Transition<in Bitmap>?
+                ) {
+                    selectedZapAsBitmap = resource
+                    val blurBitmap = ImageUtil.blur(requireContext(), resource)
+                    Glide.with(requireContext()).load(blurBitmap)
+                        .into(background)
+                    sharedImage.setImageBitmap(resource)
+                }
+
+                override fun onLoadCleared(placeholder: Drawable?) {
+                }
+            })
+
+
+
+    }
+
+    private fun wireListener() {
+        instagramContainer.setOnClickListener {
+            shareOnInstagramStory()
+        }
+
+        snapchatContainer.setOnClickListener {
+            shareOnSnapchat()
+        }
+
+        whatsappContainer.setOnClickListener {
+            shareOnWhatsapp()
+        }
+
+        copyContainer.setOnClickListener {
+            copyLink()
+        }
+
+        shareToContainer.setOnClickListener {
+            openShareSheet()
+        }
+
+        saveToDeviceContainer.setOnClickListener {
+//            saveImageToDevice()
+
+            selectedZapAsBitmap?.let { it1 -> ImageUtil.saveBitMap(requireContext(), it1) }
+        }
+
+
+    }
+
+
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val dialog = super.onCreateDialog(savedInstanceState) as BottomSheetDialog
+        dialog.setOnShowListener {
+            val dialog = it as BottomSheetDialog
+            dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.apply {
+                resources.displayMetrics.run {
+                    dialog.behavior.peekHeight = (this.heightPixels)
+                }
+
+                this.parent.parent.requestLayout()
+                val behavior = BottomSheetBehavior.from(this)
+                behavior.isFitToContents = true
+
+                behavior.halfExpandedRatio = 0.9f
+            }
+        }
+        return dialog
+    }
+
+    fun saveImageToDevice() {
+        val outputFile = File(
+            overlayFile, "Turnip-Image-" +
+                    Long.toHexString(System.currentTimeMillis()) + ".jpeg"
+        )
+        if (outputFile.parentFile.exists().not()) {
+            outputFile.parentFile.mkdirs()
+        }
+        val backgroundAssetUri = saveImageAndGetUri(selectedZapAsBitmap,"temp_share_image ${System.currentTimeMillis()}",overlayFile,requireContext().contentResolver)
+
+        val inputStream = backgroundAssetUri?.let {
+            requireContext().contentResolver.openInputStream(it)
+        }
+        val fileOut = FileOutputStream(outputFile)
+        fileOut.use { output ->
+            val buffer = ByteArray(4 * 1024)
+            var read: Int
+            while (inputStream!!.read(buffer).also { read = it } != -1) {
+                output.write(buffer, 0, read)
+            }
+            output.flush()
+        }
+
+        MediaScannerConnection.scanFile(
+            requireContext(), arrayOf(outputFile.canonicalPath.toString()),
+            Array<String>(1) { "image/*" }, null
+        )
+    }
+
+
+    private fun copyLink() {
+        val clipBoard = context?.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val clipData = ClipData.newPlainText("label", AuthPrefsUtil.getPrimaryClubInviteLink())
+        clipBoard.setPrimaryClip(clipData)
+
+    }
+
+    private fun openShareSheet() {
+        val sendIntent: Intent = Intent().apply {
+            action = Intent.ACTION_SEND
+            putExtra(Intent.EXTRA_TEXT, AuthPrefsUtil.getPrimaryClubInviteLink())
+            type = "text/plain"
+            val backgroundAssetUri = saveImageAndGetUri(selectedZapAsBitmap,"temp_share_image ${System.currentTimeMillis()}",overlayFile,requireContext().contentResolver)
+
+            putExtra(Intent.EXTRA_STREAM, backgroundAssetUri)
+            type = "image/jpeg"
+        }
+
+        val pi = PendingIntent.getBroadcast(
+            requireContext(), 666,
+            Intent(requireContext(), MyBroadCastReveicer::class.java),
+            PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+
+        val shareIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+            Intent.createChooser(sendIntent, null, pi.intentSender)
+        } else {
+            Intent.createChooser(sendIntent, null)
+        }
+        startActivity(shareIntent)
+    }
+
+    fun shareOnWhatsapp() {
+        val backgroundAssetUri = saveImageAndGetUri(selectedZapAsBitmap,"temp_share_image ${System.currentTimeMillis()}",overlayFile,requireContext().contentResolver)
+
+        val intent = Intent()
+        intent.action = Intent.ACTION_SEND
+        intent.putExtra(
+            Intent.EXTRA_TEXT,
+            "This is a sample texxt with my club link ${AuthPrefsUtil.getPrimaryClubInviteLink()}"
+        )
+        intent.type = "text/plain"
+        intent.putExtra(Intent.EXTRA_STREAM, backgroundAssetUri)
+        intent.type = "image/jpeg"
+        intent.setPackage("com.whatsapp")
+        startActivity(intent)
+
+    }
+
+
+    fun shareOnSnapchat() {
+        copyLink()
+        Toast.makeText(requireContext(),"Link Copied, past it as a text on Snap story",Toast.LENGTH_LONG).show()
+        /*val backgroundImageURL: String = MediaStore.Images.Media.insertImage(
+            requireContext().contentResolver,
+            selectedZapAsBitmap,
+            "test_image ${System.currentTimeMillis()}"
+            "image_description  ${System.currentTimeMillis()}"
+        )
+        val backgroundAssetUri: Uri = Uri.parse(backgroundImageURL)*/
+
+
+        val backgroundAssetUri = saveImageAndGetUri(selectedZapAsBitmap,"temp_share_image ${System.currentTimeMillis()}",overlayFile,requireContext().contentResolver)
+        val intent = Intent()
+        intent.action = Intent.ACTION_SEND
+        intent.putExtra(
+            Intent.EXTRA_TEXT,
+            "This is a sample texxt with my club link ${AuthPrefsUtil.getPrimaryClubInviteLink()}"
+        )
+        intent.type = "text/plain"
+        intent.putExtra(Intent.EXTRA_STREAM, backgroundAssetUri)
+        intent.type = "image/jpeg"
+        intent.setPackage("com.snapchat.android")
+        startActivity(intent)
+
+    }
+
+
+    fun shareOnInstagramStory() {
+        copyLink()
+        Toast.makeText(requireContext(),"Link Copied, past it as a text on insta story",Toast.LENGTH_LONG).show()
+        val intent = Intent("com.instagram.share.ADD_TO_STORY")
+
+        val sourceApplication = "569783073972784" // This is your application's FB ID
+
+        intent.putExtra("source_application", sourceApplication)
+
+        val backgroundAssetUri = saveImageAndGetUri(selectedZapAsBitmap,"temp_share_image ${System.currentTimeMillis()}",overlayFile,requireContext().contentResolver)
+
+        intent.setDataAndType(backgroundAssetUri, "image/*")
+
+        intent.flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
+
+        val activity: Activity? = activity
+        if (activity!!.packageManager.resolveActivity(intent, 0) != null) {
+            activity!!.startActivityForResult(intent, 0)
+        }
+
+    }
+
+
+    private fun saveImageAndGetUri(
+        bitmap: Bitmap?,
+        filename: String,
+        parentFileName: String,
+        contentResolver: ContentResolver
+    ): Uri? {
+
+        val fos: OutputStream?
+        val uri: Uri?
+        val contentValues = ContentValues()
+        contentValues.apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, filename)
+            put(MediaStore.Files.FileColumns.MIME_TYPE, "image/png")
+            put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + parentFileName)
+            put(MediaStore.MediaColumns.IS_PENDING, 1)
+        }
+
+        uri =
+            contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues)
+        uri?.let { contentResolver.openOutputStream(it) }.also { fos = it }
+
+        fos?.use { bitmap?.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        fos?.flush()
+        fos?.close()
+
+        contentValues.clear()
+        contentValues.put(MediaStore.MediaColumns.IS_PENDING, 0)
+        uri?.let {
+            contentResolver.update(it, contentValues, null, null)
+        }
+        return uri
+    }
+
+    companion object {
+        const val TAG = "ShareLinkBottomSheet"
+        const val SHARED_ZAP_IMAGE_URL = "SHARED_ZAP_IMAGE_URL"
+        fun newInstance(
+            selectedZapImageUrl: String
+        ) = ShareLinkBottomSheet().apply {
+            arguments = Bundle().apply {
+                putString(SHARED_ZAP_IMAGE_URL, selectedZapImageUrl)
+            }
+        }
+
+    }
+}

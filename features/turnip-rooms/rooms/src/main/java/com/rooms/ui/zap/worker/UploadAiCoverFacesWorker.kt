@@ -104,13 +104,15 @@ class UploadAiCoverFacesWorker(
     ): Result {
         aiCoverInfo?.selectedFacePairs?.forEach { pair ->
             postUploadStatus(20)
-            //val file = bitmapToFileLocal(pair.second,"face_${pair.first.profileId}_ai_${System.currentTimeMillis()}", context)
-            val file = File(pair.second)
-            val response = repository.getUploadUrlForZapBack(getRequestBodyForFaceUpload(file)!!).body()
-           if (response is ZapImageUploadUrlResponse) {
-               uploadImage(response.data?.uploadUrl!!,file ,pair.first.index)
-           }
-            Log.d(TAG, "uploadAllFaces: response")
+            if (pair.first.url.isNotEmpty()) {
+                images[pair.first.index] = Pair(pair.first.index,pair.first.url)
+            } else {
+                val file = File(pair.second)
+                val response = repository.getUploadUrlForZapBack(getRequestBodyForFaceUpload(file)!!).body()
+                if (response is ZapImageUploadUrlResponse) {
+                    uploadImage(response.data?.uploadUrl!!,file ,pair.first.index)
+                }
+            }
         }
         Log.d(TAG, "uploadAllFaces: delayPre")
         onImageUploadFinished()

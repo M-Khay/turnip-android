@@ -68,7 +68,11 @@ class CreatingFantasyDialogFragment(
     private fun addViewForCharacters() {
         selectedFacePairs.forEach {
             val view = layoutInflater.inflate( R.layout.item_single_face_done_fantasy,mBinding.faceSelectionContainer, false)
-            Glide.with(this).load(File(it.second)).transform(RoundedCorners(32)).into(view.findViewById(R.id.reference_icon))
+            if (it.first.url.isNotEmpty()) {
+                Glide.with(this).load(it.first.url).transform(RoundedCorners(32)).into(view.findViewById(R.id.reference_icon))
+            } else {
+                Glide.with(this).load(File(it.second)).transform(RoundedCorners(32)).into(view.findViewById(R.id.reference_icon))
+            }
             mBinding.faceSelectionContainer.addView(view)
         }
     }

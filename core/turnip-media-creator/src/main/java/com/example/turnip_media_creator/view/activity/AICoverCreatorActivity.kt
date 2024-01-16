@@ -4,6 +4,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Bundle
 import android.view.View
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.view.children
 import androidx.databinding.DataBindingUtil
@@ -20,6 +21,7 @@ import com.example.turnip_media_creator.data.FaceUploadData
 import com.example.turnip_media_creator.databinding.ActivityAiCoverBinding
 import com.example.turnip_media_creator.network.data.ContactList
 import com.example.turnip_media_creator.view.bitmapToFileLocal
+import com.example.turnip_media_creator.view.bottomsheet.SelectRemoveOptionBottomsheet
 import com.example.turnip_media_creator.view.fragment.AddOrPickFriendFragment
 import com.example.turnip_media_creator.view.fragment.CreatingFantasyDialogFragment
 import com.example.turnip_media_creator.view.fragment.IdentifyUserFragment
@@ -33,6 +35,7 @@ class AICoverCreatorActivity : FragmentActivity(){
     lateinit var coverId : String
     lateinit var coverType : String
     val selectedFacePairs : MutableList<Pair<FaceUploadData,String>> = mutableListOf()
+    val selectedUsers : MutableList<ContactList> = mutableListOf()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,10 +78,37 @@ class AICoverCreatorActivity : FragmentActivity(){
             view.tag = it.name
             mBinding.faceSelectionContainer.addView(view)
             view.setOnClickListener {_ ->
-                AddOrPickFriendFragment(it).show(supportFragmentManager,"AddPickFriend")
+                launchPickFriendFragment(it,null)
+            }
+            view.findViewById<ImageView>(R.id.remove_photo).setOnClickListener { v ->
+                showSelectionForRemoveOption(it)
             }
         }
 
+    }
+
+    private fun launchPickFriendFragment(it: FaceItem, phone: String?) {
+        AddOrPickFriendFragment(it,selectedUsers.firstOrNull { it.phoneNumber == phone  }).show(supportFragmentManager, "AddPickFriend")
+    }
+
+    private fun showSelectionForRemoveOption(item: FaceItem) {
+        SelectRemoveOptionBottomsheet(object : SelectRemoveOptionBottomsheet.OnRemoveOptionClickListener {
+            override fun onRemoveImage() {
+                removeSelection(item)
+            }
+
+            override fun onSelectNewImage() {
+                val phone = selectedFacePairs.firstOrNull { it.first.index == item.index }?.first?.phoneNumber
+                removeSelection(item)
+                launchPickFriendFragment(item,phone)
+            }
+
+            override fun onChangeUser() {
+                removeSelection(item)
+                launchPickFriendFragment(item,null)
+            }
+
+        }).show(supportFragmentManager,"SelectRemoveOptionBottomsheet")
     }
 
     fun onPersonSelected(
@@ -99,16 +129,43 @@ class AICoverCreatorActivity : FragmentActivity(){
         croppedBmp: Bitmap,
         data: ContactList
     ) {
+        removeSelectedItem(item)
+        val file = bitmapToFileLocal(this,croppedBmp,"ai_${data.name}_${System.currentTimeMillis()}")!!
+        selectedFacePairs.add(Pair(FaceUploadData(item.index,"",data.profileId,data.name,data.phoneNumber),file.toURI().path))
+        selectedUsers.add(data)
+        mBinding.faceSelectionContainer.children.forEach {
+            if (it.tag == item.name) {
+                Glide.with(this).load(file).transform(RoundedCorners(32)).into(it.findViewById(R.id.icon_button))
+                it.findViewById<ImageView>(R.id.remove_photo).visibility = View.VISIBLE
+            }
+        }
+        validateRequirements()
+    }
+
+    private fun removeSelectedItem(item: FaceItem) : Int {
         val index = selectedFacePairs.indexOfFirst { it.first.index == item.index }
         if (index > -1) {
             selectedFacePairs.removeAt(index)
         }
+        return index
+    }
 
-        val file = bitmapToFileLocal(this,croppedBmp,"ai_${data.name}_${System.currentTimeMillis()}")!!
-        selectedFacePairs.add(Pair(FaceUploadData(item.index,"",data.profileId,data.name,data.phoneNumber),file.toURI().path))
+    private fun removeSelection(item: FaceItem): Int {
         mBinding.faceSelectionContainer.children.forEach {
             if (it.tag == item.name) {
-                Glide.with(this).load(file).transform(RoundedCorners(32)).into(it.findViewById(R.id.icon_button))
+                it.findViewById<ImageView>(R.id.icon_button).setImageResource(R.drawable.add_face_icon)
+                it.findViewById<ImageView>(R.id.remove_photo).visibility = View.GONE
+            }
+        }
+        return removeSelectedItem(item)
+    }
+
+    fun onPreExistingMediaExist(data: ContactList, item: FaceItem) {
+        selectedFacePairs.add(item.index,Pair(FaceUploadData(item.index,data.userUploadedImage!!,data.profileId,data.name,data.phoneNumber),""))
+        mBinding.faceSelectionContainer.children.forEach {
+            if (it.tag == item.name) {
+                Glide.with(this).load(data.userUploadedImage).transform(RoundedCorners(32)).into(it.findViewById(R.id.icon_button))
+                it.findViewById<ImageView>(R.id.remove_photo).visibility = View.VISIBLE
             }
         }
         validateRequirements()

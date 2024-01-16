@@ -3,7 +3,8 @@
 
     <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:background="@color/turnipDarthVaderDark">
 
         <ImageView
             android:id="@+id/cover_image"
@@ -47,7 +48,7 @@
             android:text="@string/fantasy_is_getting_ai_ready"
             app:layout_constraintTop_toBottomOf="@+id/fantasy_icon"
             android:layout_marginTop="@dimen/sixteen_dp"
-            style="@style/Sans18spWhite" />
+            style="@style/SansHeavy18spTurnipWhite" />
 
         <TextView
             android:id="@+id/tip_text"
@@ -92,8 +93,8 @@
             app:layout_constraintTop_toBottomOf="@id/tip_text"
             android:layout_marginTop="@dimen/fifty_six_dp"
             android:gravity="center"
-            android:paddingStart="@dimen/sixteen_dp"
-            android:paddingEnd="@dimen/sixteen_dp"/>
+            android:paddingStart="@dimen/sixty_four_dp"
+            android:paddingEnd="@dimen/sixty_four_dp"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

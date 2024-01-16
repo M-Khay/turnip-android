@@ -39,11 +39,9 @@ import com.google.mlkit.vision.face.FaceDetection
 import com.google.mlkit.vision.face.FaceDetectorOptions
 import com.turnipstyle.util.TextUtil.textChanges
 import gg.turnip.auth.util.AuthPrefsUtil
-import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.launchIn
@@ -51,7 +49,7 @@ import kotlinx.coroutines.flow.onEach
 import java.io.IOException
 
 
-class AddOrPickFriendFragment(val item: FaceItem) : DialogFragment() {
+class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?) : DialogFragment() {
 
     private val selectContactsViewModel: AddPickFriendViewModel by viewModels()
     private lateinit var mBinding : FragmentAddPickFriendBinding
@@ -78,6 +76,9 @@ class AddOrPickFriendFragment(val item: FaceItem) : DialogFragment() {
         selectContactsViewModel.getSelectContactList(requireContext())
         wireListener()
         wireObserver()
+        profile?.let {
+            onUserSelected(it)
+        }
     }
 
     private fun initImagePicker() {
@@ -314,7 +315,10 @@ class AddOrPickFriendFragment(val item: FaceItem) : DialogFragment() {
 
     private fun addSelfToContacts(it: ContactListResponseBody): MutableList<ContactList> {
         val newList : MutableList<ContactList> = mutableListOf()
-        newList.add(ContactList(AuthPrefsUtil.getPrimaryClubId(),"It’s me",AuthPrefsUtil.getUserId(),System.currentTimeMillis().toString(),true,AuthPrefsUtil.getPrimaryClubName(),0,true,"following","following",false,true,AuthPrefsUtil.getPrimaryClubId()))
+        newList.add(ContactList(AuthPrefsUtil.getPrimaryClubId(),"It’s me",AuthPrefsUtil.getUserId(),System.currentTimeMillis().toString(),
+            true,AuthPrefsUtil.getPrimaryClubName(),0,true,
+            "following","following",false,true,
+            AuthPrefsUtil.getPrimaryClubId(),null))
         newList.addAll(it.contacts)
 
         return newList
@@ -324,22 +328,26 @@ class AddOrPickFriendFragment(val item: FaceItem) : DialogFragment() {
 
     private fun onUserSelected(data: ContactList) {
         selectedUser = data
-        //dismiss()
-        imagePickerLauncher?.launch(
-            ImagePickerConfig {
-                theme = R.style.ImageSelectorTheme
-                mode = ImagePickerMode.SINGLE
-                returnMode =
-                    ReturnMode.NONE // set whether pick action or camera action should return immediate result or not. Only works in single mode for image picker
-                isFolderMode = true // set folder mode (false by default)
-                folderTitle = "Folder" // folder selection title
-                imageTitle = "Tap to select" // image selection title
-                doneButtonText = "DONE"
-                isShowCamera = false
-                isIncludeVideo = false
-                // done button text
-            }
-        )
+        if (data.userUploadedImage.isNullOrEmpty()) {
+            imagePickerLauncher?.launch(
+                ImagePickerConfig {
+                    theme = R.style.ImageSelectorTheme
+                    mode = ImagePickerMode.SINGLE
+                    returnMode =
+                        ReturnMode.NONE // set whether pick action or camera action should return immediate result or not. Only works in single mode for image picker
+                    isFolderMode = true // set folder mode (false by default)
+                    folderTitle = "Folder" // folder selection title
+                    imageTitle = "Tap to select" // image selection title
+                    doneButtonText = "DONE"
+                    isShowCamera = false
+                    isIncludeVideo = false
+                    // done button text
+                }
+            )
+        } else {
+            (requireActivity() as AICoverCreatorActivity).onPreExistingMediaExist(selectedUser!!,item)
+            dismiss()
+        }
     }
 
     companion object {

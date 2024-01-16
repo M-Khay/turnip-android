@@ -26,4 +26,5 @@ data class ContactList(
     val private:Boolean,
     val onboarded:Boolean,
     val profileId:String,
+    val userUploadedImage : String?
 )

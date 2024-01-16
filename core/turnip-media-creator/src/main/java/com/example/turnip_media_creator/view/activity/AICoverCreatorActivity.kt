@@ -71,35 +71,38 @@ class AICoverCreatorActivity : FragmentActivity(){
     }
 
     private fun addViewForCharacterSelection(faceList: List<FaceItem>) {
-        faceList.forEach {
+        faceList.forEach {face ->
             val view = layoutInflater.inflate( R.layout.item_face_selection,mBinding.faceSelectionContainer, false)
-            view.findViewById<TextView>(R.id.reference_name).text = it.name
-            Glide.with(this).load(it.faceIconUrl).transform(CircleCrop()).into(view.findViewById(R.id.reference_icon))
-            view.tag = it.name
+            view.findViewById<TextView>(R.id.reference_name).text = face.name
+            Glide.with(this).load(face.faceIconUrl).transform(CircleCrop()).into(view.findViewById(R.id.reference_icon))
+            view.tag = face.name
             mBinding.faceSelectionContainer.addView(view)
             view.setOnClickListener {_ ->
-                launchPickFriendFragment(it,null)
+                if (selectedFacePairs.firstOrNull { it.first.index == face.index } == null) {
+                    launchPickFriendFragment(face,null)
+                } else {
+                    showSelectionForRemoveOption(face)
+                }
             }
             view.findViewById<ImageView>(R.id.remove_photo).setOnClickListener { v ->
-                showSelectionForRemoveOption(it)
+                showSelectionForRemoveOption(face)
             }
         }
-
     }
 
     private fun launchPickFriendFragment(it: FaceItem, phone: String?) {
-        AddOrPickFriendFragment(it,selectedUsers.firstOrNull { it.phoneNumber == phone  }).show(supportFragmentManager, "AddPickFriend")
+        AddOrPickFriendFragment(it,selectedUsers.firstOrNull { it.phoneNumber == phone  }?.also { it.userUploadedImage = null }).show(supportFragmentManager, "AddPickFriend")
     }
 
     private fun showSelectionForRemoveOption(item: FaceItem) {
         SelectRemoveOptionBottomsheet(object : SelectRemoveOptionBottomsheet.OnRemoveOptionClickListener {
             override fun onRemoveImage() {
                 removeSelection(item)
+                validateRequirements()
             }
 
             override fun onSelectNewImage() {
                 val phone = selectedFacePairs.firstOrNull { it.first.index == item.index }?.first?.phoneNumber
-                removeSelection(item)
                 launchPickFriendFragment(item,phone)
             }
 
@@ -107,7 +110,6 @@ class AICoverCreatorActivity : FragmentActivity(){
                 removeSelection(item)
                 launchPickFriendFragment(item,null)
             }
-
         }).show(supportFragmentManager,"SelectRemoveOptionBottomsheet")
     }
 
@@ -161,6 +163,7 @@ class AICoverCreatorActivity : FragmentActivity(){
     }
 
     fun onPreExistingMediaExist(data: ContactList, item: FaceItem) {
+        selectedUsers.add(data)
         selectedFacePairs.add(item.index,Pair(FaceUploadData(item.index,data.userUploadedImage!!,data.profileId,data.name,data.phoneNumber),""))
         mBinding.faceSelectionContainer.children.forEach {
             if (it.tag == item.name) {

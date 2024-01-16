@@ -40,4 +40,5 @@
     <string name="no_person_detected_desc">We are unable to identify a person in this image. Try uploading an image with people in it</string>
     <string name="upload_another">Upload another</string>
     <string name="desc_single_face">Add a photo of you or your friend</string>
+    <string name="you_name">%s (You)</string>
 </resources>

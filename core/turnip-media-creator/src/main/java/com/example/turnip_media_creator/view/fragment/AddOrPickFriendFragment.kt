@@ -282,10 +282,10 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?) : D
                     data?.data?.let {
                         setupView(it)
                         val newContactList = addSelfToContacts(it)
-                        selectContactsViewModel.receivedInviteContactList = newContactList
+                        selectContactsViewModel.receivedInviteContactList = newContactList;
                         // set invite contact list to adapter.
                         selectContactListAdapter = SelectFriendAdapter(
-                            newContactList,
+                            newContactList.toMutableList(),
                             object : OnItemClickListener<ContactList> {
                                 override fun onItemClick(
                                     view: View?,
@@ -295,7 +295,7 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?) : D
                                     onUserSelected(data)
                                 }
 
-                            })
+                            },AuthPrefsUtil.getPrimaryClubId())
                         mBinding.inviteContactsRV.adapter = selectContactListAdapter
 
                     }
@@ -313,14 +313,13 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?) : D
         }
     }
 
-    private fun addSelfToContacts(it: ContactListResponseBody): MutableList<ContactList> {
+    private fun addSelfToContacts(it: ContactListResponseBody): List<ContactList> {
         val newList : MutableList<ContactList> = mutableListOf()
-        newList.add(ContactList(AuthPrefsUtil.getPrimaryClubId(),"It’s me",AuthPrefsUtil.getUserId(),System.currentTimeMillis().toString(),
+        newList.add(ContactList(AuthPrefsUtil.getPrimaryClubId(),AuthPrefsUtil.getPhoneNumber(),AuthPrefsUtil.getUserId(),System.currentTimeMillis().toString(),
             true,AuthPrefsUtil.getPrimaryClubName(),0,true,
             "following","following",false,true,
-            AuthPrefsUtil.getPrimaryClubId(),null))
+            AuthPrefsUtil.getPrimaryClubId(),it.userUploadedImage))
         newList.addAll(it.contacts)
-
         return newList
     }
 

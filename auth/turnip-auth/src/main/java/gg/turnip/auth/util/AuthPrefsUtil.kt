@@ -10,6 +10,7 @@ import gg.turnip.auth.util.Constants.PRIMARY_CLUB_HANDLE
 import gg.turnip.auth.util.Constants.PRIMARY_CLUB_NAME
 import gg.turnip.auth.util.Constants.PRIMARY_CLUB_THUMBNAIL
 import gg.turnip.auth.util.Constants.PRIMARY_CLUB_TOKEN
+import gg.turnip.auth.util.Constants.USER_PHONE_NUMER
 import java.lang.reflect.Type
 
 const val TAG = "RoomPrefsUtil"
@@ -83,5 +84,9 @@ object AuthPrefsUtil {
 
     fun isUserTokenPresent() =
         getAccessToken().isNotEmpty()
+
+    fun getPhoneNumber(): String {
+        return Prefs.getString(USER_PHONE_NUMER)
+    }
 
 }

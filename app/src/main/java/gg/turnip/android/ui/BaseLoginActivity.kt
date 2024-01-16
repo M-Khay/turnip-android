@@ -87,6 +87,7 @@ open class BaseLoginActivity : AppCompatActivity() {
         Prefs.putString(Constants.FIREBASE_AUTH, userData.firebaseToken)
         Prefs.putString(Constants.APP_HEADER_TEXT, userData.appHeaderText ?: "")
         Prefs.putString(Constants.APP_ICON_URL, userData.appIconUrl ?: "")
+        Prefs.putString(gg.turnip.auth.util.Constants.USER_PHONE_NUMER, userData.phoneNumber)
 
         storeKYCData(userData)
         saveFeatureFlags(userData.featureFlags)

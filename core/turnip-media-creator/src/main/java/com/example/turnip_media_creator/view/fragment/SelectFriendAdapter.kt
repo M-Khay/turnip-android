@@ -18,25 +18,36 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.databinding.SelectContactListRowItemBinding
+import com.example.turnip_media_creator.databinding.SelectContactListRowItemSelfBinding
 import com.example.turnip_media_creator.network.data.ContactList
 import com.turnipstyle.adapter.BaseViewHolder
 import com.turnipstyle.util.RandomUtils.clickWithDebounce
+import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
 
 class SelectFriendAdapter (
     private var inviteContactList: MutableList<ContactList>,
     private val onContactSelected: OnItemClickListener<ContactList>,
+    private val selfProfileId : String
 ) : RecyclerView.Adapter<BaseViewHolder>() {
 
-
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
-        val itemView = DataBindingUtil.inflate<SelectContactListRowItemBinding>(LayoutInflater.from(parent.context),R.layout.select_contact_list_row_item, parent, false)
-        return SelectContactViewHolder(
-            itemView,
+        return if (viewType == UserType.OTHERS.value) SelectContactViewHolder(
+            DataBindingUtil.inflate(LayoutInflater.from(parent.context),
+                R.layout.select_contact_list_row_item, parent, false),
+            parent.context,
+            onContactSelected
+        ) else SelfContactViewHolder(
+            DataBindingUtil.inflate(LayoutInflater.from(parent.context),
+                R.layout.select_contact_list_row_item_self, parent, false),
             parent.context,
             onContactSelected
         )
+    }
+
+    override fun getItemViewType(position: Int): Int {
+        return if (inviteContactList[position].profileId == selfProfileId) UserType.SELF.value else UserType.OTHERS.value
     }
 
     override fun getItemCount(): Int {
@@ -59,6 +70,29 @@ class SelectFriendAdapter (
         holder.bind(inviteContactList[position])
     }
 
+
+class SelfContactViewHolder(
+    val view: SelectContactListRowItemSelfBinding,
+    val context: Context,
+    private val onContactSelected: OnItemClickListener<ContactList>
+) : BaseViewHolder(view.root) {
+    override fun bind(data: Any?) {
+        if (data is ContactList) {
+
+            view.userName.text = context.getString(R.string.you_name, data.name)
+            AuthPrefsUtil.getPrimaryClubIcon().let {
+                Glide.with(context).load(Uri.parse(it))
+                    .transform(CenterCrop(), RoundedCorners(72))
+                    .into(view.userProfilePic)
+            }
+
+            view.root.clickWithDebounce {
+                onContactSelected.onItemClick(view.selectUser,0,data)
+            }
+        }
+    }
+}
+
     class SelectContactViewHolder(
         val view: SelectContactListRowItemBinding,
         val context: Context,
@@ -74,26 +108,25 @@ class SelectFriendAdapter (
                 } else {
                     Typeface.SANS_SERIF
                 }
-                val drawable: TextDrawable = TextDrawable.builder()
-                    .beginConfig()
-                    .useFont(font)
-                    .textColor(Color.WHITE)
-                    .fontSize(64)
-                    .withBorder(4)
-                    .toUpperCase()
-                    .endConfig()
-                    .buildRound(
-                        data.name.first().toString(),
-                        context.resources.getColor(R.color.turnipGreyDarkest)
-                    )
-//                27223D
-                view.userProfilePic.setImageDrawable(drawable)
-
                 val savedContactPhotoUri = getContactPhotoUri(data.phoneNumber)
 
-                view.bgStroke.visibility = View.VISIBLE
-                savedContactPhotoUri?.let {
-                    Glide.with(context).load(Uri.parse(it))
+                if (savedContactPhotoUri.isNullOrEmpty()) {
+                    val drawable: TextDrawable = TextDrawable.builder()
+                        .beginConfig()
+                        .useFont(font)
+                        .textColor(Color.WHITE)
+                        .fontSize(64)
+                        .withBorder(2)
+                        .toUpperCase()
+                        .endConfig()
+                        .buildRound(
+                            data.name.first().toString(),
+                            context.resources.getColor(R.color.turnipGreyDarkest)
+                        )
+                    view.userProfilePic.setImageDrawable(drawable)
+                    view.bgStroke.visibility = View.VISIBLE
+                } else {
+                    Glide.with(context).load(Uri.parse(savedContactPhotoUri))
                         .transform(CenterCrop(), RoundedCorners(72))
                         .into(view.userProfilePic)
                     view.bgStroke.visibility = View.GONE
@@ -157,6 +190,11 @@ class SelectFriendAdapter (
             return contactPhotoUri
         }
     }
+}
+
+enum class UserType(val value : Int) {
+    SELF(0),
+    OTHERS(1)
 }
 
 interface OnItemClickListener<T> {

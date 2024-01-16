@@ -5,15 +5,15 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/sixteen_dp"
+        android:paddingBottom="@dimen/sixteen_dp"
         android:background="@color/turnipMainBlack"
         android:paddingStart="@dimen/sixteen_dp"
         android:paddingEnd="@dimen/sixteen_dp">
 
         <ImageView
             android:id="@+id/bg_stroke"
-            android:layout_width="52dp"
-            android:layout_height="52dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:src="@drawable/ic_circle_background700"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -21,8 +21,8 @@
 
         <ImageView
             android:id="@+id/user_profile_pic"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
             android:layout_marginStart="@dimen/one_dp"
             android:elevation="@dimen/one_dp"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -64,13 +64,15 @@
 
         <ImageView
             android:id="@+id/select_user"
-            android:layout_width="@dimen/thirty_two_dp"
-            android:layout_height="@dimen/thirty_two_dp"
+            android:layout_width="@dimen/forty_dp"
+            android:layout_height="@dimen/forty_dp"
             android:src="@drawable/ef_ic_arrow_forward"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            android:backgroundTint="@color/turnipGreyDarkest"
-            app:layout_constraintBottom_toBottomOf="parent"/>
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:background="@drawable/ic_circle"
+            android:padding="@dimen/eight_dp"
+            android:scaleType="fitXY"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

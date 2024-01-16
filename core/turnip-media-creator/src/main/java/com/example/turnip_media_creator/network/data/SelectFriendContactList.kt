@@ -6,10 +6,14 @@ import androidx.annotation.Keep
 data class SelectFriendContactList(val data: ContactListResponseBody)
 
 @Keep
-data class ContactListResponseBody(val contacts: List<ContactList>,  val inviteText:String,
-                                         val inviteLink:String,
-                                         val inviteImageUrl:String,
-                                         val inviteRedeemedCount:Int?)
+data class ContactListResponseBody(
+    val contacts: List<ContactList>,
+    val inviteText: String,
+    val inviteLink: String,
+    val inviteImageUrl: String,
+    val inviteRedeemedCount: Int?,
+    val userUploadedImage: String?
+)
 
 @Keep
 data class ContactList(
@@ -20,11 +24,11 @@ data class ContactList(
     val favourite: Boolean,
     val name: String,
     val priority: Int,
-    val followed:Boolean,
-    var profileFollowState:String,
-    var myFollowState:String,
-    val private:Boolean,
-    val onboarded:Boolean,
-    val profileId:String,
-    val userUploadedImage : String?
+    val followed: Boolean,
+    var profileFollowState: String,
+    var myFollowState: String,
+    val private: Boolean,
+    val onboarded: Boolean,
+    val profileId: String,
+    var userUploadedImage: String?
 )

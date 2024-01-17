@@ -196,7 +196,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         if (rootView == null) {
             // Inflate the layout for this fragment
 
-            rootView = inflater?.inflate(R.layout.fragment_home_all_zap_list, container, false)
+            rootView = inflater.inflate(R.layout.fragment_home_all_zap_list, container, false)
         } else {
             // Do not inflate the layout again.
             // The returned View of onCreateView will be added into the fragment.
@@ -428,7 +428,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             adapter!!.setFreshZapList(getZapsList())
         }
         logFeedViewEvent()
-        //updateUploadStatusView(UploadStatus(WorkInfo.State.RUNNING,50,"","",true))
+        //homeZapSharedViewModel.uploadStatusData.postValue(UploadStatus(WorkInfo.State.RUNNING,50,"","",true))
     }
 
     private fun setupViews() {
@@ -918,7 +918,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 ai_upload_success_view.visibility = View.GONE
                 upload_loader_success.clearAnimation()
                 homeZapSharedViewModel.aiZapInfo = null
-                homeZapSharedViewModel.uploadStatusData.postValue(null)
             }
         }, 8000)
     }

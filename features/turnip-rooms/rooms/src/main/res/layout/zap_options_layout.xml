@@ -20,7 +20,6 @@
         >
 
 
-
             <TextView
                 android:id="@+id/tv_share"
                 style="@style/SpaceBold16spWhiteNormal"

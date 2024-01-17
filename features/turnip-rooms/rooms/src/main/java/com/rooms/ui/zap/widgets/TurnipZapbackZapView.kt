@@ -46,18 +46,8 @@ import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import jp.wasabeef.glide.transformations.BlurTransformation
 import kotlinx.android.synthetic.main.fragment_overlap.view.*
-import kotlinx.android.synthetic.main.fragment_overlap.view.date
-import kotlinx.android.synthetic.main.fragment_overlap.view.deleteZapContainer
-import kotlinx.android.synthetic.main.fragment_overlap.view.name
-import kotlinx.android.synthetic.main.fragment_overlap.view.privateZapView
-import kotlinx.android.synthetic.main.fragment_overlap.view.sub_text
-import kotlinx.android.synthetic.main.fragment_overlap.view.subtext_container
-import kotlinx.android.synthetic.main.fragment_overlap.view.userImage
-import kotlinx.android.synthetic.main.fragment_overlap.view.zapBackCount
-import kotlinx.android.synthetic.main.fragment_overlap.view.zap_options
-import kotlinx.android.synthetic.main.recommend_less_zap_view.view.*
 import kotlinx.android.synthetic.main.turnip_zap_back_view.view.*
-import kotlinx.android.synthetic.main.turnip_zap_back_view.view.rvZapEmojiReactionList
+import kotlinx.android.synthetic.main.zap_options_layout.view.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -75,6 +65,8 @@ class TurnipZapbackZapView @JvmOverloads constructor(
     private var viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>? =
         null
     private var deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>? =
+        null
+    private var shareZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>? =
         null
     private var recommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapFeedChainItem>? =
         null
@@ -137,12 +129,14 @@ class TurnipZapbackZapView @JvmOverloads constructor(
 
         if (feedItem.chainHeader != null && feedItem.chainHeader.text?.isNotEmpty() == true) {
             binding.headerTitleView.visibility = View.VISIBLE
-            binding.headerTitleView.findViewById<TextView>(R.id.text_desc).text = feedItem.chainHeader.text
+            binding.headerTitleView.findViewById<TextView>(R.id.text_desc).text =
+                feedItem.chainHeader.text
             if (feedItem.chainHeader.iconUrl.isNullOrEmpty()) {
                 binding.headerTitleView.findViewById<ImageView>(R.id.icon).visibility = View.GONE
             } else {
                 Glide.with(context).load(feedItem.chainHeader.iconUrl).into(
-                    binding.headerTitleView.findViewById(R.id.icon))
+                    binding.headerTitleView.findViewById(R.id.icon)
+                )
             }
 
         } else {
@@ -212,6 +206,7 @@ class TurnipZapbackZapView @JvmOverloads constructor(
                 viewProfileClickListener,
                 viewZappingThisClickListener,
                 deleteZapClickListener,
+                shareZapClickListener,
                 recommendLessClickListener,
                 onTagClickListener,
                 onLinkClickListener,
@@ -330,6 +325,7 @@ class TurnipZapbackZapView @JvmOverloads constructor(
         viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
+        shareZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         recommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapFeedChainItem>?,
         undoRecommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapFeedChainItem>?,
     ) {
@@ -337,6 +333,7 @@ class TurnipZapbackZapView @JvmOverloads constructor(
         this.viewProfileClickListener = viewProfileClickListener
         this.viewZappingThisClickListener = viewZappingThisClickListener
         this.deleteZapClickListener = deleteZapClickListener
+        this.shareZapClickListener = shareZapClickListener
         this.recommendLessClickListener = recommendLessClickListener
         this.undoRecommendLessClickListener = undoRecommendLessClickListener
     }
@@ -528,17 +525,19 @@ class TurnipZapbackZapView @JvmOverloads constructor(
         binding.rvAllEmojiReactionList.visibility = View.GONE
         binding.allReactionListContainer.visibility = View.GONE
 //        binding.allReactionListContainer.visibility = View.GONE
+        pagerAdapter?.currentView?.zapOptionContainer?.visibility = View.GONE
+//        zapBackViewPager.getChildAt(zapBackViewPager.currentItem)?.zapOptionContainer?.visibility = View.GONE
     }
 
 
     fun showUndoRemovingRecommendZapView(zapDetails: ZapFeedChainItem) {
-            if (zapDetails.showUndoRemovingRecommendedZapView == true)  {
-                binding.recommendLessZapContainer.visibility =View.VISIBLE
-                binding.postZapBack.visibility = View.GONE
-            } else {
-                binding.recommendLessZapContainer.visibility = View.GONE
-                binding.postZapBack.visibility = View.VISIBLE
-            }
+        if (zapDetails.showUndoRemovingRecommendedZapView == true) {
+            binding.recommendLessZapContainer.visibility = View.VISIBLE
+            binding.postZapBack.visibility = View.GONE
+        } else {
+            binding.recommendLessZapContainer.visibility = View.GONE
+            binding.postZapBack.visibility = View.VISIBLE
+        }
     }
 
     class MyFragmentPagerAdapter(
@@ -548,6 +547,7 @@ class TurnipZapbackZapView @JvmOverloads constructor(
         val viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         val viewZappingThisClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         val deleteZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
+        val shareZapClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         val recommendLessClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapFeedChainItem>?,
         val onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>?,
         val onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>?,
@@ -557,6 +557,8 @@ class TurnipZapbackZapView @JvmOverloads constructor(
         private lateinit var layout: View
         private var zapBackImageView: ImageView? = null
 
+        var currentView : View?  = null
+
         val parentJob = Job()
         val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
         val scope = CoroutineScope(coroutineContext)
@@ -565,6 +567,9 @@ class TurnipZapbackZapView @JvmOverloads constructor(
             viewPager.currentItem = currentItem
         }
 
+        override fun setPrimaryItem(container: ViewGroup, position: Int, `object`: Any) {
+            currentView = getItemAt(container,position)
+        }
         override fun instantiateItem(container: ViewGroup, position: Int): Any {
             val inflater = LayoutInflater.from(mContext)
             val zapBackDetails = zapList[position]
@@ -601,18 +606,8 @@ class TurnipZapbackZapView @JvmOverloads constructor(
                             )
                     )
                     .into(layout.ImageZapBackView)
-                layout.deleteZapContainer.visibility = View.GONE
+                layout.zap_options.visibility = View.VISIBLE
 
-                if (zapBackDetails.profileId == AuthPrefsUtil.getPrimaryClubId())
-                    layout.zap_options.visibility = View.VISIBLE
-                else {
-                    layout.zap_options.visibility = View.GONE
-                }
-//                if (zapBackDetails.basis == BaseZapDetails.ZapBasis.RECOMMENDED.value) {
-//                    layout.zap_recommend_less.visibility = View.VISIBLE
-//                } else {
-//                    layout.zap_recommend_less.visibility = View.GONE
-//                }
 
                 if (zapBackDetails.zapBackCount!! > 0) {
                     layout.zapBackCount.visibility = View.VISIBLE
@@ -726,44 +721,42 @@ class TurnipZapbackZapView @JvmOverloads constructor(
                 parseColorNonEmpty(zapBackDetails.baseGradientColor)
             )
 
-        zapBackImageView = layout.ImageZapBackView
-        layout.ImageZapBackView.setOnClickListener {
-            viewZapBackClickListener?.onItemClick(it, viewPager.currentItem, zapBackDetails)
-        }
-        layout.name.setOnClickListener {
-            viewProfileClickListener?.onItemClick(
-                it,
-                viewPager.currentItem,
-                zapBackDetails
-            )
-        }
-        layout.zap_options.setOnClickListener {
-            val parentLayout = getItemAt(container, position)
-            if (parentLayout.deleteZapContainer.visibility == View.VISIBLE) {
-                parentLayout.deleteZapContainer.visibility = View.GONE
-            } else {
-                parentLayout.deleteZapContainer.visibility = View.VISIBLE
+            zapBackImageView = layout.ImageZapBackView
+            layout.ImageZapBackView.setOnClickListener {
+                viewZapBackClickListener?.onItemClick(it, viewPager.currentItem, zapBackDetails)
             }
-        }
-        layout.userImage.setOnClickListener {
-            viewProfileClickListener?.onItemClick(
-                it,
-                viewPager.currentItem,
-                zapBackDetails
-            )
-        }
-        layout.zappedUsername.setOnClickListener {
-            view ->
-            viewProfileClickListener?.let { viewProfileClickListener ->
-                if (position == 0) {
-                    viewProfileClickListener.onItemClick(
-                        view,
-                        viewPager.currentItem,
-                        zapList[viewPager.currentItem]
-                    )
+            layout.name.setOnClickListener {
+                viewProfileClickListener?.onItemClick(
+                    it,
+                    viewPager.currentItem,
+                    zapBackDetails
+                )
+            }
+            layout.zap_options.setOnClickListener {
+                toggleZapOptionsView(container, position, zapBackDetails)
+            }
+
+            layout.zapOptionContainer.setOnClickListener {
+                toggleZapOptionsView(container, position, zapBackDetails)
+            }
+            layout.userImage.setOnClickListener {
+                viewProfileClickListener?.onItemClick(
+                    it,
+                    viewPager.currentItem,
+                    zapBackDetails
+                )
+            }
+            layout.zappedUsername.setOnClickListener { view ->
+                viewProfileClickListener?.let { viewProfileClickListener ->
+                    if (position == 0) {
+                        viewProfileClickListener.onItemClick(
+                            view,
+                            viewPager.currentItem,
+                            zapList[viewPager.currentItem]
+                        )
+                    }
                 }
             }
-        }
 //            layout.zappedUserImage.setOnClickListener { view ->
 //                viewProfileClickListener?.let { viewProfileClickListener ->
 //                    if (position == 0) {
@@ -779,9 +772,9 @@ class TurnipZapbackZapView @JvmOverloads constructor(
 //                    }
 //                }
 //            }
-        layout.zapBackCount.setOnClickListener {
-            viewZappingThisClickListener?.onItemClick(it, viewPager.currentItem, zapBackDetails)
-        }
+            layout.zapBackCount.setOnClickListener {
+                viewZappingThisClickListener?.onItemClick(it, viewPager.currentItem, zapBackDetails)
+            }
 //        layout.zap_recommend_less.setOnClickListener{
 //                zapBackDetails.currentPosition = viewPager.currentItem
 //                recommendLessClickListener?.onItemClick(it, viewPager.currentItem, zapBackDetails)
@@ -793,175 +786,204 @@ class TurnipZapbackZapView @JvmOverloads constructor(
 //                    zapBackDetails
 //                )
 //            }
-        layout.deleteZapContainer.setOnClickListener{
-            deleteZapClickListener?.let { deleteZapClickListener ->
+            layout.zapOptionContainer.rootView.tv_delete.setOnClickListener {
+                deleteZapClickListener?.let { deleteZapClickListener ->
                     deleteZapClickListener.onItemClick(it, viewPager.currentItem, zapBackDetails)
+                }
+            }
+            layout.zapOptionContainer.rootView.tv_share.setOnClickListener {
+                deleteZapClickListener?.let { deleteZapClickListener ->
+                    shareZapClickListener?.onItemClick(it, viewPager.currentItem, zapBackDetails)
+                }
+            }
+            container.addView(layout)
+            return layout
+        }
+
+        private fun toggleZapOptionsView(
+            container: ViewGroup,
+            position: Int,
+            zapBackDetails: ZapDetails
+        ) {
+            val parentLayout = getItemAt(container, position)
+            if (parentLayout.zapOptionContainer.visibility == View.VISIBLE) {
+                parentLayout.zapOptionContainer.visibility = View.GONE
+            } else {
+                parentLayout.zapOptionContainer.visibility = View.VISIBLE
+
+                if (zapBackDetails.profileId == AuthPrefsUtil.getPrimaryClubId()) {
+                    parentLayout.zapOptionContainer.tv_delete.visibility = View.VISIBLE
+                } else {
+                    parentLayout.zapOptionContainer.tv_delete.visibility = View.GONE
+                }
             }
         }
-        container.addView(layout)
-        return layout
-    }
 
-    override fun isViewFromObject(view: View, `object`: Any): Boolean {
-        return view === `object`
-    }
 
-    override fun getCount(): Int {
-        return zapList.size
-    }
+        override fun isViewFromObject(view: View, `object`: Any): Boolean {
+            return view === `object`
+        }
 
-    override fun destroyItem(container: ViewGroup, position: Int, `object`: Any) {
-        (container as ViewPager).removeView(`object` as View)
-    }
+        override fun getCount(): Int {
+            return zapList.size
+        }
 
-    fun getItemAt(container: ViewGroup, loopCounter: Int): View {
-        val view = container.children.firstOrNull { it.tag == loopCounter }
-        return view!!
-    }
+        override fun destroyItem(container: ViewGroup, position: Int, `object`: Any) {
+            (container as ViewPager).removeView(`object` as View)
+        }
 
-    private fun setZapBackViewContinerDimension(view: View) {
-        val density = Resources.getSystem().displayMetrics.density
-        val windowManager = mContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-        val display = windowManager.getDefaultDisplay();
-        val size = Point();
-        display.getSize(size);
-        var width = size.x
-        width = (width - 32 * density).toInt()
-        val initialZapBackWidth = (width * zapBackWidthToScreenPercent).toInt()
-        view.ImageZapBackView.layoutParams.width = initialZapBackWidth
-        view.ImageZapBackView.layoutParams.height =
-            (initialZapBackWidth * zapBackWidthToHeightRation).toInt()
-        view.privateZapView.layoutParams.width = initialZapBackWidth
-        view.privateZapView.layoutParams.height =
-            (initialZapBackWidth * zapBackWidthToHeightRation).toInt()
+        fun getItemAt(container: ViewGroup, loopCounter: Int): View {
+            val view = container.children.firstOrNull { it.tag == loopCounter }
+            return view!!
+        }
+
+        private fun setZapBackViewContinerDimension(view: View) {
+            val density = Resources.getSystem().displayMetrics.density
+            val windowManager = mContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+            val display = windowManager.getDefaultDisplay();
+            val size = Point();
+            display.getSize(size);
+            var width = size.x
+            width = (width - 32 * density).toInt()
+            val initialZapBackWidth = (width * zapBackWidthToScreenPercent).toInt()
+            view.ImageZapBackView.layoutParams.width = initialZapBackWidth
+            view.ImageZapBackView.layoutParams.height =
+                (initialZapBackWidth * zapBackWidthToHeightRation).toInt()
+            view.privateZapView.layoutParams.width = initialZapBackWidth
+            view.privateZapView.layoutParams.height =
+                (initialZapBackWidth * zapBackWidthToHeightRation).toInt()
 //            view.ThumbnailImageZapBackView.layoutParams.width = initialZapBackWidth
 
 //            view.zapBackContainer.layoutParams.height =
 //                (initialZapBackWidth  * zapBackWidthToHeightRation).toInt()
-    }
+        }
 
-    fun View.zapHeaderbackgroundGradientDrawable(
-        @ColorInt startColor: Int,
-        @ColorInt endColor: Int
-    ) {
-        val h = this.height.toFloat()
-        val shapeDrawable = GradientDrawable()
-        shapeDrawable.shape = GradientDrawable.RECTANGLE
+        fun View.zapHeaderbackgroundGradientDrawable(
+            @ColorInt startColor: Int,
+            @ColorInt endColor: Int
+        ) {
+            val h = this.height.toFloat()
+            val shapeDrawable = GradientDrawable()
+            shapeDrawable.shape = GradientDrawable.RECTANGLE
 //            val roundCornersRadius = FloatArray(8) { ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT }
-        shapeDrawable.cornerRadii = floatArrayOf(
-            ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT,
-            ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT,
-            ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT,
-            ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT,
-            0f,
-            0f,
-            0f,
-            0f
-        )
-        shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT
-        shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT;
-        shapeDrawable.colors = intArrayOf(startColor, endColor)
-        this.background = shapeDrawable
-    }
+            shapeDrawable.cornerRadii = floatArrayOf(
+                ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT,
+                ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT,
+                ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT,
+                ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT,
+                0f,
+                0f,
+                0f,
+                0f
+            )
+            shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT
+            shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT;
+            shapeDrawable.colors = intArrayOf(startColor, endColor)
+            this.background = shapeDrawable
+        }
 
-    fun View.zapContainerbackgroundGradientDrawable(
-        @ColorInt startColor: Int,
-        @ColorInt endColor: Int
-    ) {
-        val h = this.height.toFloat()
-        val shapeDrawable = GradientDrawable()
-        shapeDrawable.shape = GradientDrawable.RECTANGLE
-        val roundCornersRadius = FloatArray(8) { ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT }
-        shapeDrawable.cornerRadii = roundCornersRadius
-        shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT
-        shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT;
-        shapeDrawable.colors = intArrayOf(startColor, endColor)
-        this.background = shapeDrawable
-    }
+        fun View.zapContainerbackgroundGradientDrawable(
+            @ColorInt startColor: Int,
+            @ColorInt endColor: Int
+        ) {
+            val h = this.height.toFloat()
+            val shapeDrawable = GradientDrawable()
+            shapeDrawable.shape = GradientDrawable.RECTANGLE
+            val roundCornersRadius = FloatArray(8) { ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT }
+            shapeDrawable.cornerRadii = roundCornersRadius
+            shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT
+            shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT;
+            shapeDrawable.colors = intArrayOf(startColor, endColor)
+            this.background = shapeDrawable
+        }
 
-    private fun drawTagsOnZap(currentZapView: ViewGroup, sprite: TaggingStickerSprites, zapId: String) {
+        private fun drawTagsOnZap(
+            currentZapView: ViewGroup,
+            sprite: TaggingStickerSprites,
+            zapId: String
+        ) {
 //            scope.launch(Dispatchers.IO) {
 
-        val emptyTaggedView =
-            LayoutInflater.from(mContext).inflate(R.layout.empty_tagged_view, null)
-        emptyTaggedView.tag = "emptyTaggedView"
+            val emptyTaggedView =
+                LayoutInflater.from(mContext).inflate(R.layout.empty_tagged_view, null)
+            emptyTaggedView.tag = "emptyTaggedView"
 
-        layout.zapBackContainer.addView(emptyTaggedView)
-        val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
-        emptyTaggedViewLayoutParams.width =
-            (sprite.options.dimensions.x
-                    * layout.ImageZapBackView.layoutParams.width).toInt()
-        emptyTaggedViewLayoutParams.height =
-            (sprite.options.dimensions.y
-                    * layout.ImageZapBackView.layoutParams.height).toInt()
-        emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
+            layout.zapBackContainer.addView(emptyTaggedView)
+            val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
+            emptyTaggedViewLayoutParams.width =
+                (sprite.options.dimensions.x
+                        * layout.ImageZapBackView.layoutParams.width).toInt()
+            emptyTaggedViewLayoutParams.height =
+                (sprite.options.dimensions.y
+                        * layout.ImageZapBackView.layoutParams.height).toInt()
+            emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
 
-        val xCoordinate =
-            ((sprite.options?.position?.x
-                    * (layout.ImageZapBackView.layoutParams.width))
-                    - emptyTaggedViewLayoutParams.width / 2)
-        val yCoordinate =
-            ((sprite.options?.position?.y
-                    * (layout.ImageZapBackView.layoutParams.height))
-                    - emptyTaggedViewLayoutParams.height / 2)
+            val xCoordinate =
+                ((sprite.options?.position?.x
+                        * (layout.ImageZapBackView.layoutParams.width))
+                        - emptyTaggedViewLayoutParams.width / 2)
+            val yCoordinate =
+                ((sprite.options?.position?.y
+                        * (layout.ImageZapBackView.layoutParams.height))
+                        - emptyTaggedViewLayoutParams.height / 2)
 
-        emptyTaggedView.translationX = xCoordinate.toFloat()
-        emptyTaggedView.translationY = yCoordinate.toFloat()
-        emptyTaggedView.rotation =
-            (sprite.options?.rotation
-                ?: 0f) * 57.29f
-        sprite.referrerZapID = zapId
-        emptyTaggedView.setOnClickListener {
-            onTagClickListener?.onItemClick(it, -1, sprite)
-        }
+            emptyTaggedView.translationX = xCoordinate.toFloat()
+            emptyTaggedView.translationY = yCoordinate.toFloat()
+            emptyTaggedView.rotation =
+                (sprite.options?.rotation
+                    ?: 0f) * 57.29f
+            sprite.referrerZapID = zapId
+            emptyTaggedView.setOnClickListener {
+                onTagClickListener?.onItemClick(it, -1, sprite)
+            }
 //            }
-    }
+        }
 
-    private fun drawLinksOnZap(sprite: LinkStickerSprites) {
+        private fun drawLinksOnZap(sprite: LinkStickerSprites) {
 //            scope.launch(Dispatchers.IO) {
 
-        val emptyTaggedView =
-            LayoutInflater.from(mContext).inflate(R.layout.empty_tagged_view, null)
-        emptyTaggedView.tag = "emptyTaggedView"
+            val emptyTaggedView =
+                LayoutInflater.from(mContext).inflate(R.layout.empty_tagged_view, null)
+            emptyTaggedView.tag = "emptyTaggedView"
 
-        layout.zapBackContainer.addView(emptyTaggedView)
-        val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
-        emptyTaggedViewLayoutParams.width =
-            (sprite.options.dimensions.x
-                    * layout.ImageZapBackView.layoutParams.width).toInt()
-        emptyTaggedViewLayoutParams.height =
-            (sprite.options.dimensions.y
-                    * layout.ImageZapBackView.layoutParams.height).toInt()
-        emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
+            layout.zapBackContainer.addView(emptyTaggedView)
+            val emptyTaggedViewLayoutParams = emptyTaggedView.layoutParams
+            emptyTaggedViewLayoutParams.width =
+                (sprite.options.dimensions.x
+                        * layout.ImageZapBackView.layoutParams.width).toInt()
+            emptyTaggedViewLayoutParams.height =
+                (sprite.options.dimensions.y
+                        * layout.ImageZapBackView.layoutParams.height).toInt()
+            emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
 
-        val xCoordinate =
-            ((sprite.options?.position?.x
-                    * (layout.ImageZapBackView.layoutParams.width))
-                    - emptyTaggedViewLayoutParams.width / 2)
-        val yCoordinate =
-            ((sprite.options?.position?.y
-                    * (layout.ImageZapBackView.layoutParams.height))
-                    - emptyTaggedViewLayoutParams.height / 2)
+            val xCoordinate =
+                ((sprite.options?.position?.x
+                        * (layout.ImageZapBackView.layoutParams.width))
+                        - emptyTaggedViewLayoutParams.width / 2)
+            val yCoordinate =
+                ((sprite.options?.position?.y
+                        * (layout.ImageZapBackView.layoutParams.height))
+                        - emptyTaggedViewLayoutParams.height / 2)
 
-        emptyTaggedView.translationX = xCoordinate.toFloat()
-        emptyTaggedView.translationY = yCoordinate.toFloat()
-        emptyTaggedView.rotation =
-            (sprite.options?.rotation
-                ?: 0f) * 57.29f
-        emptyTaggedView.setOnClickListener {
-            onLinkClickListener?.onItemClick(it, -1, sprite)
+            emptyTaggedView.translationX = xCoordinate.toFloat()
+            emptyTaggedView.translationY = yCoordinate.toFloat()
+            emptyTaggedView.rotation =
+                (sprite.options?.rotation
+                    ?: 0f) * 57.29f
+            emptyTaggedView.setOnClickListener {
+                onLinkClickListener?.onItemClick(it, -1, sprite)
+            }
         }
+
+
     }
 
+    fun setOnTagClickListener(onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>) {
+        this.onTagClickListener = onTagClickListener
+    }
 
-}
-
-fun setOnTagClickListener(onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>) {
-    this.onTagClickListener = onTagClickListener
-}
-
-fun setOnLinkClickListener(onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>) {
-    this.onLinkClickListener = onLinkClickListener
-}
+    fun setOnLinkClickListener(onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>) {
+        this.onLinkClickListener = onLinkClickListener
+    }
 
 }

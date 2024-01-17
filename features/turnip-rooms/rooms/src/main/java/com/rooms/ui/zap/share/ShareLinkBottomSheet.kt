@@ -23,18 +23,16 @@ import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.rooms.network.data.zap.invite.ShareLinkBottomSheetData
 import com.rooms.ui.zap.invite.MyBroadCastReveicer
 import com.rooms.util.ImageUtil
-import gg.turnip.auth.util.AuthPrefsUtil
 import kotlinx.android.synthetic.main.bottomsheet_share_link.*
 import java.io.File
 import java.io.FileOutputStream
-import java.io.IOException
 import java.io.OutputStream
 import java.lang.Long
 import kotlin.Array
 import kotlin.ByteArray
-import kotlin.Exception
 import kotlin.Int
 import kotlin.String
 import kotlin.also
@@ -47,6 +45,8 @@ import kotlin.run
 class ShareLinkBottomSheet : BottomSheetDialogFragment() {
 
     var selectedZapAsBitmap : Bitmap? = null
+
+    var shareLinkBottomSheetData:ShareLinkBottomSheetData?= null
 
     val overlayFile =
         Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + "Turnip Images")
@@ -73,6 +73,7 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
     private fun setupUI() {
 
         val sharedZapImage = arguments?.getString(SHARED_ZAP_IMAGE_URL)
+        shareLinkBottomSheetData = arguments?.getParcelable(SHARED_ZAP_META_DATA)
 
         Glide.with(this)
             .asBitmap()
@@ -93,11 +94,15 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
                 }
             })
 
-
+        shareSheetTitle.text = shareLinkBottomSheetData?.shareHeader
+        shareSheetSubTitle.text = shareLinkBottomSheetData?.shareSubHeader
 
     }
 
     private fun wireListener() {
+        cross.setOnClickListener {
+            dismiss()
+        }
         instagramContainer.setOnClickListener {
             shareOnInstagramStory()
         }
@@ -119,8 +124,6 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
         }
 
         saveToDeviceContainer.setOnClickListener {
-//            saveImageToDevice()
-
             selectedZapAsBitmap?.let { it1 -> ImageUtil.saveBitMap(requireContext(), it1) }
         }
 
@@ -179,7 +182,7 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
 
     private fun copyLink() {
         val clipBoard = context?.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        val clipData = ClipData.newPlainText("label", AuthPrefsUtil.getPrimaryClubInviteLink())
+        val clipData = ClipData.newPlainText("label", "${shareLinkBottomSheetData?.shareText} ${shareLinkBottomSheetData?.shareUrl}")
         clipBoard.setPrimaryClip(clipData)
 
     }
@@ -187,7 +190,7 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
     private fun openShareSheet() {
         val sendIntent: Intent = Intent().apply {
             action = Intent.ACTION_SEND
-            putExtra(Intent.EXTRA_TEXT, AuthPrefsUtil.getPrimaryClubInviteLink())
+            putExtra(Intent.EXTRA_TEXT, "${shareLinkBottomSheetData?.shareText} ${shareLinkBottomSheetData?.shareUrl}")
             type = "text/plain"
             val backgroundAssetUri = saveImageAndGetUri(selectedZapAsBitmap,"temp_share_image ${System.currentTimeMillis()}",overlayFile,requireContext().contentResolver)
 
@@ -216,7 +219,7 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
         intent.action = Intent.ACTION_SEND
         intent.putExtra(
             Intent.EXTRA_TEXT,
-            "This is a sample texxt with my club link ${AuthPrefsUtil.getPrimaryClubInviteLink()}"
+            "${shareLinkBottomSheetData?.shareText} ${shareLinkBottomSheetData?.shareUrl}"
         )
         intent.type = "text/plain"
         intent.putExtra(Intent.EXTRA_STREAM, backgroundAssetUri)
@@ -230,21 +233,13 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
     fun shareOnSnapchat() {
         copyLink()
         Toast.makeText(requireContext(),"Link Copied, past it as a text on Snap story",Toast.LENGTH_LONG).show()
-        /*val backgroundImageURL: String = MediaStore.Images.Media.insertImage(
-            requireContext().contentResolver,
-            selectedZapAsBitmap,
-            "test_image ${System.currentTimeMillis()}"
-            "image_description  ${System.currentTimeMillis()}"
-        )
-        val backgroundAssetUri: Uri = Uri.parse(backgroundImageURL)*/
-
 
         val backgroundAssetUri = saveImageAndGetUri(selectedZapAsBitmap,"temp_share_image ${System.currentTimeMillis()}",overlayFile,requireContext().contentResolver)
         val intent = Intent()
         intent.action = Intent.ACTION_SEND
         intent.putExtra(
             Intent.EXTRA_TEXT,
-            "This is a sample texxt with my club link ${AuthPrefsUtil.getPrimaryClubInviteLink()}"
+            "${shareLinkBottomSheetData?.shareText} ${shareLinkBottomSheetData?.shareUrl}"
         )
         intent.type = "text/plain"
         intent.putExtra(Intent.EXTRA_STREAM, backgroundAssetUri)
@@ -257,13 +252,14 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
 
     fun shareOnInstagramStory() {
         copyLink()
-        Toast.makeText(requireContext(),"Link Copied, past it as a text on insta story",Toast.LENGTH_LONG).show()
+        Toast.makeText(requireContext(),"Link Copied, paste it as a text on insta story",Toast.LENGTH_LONG).show()
         val intent = Intent("com.instagram.share.ADD_TO_STORY")
 
         val sourceApplication = "569783073972784" // This is your application's FB ID
 
         intent.putExtra("source_application", sourceApplication)
-
+        intent.putExtra("top_background_color", shareLinkBottomSheetData?.backgroundTopColor);
+        intent.putExtra("bottom_background_color",  shareLinkBottomSheetData?.backgroundBottomColor);
         val backgroundAssetUri = saveImageAndGetUri(selectedZapAsBitmap,"temp_share_image ${System.currentTimeMillis()}",overlayFile,requireContext().contentResolver)
 
         intent.setDataAndType(backgroundAssetUri, "image/*")
@@ -314,11 +310,14 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
     companion object {
         const val TAG = "ShareLinkBottomSheet"
         const val SHARED_ZAP_IMAGE_URL = "SHARED_ZAP_IMAGE_URL"
+        const val SHARED_ZAP_META_DATA = "SHARED_ZAP_META_DATA"
         fun newInstance(
-            selectedZapImageUrl: String
+            selectedZapImageUrl: String,
+            shareLinkBottomSheetData: ShareLinkBottomSheetData
         ) = ShareLinkBottomSheet().apply {
             arguments = Bundle().apply {
                 putString(SHARED_ZAP_IMAGE_URL, selectedZapImageUrl)
+                putParcelable(SHARED_ZAP_META_DATA,shareLinkBottomSheetData)
             }
         }
 

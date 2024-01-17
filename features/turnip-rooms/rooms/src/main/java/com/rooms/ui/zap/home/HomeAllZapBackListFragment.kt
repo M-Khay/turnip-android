@@ -20,6 +20,7 @@ import com.example.turnip_media_creator.data.ProfileSource
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.invite.ShareLinkBottomSheetData
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.zap.BaseZapFragment
@@ -421,7 +422,9 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
 
     private val shareZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            ShareLinkBottomSheet.newInstance(data.fileUrl).show(childFragmentManager, tag)
+            val shareLinkBottomSheet = ShareLinkBottomSheetData(data.shareHeader,data.shareSubHeader,data.shareText,data.shareUrl,data.dominantDarkColor,data.dominantColor)
+            ShareLinkBottomSheet.newInstance(data.fileUrl,shareLinkBottomSheet).show(childFragmentManager, tag)
+
         }
     }
 

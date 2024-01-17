@@ -28,6 +28,8 @@ import com.example.turnip_media_creator.view.fragment.IdentifyUserFragment
 import com.google.gson.Gson
 import jp.wasabeef.glide.transformations.BlurTransformation
 
+const val BLUR_RADIUS_COVER = 200
+
 class AICoverCreatorActivity : FragmentActivity(){
 
     lateinit var mBinding : ActivityAiCoverBinding
@@ -50,7 +52,7 @@ class AICoverCreatorActivity : FragmentActivity(){
     private fun setUpView(properties: AiProperties?) {
         properties?.let {
             Glide.with(baseContext).load(it.baseImageUrl).transform(RoundedCorners(32)).into(mBinding.coverImage)
-            Glide.with(baseContext).load(it.baseImageUrl).apply(bitmapTransform( BlurTransformation(150))).into(mBinding.backgroundImage)
+            Glide.with(baseContext).load(it.baseImageUrl).apply(bitmapTransform( BlurTransformation(BLUR_RADIUS_COVER))).into(mBinding.backgroundImage)
             addViewForCharacterSelection(it.faceList)
             mBinding.createCta.setOnClickListener {
                 onCreateFantasyClicked()

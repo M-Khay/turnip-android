@@ -17,6 +17,7 @@ import com.example.turnip_media_creator.data.AiProperties
 import com.example.turnip_media_creator.data.FaceUploadData
 import com.example.turnip_media_creator.databinding.FragmnetCreatingFantasyBinding
 import com.example.turnip_media_creator.view.activity.AICoverCreatorActivity
+import com.example.turnip_media_creator.view.activity.BLUR_RADIUS_COVER
 import jp.wasabeef.glide.transformations.BlurTransformation
 import java.io.File
 import java.net.URI
@@ -51,7 +52,7 @@ class CreatingFantasyDialogFragment(
             Glide.with(requireContext()).load(properties.baseImageUrl).transform(RoundedCorners(32)).into(mBinding.coverImage)
             Glide.with(requireContext()).load(properties.baseImageUrl).apply(
                 RequestOptions.bitmapTransform(
-                    BlurTransformation(95)
+                    BlurTransformation(BLUR_RADIUS_COVER)
                 )
             ).into(mBinding.backgroundImage)
             addViewForCharacters()

@@ -88,7 +88,7 @@
             app:layout_behavior="@string/appbar_scrolling_view_behavior"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/logo_header">
+            app:layout_constraintTop_toTopOf="@id/rvZaps">
 
             <ScrollView
                 android:layout_width="match_parent"
@@ -159,14 +159,14 @@
             android:elevation="2dp"
             android:paddingTop="@dimen/six_dp"
             android:paddingBottom="@dimen/six_dp"
-            android:visibility="visible"
+            android:visibility="invisible"
             app:layout_constraintTop_toTopOf="parent">
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/upload_progress_view"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:visibility="visible"
+                android:visibility="gone"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent">
 

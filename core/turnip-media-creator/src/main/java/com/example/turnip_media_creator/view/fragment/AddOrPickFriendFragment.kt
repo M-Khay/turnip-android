@@ -48,6 +48,8 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import java.io.IOException
 
+const val HEIGHT_PADDING_FACTOR_IMAGE = 0.2
+const val WIDTH_PADDING_FACTOR_IMAGE = 0.1
 
 class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?) : DialogFragment() {
 
@@ -184,12 +186,16 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?) : D
     }
 
     private fun cropToBox(bitmap: Bitmap, boundingBox: Rect, rotation: Int): Bitmap {
+        val changeWidth = (boundingBox.width() * WIDTH_PADDING_FACTOR_IMAGE).toInt()
+        val changeHeight = (boundingBox.height() * HEIGHT_PADDING_FACTOR_IMAGE).toInt()
+        val startingX = Math.max(boundingBox.left - changeWidth,0)
+        val startingY = Math.max(boundingBox.top - changeHeight,0)
         val croppedBmp: Bitmap = Bitmap.createBitmap(
             bitmap,
-            boundingBox.left,
-            boundingBox.top,
-            boundingBox.width(),
-            boundingBox.height()
+            startingX,
+            startingY,
+            (boundingBox.width() + 2 * changeWidth).coerceAtMost(bitmap.width - startingX),
+            (boundingBox.height() + 2 * changeHeight).coerceAtMost(bitmap.height - startingY),
         )
         return croppedBmp
     }

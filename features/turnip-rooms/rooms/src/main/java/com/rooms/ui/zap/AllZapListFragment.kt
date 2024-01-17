@@ -30,6 +30,7 @@ import com.rooms.ui.zap.adapter.*
 import com.rooms.ui.zap.home.ZapStateData
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
+import com.rooms.ui.zap.share.ShareLinkBottomSheet
 import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
 import com.rooms.util.RoomRemoteConfigHelper
 import com.rooms.util.ZAP_SEEN_THRESHOLD
@@ -93,7 +94,8 @@ open class AllZapListFragment : BaseZapFragment() {
             zapListAdapter?.setOnZapBackClickListener(zapBackClickListener)
             zapListAdapter?.setViewOriginalZapListener(viewOriginalZapClickListener)
             zapListAdapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
-            zapListAdapter?.setOnZapOptionsClickListener(viewZapOptionsClickListener)
+            zapListAdapter?.setShareZapOptionClickListener(shareZapOptionsClickListener)
+            zapListAdapter?.setDeleteZapOptionClickListener(deleteZapOptionsClickListener)
             zapListAdapter?.setOnZapReactionClickListener(zapReactionClickListener)
             zapListAdapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
             zapListAdapter?.setOnTagClickListener(onTagClickListener)
@@ -267,9 +269,15 @@ open class AllZapListFragment : BaseZapFragment() {
         }
     }
 
-    private val viewZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
+    private val deleteZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             allZapListViewMode.deleteZap(data._id)
+        }
+    }
+
+    private val shareZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
+        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+            ShareLinkBottomSheet.newInstance(data.fileUrl).show(childFragmentManager, tag)
         }
     }
 

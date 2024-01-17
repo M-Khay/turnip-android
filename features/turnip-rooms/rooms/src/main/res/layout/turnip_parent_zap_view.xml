@@ -262,6 +262,7 @@
             app:lottie_loop="false" />
 
         <com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
+
             android:id="@+id/rvZapEmojiReactionList"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -280,14 +281,14 @@
 
 
         <include
-            android:id="@+id/deleteZapContainer"
-            layout="@layout/delete_zap_layout"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:id="@+id/zapOptionContainer"
+            layout="@layout/zap_options_layout"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:visibility="invisible"
             android:elevation="10dp"
-            android:visibility="gone"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/zapHeader" />
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toTopOf="@id/zapHeader" />
 
         <include
             android:id="@+id/recommendLessZapContainer"

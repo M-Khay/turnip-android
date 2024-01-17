@@ -1,17 +1,11 @@
 package com.rooms.ui.zap.college
 
-import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
-import android.media.Image
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.renderscript.Allocation
-import android.renderscript.Element
-import android.renderscript.RenderScript
-import android.renderscript.ScriptIntrinsicBlur
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -47,6 +41,7 @@ import com.rooms.ui.zap.adapter.*
 import com.rooms.ui.zap.home.ZapStateData
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
+import com.rooms.ui.zap.share.ShareLinkBottomSheet
 import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
 import com.rooms.util.ImageUtil
 import com.rooms.util.RoomRemoteConfigHelper
@@ -296,7 +291,8 @@ class CollegePageFragment : BaseZapFragment() {
                 zapListAdapter?.setOnZapBackClickListener(zapBackClickListener)
                 zapListAdapter?.setViewOriginalZapListener(viewOriginalZapClickListener)
                 zapListAdapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
-                zapListAdapter?.setOnZapOptionsClickListener(viewZapOptionsClickListener)
+                zapListAdapter?.setShareZapOptionClickListener(shareZapOptionsClickListener)
+                zapListAdapter?.setDeleteZapOptionClickListener(deleteZapOptionsClickListener)
                 zapListAdapter?.setOnZapReactionClickListener(zapReactionClickListener)
                 zapListAdapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
                 zapListAdapter?.setOnTagClickListener(onTagClickListener)
@@ -415,9 +411,18 @@ class CollegePageFragment : BaseZapFragment() {
         }
     }
 
-    private val viewZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
+
+
+    private val deleteZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             allZapListViewMode.deleteZap(data._id)
+
+        }
+    }
+
+    private val shareZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
+        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+            ShareLinkBottomSheet.newInstance(data.fileUrl).show(childFragmentManager, tag)
         }
     }
 

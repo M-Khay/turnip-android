@@ -25,14 +25,13 @@ import com.rooms.ui.zap.adapter.*
 import com.rooms.ui.zap.adapter.ZapListAdapter.Companion.getDummyFeedItem
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
+import com.rooms.ui.zap.share.ShareLinkBottomSheet
 import com.rooms.util.Analytics
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
-import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.exit
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.rvZaps
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.shimmerLayout
-import kotlinx.android.synthetic.main.fragment_home_all_zap_back_list.*
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
@@ -71,7 +70,8 @@ class AllZapBackListFragment : BaseZapFragment() {
             adapter?.setOnZapBackClickListener(zapBackClickListener)
             adapter?.setViewOriginalZapListener(viewOriginalZapClickListener)
             adapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
-            adapter?.setOnZapOptionsClickListener(viewZapOptionsClickListener)
+            adapter?.setShareZapOptionClickListener(shareZapOptionsClickListener)
+            adapter?.setDeleteZapOptionClickListener(deleteZapOptionsClickListener)
             adapter?.setOnZapReactionClickListener(zapReactionClickListener)
             adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
             adapter?.setOpenProfileClickListener(openProfileClickListener)
@@ -325,11 +325,18 @@ class AllZapBackListFragment : BaseZapFragment() {
     }
 
 
-    private val viewZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
+    private val deleteZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             allZapBackListViewModel.deleteZap(data._id)
         }
     }
+
+    private val shareZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
+        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+            ShareLinkBottomSheet.newInstance(data.fileUrl).show(childFragmentManager, tag)
+        }
+    }
+
 
     private fun openProfile(profileId: String) {
         findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to profileId,

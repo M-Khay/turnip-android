@@ -28,6 +28,7 @@ import com.rooms.ui.zap.adapter.*
 import com.rooms.ui.zap.adapter.ZapListAdapter.Companion.getDummyFeedItem
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
+import com.rooms.ui.zap.share.ShareLinkBottomSheet
 import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
 import com.rooms.ui.zap.zapBack.AllZapBackListViewModel
 import com.rooms.util.Analytics
@@ -85,7 +86,8 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
             rvZaps.adapter = adapter
             adapter?.setOnZapBackClickListener(zapBackClickListener)
             adapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
-            adapter?.setOnZapOptionsClickListener(viewZapOptionsClickListener)
+            adapter?.setShareZapOptionClickListener(shareZapOptionsClickListener)
+            adapter?.setDeleteZapOptionClickListener(deleteZapOptionsClickListener)
             adapter?.setOnZapDepthClickListener(viewZapDepthClickListener)
             adapter?.setOnZapReactionClickListener(zapReactionClickListener)
             adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
@@ -411,11 +413,18 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         }
     }
 
-    private val viewZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
+    private val deleteZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             allZapBackListViewModel.deleteZap(data._id)
         }
     }
+
+    private val shareZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
+        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+            ShareLinkBottomSheet.newInstance(data.fileUrl).show(childFragmentManager, tag)
+        }
+    }
+
 
     private val openProfileClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {

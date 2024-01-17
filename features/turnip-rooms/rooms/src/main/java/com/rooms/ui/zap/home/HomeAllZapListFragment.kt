@@ -39,7 +39,22 @@ import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.clubdetail.FollowState
-import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.AllReactionsOnZapResponse
+import com.rooms.network.data.zap.BaseFeedObject
+import com.rooms.network.data.zap.ExploreWidgetObject
+import com.rooms.network.data.zap.LinkStickerSprites
+import com.rooms.network.data.zap.Profile
+import com.rooms.network.data.zap.RecommendedProfileList
+import com.rooms.network.data.zap.RecommendedProfileListResponse
+import com.rooms.network.data.zap.TaggingStickerSprites
+import com.rooms.network.data.zap.UserInterestFeedObject
+import com.rooms.network.data.zap.UsersZapReaction
+import com.rooms.network.data.zap.WidgetType
+import com.rooms.network.data.zap.ZapDetails
+import com.rooms.network.data.zap.ZapFeedChainItem
+import com.rooms.network.data.zap.ZapListForHome
+import com.rooms.network.data.zap.ZapListForHomeBody
+import com.rooms.network.data.zap.isSupportedWidget
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.network.data.zap.upload.ZapUploadStateResponse
 import com.rooms.ui.Dialog.AllInterestListDialogFragment
@@ -48,7 +63,15 @@ import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
-import com.rooms.ui.zap.adapter.*
+import com.rooms.ui.zap.adapter.OnFeedItemClickListener
+import com.rooms.ui.zap.adapter.OnItemClickListener
+import com.rooms.ui.zap.adapter.OnZapClickListener
+import com.rooms.ui.zap.adapter.OnZapReactionClickListener
+import com.rooms.ui.zap.adapter.OnZapScrollListener
+import com.rooms.ui.zap.adapter.PaginationScrollListener
+import com.rooms.ui.zap.adapter.PreCachingLayoutManager
+import com.rooms.ui.zap.adapter.ZapListAdapter
+import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 import com.rooms.ui.zap.viewHolder.BannersViewHolder
@@ -72,15 +95,51 @@ import gg.turnip.auth.util.Prefs
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.streamer.network.remote.*
+import gg.turnip.streamer.network.remote.Cached
+import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.FailedWithCachedData
+import gg.turnip.streamer.network.remote.Loading
+import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.APP_HEADER_TEXT
 import gg.turnip.streamer.utils.Constants.APP_ICON_URL
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.PermissionHelper
-import kotlinx.android.synthetic.main.empty_home_zap_feed_view.*
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
-import kotlinx.coroutines.*
+import kotlinx.android.synthetic.main.empty_home_zap_feed_view.addFriends
+import kotlinx.android.synthetic.main.empty_home_zap_feed_view.explore
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.ai_upload_failed_view
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.ai_upload_progress
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.ai_upload_seekbar
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.ai_upload_success_view
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.ai_zap_container_view
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.cancel_button
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.createZapFAB
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.emptyExploreZapsFeedView
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.emptyHomeZapsFeedView
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.header_text
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.ivInviteContact
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.ivProfile
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.ivSearchProfile
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.logo_header
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.new_zaps_notification
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.retry_button
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.retry_button_2
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.rvZaps
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.shimmerLayout
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.success_text
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.upload_failed_view
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.upload_loader
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.upload_loader_success
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.upload_progress_view
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.upload_seekbar
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.upload_success_view
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.zap_container_view
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.zap_list_swipe_container
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.zap_profiles
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 import kotlin.coroutines.CoroutineContext
 
@@ -861,7 +920,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 homeZapSharedViewModel.aiZapInfo = null
                 homeZapSharedViewModel.uploadStatusData.postValue(null)
             }
-        }, 3000)
+        }, 8000)
     }
 
     private fun scheduleStatusUpdate(id: String) {

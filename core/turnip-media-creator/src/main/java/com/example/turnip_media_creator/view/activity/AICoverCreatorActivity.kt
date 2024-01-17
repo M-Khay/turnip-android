@@ -157,7 +157,7 @@ class AICoverCreatorActivity : FragmentActivity(){
     private fun removeSelection(item: FaceItem): Int {
         mBinding.faceSelectionContainer.children.forEach {
             if (it.tag == item.name) {
-                it.findViewById<ImageView>(R.id.icon_button).setImageResource(R.drawable.add_face_icon)
+                it.findViewById<ImageView>(R.id.icon_button).setImageResource(R.drawable.add_face_placeholder)
                 it.findViewById<ImageView>(R.id.remove_photo).visibility = View.GONE
             }
         }
@@ -166,7 +166,7 @@ class AICoverCreatorActivity : FragmentActivity(){
 
     fun onPreExistingMediaExist(data: ContactList, item: FaceItem) {
         selectedUsers.add(data)
-        selectedFacePairs.add(item.index,Pair(FaceUploadData(item.index,data.userUploadedImage!!,data.profileId,data.name,data.phoneNumber),""))
+        selectedFacePairs.add(Pair(FaceUploadData(item.index,data.userUploadedImage!!,data.profileId,data.name,data.phoneNumber),""))
         mBinding.faceSelectionContainer.children.forEach {
             if (it.tag == item.name) {
                 Glide.with(this).load(data.userUploadedImage).transform(RoundedCorners(32)).into(it.findViewById(R.id.icon_button))

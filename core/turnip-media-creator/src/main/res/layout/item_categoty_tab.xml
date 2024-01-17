@@ -5,6 +5,8 @@
     android:layout_height="match_parent"
     android:paddingStart="@dimen/four_dp"
     android:paddingEnd="@dimen/four_dp"
+    android:paddingTop="@dimen/sixteen_dp"
+    android:paddingBottom="@dimen/sixteen_dp"
     android:background="@color/turnipBlackBackground">
 
     <LinearLayout

@@ -48,8 +48,8 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import java.io.IOException
 
-const val HEIGHT_PADDING_FACTOR_IMAGE = 0.2
-const val WIDTH_PADDING_FACTOR_IMAGE = 0.1
+const val HEIGHT_PADDING_FACTOR_IMAGE = 0.4
+const val WIDTH_PADDING_FACTOR_IMAGE = 0.2
 
 class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?) : DialogFragment() {
 
@@ -107,6 +107,7 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?) : D
             ExifInterface.TAG_ORIENTATION,
             ExifInterface.ORIENTATION_NORMAL
         )
+
         val rotationInDegrees: Int = exifToDegrees(rotation)
         inputStream.close()
         Log.d(TAG, "onActivityResult: rotation: $rotation")

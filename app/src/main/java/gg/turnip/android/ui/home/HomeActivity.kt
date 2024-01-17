@@ -590,11 +590,11 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     @SuppressLint("MissingSuperCall")
     override fun onNewIntent(intent: Intent?) {
         val action: String? = intent?.getStringExtra(ACTION)
-        action?.let {
+        action.let {
             if (openAppLinks(action)) {
                 return
             }
-            if (intent.getStringExtra(INITIATED_AT) == "PN") {
+            if (intent?.getStringExtra(INITIATED_AT) == "PN") {
                 logPNReceived(action, intent)
             }
             when (it) {
@@ -652,9 +652,11 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         super.onNewIntent(intent)
     }
 
-    private fun openAppLinks(deeplink: String): Boolean {
-        val isZapEnabled :Boolean = Prefs.getBoolean(FEATURE_ZAPS) == true
-        return if (deeplink == AppDeepLinks.OPEN_IN_APP.basePath && isZapEnabled) {
+    private fun openAppLinks(deeplink: String?): Boolean {
+        val isZapEnabled :Boolean = Prefs.getBoolean(FEATURE_ZAPS)
+        return if (deeplink == null) {
+            false
+        } else if (deeplink == AppDeepLinks.OPEN_IN_APP.basePath && isZapEnabled) {
             bottomNavigationMenu.selectedItemId = R.id.notification
              true
         } else if (deeplink == AppDeepLinks.OPEN_FRIENDS_FEED.basePath && isZapEnabled) {

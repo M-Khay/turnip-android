@@ -36,6 +36,7 @@ class AICoverCreatorActivity : FragmentActivity(){
     lateinit var properties : AiProperties
     lateinit var coverId : String
     lateinit var coverType : String
+    lateinit var coverUrl : String
     val selectedFacePairs : MutableList<Pair<FaceUploadData,String>> = mutableListOf()
     val selectedUsers : MutableList<ContactList> = mutableListOf()
 
@@ -46,13 +47,14 @@ class AICoverCreatorActivity : FragmentActivity(){
         properties = intent.extras?.getParcelable("data")!!
         coverId = intent.extras?.getString("coverId") ?: ""
         coverType = intent.extras?.getString(MediaCreatorActivity.COVER_TYPE) ?: ""
+        coverUrl = intent.extras?.getString(MediaCreatorActivity.COVER_URL) ?: ""
         setUpView(properties)
     }
 
     private fun setUpView(properties: AiProperties?) {
         properties?.let {
-            Glide.with(baseContext).load(it.baseImageUrl).transform(RoundedCorners(32)).into(mBinding.coverImage)
-            Glide.with(baseContext).load(it.baseImageUrl).apply(bitmapTransform( BlurTransformation(BLUR_RADIUS_COVER))).into(mBinding.backgroundImage)
+            Glide.with(baseContext).load(coverUrl).transform(RoundedCorners(32)).into(mBinding.coverImage)
+            Glide.with(baseContext).load(coverUrl).apply(bitmapTransform( BlurTransformation(BLUR_RADIUS_COVER))).into(mBinding.backgroundImage)
             addViewForCharacterSelection(it.faceList)
             mBinding.createCta.setOnClickListener {
                 onCreateFantasyClicked()
@@ -69,7 +71,7 @@ class AICoverCreatorActivity : FragmentActivity(){
     }
 
     private fun onCreateFantasyClicked() {
-        CreatingFantasyDialogFragment(properties,selectedFacePairs).show(supportFragmentManager,"CreatingFantasyDialogFragment")
+        CreatingFantasyDialogFragment(properties,selectedFacePairs, coverUrl).show(supportFragmentManager,"CreatingFantasyDialogFragment")
     }
 
     private fun addViewForCharacterSelection(faceList: List<FaceItem>) {

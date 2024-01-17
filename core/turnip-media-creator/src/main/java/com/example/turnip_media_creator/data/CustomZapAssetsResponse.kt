@@ -41,7 +41,7 @@ data class CustomZapAsset(val _id : String, val url : String, val tag : String, 
 
 @Keep
 @Parcelize
-data class AiProperties(val faceList : List<FaceItem>, val baseImageUrl : String, val minimumCount : Int) : Parcelable
+data class AiProperties(val faceList : List<FaceItem>, val baseImageUrl : String?, val minimumCount : Int) : Parcelable
 
 @Keep
 @Parcelize

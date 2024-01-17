@@ -20,11 +20,11 @@ import com.example.turnip_media_creator.view.activity.AICoverCreatorActivity
 import com.example.turnip_media_creator.view.activity.BLUR_RADIUS_COVER
 import jp.wasabeef.glide.transformations.BlurTransformation
 import java.io.File
-import java.net.URI
 
 class CreatingFantasyDialogFragment(
     val properties: AiProperties,
-    val selectedFacePairs: MutableList<Pair<FaceUploadData, String>>
+    val selectedFacePairs: MutableList<Pair<FaceUploadData, String>>,
+    val coverUrl: String,
 ) : DialogFragment() {
 
     lateinit var mBinding : FragmnetCreatingFantasyBinding
@@ -49,8 +49,8 @@ class CreatingFantasyDialogFragment(
     }
 
     private fun initView() {
-            Glide.with(requireContext()).load(properties.baseImageUrl).transform(RoundedCorners(32)).into(mBinding.coverImage)
-            Glide.with(requireContext()).load(properties.baseImageUrl).apply(
+            Glide.with(requireContext()).load(coverUrl).transform(RoundedCorners(32)).into(mBinding.coverImage)
+            Glide.with(requireContext()).load(coverUrl).apply(
                 RequestOptions.bitmapTransform(
                     BlurTransformation(BLUR_RADIUS_COVER)
                 )

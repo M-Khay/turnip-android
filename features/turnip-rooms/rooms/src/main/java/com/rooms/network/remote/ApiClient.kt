@@ -37,6 +37,7 @@ import com.turnipstyle.util.RandomUtils.getDeviceLocale
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.utils.LiveEvent
@@ -45,9 +46,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import gg.turnip.auth.util.Prefs
-import gg.turnip.streamer.network.remote.NullOrEmptyConverterFactory
-import gg.turnip.streamer.network.remote.RetrofitInternetCheckInterceptor
 import okhttp3.*
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Call
@@ -79,59 +77,44 @@ class ApiClient(context: Context) {
 
         }
         val token = AuthUtils.getAccessToken()
-        val client = OkHttpClient.Builder()
-            .connectTimeout(60, TimeUnit.SECONDS) //10 sec - test
-            .readTimeout(120, TimeUnit.SECONDS)
-            .writeTimeout(120, TimeUnit.SECONDS)
-            .retryOnConnectionFailure(true)
-            .apply {
-                networkInterceptors().add(
-                    Interceptor { chain ->
-                        val original = chain.request()
-                        val requestBuilder = original.newBuilder()
-                            .method(original.method(), original.body())
-                            .addHeader("OS", android.os.Build.VERSION.RELEASE)
-                            .addHeader(
-                                "App-Version",
-                                getVersionAndBuildNumber(context).first
-                            )
-                            .addHeader(
-                                "Platform",
-                                "Android"
-                            )
-                            .addHeader(
-                                "Build-Number",
-                                getVersionAndBuildNumber(context).second
-                            )
-                            .addHeader(
-                                "Unique-Device-Id",
-                                getUniqueDeviceId(context)
-                            )
-                            .addHeader("Accept-Language", getDeviceLocale())
-                            .addHeader(
+        val client = OkHttpClient.Builder().connectTimeout(60, TimeUnit.SECONDS) //10 sec - test
+            .readTimeout(120, TimeUnit.SECONDS).writeTimeout(120, TimeUnit.SECONDS)
+            .retryOnConnectionFailure(true).apply {
+                networkInterceptors().add(Interceptor { chain ->
+                    val original = chain.request()
+                    val requestBuilder =
+                        original.newBuilder().method(original.method(), original.body())
+                            .addHeader("OS", android.os.Build.VERSION.RELEASE).addHeader(
+                                "App-Version", getVersionAndBuildNumber(context).first
+                            ).addHeader(
+                                "Platform", "Android"
+                            ).addHeader(
+                                "Build-Number", getVersionAndBuildNumber(context).second
+                            ).addHeader(
+                                "Unique-Device-Id", getUniqueDeviceId(context)
+                            ).addHeader("Accept-Language", getDeviceLocale()).addHeader(
                                 "x-api-key",
                                 RoomRemoteConfigHelper.getString("android_x_api_secret_key") ?: ""
                             )
 
 
-                        if (Prefs.getString(PRIMARY_CLUB_TOKEN).isNotEmpty()) {
-                            requestBuilder.addHeader(
-                                "x-profile",
-                                Prefs.getString(PRIMARY_CLUB_TOKEN)
-                            )
-                        }
+                    if (Prefs.getString(PRIMARY_CLUB_TOKEN).isNotEmpty()) {
+                        requestBuilder.addHeader(
+                            "x-profile", Prefs.getString(PRIMARY_CLUB_TOKEN)
+                        )
+                    }
 
-                        if (AuthUtils.isUserTokenPresent() && isAuthenticatedRequest(
-                                original.url().toString()
-                            )
-                        ) {
-                            requestBuilder.addHeader(
-                                "Authorization", "Bearer $token"
-                            )
-                        }
-                        val request = requestBuilder.build()
-                        chain.proceed(request)
-                    })
+                    if (AuthUtils.isUserTokenPresent() && isAuthenticatedRequest(
+                            original.url().toString()
+                        )
+                    ) {
+                        requestBuilder.addHeader(
+                            "Authorization", "Bearer $token"
+                        )
+                    }
+                    val request = requestBuilder.build()
+                    chain.proceed(request)
+                })
                 if (BuildConfig.DEBUG) {
                     addInterceptor(interceptor)
                     addNetworkInterceptor(StethoInterceptor())
@@ -143,15 +126,12 @@ class ApiClient(context: Context) {
 
         return Retrofit.Builder().baseUrl(baseUrl)
             .addConverterFactory(NullOrEmptyConverterFactory())
-            .addConverterFactory(GsonConverterFactory.create())
-            .client(client.build())
-            .build()
+            .addConverterFactory(GsonConverterFactory.create()).client(client.build()).build()
     }
 
 
     private fun initServices(retrofit: Retrofit?) {
-        if (retrofit != null)
-            apiService = retrofit.create(ApiService::class.java)
+        if (retrofit != null) apiService = retrofit.create(ApiService::class.java)
     }
 
     suspend fun getRoomsHomeList() = apiService.getRoomsHomeList()
@@ -180,13 +160,14 @@ class ApiClient(context: Context) {
         context: Context
     ) {
         var result: Response<ZapListForHome>? = null
-        val savedZapList = TurnipRoomDatabaseClient.instance.zapListForHomeResponseDao()
-            .getZapListForHome()
+        val savedZapList =
+            TurnipRoomDatabaseClient.instance.zapListForHomeResponseDao().getZapListForHome()
         scope.launch {
             Log.d(TAG, "called Friends Feed API")
-            val allSavedZapChains :  MutableList<ZapFeedChainItem> = emptyList<ZapFeedChainItem>().toMutableList()
-            var lastSavedToken :String? =  null
-            var lastSavedFeedId :String? =  null
+            val allSavedZapChains: MutableList<ZapFeedChainItem> =
+                emptyList<ZapFeedChainItem>().toMutableList()
+            var lastSavedToken: String? = null
+            var lastSavedFeedId: String? = null
             savedZapList?.forEachIndexed { index, item ->
                 item?.data?.rows?.let { allSavedZapChains.addAll(it) }
                 lastSavedToken = item?.data?.nextToken
@@ -208,7 +189,9 @@ class ApiClient(context: Context) {
                 }
                 result!!
             }.handleResponse(
-                context, savedZapList != null,(ZapListForHome(0,ZapListForHomeBody(allSavedZapChains,lastSavedToken,lastSavedFeedId,null)))
+                context, savedZapList != null, (ZapListForHome(
+                    0, ZapListForHomeBody(allSavedZapChains, lastSavedToken, lastSavedFeedId, null)
+                ))
 
             )
         }
@@ -220,15 +203,26 @@ class ApiClient(context: Context) {
                     .getZapListForHome()
                 if (savedZapList.isNullOrEmpty().not()) {
                     Log.d(TAG, "returning last saved friends feed ZapList ${savedZapList}")
-                    val allSavedZapChains :  MutableList<ZapFeedChainItem> = emptyList<ZapFeedChainItem>().toMutableList()
-                    var lastSavedToken :String? =  null
-                    var lastSavedFeedId :String? =  null
+                    val allSavedZapChains: MutableList<ZapFeedChainItem> =
+                        emptyList<ZapFeedChainItem>().toMutableList()
+                    var lastSavedToken: String? = null
+                    var lastSavedFeedId: String? = null
                     savedZapList?.forEachIndexed { index, item ->
                         item?.data?.rows?.let { allSavedZapChains.addAll(it) }
                         lastSavedToken = item?.data?.nextToken
                         lastSavedFeedId = item?.data?.feedId
                     }
-                    _allZapList.postValue(Cached(LiveEvent(ZapListForHome(0,ZapListForHomeBody(allSavedZapChains,lastSavedToken,lastSavedFeedId,null))), false))
+                    _allZapList.postValue(
+                        Cached(
+                            LiveEvent(
+                                ZapListForHome(
+                                    0, ZapListForHomeBody(
+                                        allSavedZapChains, lastSavedToken, lastSavedFeedId, null
+                                    )
+                                )
+                            ), false
+                        )
+                    )
                 }
             }
         }
@@ -266,13 +260,14 @@ class ApiClient(context: Context) {
         context: Context
     ) {
         var result: Response<ZapListForHome>? = null
-        val savedZapList = TurnipRoomDatabaseClient.instance.zapListForExploreResponseDao()
-            .getZapListForExplore()
+        val savedZapList =
+            TurnipRoomDatabaseClient.instance.zapListForExploreResponseDao().getZapListForExplore()
         scope.launch {
             Log.d(TAG, "called Explore Feed API")
-            val allSavedZapChains :  MutableList<ZapFeedChainItem> = emptyList<ZapFeedChainItem>().toMutableList()
-            var lastSavedToken :String? =  null
-            var lastSavedFeedId :String? =  null
+            val allSavedZapChains: MutableList<ZapFeedChainItem> =
+                emptyList<ZapFeedChainItem>().toMutableList()
+            var lastSavedToken: String? = null
+            var lastSavedFeedId: String? = null
             savedZapList?.forEachIndexed { index, item ->
                 item?.data?.rows?.let { allSavedZapChains.addAll(it) }
                 lastSavedToken = item?.data?.nextToken
@@ -290,7 +285,9 @@ class ApiClient(context: Context) {
                 }
                 result!!
             }.handleResponse(
-                context, savedZapList != null,(ZapListForHome(0,ZapListForHomeBody(allSavedZapChains,lastSavedToken,lastSavedFeedId,null)))
+                context, savedZapList != null, (ZapListForHome(
+                    0, ZapListForHomeBody(allSavedZapChains, lastSavedToken, lastSavedFeedId, null)
+                ))
             )
         }
 
@@ -302,15 +299,26 @@ class ApiClient(context: Context) {
                     .getZapListForExplore()
                 if (savedZapList.isNullOrEmpty().not()) {
                     Log.d(TAG, "returning last saved explore feed ZapList ${savedZapList}")
-                    val allSavedZapChains :  MutableList<ZapFeedChainItem> = emptyList<ZapFeedChainItem>().toMutableList()
-                    var lastSavedToken :String? =  null
-                    var lastSavedFeedId :String? =  null
+                    val allSavedZapChains: MutableList<ZapFeedChainItem> =
+                        emptyList<ZapFeedChainItem>().toMutableList()
+                    var lastSavedToken: String? = null
+                    var lastSavedFeedId: String? = null
                     savedZapList?.forEachIndexed { index, item ->
                         item?.data?.rows?.let { allSavedZapChains.addAll(it) }
                         lastSavedToken = item?.data?.nextToken
                         lastSavedFeedId = item?.data?.feedId
                     }
-                    _allZapList.postValue(Cached(LiveEvent(ZapListForHome(0,ZapListForHomeBody(allSavedZapChains,lastSavedToken,lastSavedFeedId,null))), false))
+                    _allZapList.postValue(
+                        Cached(
+                            LiveEvent(
+                                ZapListForHome(
+                                    0, ZapListForHomeBody(
+                                        allSavedZapChains, lastSavedToken, lastSavedFeedId, null
+                                    )
+                                )
+                            ), false
+                        )
+                    )
                 }
             }
         }
@@ -329,7 +337,7 @@ class ApiClient(context: Context) {
         var result: Response<ZapListForHome>? = null
         scope.launch {
             StatefulResponseHandlerWithLiveEvent(_nextPageZapList) {
-                result = apiService.getAllZapsForExplore(limit,feedId, startToken)
+                result = apiService.getAllZapsForExplore(limit, feedId, startToken)
                 Log.d(TAG, "saving next friends feed fetched ZapList data to DB ${result?.body()}")
                 val convertedToExploreResult = convertZapListForHomeToExplore(result)
                 if (convertedToExploreResult != null) {
@@ -352,8 +360,7 @@ class ApiClient(context: Context) {
         val zapListForExplore = result?.body()?.data?.let {
             result?.body()?.id?.let { it1 ->
                 ZapListForExplore(
-                    it1,
-                    it
+                    it1, it
                 )
             }
         }
@@ -370,27 +377,21 @@ class ApiClient(context: Context) {
     suspend fun getAllZapsForOpenExplore(limit: Int, feedId: String, startToken: String) =
         apiService.getAllZapsForOpenExplore(limit, feedId, startToken)
 
-    suspend fun deleteZap(zapId: String) =
-        apiService.deleteZap(zapId)
+    suspend fun deleteZap(zapId: String) = apiService.deleteZap(zapId)
 
 
-    suspend fun getAllZapInDepthOf(zapId: String) =
-        apiService.getAllZapInDepthOfZap(zapId)
+    suspend fun getAllZapInDepthOf(zapId: String) = apiService.getAllZapInDepthOfZap(zapId)
 
-    suspend fun getAllZapBackForZap(zapId: String) =
-        apiService.getAllZapBackForZap(zapId)
+    suspend fun getAllZapBackForZap(zapId: String) = apiService.getAllZapBackForZap(zapId)
 
     suspend fun postZapReaction(zapId: String, postZapReactionRequest: PostZapReactionRequest) =
         apiService.postZapReaction(zapId, postZapReactionRequest)
 
-    suspend fun getAllReactionsOnZap(zapId: String) =
-        apiService.getAllReactionsOnZap(zapId)
+    suspend fun getAllReactionsOnZap(zapId: String) = apiService.getAllReactionsOnZap(zapId)
 
-    suspend fun deleteZapReaction(zapId: String) =
-        apiService.deleteZapReaction(zapId)
+    suspend fun deleteZapReaction(zapId: String) = apiService.deleteZapReaction(zapId)
 
-    suspend fun removeRecommendedZap(zapId: String) =
-        apiService.removeRecommendedZap(zapId)
+    suspend fun removeRecommendedZap(zapId: String) = apiService.removeRecommendedZap(zapId)
 
     suspend fun removeRecommendedZapChainId(request: RecommendLessRequest) =
         apiService.removeRecommendedZapChain(RecommendLessRequestBody(request))
@@ -453,8 +454,7 @@ class ApiClient(context: Context) {
 
     suspend fun leaveClub(clubId: String) = apiService.leaveClub(clubId)
     suspend fun createRoomRegistration(
-        roomId: String?,
-        createRoomRegistrationRequest: CreateRoomRegistrationRequest
+        roomId: String?, createRoomRegistrationRequest: CreateRoomRegistrationRequest
     ) = apiService.createRoomRegistration(roomId, createRoomRegistrationRequest)
 
     suspend fun getAllRegistrationFields() = apiService.getAllRegistrationFields()
@@ -467,30 +467,23 @@ class ApiClient(context: Context) {
     suspend fun reportUser(roomId: String, memberId: String, reportUserRequest: ReportUserRequest) =
         apiService.reportUser(roomId, memberId, reportUserRequest)
 
-    suspend fun getDonations(roomId: String) =
-        apiService.getDonations(roomId)
+    suspend fun getDonations(roomId: String) = apiService.getDonations(roomId)
 
-    suspend fun enableDonations(roomId: String) =
-        apiService.enableDonation(roomId)
+    suspend fun enableDonations(roomId: String) = apiService.enableDonation(roomId)
 
     suspend fun editAudioLobbySettings(
-        roomId: String,
-        editAudioLobbySettingsRequest: EditAudioLobbySettingsRequest
-    ) =
-        apiService.editAudioLobbySettings(roomId, editAudioLobbySettingsRequest)
+        roomId: String, editAudioLobbySettingsRequest: EditAudioLobbySettingsRequest
+    ) = apiService.editAudioLobbySettings(roomId, editAudioLobbySettingsRequest)
 
     suspend fun endRoomRegistration(
-        endRegistrationRequest: EndRegistrationRequest,
-        roomId: String
+        endRegistrationRequest: EndRegistrationRequest, roomId: String
     ) = apiService.endRoomRegistration(roomId, endRegistrationRequest)
 
     suspend fun updateRoomPrice(roomId: String, request: UpdateItemPriceRequest) =
         apiService.updateRoomPrice(roomId, request)
 
     suspend fun makeUserAsAdmin(
-        clubId: String,
-        memberId: String,
-        updateClubRequest: UpdateClubDetailsRequest
+        clubId: String, memberId: String, updateClubRequest: UpdateClubDetailsRequest
     ) = apiService.editUserClubRole(clubId, memberId, updateClubRequest)
 
     suspend fun changeUserAudioLobbyRole(
@@ -518,11 +511,7 @@ class ApiClient(context: Context) {
 
     suspend fun getChatFileUploadUrl(data: ChatImageUploadRequest) =
         apiService.getChatFileUploadUrl(
-            data.mimeType,
-            data.size,
-            data.reason,
-            data.roomId,
-            data.clubId
+            data.mimeType, data.size, data.reason, data.roomId, data.clubId
         )
 
     suspend fun getUploadUrl(data: GetOverlayUrlRequestBody) =
@@ -566,8 +555,7 @@ class ApiClient(context: Context) {
     }
 
     suspend fun toggleSlowModeForChats(
-        roomId: String,
-        toggleSlowModelRequest: EditChatSettingsRequest
+        roomId: String, toggleSlowModelRequest: EditChatSettingsRequest
     ) = apiService.toggleSlowModeForChats(roomId, toggleSlowModelRequest)
 
     suspend fun fetchAuditLogsRoom(roomId: String, index: Int, limit: Int) =
@@ -604,9 +592,7 @@ class ApiClient(context: Context) {
     suspend fun getAllNotifications(read: Boolean) = apiService.getAllNotifications(read)
 
     suspend fun getMeData(
-        accessToken: String,
-        userCountry: String,
-        scope: CoroutineScope
+        accessToken: String, userCountry: String, scope: CoroutineScope
     ): Response<MeResponse> {
         var savedResponse = TurnipRoomDatabaseClient.instance.meResponseDao().getMeResponse()
         val fetchMeData = scope.async {
@@ -619,30 +605,24 @@ class ApiClient(context: Context) {
         if (savedResponse != null) {
             Log.d(TAG, "returning last saved me data")
             return Response.success(
-                savedResponse,
-                okhttp3.Response.Builder() //
-                    .code(200)
-                    .message("Returned Cached ME Data")
-                    .protocol(Protocol.HTTP_1_1)
-                    .request(Request.Builder().url("http://localhost/").build())
-                    .build()
+                savedResponse, okhttp3.Response.Builder() //
+                    .code(200).message("Returned Cached ME Data").protocol(Protocol.HTTP_1_1)
+                    .request(Request.Builder().url("http://localhost/").build()).build()
             )
         }
         fetchMeData.await()
         savedResponse = TurnipRoomDatabaseClient.instance.meResponseDao().getMeResponse()
         return Response.success(
-            savedResponse,
-            okhttp3.Response.Builder() //
-                .code(200)
-                .message("Returned new fetched ME Data")
-                .protocol(Protocol.HTTP_1_1)
-                .request(Request.Builder().url("http://localhost/").build())
-                .build()
+            savedResponse, okhttp3.Response.Builder() //
+                .code(200).message("Returned new fetched ME Data").protocol(Protocol.HTTP_1_1)
+                .request(Request.Builder().url("http://localhost/").build()).build()
         )
     }
 
     suspend fun getInviteContactList() = apiService.getInviteContactList()
-    suspend fun markInvitedForContact(markInvitedRequest: MarkInvitedRequest) = apiService.markInvitedForContact(markInvitedRequest)
+    suspend fun markInvitedForContact(markInvitedRequest: MarkInvitedRequest) =
+        apiService.markInvitedForContact(markInvitedRequest)
+
     suspend fun inviteAllContacts() = apiService.inviteAll()
 
     suspend fun getStickers() = apiService.getStickers()
@@ -662,6 +642,10 @@ class ApiClient(context: Context) {
 
     suspend fun addBesties(addBestieRequest: AddBestiesRequestBody) =
         apiService.addBesties(addBestieRequest)
+
+    suspend fun getTagFeedDetails(tagId: String) = apiService.getTagFeedDetails(tagId)
+
+    suspend fun getTagFeed(tagId: String,nextToken:String) = apiService.getTagFeed(tagId,nextToken)
 
     suspend fun postAIZap(data: PostAiZapRequestBody) =
         apiService.posAiZap(postAIZapRequest = data)

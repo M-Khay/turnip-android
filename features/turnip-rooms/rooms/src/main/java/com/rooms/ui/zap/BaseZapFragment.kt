@@ -13,7 +13,9 @@ import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import androidx.work.*
+import androidx.work.Data
+import androidx.work.OneTimeWorkRequest
+import androidx.work.WorkManager
 import com.example.rooms_ui.R
 import com.example.turnip_media_creator.api.MediaCreatorAPI
 import com.example.turnip_media_creator.data.CustomZapAsset
@@ -53,6 +55,7 @@ open class BaseZapFragment : BaseNavFragment() {
     val homeZapSharedViewModel: HomeZapSharedViewModel by activityViewModels()
 
     val roomSharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })
+
     //  var selectedMedia: Image? = null
     var forceRefresh: Boolean = false
     var isLoadingMoreZaps: Boolean = false
@@ -64,9 +67,9 @@ open class BaseZapFragment : BaseNavFragment() {
 
     private val intentLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            when(result.resultCode) {
-               Activity.RESULT_OK-> {
-                   val imageMetaInfo = result?.data?.getParcelableExtra(META_INFO) as ZapImageInfo?
+            when (result.resultCode) {
+                Activity.RESULT_OK -> {
+                    val imageMetaInfo = result?.data?.getParcelableExtra(META_INFO) as ZapImageInfo?
 
                    imageMetaInfo?.let {
                        homeZapSharedViewModel.startZapUploadJob(selectedZapId,imageMetaInfo)
@@ -95,7 +98,7 @@ open class BaseZapFragment : BaseNavFragment() {
         fetchStickersOverlays()
     }
 
-     fun fetchStickersOverlays() {
+    fun fetchStickersOverlays() {
         if (homeZapSharedViewModel.fetchedCustomAssets.not() && AuthPrefsUtil.isUserTokenPresent()) {
             homeZapSharedViewModel.getCustomStickers()
             homeZapSharedViewModel.getCustomOverlays()
@@ -148,15 +151,16 @@ open class BaseZapFragment : BaseNavFragment() {
 
         lifecycleScope.launch {
             val savedReactions = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
-            val toDownloadReactions : MutableList<ZapReactionItem> = mutableListOf()
+            val toDownloadReactions: MutableList<ZapReactionItem> = mutableListOf()
 
             reactions.forEach { reaction ->
-                val savedReactionData = savedReactions.firstOrNull { reaction.id == it.id}
+                val savedReactionData = savedReactions.firstOrNull { reaction.id == it.id }
                 if (savedReactionData == null || !savedReactionData.downloaded) {
                     toDownloadReactions.add(reaction)
                 }
             }
-            TurnipRoomDatabaseClient.instance.zapReactionsDao().saveReactionsItems(toDownloadReactions)
+            TurnipRoomDatabaseClient.instance.zapReactionsDao()
+                .saveReactionsItems(toDownloadReactions)
 
             toDownloadReactions.forEach {
                 val workManager = WorkManager.getInstance(requireContext())
@@ -177,7 +181,7 @@ open class BaseZapFragment : BaseNavFragment() {
 
     }
 
-    private fun downloadOverlaysIfNotAlready(overlayList: List<CustomZapAsset>, context : Context) {
+    private fun downloadOverlaysIfNotAlready(overlayList: List<CustomZapAsset>, context: Context) {
         val list = getAllOverlaysDownloaded(context)
         val fileNames: MutableList<String> = mutableListOf()
         list?.forEach {
@@ -197,21 +201,22 @@ open class BaseZapFragment : BaseNavFragment() {
         }
     }
 
-    data class ZappingBackUserInfo(val name:String?,val profilePic:String?)
-    var launchMediaParams : Pair<ZappingBackUserInfo?,Array<String>?>? = null
+    data class ZappingBackUserInfo(val name: String?, val profilePic: String?)
+
+    var launchMediaParams: Pair<ZappingBackUserInfo?, Array<String>?>? = null
 
     fun launchZapMediaCreator(
         userZapping: String?,
-        zappingUserImage:String?,
+        zappingUserImage: String?,
         allowedZapBackCoverTypes: Array<String>? = null,
         subType: String? = null,
         sourceZapId: String? = null,
         allowedModules: Array<String>? = null,
-        defaultTab : String? = null,
-        additionalParams : String? = null
+        defaultTab: String? = null,
+        additionalParams: String? = null
     ) {
-        val zapBackUSerInfo = ZappingBackUserInfo(userZapping,zappingUserImage)
-        launchMediaParams = Pair(zapBackUSerInfo,allowedZapBackCoverTypes)
+        val zapBackUSerInfo = ZappingBackUserInfo(userZapping, zappingUserImage)
+        launchMediaParams = Pair(zapBackUSerInfo, allowedZapBackCoverTypes)
         if (true || isMediaPermissionGranted()) {
             launchMediaParams = null
             if (isAdded) {
@@ -229,14 +234,16 @@ open class BaseZapFragment : BaseNavFragment() {
                         sourceZapId,
                         allowedModules,
                         overlayCategories,
-                        defaultTab = defaultTab ?: RoomRemoteConfigHelper.getString(ZAP_CREATION_DEFAULT_FLOW) ?: "covers",
+                        defaultTab = defaultTab ?: RoomRemoteConfigHelper.getString(
+                            ZAP_CREATION_DEFAULT_FLOW
+                        ) ?: "covers",
                         additionalParams = additionalParams
                     )
             }
         }
     }
 
-    var zapCreationStartTime : Long?= null
+    var zapCreationStartTime: Long? = null
     private fun logAddZapClick() {
         zapCreationStartTime = System.currentTimeMillis()
     }
@@ -248,13 +255,22 @@ open class BaseZapFragment : BaseNavFragment() {
         attributes: String?,
         sourceCtaSubType: String?
     ) {
-        ZapEventTrackerHelper(requireContext()).trackClickPostZap(zapCreationStartTime,selectedZapId,coverId,coverType,attributes,sourceCtaSubType)
+        ZapEventTrackerHelper(requireContext()).trackClickPostZap(
+            zapCreationStartTime,
+            selectedZapId,
+            coverId,
+            coverType,
+            attributes,
+            sourceCtaSubType
+        )
     }
 
     private fun isMediaPermissionGranted(): Boolean {
-        if (PermissionHelper.hasPermissionsGranted(requireContext(),
+        if (PermissionHelper.hasPermissionsGranted(
+                requireContext(),
                 getPermissionsNeededForCreate()
-            )) {
+            )
+        ) {
             return true
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -275,8 +291,12 @@ open class BaseZapFragment : BaseNavFragment() {
         return false
     }
 
-    private fun getPermissionsNeededForCreate() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-        listOf( Manifest.permission.CAMERA, Manifest.permission.READ_MEDIA_IMAGES) else listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.CAMERA)
+    private fun getPermissionsNeededForCreate() =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+            listOf(Manifest.permission.CAMERA, Manifest.permission.READ_MEDIA_IMAGES) else listOf(
+            Manifest.permission.WRITE_EXTERNAL_STORAGE,
+            Manifest.permission.CAMERA
+        )
 
     override fun onRequestPermissionsResult(
         requestCode: Int,
@@ -301,7 +321,7 @@ open class BaseZapFragment : BaseNavFragment() {
         }
     }
 
-    open fun onZapUploaded(postedZap : ZapDetails) {
+    open fun onZapUploaded(postedZap: ZapDetails) {
         //define in the respective class
     }
 
@@ -311,11 +331,18 @@ open class BaseZapFragment : BaseNavFragment() {
 
 
     val zapCTAActionClickListener = object : OnZapCTAActionClickListener {
-        override fun openZapCreation(data: ZapDetails, pageType : String) {
+        override fun openZapCreation(data: ZapDetails, pageType: String) {
             data.ctaDetails?.let {
                 selectedZapId = it.zapBackParentId
-                launchZapMediaCreator(data.userUsername,data.userProfilePic,it.allowedZapBackCoverTypes, it.subType,it.sourceZapId,it.allowedModules)
-                logZapCtaClick(data,pageType)
+                launchZapMediaCreator(
+                    data.userUsername,
+                    data.userProfilePic,
+                    it.allowedZapBackCoverTypes,
+                    it.subType,
+                    it.sourceZapId,
+                    it.allowedModules
+                )
+                logZapCtaClick(data, pageType)
             }
         }
 
@@ -323,18 +350,27 @@ open class BaseZapFragment : BaseNavFragment() {
             data.ctaDetails?.link?.let {
                 if (it.contains("turnipgg://profile/")) {
                     val profile = it.split("/")
-                    findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to profile.last(), "referrerPageType" to pageType,"referrerZapId" to data._id))
+                    findNavController().navigate(
+                        R.id.clubDetailsFragment,
+                        bundleOf(
+                            "clubId" to profile.last(),
+                            "referrerPageType" to pageType,
+                            "referrerZapId" to data._id
+                        )
+                    )
                 } else if (it.contains("turnipgg://zaps/")) {
                     val zapId = it.split("/")
-                    findNavController().navigate(HomeAllZapListFragmentDirections
-                        .actionHomeAllZapListFragmentToHomeAllZapBackListFragment(zapId.last()))
+                    findNavController().navigate(
+                        HomeAllZapListFragmentDirections
+                            .actionHomeAllZapListFragmentToHomeAllZapBackListFragment(zapId.last())
+                    )
                 } else if (it.contains("turnipgg://notifications")) {
                     (requireActivity() as TurnipActivity).switchBottomNaviationTab(2)
                 } else if (it.contains("turnipgg://search")) {
                     findNavController().navigate(R.id.profileSearchFragment)
                 }
             }
-            logZapCtaClick(data,pageType)
+            logZapCtaClick(data, pageType)
         }
 
         override fun openOpenStaticLinks(
@@ -343,9 +379,16 @@ open class BaseZapFragment : BaseNavFragment() {
             feedPosition: Int,
             widgetPosition: Int,
             size: Int,
-            widgetName : String
+            widgetName: String
         ) {
-            ZapEventTrackerHelper(requireContext()).trackZapFeedWidgetClick("banner",feedType,feedPosition,widgetPosition,size, widgetName)
+            ZapEventTrackerHelper(requireContext()).trackZapFeedWidgetClick(
+                "banner",
+                feedType,
+                feedPosition,
+                widgetPosition,
+                size,
+                widgetName
+            )
             openAnyDeepLink(data.deepLink)
         }
 
@@ -411,46 +454,57 @@ open class BaseZapFragment : BaseNavFragment() {
                 findNavController().navigate(R.id.profileSearchFragment)
             }
             return
+        } else if (deeplink.contains(AppDeepLinks.OPEN_TAG_FEED.basePath)) {
+            val feedTagId = deeplink.split("/")
+            findNavController().navigate(
+                R.id.collegePageFragment,
+                bundleOf("feedTagId" to feedTagId.last())
+            )
         }
 
-            when (deeplink) {
-                AppDeepLinks.OPEN_IN_APP.basePath -> {
-                    fireIntentForDeeplink(AppDeepLinks.OPEN_IN_APP.basePath)
-                }
-                AppDeepLinks.OPEN_FOLLOWING.basePath, AppDeepLinks.OPEN_FOLLOWERS_LIST.basePath -> {
-
-                }
-                AppDeepLinks.OPEN_EDIT_PROFILE_SCREEN.basePath -> {
-                    findNavController().navigate(R.id.clubSettingsFragment)
-                }
-                AppDeepLinks.OPEN_EXPLORE_FEED.basePath -> {
-                    fireIntentForDeeplink(AppDeepLinks.OPEN_EXPLORE_FEED.basePath)
-                }
-                AppDeepLinks.OPEN_FOLLOW_RECOMMENDATIONS.basePath -> {
-                    findNavController().navigate(R.id.allRecommendedProfileFragment, bundleOf("widget_feed_rank" to "0"))
-                }
-                AppDeepLinks.OPEN_FRIENDS_FEED.basePath -> {
-                    fireIntentForDeeplink(AppDeepLinks.OPEN_FRIENDS_FEED.basePath)
-                }
-                AppDeepLinks.OPEN_INVITE_PAGE.basePath -> {
-                    findNavController().navigate(R.id.inviteContactsFragment)
-                }
-                AppDeepLinks.OPEN_REQUEST_PAGE.basePath -> {
-                    findNavController().navigate(R.id.followRequestFragment)
-                }
+        when (deeplink) {
+            AppDeepLinks.OPEN_IN_APP.basePath -> {
+                fireIntentForDeeplink(AppDeepLinks.OPEN_IN_APP.basePath)
             }
+            AppDeepLinks.OPEN_FOLLOWING.basePath, AppDeepLinks.OPEN_FOLLOWERS_LIST.basePath -> {
+
+            }
+            AppDeepLinks.OPEN_EDIT_PROFILE_SCREEN.basePath -> {
+                findNavController().navigate(R.id.clubSettingsFragment)
+            }
+            AppDeepLinks.OPEN_EXPLORE_FEED.basePath -> {
+                fireIntentForDeeplink(AppDeepLinks.OPEN_EXPLORE_FEED.basePath)
+            }
+            AppDeepLinks.OPEN_FOLLOW_RECOMMENDATIONS.basePath -> {
+                findNavController().navigate(
+                    R.id.allRecommendedProfileFragment,
+                    bundleOf("widget_feed_rank" to "0")
+                )
+            }
+            AppDeepLinks.OPEN_FRIENDS_FEED.basePath -> {
+                fireIntentForDeeplink(AppDeepLinks.OPEN_FRIENDS_FEED.basePath)
+            }
+            AppDeepLinks.OPEN_INVITE_PAGE.basePath -> {
+                findNavController().navigate(R.id.inviteContactsFragment)
+            }
+            AppDeepLinks.OPEN_REQUEST_PAGE.basePath -> {
+                findNavController().navigate(R.id.followRequestFragment)
+            }
+
+        }
 
     }
 
-    private fun fireIntentForDeeplink(deepLink : String) {
-        val intent = Intent(requireContext(), Class.forName("gg.turnip.android.ui.home.HomeActivity"))
+    private fun fireIntentForDeeplink(deepLink: String) {
+        val intent =
+            Intent(requireContext(), Class.forName("gg.turnip.android.ui.home.HomeActivity"))
         intent.putExtra(Constants.ACTION, deepLink)
         startActivity(intent)
     }
 
 
-    private fun logZapCtaClick(details: ZapDetails, pageType : String) {
-        ZapEventTrackerHelper(requireContext()).trackZapCTAClick(details,pageType)
+    private fun logZapCtaClick(details: ZapDetails, pageType: String) {
+        ZapEventTrackerHelper(requireContext()).trackZapCTAClick(details, pageType)
     }
 
     companion object {

@@ -46,7 +46,7 @@ class AllInstituteListAdapter(
             instituteList.indexOfFirst { currentlySelectedInstituteInfo?.instituteId == it._id }
         notifyItemChanged(lastSelectedInstitute)
         if(institute!=null) {
-            currentlySelectedInstituteInfo = Institute(institute._id, institute.name, null)
+            currentlySelectedInstituteInfo = Institute(institute._id, institute.name, null,null)
             val newSelectedInstitute =
                 instituteList.indexOfFirst { currentlySelectedInstituteInfo?.instituteId == it._id }
             notifyItemChanged(newSelectedInstitute)

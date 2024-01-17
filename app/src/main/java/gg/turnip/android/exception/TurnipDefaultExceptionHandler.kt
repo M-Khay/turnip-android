@@ -11,7 +11,7 @@ class TurnipDefaultExceptionHandler(val defaultHandler: Thread.UncaughtException
     override fun uncaughtException(t: Thread, e: Throwable) {
         try {
             FirebaseCrashlytics.getInstance().recordException(e)
-            Log.d("TurnipDefaultException", "uncaughtException: try")
+            Log.e("TurnipDefaultException", "uncaughtException: try",e )
         } catch (e: Exception) {
             Log.e("TurnipDefaultException", "uncaughtException: ",e )
         } finally {

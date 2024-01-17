@@ -27,11 +27,7 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.example.rooms_ui.R
-import com.rooms.network.data.clubdetail.ClubDetails
-import com.rooms.network.data.clubdetail.ClubDetailsResponse
-import com.rooms.network.data.clubdetail.FollowProfileActionResponse
-import com.rooms.network.data.clubdetail.FollowProfileResponse
-import com.rooms.network.data.clubdetail.FollowState
+import com.rooms.network.data.clubdetail.*
 import com.rooms.network.data.clubsettings.NotificationType
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomList.Room
@@ -167,6 +163,13 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun initListeners() {
+        greduation_info_tv.setOnClickListener {
+            gotoTagFeedPage()
+        }
+        greduation_info_iv.setOnClickListener {
+            gotoTagFeedPage()
+
+        }
         addInterestContainer.setOnClickListener {
             val openTime = System.currentTimeMillis()
             val allInterestDialog = AllInterestListDialogFragment.newInstance(
@@ -194,14 +197,22 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                             "profile_setting",
                             ZapType.USER_INTEREST_WIDGET.type,
                         )
-                        logInterestWidgetDismissEvent(0,
-                            Analytics.CLICK_DONE_BUTTON,allInterestSelectedByUserList?.toMutableList(),openTime)
+                        logInterestWidgetDismissEvent(
+                            0,
+                            Analytics.CLICK_DONE_BUTTON,
+                            allInterestSelectedByUserList?.toMutableList(),
+                            openTime
+                        )
 
                     }
 
                     override fun onCancelSelectingInterest(allInterestSelectedByUserList: List<UserInterestObject>?) {
-                        logInterestWidgetDismissEvent(0,
-                            Analytics.CLICK_CROSS_BUTTON,allInterestSelectedByUserList?.toMutableList(),openTime)
+                        logInterestWidgetDismissEvent(
+                            0,
+                            Analytics.CLICK_CROSS_BUTTON,
+                            allInterestSelectedByUserList?.toMutableList(),
+                            openTime
+                        )
 
                     }
 
@@ -322,6 +333,14 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     }
 
+    private fun gotoTagFeedPage() {
+        if (clubDetails?.institute?.feedTagId?.isEmpty()?.not()==true)
+            findNavController().navigate(R.id.collegePageFragment,
+                bundleOf("feedTagId" to clubDetails?.institute?.feedTagId)
+            )
+
+    }
+
     private fun onFollowConfirmed() {
         clubDetails?.let {
             var follow = false
@@ -377,8 +396,12 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
     }
 
-    private fun logInterestWidgetDismissEvent(currentPosition: Int, dismissAction:String,allInterestSelectedByUserList: MutableList<UserInterestObject>?,
-                                              time: Long? ) {
+    private fun logInterestWidgetDismissEvent(
+        currentPosition: Int,
+        dismissAction: String,
+        allInterestSelectedByUserList: MutableList<UserInterestObject>?,
+        time: Long?
+    ) {
         ZapEventTrackerHelper(context).trackDismissWidget(
             ZapType.USER_INTEREST_WIDGET.type,
             currentPosition,
@@ -566,21 +589,22 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                     it.data.getContentIfNotHandled()?.data?.let {
 
 
-                        it.analytics?.asJsonObject?.entrySet()?.iterator()?.next()?. let { keyValue ->
-                            clubDetails?.let { profileInfo ->
-                                ZapEventTrackerHelper(context).trackClickFollowAction(
-                                    page_type = ZapContainerFragment.Companion.ZapFeedType.NOTIFICATIONS.feedType,
-                                    referrer_page_type = "",
-                                    referrer_zap_id = "",
-                                    viewing_profile_id = profileInfo._id,
-                                    viewing_profile_name = profileInfo.name,
-                                    viewing_profile_follow_state = "requested",
-                                    my_profile_follow_state = profileInfo.myFollowState,
-                                    isConfirm = profileInfo.profileFollowState == "following" || profileInfo.profileFollowState == "requested",
-                                    analytics = it.analytics
-                                )
+                        it.analytics?.asJsonObject?.entrySet()?.iterator()?.next()
+                            ?.let { keyValue ->
+                                clubDetails?.let { profileInfo ->
+                                    ZapEventTrackerHelper(context).trackClickFollowAction(
+                                        page_type = ZapContainerFragment.Companion.ZapFeedType.NOTIFICATIONS.feedType,
+                                        referrer_page_type = "",
+                                        referrer_zap_id = "",
+                                        viewing_profile_id = profileInfo._id,
+                                        viewing_profile_name = profileInfo.name,
+                                        viewing_profile_follow_state = "requested",
+                                        my_profile_follow_state = profileInfo.myFollowState,
+                                        isConfirm = profileInfo.profileFollowState == "following" || profileInfo.profileFollowState == "requested",
+                                        analytics = it.analytics
+                                    )
+                                }
                             }
-                        }
                     }
                 }
             }
@@ -778,8 +802,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             myInterestRV.adapter = adapter
             myInterestRV.layoutManager =
                 LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
-            if(UserUtil.hasZapFeatureFlagEnabled()) {
-                myInterestContainer.visibility =View.VISIBLE
+            if (UserUtil.hasZapFeatureFlagEnabled()) {
+                myInterestContainer.visibility = View.VISIBLE
                 if (clubDetails?.userId == AuthPrefsUtil.getUserId()) {
                     val userSelectedInterestList =
                         homeZapSharedViewModel.getUserSelectedInterestList()
@@ -803,8 +827,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                         addInterestContainer.visibility = View.GONE
                     }
                 }
-            }else{
-                myInterestContainer.visibility =View.GONE
+            } else {
+                myInterestContainer.visibility = View.GONE
             }
             updateBestieView(it)
         }
@@ -966,7 +990,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun launchShareClub() {
-        val clubLink = if(clubDetails?.userId ==  AuthPrefsUtil.getUserId()) AuthPrefsUtil.getPrimaryClubInviteLink() else clubDetails?.profileShareLink
+        val clubLink =
+            if (clubDetails?.userId == AuthPrefsUtil.getUserId()) AuthPrefsUtil.getPrimaryClubInviteLink() else clubDetails?.profileShareLink
         val shareClubInviteLink = Intent(Intent.ACTION_SEND)
         shareClubInviteLink.type = "text/plain"
         val text = "Follow ${clubDetails?.name} @ $clubLink"

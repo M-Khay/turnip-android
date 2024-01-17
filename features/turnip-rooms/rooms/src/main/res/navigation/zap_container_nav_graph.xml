@@ -35,6 +35,9 @@
         <action
             android:id="@+id/action_homeAllZapListFragment_to_inviteContactsFragment"
             app:destination="@id/inviteContactsFragment" />
+        <action
+            android:id="@+id/action_homeAllZapListFragment_to_collegePageFragment"
+            app:destination="@id/collegePageFragment" />
     </fragment>
 
     <fragment
@@ -237,6 +240,15 @@
         android:name="com.rooms.ui.zap.invite.InviteContactsFragment"
         android:label="fragment_invite_contacts"
         tools:layout="@layout/fragment_invite_contacts" />
+    <fragment
+        android:id="@+id/collegePageFragment"
+        android:name="com.rooms.ui.zap.college.CollegePageFragment"
+        android:label="fragment_college_page"
+        tools:layout="@layout/fragment_college_page" >
+        <argument
+            android:name="feedTagId"
+            app:argType="string" />
+    </fragment>
 
 
 </navigation>

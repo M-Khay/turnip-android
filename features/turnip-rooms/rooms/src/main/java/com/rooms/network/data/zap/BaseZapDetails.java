@@ -48,6 +48,29 @@ public class BaseZapDetails extends BaseFeedObject{
 
     @Nullable public JsonObject analytics;
 
+    public String category;
+
+
+    public enum ZapCategory{
+        FACE_SWAP("faceSwap"),
+        DEFAULT("default");
+        
+        public  final String value;
+
+        private ZapCategory(String value) {
+            this.value = value;
+        }
+
+        public String getZapShareTypeValue(ZapCategory zapCategory) {
+            switch (zapCategory) {
+                case FACE_SWAP:
+                    return "ai_zap";
+                case DEFAULT:
+                    return "zap";
+            }
+            return "zap";
+        }
+    }
     public enum ZapBasis {
         RECOMMENDED("recommended");
 

@@ -32,6 +32,7 @@ import com.rooms.network.data.clubsettings.NotificationType
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomdetails.RoomType
+import com.rooms.network.data.zap.invite.ShareLinkBottomSheetData
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.Dialog.AllInterestListDialogFragment
 import com.rooms.ui.bottomSheetDialog.DateTimeUtil
@@ -61,6 +62,7 @@ import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.UserSelectedInterestListAdapter
 import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
+import com.rooms.ui.zap.share.ShareLinkBottomSheet
 import com.rooms.util.Analytics
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.AudioRoomCommonUtils.getCurrentJoinedRoomInfo
@@ -139,17 +141,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         super.onViewCreated(view, savedInstanceState)
         wireObservers()
         initListeners()
-
         iv_club_cover.initialize(this)
-//        if (ShowFeatureCoachmark.showNewFeatureCoachmark(FEATURE_NAME.COACHMARK_PROFILE_CLUB_SETTINGS)) {
-//            val sourceString =
-//                "${getString(R.string.most_selected_club)}<b>${getString(R.string.tap_to_switch_club)}</b>"
-//            showSimpleTextCoachmark(Html.fromHtml(sourceString), null, setting)
-//        }
         scheduleFetchClubDetails()
         setupFragments()
         activity?.actionBar?.setBackgroundDrawable(ColorDrawable(resources.getColor(R.color.turnipGreyDarkest)))
-
     }
 
     override fun onStart() {
@@ -984,8 +979,13 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun shareClubLink() {
-        if (!TextUtils.isEmpty(AuthPrefsUtil.getPrimaryClubInviteLink())) {
-            launchShareClub()
+        if(clubDetails?._id == AuthPrefsUtil.getPrimaryClubId()){
+            val shareLinkBottomSheet = ShareLinkBottomSheetData(clubDetails?.shareHeader,clubDetails?.shareSubHeader,clubDetails?.shareText,clubDetails?.profileShareLink,null,null,null)
+            ShareLinkBottomSheet.newInstance(clubDetails?.socialCardImageUrl,shareLinkBottomSheet).show(childFragmentManager, tag)
+        }else {
+            if (!TextUtils.isEmpty(AuthPrefsUtil.getPrimaryClubInviteLink())) {
+                launchShareClub()
+            }
         }
     }
 

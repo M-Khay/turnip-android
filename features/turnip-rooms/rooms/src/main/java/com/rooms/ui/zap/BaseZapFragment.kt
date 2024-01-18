@@ -458,7 +458,12 @@ open class BaseZapFragment : BaseNavFragment() {
             val feedTagId = deeplink.split("/")
             findNavController().navigate(
                 R.id.collegePageFragment,
-                bundleOf("feedTagId" to feedTagId.last())
+                bundleOf("feedTagId" to feedTagId.last()))
+        }else if (deeplink.contains(AppDeepLinks.OPEN_SHARED_ZAP_DETAILS.basePath)) {
+            val zapId = deeplink.split("/")
+            findNavController().navigate(
+                R.id.homeAllZapBackListFragment,
+                bundleOf("zapId" to zapId.last())
             )
         }
 

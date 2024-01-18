@@ -39,6 +39,7 @@ import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.BaseZapDetails.ZapCategory
 import com.rooms.network.data.zap.invite.ShareLinkBottomSheetData
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.network.data.zap.upload.ZapUploadStateResponse
@@ -1277,7 +1278,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     private val shareZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            val shareLinkBottomSheet = ShareLinkBottomSheetData(data.shareHeader,data.shareSubHeader,data.shareText,data.shareUrl,data.dominantDarkColor,data.dominantColor)
+            val shareLinkBottomSheet = ShareLinkBottomSheetData(data.shareHeader,data.shareSubHeader,data.shareText,data.shareUrl,data.dominantDarkColor,data.dominantColor,ZapCategory.valueOf(data.category))
             ShareLinkBottomSheet.newInstance(data.fileUrl,shareLinkBottomSheet).show(childFragmentManager, tag)
         }
     }

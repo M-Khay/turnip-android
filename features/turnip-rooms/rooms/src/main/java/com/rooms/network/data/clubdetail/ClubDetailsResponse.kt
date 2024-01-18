@@ -53,8 +53,12 @@ data class ClubDetails(
     var isBestie : Boolean?,
     var hasBestiedMe: Boolean?,
     val originalProfilePic : String?,
+    val shareHeader : String?,
+    val shareSubHeader : String?,
+    val shareText : String?,
+    val socialCardImageUrl:String?,
     val topics:List<String>?,
-    val analytics : @RawValue JsonObject?
+    val analytics : @RawValue JsonObject?,
 ) : Parcelable,Serializable {
 
     override fun hashCode(): Int {

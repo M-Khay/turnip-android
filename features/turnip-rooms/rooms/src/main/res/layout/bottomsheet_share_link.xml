@@ -219,7 +219,7 @@
                     android:layout_width="@dimen/forty_eight_dp"
                     android:layout_height="@dimen/forty_eight_dp"
                     android:layout_gravity="center"
-                    android:src="@drawable/ic_copy"
+                    android:src="@drawable/ic_copy_link_background_white_opacity_20"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="@id/copyIV"
                     app:layout_constraintStart_toStartOf="parent"
@@ -257,7 +257,7 @@
                     android:layout_width="@dimen/forty_eight_dp"
                     android:layout_height="@dimen/forty_eight_dp"
                     android:layout_gravity="center"
-                    android:src="@drawable/ic_link_share"
+                    android:src="@drawable/ic_share_backgrouund_white_opacity_20"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
@@ -294,7 +294,7 @@
                     android:layout_width="@dimen/forty_eight_dp"
                     android:layout_height="@dimen/forty_eight_dp"
                     android:layout_gravity="center"
-                    android:src="@drawable/ic_download"
+                    android:src="@drawable/ic_download_background_white_opacity_20"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />

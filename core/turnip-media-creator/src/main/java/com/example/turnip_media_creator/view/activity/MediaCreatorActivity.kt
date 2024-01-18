@@ -536,6 +536,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         const val AI_COVER_INFO = "ai_cover_info"
         const val COVER_TYPE = "cover_type"
         const val COVER_URL = "cover_url"
+        const val COVER_THUMBNAIL_URL = "thumbnail_url"
     }
 
     override fun onBackPressed() {
@@ -631,6 +632,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                     putExtra("coverId", asset.first._id)
                     putExtra(COVER_TYPE, asset.first.type)
                     putExtra(COVER_URL, asset.first.url)
+                    putExtra(COVER_THUMBNAIL_URL, asset.second)
                 }, CREATE_AI_COVER_RESULT)
             } else if (asset.first.imageRequired == true) {
                 mBinding.fragmentViewPager.currentItem = 1

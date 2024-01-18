@@ -34,6 +34,7 @@ class CoverBackgroundFragment : Fragment() {
     lateinit var mBinding: FragmentCoverBackgroundBinding
 
     private var mAdapter: CoverSelectionAdapter? = null
+    private var mLayoutManager : StaggeredGridLayoutManager? = null
 
     private val mCategoriesMap : MutableMap<String,MutableList<Pair<CustomZapAsset, File>>> = mutableMapOf()
 
@@ -61,8 +62,8 @@ class CoverBackgroundFragment : Fragment() {
         }
 
         if (mBinding.textBgSelectionRv.layoutManager == null) {
-            val layoutManager = StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL)
-            mBinding.textBgSelectionRv.layoutManager = layoutManager
+            mLayoutManager = StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL)
+            mBinding.textBgSelectionRv.layoutManager = mLayoutManager
             mBinding.textBgSelectionRv.setHasFixedSize(true)
         }
 
@@ -157,6 +158,7 @@ class CoverBackgroundFragment : Fragment() {
                     onCoverBackgroundSelected(data)
                 }
             })
+        mBinding.textBgSelectionRv.layoutManager = mLayoutManager
         mBinding.textBgSelectionRv.adapter = mAdapter
 
     }

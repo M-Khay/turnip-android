@@ -24,7 +24,7 @@ import java.io.File
 class CreatingFantasyDialogFragment(
     val properties: AiProperties,
     val selectedFacePairs: MutableList<Pair<FaceUploadData, String>>,
-    val coverUrl: String,
+    val coverUrl: File,
 ) : DialogFragment() {
 
     lateinit var mBinding : FragmnetCreatingFantasyBinding

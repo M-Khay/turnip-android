@@ -334,41 +334,49 @@ open class BaseZapFragment : BaseNavFragment() {
         override fun openZapCreation(data: ZapDetails, pageType: String) {
             data.ctaDetails?.let {
                 selectedZapId = it.zapBackParentId
-                launchZapMediaCreator(
-                    data.userUsername,
-                    data.userProfilePic,
-                    it.allowedZapBackCoverTypes,
-                    it.subType,
-                    it.sourceZapId,
-                    it.allowedModules
-                )
+                if (it.deepLink.isNullOrEmpty()) {
+                    launchZapMediaCreator(
+                        data.userUsername,
+                        data.userProfilePic,
+                        it.allowedZapBackCoverTypes,
+                        it.subType,
+                        it.sourceZapId,
+                        it.allowedModules
+                    )
+                } else {
+                    openAnyDeepLink(it.deepLink)
+                }
                 logZapCtaClick(data, pageType)
             }
         }
 
         override fun openDeeplink(data: ZapDetails, pageType: String) {
-            data.ctaDetails?.link?.let {
-                if (it.contains("turnipgg://profile/")) {
-                    val profile = it.split("/")
-                    findNavController().navigate(
-                        R.id.clubDetailsFragment,
-                        bundleOf(
-                            "clubId" to profile.last(),
-                            "referrerPageType" to pageType,
-                            "referrerZapId" to data._id
+            if (data.ctaDetails?.deepLink.isNullOrEmpty()) {
+                data.ctaDetails?.link?.let {
+                    if (it.contains("turnipgg://profile/")) {
+                        val profile = it.split("/")
+                        findNavController().navigate(
+                            R.id.clubDetailsFragment,
+                            bundleOf(
+                                "clubId" to profile.last(),
+                                "referrerPageType" to pageType,
+                                "referrerZapId" to data._id
+                            )
                         )
-                    )
-                } else if (it.contains("turnipgg://zaps/")) {
-                    val zapId = it.split("/")
-                    findNavController().navigate(
-                        HomeAllZapListFragmentDirections
-                            .actionHomeAllZapListFragmentToHomeAllZapBackListFragment(zapId.last())
-                    )
-                } else if (it.contains("turnipgg://notifications")) {
-                    (requireActivity() as TurnipActivity).switchBottomNaviationTab(2)
-                } else if (it.contains("turnipgg://search")) {
-                    findNavController().navigate(R.id.profileSearchFragment)
+                    } else if (it.contains("turnipgg://zaps/")) {
+                        val zapId = it.split("/")
+                        findNavController().navigate(
+                            HomeAllZapListFragmentDirections
+                                .actionHomeAllZapListFragmentToHomeAllZapBackListFragment(zapId.last())
+                        )
+                    } else if (it.contains("turnipgg://notifications")) {
+                        (requireActivity() as TurnipActivity).switchBottomNaviationTab(2)
+                    } else if (it.contains("turnipgg://search")) {
+                        findNavController().navigate(R.id.profileSearchFragment)
+                    }
                 }
+            } else {
+                openAnyDeepLink(data.ctaDetails!!.deepLink!!)
             }
             logZapCtaClick(data, pageType)
         }

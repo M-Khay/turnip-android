@@ -279,7 +279,7 @@ open class AllZapListFragment : BaseZapFragment() {
     private val shareZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             val shareLinkBottomSheet = ShareLinkBottomSheetData(data.shareHeader,data.shareSubHeader,data.shareText,data.shareUrl,data.dominantDarkColor,data.dominantColor,
-                BaseZapDetails.ZapCategory.valueOf(data.category))
+                BaseZapDetails.ZapCategory.getZapShareTypeValue(data.category))
             ShareLinkBottomSheet.newInstance(data.fileUrl,shareLinkBottomSheet).show(childFragmentManager, tag)
 
         }

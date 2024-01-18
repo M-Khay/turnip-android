@@ -5,6 +5,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.google.gson.JsonObject;
+import com.rooms.network.data.zap.invite.ShareType;
 
 import java.lang.reflect.Array;
 import java.util.List;
@@ -61,14 +62,15 @@ public class BaseZapDetails extends BaseFeedObject{
             this.value = value;
         }
 
-        public String getZapShareTypeValue(ZapCategory zapCategory) {
-            switch (zapCategory) {
+        public static ShareType getZapShareTypeValue(String zapCategory) {
+            ZapCategory value = ZapCategory.valueOf(zapCategory);
+            switch (value) {
                 case FACE_SWAP:
-                    return "ai_zap";
+                    return ShareType.AI_ZAP;
                 case DEFAULT:
-                    return "zap";
+                    return ShareType.ZAPS;
             }
-            return "zap";
+            return ShareType.ZAPS;
         }
     }
     public enum ZapBasis {

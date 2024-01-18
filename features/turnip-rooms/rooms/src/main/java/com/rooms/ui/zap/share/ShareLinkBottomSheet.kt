@@ -82,13 +82,11 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
         ZapEventTrackerHelper(requireContext()).trackPageViewDurationWithCount(
             eventName = Analytics.TRACK_VIEW_SHARING_PAGE,
             startTime = pageViewTimeStamp,
-            Pair("share_type", "zap")
+            Pair("share_type", shareLinkBottomSheetData?.shareType?.value?:"")
         )
-
     }
 
     private fun logPageViewEvent() {
-
         pageViewTimeStamp = System.currentTimeMillis()
         ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = "sharing_page")
     }
@@ -96,7 +94,7 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
     private fun logClickShareEvent() {
         val listOfProperties = listOf<Pair<String, String>>(
             Pair("page_type", "sharing_page"),
-            Pair("share_type", "zap")
+            Pair("share_type", shareLinkBottomSheetData?.shareType?.value?:"")
         )
         ZapEventTrackerHelper(requireContext()).trackClickEventWithCustomProperties(
             "click_share", listOfProperties
@@ -107,7 +105,7 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
         val listOfProperties = listOf<Pair<String, String?>>(
             Pair("platform", platform),
             Pair("native_share_platform", nativeSharePlatform),
-            Pair("share_type", "zap"),
+            Pair("share_type", shareLinkBottomSheetData?.shareType?.value?:"")
         )
         ZapEventTrackerHelper(requireContext()).trackClickEventWithCustomProperties(
             "click_sharepage_platform", listOfProperties
@@ -250,7 +248,6 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
             "${shareLinkBottomSheetData?.shareText} ${shareLinkBottomSheetData?.shareUrl}?c=$shareSourceType"
         )
         clipBoard.setPrimaryClip(clipData)
-
     }
 
     private fun openShareSheet() {

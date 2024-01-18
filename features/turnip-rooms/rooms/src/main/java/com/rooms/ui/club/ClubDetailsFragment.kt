@@ -33,6 +33,7 @@ import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomdetails.RoomType
 import com.rooms.network.data.zap.invite.ShareLinkBottomSheetData
+import com.rooms.network.data.zap.invite.ShareType
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.Dialog.AllInterestListDialogFragment
 import com.rooms.ui.bottomSheetDialog.DateTimeUtil
@@ -980,7 +981,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun shareClubLink() {
         if(clubDetails?._id == AuthPrefsUtil.getPrimaryClubId()){
-            val shareLinkBottomSheet = ShareLinkBottomSheetData(clubDetails?.shareHeader,clubDetails?.shareSubHeader,clubDetails?.shareText,clubDetails?.profileShareLink,null,null,null)
+            val shareLinkBottomSheet = ShareLinkBottomSheetData(clubDetails?.shareHeader,clubDetails?.shareSubHeader,clubDetails?.shareText,clubDetails?.profileShareLink,null,null,ShareType.PROFILE)
             ShareLinkBottomSheet.newInstance(clubDetails?.socialCardImageUrl,shareLinkBottomSheet).show(childFragmentManager, tag)
         }else {
             if (!TextUtils.isEmpty(AuthPrefsUtil.getPrimaryClubInviteLink())) {

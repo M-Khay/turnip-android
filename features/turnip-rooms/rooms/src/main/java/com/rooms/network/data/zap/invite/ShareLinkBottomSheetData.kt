@@ -14,5 +14,12 @@ data class ShareLinkBottomSheetData(
     val shareUrl: String?,
     val backgroundTopColor: String?,
     val backgroundBottomColor: String?,
-    val category:ZapCategory?
+    val shareType:ShareType?
 ):Parcelable
+
+enum class ShareType(val value:String){
+    ZAPS("zaps"),
+    AI_ZAP("ui_zaps"),
+    PROFILE("profile"),
+
+}

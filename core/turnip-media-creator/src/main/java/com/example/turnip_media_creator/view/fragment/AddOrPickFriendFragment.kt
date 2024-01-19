@@ -18,7 +18,6 @@ import android.view.WindowManager
 import androidx.annotation.RequiresApi
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.DialogFragment
-import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -53,7 +52,6 @@ const val WIDTH_PADDING_FACTOR_IMAGE = 0.2
 
 class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?) : DialogFragment() {
 
-    private val selectContactsViewModel: AddPickFriendViewModel by viewModels()
     private lateinit var mBinding : FragmentAddPickFriendBinding
     private var selectContactListAdapter: SelectFriendAdapter? = null
     private var imagePickerLauncher: ImagePickerLauncher? = null
@@ -75,7 +73,6 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?) : D
         dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
 
         initImagePicker()
-        selectContactsViewModel.getSelectContactList(requireContext())
         wireListener()
         wireObserver()
         profile?.let {
@@ -152,7 +149,6 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?) : D
         val mBitmap = bitmap.copy(Bitmap.Config.ARGB_8888, false)
         val inputImage = InputImage.fromBitmap(mBitmap, rotationDegree)
         val rotation = inputImage.rotationDegrees
-        Log.d(TAG, "onActivityResult: rotation: $rotation")
 
 
         val highAccuracyOpts = FaceDetectorOptions.Builder()
@@ -168,7 +164,7 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?) : D
                 val allFaceBitmaps : MutableList<Bitmap> = mutableListOf()
                 if (faces.isNotEmpty()){
                     faces.forEach {face ->
-                        allFaceBitmaps.add(cropToBox(bitmap,face.boundingBox,rotation))
+                        allFaceBitmaps.add(cropToBox(bitmap,face.boundingBox,0))
                     }
                     showScannedFace(allFaceBitmaps, bitmap)
                 } else{
@@ -189,8 +185,8 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?) : D
     private fun cropToBox(bitmap: Bitmap, boundingBox: Rect, rotation: Int): Bitmap {
         val changeWidth = (boundingBox.width() * WIDTH_PADDING_FACTOR_IMAGE).toInt()
         val changeHeight = (boundingBox.height() * HEIGHT_PADDING_FACTOR_IMAGE).toInt()
-        val startingX = Math.max(boundingBox.left - changeWidth,0)
-        val startingY = Math.max(boundingBox.top - changeHeight,0)
+        val startingX = Math.max(boundingBox.left - changeWidth,rotation)
+        val startingY = Math.max(boundingBox.top - changeHeight,rotation)
         val croppedBmp: Bitmap = Bitmap.createBitmap(
             bitmap,
             startingX,
@@ -217,13 +213,14 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?) : D
         }
     }
 
-    private fun setupView(contactListResponseBody: ContactListResponseBody) {
+    private fun setupView() {
         mBinding.inviteContactsRV.layoutManager = LinearLayoutManager(
             requireContext(),
             RecyclerView.VERTICAL, false
         )
     }
 
+    private fun getAddPickFriendViewModel() : AddPickFriendViewModel = (requireActivity() as AICoverCreatorActivity).selectContactsViewModel
 
     private fun wireListener() {
         mBinding.backIcon.setOnClickListener {
@@ -237,7 +234,7 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?) : D
                     mBinding.clearSearch.visibility = View.VISIBLE
                     //inviteAll?.visibility = View.GONE
 
-                    val inviteContacts = selectContactsViewModel.receivedInviteContactList
+                    val inviteContacts = getAddPickFriendViewModel().receivedInviteContactList
                     val searchedInviteContacts: MutableList<ContactList> =
                         emptyList<ContactList>().toMutableList()
                     inviteContacts?.forEachIndexed { index, contact ->
@@ -268,7 +265,7 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?) : D
 
     private fun removeSearchedResultView() {
         mBinding.inviteContactsRV.visibility = View.VISIBLE
-        selectContactsViewModel.receivedInviteContactList?.toMutableList()
+        getAddPickFriendViewModel().receivedInviteContactList?.toMutableList()
             ?.let { selectContactListAdapter?.setSearchedInviteContactList(it) }
         mBinding.emptyResultsView.visibility = View.GONE
         mBinding.searchResultHeader.visibility = View.GONE
@@ -280,16 +277,15 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?) : D
     }
 
     private fun wireObserver() {
-        selectContactsViewModel.inviteContactList.observe(viewLifecycleOwner) {
+        getAddPickFriendViewModel().inviteContactList.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<LiveEvent<SelectFriendContactList>> -> {
                     mBinding.loadingView.visibility = View.GONE
                     mBinding.internetError.visibility = View.GONE
-                    val data = it.data.getContentIfNotHandled()
-                    data?.data?.let {
-                        setupView(it)
-                        val newContactList = addSelfToContacts(it)
-                        selectContactsViewModel.receivedInviteContactList = newContactList;
+                        it.data.peekContent().let {
+                        setupView()
+                        val newContactList = addSelfToContacts(it.data)
+                        getAddPickFriendViewModel().receivedInviteContactList = newContactList;
                         // set invite contact list to adapter.
                         selectContactListAdapter = SelectFriendAdapter(
                             newContactList.toMutableList(),
@@ -322,12 +318,12 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?) : D
 
     private fun addSelfToContacts(it: ContactListResponseBody): List<ContactList> {
         val newList : MutableList<ContactList> = mutableListOf()
-        //val sorted = it.contacts.sortedByDescending { it.priority }
+        val sorted = it.contacts.sortedByDescending { it.priority }
         newList.add(ContactList(AuthPrefsUtil.getPrimaryClubId(),AuthPrefsUtil.getPhoneNumber(),AuthPrefsUtil.getUserId(),System.currentTimeMillis().toString(),
             true,AuthPrefsUtil.getPrimaryClubName(),0,true,
             "following","following",false,true,
             AuthPrefsUtil.getPrimaryClubId(),it.userUploadedImage))
-        newList.addAll(it.contacts)
+        newList.addAll(sorted)
         return newList
     }
 

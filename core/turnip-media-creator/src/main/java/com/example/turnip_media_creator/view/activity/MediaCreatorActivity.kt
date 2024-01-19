@@ -645,8 +645,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         }
     }
 
-
-
 }
 
 class MediaSelectTabAdapter(activity: FragmentActivity, val list: List<Fragment>) :

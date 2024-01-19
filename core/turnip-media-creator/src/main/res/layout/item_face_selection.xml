@@ -9,7 +9,7 @@
 
     <LinearLayout
         android:id="@+id/titleContainer"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:gravity="center"
         android:orientation="horizontal"
@@ -27,7 +27,9 @@
             style="@style/Rubik14spWhiteNormal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/four_dp" />
+            android:layout_marginStart="@dimen/four_dp"
+            android:maxLines="1"
+            android:ellipsize="end"/>
 
     </LinearLayout>
 

@@ -905,6 +905,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
         upload_success_view.setOnClickListener {
             onShowNewZapsClicked()
+            homeZapSharedViewModel.uploadStatusData.postValue(null)
         }
         ai_upload_success_view.setOnClickListener {
             onShowNewZapsClicked()
@@ -918,6 +919,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 ai_upload_success_view.visibility = View.GONE
                 upload_loader_success.clearAnimation()
                 homeZapSharedViewModel.aiZapInfo = null
+                homeZapSharedViewModel.uploadStatusData.postValue(null)
             }
         }, 8000)
     }
@@ -1163,6 +1165,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                         //onZapUploaded(data.data.data)
                     }
                     showZapSuccessToast()
+                    homeZapSharedViewModel._uploadStateResponse.postValue(null)
                 } else if (state == "processing" || state == "uploading" && getFeedType() == ZapFeedType.HOME) {
                     scheduleStatusUpdate(data.data.data._id)
                 }

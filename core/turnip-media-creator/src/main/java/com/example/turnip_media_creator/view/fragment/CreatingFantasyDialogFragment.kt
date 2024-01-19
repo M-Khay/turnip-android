@@ -13,18 +13,15 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.bumptech.glide.request.RequestOptions
 import com.example.turnip_media_creator.R
-import com.example.turnip_media_creator.data.AiProperties
 import com.example.turnip_media_creator.data.FaceUploadData
 import com.example.turnip_media_creator.databinding.FragmnetCreatingFantasyBinding
-import com.example.turnip_media_creator.view.activity.AICoverCreatorActivity
 import com.example.turnip_media_creator.view.activity.BLUR_RADIUS_COVER
 import jp.wasabeef.glide.transformations.BlurTransformation
 import java.io.File
 
 class CreatingFantasyDialogFragment(
-    val properties: AiProperties,
     val selectedFacePairs: MutableList<Pair<FaceUploadData, String>>,
-    val coverUrl: File,
+    val coverUrl: String?,
 ) : DialogFragment() {
 
     lateinit var mBinding : FragmnetCreatingFantasyBinding
@@ -45,6 +42,7 @@ class CreatingFantasyDialogFragment(
         super.onViewCreated(view, savedInstanceState)
         dialog?.window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog?.setCancelable(false)
         initView()
     }
 
@@ -57,7 +55,7 @@ class CreatingFantasyDialogFragment(
             ).into(mBinding.backgroundImage)
             addViewForCharacters()
             mBinding.doneCta.setOnClickListener {
-                (requireActivity() as AICoverCreatorActivity).startFantasyCreation()
+                dismiss()
             }
         animateAiView()
     }

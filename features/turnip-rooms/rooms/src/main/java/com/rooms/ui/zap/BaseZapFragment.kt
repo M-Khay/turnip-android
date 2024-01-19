@@ -18,6 +18,7 @@ import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import com.example.rooms_ui.R
 import com.example.turnip_media_creator.api.MediaCreatorAPI
+import com.example.turnip_media_creator.data.AICoverZapInfo
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
 import com.example.turnip_media_creator.data.OverlayCategory
@@ -25,6 +26,8 @@ import com.example.turnip_media_creator.data.ZapImageInfo
 import com.example.turnip_media_creator.view.AssetUtil.getAllOverlaysDownloaded
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity.Companion.AI_COVER_INFO
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity.Companion.META_INFO
+import com.example.turnip_media_creator.view.fragment.CreatingFantasyDialogFragment
+import com.google.gson.Gson
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.BannerCard
@@ -78,8 +81,10 @@ open class BaseZapFragment : BaseNavFragment() {
                        return@registerForActivityResult
                    }
                    val imageAIInfo = result?.data?.getSerializableExtra(AI_COVER_INFO) as String?
-                   imageAIInfo?.let {
-                       homeZapSharedViewModel.startAiCoverUpload(it, selectedZapId)
+                    val imageInfo = Gson().fromJson(imageAIInfo,AICoverZapInfo::class.java)
+                    imageInfo?.let {
+                       homeZapSharedViewModel.startAiCoverUpload(imageAIInfo!!, selectedZapId)
+                       CreatingFantasyDialogFragment(it.selectedFacePairs, it.url).show(requireActivity().supportFragmentManager,"CreatingFantasyDialogFragment")
                    }
                }
                 Activity.RESULT_CANCELED->{

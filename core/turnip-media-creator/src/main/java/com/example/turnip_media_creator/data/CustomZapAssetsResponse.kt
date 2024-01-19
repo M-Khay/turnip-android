@@ -20,7 +20,7 @@ data class CustomZapAssetsResponse(val data : CustomZapAssetData)
 @Keep
 data class OverlayCategory(
     val name : String,
-    val priority : String
+    val priority : Int
 )
 
 @Keep

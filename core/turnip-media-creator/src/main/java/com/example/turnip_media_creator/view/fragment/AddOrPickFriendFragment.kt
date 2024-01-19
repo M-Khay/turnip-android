@@ -322,12 +322,12 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?) : D
 
     private fun addSelfToContacts(it: ContactListResponseBody): List<ContactList> {
         val newList : MutableList<ContactList> = mutableListOf()
-        val sorted = it.contacts.sortedByDescending { it.priority }
+        //val sorted = it.contacts.sortedByDescending { it.priority }
         newList.add(ContactList(AuthPrefsUtil.getPrimaryClubId(),AuthPrefsUtil.getPhoneNumber(),AuthPrefsUtil.getUserId(),System.currentTimeMillis().toString(),
             true,AuthPrefsUtil.getPrimaryClubName(),0,true,
             "following","following",false,true,
             AuthPrefsUtil.getPrimaryClubId(),it.userUploadedImage))
-        newList.addAll(sorted)
+        newList.addAll(it.contacts)
         return newList
     }
 

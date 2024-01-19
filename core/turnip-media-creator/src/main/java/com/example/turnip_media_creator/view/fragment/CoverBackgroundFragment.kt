@@ -112,7 +112,7 @@ class CoverBackgroundFragment : Fragment() {
         if (mCategoriesMap.keys.isEmpty()) {
             mBinding.categoryTabs.visibility = View.GONE
         } else {
-            mCategoriesMap.keys.forEach {
+            getPrioritySortedKeys(mCategoriesMap.keys).forEach {
                 mBinding.categoryTabs.addTab(getCustomTab(it))
             }
         }
@@ -139,6 +139,17 @@ class CoverBackgroundFragment : Fragment() {
         }
         categoryPreSelected?.let { setCategorySelected(it) }
 
+    }
+
+    private fun getPrioritySortedKeys(keys: MutableSet<String>): MutableList<String> {
+        val categoryTabs: MutableList<String> = mutableListOf()
+        categoryTabs.add(CATEGORY_ALL)
+        ImglyConfigManager.overlayCategories?.sortedBy { it.priority }?.forEach {
+            if (keys.contains(it.name)) {
+                categoryTabs.add(it.name)
+            }
+        }
+        return categoryTabs
     }
 
     private fun getCustomTab(text: String): TabLayout.Tab {

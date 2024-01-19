@@ -80,7 +80,11 @@ class AICoverCreatorActivity : FragmentActivity(){
     private fun addViewForCharacterSelection(faceList: List<FaceItem>) {
         faceList.forEach {face ->
             val view = layoutInflater.inflate( R.layout.item_face_selection,mBinding.faceSelectionContainer, false)
-            view.findViewById<TextView>(R.id.reference_name).text = face.name
+            if (face.name.isNullOrEmpty()) {
+                view.findViewById<TextView>(R.id.reference_name).visibility = View.GONE
+            } else {
+                view.findViewById<TextView>(R.id.reference_name).text = face.name
+            }
             Glide.with(this).load(face.faceIconUrl).transform(CircleCrop()).into(view.findViewById(R.id.reference_icon))
             view.tag = face.name
             mBinding.faceSelectionContainer.addView(view)

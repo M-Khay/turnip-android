@@ -346,7 +346,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                     file.forEachLine {
                         imageMetadata!!.append(it)
                     }
-                } catch (e: IOException) {
+                } catch (e: Exception) {
                     e.printStackTrace()
                 }
             }

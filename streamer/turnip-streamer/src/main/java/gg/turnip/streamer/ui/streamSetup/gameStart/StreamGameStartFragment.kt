@@ -27,6 +27,7 @@ import gg.turnip.analytics.ScreenViewEventsLogger
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Prefs
+import gg.turnip.auth.util.UserUtil
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
@@ -42,13 +43,31 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.service.StreamService
 import gg.turnip.streamer.service.isStreaming
-import gg.turnip.streamer.utils.*
+import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.STREAM_ANNOUNCEMENT
 import gg.turnip.streamer.utils.Constants.TRACK_STREAM_PAGE_VIEW
+import gg.turnip.streamer.utils.KEY_STREAM_ANNOUNCEMENT
+import gg.turnip.streamer.utils.KEY_STREAM_ANNOUNCEMENT_TITLE
+import gg.turnip.streamer.utils.KEY_STREAM_ANNOUNCEMENT_TYPE
+import gg.turnip.streamer.utils.PermissionHelper
+import gg.turnip.streamer.utils.SOFT_UPDATE_COOLDOWN
+import gg.turnip.streamer.utils.ServiceTools
+import gg.turnip.streamer.utils.StreamerRemoteConfig
 import gg.turnip.tunrip_rooms_api.RoomsApi
-import kotlinx.android.synthetic.main.fragment_game_start_stream.*
-import java.lang.Error
-import java.lang.IllegalStateException
+import kotlinx.android.synthetic.main.fragment_game_start_stream.banner_card
+import kotlinx.android.synthetic.main.fragment_game_start_stream.banner_image
+import kotlinx.android.synthetic.main.fragment_game_start_stream.btnSetupStream
+import kotlinx.android.synthetic.main.fragment_game_start_stream.ivBottom
+import kotlinx.android.synthetic.main.fragment_game_start_stream.ivProfile
+import kotlinx.android.synthetic.main.fragment_game_start_stream.myVideos
+import kotlinx.android.synthetic.main.fragment_game_start_stream.promoCarousel
+import kotlinx.android.synthetic.main.fragment_game_start_stream.promo_container
+import kotlinx.android.synthetic.main.fragment_game_start_stream.rootScroll
+import kotlinx.android.synthetic.main.fragment_game_start_stream.screenRecordContainer
+import kotlinx.android.synthetic.main.fragment_game_start_stream.start_streaming_tv
+import kotlinx.android.synthetic.main.fragment_game_start_stream.stream_announcement
+import kotlinx.android.synthetic.main.fragment_game_start_stream.stream_desc
+import kotlinx.android.synthetic.main.fragment_game_start_stream.tvFAQ
 
 class StreamGameStartFragment() : BaseNavFragment() {
 
@@ -88,6 +107,7 @@ class StreamGameStartFragment() : BaseNavFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        UserUtil.checkExactAlarmPermissionGranted(requireActivity())
 
         //changing status bar color
         requireActivity().window.statusBarColor =

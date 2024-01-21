@@ -13,7 +13,6 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
-import androidx.core.content.res.ResourcesCompat
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
@@ -33,15 +32,21 @@ import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomInvite.JoinRoomResponse
 import com.rooms.network.data.roomInvite.RoomInviteResponse
-import gg.turnip.auth.network.data.MyClubInfo
-import gg.turnip.auth.network.data.MyClubsResponse
 import com.rooms.network.data.roomList.Room
-import com.rooms.network.data.roomhome.*
+import com.rooms.network.data.roomhome.ActivityType
+import com.rooms.network.data.roomhome.Club
+import com.rooms.network.data.roomhome.RoomShortInfo
+import com.rooms.network.data.roomhome.RoomsActivity
+import com.rooms.network.data.roomhome.RoomsHomeResponse
 import com.rooms.service.RoomService
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.bottomSheetDialog.*
+import com.rooms.ui.bottomSheetDialog.CreateNewClubDialogFragment
+import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationDialogFragment
+import com.rooms.ui.bottomSheetDialog.RoomSwitchConfirmationListener
+import com.rooms.ui.bottomSheetDialog.SignupToJoinRoomDialogFragment
+import com.rooms.ui.bottomSheetDialog.WhatAreClubsDialogFragment
 import com.rooms.ui.bottomSheetDialog.createRoom.CreateNewRoomDialogFragment
 import com.rooms.ui.coachmark.ClubOnboardingCoachmark
 import com.rooms.ui.coachmark.RoomOnboardingCoachMark
@@ -53,7 +58,7 @@ import com.rooms.ui.room.polls.PollBottomsheetViewModel
 import com.rooms.ui.room.polls.PollSelectionListener
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
-import com.rooms.util.*
+import com.rooms.util.Analytics
 import com.rooms.util.Analytics.DRAW_ANNOUNCEMENT
 import com.rooms.util.Analytics.OPEN_ANNOUNCEMENT
 import com.rooms.util.Analytics.RUN_CLUBS_OPEN_ANNOUNCEMENT
@@ -64,12 +69,18 @@ import com.rooms.util.Constants.INVITE_LINK_CODE
 import com.rooms.util.Constants.IS_CLUB_INVITE
 import com.rooms.util.Constants.ROOM_ANNOUNCEMENT
 import com.rooms.util.Constants.SILENTLY_JOIN_INVITE_LINK
+import com.rooms.util.KEY_ROOM_ANNOUNCEMENT
+import com.rooms.util.KEY_ROOM_ANNOUNCEMENT_TITLE
+import com.rooms.util.KEY_ROOM_ANNOUNCEMENT_TYPE
+import com.rooms.util.RoomRemoteConfigHelper
 import com.skydoves.balloon.balloon
 import com.turnipstyle.bottomsheet.AnnouncementBottomSheet
 import com.turnipstyle.data.AnnouncementType
 import com.turnipstyle.util.RandomUtils
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.auth.network.data.MyClubInfo
+import gg.turnip.auth.network.data.MyClubsResponse
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Prefs
@@ -78,17 +89,30 @@ import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.streamer.network.remote.Loading
-import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
-import kotlinx.android.synthetic.main.error_tryagain_state_rooms.*
-import kotlinx.android.synthetic.main.fragment_rooms_list.*
-import kotlinx.android.synthetic.main.rooms_login_signpu_view.*
-import kotlinx.android.synthetic.main.rooms_login_signup_footer_view.*
+import gg.turnip.streamer.utils.Log
+import gg.turnip.streamer.utils.SOFT_UPDATE_COOLDOWN
+import kotlinx.android.synthetic.main.error_tryagain_state_rooms.try_again_btn
+import kotlinx.android.synthetic.main.fragment_rooms_list.clubList
+import kotlinx.android.synthetic.main.fragment_rooms_list.create_fab
+import kotlinx.android.synthetic.main.fragment_rooms_list.create_fab_option
+import kotlinx.android.synthetic.main.fragment_rooms_list.error_view
+import kotlinx.android.synthetic.main.fragment_rooms_list.fab_overlay
+import kotlinx.android.synthetic.main.fragment_rooms_list.ivProfile
+import kotlinx.android.synthetic.main.fragment_rooms_list.loading_view
+import kotlinx.android.synthetic.main.fragment_rooms_list.login_signup_bottom_view
+import kotlinx.android.synthetic.main.fragment_rooms_list.login_signup_view
+import kotlinx.android.synthetic.main.fragment_rooms_list.roomList
+import kotlinx.android.synthetic.main.fragment_rooms_list.room_announcement
+import kotlinx.android.synthetic.main.fragment_rooms_list.room_list_swipe_container
+import kotlinx.android.synthetic.main.fragment_rooms_list.what_are_clubs
+import kotlinx.android.synthetic.main.rooms_login_signpu_view.claim_my_club_view
+import kotlinx.android.synthetic.main.rooms_login_signpu_view.login_tv
+import kotlinx.android.synthetic.main.rooms_login_signpu_view.what_are_club_view
+import kotlinx.android.synthetic.main.rooms_login_signup_footer_view.tvSignupButton
 
 class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelectedListener,
     ClubListAdapter.ClubListItemSelectedListener,
@@ -899,6 +923,9 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     }
 
     fun launchRoomDetails(roomSelected: RoomSelected, isNewleyCreatedRoom: Boolean) {
+        if (UserUtil.checkExactAlarmPermissionGranted(requireActivity()).not()) {
+            return
+        }
         if (findNavController().currentDestination?.id == roomsListFragment) {
             val action =
                 RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsContainerFragment(

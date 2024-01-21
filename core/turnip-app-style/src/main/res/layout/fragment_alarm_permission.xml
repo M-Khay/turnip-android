@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/turnip_pink_background">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/pn_title"
+            style="@style/SansHeavy20spGreyBlack"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/sixteen_dp"
+            android:layout_marginTop="@dimen/two_hundred_sixteen_dp"
+            android:layout_marginEnd="@dimen/sixteen_dp"
+            android:gravity="center"
+            android:text="@string/kindly_enable_permission"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"/>
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/pn_title_iv"
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:layout_marginTop="@dimen/forty_dp"
+            android:src="@drawable/click_prompt"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/pn_title" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/pn_sub_title"
+            style="@style/RubikMedium16spGreyDarkest"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/fifty_six_dp"
+            android:layout_marginTop="@dimen/forty_two_dp"
+            android:layout_marginEnd="@dimen/fifty_six_dp"
+            android:gravity="center"
+            android:text="@string/android_14_exact_alarm"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/pn_title_iv" />
+
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/continue_button"
+            style="@style/SpaceBold16spGrayDarkest"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginBottom="@dimen/ninety_six_dp"
+            android:background="@drawable/selector_continue_button_background_purple_border"
+            android:enabled="true"
+            android:gravity="center"
+            android:paddingStart="@dimen/sixty_four_dp"
+            android:paddingTop="@dimen/eight_dp"
+            android:paddingEnd="@dimen/sixty_four_dp"
+            android:paddingBottom="@dimen/eight_dp"
+            android:text="@string/continue_text"
+            android:textColor="@drawable/selector_continue_button_text_color_purple"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

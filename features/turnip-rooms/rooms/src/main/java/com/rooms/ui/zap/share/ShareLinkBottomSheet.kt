@@ -38,6 +38,7 @@ import com.rooms.util.ImageUtil
 import com.turnipstyle.UiUtil.parseColorNonEmpty
 import kotlinx.android.synthetic.main.ai_zap_share_layout.*
 import kotlinx.android.synthetic.main.bottomsheet_share_link.*
+import kotlinx.android.synthetic.main.default_zap_share_layout.*
 import kotlinx.android.synthetic.main.profile_share_layout.*
 import java.io.File
 
@@ -164,7 +165,7 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
                 }
                 shareLinkBottomSheetData?.let {
                     zapHeaderbackgroundGradientDrawable(
-                        defaultZapShareView,
+                        containerLayout,
                         parseColorNonEmpty(it.backgroundBottomColor),
                         parseColorNonEmpty(it.backgroundTopColor)
                     )
@@ -226,14 +227,12 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
             logClickSharePlatform("copy link", null)
             copyInvite(1)
             logClickShareEvent()
-
         }
 
         shareToContainer.setOnClickListener {
             logClickSharePlatform("native_share", "native_share")
             openShareSheet()
             logClickShareEvent()
-
         }
 
         saveToDeviceContainer.setOnClickListener {
@@ -249,8 +248,6 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
                 )
             }
         }
-
-
     }
 
 
@@ -262,7 +259,6 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
                 resources.displayMetrics.run {
                     dialog.behavior.peekHeight = (this.heightPixels)
                 }
-
                 this.parent.parent.requestLayout()
                 val behavior = BottomSheetBehavior.from(this)
                 behavior.isFitToContents = true

@@ -625,9 +625,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     fun inviteUsingLink() {
-        if (!TextUtils.isEmpty(AuthPrefsUtil.getPrimaryClubInviteLink())) {
-            launchShareClub()
-        }
+        shareClubLink()
     }
 
     fun gotoProfile() {

@@ -183,6 +183,7 @@ class ZapListAdapter(
                     ShareZapOptionClickListener?.onItemClick(
                         view, zapPosition, getItem(zapPosition).zaps!!.get(0)
                     )
+                    viewHolderOriginal.closeAllOpenFloatingViews()
                 }
                 if (deleteZapOptionClickListener != null && identifier == ZapViewClickableIdentifiers.ZapOptionsDelete.name) {
                     deleteZapOptionClickListener?.onItemClick(

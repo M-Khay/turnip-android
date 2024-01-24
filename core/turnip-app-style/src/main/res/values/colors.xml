@@ -16,6 +16,8 @@
     <color name="turnipTextPurple">#352f74</color>
     <color name="turnipGreyBlackOpacity50">#A327323d</color>
     <color name="turnipGreyBlackOpacity30">#4d27323d</color>
+    <color name="turnipGreyDarkestOpacity30">#4d17202A</color>
+    <color name="turnipGreyDarkestOpacity50">#A317202A</color>
     <color name="turnipGreyBlackOpacity20">#3327323d</color>
     <color name="colorTextSubTitle">#8b98a4</color>
     <color name="turnipGreyMedium">#8b98a4</color>
@@ -23,6 +25,7 @@
     <color name="turnipWhiteOpacity10">#1affffff</color>
     <color name="turnipBlackOpacity30">#4d000000</color>
     <color name="turnipBlackOpacity70">#b3000000</color>
+    <color name="turnipBlackOpacity60">#99000000</color>
     <color name="turnipBlackBackground">#11151A</color>
     <color name="black">#000000</color>
     <color name="turnipBlackOpacity0">#43000000</color>

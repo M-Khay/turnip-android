@@ -792,8 +792,9 @@ class TurnipZapbackZapView @JvmOverloads constructor(
                 }
             }
             layout.zapOptionContainer.rootView.tv_share.setOnClickListener {
-                deleteZapClickListener?.let { deleteZapClickListener ->
-                    shareZapClickListener?.onItemClick(it, viewPager.currentItem, zapBackDetails)
+                shareZapClickListener?.let { shareZapClickListener ->
+                    toggleZapOptionsView(container, position, zapBackDetails)
+                    shareZapClickListener.onItemClick(it, viewPager.currentItem, zapBackDetails)
                 }
             }
             container.addView(layout)

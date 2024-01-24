@@ -39,8 +39,8 @@ import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.zap.*
-import com.rooms.network.data.zap.BaseZapDetails.ZapCategory
 import com.rooms.network.data.zap.invite.ShareLinkBottomSheetData
+import com.rooms.network.data.zap.invite.SharedZapMetaData
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.network.data.zap.upload.ZapUploadStateResponse
 import com.rooms.ui.Dialog.AllInterestListDialogFragment
@@ -1278,8 +1278,15 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     private val shareZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            val shareLinkBottomSheet = ShareLinkBottomSheetData(data.shareHeader,data.shareSubHeader,data.shareText,data.shareUrl,data.dominantDarkColor,data.dominantColor, BaseZapDetails.ZapCategory.getZapShareTypeValue(data.category))
-            ShareLinkBottomSheet.newInstance(data.fileUrl,shareLinkBottomSheet).show(childFragmentManager, tag)
+            val shareLinkBottomSheet = ShareLinkBottomSheetData(data.shareHeader,data.shareSubHeader,data.shareText,data.shareUrl,data.baseGradientColor,data.dominantDarkColor, BaseZapDetails.ZapCategory.getZapShareTypeValue(data.category))
+            val top2ReactionsList =  mutableListOf<String?>()
+            data.reactions?.topReactions?.forEachIndexed { index, reactionUrl ->
+                if(index<2){
+                    top2ReactionsList.add(reactionUrl.reactionUrl)
+                }
+            }
+            val sharedZapMetaData = SharedZapMetaData(data.userUsername,data.userProfilePic,data.subText,data.zapBackCount,top2ReactionsList)
+            ShareLinkBottomSheet.newInstance(data.fileUrl,shareLinkBottomSheet,sharedZapMetaData).show(childFragmentManager, tag)
         }
     }
 

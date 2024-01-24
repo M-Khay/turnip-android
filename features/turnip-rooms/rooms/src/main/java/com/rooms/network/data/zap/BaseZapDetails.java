@@ -51,7 +51,6 @@ public class BaseZapDetails extends BaseFeedObject{
 
     public String category;
 
-
     public enum ZapCategory{
         FACE_SWAP("faceSwap"),
         DEFAULT("default");
@@ -63,11 +62,10 @@ public class BaseZapDetails extends BaseFeedObject{
         }
 
         public static ShareType getZapShareTypeValue(String zapCategory) {
-            ZapCategory value = ZapCategory.valueOf(zapCategory);
-            switch (value) {
-                case FACE_SWAP:
+            switch (zapCategory) {
+                case "faceSwap":
                     return ShareType.AI_ZAP;
-                case DEFAULT:
+                case "default":
                     return ShareType.ZAPS;
             }
             return ShareType.ZAPS;

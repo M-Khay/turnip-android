@@ -2,7 +2,6 @@ package com.rooms.network.data.zap.invite
 
 import android.os.Parcelable
 import androidx.annotation.Keep
-import com.rooms.network.data.zap.BaseZapDetails.ZapCategory
 import kotlinx.android.parcel.Parcelize
 
 @Parcelize
@@ -14,7 +13,17 @@ data class ShareLinkBottomSheetData(
     val shareUrl: String?,
     val backgroundTopColor: String?,
     val backgroundBottomColor: String?,
-    val shareType:ShareType?
+    val shareType:ShareType?,
+):Parcelable
+
+@Parcelize
+@Keep
+data class SharedZapMetaData(
+    val userName: String?,
+    val userImage: String?,
+    val userUniversity: String?,
+    val zapBackCount: Int?,
+    val topTwoReactionsUrl: List<String?>?
 ):Parcelable
 
 enum class ShareType(val value:String){

@@ -71,7 +71,6 @@ public class ZapEmojiReactionView extends FrameLayout {
         }
     }
 
-
     public View getLayout() {
         return binding.getRoot();
     }

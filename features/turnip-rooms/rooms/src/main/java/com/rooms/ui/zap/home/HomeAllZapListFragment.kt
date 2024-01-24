@@ -1286,7 +1286,9 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 }
             }
             val sharedZapMetaData = SharedZapMetaData(data.userUsername,data.userProfilePic,data.subText,data.zapBackCount,top2ReactionsList)
-            ShareLinkBottomSheet.newInstance(data.fileUrl,shareLinkBottomSheet,sharedZapMetaData).show(childFragmentManager, tag)
+            ShareLinkBottomSheet.newInstance(data.fileUrl,shareLinkBottomSheet,sharedZapMetaData,
+                getFeedType(),data._id).show(childFragmentManager, tag)
+
         }
     }
 

@@ -24,6 +24,7 @@ import com.rooms.network.data.zap.invite.ShareLinkBottomSheetData
 import com.rooms.network.data.zap.invite.SharedZapMetaData
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.ui.navcontainer.ZapContainerFragment
+import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.*
@@ -432,7 +433,9 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                 }
             }
             val sharedZapMetaData = SharedZapMetaData(data.userUsername,data.userProfilePic,data.subText,data.zapBackCount,top2ReactionsList)
-            ShareLinkBottomSheet.newInstance(data.fileUrl,shareLinkBottomSheet,sharedZapMetaData).show(childFragmentManager, tag)
+            ShareLinkBottomSheet.newInstance(data.fileUrl,shareLinkBottomSheet,sharedZapMetaData,
+                ZapFeedType.ZAP_DETAILS,data._id).show(childFragmentManager, tag)
+
 
         }
     }
@@ -487,7 +490,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         findNavController().navigate(
             R.id.clubDetailsFragment, bundleOf(
                 "clubId" to data,
-                "referrerPageType" to ZapContainerFragment.Companion.ZapFeedType.NOTIFICATIONS.feedType,
+                "referrerPageType" to ZapFeedType.NOTIFICATIONS.feedType,
                 "referrerZapId" to ""
             )
         )
@@ -570,7 +573,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = getFeedType())
     }
 
-    private fun getFeedType() = ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType
+    private fun getFeedType() = ZapFeedType.ZAP_DETAILS.feedType
 
     override fun onResume() {
         super.onResume()

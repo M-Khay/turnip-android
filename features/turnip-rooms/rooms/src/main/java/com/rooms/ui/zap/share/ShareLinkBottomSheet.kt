@@ -30,6 +30,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.zap.invite.ShareLinkBottomSheetData
 import com.rooms.network.data.zap.invite.ShareType
 import com.rooms.network.data.zap.invite.SharedZapMetaData
+import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.invite.MyBroadCastReveicer
 import com.rooms.ui.zap.widgets.TurnipBaseZapView
@@ -45,6 +46,8 @@ import java.io.File
 
 class ShareLinkBottomSheet : BottomSheetDialogFragment() {
 
+    private var feedType: String = ""
+    private var zapId: String = ""
     private var pageViewTimeStamp: kotlin.Long? = 0L
     var selectedZapAsBitmap: Bitmap? = null
     var selectedZapBlurredAsBitmap: Bitmap? = null
@@ -77,18 +80,18 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
 
     override fun onPause() {
         super.onPause()
-        ZapEventTrackerHelper(requireContext()).trackPageViewDurationWithCount(
-            eventName = Analytics.TRACK_VIEW_SHARING_PAGE,
-            startTime = pageViewTimeStamp,
-            Pair("share_type", shareLinkBottomSheetData?.shareType?.value ?: "")
-        )
+        logViewSharingPage()
+
     }
+
 
 
     private fun setupUI() {
         sharedImageDummy.visibility = View.VISIBLE
 
         val sharedZapImage = arguments?.getString(SHARED_ZAP_IMAGE_URL)
+        feedType = arguments?.getString(FEED_TYPE)?:""
+        zapId = arguments?.getString(ZAP_ID)?:""
         shareLinkBottomSheetData = arguments?.getParcelable(SHARE_LINK_BOTTOMSHEET_DATA)
         sharedZapMetaData = arguments?.getParcelable(SHARED_ZAP_META_DATA)
 
@@ -438,7 +441,8 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
 
     private fun logClickShareEvent() {
         val listOfProperties = listOf<Pair<String, String>>(
-            Pair("page_type", "sharing_page"),
+            Pair("page_type", feedType),
+            Pair("zap_id",zapId),
             Pair("share_type", shareLinkBottomSheetData?.shareType?.value ?: "")
         )
         ZapEventTrackerHelper(requireContext()).trackClickEventWithCustomProperties(
@@ -448,14 +452,28 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
 
     private fun logClickSharePlatform(platform: String, nativeSharePlatform: String?) {
         val listOfProperties = listOf<Pair<String, String?>>(
+            Pair("zap_id",zapId),
             Pair("platform", platform),
-            Pair("native_share_platform", nativeSharePlatform),
             Pair("share_type", shareLinkBottomSheetData?.shareType?.value ?: "")
         )
         ZapEventTrackerHelper(requireContext()).trackClickEventWithCustomProperties(
             "click_sharepage_platform", listOfProperties
         )
     }
+    private fun logViewSharingPage() {
+
+        val listOfProperties = listOf<Pair<String, String?>>(
+            Pair("zap_id",zapId),
+            Pair("referrer_page_type", feedType),
+            Pair("share_type", shareLinkBottomSheetData?.shareType?.value ?: "")
+        )
+        ZapEventTrackerHelper(requireContext()).trackPageViewDurationWithCount(
+            eventName = Analytics.TRACK_VIEW_SHARING_PAGE,
+            startTime = pageViewTimeStamp,
+            listOfProperties
+        )
+    }
+
 
     fun zapHeaderbackgroundGradientDrawable(
         view: View,
@@ -487,13 +505,19 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
         const val SHARED_ZAP_IMAGE_URL = "SHARED_ZAP_IMAGE_URL"
         const val SHARE_LINK_BOTTOMSHEET_DATA = "share_link_bottomsheet_data"
         const val SHARED_ZAP_META_DATA = "SHARED_ZAP_META_DATA"
+        const val FEED_TYPE = "FEED_TYPE"
+        const val ZAP_ID = "ZAP_ID"
         fun newInstance(
             selectedZapImageUrl: String?,
             shareLinkBottomSheetData: ShareLinkBottomSheetData,
-            sharedZapMetaData: SharedZapMetaData? = null
+            sharedZapMetaData: SharedZapMetaData? = null,
+            feedType:ZapContainerFragment.Companion.ZapFeedType,
+            zapId: String?,
         ) = ShareLinkBottomSheet().apply {
             arguments = Bundle().apply {
                 putString(SHARED_ZAP_IMAGE_URL, selectedZapImageUrl)
+                putString(FEED_TYPE, feedType.feedType)
+                putString(ZAP_ID, zapId)
                 putParcelable(SHARE_LINK_BOTTOMSHEET_DATA, shareLinkBottomSheetData)
                 putParcelable(SHARED_ZAP_META_DATA, sharedZapMetaData)
             }

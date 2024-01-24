@@ -27,8 +27,8 @@ data class SharedZapMetaData(
 ):Parcelable
 
 enum class ShareType(val value:String){
-    ZAPS("zaps"),
-    AI_ZAP("ui_zaps"),
+    ZAPS("zap"),
+    AI_ZAP("ai_zap"),
     PROFILE("profile"),
 
 }

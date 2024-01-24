@@ -225,7 +225,7 @@ class FollowUserRecommendationFragment : BaseNavFragment() {
             ZapEventTrackerHelper(requireContext()).trackPageViewDurationWithCount(
                 eventName = Analytics.TRACK_VIEW_ONBOARDING_FOLLOW_PAGE,
                 startTime = pageViewTimeStamp,
-                Pair("count_followed_profiles",followCount.toString())
+                listOf(Pair("count_followed_profiles",followCount.toString()))
             )
         }
     }

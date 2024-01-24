@@ -35,6 +35,7 @@ import com.rooms.network.data.zap.tagFeed.TagFeedDetailsResponse
 import com.rooms.network.data.zap.tagFeed.TagFeedDetailsResponseBody
 import com.rooms.network.data.zap.tagFeed.TagFeedResponse
 import com.rooms.ui.navcontainer.ZapContainerFragment
+import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.zap.AllZapListFragmentViewModel
 import com.rooms.ui.zap.AppBarStateChangeListener
 import com.rooms.ui.zap.BaseZapFragment
@@ -287,7 +288,7 @@ class CollegePageFragment : BaseZapFragment() {
                 zapListAdapter = ZapListAdapter(
                     mutableListOf(),
                     list,
-                    ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType
+                    ZapFeedType.PROFILE.feedType
                 )
                 rvZaps.adapter = zapListAdapter
                 zapListAdapter?.setOnZapBackClickListener(zapBackClickListener)
@@ -434,7 +435,8 @@ class CollegePageFragment : BaseZapFragment() {
             }
 
             val sharedZapMetaData = SharedZapMetaData(data.userUsername,data.userProfilePic,data.subText,data.zapBackCount,top2ReactionsList)
-            ShareLinkBottomSheet.newInstance(data.fileUrl,shareLinkBottomSheet,sharedZapMetaData).show(childFragmentManager, tag)
+            ShareLinkBottomSheet.newInstance(data.fileUrl,shareLinkBottomSheet,sharedZapMetaData,
+                ZapFeedType.FEED_PAGE,data._id).show(childFragmentManager, tag)
 
         }
     }
@@ -514,8 +516,8 @@ class CollegePageFragment : BaseZapFragment() {
         )
     }
 
-    private fun getFeedType(): ZapContainerFragment.Companion.ZapFeedType {
-        return ZapContainerFragment.Companion.ZapFeedType.FEED_PAGE
+    private fun getFeedType(): ZapFeedType {
+        return ZapFeedType.FEED_PAGE
     }
 
     private fun onZapInFocusUpdated(

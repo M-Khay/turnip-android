@@ -50,7 +50,7 @@
         android:layout_width="20dp"
         android:layout_height="20dp"
         android:layout_marginStart="@dimen/four_dp"
-        android:src="@drawable/ic_zap_icon_new"
+        android:src="@drawable/ic_turnip_logo_background_primary_dark"
         app:layout_constraintBottom_toBottomOf="@id/footer_part1"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -62,7 +62,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/four_dp"
-        android:text="Zaps"
+        android:text="turnip"
         app:layout_constraintBottom_toBottomOf="@id/footer_part1"
         app:layout_constraintStart_toEndOf="@id/footer_part2"
         app:layout_constraintTop_toTopOf="@id/footer_part1" />

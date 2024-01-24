@@ -21,6 +21,7 @@ import com.rooms.network.data.zap.invite.ShareLinkBottomSheetData
 import com.rooms.network.data.zap.invite.SharedZapMetaData
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.ui.navcontainer.ZapContainerFragment
+import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.*
@@ -68,7 +69,7 @@ class AllZapBackListFragment : BaseZapFragment() {
             adapter = ZapListAdapter(
                 mutableListOf(),
                 list,
-                ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType
+                ZapFeedType.ZAP_DETAILS.feedType
             )
             rvZaps.adapter = adapter
             adapter?.setOnZapBackClickListener(zapBackClickListener)
@@ -265,7 +266,7 @@ class AllZapBackListFragment : BaseZapFragment() {
 //            selectedZapId = data._id
             zapEventTrackerHelper?.trackAddZapBack(
                 data,
-                ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType,
+                ZapFeedType.ZAP_DETAILS.feedType,
                 position,
                 xPosition,
                 chainLength
@@ -305,7 +306,7 @@ class AllZapBackListFragment : BaseZapFragment() {
             if (reaction != null && data.reactions?.userReaction?.reactionId != reaction.id) {
                 zapEventTrackerHelper?.trackAddZapReaction(
                     data,
-                    ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType,
+                    ZapFeedType.ZAP_DETAILS.feedType,
                     position,
                     reaction.tag,
                     xPosition,
@@ -331,7 +332,7 @@ class AllZapBackListFragment : BaseZapFragment() {
             homeZapSharedViewModel.getAllReactionsOnZap(data._id)
             zapEventTrackerHelper?.trackClickViewZapReaction(
                 data,
-                ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType,
+                ZapFeedType.ZAP_DETAILS.feedType,
                 position,
                 xPosition,
                 chainLength
@@ -370,8 +371,8 @@ class AllZapBackListFragment : BaseZapFragment() {
                 data.zapBackCount,
                 top2ReactionsList
             )
-            ShareLinkBottomSheet.newInstance(data.fileUrl, shareLinkBottomSheet, sharedZapMetaData)
-                .show(childFragmentManager, tag)
+            ShareLinkBottomSheet.newInstance(data.fileUrl, shareLinkBottomSheet, sharedZapMetaData,
+                ZapFeedType.ZAP_DETAILS,data._id).show(childFragmentManager, tag)
 
         }
     }
@@ -381,7 +382,7 @@ class AllZapBackListFragment : BaseZapFragment() {
         findNavController().navigate(
             R.id.clubDetailsFragment, bundleOf(
                 "clubId" to profileId,
-                "referrerPageType" to ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType,
+                "referrerPageType" to ZapFeedType.ZAP_DETAILS.feedType,
                 "referrerZapId" to arguments.zapId
             )
         )
@@ -389,7 +390,7 @@ class AllZapBackListFragment : BaseZapFragment() {
 
     private fun logFeedViewEvent() {
         pageViewTimeStamp = System.currentTimeMillis()
-        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType)
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = ZapFeedType.ZAP_DETAILS.feedType)
     }
 
     override fun onResume() {

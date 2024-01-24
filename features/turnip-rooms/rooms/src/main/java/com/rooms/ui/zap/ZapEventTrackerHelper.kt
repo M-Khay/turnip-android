@@ -718,13 +718,16 @@ class ZapEventTrackerHelper(context: Context?) {
     fun trackPageViewDurationWithCount(
         eventName: String,
         startTime: Long?,
-        pair: Pair<String, String>?
+        pairList: List<Pair<String, String?>>?
     ) {
         if (isZapsEnabled()) {
             addTimeElapsedProperty(startTime)
-            pair?.let {
-                addPropertyValues(pair.first, pair.second)
+            pairList?.forEach {
+                it.let {
+                    addPropertyValues(it.first, it.second)
+                }
             }
+
             mContext?.let {
                 AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
             }

@@ -27,6 +27,7 @@ import com.rooms.network.data.zap.invite.SharedZapMetaData
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.ui.club.ClubDetailsViewModel
 import com.rooms.ui.navcontainer.ZapContainerFragment
+import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType.PROFILE
 import com.rooms.ui.zap.adapter.*
 import com.rooms.ui.zap.home.ZapStateData
@@ -289,7 +290,9 @@ open class AllZapListFragment : BaseZapFragment() {
             }
 
             val sharedZapMetaData = SharedZapMetaData(data.userUsername,data.userProfilePic,data.subText,data.zapBackCount,top2ReactionsList)
-            ShareLinkBottomSheet.newInstance(data.fileUrl,shareLinkBottomSheet,sharedZapMetaData).show(childFragmentManager, tag)
+            ShareLinkBottomSheet.newInstance(data.fileUrl,shareLinkBottomSheet,sharedZapMetaData
+                 , PROFILE,data._id).show(childFragmentManager, tag)
+
 
 
         }
@@ -568,7 +571,7 @@ open class AllZapListFragment : BaseZapFragment() {
         }
 
 
-    private fun getFeedType(): ZapContainerFragment.Companion.ZapFeedType {
+    private fun getFeedType(): ZapFeedType {
         return PROFILE
     }
 

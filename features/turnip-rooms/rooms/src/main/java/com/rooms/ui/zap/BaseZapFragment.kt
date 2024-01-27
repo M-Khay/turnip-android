@@ -27,14 +27,20 @@ import com.example.turnip_media_creator.view.activity.MediaCreatorActivity.Compa
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.BannerCard
+import com.rooms.network.data.zap.BaseZapDetails
 import com.rooms.network.data.zap.ZapDetails
+import com.rooms.network.data.zap.invite.ShareLinkBottomSheetData
+import com.rooms.network.data.zap.invite.SharedZapMetaData
 import com.rooms.network.data.zap.reaction.CustomZapReactionsResponse
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.main.RoomSharedViewModel
+import com.rooms.ui.navcontainer.ZapContainerFragment
+import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType.Companion
 import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
 import com.rooms.ui.zap.data.AppDeepLinks
 import com.rooms.ui.zap.home.HomeAllZapListFragmentDirections
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
+import com.rooms.ui.zap.share.ShareLinkBottomSheet
 import com.rooms.util.RoomRemoteConfigHelper
 import com.rooms.util.ZAP_CREATION_DEFAULT_FLOW
 import com.rooms.worker.ImageAssetDownloadWorker
@@ -348,6 +354,7 @@ open class BaseZapFragment : BaseNavFragment() {
 
         override fun openDeeplink(data: ZapDetails, pageType: String) {
             data.ctaDetails?.link?.let {
+
                 if (it.contains("turnipgg://profile/")) {
                     val profile = it.split("/")
                     findNavController().navigate(
@@ -358,7 +365,10 @@ open class BaseZapFragment : BaseNavFragment() {
                             "referrerZapId" to data._id
                         )
                     )
-                } else if (it.contains("turnipgg://zaps/")) {
+                }
+                //TODO this below condition to be more specific for openeing zap details page,
+                // as the base url is common for zap details and zap share
+                else if (it.contains("turnipgg://zaps/")) {
                     val zapId = it.split("/")
                     findNavController().navigate(
                         HomeAllZapListFragmentDirections
@@ -368,6 +378,37 @@ open class BaseZapFragment : BaseNavFragment() {
                     (requireActivity() as TurnipActivity).switchBottomNaviationTab(2)
                 } else if (it.contains("turnipgg://search")) {
                     findNavController().navigate(R.id.profileSearchFragment)
+                }
+            }
+
+            data.ctaDetails?.deepLink?.let {
+                if (it.contains("turnipgg://zaps/share")) {
+                    val shareLinkBottomSheet = ShareLinkBottomSheetData(
+                        data.shareHeader,
+                        data.shareSubHeader,
+                        data.shareText,
+                        data.shareUrl,
+                        data.baseGradientColor,
+                        data.dominantDarkColor,
+                        BaseZapDetails.ZapCategory.getZapShareTypeValue(data.category)
+                    )
+                    val top2ReactionsList = mutableListOf<String?>()
+                    data.reactions?.topReactions?.forEachIndexed { index, reactionUrl ->
+                        if (index < 2) {
+                            top2ReactionsList.add(reactionUrl.reactionUrl)
+                        }
+                    }
+                    val sharedZapMetaData = SharedZapMetaData(
+                        data.userUsername,
+                        data.userProfilePic,
+                        data.subText,
+                        data.zapBackCount,
+                        top2ReactionsList
+                    )
+                    ShareLinkBottomSheet.newInstance(
+                        data.fileUrl, shareLinkBottomSheet, sharedZapMetaData,
+                        ZapContainerFragment.Companion.ZapFeedType.getZapFeedTypeForString(pageType), data._id
+                    ).show(childFragmentManager, tag)
                 }
             }
             logZapCtaClick(data, pageType)
@@ -458,8 +499,9 @@ open class BaseZapFragment : BaseNavFragment() {
             val feedTagId = deeplink.split("/")
             findNavController().navigate(
                 R.id.collegePageFragment,
-                bundleOf("feedTagId" to feedTagId.last()))
-        }else if (deeplink.contains(AppDeepLinks.OPEN_SHARED_ZAP_DETAILS.basePath)) {
+                bundleOf("feedTagId" to feedTagId.last())
+            )
+        } else if (deeplink.contains(AppDeepLinks.OPEN_SHARED_ZAP_DETAILS.basePath)) {
             val zapId = deeplink.split("/")
             findNavController().navigate(
                 R.id.homeAllZapBackListFragment,

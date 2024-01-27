@@ -209,33 +209,33 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
         }
         instagramContainer.setOnClickListener {
             shareOnInstagramStory()
-            logClickSharePlatform("instagram", null)
+            logClickSharePlatform("instagram")
         }
 
         snapchatContainer.setOnClickListener {
             shareOnSnapchat()
-            logClickSharePlatform("snapchat", null)
+            logClickSharePlatform("snapchat")
 
         }
 
         whatsappContainer.setOnClickListener {
             shareOnWhatsapp()
-            logClickSharePlatform("whatsapp", null)
+            logClickSharePlatform("whatsapp")
 
         }
 
         copyContainer.setOnClickListener {
-            logClickSharePlatform("copy_link", null)
+            logClickSharePlatform("copy_link")
             copyInvite(1)
         }
 
         shareToContainer.setOnClickListener {
-            logClickSharePlatform("native_share", "native_share")
+            logClickSharePlatform("native_share", )
             openShareSheet()
         }
 
         saveToDeviceContainer.setOnClickListener {
-            logClickSharePlatform("save_image", null)
+            logClickSharePlatform("save_image")
 
             sharedZapViewAsBitmap = getBitmapFromViewUsingCanvas()
             sharedZapViewAsBitmap?.let { bitmap ->
@@ -520,6 +520,5 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
                 putParcelable(SHARED_ZAP_META_DATA, sharedZapMetaData)
             }
         }
-
     }
 }

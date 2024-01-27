@@ -75,6 +75,7 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
         wireListener()
         setupUI()
         logPageViewEvent()
+        logClickShareEvent()
 
     }
 
@@ -208,37 +209,34 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
         }
         instagramContainer.setOnClickListener {
             shareOnInstagramStory()
-            logClickShareEvent()
             logClickSharePlatform("instagram", null)
         }
 
         snapchatContainer.setOnClickListener {
             shareOnSnapchat()
-            logClickShareEvent()
             logClickSharePlatform("snapchat", null)
 
         }
 
         whatsappContainer.setOnClickListener {
             shareOnWhatsapp()
-            logClickShareEvent()
             logClickSharePlatform("whatsapp", null)
 
         }
 
         copyContainer.setOnClickListener {
-            logClickSharePlatform("copy link", null)
+            logClickSharePlatform("copy_link", null)
             copyInvite(1)
-            logClickShareEvent()
         }
 
         shareToContainer.setOnClickListener {
             logClickSharePlatform("native_share", "native_share")
             openShareSheet()
-            logClickShareEvent()
         }
 
         saveToDeviceContainer.setOnClickListener {
+            logClickSharePlatform("save_image", null)
+
             sharedZapViewAsBitmap = getBitmapFromViewUsingCanvas()
             sharedZapViewAsBitmap?.let { bitmap ->
                 val filename = "savedZap_" + File.separator + System.currentTimeMillis() + ".jpg"
@@ -450,7 +448,7 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
         )
     }
 
-    private fun logClickSharePlatform(platform: String, nativeSharePlatform: String?) {
+    private fun logClickSharePlatform(platform: String) {
         val listOfProperties = listOf<Pair<String, String?>>(
             Pair("zap_id",zapId),
             Pair("platform", platform),

@@ -51,7 +51,7 @@ object ClubCommonUtil {
                 context.getString(R.string.zapped_anonymously,zapDetails.userUsername)
             }
         } else {
-            context.getString(R.string.zapped,zapDetails.userUsername )
+            context.getString(R.string.zapped_past_verb,zapDetails.userUsername,zapDetails.pastVerb )
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             textView.text = Html.fromHtml(text, HtmlCompat.FROM_HTML_MODE_LEGACY)

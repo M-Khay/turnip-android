@@ -11,7 +11,7 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomMemberInfo
-import com.rooms.ui.main.BaseViewHolder
+import com.turnipstyle.adapter.BaseViewHolder
 import com.rooms.util.AudioRoomCommonUtils
 import kotlinx.android.synthetic.main.item_member_tag.view.*
 import kotlinx.android.synthetic.main.item_members_list_view.view.*

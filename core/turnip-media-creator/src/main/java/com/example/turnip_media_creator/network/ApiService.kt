@@ -3,6 +3,7 @@ package com.example.turnip_media_creator.network
 import com.example.turnip_media_creator.data.SearchedStickerResponse
 import com.example.turnip_media_creator.network.data.ImageSearchResponse
 import com.example.turnip_media_creator.network.data.SearchProfileForTagResponse
+import com.example.turnip_media_creator.network.data.SelectFriendContactList
 import okhttp3.ResponseBody
 import retrofit2.Call
 import retrofit2.Response
@@ -32,5 +33,8 @@ interface ApiService {
     suspend fun getStickerListForKeyword(
         @Query("text") searchText: String,
     ): Response<SearchedStickerResponse>
+
+    @GET(ApiConstant.FRIEND_CONTACT_LIST)
+    suspend fun getFriendContactList(): Response<SelectFriendContactList>
 
 }

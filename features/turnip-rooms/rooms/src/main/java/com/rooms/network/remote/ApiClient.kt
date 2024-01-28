@@ -644,9 +644,11 @@ class ApiClient(context: Context) {
         apiService.addBesties(addBestieRequest)
 
     suspend fun getTagFeedDetails(tagId: String) = apiService.getTagFeedDetails(tagId)
+
     suspend fun getTagFeed(tagId: String,nextToken:String) = apiService.getTagFeed(tagId,nextToken)
 
-
+    suspend fun postAIZap(data: PostAiZapRequestBody) =
+        apiService.posAiZap(postAIZapRequest = data)
 
 }
 

@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.Html
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -41,6 +42,22 @@ import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.invite.ShareLinkBottomSheetData
 import com.rooms.network.data.zap.invite.SharedZapMetaData
+import com.rooms.network.data.zap.AllReactionsOnZapResponse
+import com.rooms.network.data.zap.BaseFeedObject
+import com.rooms.network.data.zap.ExploreWidgetObject
+import com.rooms.network.data.zap.LinkStickerSprites
+import com.rooms.network.data.zap.Profile
+import com.rooms.network.data.zap.RecommendedProfileList
+import com.rooms.network.data.zap.RecommendedProfileListResponse
+import com.rooms.network.data.zap.TaggingStickerSprites
+import com.rooms.network.data.zap.UserInterestFeedObject
+import com.rooms.network.data.zap.UsersZapReaction
+import com.rooms.network.data.zap.WidgetType
+import com.rooms.network.data.zap.ZapDetails
+import com.rooms.network.data.zap.ZapFeedChainItem
+import com.rooms.network.data.zap.ZapListForHome
+import com.rooms.network.data.zap.ZapListForHomeBody
+import com.rooms.network.data.zap.isSupportedWidget
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.network.data.zap.upload.ZapUploadStateResponse
 import com.rooms.ui.Dialog.AllInterestListDialogFragment
@@ -49,7 +66,15 @@ import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
-import com.rooms.ui.zap.adapter.*
+import com.rooms.ui.zap.adapter.OnFeedItemClickListener
+import com.rooms.ui.zap.adapter.OnItemClickListener
+import com.rooms.ui.zap.adapter.OnZapClickListener
+import com.rooms.ui.zap.adapter.OnZapReactionClickListener
+import com.rooms.ui.zap.adapter.OnZapScrollListener
+import com.rooms.ui.zap.adapter.PaginationScrollListener
+import com.rooms.ui.zap.adapter.PreCachingLayoutManager
+import com.rooms.ui.zap.adapter.ZapListAdapter
+import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 import com.rooms.ui.zap.share.ShareLinkBottomSheet
@@ -74,7 +99,11 @@ import gg.turnip.auth.util.Prefs
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.streamer.network.remote.*
+import gg.turnip.streamer.network.remote.Cached
+import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.FailedWithCachedData
+import gg.turnip.streamer.network.remote.Loading
+import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.APP_HEADER_TEXT
 import gg.turnip.streamer.utils.Constants.APP_ICON_URL
@@ -82,6 +111,37 @@ import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.android.synthetic.main.empty_home_zap_feed_view.*
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
+import kotlinx.android.synthetic.main.empty_home_zap_feed_view.addFriends
+import kotlinx.android.synthetic.main.empty_home_zap_feed_view.explore
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.ai_upload_failed_view
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.ai_upload_progress
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.ai_upload_seekbar
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.ai_upload_success_view
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.ai_zap_container_view
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.cancel_button
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.createZapFAB
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.emptyExploreZapsFeedView
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.emptyHomeZapsFeedView
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.header_text
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.ivInviteContact
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.ivProfile
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.ivSearchProfile
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.logo_header
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.new_zaps_notification
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.retry_button
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.retry_button_2
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.rvZaps
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.shimmerLayout
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.success_text
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.upload_failed_view
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.upload_loader
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.upload_loader_success
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.upload_progress_view
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.upload_seekbar
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.upload_success_view
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.zap_container_view
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.zap_list_swipe_container
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.zap_profiles
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -142,7 +202,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         if (rootView == null) {
             // Inflate the layout for this fragment
 
-            rootView = inflater?.inflate(R.layout.fragment_home_all_zap_list, container, false)
+            rootView = inflater.inflate(R.layout.fragment_home_all_zap_list, container, false)
         } else {
             // Do not inflate the layout again.
             // The returned View of onCreateView will be added into the fragment.
@@ -264,13 +324,25 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     }
 
     private fun updateUploadStatusView(uploadStatus: UploadStatus?) {
-        Log.d(ZapContainerFragment.TAG, "updateUploadStatusView: $uploadStatus ")
         upload_success_view.visibility = View.GONE
         upload_progress_view.visibility = View.GONE
         upload_failed_view.visibility = View.GONE
+        ai_upload_success_view.visibility = View.GONE
+        ai_upload_progress.visibility = View.GONE
+        ai_upload_failed_view.visibility = View.GONE
         if (uploadStatus == null || uploadStatus.state == WorkInfo.State.CANCELLED) {
             zap_container_view.visibility = View.GONE
-        } else if (uploadStatus.state == WorkInfo.State.RUNNING || uploadStatus.state == WorkInfo.State.ENQUEUED) {
+            ai_zap_container_view.visibility = View.GONE
+        } else if (uploadStatus.isAiZap){
+            updateAIZapUploadStatus(uploadStatus)
+        } else {
+            updateZapUploadStatus(uploadStatus)
+        }
+
+    }
+
+    private fun updateZapUploadStatus(uploadStatus: UploadStatus) {
+        if (uploadStatus.state == WorkInfo.State.RUNNING || uploadStatus.state == WorkInfo.State.ENQUEUED) {
             zap_container_view.visibility = View.VISIBLE
             upload_progress_view.visibility = View.VISIBLE
             upload_seekbar.isEnabled = false
@@ -289,7 +361,36 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         } else if (uploadStatus.state == WorkInfo.State.SUCCEEDED) {
             upload_progress_view.visibility = View.VISIBLE
             scheduleStatusUpdate(uploadStatus.zapId!!)
-            //do nothing
+        }
+    }
+
+
+    private fun updateAIZapUploadStatus(uploadStatus: UploadStatus) {
+        if (uploadStatus.state == WorkInfo.State.RUNNING || uploadStatus.state == WorkInfo.State.ENQUEUED) {
+            ai_zap_container_view.visibility = View.VISIBLE
+            ai_upload_progress.visibility = View.VISIBLE
+            ai_upload_seekbar.isEnabled = false
+            if (uploadStatus.state == WorkInfo.State.ENQUEUED) {
+                if (isInternetAvailable(requireContext()).not()) {
+                    Toast.makeText(context, "Hold up! Waiting for internet ⏳", Toast.LENGTH_LONG)
+                        .show()
+                }
+                ai_upload_seekbar.progress = 0
+            } else {
+                ai_upload_seekbar.progress = uploadStatus.progressPercentage
+            }
+            if (upload_loader.isAnimating.not()) {
+                upload_loader.setAnimation(R.raw.gradient_loop)
+            }
+        } else if (uploadStatus.state == WorkInfo.State.FAILED) {
+            ai_upload_failed_view.visibility = View.VISIBLE
+            ai_upload_seekbar.progress = 0
+            upload_loader.clearAnimation()
+        } else if (uploadStatus.state == WorkInfo.State.SUCCEEDED) {
+            ai_upload_progress.visibility = View.VISIBLE
+            uploadStatus.zapId?.let {
+                scheduleStatusUpdate(it)
+            }
         }
     }
 
@@ -334,6 +435,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             adapter!!.setFreshZapList(getZapsList())
         }
         logFeedViewEvent()
+        //homeZapSharedViewModel.uploadStatusData.postValue(UploadStatus(WorkInfo.State.RUNNING,50,"","",true))
     }
 
     private fun setupViews() {
@@ -462,7 +564,11 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             }
         }
 
-
+        retry_button_2.clickWithDebounce {
+            homeZapSharedViewModel.aiZapInfo?.let {
+                homeZapSharedViewModel.startAiCoverUpload(it, selectedZapId)
+            }
+        }
 
         ivSearchProfile?.setOnClickListener {
             findNavController().navigate(R.id.action_homeAllZapListFragment_to_profileSearchFragment)
@@ -567,7 +673,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     private fun onShowNewZapsClicked() {
         allZapListViewMode.newZapsInfo.postValue(null)
-        allZapListViewMode.getFreshZapList(ZapFeedType.HOME)
+        allZapListViewMode.getFreshZapList(getFeedType())
         rvZaps.scrollToPosition(0)
     }
 
@@ -799,20 +905,44 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     fun showZapSuccessToast() {
         Log.d(ZapContainerFragment.TAG, "showZapSuccessToast: ")
-        zap_container_view.visibility = View.VISIBLE
-        upload_success_view.visibility = View.VISIBLE
+        if (homeZapSharedViewModel.uploadStatusData.value?.isAiZap == true) {
+            ai_zap_container_view.visibility = View.VISIBLE
+            ai_upload_success_view.visibility = View.VISIBLE
+
+            upload_loader.clearAnimation()
+            upload_loader_success.setAnimation(R.raw.gradient_loop)
+
+            success_text.text = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                Html.fromHtml(getString(R.string.ai_upload_success), Html.FROM_HTML_MODE_COMPACT)
+            } else {
+                Html.fromHtml(getString(R.string.ai_upload_success))
+            }
+        } else {
+            zap_container_view.visibility = View.VISIBLE
+            upload_success_view.visibility = View.VISIBLE
+        }
         upload_progress_view.visibility = View.GONE
+        ai_upload_progress.visibility = View.GONE
 
         upload_success_view.setOnClickListener {
+            onShowNewZapsClicked()
+            homeZapSharedViewModel.uploadStatusData.postValue(null)
+        }
+        ai_upload_success_view.setOnClickListener {
             onShowNewZapsClicked()
         }
 
         Handler(Looper.getMainLooper()).postDelayed({
             if (isAdded) {
                 zap_container_view.visibility = View.GONE
+                ai_zap_container_view.visibility = View.GONE
                 upload_success_view.visibility = View.GONE
+                ai_upload_success_view.visibility = View.GONE
+                upload_loader_success.clearAnimation()
+                homeZapSharedViewModel.aiZapInfo = null
+                homeZapSharedViewModel.uploadStatusData.postValue(null)
             }
-        }, 3000)
+        }, 8000)
     }
 
     private fun scheduleStatusUpdate(id: String) {
@@ -1056,6 +1186,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                         //onZapUploaded(data.data.data)
                     }
                     showZapSuccessToast()
+                    homeZapSharedViewModel._uploadStateResponse.postValue(null)
                 } else if (state == "processing" || state == "uploading" && getFeedType() == ZapFeedType.HOME) {
                     scheduleStatusUpdate(data.data.data._id)
                 }

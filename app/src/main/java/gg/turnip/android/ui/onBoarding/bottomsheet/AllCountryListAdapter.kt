@@ -9,9 +9,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.blongho.country_data.World
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
-import com.bumptech.glide.load.resource.bitmap.FitCenter
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
-import com.rooms.ui.main.BaseViewHolder
+import com.turnipstyle.adapter.BaseViewHolder
 import gg.turnip.android.R
 import kotlinx.android.synthetic.main.all_country_list_item.view.*
 import kotlinx.android.synthetic.main.all_country_list_item.view.country_code_tv

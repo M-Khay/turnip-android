@@ -27,11 +27,22 @@ import com.google.android.material.tabs.TabLayout.OnTabSelectedListener
 import com.turnipstyle.util.RandomUtils.clickWithDebounce
 import java.io.File
 
+private const val CATEGORY_ALL = "All"
+
 class CoverBackgroundFragment : Fragment() {
 
     lateinit var mBinding: FragmentCoverBackgroundBinding
 
-    var mAdapter: CoverSelectionAdapter? = null
+    private var mAdapter: CoverSelectionAdapter? = null
+    private var mLayoutManager : StaggeredGridLayoutManager? = null
+
+    private val mCategoriesMap : MutableMap<String,MutableList<Pair<CustomZapAsset, File>>> = mutableMapOf()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        createCoversCategories()
+    }
+
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -45,9 +56,17 @@ class CoverBackgroundFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
         mBinding.closeButton.setOnClickListener {
             requireActivity().finish()
         }
+
+        if (mBinding.textBgSelectionRv.layoutManager == null) {
+            mLayoutManager = StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL)
+            mBinding.textBgSelectionRv.layoutManager = mLayoutManager
+            mBinding.textBgSelectionRv.setHasFixedSize(true)
+        }
+
         initOverlaySelection()
     }
 
@@ -60,14 +79,41 @@ class CoverBackgroundFragment : Fragment() {
         const val page_type = "covers_creation_page"
     }
 
+    private fun createCoversCategories() {
+        mCategoriesMap.clear()
+        val files = AssetUtil.getAllOverlaysDownloaded(requireContext())
+        val validOverlays = mutableListOf<Pair<CustomZapAsset, File>>()
+
+        ImglyConfigManager.overlays?.forEach { asset ->
+            if (asset.textCover != true) {
+                files?.let { allFiles ->
+                    allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
+                        validOverlays.add(Pair(asset, file))
+                    }
+                }
+            }
+        }
+        mCategoriesMap[CATEGORY_ALL] = validOverlays
+
+        validOverlays.forEach { pair ->
+            pair.first.categories?.forEach { key ->
+                var currentValues = mCategoriesMap[key]
+                if (currentValues == null) {
+                    currentValues = mutableListOf()
+                }
+                currentValues.add(pair)
+                mCategoriesMap[key] = currentValues
+            }
+        }
+    }
+
     private fun initOverlaySelection() {
 
-        if (ImglyConfigManager.overlayCategories.isNullOrEmpty()) {
+        if (mCategoriesMap.keys.isEmpty()) {
             mBinding.categoryTabs.visibility = View.GONE
         } else {
-            mBinding.categoryTabs.addTab(getCustomTab("All"));
-            ImglyConfigManager.overlayCategories?.forEach {
-                mBinding.categoryTabs.addTab(getCustomTab(it.name))
+            getPrioritySortedKeys(mCategoriesMap.keys).forEach {
+                mBinding.categoryTabs.addTab(getCustomTab(it))
             }
         }
 
@@ -86,25 +132,24 @@ class CoverBackgroundFragment : Fragment() {
 
         })
 
-        val files = AssetUtil.getAllOverlaysDownloaded(requireContext())
-        val validOverlays = mutableListOf<Pair<CustomZapAsset, File>>()
-
-        ImglyConfigManager.overlays?.forEach { asset ->
-            if (asset.textCover != true) {
-                files?.let { allFiles ->
-                    allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
-                        validOverlays.add(Pair(asset, file))
-                    }
-                }
-            }
-        }
-        if (validOverlays.isEmpty()) {
-            Toast.makeText(requireContext(), "Not Available", Toast.LENGTH_SHORT).show()
+        if (mCategoriesMap.isEmpty()) {
+            Toast.makeText(requireContext(), "No Covers Available", Toast.LENGTH_SHORT).show()
         } else {
-            populateOverlays(validOverlays)
+            populateOverlays(mCategoriesMap)
         }
         categoryPreSelected?.let { setCategorySelected(it) }
 
+    }
+
+    private fun getPrioritySortedKeys(keys: MutableSet<String>): MutableList<String> {
+        val categoryTabs: MutableList<String> = mutableListOf()
+        categoryTabs.add(CATEGORY_ALL)
+        ImglyConfigManager.overlayCategories?.sortedBy { it.priority }?.forEach {
+            if (keys.contains(it.name)) {
+                categoryTabs.add(it.name)
+            }
+        }
+        return categoryTabs
     }
 
     private fun getCustomTab(text: String): TabLayout.Tab {
@@ -113,12 +158,7 @@ class CoverBackgroundFragment : Fragment() {
         return mBinding.categoryTabs.newTab().setCustomView(view)
     }
 
-    private fun populateOverlays(validOverlays: MutableList<Pair<CustomZapAsset, File>>) {
-
-        val layoutManager =
-            StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL)
-
-        mBinding.textBgSelectionRv.layoutManager = layoutManager
+    private fun populateOverlays(validOverlays: MutableMap<String, MutableList<Pair<CustomZapAsset, File>>>) {
         mAdapter = CoverSelectionAdapter(requireContext(), validOverlays,
             object : OnItemClickListener<Pair<CustomZapAsset, File>> {
                 override fun onItemClick(
@@ -129,6 +169,7 @@ class CoverBackgroundFragment : Fragment() {
                     onCoverBackgroundSelected(data)
                 }
             })
+        mBinding.textBgSelectionRv.layoutManager = mLayoutManager
         mBinding.textBgSelectionRv.adapter = mAdapter
 
     }
@@ -145,35 +186,28 @@ class CoverBackgroundFragment : Fragment() {
     }
 
     private var categoryPreSelected : String? = null
-    fun setCategorySelected(categroy: String) {
-        if (this::mBinding.isInitialized) {
-            ImglyConfigManager.overlayCategories?.indexOfFirst { it.name == categroy }?.let {
+    fun setCategorySelected(category: String) {
+        categoryPreSelected = if (this::mBinding.isInitialized) {
+            ImglyConfigManager.overlayCategories?.indexOfFirst { it.name == category }?.let {
                 mBinding.categoryTabs.selectTab(mBinding.categoryTabs.getTabAt(it+1))
             }
-            categoryPreSelected = null
+            null
         } else
-            categoryPreSelected = categroy
+            category
     }
 
 }
 
 class CoverSelectionAdapter(
     val context: Context,
-    val validOverlays: MutableList<Pair<CustomZapAsset, File>>,
-    val onItemClickListener: OnItemClickListener<Pair<CustomZapAsset, File>>
+    private val validOverlays: MutableMap<String, MutableList<Pair<CustomZapAsset, File>>>,
+    private val onItemClickListener: OnItemClickListener<Pair<CustomZapAsset, File>>
 ) : RecyclerView.Adapter<CoverViewHolder>() {
 
-    var overlaysToShow: MutableList<Pair<CustomZapAsset, File>> = mutableListOf()
-
-    init {
-        overlaysToShow.addAll(validOverlays)
-    }
+    private var overlaysToShow: MutableList<Pair<CustomZapAsset, File>> = validOverlays.values.firstOrNull() ?: mutableListOf()
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CoverViewHolder {
-        return CoverViewHolder(
-            LayoutInflater.from(parent.context)
-                .inflate(R.layout.item_cover_selection, parent, false)
-        )
+        return CoverViewHolder(LayoutInflater.from(parent.context).inflate(R.layout.item_cover_selection, parent, false))
     }
 
     override fun getItemCount(): Int {
@@ -185,21 +219,7 @@ class CoverSelectionAdapter(
     }
 
     fun showCoversForFilter(category: String) {
-        val newOverlays: MutableList<Pair<CustomZapAsset, File>> = mutableListOf()
-
-        validOverlays.forEach {
-            it.first.categories?.forEach { overlayCategory ->
-                if (overlayCategory == category) {
-                    newOverlays.add(it)
-                }
-            }
-        }
-
-        overlaysToShow = if (newOverlays.isEmpty()) {
-            validOverlays
-        } else {
-            newOverlays
-        }
+        overlaysToShow = validOverlays[category] ?: mutableListOf()
         notifyDataSetChanged()
     }
 }

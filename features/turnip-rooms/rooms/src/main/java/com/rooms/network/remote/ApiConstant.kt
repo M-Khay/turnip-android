@@ -106,6 +106,7 @@ object ApiConstant {
     const val MARK_INVITED = "/api/v1/contact/invite"
     const val GET_TAG_FEED_DETAILS = "/api/v1/zaps/feed/tag/{tagId}/details"
     const val GET_TAG_FEED = "/api/v1/zaps/feed/tag/{tagId}"
+    const val POST_AI_ZAP = "/api/v1/zaps/ai"
 
 
     val context = Dispatchers.IO + CoroutineExceptionHandler { _, t ->

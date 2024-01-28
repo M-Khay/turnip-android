@@ -6,8 +6,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
-import com.rooms.firebaseDatabase.data.RoomChatMetaData
-import com.rooms.ui.main.BaseViewHolder
+import com.turnipstyle.adapter.BaseViewHolder
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
 import kotlinx.android.synthetic.main.all_image_list_item.view.*

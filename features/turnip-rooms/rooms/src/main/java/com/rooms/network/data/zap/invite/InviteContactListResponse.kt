@@ -26,6 +26,4 @@ data class InviteContactList(
     val private:Boolean,
     val onboarded:Boolean,
     val profileId:String,
-
-
 )

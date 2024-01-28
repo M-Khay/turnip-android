@@ -11,9 +11,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.zap.Profile
-import com.rooms.network.data.zap.RecommendedProfileList
 import com.rooms.ui.main.BasePositionalViewHolder
-import com.rooms.ui.main.BaseViewHolder
 import kotlinx.android.synthetic.main.grid_style_aggregated_profile_in_feed_list_item.view.*
 import kotlinx.android.synthetic.main.grid_style_aggregated_profile_in_feed_list_item.view.userName
 import kotlinx.android.synthetic.main.grid_style_recommended_profile_in_feed_list_item.view.*

@@ -1,7 +1,6 @@
 package com.rooms.ui.room.polls
 
 import android.content.Context
-import android.text.format.DateUtils
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -15,15 +14,11 @@ import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import com.rooms.firebaseDatabase.data.PollInfoData
 import com.rooms.firebaseDatabase.data.PollState
-import com.rooms.ui.main.BaseViewHolder
+import com.turnipstyle.adapter.BaseViewHolder
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.util.AudioRoomCommonUtils
 import com.turnipstyle.UiUtil
 import kotlinx.android.synthetic.main.item_poll_view.view.*
-import java.sql.Time
-import java.text.DateFormat
-import java.text.SimpleDateFormat
-import java.util.*
 
 class PollsAdapter(val context : Context, var pollsList: MutableList<PollInfoData>,
                    val isAdmin : Boolean, private val pollListener : PollSelectionListener) : RecyclerView.Adapter<PollViewHolder>() {

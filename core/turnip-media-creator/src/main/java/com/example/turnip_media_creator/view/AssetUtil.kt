@@ -1,17 +1,23 @@
 package com.example.turnip_media_creator.view
 
+import android.content.ContentResolver
+import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Matrix
 import android.net.Uri
+import android.os.Build
 import android.os.Environment
+import android.provider.MediaStore
+import androidx.annotation.NonNull
+import androidx.core.net.toFile
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
 import com.example.turnip_media_creator.view.customTool.MentionToolPanel
 import com.example.turnip_media_creator.view.customTool.addFromGallery.AddFromGalleryPanel
-import gg.turnip.streamer.utils.Log
 import ly.img.android.pesdk.PhotoEditorSettingsList
 import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
@@ -21,7 +27,12 @@ import ly.img.android.pesdk.ui.model.state.UiConfigOverlay
 import ly.img.android.pesdk.ui.panels.*
 import ly.img.android.pesdk.ui.panels.item.*
 import ly.img.android.pesdk.ui.utils.DataSourceIdItemList
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.io.OutputStream
+import java.nio.file.Files
 
 
 object AssetUtil {
@@ -40,6 +51,8 @@ object AssetUtil {
 
 
     private fun getZapReactionDirectory(context: Context): File? = context.filesDir
+
+    fun getZapFacesDirectory(context: Context) : File? = context.getExternalFilesDir(Environment.DIRECTORY_DCIM)
 
     fun getZapOverlayDirectory(context: Context) =
         context.getExternalFilesDir(Environment.DIRECTORY_DCIM)
@@ -414,6 +427,74 @@ fun getToolsList(): ArrayList<ToolItem> {
             BrushToolPanel.TOOL_ID, "Draw", ImageSource.create(R.drawable.ic_draw_icon)
         ),
     )
+}
+
+fun bitmapToFileLocal(
+    context: Context,
+    bitmap: Bitmap,
+    fileNameToSave: String
+): File? { // File name like "image.png"
+
+    //create a file to write bitmap data
+    val file =
+        File(AssetUtil.getZapFacesDirectory(context), "$fileNameToSave.jpeg")
+    if (file.exists()) {
+        file.delete()
+    }
+    return try {
+        //Convert bitmap to byte array
+        val bos = ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.JPEG, 100, bos) // YOU can also save it in JPEG
+        val bitmapdata = bos.toByteArray()
+
+        //write the bytes in file
+        val fos = FileOutputStream(file)
+        fos.write(bitmapdata)
+        fos.flush()
+        fos.close()
+        context.sendBroadcast(Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE, Uri.fromFile(file)))
+        file
+    } catch (e: Exception) {
+        e.printStackTrace()
+        file // it will return null
+    }
+}
+
+@Throws(IOException::class)
+fun saveBitmap(
+    context: Context, bitmap: Bitmap, displayName: String
+): File {
+
+    val values = ContentValues().apply {
+        put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
+        put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg")
+        put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DCIM)
+    }
+
+    val resolver = context.contentResolver
+    var uri: Uri? = null
+
+    try {
+        uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+            ?: throw IOException("Failed to create new MediaStore record.")
+
+        resolver.openOutputStream(uri)?.use {
+            if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 100, it))
+                throw IOException("Failed to save bitmap.")
+        } ?: throw IOException("Failed to open output stream.")
+        context.sendBroadcast(Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE, uri))
+
+        return File(uri.path!!)
+
+    } catch (e: IOException) {
+        uri?.let { orphanUri ->
+            // Don't leave an orphan entry in the MediaStore
+            resolver.delete(orphanUri, null, null)
+        }
+
+        throw e
+    }
+
 }
 
 fun mergeBitmap(bmp1: Bitmap, bmp2: Bitmap): Bitmap? {

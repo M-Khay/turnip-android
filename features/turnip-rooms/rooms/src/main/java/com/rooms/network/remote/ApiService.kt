@@ -589,5 +589,7 @@ interface ApiService {
     @POST(ApiConstant.INVITE_ALL)
     suspend fun inviteAll(
     ): Response<ResponseBody>
-}
 
+    @POST(ApiConstant.POST_AI_ZAP)
+    suspend fun posAiZap(@Body postAIZapRequest: PostAiZapRequestBody): Response<PostNewZapResponse>
+}

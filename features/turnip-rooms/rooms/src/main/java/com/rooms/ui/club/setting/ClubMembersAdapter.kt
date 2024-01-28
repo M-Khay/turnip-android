@@ -10,8 +10,7 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.FollowMember
-import com.rooms.network.data.roomdetails.RoomMemberInfo
-import com.rooms.ui.main.BaseViewHolder
+import com.turnipstyle.adapter.BaseViewHolder
 import kotlinx.android.synthetic.main.item_follow_member.view.*
 
 class ClubMembersAdapter(

@@ -12,7 +12,7 @@ import com.amulyakhare.textdrawable.TextDrawable
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
-import com.rooms.ui.main.BaseViewHolder
+import com.turnipstyle.adapter.BaseViewHolder
 import gg.turnip.android.R
 import gg.turnip.android.network.data.BestiesContact
 import gg.turnip.android.util.Util.chooseRandomColor

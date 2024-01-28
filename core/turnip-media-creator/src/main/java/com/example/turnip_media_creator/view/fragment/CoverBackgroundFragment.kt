@@ -24,6 +24,8 @@ import com.example.turnip_media_creator.view.OnItemClickListener
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayout.OnTabSelectedListener
+import com.turnipstyle.UiUtil.getTimeElapsedInString
+import com.turnipstyle.UiUtil.getTimestampOfUTC
 import com.turnipstyle.util.RandomUtils.clickWithDebounce
 import java.io.File
 
@@ -238,13 +240,26 @@ class CoverViewHolder(val view: View) : RecyclerView.ViewHolder(view) {
             .transform(RoundedCorners(16))
             .into(iv)
 
-        view.clickWithDebounce(200) {
-            onItemClickListener.onItemClick(
-                view.rootView,
-                position,
-                asset
-            )
+        if (asset.first.locked == true) {
+            view.findViewById<View>(R.id.locked_container).visibility = View.VISIBLE
+            asset.first.unlocksAt?.let {
+                val timeElapsed = getTimeElapsedInString(getTimestampOfUTC(it))
+                view.findViewById<TextView>(R.id.unlock_hint).text = context.getString(R.string.unlock_in_time, timeElapsed)
+            }
+        } else {
+            view.findViewById<View>(R.id.locked_container).visibility = View.GONE
+            view.clickWithDebounce(200) {
+                //locked
+                onItemClickListener.onItemClick(
+                    view.rootView,
+                    position,
+                    asset
+                )
+            }
         }
+
+
+
     }
 
 }

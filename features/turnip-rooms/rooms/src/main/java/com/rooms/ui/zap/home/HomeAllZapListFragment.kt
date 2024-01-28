@@ -95,8 +95,10 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.network.data.UserInterestObject
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.auth.util.Constants.HAS_SHOWN_ZAP_INTRODUCTION_PAGE
 import gg.turnip.auth.util.Prefs
 import gg.turnip.auth.util.UserUtil
+import gg.turnip.auth.util.UserUtil.checkExactAlarmPermissionGranted
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Cached
@@ -185,14 +187,17 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             }
         }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        subscribeToNewZapsMqtt()
-
+    override fun onStart() {
+        super.onStart()
+        if (Prefs.getBoolean(HAS_SHOWN_ZAP_INTRODUCTION_PAGE)) {
+            subscribeToNewZapsMqtt()
+        }
     }
 
     private fun subscribeToNewZapsMqtt() {
-        allZapListViewMode.subscribeForNewZapsMqtt()
+        if (checkExactAlarmPermissionGranted(requireActivity())) {
+            allZapListViewMode.subscribeForNewZapsMqtt()
+        }
     }
 
     override fun onCreateView(
@@ -435,6 +440,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             adapter!!.setFreshZapList(getZapsList())
         }
         logFeedViewEvent()
+        checkExactAlarmPermissionGranted(requireActivity())
+
         //homeZapSharedViewModel.uploadStatusData.postValue(UploadStatus(WorkInfo.State.RUNNING,50,"","",true))
     }
 
@@ -1911,13 +1918,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     override fun onStop() {
         super.onStop()
+        allZapListViewMode.unSubscribeForNewZapsMqtt()
         allZapListViewMode.trackFeedViewInStateEvent(getFeedType().feedType)
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        Log.d(TAG, "onDestroy: ")
-
-        allZapListViewMode.unSubscribeForNewZapsMqtt()
-    }
 }

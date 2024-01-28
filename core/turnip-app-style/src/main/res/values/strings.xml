@@ -119,5 +119,7 @@ Ullamcorper eget nulla facilisi etiam dignissim diam quis enim. Venenatis a cond
     <string name="this_month">This Month</string>
     <string name="friends">Friends</string>
     <string name="internet_error">Hold up! Waiting for internet ⏳</string>
+    <string name="android_14_exact_alarm">For a more seamless experience on your Android 14 device kindly enable the reminder permission for Turnip.</string>
+    <string name="kindly_enable_permission">Kindly Enable Permission</string>
 
 </resources>

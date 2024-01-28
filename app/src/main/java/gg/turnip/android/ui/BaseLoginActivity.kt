@@ -3,9 +3,7 @@ package gg.turnip.android.ui
 import android.content.Intent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.fragment.app.activityViewModels
 import com.google.gson.Gson
-import gg.turnip.auth.network.data.Institute
 import com.rooms.network.remote.data.MeData
 import com.rooms.network.remote.data.MeResponse
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -15,6 +13,7 @@ import gg.turnip.android.util.AppRemoteConfigHelper
 import gg.turnip.android.util.KEY_TURNIP_INTRO_VIDEO
 import gg.turnip.auth.helper.activity.SignInActivity
 import gg.turnip.auth.helper.activity.SignInActivity.Companion.CREATE_ACCOUNT_IF_NOT_EXIST
+import gg.turnip.auth.network.data.Institute
 import gg.turnip.auth.network.data.MyClubInfo
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
@@ -31,7 +30,6 @@ import gg.turnip.streamer.ui.streamSetup.gameSelect.FeatureFlags
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.OPT_IN_ZAP
 import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.LogoutAgnosticPrefs
 
 open class BaseLoginActivity : AppCompatActivity() {
     val viewModel: HomeViewModel by  viewModels()
@@ -87,7 +85,7 @@ open class BaseLoginActivity : AppCompatActivity() {
         Prefs.putString(Constants.FIREBASE_AUTH, userData.firebaseToken)
         Prefs.putString(Constants.APP_HEADER_TEXT, userData.appHeaderText ?: "")
         Prefs.putString(Constants.APP_ICON_URL, userData.appIconUrl ?: "")
-        Prefs.putString(gg.turnip.auth.util.Constants.USER_PHONE_NUMER, userData.phoneNumber)
+        Prefs.putString(gg.turnip.auth.util.Constants.USER_PHONE_NUMER, userData.phoneNumber ?: "")
 
         storeKYCData(userData)
         saveFeatureFlags(userData.featureFlags)

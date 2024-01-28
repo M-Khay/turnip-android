@@ -3,8 +3,6 @@ package com.rooms.network.remote.data
 import androidx.annotation.Keep
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import androidx.room.TypeConverter
-import gg.turnip.auth.network.data.Institute
 import gg.turnip.auth.network.data.MyClubInfo
 import gg.turnip.streamer.ui.streamSetup.gameSelect.FeatureFlags
 
@@ -38,7 +36,7 @@ data class MeData(
     val kycDetails : KYCInfo?,
     val firebaseToken : String,
     val clubs: List<MyClubInfo>,
-    val phoneNumber:String,
+    val phoneNumber:String?,
     val phoneNumberRequired:Boolean,
     var onboarded:Boolean,
     val name:String,

@@ -2,15 +2,23 @@ package gg.turnip.auth.util
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlarmManager
 import android.content.Context
 import android.os.Build
 import android.telephony.TelephonyManager
 import android.util.Log
 import androidx.annotation.Keep
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentActivity
+import com.turnipstyle.dialog.ExactAlarmPermissionDialogFragment
 import gg.turnip.auth.network.data.UserInterestObject
+import gg.turnip.auth.util.Constants.FEATURE_ZAPS
+import gg.turnip.auth.util.Constants.HAS_SHOWN_ZAP_INTRODUCTION_PAGE
 import gg.turnip.auth.util.Constants.USER_SELECTED_INTEREST_LIST
-import gg.turnip.auth.util.UserUtil.ContactListSharingPreference.*
+import gg.turnip.auth.util.UserUtil.ContactListSharingPreference.MANDATORY
+import gg.turnip.auth.util.UserUtil.ContactListSharingPreference.OPTIONAL
+import gg.turnip.auth.util.UserUtil.ContactListSharingPreference.SYNCED
 import gg.turnip.permission.handler.TurnipPermissionApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 
@@ -153,7 +161,7 @@ object UserUtil {
     fun shouldShowPnPermissionPage(homeActivity: Activity): Boolean {
         return (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && hasShownPNPermissionPage().not()
                 && hasPnPermissionGranted(homeActivity).not() &&
-                UserUtil.hasZapFeatureFlagEnabled()
+                hasZapFeatureFlagEnabled()
                 )
     }
 
@@ -234,6 +242,23 @@ object UserUtil {
 
     fun getUserSelectedInterestList(clubId: String):Set<String>?{
         return Prefs.getStringSet(USER_SELECTED_INTEREST_LIST+clubId, emptySet())
+    }
+
+    fun checkExactAlarmPermissionGranted(context: FragmentActivity): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val alarmManager =
+                ContextCompat.getSystemService(context, AlarmManager::class.java)
+            if (alarmManager?.canScheduleExactAlarms() == false) {
+                if (Prefs.getBoolean(FEATURE_ZAPS).not() ||  Prefs.getBoolean(HAS_SHOWN_ZAP_INTRODUCTION_PAGE)) {
+                    ExactAlarmPermissionDialogFragment().show(
+                        context.supportFragmentManager,
+                        "ExactAlarmPermission"
+                    )
+                }
+                return false
+            }
+        }
+        return true
     }
 
 }

@@ -1,13 +1,11 @@
 package gg.turnip.android.ui.onBoarding
 
-import android.net.Uri
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.activity.viewModels
 import androidx.core.net.toUri
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.SimpleExoPlayer
@@ -18,7 +16,7 @@ import gg.turnip.android.R
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.home.HomeViewModel
 import gg.turnip.android.util.OnboardingUtils
-import kotlinx.android.synthetic.main.fragment_zap_introduction.*
+import kotlinx.android.synthetic.main.fragment_zap_introduction.video_player_view
 
 class ZapIntroductionFragment : Fragment() {
     private var videoPlayer: SimpleExoPlayer? = null

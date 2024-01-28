@@ -288,7 +288,7 @@ class CollegePageFragment : BaseZapFragment() {
                 zapListAdapter = ZapListAdapter(
                     mutableListOf(),
                     list,
-                    ZapFeedType.PROFILE.feedType
+                    ZapFeedType.FEED_PAGE.feedType
                 )
                 rvZaps.adapter = zapListAdapter
                 zapListAdapter?.setOnZapBackClickListener(zapBackClickListener)
@@ -413,8 +413,6 @@ class CollegePageFragment : BaseZapFragment() {
             findNavController().navigate(R.id.allZapBackListFragment, bundleOf("zapId" to data._id))
         }
     }
-
-
 
     private val deleteZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {

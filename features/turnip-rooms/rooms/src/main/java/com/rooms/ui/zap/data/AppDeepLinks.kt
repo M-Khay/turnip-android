@@ -4,7 +4,8 @@ import androidx.annotation.Keep
 
 @Keep
 enum class AppDeepLinks(val basePath : String) {
-    OPEN_ZAP("turnipgg://zaps/"),
+    OPEN_ZAP("turnipgg://zaps/"), // this condition should be modified to be more specific like "turnipgg://zaps/open"
+    // cuz otherwise in our check  in BaseZapFramgment OpenAnyDeepLink this condition is true for zaps that have deeplink for  OPEN_SHARED_ZAP_BOTTOMSHEET and OPEN_CREATE_ZAP
     OPEN_PROFILE("turnipgg://profiles/"),
     OPEN_ROOM("turnipgg://rooms/"),
     OPEN_REQUEST_PAGE("turnipgg://pages/requests"),

@@ -18,11 +18,7 @@ import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import com.example.rooms_ui.R
 import com.example.turnip_media_creator.api.MediaCreatorAPI
-import com.example.turnip_media_creator.data.AICoverZapInfo
-import com.example.turnip_media_creator.data.CustomZapAsset
-import com.example.turnip_media_creator.data.CustomZapAssetsResponse
-import com.example.turnip_media_creator.data.OverlayCategory
-import com.example.turnip_media_creator.data.ZapImageInfo
+import com.example.turnip_media_creator.data.*
 import com.example.turnip_media_creator.view.AssetUtil.getAllOverlaysDownloaded
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity.Companion.AI_COVER_INFO
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity.Companion.META_INFO
@@ -39,7 +35,6 @@ import com.rooms.network.data.zap.reaction.CustomZapReactionsResponse
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.navcontainer.ZapContainerFragment
-import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType.Companion
 import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
 import com.rooms.ui.zap.data.AppDeepLinks
 import com.rooms.ui.zap.home.HomeAllZapListFragmentDirections
@@ -80,20 +75,29 @@ open class BaseZapFragment : BaseNavFragment() {
                 Activity.RESULT_OK -> {
                     val imageMetaInfo = result?.data?.getParcelableExtra(META_INFO) as ZapImageInfo?
 
-                   imageMetaInfo?.let {
-                       homeZapSharedViewModel.startZapUploadJob(selectedZapId,imageMetaInfo)
-                       logZapCreationCompleted(selectedZapId,it.coverId,it.coverType,it.attributes,imageMetaInfo.sourceCtaSubType)
-                       selectedZapId = null
-                       return@registerForActivityResult
-                   }
-                   val imageAIInfo = result?.data?.getSerializableExtra(AI_COVER_INFO) as String?
-                    val imageInfo = Gson().fromJson(imageAIInfo,AICoverZapInfo::class.java)
+                    imageMetaInfo?.let {
+                        homeZapSharedViewModel.startZapUploadJob(selectedZapId, imageMetaInfo)
+                        logZapCreationCompleted(
+                            selectedZapId,
+                            it.coverId,
+                            it.coverType,
+                            it.attributes,
+                            imageMetaInfo.sourceCtaSubType
+                        )
+                        selectedZapId = null
+                        return@registerForActivityResult
+                    }
+                    val imageAIInfo = result?.data?.getSerializableExtra(AI_COVER_INFO) as String?
+                    val imageInfo = Gson().fromJson(imageAIInfo, AICoverZapInfo::class.java)
                     imageInfo?.let {
-                       homeZapSharedViewModel.startAiCoverUpload(imageAIInfo!!, selectedZapId)
-                       CreatingFantasyDialogFragment(it.selectedFacePairs, it.url).show(requireActivity().supportFragmentManager,"CreatingFantasyDialogFragment")
-                   }
-               }
-                Activity.RESULT_CANCELED->{
+                        homeZapSharedViewModel.startAiCoverUpload(imageAIInfo!!, selectedZapId)
+                        CreatingFantasyDialogFragment(it.selectedFacePairs, it.url).show(
+                            requireActivity().supportFragmentManager,
+                            "CreatingFantasyDialogFragment"
+                        )
+                    }
+                }
+                Activity.RESULT_CANCELED -> {
                     selectedZapId = null
                 }
             }
@@ -362,7 +366,6 @@ open class BaseZapFragment : BaseNavFragment() {
         }
 
         override fun openDeeplink(data: ZapDetails, pageType: String) {
-
             if (data.ctaDetails?.deepLink.isNullOrEmpty()) {
                 data.ctaDetails?.link?.let {
                     if (it.contains("turnipgg://profile/")) {
@@ -388,7 +391,7 @@ open class BaseZapFragment : BaseNavFragment() {
                     }
                 }
             } else {
-                        openAnyDeepLink(data.ctaDetails!!.deepLink!!,data,pageType)
+                openAnyDeepLink(data.ctaDetails!!.deepLink!!, data, pageType)
             }
 
 
@@ -416,7 +419,7 @@ open class BaseZapFragment : BaseNavFragment() {
 
     }
 
-    fun openAnyDeepLink(deeplink: String,data: ZapDetails?=null,pageType: String?=null) {
+    fun openAnyDeepLink(deeplink: String, data: ZapDetails? = null, pageType: String? = null) {
         if (deeplink == AppDeepLinks.OPEN_CREATE_ZAP.basePath) {
             launchZapMediaCreator(
                 null,
@@ -446,6 +449,36 @@ open class BaseZapFragment : BaseNavFragment() {
                 null,
                 additionalParams = additionalParam
             )
+        } else if (data?.ctaDetails?.deepLink?.contains(AppDeepLinks.OPEN_SHARED_ZAP_BOTTOMSHEET.basePath) == true) {
+            val shareLinkBottomSheet = ShareLinkBottomSheetData(
+                data.shareHeader,
+                data.shareSubHeader,
+                data.shareText,
+                data.shareUrl,
+                data.baseGradientColor,
+                data.dominantDarkColor,
+                BaseZapDetails.ZapCategory.getZapShareTypeValue(data.category)
+            )
+            val top2ReactionsList = mutableListOf<String?>()
+            data.reactions?.topReactions?.forEachIndexed { index, reactionUrl ->
+                if (index < 2) {
+                    top2ReactionsList.add(reactionUrl.reactionUrl)
+                }
+            }
+            val sharedZapMetaData = SharedZapMetaData(
+                data.userUsername,
+                data.userProfilePic,
+                data.subText,
+                data.zapBackCount,
+                top2ReactionsList
+            )
+            ShareLinkBottomSheet.newInstance(
+                data.fileUrl,
+                shareLinkBottomSheet,
+                sharedZapMetaData,
+                ZapContainerFragment.Companion.ZapFeedType.getZapFeedTypeForString(pageType ?: ""),
+                data._id
+            ).show(childFragmentManager, tag)
         } else if (deeplink.contains(AppDeepLinks.OPEN_ZAP.basePath)) {
             val zapId = deeplink.split("/")
             findNavController().navigate(
@@ -488,37 +521,10 @@ open class BaseZapFragment : BaseNavFragment() {
                 R.id.homeAllZapBackListFragment,
                 bundleOf("zapId" to zapId.last())
             )
-        }else  if (data?.ctaDetails?.deepLink?.contains(AppDeepLinks.OPEN_SHARED_ZAP_BOTTOMSHEET.basePath) == true) {
-            val shareLinkBottomSheet = ShareLinkBottomSheetData(
-                data.shareHeader,
-                data.shareSubHeader,
-                data.shareText,
-                data.shareUrl,
-                data.baseGradientColor,
-                data.dominantDarkColor,
-                BaseZapDetails.ZapCategory.getZapShareTypeValue(data.category)
-            )
-            val top2ReactionsList = mutableListOf<String?>()
-            data.reactions?.topReactions?.forEachIndexed { index, reactionUrl ->
-                if (index < 2) {
-                    top2ReactionsList.add(reactionUrl.reactionUrl)
-                }
-            }
-            val sharedZapMetaData = SharedZapMetaData(
-                data.userUsername,
-                data.userProfilePic,
-                data.subText,
-                data.zapBackCount,
-                top2ReactionsList
-            )
-            ShareLinkBottomSheet.newInstance(
-                data.fileUrl, shareLinkBottomSheet, sharedZapMetaData,
-                ZapContainerFragment.Companion.ZapFeedType.getZapFeedTypeForString(pageType?:""), data._id
-            ).show(childFragmentManager, tag)
         }
 
         when (deeplink) {
-             AppDeepLinks.OPEN_IN_APP.basePath -> {
+            AppDeepLinks.OPEN_IN_APP.basePath -> {
                 fireIntentForDeeplink(AppDeepLinks.OPEN_IN_APP.basePath)
             }
             AppDeepLinks.OPEN_FOLLOWING.basePath, AppDeepLinks.OPEN_FOLLOWERS_LIST.basePath -> {

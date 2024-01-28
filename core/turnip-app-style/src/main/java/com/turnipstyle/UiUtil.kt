@@ -2,6 +2,7 @@ package com.turnipstyle
 
 import android.content.Context
 import android.content.res.Resources
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Rect
@@ -17,6 +18,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.text.HtmlCompat
 import com.example.turnip_app_style.R
 import com.turnipstyle.UiUtil.DateFormats.MILLISECONDS_FORMAT
+import java.io.ByteArrayOutputStream
 import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -360,6 +362,12 @@ object UiUtil {
             return Color.parseColor(colorString)
         }
         return Color.parseColor("#000000")
+    }
+
+    fun bitmapToByte(bitmap: Bitmap): ByteArray? {
+        val stream = ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.JPEG, 100, stream)
+        return stream.toByteArray()
     }
 
 }

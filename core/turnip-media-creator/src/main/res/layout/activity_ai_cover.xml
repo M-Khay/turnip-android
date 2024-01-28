@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <ImageView
+            android:id="@+id/back_button"
+            android:layout_width="@dimen/thirty_two_dp"
+            android:layout_height="@dimen/thirty_two_dp"
+            android:layout_marginStart="@dimen/sixteen_dp"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:background="@drawable/ic_circle_black_20"
+            android:padding="@dimen/four_dp"
+            android:src="@drawable/ic_zap_cross_white"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/title"
+            style="@style/SansHeavy18spTurnipWhite"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/create_your_fantasy"
+            app:layout_constraintBottom_toBottomOf="@id/back_button"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/back_button" />
+
+        <ImageView
+            android:id="@+id/cover_image"
+            android:layout_width="180dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="36dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/back_button"
+            android:adjustViewBounds="true"/>
+
+        <TextView
+            android:id="@+id/desc_text"
+            style="@style/Rubik16spWhiteHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/thirty_two_dp"
+            android:gravity="center"
+            android:text="@string/add_photos_of_you_and_your_friend"
+            app:layout_constraintTop_toBottomOf="@+id/cover_image" />
+
+        <TextView
+            android:id="@+id/tip_text"
+            style="@style/Rubik14spWhiteNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/fourteen_dp"
+            android:background="@drawable/background_rounded_corner_16dp_white_opacity_20"
+            android:drawableStart="@drawable/scan_icon"
+            android:drawablePadding="@dimen/eight_dp"
+            android:gravity="center"
+            android:paddingStart="@dimen/twelve_dp"
+            android:paddingTop="@dimen/four_dp"
+            android:paddingEnd="@dimen/twelve_dp"
+            android:paddingBottom="@dimen/four_dp"
+            android:text="@string/tip_you_can_even_upload_group_photos"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/desc_text" />
+
+        <View
+            android:id="@+id/separator"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/one_dp"
+            android:layout_marginTop="@dimen/twenty_four_dp"
+            android:background="@drawable/separator"
+            app:layout_constraintTop_toBottomOf="@id/tip_text" />
+
+        <HorizontalScrollView
+            android:id="@+id/face_selection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/twenty_four_dp"
+            android:scrollbars="none"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/separator"
+            android:fillViewport="true"
+            android:elevation="@dimen/two_dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:id="@+id/face_selection_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:orientation="horizontal"
+                />
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <ImageView
+            android:id="@+id/background_image"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:elevation="-1dp"
+            android:scaleType="fitXY" />
+
+        <ImageView
+            android:id="@+id/background_image_shadow"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:alpha="0.5"
+            android:elevation="-1dp"
+            android:scaleType="fitXY"
+            android:src="#000000" />
+
+        <TextView
+            android:id="@+id/create_cta"
+            style="@style/ButtonStateWhiteBlack20BG16"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/forty_dp"
+            android:layout_marginTop="@dimen/fifty_six_dp"
+            android:enabled="false"
+            android:gravity="center"
+            android:paddingStart="@dimen/sixteen_dp"
+            android:paddingEnd="@dimen/sixteen_dp"
+            android:text="@string/create_fantasy_now"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/face_selection" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

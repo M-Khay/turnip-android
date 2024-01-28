@@ -1,0 +1,207 @@
+package com.example.turnip_media_creator.view.activity
+
+import android.content.Intent
+import android.graphics.Bitmap
+import android.os.Bundle
+import android.view.View
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.activity.viewModels
+import androidx.core.view.children
+import androidx.databinding.DataBindingUtil
+import androidx.fragment.app.FragmentActivity
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CircleCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
+import com.bumptech.glide.request.RequestOptions.bitmapTransform
+import com.example.turnip_media_creator.R
+import com.example.turnip_media_creator.data.AICoverZapInfo
+import com.example.turnip_media_creator.data.AiProperties
+import com.example.turnip_media_creator.data.FaceItem
+import com.example.turnip_media_creator.data.FaceUploadData
+import com.example.turnip_media_creator.databinding.ActivityAiCoverBinding
+import com.example.turnip_media_creator.network.data.ContactList
+import com.example.turnip_media_creator.view.bitmapToFileLocal
+import com.example.turnip_media_creator.view.bottomsheet.SelectRemoveOptionBottomsheet
+import com.example.turnip_media_creator.view.fragment.AddOrPickFriendFragment
+import com.example.turnip_media_creator.view.fragment.AddPickFriendViewModel
+import com.example.turnip_media_creator.view.fragment.IdentifyUserFragment
+import com.google.gson.Gson
+import com.turnipstyle.UiUtil.dpToPx
+import jp.wasabeef.glide.transformations.BlurTransformation
+import java.io.File
+
+const val BLUR_RADIUS_COVER = 200
+
+class AICoverCreatorActivity : FragmentActivity() {
+
+    lateinit var mBinding : ActivityAiCoverBinding
+    lateinit var properties : AiProperties
+    lateinit var coverId : String
+    lateinit var coverType : String
+    lateinit var coverUrl : String
+    lateinit var coverThumbnail : File
+    val selectedFacePairs : MutableList<Pair<FaceUploadData,String>> = mutableListOf()
+    val selectedUsers : MutableList<ContactList> = mutableListOf()
+    val selectContactsViewModel: AddPickFriendViewModel by viewModels()
+
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        mBinding = DataBindingUtil.setContentView(this,R.layout.activity_ai_cover)
+        setContentView(mBinding.root)
+        properties = intent.extras?.getParcelable("data")!!
+        coverId = intent.extras?.getString("coverId") ?: ""
+        coverType = intent.extras?.getString(MediaCreatorActivity.COVER_TYPE) ?: ""
+        coverUrl = intent.extras?.getString(MediaCreatorActivity.COVER_URL) ?: ""
+        coverThumbnail = intent.extras?.getSerializable(MediaCreatorActivity.COVER_THUMBNAIL_URL) as File
+        setUpView(properties)
+        selectContactsViewModel.getSelectContactList(this)
+    }
+
+    private fun setUpView(properties: AiProperties?) {
+        properties?.let {
+            Glide.with(baseContext).load(coverThumbnail).transform(RoundedCorners(dpToPx(16f,this))).into(mBinding.coverImage)
+            Glide.with(baseContext).load(coverThumbnail).apply(bitmapTransform( BlurTransformation(BLUR_RADIUS_COVER))).into(mBinding.backgroundImage)
+            addViewForCharacterSelection(it.faceList)
+            mBinding.createCta.setOnClickListener {
+                onCreateFantasyClicked()
+            }
+
+            if (properties.faceList.size == 1) {
+                mBinding.descText.text = getString(R.string.desc_single_face)
+            }
+        }
+        mBinding.backButton.setOnClickListener {
+            setResult(RESULT_CANCELED)
+            finish()
+        }
+    }
+
+    private fun onCreateFantasyClicked() {
+        startFantasyCreation()
+    }
+
+    private fun addViewForCharacterSelection(faceList: List<FaceItem>) {
+        faceList.forEach {face ->
+            val view = layoutInflater.inflate( R.layout.item_face_selection,mBinding.faceSelectionContainer, false)
+            if (face.name.isNullOrEmpty()) {
+                view.findViewById<TextView>(R.id.reference_name).visibility = View.GONE
+            } else {
+                view.findViewById<TextView>(R.id.reference_name).text = face.name
+            }
+            Glide.with(this).load(face.faceIconUrl).transform(CircleCrop()).into(view.findViewById(R.id.reference_icon))
+            view.tag = face.name
+            mBinding.faceSelectionContainer.addView(view)
+            view.setOnClickListener {_ ->
+                if (selectedFacePairs.firstOrNull { it.first.index == face.index } == null) {
+                    launchPickFriendFragment(face,null)
+                } else {
+                    showSelectionForRemoveOption(face)
+                }
+            }
+            view.findViewById<ImageView>(R.id.remove_photo).setOnClickListener { v ->
+                showSelectionForRemoveOption(face)
+            }
+        }
+    }
+
+    private fun launchPickFriendFragment(it: FaceItem, phone: String?) {
+        AddOrPickFriendFragment(it,selectedUsers.firstOrNull { it.phoneNumber == phone  }?.also { it.userUploadedImage = null }).show(supportFragmentManager, "AddPickFriend")
+    }
+
+    private fun showSelectionForRemoveOption(item: FaceItem) {
+        SelectRemoveOptionBottomsheet(object : SelectRemoveOptionBottomsheet.OnRemoveOptionClickListener {
+            override fun onRemoveImage() {
+                removeSelection(item)
+                validateRequirements()
+            }
+
+            override fun onSelectNewImage() {
+                val phone = selectedFacePairs.firstOrNull { it.first.index == item.index }?.first?.phoneNumber
+                launchPickFriendFragment(item,phone)
+            }
+
+            override fun onChangeUser() {
+                removeSelection(item)
+                launchPickFriendFragment(item,null)
+            }
+        }).show(supportFragmentManager,"SelectRemoveOptionBottomsheet")
+    }
+
+    fun onPersonSelected(
+        data: ContactList,
+        croppedBmp: MutableList<Bitmap>,
+        item: FaceItem,
+        source: Bitmap
+    ) {
+        if (croppedBmp.size == 1) {
+            onSingleFaceSelected(item, croppedBmp.get(0), data)
+        } else {
+            IdentifyUserFragment(data,croppedBmp,item, source).show(supportFragmentManager,"IdentifyUserFragment")
+        }
+    }
+
+    fun onSingleFaceSelected(
+        item: FaceItem,
+        croppedBmp: Bitmap,
+        data: ContactList
+    ) {
+        removeSelectedItem(item)
+        val file = bitmapToFileLocal(this,croppedBmp,"ai_${data.name}_${System.currentTimeMillis()}")!!
+        selectedFacePairs.add(Pair(FaceUploadData(item.index,"",data.profileId,data.name,data.phoneNumber),file.toURI().path))
+        selectedUsers.add(data)
+        mBinding.faceSelectionContainer.children.forEach {
+            if (it.tag == item.name) {
+                Glide.with(this).load(file).transform(RoundedCorners(32)).into(it.findViewById(R.id.icon_button))
+                it.findViewById<ImageView>(R.id.remove_photo).visibility = View.VISIBLE
+            }
+        }
+        validateRequirements()
+    }
+
+    private fun removeSelectedItem(item: FaceItem) : Int {
+        val index = selectedFacePairs.indexOfFirst { it.first.index == item.index }
+        if (index > -1) {
+            selectedFacePairs.removeAt(index)
+        }
+        return index
+    }
+
+    private fun removeSelection(item: FaceItem): Int {
+        mBinding.faceSelectionContainer.children.forEach {
+            if (it.tag == item.name) {
+                it.findViewById<ImageView>(R.id.icon_button).setImageResource(R.drawable.add_face_placeholder)
+                it.findViewById<ImageView>(R.id.remove_photo).visibility = View.GONE
+            }
+        }
+        return removeSelectedItem(item)
+    }
+
+    fun onPreExistingMediaExist(data: ContactList, item: FaceItem) {
+        selectedUsers.add(data)
+        selectedFacePairs.add(Pair(FaceUploadData(item.index,data.userUploadedImage!!,data.profileId,data.name,data.phoneNumber),""))
+        mBinding.faceSelectionContainer.children.forEach {
+            if (it.tag == item.name) {
+                Glide.with(this).load(data.userUploadedImage).transform(RoundedCorners(32)).into(it.findViewById(R.id.icon_button))
+                it.findViewById<ImageView>(R.id.remove_photo).visibility = View.VISIBLE
+            }
+        }
+        validateRequirements()
+    }
+
+    private fun validateRequirements() {
+        mBinding.createCta.isEnabled = selectedFacePairs.size >= properties.minimumCount
+    }
+
+    fun startFantasyCreation() {
+        setResult(RESULT_OK, Intent().apply {
+            putExtra(
+                MediaCreatorActivity.AI_COVER_INFO,
+                Gson().toJson(AICoverZapInfo(properties,selectedFacePairs,coverId, coverType,coverUrl))
+            )
+        })
+        finish()
+    }
+
+}

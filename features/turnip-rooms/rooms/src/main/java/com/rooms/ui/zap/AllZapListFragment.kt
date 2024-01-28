@@ -330,7 +330,6 @@ open class AllZapListFragment : BaseZapFragment() {
     }
     private val onLinkClickListener = object : OnItemClickListener<LinkStickerSprites> {
         override fun onItemClick(view: View?, position: Int, data: LinkStickerSprites) {
-            Log.d("SPRITEEE", data.options.metadata.toString())
             var url = data.options.metadata.link
             if (!url.startsWith("https://") && !url.startsWith("http://")) {
                 "http://$url".also { url = it };

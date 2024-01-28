@@ -39,6 +39,8 @@ import com.rooms.network.data.zap.invite.MarkInvitedRequest
 import com.rooms.network.data.zap.reaction.CustomZapReactionsResponse
 import com.rooms.network.data.zap.reaction.PostZapReactionRequest
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
+import com.rooms.network.data.zap.tagFeed.TagFeedDetailsResponse
+import com.rooms.network.data.zap.tagFeed.TagFeedResponse
 import com.rooms.network.data.zap.upload.ZapUploadStateResponse
 import com.rooms.network.remote.ApiConstant.FOLLOW_CLUB
 import com.rooms.network.remote.data.*
@@ -50,6 +52,7 @@ import okhttp3.ResponseBody
 import retrofit2.Call
 import retrofit2.Response
 import retrofit2.http.*
+import java.time.ZoneId
 
 
 interface ApiService {
@@ -553,6 +556,17 @@ interface ApiService {
     suspend fun getFollowRequests(
         @Path("clubId") clubId: String,
     ): Response<FollowRequestsResponse>
+    @GET(ApiConstant.GET_TAG_FEED_DETAILS)
+    suspend fun getTagFeedDetails(
+        @Path("tagId") tagId: String,
+    ): Response<TagFeedDetailsResponse>
+
+    @GET(ApiConstant.GET_TAG_FEED)
+    suspend fun getTagFeed(
+        @Path("tagId") tagId: String,
+        @Query("startToken") startToken: String?
+    ): Response<TagFeedResponse>
+
 
     @POST(ApiConstant.POST_FOLLOW_ACTION)
     suspend fun followAction(
@@ -575,5 +589,7 @@ interface ApiService {
     @POST(ApiConstant.INVITE_ALL)
     suspend fun inviteAll(
     ): Response<ResponseBody>
-}
 
+    @POST(ApiConstant.POST_AI_ZAP)
+    suspend fun posAiZap(@Body postAIZapRequest: PostAiZapRequestBody): Response<PostNewZapResponse>
+}

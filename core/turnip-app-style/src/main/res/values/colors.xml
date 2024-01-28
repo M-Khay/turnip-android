@@ -26,6 +26,7 @@
     <color name="turnipBlackBackground">#11151A</color>
     <color name="black">#000000</color>
     <color name="turnipBlackOpacity0">#43000000</color>
+    <color name="turnipWhiteOpacity20">#33ffffff</color>
     <color name="turnipWhiteOpacity70">#b3ffffff</color>
     <color name="colorAccent">#7d72fa</color>
     <color name="turnipGreyLight">#e0e4e9</color>

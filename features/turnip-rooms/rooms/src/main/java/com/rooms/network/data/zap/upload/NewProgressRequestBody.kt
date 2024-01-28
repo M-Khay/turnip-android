@@ -14,7 +14,8 @@ import java.io.IOException
 class NewProgressRequestBody(
     private val mFile: File,
     private val content_type: String,
-    private val mListener: UploadCallbacks
+    private val mListener: UploadCallbacks,
+    private val isFaceUpload : Boolean
 ) : RequestBody() {
 
     interface UploadCallbacks {
@@ -41,7 +42,8 @@ class NewProgressRequestBody(
         try {
             var read: Int
             while (`in`.read(buffer).also { read = it } != -1) {
-                val percentage = FETCH_URL_WEIGHTAGE + (percentageMax * uploaded / fileLength).toInt()
+
+                val percentage : Int= if (isFaceUpload) ((uploaded * 100)/fileLength).toInt() else FETCH_URL_WEIGHTAGE + (percentageMax * uploaded / fileLength).toInt()
                 mListener.onProgressUpdate(percentage)
                 uploaded += read.toLong()
                 sink.write(buffer, 0, read)

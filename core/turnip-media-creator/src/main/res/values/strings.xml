@@ -26,4 +26,19 @@
     <string name="add_multiple_image">Add min %s Images</string>
     <string name="add_multiple_image_desc">Add %s image from gallery to continue</string>
     <string name="choose_a_cover">Choose a Cover</string>
+    <string name="create_your_fantasy">Create your Fantasy</string>
+    <string name="add_photos_of_you_and_your_friend">Add photos of you and your friend</string>
+    <string name="tip_you_can_even_upload_group_photos">Tip: You can even upload group photos</string>
+    <string name="add_pick_a_friend">Add Yours / Pick a Friend</string>
+    <string name="search_in_your_contacts">Search in your contacts</string>
+    <string name="who_is_x">Who is %s?</string>
+    <string name="create_fantasy_now">🪄 Create your Fantasy</string>
+    <string name="fantasy_is_getting_ai_ready">Your fantasy is getting AI ready...</string>
+    <string name="good_things_take_time">Good things take time but great things take even more time 😀. We will notify you when your zap is ready.</string>
+    <string name="got_it">Got it</string>
+    <string name="no_person_found">No person found</string>
+    <string name="no_person_detected_desc">We are unable to identify a person in this image. Try uploading an image with people in it</string>
+    <string name="upload_another">Upload another</string>
+    <string name="desc_single_face">Add a photo of you or your friend</string>
+    <string name="you_name">%s (You)</string>
 </resources>

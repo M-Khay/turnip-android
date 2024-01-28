@@ -9,8 +9,7 @@ import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.About
 import com.rooms.network.data.clubdetail.Banners
-import com.rooms.ui.main.BaseViewHolder
-import kotlinx.android.synthetic.main.leaderboard_list_item_view.view.*
+import com.turnipstyle.adapter.BaseViewHolder
 import kotlinx.android.synthetic.main.sneakpeak_list_item_view.view.*
 
 class SneakPeakAdapter(

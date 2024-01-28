@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout>
+
+    <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/top_left_right_corners_round_color150"
+        android:backgroundTint="@color/white">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sixteen_dp">
+
+            <TextView
+                android:id="@+id/change_user"
+                style="@style/Sans16spTurnipGreyDarkest"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:padding="@dimen/sixteen_dp"
+                android:text="Pick another Friend"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <View
+                android:id="@+id/separator1"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/half_dp"
+                android:background="@color/grey_med"
+                app:layout_constraintTop_toBottomOf="@id/change_user" />
+
+            <TextView
+                android:id="@+id/change_photo"
+                style="@style/Sans16spTurnipGreyDarkest"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:padding="@dimen/sixteen_dp"
+                android:text="Change Image"
+                app:layout_constraintTop_toBottomOf="@id/separator1" />
+
+            <View
+                android:id="@+id/separator2"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/half_dp"
+                android:background="@color/grey_med"
+                app:layout_constraintTop_toBottomOf="@id/change_photo" />
+
+            <TextView
+                android:id="@+id/remove"
+                style="@style/Sans16spTurnipGreyDarkest"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:padding="@dimen/sixteen_dp"
+                android:text="Remove Image"
+                android:textColor="@color/errorTextRed"
+                app:layout_constraintTop_toBottomOf="@id/separator2" />
+
+            <View
+                android:id="@+id/separator3"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/half_dp"
+                android:background="@color/grey_med"
+                app:layout_constraintTop_toBottomOf="@id/remove" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </LinearLayout>
+</layout>

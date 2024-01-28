@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/turnipDarthVaderDark">
+
+        <ImageView
+            android:id="@+id/cover_image"
+            android:layout_width="@dimen/ninety_six_dp"
+            android:layout_height="132dp"
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginTop="56dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <LinearLayout
+            android:id="@+id/face_selection_container"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_gravity="center"
+            app:layout_constraintTop_toBottomOf="@id/cover_image"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="-14dp"/>
+
+        <com.airbnb.lottie.LottieAnimationView
+            android:id="@+id/fantasy_icon"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/two_hundred_sixteen_dp"
+            app:layout_constraintTop_toBottomOf="@id/face_selection_container"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            app:lottie_autoPlay="true"
+            app:lottie_loop="true"
+            android:layout_marginStart="@dimen/sixteen_dp"
+            android:layout_marginEnd="@dimen/sixteen_dp"/>
+
+        <TextView
+            android:id="@+id/desc_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/fantasy_is_getting_ai_ready"
+            app:layout_constraintTop_toBottomOf="@+id/fantasy_icon"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            style="@style/SansHeavy18spTurnipWhite" />
+
+        <TextView
+            android:id="@+id/tip_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/good_things_take_time"
+            app:layout_constraintTop_toBottomOf="@+id/desc_text"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:paddingStart="@dimen/thirty_two_dp"
+            android:paddingEnd="@dimen/thirty_two_dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            style="@style/Rubik14spWhiteNormal" />
+
+
+
+        <ImageView
+            android:id="@+id/background_image"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:elevation="-1dp"
+            android:scaleType="fitXY"/>
+
+        <ImageView
+            android:id="@+id/background_image_shadow"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:elevation="-1dp"
+            android:scaleType="fitXY"
+            android:src="#000000"
+            android:alpha="0.5"/>
+
+        <TextView
+            android:id="@+id/done_cta"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/forty_dp"
+            android:text="@string/got_it"
+            style="@style/ButtonStateWhiteGreyTextDarkestBGBG16"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tip_text"
+            android:layout_marginTop="@dimen/fifty_six_dp"
+            android:gravity="center"
+            android:paddingStart="@dimen/sixty_four_dp"
+            android:paddingEnd="@dimen/sixty_four_dp"/>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

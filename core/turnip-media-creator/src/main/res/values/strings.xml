@@ -41,5 +41,5 @@
     <string name="upload_another">Upload another</string>
     <string name="desc_single_face">Add a photo of you or your friend</string>
     <string name="you_name">%s (You)</string>
-    <string name="unlock_in_time">Unlocks in %s</string>
+    <string name="dropping_soon">Dropping soon...</string>
 </resources>

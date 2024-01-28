@@ -3,8 +3,10 @@ package com.example.turnip_media_creator.api
 import android.app.Activity
 import android.content.Intent
 import androidx.activity.result.ActivityResultLauncher
+import androidx.fragment.app.FragmentActivity
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.OverlayCategory
+import java.io.File
 
 interface MediaCreatorAPI {
 
@@ -22,5 +24,11 @@ interface MediaCreatorAPI {
         overlayCategories: List<OverlayCategory>?,
         defaultTab: String,
         additionalParams: String?
+    )
+
+    fun launchAICoverCreator(
+        intentLauncher: ActivityResultLauncher<Intent>,
+        requireActivity: FragmentActivity,
+        asset: Pair<CustomZapAsset, File>
     )
 }

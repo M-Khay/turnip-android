@@ -24,8 +24,9 @@ import com.example.turnip_media_creator.view.OnItemClickListener
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayout.OnTabSelectedListener
-import com.turnipstyle.UiUtil.getTimeElapsedInString
+import com.turnipstyle.UiUtil.dpToPx
 import com.turnipstyle.UiUtil.getTimestampOfUTC
+import com.turnipstyle.UiUtil.getUnlocksInText
 import com.turnipstyle.util.RandomUtils.clickWithDebounce
 import java.io.File
 
@@ -237,19 +238,20 @@ class CoverViewHolder(val view: View) : RecyclerView.ViewHolder(view) {
         val iv = view.findViewById<ImageView>(R.id.asset_image)
         Glide.with(context)
             .load(asset.first.thumbnailUrl ?: asset.second)
-            .transform(RoundedCorners(16))
+            .transform(RoundedCorners(dpToPx(16f,context)))
             .into(iv)
 
         if (asset.first.locked == true) {
             view.findViewById<View>(R.id.locked_container).visibility = View.VISIBLE
             asset.first.unlocksAt?.let {
-                val timeElapsed = getTimeElapsedInString(getTimestampOfUTC(it))
-                view.findViewById<TextView>(R.id.unlock_hint).text = context.getString(R.string.unlock_in_time, timeElapsed)
+                view.findViewById<TextView>(R.id.unlock_hint).text = getUnlocksInText(getTimestampOfUTC(it), context)
             }
         } else {
             view.findViewById<View>(R.id.locked_container).visibility = View.GONE
-            view.clickWithDebounce(200) {
-                //locked
+        }
+
+        view.clickWithDebounce(200) {
+            if (asset.first.locked != true) {
                 onItemClickListener.onItemClick(
                     view.rootView,
                     position,
@@ -257,7 +259,6 @@ class CoverViewHolder(val view: View) : RecyclerView.ViewHolder(view) {
                 )
             }
         }
-
 
 
     }

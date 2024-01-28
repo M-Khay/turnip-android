@@ -25,19 +25,8 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:scaleType="fitXY"
-            android:src="@drawable/shine"
+            android:src="@drawable/locked_overlay"
             app:layout_constraintDimensionRatio="H,3:4"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <ImageView
-            android:id="@+id/ivLocked"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/ic_circle_black_20"
-            android:src="@drawable/white_lock"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
@@ -45,7 +34,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             style="@style/Rubik14spWhiteNormal"
-            android:text="Unlocks in 21:59h"
+            android:text="@string/dropping_soon"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"

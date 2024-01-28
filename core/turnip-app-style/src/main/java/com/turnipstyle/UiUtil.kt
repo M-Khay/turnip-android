@@ -328,6 +328,27 @@ object UiUtil {
         }
     }
 
+    fun getUnlocksInText(timeStampMillis: Long, context : Context): String {
+        return when (val minutesPassed: Long =
+            (System.currentTimeMillis() - timeStampMillis) / 60000) {
+            in  0 .. 0 -> {
+                "Dropping soon..."
+            }
+            in 1..59 -> {
+                "Drops in an hour"
+            }
+            in 60..1439 -> {
+                "Drops in X ${minutesPassed / 60}hrs"
+            }
+            in 1440..2880 -> {
+                "Drops tomorrow"
+            }
+            else -> {
+                "Drops in ${minutesPassed / 1440} days"
+            }
+        }
+    }
+
 
     fun getStringAsHTML(text: String?): String? {
         try {

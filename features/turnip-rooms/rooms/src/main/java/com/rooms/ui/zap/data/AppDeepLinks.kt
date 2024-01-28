@@ -19,4 +19,5 @@ enum class AppDeepLinks(val basePath : String) {
     OPEN_FOLLOWERS_LIST("turnipgg://profiles/followers"),
     OPEN_INVITE_PAGE("turnipgg://pages/invite"),
     OPEN_TAG_FEED("turnipgg://pages/feed"),
+    OPEN_AI_ZAP("turnipgg://zaps/aicovers"),
 }

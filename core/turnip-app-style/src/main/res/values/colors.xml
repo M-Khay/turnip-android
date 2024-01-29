@@ -58,6 +58,7 @@
     <color name="colorTextTitle">#8b98a4</color>
     <color name="colorText">#FFFFFF</color>
     <color name="colorWhite">#FFFFFF</color>
+    <color name="colorWhite20">#33FFFFFF</color>
     <color name="colorSelected">#7d72fa</color>
     <color name="colorTitleText">#EDF1F8</color>
     <color name="colorTabLayoutText">#454957</color>
@@ -79,6 +80,10 @@
     <color name="colorTransparentPrimaryTextBackground">#b328333f</color>
     <color name="colorTimerRedBackground">#e03e3e</color>
     <color name="colorLightRed">#eb5757</color>
+    <color name="colorRedSelected">#F95950</color>
+    <color name="colorPurpleSelected">#948BF7</color>
+    <color name="colorRedBg">#FBB6B2</color>
+    <color name="colorPurpleBg">#B5AFFF</color>
     <color name="colorTurnipTextRed">#e75656</color>
     <color name="colorTurnipGreen">#27ae60</color>
     <color name="colorTimerText">#FBE4E4</color>
@@ -89,6 +94,7 @@
     <color name="turnipBrightGreen">#57c864</color>
     <color name="turnipBlue">#588aea</color>
     <color name="turnipSkyBlue">#2dafe5</color>
+    <color name="turnipBlueBackground">#8DD3FB</color>
     <color name="green_internal_notification_background">#cafbd4</color>
     <color name="red_internal_notification_background">#ffd6d3</color>
 

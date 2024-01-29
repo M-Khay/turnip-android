@@ -16,7 +16,7 @@ import gg.turnip.android.databinding.FragmentAddBirthdayBinding
 import gg.turnip.android.ui.onBoarding.UserOnboardingViewModel
 import gg.turnip.android.util.DateTimeUtil
 import gg.turnip.android.util.OnboardingUtils
-import java.util.*
+import java.util.Calendar
 
 
 class AddBirthdayFragment : Fragment() {
@@ -81,7 +81,7 @@ class AddBirthdayFragment : Fragment() {
         binding.continueButton.setOnClickListener {
             OnboardingUtils.saveUserAddedBirthdayInfo(userOnboardingViewModel.getBirthdateInEpochFormat())
             if (findNavController().currentDestination?.id == R.id.addBirthdayFragment)
-                findNavController().navigate(R.id.action_addBirthdayFragment_to_addGraduationInfoFragment)
+                findNavController().navigate(R.id.action_addBirthdayFragment_to_genderSelection)
         }
 
         binding.loginFlow.setOnClickListener {

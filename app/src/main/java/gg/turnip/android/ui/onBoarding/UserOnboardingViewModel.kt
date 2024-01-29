@@ -10,17 +10,30 @@ import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.clubsettings.UpdateClubRequestBody
 import com.rooms.util.Constants
+import gg.turnip.android.network.ApiClient
+import gg.turnip.android.network.data.onboarding.CheckUserHandleResponse
+import gg.turnip.android.network.data.onboarding.GenerateOtpResponse
+import gg.turnip.android.network.data.onboarding.InstitutionListResponse
+import gg.turnip.android.network.data.onboarding.OnboardUserRequest
+import gg.turnip.android.network.data.onboarding.OnboardUserResponse
+import gg.turnip.android.network.data.onboarding.OtpRequest
+import gg.turnip.android.network.data.onboarding.ResendOtpResponse
+import gg.turnip.android.network.data.onboarding.VerifyOtpRequest
+import gg.turnip.android.network.data.onboarding.VerifyOtpResponse
+import gg.turnip.android.util.ApiConstant
 import gg.turnip.auth.network.data.GraduationStatus
 import gg.turnip.auth.network.data.Institute
-import gg.turnip.android.network.ApiClient
-import gg.turnip.android.network.data.onboarding.*
-import gg.turnip.android.util.ApiConstant
 import gg.turnip.auth.util.Prefs
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
-import gg.turnip.streamer.network.remote.*
+import gg.turnip.streamer.network.remote.Failed
+import gg.turnip.streamer.network.remote.ResponseHandler
+import gg.turnip.streamer.network.remote.StatefulResponseHandler
+import gg.turnip.streamer.network.remote.StatefulResponseHandlerWithLiveEvent
+import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.CoroutineScope
@@ -30,7 +43,9 @@ import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 import java.io.File
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 import kotlin.coroutines.CoroutineContext
 
 class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
@@ -97,6 +112,8 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     private var _birthdate: Long = getAverageUserDate().time
     val birthdate: Long get() = _birthdate
 
+    var genderSelected : String = ""
+
     private val _instituteListResponse: MutableLiveData<StatefulResult<LiveEvent<InstitutionListResponse>>> =
         MutableLiveData()
     val instituteListResponse: LiveData<StatefulResult<LiveEvent<InstitutionListResponse>>>  get() = _instituteListResponse
@@ -138,7 +155,8 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
             graduationStatus?.value,
             selectedInstitute,
             birthdate,
-            Prefs.getString(Constants.REFERRER_USER)
+            Prefs.getString(Constants.REFERRER_USER),
+            genderSelected
         )
         scope.launch(ApiConstant.context) {
             StatefulResponseHandler(_onboardUserResponse) {

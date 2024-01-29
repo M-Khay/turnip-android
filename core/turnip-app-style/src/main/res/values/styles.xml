@@ -1600,6 +1600,10 @@
         <item name="android:fontFamily">@font/sans_heavy</item>
     </style>
 
+    <style name="SansHeavy32spTurnipBlack" parent="SansHeavy28spTurnipBlack">
+        <item name="android:textSize">@dimen/thirty_two_sp</item>
+    </style>
+
     <style name="SansHeavy28spTurnipWhite" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipWhite</item>
         <item name="android:layout_height">wrap_content</item>

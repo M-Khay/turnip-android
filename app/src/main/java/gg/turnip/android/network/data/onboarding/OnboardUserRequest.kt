@@ -11,5 +11,6 @@ data class OnboardUserRequest(
     val graduationStatus:String?,
     val institute: Institute?,
     val birthDate:Long,
-    val referrer : String?
+    val referrer : String?,
+    val gender : String?
 )

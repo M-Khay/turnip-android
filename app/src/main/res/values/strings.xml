@@ -96,5 +96,9 @@
     <string name="welcome_back_text">Welcome Back!</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
-
+    <string name="welcome_to_turnip">Welcome to Turnip!</string>
+    <string name="you_identify_as">You identify as...</string>
+    <string name="male">Male</string>
+    <string name="female">Female</string>
+    <string name="non_binary">Non - Binary</string>
 </resources>

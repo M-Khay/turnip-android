@@ -12,7 +12,8 @@ import androidx.navigation.fragment.findNavController
 import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentGenderSelectionBinding
 
-class GenderSelection : Fragment() {
+
+class GenderSelectionFragment : Fragment() {
 
     private lateinit var mBinding : FragmentGenderSelectionBinding
     private var selectedOption = ""
@@ -71,27 +72,52 @@ class GenderSelection : Fragment() {
         findNavController().navigate(R.id.action_genderSelection_to_addGraduationInfoFragment)
     }
 
+
+
+
     private fun onGenderOptionClicked(male: Boolean, female: Boolean, nonBinary: Boolean) {
+        val typefaceRubikMedium = ResourcesCompat.getFont(requireContext(),R.font.rubik_medium)
+        val typefaceRubikRegular = ResourcesCompat.getFont(requireContext(),R.font.rubik_regular)
+        val colourWhite = ResourcesCompat.getColor(resources,R.color.colorWhite,null)
+        val colourBlack = ResourcesCompat.getColor(resources,R.color.turnipMainBlack,null)
+
         if (male) {
-            mBinding.maleOption.background = ResourcesCompat.getDrawable(resources,R.drawable.option_button_selected,null)
-            mBinding.parentContainer.setBackgroundColor(ResourcesCompat.getColor(resources,R.color.turnipBlueBackground,null))
+            mBinding.maleOption.isSelected = true
+            mBinding.textMale.typeface = typefaceRubikMedium
+            mBinding.textMale.setTextColor(colourWhite)
+            mBinding.textMale.compoundDrawables[0]?.setTint(colourWhite)
+            mBinding.parentContainer.setBackgroundColor(ResourcesCompat.getColor(resources, R.color.turnipBlueBackground,null))
         } else {
-            mBinding.maleOption.background = ResourcesCompat.getDrawable(resources,R.drawable.border_rounded_corder_2dp_12_grey_black,null)
+            mBinding.textMale.typeface = typefaceRubikRegular
+            mBinding.maleOption.isSelected = false
+            mBinding.textMale.setTextColor(colourBlack)
+            mBinding.textMale.compoundDrawables[0]?.setTint(colourBlack)
         }
         if (female) {
-            mBinding.femaleOption.background = ResourcesCompat.getDrawable(resources,R.drawable.option_button_selected,null)
-                ?.apply { setTint(ResourcesCompat.getColor(resources,R.color.colorRedSelected,null)) }
+            mBinding.femaleOption.isSelected = true
+            mBinding.femaleText.typeface = typefaceRubikMedium
             mBinding.parentContainer.setBackgroundColor(ResourcesCompat.getColor(resources,R.color.colorRedBg,null))
+            mBinding.femaleText.setTextColor(colourWhite)
+            mBinding.femaleText.compoundDrawables[0]?.setTint(colourWhite)
         } else {
-            mBinding.femaleOption.background = ResourcesCompat.getDrawable(resources,R.drawable.border_rounded_corder_2dp_12_grey_black,null)
+            mBinding.femaleText.typeface = typefaceRubikRegular
+            mBinding.femaleOption.isSelected = false
+            mBinding.femaleText.setTextColor(colourBlack)
+            mBinding.femaleText.compoundDrawables[0]?.setTint(colourBlack)
         }
         if (nonBinary) {
-            mBinding.nonBinaryOption.background = ResourcesCompat.getDrawable(resources,R.drawable.option_button_selected,null)
-                ?.apply { setTint(ResourcesCompat.getColor(resources,R.color.colorPurpleSelected,null)) }
+            mBinding.nonBinaryOption.isSelected = true
+            mBinding.nonBinaryText.typeface = typefaceRubikMedium
             mBinding.parentContainer.setBackgroundColor(ResourcesCompat.getColor(resources,R.color.colorPurpleBg,null))
+            mBinding.nonBinaryText.setTextColor(ResourcesCompat.getColor(resources,R.color.colorWhite,null))
+            mBinding.nonBinaryText.compoundDrawables[0]?.setTint(colourWhite)
         } else {
-            mBinding.nonBinaryOption.background = ResourcesCompat.getDrawable(resources,R.drawable.border_rounded_corder_2dp_12_grey_black,null)
+            mBinding.nonBinaryText.typeface = typefaceRubikRegular
+            mBinding.nonBinaryOption.isSelected = false
+            mBinding.nonBinaryText.setTextColor(ResourcesCompat.getColor(resources,R.color.turnipMainBlack,null))
+            mBinding.nonBinaryText.compoundDrawables[0]?.setTint(colourBlack)
         }
+
         if (male || female || nonBinary) {
             mBinding.continueButton.isEnabled = true
         } else {

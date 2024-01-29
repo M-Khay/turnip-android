@@ -85,7 +85,7 @@
     </fragment>
     <fragment
         android:id="@+id/genderSelection"
-        android:name="gg.turnip.android.ui.onBoarding.GenderSelection"
+        android:name="gg.turnip.android.ui.onBoarding.GenderSelectionFragment"
         android:label="GenderSelection"
         tools:layout="@layout/fragment_gender_selection" >
 

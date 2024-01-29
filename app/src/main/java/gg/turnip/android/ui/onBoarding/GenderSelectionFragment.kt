@@ -83,6 +83,8 @@ class GenderSelectionFragment : Fragment() {
         val typefaceRubikRegular = ResourcesCompat.getFont(requireContext(),R.font.rubik_regular)
         val colourWhite = ResourcesCompat.getColor(resources,R.color.colorWhite,null)
         val colourBlack = ResourcesCompat.getColor(resources,R.color.turnipMainBlack,null)
+        val colourTransparent = ResourcesCompat.getColor(resources,R.color.transparent,null)
+        val drawable = ResourcesCompat.getDrawable(resources,R.drawable.background__rounded_corners_white_fill_8dp,null)!!
 
         if (male) {
             mBinding.maleOption.isSelected = true
@@ -90,11 +92,14 @@ class GenderSelectionFragment : Fragment() {
             mBinding.textMale.setTextColor(colourWhite)
             mBinding.textMale.compoundDrawables[0]?.setTint(colourWhite)
             mBinding.parentContainer.setBackgroundColor(ResourcesCompat.getColor(resources, R.color.turnipBlueBackground,null))
+            drawable.setTint(ResourcesCompat.getColor(resources,R.color.colorBlueSelected,null))
+            mBinding.textMale.background = drawable
         } else {
             mBinding.textMale.typeface = typefaceRubikRegular
             mBinding.maleOption.isSelected = false
             mBinding.textMale.setTextColor(colourBlack)
             mBinding.textMale.compoundDrawables[0]?.setTint(colourBlack)
+            mBinding.textMale.background = null
         }
         if (female) {
             mBinding.femaleOption.isSelected = true
@@ -102,11 +107,14 @@ class GenderSelectionFragment : Fragment() {
             mBinding.parentContainer.setBackgroundColor(ResourcesCompat.getColor(resources,R.color.colorRedBg,null))
             mBinding.femaleText.setTextColor(colourWhite)
             mBinding.femaleText.compoundDrawables[0]?.setTint(colourWhite)
+            drawable.setTint(ResourcesCompat.getColor(resources,R.color.colorRedSelected,null))
+            mBinding.femaleText.background = drawable
         } else {
             mBinding.femaleText.typeface = typefaceRubikRegular
             mBinding.femaleOption.isSelected = false
             mBinding.femaleText.setTextColor(colourBlack)
             mBinding.femaleText.compoundDrawables[0]?.setTint(colourBlack)
+            mBinding.femaleText.background = null
         }
         if (nonBinary) {
             mBinding.nonBinaryOption.isSelected = true
@@ -114,11 +122,14 @@ class GenderSelectionFragment : Fragment() {
             mBinding.parentContainer.setBackgroundColor(ResourcesCompat.getColor(resources,R.color.colorPurpleBg,null))
             mBinding.nonBinaryText.setTextColor(ResourcesCompat.getColor(resources,R.color.colorWhite,null))
             mBinding.nonBinaryText.compoundDrawables[0]?.setTint(colourWhite)
+            drawable.setTint(ResourcesCompat.getColor(resources,R.color.colorPurpleSelected,null))
+            mBinding.nonBinaryText.background = drawable
         } else {
             mBinding.nonBinaryText.typeface = typefaceRubikRegular
             mBinding.nonBinaryOption.isSelected = false
             mBinding.nonBinaryText.setTextColor(ResourcesCompat.getColor(resources,R.color.turnipMainBlack,null))
             mBinding.nonBinaryText.compoundDrawables[0]?.setTint(colourBlack)
+            mBinding.nonBinaryText.background = null
         }
 
         if (male || female || nonBinary) {

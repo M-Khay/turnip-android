@@ -51,7 +51,11 @@
             android:background="@drawable/selector_button_shadow"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/text2">
+            app:layout_constraintTop_toBottomOf="@id/text2"
+            android:paddingTop="@dimen/two_dp"
+            android:paddingStart="@dimen/two_dp"
+            android:paddingBottom="@dimen/three_dp"
+            android:paddingEnd="@dimen/three_dp">
 
             <TextView
                 android:id="@+id/text_male"
@@ -62,7 +66,7 @@
                 android:drawablePadding="@dimen/eight_dp"
                 android:gravity="center_vertical"
                 android:paddingStart="@dimen/thirty_two_dp"
-                android:text="@string/male" />
+                android:text="@string/male"/>
         </LinearLayout>
 
         <LinearLayout
@@ -75,7 +79,11 @@
             android:background="@drawable/selector_button_shadow"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/male_option">
+            app:layout_constraintTop_toBottomOf="@id/male_option"
+            android:paddingTop="@dimen/two_dp"
+            android:paddingStart="@dimen/two_dp"
+            android:paddingBottom="@dimen/three_dp"
+            android:paddingEnd="@dimen/three_dp">
 
             <TextView
                 android:id="@+id/female_text"
@@ -100,7 +108,11 @@
             android:background="@drawable/selector_button_shadow"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/female_option">
+            app:layout_constraintTop_toBottomOf="@id/female_option"
+            android:paddingTop="@dimen/two_dp"
+            android:paddingStart="@dimen/two_dp"
+            android:paddingBottom="@dimen/three_dp"
+            android:paddingEnd="@dimen/three_dp">
 
             <TextView
                 android:id="@+id/non_binary_text"

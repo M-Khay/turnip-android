@@ -82,6 +82,7 @@
     <color name="colorLightRed">#eb5757</color>
     <color name="colorRedSelected">#F95950</color>
     <color name="colorPurpleSelected">#948BF7</color>
+    <color name="colorBlueSelected">#58B5EA</color>
     <color name="colorRedBg">#FBB6B2</color>
     <color name="colorPurpleBg">#B5AFFF</color>
     <color name="colorTurnipTextRed">#e75656</color>

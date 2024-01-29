@@ -65,14 +65,17 @@ class GenderSelectionFragment : Fragment() {
         mBinding.continueButton.setOnClickListener {
             onFinalOptionSelected(selectedOption)
         }
+        mBinding.backButton.setOnClickListener {
+            findNavController().popBackStack()
+        }
+
+        onGenderOptionClicked(userOnboardingViewModel.genderSelected == "male",userOnboardingViewModel.genderSelected == "female",userOnboardingViewModel.genderSelected == "non-binary")
     }
 
     private fun onFinalOptionSelected(selectedOption: String) {
         userOnboardingViewModel.genderSelected = selectedOption
-        findNavController().navigate(R.id.action_genderSelection_to_addGraduationInfoFragment)
+        findNavController().navigate(R.id.action_genderSelection_to_addProfilePictureFragment)
     }
-
-
 
 
     private fun onGenderOptionClicked(male: Boolean, female: Boolean, nonBinary: Boolean) {

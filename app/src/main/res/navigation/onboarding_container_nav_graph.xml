@@ -56,8 +56,8 @@
             android:id="@+id/action_enterUserNameFragment_to_phoneNumberSignupFragment"
             app:destination="@id/phoneNumberSignupFragment" />
         <action
-            android:id="@+id/action_enterUserNameFragment_to_addProfilePictureFragment"
-            app:destination="@id/addProfilePictureFragment" />
+            android:id="@+id/action_enterUserNameFragment_to_genderSelection"
+            app:destination="@id/genderSelection" />
     </fragment>
     <fragment
         android:id="@+id/addProfilePictureFragment"
@@ -78,20 +78,18 @@
         android:name="gg.turnip.android.ui.onBoarding.followrecommendation.AddBirthdayFragment"
         android:label="fragment_add_birthday"
         tools:layout="@layout/fragment_add_birthday" >
-
         <action
-            android:id="@+id/action_addBirthdayFragment_to_genderSelection"
-            app:destination="@id/genderSelection" />
+            android:id="@+id/action_addBirthdayFragment_to_addGraduationInfoFragment"
+            app:destination="@id/addGraduationInfoFragment" />
     </fragment>
     <fragment
         android:id="@+id/genderSelection"
         android:name="gg.turnip.android.ui.onBoarding.GenderSelectionFragment"
         android:label="GenderSelection"
         tools:layout="@layout/fragment_gender_selection" >
-
         <action
-            android:id="@+id/action_genderSelection_to_addGraduationInfoFragment"
-            app:destination="@id/addGraduationInfoFragment" />
+            android:id="@+id/action_genderSelection_to_addProfilePictureFragment"
+            app:destination="@id/addProfilePictureFragment" />
     </fragment>
 
 </navigation>

@@ -16,8 +16,12 @@ import androidx.navigation.fragment.findNavController
 import com.turnipstyle.util.TextUtil
 import gg.turnip.android.R
 import gg.turnip.android.util.OnboardingUtils
-import kotlinx.android.synthetic.main.fragment_enter_user_name.*
-import kotlinx.android.synthetic.main.fragment_enter_user_name.view.*
+import kotlinx.android.synthetic.main.fragment_enter_user_name.back_button
+import kotlinx.android.synthetic.main.fragment_enter_user_name.continue_button
+import kotlinx.android.synthetic.main.fragment_enter_user_name.enter_username_et
+import kotlinx.android.synthetic.main.fragment_enter_user_name.enter_username_tv
+import kotlinx.android.synthetic.main.fragment_enter_user_name.login_flow
+import kotlinx.android.synthetic.main.fragment_enter_user_name.view.login_flow
 import java.lang.Float.min
 
 class EnterUserNameFragment : Fragment() {
@@ -46,7 +50,7 @@ class EnterUserNameFragment : Fragment() {
             if (it.isNotEmpty()) {
                 enter_username_et.setText(it)
                 userOnboardingViewModel.setEnteredProfileName(it)
-                findNavController().navigate(R.id.action_enterUserNameFragment_to_addProfilePictureFragment)
+                findNavController().navigate(R.id.action_enterUserNameFragment_to_genderSelection)
             }
         }
         OnboardingUtils.getUserOnboardedName()?.let {
@@ -91,7 +95,7 @@ class EnterUserNameFragment : Fragment() {
         }
         continue_button.setOnClickListener {
                 OnboardingUtils.saveUserOnboardedName(enter_username_et.text.toString())
-                findNavController().navigate(R.id.action_enterUserNameFragment_to_addProfilePictureFragment)
+                findNavController().navigate(R.id.action_enterUserNameFragment_to_genderSelection)
         }
 //
         enter_username_et.addTextChangedListener(textWatcher)

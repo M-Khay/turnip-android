@@ -81,7 +81,7 @@ class AddBirthdayFragment : Fragment() {
         binding.continueButton.setOnClickListener {
             OnboardingUtils.saveUserAddedBirthdayInfo(userOnboardingViewModel.getBirthdateInEpochFormat())
             if (findNavController().currentDestination?.id == R.id.addBirthdayFragment)
-                findNavController().navigate(R.id.action_addBirthdayFragment_to_genderSelection)
+                findNavController().navigate(R.id.action_addBirthdayFragment_to_addGraduationInfoFragment)
         }
 
         binding.loginFlow.setOnClickListener {

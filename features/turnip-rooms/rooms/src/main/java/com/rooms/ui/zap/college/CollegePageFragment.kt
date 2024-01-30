@@ -1,16 +1,11 @@
 package com.rooms.ui.zap.college
 
-import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.renderscript.Allocation
-import android.renderscript.Element
-import android.renderscript.RenderScript
-import android.renderscript.ScriptIntrinsicBlur
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -33,11 +28,14 @@ import com.google.android.material.appbar.AppBarLayout
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.invite.ShareLinkBottomSheetData
+import com.rooms.network.data.zap.invite.SharedZapMetaData
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.network.data.zap.tagFeed.TagFeedDetailsResponse
 import com.rooms.network.data.zap.tagFeed.TagFeedDetailsResponseBody
 import com.rooms.network.data.zap.tagFeed.TagFeedResponse
 import com.rooms.ui.navcontainer.ZapContainerFragment
+import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.zap.AllZapListFragmentViewModel
 import com.rooms.ui.zap.AppBarStateChangeListener
 import com.rooms.ui.zap.BaseZapFragment
@@ -46,7 +44,9 @@ import com.rooms.ui.zap.adapter.*
 import com.rooms.ui.zap.home.ZapStateData
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
+import com.rooms.ui.zap.share.ShareLinkBottomSheet
 import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
+import com.rooms.util.ImageUtil
 import com.rooms.util.RoomRemoteConfigHelper
 import com.rooms.util.ZAP_SEEN_THRESHOLD
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -228,7 +228,7 @@ class CollegePageFragment : BaseZapFragment() {
         binding?.membersText?.text = data.memberText
         if (data.imageUrl.isNullOrEmpty()) {
             val resource =   resources.getDrawable(R.drawable.ic_default_college_icon).toBitmap()
-            val blurBitmap = BlurBuilder.blur(requireContext(), resource)
+            val blurBitmap = ImageUtil.blur(requireContext(), resource)
             Glide.with(requireContext()).load(blurBitmap)
                 .into(binding!!.toolbarBackground)
         } else {
@@ -248,7 +248,7 @@ class CollegePageFragment : BaseZapFragment() {
                         resource: Bitmap,
                         transition: Transition<in Bitmap>?
                     ) {
-                        val blurBitmap = BlurBuilder.blur(requireContext(), resource)
+                        val blurBitmap = ImageUtil.blur(requireContext(), resource)
                         Glide.with(requireContext()).load(blurBitmap)
                             .into(binding!!.toolbarBackground)
                     }
@@ -277,25 +277,6 @@ class CollegePageFragment : BaseZapFragment() {
 
     }
 
-    object BlurBuilder {
-        private const val BITMAP_SCALE = .1f
-        private const val BLUR_RADIUS = 25.0f
-        fun blur(context: Context?, image: Bitmap): Bitmap {
-            val mWidth = Math.round(image.width * BITMAP_SCALE)
-            val mHeight = Math.round(image.height * BITMAP_SCALE)
-            val givenBitmap = Bitmap.createScaledBitmap(image, mWidth, mHeight, false)
-            val takenBitmap = Bitmap.createBitmap(givenBitmap)
-            val rs: RenderScript = RenderScript.create(context)
-            val theIntrinsic: ScriptIntrinsicBlur = ScriptIntrinsicBlur.create(rs, Element.U8_4(rs))
-            val tmpIn: Allocation = Allocation.createFromBitmap(rs, givenBitmap)
-            val tmpOut: Allocation = Allocation.createFromBitmap(rs, takenBitmap)
-            theIntrinsic.setRadius(BLUR_RADIUS)
-            theIntrinsic.setInput(tmpIn)
-            theIntrinsic.forEach(tmpOut)
-            tmpOut.copyTo(takenBitmap)
-            return takenBitmap
-        }
-    }
 
     private fun setUpAdapter() {
         lifecycleScope.launch {
@@ -307,13 +288,14 @@ class CollegePageFragment : BaseZapFragment() {
                 zapListAdapter = ZapListAdapter(
                     mutableListOf(),
                     list,
-                    ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType
+                    ZapFeedType.FEED_PAGE.feedType
                 )
                 rvZaps.adapter = zapListAdapter
                 zapListAdapter?.setOnZapBackClickListener(zapBackClickListener)
                 zapListAdapter?.setViewOriginalZapListener(viewOriginalZapClickListener)
                 zapListAdapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
-                zapListAdapter?.setOnZapOptionsClickListener(viewZapOptionsClickListener)
+                zapListAdapter?.setShareZapOptionClickListener(shareZapOptionsClickListener)
+                zapListAdapter?.setDeleteZapOptionClickListener(deleteZapOptionsClickListener)
                 zapListAdapter?.setOnZapReactionClickListener(zapReactionClickListener)
                 zapListAdapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
                 zapListAdapter?.setOnTagClickListener(onTagClickListener)
@@ -432,9 +414,28 @@ class CollegePageFragment : BaseZapFragment() {
         }
     }
 
-    private val viewZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
+    private val deleteZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             allZapListViewMode.deleteZap(data._id)
+
+        }
+    }
+
+    private val shareZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
+        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+            val shareLinkBottomSheet = ShareLinkBottomSheetData(data.shareHeader,data.shareSubHeader,data.shareText,data.shareUrl,data.baseGradientColor,data.dominantColor,
+                BaseZapDetails.ZapCategory.getZapShareTypeValue(data.category))
+            val top2ReactionsList =  mutableListOf<String?>()
+            data.reactions?.topReactions?.forEachIndexed { index, reactionUrl ->
+                if(index<2){
+                    top2ReactionsList.add(reactionUrl.reactionUrl)
+                }
+            }
+
+            val sharedZapMetaData = SharedZapMetaData(data.userUsername,data.userProfilePic,data.subText,data.zapBackCount,top2ReactionsList)
+            ShareLinkBottomSheet.newInstance(data.fileUrl,shareLinkBottomSheet,sharedZapMetaData,
+                ZapFeedType.FEED_PAGE,data._id).show(childFragmentManager, tag)
+
         }
     }
 
@@ -513,8 +514,8 @@ class CollegePageFragment : BaseZapFragment() {
         )
     }
 
-    private fun getFeedType(): ZapContainerFragment.Companion.ZapFeedType {
-        return ZapContainerFragment.Companion.ZapFeedType.FEED_PAGE
+    private fun getFeedType(): ZapFeedType {
+        return ZapFeedType.FEED_PAGE
     }
 
     private fun onZapInFocusUpdated(

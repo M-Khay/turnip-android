@@ -3,7 +3,6 @@ package gg.turnip.android.ui.onBoarding.add_bestie
 import android.Manifest
 import android.content.Context
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -16,7 +15,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.rooms.ui.BaseNavFragment
-import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.util.Analytics
 import com.turnipstyle.util.RandomUtils.clickWithDebounce
@@ -29,7 +27,6 @@ import gg.turnip.android.databinding.FragmentAddBestiesBinding
 import gg.turnip.android.network.data.AddBestiesBody
 import gg.turnip.android.network.data.AddBestiesRequest
 import gg.turnip.android.network.data.BestiesContact
-import gg.turnip.auth.util.UserUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.utils.Constants
@@ -322,7 +319,7 @@ class AddBestiesFragment : BaseNavFragment() {
             ZapEventTrackerHelper(requireContext()).trackPageViewDurationWithCount(
                 eventName = Analytics.TRACK_VIEW_ONBOARDING_BESTIE_PAGE,
                 startTime = pageViewTimeStamp,
-                Pair("count_besties_added",finalBestiesList.size.toString())
+               listOf(Pair("count_besties_added",finalBestiesList.size.toString()))
             )
         }
     }

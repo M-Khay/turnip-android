@@ -129,6 +129,7 @@ object Analytics {
     const val TRACK_VIEW_INVITE_PAGE = "view_invite_page"
     const val TRACK_VIEW_ONBOARDING_FOLLOW_PAGE = "view_onboarding_follow_profiles_page"
     const val TRACK_VIEW_CONTACT_PERMISSION_DENIED_PAGE = "view_onboarding_contact_permission_denied_page"
+    const val TRACK_VIEW_SHARING_PAGE = "view_sharing_page"
     const val TRACK_VIEW_CONTACT_SYNC_PAGE = "view_onboarding_contact_sync_page"
     const val TRACK_VIEW_ALL_FOLLOW_REQ = "view_all_follow_requests_page"
     const val TRACK_SHOW_NO_INTERNET_TOAST = "show_no_internet_toast"

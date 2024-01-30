@@ -13,7 +13,6 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.rooms.network.data.roomInvite.InvitedRoomDetails
 import com.rooms.ui.signInDialog.SignInDialogFragment
-import kotlinx.android.synthetic.main.bottomsheet_signup_to_join_invited_room.*
 import kotlinx.android.synthetic.main.fragment_room_list_other_room_item.*
 
 class SignupToJoinRoomDialogFragment : SignInDialogFragment(){
@@ -30,7 +29,7 @@ class SignupToJoinRoomDialogFragment : SignInDialogFragment(){
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setStyle(STYLE_NORMAL, R.style.MyBottomSheetDialogTheme)
+        setStyle(STYLE_NORMAL, R.style.TurnipTransparentBottomSheetDialogTheme)
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {

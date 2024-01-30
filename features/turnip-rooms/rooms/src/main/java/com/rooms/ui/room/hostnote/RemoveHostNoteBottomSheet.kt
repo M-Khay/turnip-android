@@ -13,7 +13,7 @@ class RemoveHostNoteBottomSheet : BottomSheetDialogFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setStyle(STYLE_NORMAL, gg.turnip.streamer.R.style.MyBottomSheetDialogTheme)
+        setStyle(STYLE_NORMAL, gg.turnip.streamer.R.style.TurnipTransparentBottomSheetDialogTheme)
     }
 
     override fun onCreateView(

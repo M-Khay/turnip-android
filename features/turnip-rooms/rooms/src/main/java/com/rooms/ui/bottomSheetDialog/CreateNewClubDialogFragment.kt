@@ -21,7 +21,6 @@ import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.bottomsheet_create_new_club.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -49,7 +48,7 @@ class CreateNewClubDialogFragment : BottomSheetDialogFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setStyle(STYLE_NORMAL, R.style.MyBottomSheetDialogTheme)
+        setStyle(STYLE_NORMAL, R.style.TurnipTransparentBottomSheetDialogTheme)
     }
 
     override fun onCreateView(

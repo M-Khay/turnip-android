@@ -24,7 +24,8 @@ class ZapListAdapter(
     private var zapBackClickListener: OnZapClickListener<ZapDetails>? = null
     private var viewOriginalZapListener: OnItemClickListener<ZapDetails>? = null
     private var viewZapBackClickListener: OnItemClickListener<ZapDetails>? = null
-    private var viewZapOptionsClickListener: OnItemClickListener<ZapDetails>? = null
+    private var ShareZapOptionClickListener: OnItemClickListener<ZapDetails>? = null
+    private var deleteZapOptionClickListener: OnItemClickListener<ZapDetails>? = null
     private var viewZapDepthClickListener: OnItemClickListener<ZapDetails>? = null
     private var zapReactionClickListener: OnZapReactionClickListener<ZapDetails>? = null
     private var zapReactionCountClickListener: OnZapReactionClickListener<ZapDetails>? = null
@@ -59,7 +60,8 @@ class ZapListAdapter(
                 viewZapBackClickListener,
                 openProfileClickListener,
                 viewZapBackClickListener,
-                viewZapOptionsClickListener,
+                deleteZapOptionClickListener,
+                ShareZapOptionClickListener,
                 recommendLessClickListener,
                 undoRecommendLessClickListener,
                 onZapPageChangeListener
@@ -177,8 +179,14 @@ class ZapListAdapter(
                         )
                     }
                 }
-                if (viewZapOptionsClickListener != null && identifier == ZapViewClickableIdentifiers.ViewZapOptions.name) {
-                    viewZapOptionsClickListener?.onItemClick(
+                if (ShareZapOptionClickListener != null && identifier == ZapViewClickableIdentifiers.ZapOptionsShare.name) {
+                    ShareZapOptionClickListener?.onItemClick(
+                        view, zapPosition, getItem(zapPosition).zaps!!.get(0)
+                    )
+                    viewHolderOriginal.closeAllOpenFloatingViews()
+                }
+                if (deleteZapOptionClickListener != null && identifier == ZapViewClickableIdentifiers.ZapOptionsDelete.name) {
+                    deleteZapOptionClickListener?.onItemClick(
                         view, zapPosition, getItem(zapPosition).zaps!!.get(0)
                     )
                 }
@@ -721,8 +729,12 @@ class ZapListAdapter(
         this.viewZapBackClickListener = viewZapBackClickListener
     }
 
-    fun setOnZapOptionsClickListener(viewZapOptionsClickListener: OnItemClickListener<ZapDetails>) {
-        this.viewZapOptionsClickListener = viewZapOptionsClickListener
+    fun setShareZapOptionClickListener(ShareZapOptionClickListener: OnItemClickListener<ZapDetails>) {
+        this.ShareZapOptionClickListener = ShareZapOptionClickListener
+    }
+
+    fun setDeleteZapOptionClickListener(deleteZapOptionClickListener: OnItemClickListener<ZapDetails>) {
+        this.deleteZapOptionClickListener = deleteZapOptionClickListener
     }
 
     fun setOnRecommendLessClickListener(recommendLessClickListener: OnItemClickListener<ZapFeedChainItem>) {

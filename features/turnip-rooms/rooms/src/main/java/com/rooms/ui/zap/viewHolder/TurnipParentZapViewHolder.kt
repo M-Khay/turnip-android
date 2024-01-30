@@ -20,6 +20,7 @@ import kotlinx.android.synthetic.main.recommend_less_zap_view.view.*
 import kotlinx.android.synthetic.main.turnip_parent_zap_view.view.*
 import kotlinx.android.synthetic.main.turnip_parent_zap_view.view.name
 import kotlinx.android.synthetic.main.turnip_parent_zap_view.view.userImage
+import kotlinx.android.synthetic.main.zap_options_layout.view.*
 
 class TurnipParentZapViewHolder(
     viewDataBinding: ViewDataBinding,
@@ -38,8 +39,10 @@ class TurnipParentZapViewHolder(
             listOf(rootView.zapContainer, rootView.zapBackCount)
         clickableViewMap[ZapViewClickableIdentifiers.ViewProfile.name] =
             listOf(rootView.userImage, rootView.name)
-        clickableViewMap[ZapViewClickableIdentifiers.ViewZapOptions.name] =
-            rootView.deleteZapContainer
+        clickableViewMap[ZapViewClickableIdentifiers.ZapOptionsShare.name] =
+            rootView.zapOptionContainer.rootView.tv_share
+        clickableViewMap[ZapViewClickableIdentifiers.ZapOptionsDelete.name] =
+            rootView.zapOptionContainer.rootView.tv_delete
         clickableViewMap[ZapViewClickableIdentifiers.UNDO_RECOMMEND_LESS.name] =
             rootView.recommendLessZapContainer.rootView.undoRecommendLessButton
         clickableViewMap[ZapViewClickableIdentifiers.RECOMMEND_LESS.name] =

@@ -12,7 +12,6 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.ui.room.details.RoomAudioLobbyFragment
 import com.rooms.util.AudioRoomCommonUtils
-import com.turnipstyle.data.AnnouncementType
 import kotlinx.android.synthetic.main.bottomsheet_audio_room_member_option.*
 
 class AudioLobbyMemberOptionDialogFragment(
@@ -26,7 +25,7 @@ class AudioLobbyMemberOptionDialogFragment(
     constructor():this(null,null,null,null)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setStyle(STYLE_NORMAL, R.style.MyBottomSheetDialogTheme)
+        setStyle(STYLE_NORMAL, R.style.TurnipTransparentBottomSheetDialogTheme)
     }
 
     override fun onCreateView(

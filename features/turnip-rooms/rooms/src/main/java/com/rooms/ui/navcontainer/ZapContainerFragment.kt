@@ -19,7 +19,8 @@ import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.data.InAppAction
 import gg.turnip.streamer.utils.Constants
 
-class ZapContainerFragment(val feedType: ZapFeedType?, val startDestination: StartDestination) : Fragment() {
+class ZapContainerFragment(val feedType: ZapFeedType?, val startDestination: StartDestination) :
+    Fragment() {
 
     private var navController: NavController? = null
     var navHostFragment: NavHostFragment? = null
@@ -134,7 +135,7 @@ class ZapContainerFragment(val feedType: ZapFeedType?, val startDestination: Sta
         }
     }
 
-    fun openAppDeepLink(deeplink : String) {
+    fun openAppDeepLink(deeplink: String) {
         launchDeepLink(deeplink)
     }
 
@@ -147,17 +148,45 @@ class ZapContainerFragment(val feedType: ZapFeedType?, val startDestination: Sta
             PROFILE(feedType = "profile_page"),
             ZAP_DETAILS(feedType = "zap_details_page"),
             NOTIFICATIONS(feedType = "notifications_page"),
-            FEED_PAGE (feedType = "feed_page")
+            FEED_PAGE(feedType = "tag_feed_page");
+
+            companion object {
+                fun getZapFeedTypeForString(feedType: String): ZapFeedType {
+                    when (feedType) {
+                        EXPLORE.feedType -> {
+                            return EXPLORE
+                        }
+                        HOME.feedType -> {
+                            return HOME
+                        }
+                        PROFILE.feedType -> {
+                            return PROFILE
+                        }
+                        ZAP_DETAILS.feedType -> {
+                            return ZAP_DETAILS
+                        }
+                        NOTIFICATIONS.feedType -> {
+                            return NOTIFICATIONS
+                        }
+                        FEED_PAGE.feedType -> {
+                            return FEED_PAGE
+                        }
+                        else -> {
+                            return HOME
+                        }
+                    }
+                }
+            }
         }
 
-        enum class StartDestination {
-            DEFAULT,
-            NOTIFICATION,
+            enum class StartDestination {
+                DEFAULT,
+                NOTIFICATION,
+            }
+
+            fun getInstance(feedType: ZapFeedType?, startDestination: StartDestination) =
+                ZapContainerFragment(feedType, startDestination)
+
+            const val TAG = "ZapContainerFragment"
         }
-
-        fun getInstance(feedType: ZapFeedType?, startDestination: StartDestination) =
-            ZapContainerFragment(feedType, startDestination)
-
-        const val TAG = "ZapContainerFragment"
     }
-}

@@ -32,6 +32,8 @@ import com.rooms.network.data.clubsettings.NotificationType
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomdetails.RoomType
+import com.rooms.network.data.zap.invite.ShareLinkBottomSheetData
+import com.rooms.network.data.zap.invite.ShareType
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.Dialog.AllInterestListDialogFragment
 import com.rooms.ui.bottomSheetDialog.DateTimeUtil
@@ -48,6 +50,7 @@ import com.rooms.ui.inAppNotification.SuccessFloatingNotificationView
 import com.rooms.ui.main.RoomSelected
 import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.navcontainer.ZapContainerFragment
+import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.room.bottomsheet.OnUnfollowConfirmationListener
 import com.rooms.ui.room.bottomsheet.UnFollowConfirmationBottomSheet
 import com.rooms.ui.room.container.ContainerFragmentPagerAdapter
@@ -61,6 +64,7 @@ import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.UserSelectedInterestListAdapter
 import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
+import com.rooms.ui.zap.share.ShareLinkBottomSheet
 import com.rooms.util.Analytics
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.AudioRoomCommonUtils.getCurrentJoinedRoomInfo
@@ -139,17 +143,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         super.onViewCreated(view, savedInstanceState)
         wireObservers()
         initListeners()
-
         iv_club_cover.initialize(this)
-//        if (ShowFeatureCoachmark.showNewFeatureCoachmark(FEATURE_NAME.COACHMARK_PROFILE_CLUB_SETTINGS)) {
-//            val sourceString =
-//                "${getString(R.string.most_selected_club)}<b>${getString(R.string.tap_to_switch_club)}</b>"
-//            showSimpleTextCoachmark(Html.fromHtml(sourceString), null, setting)
-//        }
         scheduleFetchClubDetails()
         setupFragments()
         activity?.actionBar?.setBackgroundDrawable(ColorDrawable(resources.getColor(R.color.turnipGreyDarkest)))
-
     }
 
     override fun onStart() {
@@ -347,7 +344,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
 
             ZapEventTrackerHelper(context).trackClickFollow(
-                page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
+                page_type = ZapFeedType.PROFILE.feedType,
                 referrer_page_type = args.referrerPageType,
                 referrer_zap_id = args.referrerZapId,
                 viewing_profile_id = it._id,
@@ -565,7 +562,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 is Success<LiveEvent<FollowProfileResponse>> -> {
                     it.data.getContentIfNotHandled()?.data?.let {
                         ZapEventTrackerHelper(context).trackFollowAPI(
-                            page_type = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType,
+                            page_type = ZapFeedType.PROFILE.feedType,
                             referrer_page_type = args.referrerPageType,
                             referrer_zap_id = args.referrerZapId,
                             viewing_profile_id = clubDetails?._id ?: "",
@@ -593,7 +590,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                             ?.let { keyValue ->
                                 clubDetails?.let { profileInfo ->
                                     ZapEventTrackerHelper(context).trackClickFollowAction(
-                                        page_type = ZapContainerFragment.Companion.ZapFeedType.NOTIFICATIONS.feedType,
+                                        page_type = ZapFeedType.NOTIFICATIONS.feedType,
                                         referrer_page_type = "",
                                         referrer_zap_id = "",
                                         viewing_profile_id = profileInfo._id,
@@ -629,9 +626,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     fun inviteUsingLink() {
-        if (!TextUtils.isEmpty(AuthPrefsUtil.getPrimaryClubInviteLink())) {
-            launchShareClub()
-        }
+        shareClubLink()
     }
 
     fun gotoProfile() {
@@ -984,8 +979,14 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun shareClubLink() {
-        if (!TextUtils.isEmpty(AuthPrefsUtil.getPrimaryClubInviteLink())) {
-            launchShareClub()
+        if(clubDetails?._id == AuthPrefsUtil.getPrimaryClubId()){
+            val shareLinkBottomSheet = ShareLinkBottomSheetData(clubDetails?.shareHeader,clubDetails?.shareSubHeader,clubDetails?.shareText,clubDetails?.profileShareLink,null,null,ShareType.PROFILE)
+            ShareLinkBottomSheet.newInstance(clubDetails?.socialCardImageUrl,shareLinkBottomSheet,
+               null, ZapFeedType.PROFILE,null).show(childFragmentManager, tag)
+        }else {
+            if (!TextUtils.isEmpty(AuthPrefsUtil.getPrimaryClubInviteLink())) {
+                launchShareClub()
+            }
         }
     }
 
@@ -1194,7 +1195,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun logFeedViewEvent() {
         pageViewTimeStamp = System.currentTimeMillis()
-        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = ZapContainerFragment.Companion.ZapFeedType.PROFILE.feedType)
+        ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = ZapFeedType.PROFILE.feedType)
     }
 
     override fun onPause() {

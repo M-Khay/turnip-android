@@ -146,7 +146,7 @@ class AllRecommendedProfileFragment : BaseZapFragment() {
             ZapEventTrackerHelper(requireContext()).trackPageViewDurationWithCount(
                 eventName = Analytics.TRACK_VIEW_FOLLOW_RECOMMENDATION_PAGE,
                 startTime = pageViewTimeStamp,
-                Pair("widget_feed_rank",args.widgetFeedRank)
+                listOf( Pair("widget_feed_rank",args.widgetFeedRank))
             )
         }
     }

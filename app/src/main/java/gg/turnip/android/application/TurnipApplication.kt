@@ -64,8 +64,6 @@ import java.util.logging.Handler
 
 class TurnipApplication : Application() {
 
-    var deferred_deep_link_processed_flag = false
-
 
     override fun onCreate() {
         super.onCreate()
@@ -142,7 +140,7 @@ class TurnipApplication : Application() {
 
     private fun configureAppsFlyer() {
         AppsFlyerLib.getInstance().setDebugLog(true)
-        AppsFlyerLib.getInstance().setOneLinkCustomDomain("p.turnip.gg","invite.turnip.gg")
+        AppsFlyerLib.getInstance().setOneLinkCustomDomain("p.turnip.gg","invite.turnip.gg","zaps.turnip.gg","turnipgg://zaps")
         AppsFlyerLib.getInstance().setMinTimeBetweenSessions(0)
         AppsFlyerLib.getInstance().setAndroidIdData(
             Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID))
@@ -170,16 +168,6 @@ class TurnipApplication : Application() {
         AppsFlyerLib.getInstance().start(this, APPS_FLYER_API)
     }
 
-//    private fun onDeepLinkReceived(deepLinkResult: DeepLinkResult) {
-//        android.os.Handler(Looper.getMainLooper()).postDelayed({
-//            Log.d(TAG, "configureAppsFlyer: ${deepLinkResult.deepLink}")
-//            val launchIntent = Intent(this, HomeActivity::class.java)
-//            launchIntent.putExtra(
-//                Constants.ACTION,
-//                deepLinkResult.deepLink.getStringValue("deepLink")
-//            )
-//        }, 8000)
-//    }
 
     private fun loggedInSessionCount() {
         // check if user is signedIn

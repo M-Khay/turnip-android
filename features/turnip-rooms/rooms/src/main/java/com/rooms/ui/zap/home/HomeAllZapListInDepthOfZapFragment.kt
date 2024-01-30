@@ -14,7 +14,6 @@ import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.data.zap.AllZapInDepthOfZapResponse
 import com.rooms.network.data.zap.BaseFeedObject
 import com.rooms.network.data.zap.ZapDetails
-import com.rooms.network.data.zap.ZapFeedChainItem
 import com.rooms.network.data.zap.ZapHeaderDetails
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.zap.BaseZapFragment
@@ -67,7 +66,7 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
             rvZaps.adapter = adapter
             adapter.setOnZapBackClickListener(zapBackClickListener)
             adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
-            adapter.setOnZapOptionsClickListener(viewZapOptionsClickListener)
+            adapter.setShareZapOptionClickListener(viewZapOptionsClickListener)
             adapter.setOnZapDepthClickListener(viewZapDepthClickListener)
             adapter.setCTAActionClickListener(zapCTAActionClickListener)
         }

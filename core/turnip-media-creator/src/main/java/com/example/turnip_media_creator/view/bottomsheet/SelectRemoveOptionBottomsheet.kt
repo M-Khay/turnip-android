@@ -15,7 +15,6 @@ class SelectRemoveOptionBottomsheet(val listener : OnRemoveOptionClickListener) 
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setStyle(STYLE_NORMAL, R.style.MyBottomSheetDialogTheme)
     }
 
     override fun onCreateView(

@@ -30,7 +30,7 @@ class RoomStatsBottomsheet(val roomInfo: RoomInfo?) : BottomSheetDialogFragment(
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setStyle(STYLE_NORMAL, R.style.MyBottomSheetDialogTheme)
+        setStyle(STYLE_NORMAL, R.style.TurnipTransparentBottomSheetDialogTheme)
         roomInfo?.let {
             viewModel.getRoomStats(it._id,requireContext())
         }

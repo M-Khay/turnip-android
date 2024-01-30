@@ -209,9 +209,18 @@
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
+        <include
+            android:id="@+id/zapOptionContainer"
+            layout="@layout/zap_options_layout"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:visibility="invisible"
+            android:elevation="10dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toTopOf="parent"/>
 
 
-        <TextView
+       <!-- <TextView
             android:id="@+id/deleteZapContainer"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -229,6 +238,6 @@
             android:drawableLeft="@drawable/ic_delete_chat"
             android:drawablePadding="@dimen/eight_dp"
             style="@style/SpaceBold16spRedNormal"
-            />
+            />-->
     </androidx.constraintlayout.widget.ConstraintLayout>
 </FrameLayout>

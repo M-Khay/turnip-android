@@ -111,6 +111,11 @@
                     android:scheme="https" />
             </intent-filter>
 
+
+
+
+
+
         </activity>
         <activity
             android:name=".ui.splashscreen.SplashScreenActivity"
@@ -123,9 +128,6 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- - Branch filters -->
-            <!-- Branch URI Scheme -->
-
 
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
@@ -144,6 +146,13 @@
                     android:host="turnipapp.onelink.me"/>
             </intent-filter>
 
+            <intent-filter  android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https"
+                    android:host="zaps.turnip.gg"/>
+            </intent-filter>
 
 
         </activity>

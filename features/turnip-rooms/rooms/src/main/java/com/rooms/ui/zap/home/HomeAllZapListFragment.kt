@@ -39,6 +39,9 @@ import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.clubdetail.FollowState
+import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.invite.ShareLinkBottomSheetData
+import com.rooms.network.data.zap.invite.SharedZapMetaData
 import com.rooms.network.data.zap.AllReactionsOnZapResponse
 import com.rooms.network.data.zap.BaseFeedObject
 import com.rooms.network.data.zap.ExploreWidgetObject
@@ -74,6 +77,7 @@ import com.rooms.ui.zap.adapter.ZapListAdapter
 import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
+import com.rooms.ui.zap.share.ShareLinkBottomSheet
 import com.rooms.ui.zap.viewHolder.BannersViewHolder
 import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
 import com.rooms.util.Analytics
@@ -107,6 +111,8 @@ import gg.turnip.streamer.utils.Constants.APP_HEADER_TEXT
 import gg.turnip.streamer.utils.Constants.APP_ICON_URL
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.PermissionHelper
+import kotlinx.android.synthetic.main.empty_home_zap_feed_view.*
+import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
 import kotlinx.android.synthetic.main.empty_home_zap_feed_view.addFriends
 import kotlinx.android.synthetic.main.empty_home_zap_feed_view.explore
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.ai_upload_failed_view
@@ -262,7 +268,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 adapter?.setOnZapBackClickListener(zapBackClickListener)
                 adapter?.setViewOriginalZapListener(viewOriginalZapClickListener)
                 adapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
-                adapter?.setOnZapOptionsClickListener(viewZapOptionsClickListener)
+                adapter?.setShareZapOptionClickListener(shareZapOptionsClickListener)
+                adapter?.setDeleteZapOptionClickListener(deleteZapOptionsClickListener)
                 adapter?.setOnZapDepthClickListener(viewZapDepthClickListener)
                 adapter?.setOnZapReactionClickListener(zapReactionClickListener)
                 adapter?.setOnRecommendationCtaClickListener(onRecommendationCTAClickListener)
@@ -644,7 +651,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                         1
                     }
 
-                    adapter?.getZapInFocus(firstVisibleItemPosition,viewHolder)?.let {
+                    adapter?.getZapInFocus(firstVisibleItemPosition, viewHolder)?.let {
                         onZapInFocusUpdated(
                             it,
                             0,
@@ -661,7 +668,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                             it,
                             0,
                             firstVisibleItemPosition,
-                            1,"",
+                            1, "",
                             widgetInFocus._id,
                             (viewHolder as? BannersViewHolder)?.getLastVisibleIndex()
                         )
@@ -686,7 +693,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         chainLength: Int,
         swipeFromZapId: String,
         chainId: String,
-        maxScroll : Int? = null
+        maxScroll: Int? = null
     ) {
         if (zap._id != zapInFocus?.zap?._id) {
             zapInFocus?.let {
@@ -715,7 +722,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     }
                     else -> {
                         if (it.zap is ZapFeedChainItem && it.zap.cards.isNotEmpty()) {
-                            logWidgetViewEvent(it.zap, it.timestamp,it.yPosition, it.maxScroll)
+                            logWidgetViewEvent(it.zap, it.timestamp, it.yPosition, it.maxScroll)
                         }
                         Log.d(TAG, "onZapInFocusUpdated: ${it.zap}")
                     }
@@ -744,7 +751,14 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     ) {
         val duration = System.currentTimeMillis() - timestamp
         val feed = getFeedType().feedType
-        ZapEventTrackerHelper(context).trackBannerViewWidget(yPosition,feed,duration, widgetName = zapFeedChainItem.name,maxScroll,zapFeedChainItem.cards.size)
+        ZapEventTrackerHelper(context).trackBannerViewWidget(
+            yPosition,
+            feed,
+            duration,
+            widgetName = zapFeedChainItem.name,
+            maxScroll,
+            zapFeedChainItem.cards.size
+        )
     }
 
     private fun logZapViewEvent(
@@ -858,10 +872,14 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     private fun getZapsList(): MutableList<ZapFeedChainItem> {
         if (homeZapSharedViewModel.recommendedProfileListForFollow.value is RecommendedProfileListResponse) {
-            val recommendationList =  RecommendedProfileList().apply {  profileList = (homeZapSharedViewModel.recommendedProfileListForFollow.value as RecommendedProfileListResponse).profileList}
+            val recommendationList = RecommendedProfileList().apply {
+                profileList =
+                    (homeZapSharedViewModel.recommendedProfileListForFollow.value as RecommendedProfileListResponse).profileList
+            }
             zapList?.forEach {
                 if (it.widgetType == WidgetType.FOLLOW_RECOMMENDATION.type) {
-                    it.metaData = recommendationList }
+                    it.metaData = recommendationList
+                }
             }
         }
         val newZaps: MutableList<ZapFeedChainItem> = mutableListOf()
@@ -876,7 +894,10 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 }
             }
             if (it.type == "widget") {
-                if (isSupportedWidget(it.widgetType) && (it.widgetType != WidgetType.USER_INTEREST_TOPIC.type || allZapListViewMode.shouldAddUserInterestWidgetAsHeader(getFeedType()))) {
+                if (isSupportedWidget(it.widgetType) && (it.widgetType != WidgetType.USER_INTEREST_TOPIC.type || allZapListViewMode.shouldAddUserInterestWidgetAsHeader(
+                        getFeedType()
+                    ))
+                ) {
                     newZaps.add(it)
                 } else {
                     Log.d(TAG, "getZapsList: widgetNotSupported ${it.widgetType}")
@@ -1027,8 +1048,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                                 homeZapSharedViewModel.getRecommendedProfilesForHomeFeed()
                                 val userInterestList = homeZapSharedViewModel.getAllInterestList();
 
-                                    //adapter?.addPostInterestAddedCardOnExploreFeed(userInterestList?.data)
-                                    //rvZaps.scrollToPosition(0)
+                                //adapter?.addPostInterestAddedCardOnExploreFeed(userInterestList?.data)
+                                //rvZaps.scrollToPosition(0)
 //                                    scope.launch(Dispatchers.Main) {
 //                                        delay(8000)
 //                                        adapter?.removeUserInterestWidgetOnZapList(0)
@@ -1393,7 +1414,24 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         }
     }
 
-    private val viewZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
+    private val shareZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
+        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+            val shareLinkBottomSheet = ShareLinkBottomSheetData(data.shareHeader,data.shareSubHeader,data.shareText,data.shareUrl,data.baseGradientColor,data.dominantDarkColor, BaseZapDetails.ZapCategory.getZapShareTypeValue(data.category))
+            val top2ReactionsList =  mutableListOf<String?>()
+            data.reactions?.topReactions?.forEachIndexed { index, reactionUrl ->
+                if(index<2){
+                    top2ReactionsList.add(reactionUrl.reactionUrl)
+                }
+            }
+            val sharedZapMetaData = SharedZapMetaData(data.userUsername,data.userProfilePic,data.subText,data.zapBackCount,top2ReactionsList)
+            ShareLinkBottomSheet.newInstance(data.fileUrl,shareLinkBottomSheet,sharedZapMetaData,
+                getFeedType(),data._id).show(childFragmentManager, tag)
+
+        }
+    }
+
+
+    private val deleteZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             if (AuthUtils.isUserLoggedIn()) {
                 allZapListViewMode.deleteZap(data._id)
@@ -1640,6 +1678,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             } else {
                 initiateLogin(false)
             }
+
+
         }
     }
 

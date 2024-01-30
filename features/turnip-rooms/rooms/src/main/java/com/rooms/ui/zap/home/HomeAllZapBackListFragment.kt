@@ -20,14 +20,18 @@ import com.example.turnip_media_creator.data.ProfileSource
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.invite.ShareLinkBottomSheetData
+import com.rooms.network.data.zap.invite.SharedZapMetaData
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.ui.navcontainer.ZapContainerFragment
+import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.*
 import com.rooms.ui.zap.adapter.ZapListAdapter.Companion.getDummyFeedItem
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
+import com.rooms.ui.zap.share.ShareLinkBottomSheet
 import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
 import com.rooms.ui.zap.zapBack.AllZapBackListViewModel
 import com.rooms.util.Analytics
@@ -85,7 +89,8 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
             rvZaps.adapter = adapter
             adapter?.setOnZapBackClickListener(zapBackClickListener)
             adapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
-            adapter?.setOnZapOptionsClickListener(viewZapOptionsClickListener)
+            adapter?.setShareZapOptionClickListener(shareZapOptionsClickListener)
+            adapter?.setDeleteZapOptionClickListener(deleteZapOptionsClickListener)
             adapter?.setOnZapDepthClickListener(viewZapDepthClickListener)
             adapter?.setOnZapReactionClickListener(zapReactionClickListener)
             adapter?.setOnZapReactionCountzClickListener(zapReactionCountClickListener)
@@ -411,11 +416,30 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         }
     }
 
-    private val viewZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
+    private val deleteZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             allZapBackListViewModel.deleteZap(data._id)
         }
     }
+
+    private val shareZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
+        override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+            val shareLinkBottomSheet = ShareLinkBottomSheetData(data.shareHeader,data.shareSubHeader,data.shareText,data.shareUrl,data.baseGradientColor,data.dominantDarkColor,
+                BaseZapDetails.ZapCategory.getZapShareTypeValue(data.category))
+            val top2ReactionsList =  mutableListOf<String?>()
+            data.reactions?.topReactions?.forEachIndexed { index, reactionUrl ->
+                if(index<2){
+                    top2ReactionsList.add(reactionUrl.reactionUrl)
+                }
+            }
+            val sharedZapMetaData = SharedZapMetaData(data.userUsername,data.userProfilePic,data.subText,data.zapBackCount,top2ReactionsList)
+            ShareLinkBottomSheet.newInstance(data.fileUrl,shareLinkBottomSheet,sharedZapMetaData,
+                ZapFeedType.ZAP_DETAILS,data._id).show(childFragmentManager, tag)
+
+
+        }
+    }
+
 
     private val openProfileClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
@@ -466,7 +490,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         findNavController().navigate(
             R.id.clubDetailsFragment, bundleOf(
                 "clubId" to data,
-                "referrerPageType" to ZapContainerFragment.Companion.ZapFeedType.NOTIFICATIONS.feedType,
+                "referrerPageType" to ZapFeedType.NOTIFICATIONS.feedType,
                 "referrerZapId" to ""
             )
         )
@@ -549,7 +573,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = getFeedType())
     }
 
-    private fun getFeedType() = ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType
+    private fun getFeedType() = ZapFeedType.ZAP_DETAILS.feedType
 
     override fun onResume() {
         super.onResume()

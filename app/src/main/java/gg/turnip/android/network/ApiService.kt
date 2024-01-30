@@ -2,6 +2,7 @@ package gg.turnip.android.network
 
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
+import com.rooms.network.data.clubsettings.UpdateGenderRequest
 import com.rooms.network.data.zap.EditFeatureRequest
 import gg.turnip.android.network.data.*
 import gg.turnip.android.network.data.onboarding.*
@@ -53,9 +54,10 @@ interface ApiService {
         @Body request: OnboardUserRequest
     ): Response<OnboardUserResponse>
 
-    @PATCH(ApiConstant.ONBOARD_USER)
+    @PATCH(ApiConstant.UPDATE_CLUB_DETAILS)
     suspend fun updateUserGender(
-        @Body request: UpdateUserGender
+        @Path("clubId") roomId: String,
+        @Body data: UpdateGenderRequest
     ): Response<Any>
 
     @GET(ApiConstant.CHECK_USER_HANDLE)

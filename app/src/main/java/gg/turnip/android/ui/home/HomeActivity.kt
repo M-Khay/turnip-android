@@ -540,7 +540,9 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
               // no further action required.
               return
           }
-        if(meResponse.data.gender.isNullOrEmpty()) {
+        val currentClub = meResponse.data.clubs.firstOrNull { it._id == AuthPrefsUtil.getPrimaryClubId() }
+
+        if(currentClub?.gender.isNullOrEmpty()) {
             showAddGender()
         }
     }
@@ -859,12 +861,15 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         sync_contact_fragment_view.visibility = View.VISIBLE
         val genderFragment =
             GenderSelectionFragment.newInstance(true)
-        supportFragmentManager.commit {
-            add(
-                R.id.sync_contact_fragment_view,
-                genderFragment,
-                GenderSelectionFragment.TAG
-            )
+
+        if (supportFragmentManager.findFragmentByTag(GenderSelectionFragment.TAG) == null) {
+            supportFragmentManager.commit {
+                add(
+                    R.id.sync_contact_fragment_view,
+                    genderFragment,
+                    GenderSelectionFragment.TAG
+                )
+            }
         }
     }
 

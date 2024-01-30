@@ -9,6 +9,8 @@ import androidx.lifecycle.MutableLiveData
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.clubsettings.UpdateClubRequestBody
+import com.rooms.network.data.clubsettings.UpdateGenderRequest
+import com.rooms.network.data.clubsettings.UpdateGenderRequestBody
 import com.rooms.util.Constants
 import gg.turnip.android.network.ApiClient
 import gg.turnip.android.network.data.onboarding.CheckUserHandleResponse
@@ -18,12 +20,12 @@ import gg.turnip.android.network.data.onboarding.OnboardUserRequest
 import gg.turnip.android.network.data.onboarding.OnboardUserResponse
 import gg.turnip.android.network.data.onboarding.OtpRequest
 import gg.turnip.android.network.data.onboarding.ResendOtpResponse
-import gg.turnip.android.network.data.onboarding.UpdateUserGender
 import gg.turnip.android.network.data.onboarding.VerifyOtpRequest
 import gg.turnip.android.network.data.onboarding.VerifyOtpResponse
 import gg.turnip.android.util.ApiConstant
 import gg.turnip.auth.network.data.GraduationStatus
 import gg.turnip.auth.network.data.Institute
+import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.Prefs
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -167,11 +169,9 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     }
 
     fun updateUserGender() {
-        val onboardUserRequest = UpdateUserGender(
-            genderSelected
-        )
+        val onboardUserRequest = UpdateGenderRequest(UpdateGenderRequestBody(genderSelected, "Club"))
         scope.launch(ApiConstant.context) {
-            repository.updateUserGender(onboardUserRequest)
+            repository.updateUserGender(AuthPrefsUtil.getPrimaryClubId(),onboardUserRequest)
         }
     }
 

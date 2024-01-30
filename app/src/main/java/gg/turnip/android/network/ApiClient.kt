@@ -5,6 +5,7 @@ import android.os.Build
 import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
+import com.rooms.network.data.clubsettings.UpdateGenderRequest
 import com.rooms.network.data.zap.EditFeatureRequest
 import com.rooms.util.Constants
 import com.turnipstyle.util.RandomUtils.getDeviceLocale
@@ -16,7 +17,6 @@ import gg.turnip.android.network.data.SyncUserContactRequest
 import gg.turnip.android.network.data.onboarding.AllSelectedProfilesFollowRequest
 import gg.turnip.android.network.data.onboarding.OnboardUserRequest
 import gg.turnip.android.network.data.onboarding.OtpRequest
-import gg.turnip.android.network.data.onboarding.UpdateUserGender
 import gg.turnip.android.network.data.onboarding.VerifyOtpRequest
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Prefs
@@ -126,7 +126,7 @@ class ApiClient(context: Context) {
     suspend fun verifyOtp(verifyOtpRequest: VerifyOtpRequest) = apiService.verifyOtp(verifyOtpRequest)
     suspend fun onboardUser(onboardUserRequest: OnboardUserRequest) = apiService.onboardUser(onboardUserRequest)
 
-    suspend fun updateUserGender(onboardUserRequest: UpdateUserGender) = apiService.updateUserGender(onboardUserRequest)
+    suspend fun updateUserGender(clubId: String, onboardUserRequest: UpdateGenderRequest) = apiService.updateUserGender(clubId,onboardUserRequest)
     suspend fun checkUserHandleAvailability(userNameToCheck: String) = apiService.checkUserHandleAvailability(userNameToCheck)
     suspend fun getUploadUrl(data : GetOverlayUrlRequestBody) = apiService.getUploadUrl(data.mimeType,data.size,data.reason)
     suspend fun getOnboardingVersionForUser() = apiService.getOnboardingVersionForUser()

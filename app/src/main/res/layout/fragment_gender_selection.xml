@@ -9,6 +9,8 @@
         android:background="@color/turnipYellow2"
         android:padding="@dimen/sixteen_dp">
 
+        <requestFocus/>
+
         <ImageView
             android:id="@+id/back_button"
             android:layout_width="@dimen/forty_dp"

@@ -1,7 +1,6 @@
 package com.rooms.network.data.clubsettings
 
 import androidx.annotation.Keep
-import com.rooms.network.data.clubdetail.Details
 import gg.turnip.auth.network.data.Institute
 
 @Keep
@@ -18,6 +17,12 @@ data class UpdateClubRequestBody(
     val institute: Institute? = null,
     val details : ClubDescription? = null
 )
+
+@Keep
+data class UpdateGenderRequest(val data : UpdateGenderRequestBody)
+
+@Keep
+data class UpdateGenderRequestBody(val gender : String, val type: String)
 
 
 @Keep

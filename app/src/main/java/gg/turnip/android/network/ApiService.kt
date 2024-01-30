@@ -5,7 +5,6 @@ import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.zap.EditFeatureRequest
 import gg.turnip.android.network.data.*
 import gg.turnip.android.network.data.onboarding.*
-import gg.turnip.android.ui.onBoarding.contact_sync.SyncContactListViewModel
 import gg.turnip.android.util.ApiConstant
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
 import okhttp3.RequestBody
@@ -53,6 +52,11 @@ interface ApiService {
     suspend fun onboardUser(
         @Body request: OnboardUserRequest
     ): Response<OnboardUserResponse>
+
+    @PATCH(ApiConstant.ONBOARD_USER)
+    suspend fun updateUserGender(
+        @Body request: UpdateUserGender
+    ): Response<Any>
 
     @GET(ApiConstant.CHECK_USER_HANDLE)
     suspend fun checkUserHandleAvailability(

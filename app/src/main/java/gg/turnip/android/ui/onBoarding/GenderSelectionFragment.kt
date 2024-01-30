@@ -11,12 +11,14 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentGenderSelectionBinding
+import gg.turnip.android.ui.home.HomeActivity
 
 
 class GenderSelectionFragment : Fragment() {
 
     private lateinit var mBinding : FragmentGenderSelectionBinding
     private var selectedOption = ""
+    private var syncImmediately : Boolean = false
 
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
 
@@ -31,6 +33,10 @@ class GenderSelectionFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        if (syncImmediately) {
+            mBinding.backButton.visibility = View.GONE
+        }
 
         mBinding.maleOption.setOnClickListener {
             if (selectedOption == "male") {
@@ -74,7 +80,12 @@ class GenderSelectionFragment : Fragment() {
 
     private fun onFinalOptionSelected(selectedOption: String) {
         userOnboardingViewModel.genderSelected = selectedOption
-        findNavController().navigate(R.id.action_genderSelection_to_addProfilePictureFragment)
+        if (syncImmediately) {
+            userOnboardingViewModel.updateUserGender()
+            (requireActivity() as? HomeActivity)?.onGenderAdded()
+        } else {
+            findNavController().navigate(R.id.action_genderSelection_to_addProfilePictureFragment)
+        }
     }
 
 
@@ -137,6 +148,17 @@ class GenderSelectionFragment : Fragment() {
         } else {
             mBinding.continueButton.isEnabled = false
             mBinding.parentContainer.setBackgroundColor(ResourcesCompat.getColor(resources,R.color.turnipYellow2,null))
+        }
+    }
+
+    companion object {
+        val TAG = GenderSelectionFragment::class.java.name
+
+        @JvmStatic
+        fun newInstance(
+            syncImmediately: Boolean
+        ) = GenderSelectionFragment().apply {
+            this.syncImmediately = syncImmediately
         }
     }
 }

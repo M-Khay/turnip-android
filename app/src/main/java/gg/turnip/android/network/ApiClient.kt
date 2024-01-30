@@ -6,23 +6,28 @@ import com.example.rooms_ui.BuildConfig
 import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.zap.EditFeatureRequest
+import com.rooms.util.Constants
 import com.turnipstyle.util.RandomUtils.getDeviceLocale
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
-import com.rooms.util.Constants
 import gg.turnip.android.network.data.AddBestiesRequest
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.network.data.SyncUserContactRequest
 import gg.turnip.android.network.data.onboarding.AllSelectedProfilesFollowRequest
 import gg.turnip.android.network.data.onboarding.OnboardUserRequest
 import gg.turnip.android.network.data.onboarding.OtpRequest
+import gg.turnip.android.network.data.onboarding.UpdateUserGender
 import gg.turnip.android.network.data.onboarding.VerifyOtpRequest
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.streamer.network.remote.RetrofitInternetCheckInterceptor
 import gg.turnip.streamer.utils.StreamerRemoteConfig
-import okhttp3.*
+import okhttp3.Interceptor
+import okhttp3.MediaType
+import okhttp3.OkHttpClient
+import okhttp3.RequestBody
+import okhttp3.ResponseBody
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Response
 import retrofit2.Retrofit
@@ -120,6 +125,8 @@ class ApiClient(context: Context) {
     suspend fun resendOtpRequest(request:OtpRequest) = apiService.resendOtpRequest(request)
     suspend fun verifyOtp(verifyOtpRequest: VerifyOtpRequest) = apiService.verifyOtp(verifyOtpRequest)
     suspend fun onboardUser(onboardUserRequest: OnboardUserRequest) = apiService.onboardUser(onboardUserRequest)
+
+    suspend fun updateUserGender(onboardUserRequest: UpdateUserGender) = apiService.updateUserGender(onboardUserRequest)
     suspend fun checkUserHandleAvailability(userNameToCheck: String) = apiService.checkUserHandleAvailability(userNameToCheck)
     suspend fun getUploadUrl(data : GetOverlayUrlRequestBody) = apiService.getUploadUrl(data.mimeType,data.size,data.reason)
     suspend fun getOnboardingVersionForUser() = apiService.getOnboardingVersionForUser()

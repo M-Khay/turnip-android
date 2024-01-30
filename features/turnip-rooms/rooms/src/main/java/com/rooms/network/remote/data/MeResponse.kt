@@ -43,6 +43,7 @@ data class MeData(
     val contactList:String?,
     val appHeaderText: String?,
     val appIconUrl: String?,
+    val gender : String?
 )
 
 @Keep

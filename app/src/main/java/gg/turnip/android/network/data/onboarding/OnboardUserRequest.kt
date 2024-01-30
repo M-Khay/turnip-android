@@ -14,3 +14,6 @@ data class OnboardUserRequest(
     val referrer : String?,
     val gender : String?
 )
+
+@Keep
+data class UpdateUserGender(val gender : String?)

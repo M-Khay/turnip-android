@@ -18,6 +18,7 @@ import gg.turnip.android.network.data.onboarding.OnboardUserRequest
 import gg.turnip.android.network.data.onboarding.OnboardUserResponse
 import gg.turnip.android.network.data.onboarding.OtpRequest
 import gg.turnip.android.network.data.onboarding.ResendOtpResponse
+import gg.turnip.android.network.data.onboarding.UpdateUserGender
 import gg.turnip.android.network.data.onboarding.VerifyOtpRequest
 import gg.turnip.android.network.data.onboarding.VerifyOtpResponse
 import gg.turnip.android.util.ApiConstant
@@ -162,6 +163,15 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
             StatefulResponseHandler(_onboardUserResponse) {
                 repository.onboardUser(onboardUserRequest)
             }.handleResponse(context)
+        }
+    }
+
+    fun updateUserGender() {
+        val onboardUserRequest = UpdateUserGender(
+            genderSelected
+        )
+        scope.launch(ApiConstant.context) {
+            repository.updateUserGender(onboardUserRequest)
         }
     }
 

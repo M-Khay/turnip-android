@@ -25,7 +25,7 @@ import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayout.OnTabSelectedListener
 import com.turnipstyle.UiUtil.dpToPx
-import com.turnipstyle.UiUtil.getTimestampOfUTC
+import com.turnipstyle.UiUtil.getTimestampOfLocal
 import com.turnipstyle.UiUtil.getUnlocksInText
 import com.turnipstyle.util.RandomUtils.clickWithDebounce
 import java.io.File
@@ -244,8 +244,9 @@ class CoverViewHolder(val view: View) : RecyclerView.ViewHolder(view) {
         if (asset.first.locked == true) {
             view.findViewById<View>(R.id.locked_container).visibility = View.VISIBLE
             asset.first.unlocksAt?.let {
-                view.findViewById<TextView>(R.id.unlock_hint).text = getUnlocksInText(getTimestampOfUTC(it), context)
+                view.findViewById<TextView>(R.id.unlock_hint).text = getUnlocksInText(getTimestampOfLocal(it), context)
             }
+            view.findViewById<TextView>(R.id.locked_text).text = asset.first.lockText
         } else {
             view.findViewById<View>(R.id.locked_container).visibility = View.GONE
         }

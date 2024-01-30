@@ -310,6 +310,12 @@ object UiUtil {
         return date!!.time
     }
 
+    fun getTimestampOfLocal(dateString: String): Long {
+        val sdf = SimpleDateFormat(MILLISECONDS_FORMAT, Locale.getDefault())
+        val date = sdf.parse(dateString)
+        return date!!.time
+    }
+
     fun getTimeElapsedInString(timeStampMillis: Long): String {
         return when (val minutesPassed: Long =
             (System.currentTimeMillis() - timeStampMillis) / 60000) {
@@ -329,22 +335,24 @@ object UiUtil {
     }
 
     fun getUnlocksInText(timeStampMillis: Long, context : Context): String {
-        return when (val minutesPassed: Long =
-            (System.currentTimeMillis() - timeStampMillis) / 60000) {
-            in  0 .. 0 -> {
+        val c = Calendar.getInstance()
+        val utcOffset = c[Calendar.ZONE_OFFSET] + c[Calendar.DST_OFFSET]
+        return when (val minutesToEvent: Long = (timeStampMillis - (System.currentTimeMillis()-utcOffset) ) / 60000) {
+            in  Integer.MIN_VALUE .. 0 -> {
                 "Dropping soon..."
             }
+
             in 1..59 -> {
                 "Drops in an hour"
             }
             in 60..1439 -> {
-                "Drops in X ${minutesPassed / 60}hrs"
+                "Drops in ${minutesToEvent / 60} hrs"
             }
             in 1440..2880 -> {
                 "Drops tomorrow"
             }
             else -> {
-                "Drops in ${minutesPassed / 1440} days"
+                "Drops in ${minutesToEvent / 1440} days"
             }
         }
     }

@@ -1509,6 +1509,12 @@
         <item name="android:fontFamily">@font/sans_regular</item>
     </style>
 
+    <style name="Sans14spWhite" parent="Sans14spBluishWhite">
+        <item name="android:textColor">@color/turnipWhite</item>
+        <item name="android:fontFamily">@font/sans_regular</item>
+        <item name="android:lineHeight">@dimen/sixteen_sp</item>
+    </style>
+
     <style name="Sans14spTextPurple" parent="@android:style/TextAppearance">
         <item name="android:textColor">@color/turnipTextPurple</item>
         <item name="android:layout_height">wrap_content</item>

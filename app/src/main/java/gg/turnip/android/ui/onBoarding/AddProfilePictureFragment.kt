@@ -1,9 +1,11 @@
 package gg.turnip.android.ui.onBoarding
 
-import android.Manifest
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -13,20 +15,21 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
-import com.esafirm.imagepicker.features.*
+import com.esafirm.imagepicker.features.ImagePickerConfig
+import com.esafirm.imagepicker.features.ImagePickerLauncher
+import com.esafirm.imagepicker.features.ImagePickerMode
+import com.esafirm.imagepicker.features.ReturnMode
+import com.esafirm.imagepicker.features.registerImagePicker
 import com.esafirm.imagepicker.model.Image
-import com.google.gson.Gson
+import com.example.turnip_media_creator.view.fragment.AddOrPickFriendFragment
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.face.FaceDetection
+import com.google.mlkit.vision.face.FaceDetectorOptions
 import com.rooms.ui.views.listeners.TurnipSingleClickListener
 import gg.turnip.android.R
-import gg.turnip.android.network.data.onboarding.DefaultProfileImageList
-import gg.turnip.android.network.data.onboarding.OnboardUserResponse
-import gg.turnip.android.ui.home.HomeActivity
-import gg.turnip.android.util.AppRemoteConfigHelper
-import gg.turnip.android.util.KEY_DEFAULT_PROFILE_IMAGE_LIST
+import gg.turnip.android.ui.onBoarding.dialogbox.FaceDetectionErrorStateDialog
 import gg.turnip.android.util.OnboardingUtils
-import gg.turnip.auth.util.AuthUtils
 import gg.turnip.permission.util.PermissionsUtil
-import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -34,13 +37,19 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.ui.user.EditUserDetailsViewModel
 import gg.turnip.streamer.utils.ImageUtil
+import gg.turnip.streamer.utils.ImageUtil.getBitmapFromUri
 import gg.turnip.streamer.utils.PermissionHelper
-import kotlinx.android.synthetic.main.fragment_add_profile_picture.*
+import kotlinx.android.synthetic.main.fragment_add_profile_picture.add_profile_picture_backgorund_2
+import kotlinx.android.synthetic.main.fragment_add_profile_picture.add_profile_picture_background
+import kotlinx.android.synthetic.main.fragment_add_profile_picture.add_profile_picture_title
 import kotlinx.android.synthetic.main.fragment_add_profile_picture.back_button
 import kotlinx.android.synthetic.main.fragment_add_profile_picture.continue_button
 import kotlinx.android.synthetic.main.fragment_add_profile_picture.login_flow
+import kotlinx.android.synthetic.main.fragment_add_profile_picture.progressBar
+import kotlinx.android.synthetic.main.fragment_add_profile_picture.progress_bar_continer
+import kotlinx.android.synthetic.main.fragment_add_profile_picture.select_picture_container
+import kotlinx.android.synthetic.main.fragment_add_profile_picture.selected_profile_picture
 import java.io.File
-import kotlin.random.Random
 
 class AddProfilePictureFragment : Fragment() {
     val editUserDetailsViewModel: EditUserDetailsViewModel by viewModels()
@@ -54,13 +63,13 @@ class AddProfilePictureFragment : Fragment() {
         super.onCreate(savedInstanceState)
         imagePickerLauncher = registerImagePicker {
             val firstImage = it.firstOrNull() ?: return@registerImagePicker
-            selectedImage = firstImage
-            ImageUtil.getRequestBodyForUpload(requireContext(), selectedImage?.uri, "profilePic")
-                ?.let {
-                    userOnboardingViewModel.getProfileImageUploadUrl(requireActivity(), it)
-                    showImageUploadingView()
-                }
+            onImageSelectedForUpload(firstImage)
         }
+    }
+
+    private fun onImageSelectedForUpload(firstImage: Image) {
+        selectedImage = firstImage
+        onCameraImageSelected(selectedImage!!.uri)
     }
 
     override fun onCreateView(
@@ -80,6 +89,7 @@ class AddProfilePictureFragment : Fragment() {
                 }
             }
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
+
         OnboardingUtils.getUserAddedProfilePicOnlyOnce()?.let {
             if (it.isNotEmpty()) {
                 userOnboardingViewModel.setSelectedProfileImage(it)
@@ -286,6 +296,50 @@ class AddProfilePictureFragment : Fragment() {
 
     private fun initiateLogin(isLoggingIn: Boolean) {
         gg.turnip.android.ui.bottomsheet.SignInDialogFragment(requireActivity()).showDialog(false)
+    }
+
+    private fun onCameraImageSelected(uri: Uri) {
+        Log.d(AddOrPickFriendFragment.TAG, "onCameraImageSelected: $uri")
+        val bitmap = getBitmapFromUri(requireContext(),uri)
+        if (bitmap != null) selectedImageAnalyser(bitmap, 0,uri)
+    }
+
+    private fun selectedImageAnalyser(bitmap: Bitmap, rotationDegree: Int, uri: Uri) {
+        val mBitmap = bitmap.copy(Bitmap.Config.ARGB_8888, false)
+        val inputImage = InputImage.fromBitmap(mBitmap, rotationDegree)
+        val rotation = inputImage.rotationDegrees
+
+
+        val highAccuracyOpts = FaceDetectorOptions.Builder()
+            .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
+            .setLandmarkMode(FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE)
+            .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_NONE)
+            .build()
+
+        val faceDetector = FaceDetection.getClient(highAccuracyOpts)
+
+        faceDetector.process(inputImage)
+            .addOnSuccessListener { faces ->
+                if (faces.size == 1) {
+                    initializeUpload()
+                } else if (faces.size == 0) {
+                    FaceDetectionErrorStateDialog(requireActivity()).showDialog(false,::onGalleryIconClicked)
+                } else {
+                    FaceDetectionErrorStateDialog(requireActivity()).showDialog(true,::onGalleryIconClicked)
+                }
+            }
+            .addOnFailureListener { Log.d(AddOrPickFriendFragment.TAG, "selectedImageAnalyser: \n\t Cause: ${it.cause} \n\t Message: ${it.message}") }
+            .addOnCompleteListener {
+                //mBinding.loadingView.visibility = View.GONE
+            }
+    }
+
+    private fun initializeUpload() {
+        ImageUtil.getRequestBodyForUpload(requireContext(), selectedImage?.uri, "profilePic")
+            ?.let {
+                userOnboardingViewModel.getProfileImageUploadUrl(requireActivity(), it)
+                showImageUploadingView()
+            }
     }
 
     override fun onRequestPermissionsResult(

@@ -101,4 +101,8 @@
     <string name="male">Male</string>
     <string name="female">Female</string>
     <string name="non_binary">Non - Binary</string>
+    <string name="upload_again">Upload Again</string>
+    <string name="no_human_desc">Unfortunately we’re only open for humans right now. Upload an image with your face!</string>
+    <string name="multiple_faces_found">We can’t spot you in the crowd!</string>
+    <string name="multiple_faces_desc">Please upload an image with your face clearly visible.</string>
 </resources>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="344dp"
+        android:layout_height="wrap_content"
+        android:background="@drawable/background_rounded_corner_white_16dp"
+        android:padding="@dimen/sixteen_dp">
+
+        <ImageView
+            android:id="@+id/error_image"
+            android:layout_width="120dp"
+            android:layout_height="120dp"
+            android:src="@drawable/shock_no_human"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/title"
+            style="@style/RubikMedium14spTurnipGreyDarkestNew"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="No Human Found!"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/error_image" />
+
+        <TextView
+            android:id="@+id/error_desc_text"
+            style="@style/Rubik14spDarthVanderDark"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/eight_dp"
+            android:gravity="center"
+            android:text="@string/no_human_desc"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/title" />
+
+        <TextView
+            android:id="@+id/error_cta"
+            style="@style/RubikSemiBold16spWhite"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/twenty_four_dp"
+            android:background="@drawable/background_rounded_corners_gray_darkest_16dp"
+            android:paddingStart="@dimen/eighty_dp"
+            android:paddingTop="@dimen/eight_dp"
+            android:paddingEnd="@dimen/eighty_dp"
+            android:paddingBottom="@dimen/eight_dp"
+            android:text="@string/upload_again"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/error_desc_text" />
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

@@ -1,0 +1,37 @@
+package gg.turnip.android.ui.onBoarding.dialogbox
+
+import android.app.Activity
+import android.app.Dialog
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.view.View
+import android.view.Window
+import android.widget.ImageView
+import android.widget.TextView
+import com.rooms.ui.views.listeners.TurnipSingleClickListener
+import gg.turnip.android.R
+
+class FaceDetectionErrorStateDialog(val activity: Activity) {
+
+    fun showDialog(isMultipleFaces : Boolean, functionToCall : () -> Unit) {
+        val dialog = Dialog(activity)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.setContentView(R.layout.face_error_state_dialog_fragment)
+
+        if (isMultipleFaces) {
+            dialog.findViewById<TextView>(R.id.title).text = activity.getString(R.string.multiple_faces_found)
+            dialog.findViewById<ImageView>(R.id.error_image).setImageResource(R.drawable.multiple_faces)
+            dialog.findViewById<TextView>(R.id.error_desc_text).text = activity.getString(R.string.multiple_faces_desc)
+        }
+
+        dialog.findViewById<TextView>(R.id.error_cta).setOnClickListener(object : TurnipSingleClickListener() {
+            override fun performClick(v: View?) {
+                dialog.dismiss()
+                functionToCall.invoke()
+            }
+        })
+        dialog.show()
+    }
+
+}

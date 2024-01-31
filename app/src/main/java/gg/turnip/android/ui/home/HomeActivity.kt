@@ -542,7 +542,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
           }
         val currentClub = meResponse.data.clubs.firstOrNull { it._id == AuthPrefsUtil.getPrimaryClubId() }
 
-        if(currentClub?.gender.isNullOrEmpty()) {
+        if(currentClub?.gender.isNullOrEmpty() && !OnboardingUtils.isGenderUpdated()) {
             showAddGender()
         }
     }

@@ -2,11 +2,11 @@ package gg.turnip.android.util
 
 import androidx.fragment.app.FragmentManager
 import com.google.gson.Gson
-import gg.turnip.auth.network.data.GraduationInfo
 import gg.turnip.android.ui.onBoarding.contact_sync.SyncContactListFragment
 import gg.turnip.android.ui.onBoarding.dialogbox.MandatorySyncContactsFragment
 import gg.turnip.android.ui.onBoarding.followrecommendation.AddBirthdayFragment
 import gg.turnip.android.util.OnboardingUtils.OnboardingStage.ADD_PROFILE_PICTURE
+import gg.turnip.auth.network.data.GraduationInfo
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Constants
 import gg.turnip.auth.util.Constants.HAS_SHOWN_CONTACT_SYNC_PAGE
@@ -37,6 +37,12 @@ object OnboardingUtils {
     fun saveHasVerifiedPhoneNumber() {
         Prefs.putBoolean(Constants.HAS_VERIFIED_PHONE_NUMBER, true)
     }
+
+    fun saveGenderUpdated(updated : Boolean) {
+        Prefs.putBoolean(Constants.HAS_UPDATED_GENDER,updated)
+    }
+
+    fun isGenderUpdated() = Prefs.getBoolean(Constants.HAS_UPDATED_GENDER)
 
     fun hasVerifiedPhoneNumber() = AuthUtils.isUserTokenPresent() &&
         Prefs.getBoolean(Constants.HAS_VERIFIED_PHONE_NUMBER, false)

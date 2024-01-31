@@ -13,6 +13,7 @@ import androidx.navigation.fragment.findNavController
 import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentGenderSelectionBinding
 import gg.turnip.android.ui.home.HomeActivity
+import gg.turnip.android.util.OnboardingUtils
 
 
 class GenderSelectionFragment : Fragment() {
@@ -76,18 +77,18 @@ class GenderSelectionFragment : Fragment() {
         mBinding.backButton.setOnClickListener {
             findNavController().popBackStack()
         }
-
         onGenderOptionClicked(userOnboardingViewModel.genderSelected == "male",userOnboardingViewModel.genderSelected == "female",userOnboardingViewModel.genderSelected == "non-binary")
     }
 
     private fun onFinalOptionSelected(selectedOption: String) {
         userOnboardingViewModel.genderSelected = selectedOption
+        userOnboardingViewModel.updateUserGender()
         if (syncImmediately) {
-            userOnboardingViewModel.updateUserGender()
             (requireActivity() as? HomeActivity)?.onGenderAdded()
         } else {
             findNavController().navigate(R.id.action_genderSelection_to_addProfilePictureFragment)
         }
+        OnboardingUtils.saveGenderUpdated(true)
     }
 
 
